@@ -1,7 +1,7 @@
 ---
 name: chinese
 description: >-
-  把一份英文 Markdown 檔翻譯成繁體中文，寫在原檔旁邊作為它的 twin，檔名是在 .md 前面加上 -tw。標題、glossary term、inline code、fenced block、連結目標、placeholder，以及 keep-English list 上的 term，都保留英文。沒有 frontmatter 的檔案以 line for line 翻譯；SKILL.md 則逐個標題比對，它的 twin 會多出一行 pairing line。twin 已經在 git 裡時，只重新翻譯 git diff 顯示來源檔自 twin 上一次 commit 以來改動的部分。它拒絕本來就是繁體中文、或本身就是 -tw.md twin 的來源檔，絕不編輯來源檔，除了 twin 與它的 run record 之外只會寫入它新增到 keep-English list 的 term。每一次執行都以 parity check 作結，接著詢問是否把 twin 連同它的來源檔一起 commit。英文檔旁邊有 -tw.md twin 時，只要英文檔一改動，就在同一次執行中對它執行這個 skill。觸發語：「translate this skill」、「translate this md」、「build the chinese version of」、「update the twin」、「SKILL-tw」、「-tw.md」。
+  把一份英文 Markdown 檔翻譯成繁體中文，寫在原檔旁邊作為它的 twin，檔名是在 .md 前面加上 -tw。標題、glossary term、inline code、fenced block、連結目標、placeholder，以及 keep-English list 上的 term，都保留英文。沒有 frontmatter 的檔案以 line for line 翻譯；SKILL.md 則逐個標題比對，它的 twin 會多出一行 pairing line。twin 已經在 git 裡時，只重新翻譯 git diff 顯示來源檔自 twin 上一次 commit 以來改動的部分。它拒絕本來就是繁體中文、或本身就是 -tw.md twin 的來源檔，絕不編輯來源檔，除了 twin 與它的 run record 之外只會寫入它新增到 keep-English list 的 term。每次執行都以 parity check 作結，並詢問是否把 twin 連同它的來源檔一起 commit。英文檔旁邊有 -tw.md twin 時，只要英文檔一改動，就在同一次執行中對它執行這個 skill。觸發語：「translate this skill」、「translate this md」、「build the chinese version of」、「update the twin」、「SKILL-tw」、「-tw.md」。
 ---
 
 本文件為 [SKILL.md](skill-groups/common/skills/chinese/SKILL.md) 的繁體中文版。
@@ -9,12 +9,9 @@ description: >-
 
 # TERMINOLOGY
 
-在每個 skill 中意義都相同的 term。
+每個 skill 都以相同的定義使用這些 term。
 
-- **`run step N`** — 放在 prompt 結尾、指名某一個 step 的選擇子。
-  它**只**執行那一個 step，然後停止。
-- **no forward-reference** — 一個 step 絕不可依賴排在它之後的 step 的規則。
-  為了控制流程而指名後面的 step 並不違反它；借用那個 step 的輸出才違反。
+- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
   `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
@@ -22,7 +19,7 @@ description: >-
 
 # DEDICATED TERMINOLOGY
 
-本 skill 領域專屬的 term。
+只有本 skill 使用的 term。
 
 - **source file** — 本次執行所翻譯的英文 Markdown 檔：一個 skill 的 `SKILL.md`、一份 template、一份參考文件、一份規則檔——任何 `.md` 都可以。
   它只讀、絕不寫入。
@@ -36,7 +33,7 @@ description: >-
 - **term** — 在 source file 的主題裡有固定意思的詞或片語，例如 *checkpoint*、*commit*、*placeholder* 或 *verdict*，和平常意思下的一般用字相對。
 - **glossary term** — source file 在它的 `# TERMINOLOGY` 或 `# DEDICATED TERMINOLOGY` 標題底下，或在任何層級名為 `Terminology` 的標題底下（例如 RSDC 的 `2.1 Terminology`），以 `- **name** — definition` 條列項目定義的 term。
   在其他地方以粗體開頭的條列項目——例如 MUST FOLLOW 底下的一條規則——不是 glossary term。
-  以其他形式的字彙表定義 term 的檔案——一份 term 清單、一張定義表——同樣有 glossary term，只是只有閱讀才找得到。
+  以其他形式的 glossary 定義 term 的檔案——一份 term 清單、一張定義表——同樣有 glossary term，只是只有閱讀才找得到。
 - **kept-English span** — source file 中必須原封不動進入 TW twin 的片段：每一行 `#` 標題、每一個 fenced code block、每一個 inline-code span、每一個連結目標與 wiki link（`[[name]]`）、檔頭引用區的每一行（文件開頭的 `>` 行，每一行是一個連到它所依賴之文件的連結，以及其後的 inline code）、frontmatter 的鍵以及 `description` 以外的每一個值、每一個 **glossary term**（凡是指稱所定義之物的地方，不論是否粗體）、**keep-English list** 上的每一個 term（凡是以清單所給的意思使用的地方），以及每一個 `{PLACEHOLDER}` token 與每一個 `{placeholder}` token。
 - **keep-English list** — 每一份繁體中文 twin 在散文中都保留英文的 term 共用清單，附有決定哪些 term 屬於它的規則，以及每個 term 所取代的中文譯法。
   每一個會寫 twin 的 skill 都共用它，所以一個 term 決定一次，在所有 twin 中讀起來都一樣。
@@ -48,7 +45,7 @@ description: >-
 - **shared line** — source file 中，除去兩端空白之後與其 **template** 某一行完全相同的行：那一行不是空行、fence 內的行、標題、引用或表格的分隔列，也不含尚待填寫的 `{PLACEHOLDER}`——也就是文件原封不動取自 template 的句子、表格列或標籤。
   它在 TW twin 中的那一行，照抄 template twin 同一行號的那一行，好讓填自同一份 template 的每一份文件，共有的內容都用同樣的寫法，也就是 template twin 審定過的寫法。
 - **parity check** — 證明 TW twin 保住了 source file 骨架的比對：同樣的標題行、同樣的順序，同樣逐字相同的 fenced block，同樣的表格欄數，同樣的連結目標，每一節同樣的 inline-code span 與章節引用，每一個 **glossary term** 粗體的次數至少一樣多，frontmatter 仍能解析且鍵相同——來源檔沒有時，twin 也沒有——以及在 **line for line** 時，行數相同、每一個行號上的行種類也相同。
-  給定 **keep-English list** 時，它也會對 twin 散文中找到的每一個被標記的譯法發出警告，對 twin 中每一個會讓頁面顯示出星號的 `**` 發出警告；給定 **template** 時，也會對寫法與 template twin 不同的每一個 **shared line** 發出警告。
+  給定 **keep-English list** 時，它也會對 TW twin 散文中找到的每一個被標記的譯法發出警告，對 TW twin 中每一個會讓頁面顯示出星號的 `**` 發出警告；給定 **template** 時，也會對寫法與 template twin 不同的每一個 **shared line** 發出警告。
 - **baseline** — 最後一次改動 TW twin 的 commit，連同那個 commit 所保存的 source file：也就是 twin 上一次翻譯時所依據的來源檔版本——前提是兩者一起 commit，正如 Step 4 commit 它們的方式。
   從它到目前的 source file 所做的 `git diff`，就是 twin 寫成之後改動的內容。
 - **change set** — source file 自它的 **baseline** 以來改動的內容，由 Step 1 的 `diff_md.py` 從 `git diff` 讀出：以 **line for line** 寫成的 twin，是每個 hunk 的來源行，以及它們所取代的 twin 行；逐個標題比對的 twin，則是 hunk 碰到的各節——整節翻譯——以及它們所取代的 twin 各節。
@@ -56,7 +53,7 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 執行時所使用的具體值。
+本 skill 在一次執行中所使用的值。
 
 執行時讀取或執行的輸入與工具：
 
@@ -76,18 +73,15 @@ description: >-
 
 # MUST FOLLOW
 
-- 必須逐步執行 workflow，並顯示每個 step 的編號。
-- 每個 step 必須自足。
-  **No forward-reference。**
-- 程式能以 deterministic 方式完成的 step 必須以腳本執行。
-  需要閱讀、判斷或摘要的 step **不可**腳本化——請寫成自然語言指示，讓 agent 直接執行。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止；絕不執行較後的 step。
+- 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
+- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
+  不要執行後續的 step。
   本 skill 不寫 step 檔，所以每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 source file、TW twin 與它們的 git history 是任何 step 唯一需要的狀態。
   `run step N` 的執行仍然先取得它的 Run Number 並寫出它的 run record，做法與 Step 0 相同；這時 Step N 就是它的最後一個 step。
 - **本 skill 不產出 MD report，也不產出 step 檔。**
   TW twin 是它的輸出；它會寫入的其他檔案只有它的 run record 與 **keep-English list**，而 keep-English list 只用來新增本次執行決定的 term。
   它唯一的另一項寫入，是 Step 4 所做的 commit，而且只在使用者答應時才做。
-- 一次執行的 Run Number、run record 與 Working Dir，遵守 [run-data-rules.md](skill-groups/common/rules/run-data-rules.md)。
+- 一次執行的 Run Number 與 run record，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - 在最後一個 step 之前停止的執行，在它的 run record 寫出 `result: stopped` 與 `stopped_at`——沒有完成的那個 step，例如 `step_1`。
 - **只在使用者答應時 commit，而且只 commit 本次執行的檔案。**
   Step 4 在目前所在的分支上，commit TW twin、它的 source file 與 **keep-English list** 中有改動的那幾份——絕不包含其他已暫存或已修改的檔案，也絕不推送、不建立新分支、不改寫既有的 commit。
@@ -99,7 +93,7 @@ description: >-
   它的 twin 會是一份逐字相同的副本外加一行 pairing line——兩份說同一件事的檔案，終將彼此偏離，而且無從分辨哪一份才是最新的。
   Step 0 會拒絕檔名已經以 `-tw.md` 結尾的檔案；至於語言，由 Step 1 的 `scan_md.py` 決定，而不是讀者的眼睛，它的 verdict 具有約束力。
 - **絕不翻譯 kept-English span。**
-  換了語言的標題、識別碼、旗標、路徑、連結目標或 placeholder token，就不再對得上它所指稱的東西，parity check 也會拒絕它。
+  換了語言的標題、identifier、旗標、路徑、連結目標或 placeholder token，就不再對得上它所指稱的東西，parity check 也會拒絕它。
 - **shared line 從 template 的 twin 照抄，絕不翻譯。**
   它在 twin 中的那一行，就是 Step 1 印出的 template twin 那一行，縮排則跟 source 那一行相同。
   template twin 寫成某個樣子的句子，若在每一份文件裡重新翻譯，每一份都會變成不同的句子；讀者比較填自同一份 template 的兩份文件時，會看到兩種譯法，而 template 原本只想說一條規則。
@@ -107,7 +101,7 @@ description: >-
 - **glossary term 凡是指稱所定義之物，不論是否粗體，都保留英文。**
   同一個字用於一般意義時是散文，要翻譯：在一個定義了 **run** command 的 skill 裡，「run the script」用的是一般動詞。
   不確定某處用法屬於哪一種時，保留英文。
-  一個 term 在這一句被翻譯、下一句又保留英文，讀者就分不出哪個中文字才是被定義的那個，字彙表也就不再描述這份 twin。
+  一個 term 在這一句被翻譯、下一句又保留英文，讀者就分不出哪個中文字才是被定義的那個，glossary 也就不再描述這份 twin。
 - **keep-English list 指定保留英文的 term 就保留英文，新的 term 則依這份清單的規則決定。**
   清單上的 term 在散文中絕不翻譯。
   清單上沒有的 term，若有一種以上常見的中文譯法，或指稱 system 中的某種類型、狀態、outcome 或 role，就保留英文，否則就翻譯；保留英文的 term 要在同一次執行中加入清單，讓下一份 twin 不必重新決定就做出相同的選擇。
@@ -134,9 +128,14 @@ description: >-
 - **英文與中文之間留一個空白。**
   英文詞、數字、inline-code span 或 placeholder token（`{PLACEHOLDER}`、`{variable}`）緊貼中文字時，中間留一個空白；緊貼全形標點時不必留。
   兩個中文字之間永遠不留空白，中間隔著粗體標記也一樣——所以 placeholder 填入的若是中文，它在 template 裡前後的空白要一併拿掉。
-- **在 skill 結束前，顯示 TW twin 與 run record 的路徑**——只顯示路徑，絕不顯示其內容，各自呈現為可點擊的 Markdown 連結，絕不用 inline code 或純文字。
-  run record 的連結目標從 workspace 起算，以正斜線作為分隔符號：`[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`。
-  每一次執行都要這麼做，包括像 `run step 0` 這樣的部分執行。
+- **在 skill 停止之前，顯示 TW twin 與 run record 的路徑。**
+  只顯示這兩個路徑，不要顯示它們的內容。
+  把這兩個路徑寫成點一下就能開啟的 Markdown 連結。
+  不要寫成 inline code 或純文字。
+  - **run record** 要用從 workspace 起算的連結目標。
+    以正斜線作為其中的分隔符號。
+    例如：`[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`。
+  - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
 
 # Prompt Examples
 
@@ -169,111 +168,9 @@ run step 3
 skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 ```
 
-# Dataflow
-
-一次執行如何把它的 prompt 變成它留下的東西：**Workflow** 的每一個 step，以及每個 step 讀寫的資料，以 [DFD.md](skill-groups/common/references/DFD.md) 的畫法畫成 DFD。
-各個 step 寫明自己讀寫什麼；這張圖把它畫出來，讓被較後 step 覆寫的 record、沒有來源的資料，或讀取較後 step 所寫之物的 step，一眼就看得出來。
-step 的名稱與它的標題完全相同、連編號一起，讀者就不必猜是哪一個 step。
-只畫 step 在執行時讀寫的東西；step 只是引用的文件不畫。
-本 skill 不產出的輸出，就刪掉它的節點與箭頭。
-
-```mermaid
-flowchart TB
-    USER{{"User"}}
-    PROMPT>"Prompt"]
-    ANSWERS>"Answers"]
-    CONFIG[/"config.yaml"/]
-    SRC[/"source file"/]
-    TMPL[/"template and its twin"/]
-    PATHS>"Resolved paths"]
-    INV>"Inventory"]
-    CHANGES>"Change set"]
-    RESULT>"Parity result"]
-    KEEP[("keep-English list")]
-    TWIN[("TW twin")]
-    GIT[("git history")]
-
-    USER --> PROMPT
-    USER --> ANSWERS
-    PROMPT --> S0(["Step 0 - Warmup"])
-    ANSWERS --> S0
-    CONFIG --> S0
-    SRC --> S0
-    S0 --> PATHS
-    PATHS --> S1(["Step 1 - Inventory the Kept-English Spans and the Changes"])
-    SRC --> S1
-    KEEP --> S1
-    TWIN --> S1
-    GIT --> S1
-    ANSWERS --> S1
-    S1 --> INV
-    S1 --> CHANGES
-    PATHS --> S2(["Step 2 - Translate into the TW Twin"])
-    INV --> S2
-    CHANGES --> S2
-    SRC --> S2
-    S2 <--> KEEP
-    S2 <--> TWIN
-    PATHS --> S3(["Step 3 - Parity Check"])
-    SRC --> S3
-    KEEP --> S3
-    GIT --> S3
-    S3 <--> TWIN
-    S3 --> RESULT
-    PATHS --> S4(["Step 4 - Offer to Commit"])
-    RESULT --> S4
-    ANSWERS --> S4
-    SRC --> S4
-    TWIN --> S4
-    KEEP --> S4
-    S4 <--> GIT
-    RESULT --> USER
-    TWIN --> USER
-    TMPL --> S1
-    TMPL --> S2
-    TMPL --> S3
-
-    linkStyle 18,19,20,25,30,31,32,33,37 stroke:#2563eb,stroke-width:2.5px
-```
-
-圖的讀法：
-
-- 平行四邊形是 external input：`config.yaml`、source file，以及它的檔頭引用區指名的 template 與 template 的 twin——沒有任何 step 會寫入它們。
-  旗形是 one-run data：prompt 與 Answers、Step 0 解析出的路徑、Step 1 印出的清冊與 change set，以及 Step 3 印出的 parity 結果。
-  圓柱是 record：TW twin、keep-English list 與 git history。
-  圓角方框是 step。
-- 六角形是 skill 之外的 role：User，提供 prompt 與 Answers，並讀取 parity 結果與 TW twin。
-- 實線箭頭沿著資料移動的方向搬移資料；雙頭箭頭表示某個 step 對同一份資料既讀又寫。
-- 藍色箭頭承載的資料，本身會被寫進某個 record，或被轉成某個 record 的內容；其餘箭頭一律是黑色。
-  template 的 twin 經由 Step 2 進入 TW twin——Step 2 照抄它的 shared line——所以那一支箭頭是藍色；Step 1 與 Step 3 只拿它來比對。
-  只決定某個 step 怎麼做的資料，例如 `config.yaml`、Step 0 解析出的路徑、清冊、change set，或 Step 1 與 Step 3 從 git history 讀出的 baseline，即使那個 step 會寫 record，也仍然是黑色。
-- 三份 record 都是就地修改。
-  Step 1 讀到的 keep-English list，是 Step 2 在其中新增 term 之前、先前的執行所留下的樣子；Step 1 讀取 TW twin、Step 2 讀取它要保留的各行，之後 Step 2 才改寫 change set 指名的部分——或者在整份翻譯時，Step 2 讀取它即將覆寫的 twin，只為了它的文件標題；Step 3 修正它所檢查的 TW twin，所以 TW twin 由 Step 2 與 Step 3 依序編輯；Step 1 與 Step 3 讀到的 git history，則是 Step 4 在其中新增 commit 之前、先前的執行與使用者所留下的樣子。
-  每個寫入者也都讀取它所改的 record，這正是雙向箭頭所畫的。
-
-# Steps at a Glance
-
-每個 step 的總覽：它執行的 script。
-本 skill 不寫 step 檔——每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入（MUST FOLLOW）——所以 YAML 欄一律是「—」。
-
-| Step | Script | YAML |
-|---|---|---|
-| Step 0 - Warmup | — | — |
-| Step 1 - Inventory the Kept-English Spans and the Changes | `scan_md.py`, `diff_md.py` | — |
-| Step 2 - Translate into the TW Twin | — | — |
-| Step 3 - Parity Check | `check_parity.py`, `diff_md.py --verify` | — |
-| Step 4 - Offer to Commit | — | — |
-
-
 # Workflow
 
-每個 step 以一條 **Purpose** 開頭：一句話說明這個 step 為何要獨立存在——把它折進相鄰的 step 裡，本 skill 會損失什麼。
-
-**Step 1 與 Step 3 執行腳本；Step 0、Step 2 與 Step 4 不執行**，因為清冊、change set 與各項檢查都是精確的比對，程式做得更快，也不會漏掉任何一處；而 Step 0 必須判斷使用者的意思， Step 2 是翻譯本身——一種關於意義、沒有任何程式做得到的判斷——Step 4 則取決於使用者的回答，它的 commit 只是一個 `git` 指令。
-
 ## Step 0 - Warmup
-
-- **Purpose**：在任何翻譯開始之前，先確定要翻譯的是哪個檔案、它的 twin 要放在哪裡——憑猜測進行的一次執行，會把 twin 寫進另一個 skill 的目錄，而 workflow 後面沒有任何東西會察覺。
 
 - 找出 `{python}`，也就是 workspace 根目錄的 `.venv` 裡的 Python。
   macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
@@ -282,28 +179,30 @@ flowchart TB
   workspace 沒有 `.venv` 時，停下來。
   請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
 
-- 讀取 workspace 根目錄的 workspace config [config.yaml](config.yaml) 並解析：
-  - **`skillGroups`**：群組名稱 -> skills 根目錄的對應——單獨的 skill 名稱解析為 `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`，本 skill 自己的目錄是 `{skillGroups.common}\skills\chinese\`。
-  - 在下方各 step 中（包含指令內）凡出現 `{python}`、`{skillGroups.common}` 或 `{skillGroups[<group>]}` 之處，都代換為解析後的值。
-  - 若 `config.yaml` 不存在或缺少 `skillGroups`，停止並詢問使用者。
+- 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這個值：
+  - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
+    沒有路徑的 skill 名稱是 `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`，本 skill 的目錄是 `{skillGroups.common}\skills\chinese\`。
+  - 把本 `SKILL.md` 中的每一個 `{python}`、`{skillGroups.common}` 與 `{skillGroups[<group>]}`，換成你找到的值。
+    指令中與每一個連結目標中也要這樣做。
+  - 如果 `config.yaml` 不存在，或缺少 `skillGroups`，就停止，並請使用者提供。
 
 - 本 skill 不呼叫任何 Azure DevOps API，也不需要 `ADO_PAT`——它只讀寫本機檔案。
   絕不索取憑證。
 
-- 執行 workflow 前先確認下列腳本／檔案是否存在。
+- 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}\skills\chinese\scripts\scan_md.py`
   - `{skillGroups.common}\skills\chinese\scripts\check_parity.py`
   - `{skillGroups.common}\skills\chinese\scripts\diff_md.py`
   - `{skillGroups.common}\references\tw-keep-english.md`
   - `{skillGroups.common}\scripts\depends_on.py`——`scan_md.py` 與 `check_parity.py` 用它讀取 source file 的檔頭引用區。
 
-- prompt 採用上方 **Prompt Examples** 所示形式之一。
-  從中解析：
+- prompt 符合 **Prompt Examples** 中的某一個例子。
+  解析它，並找出這些項目：
   - **source file**（必要）：一個 `.md` 檔的路徑——相對於 workspace 或絕對路徑皆可，如 Prompt 1 與 Prompt 4——或一個單獨的 skill 名稱，代表那個 skill 的 `SKILL.md`，在每一個 `skillGroups` 根目錄下尋找 `<root>\skills\<name>\SKILL.md` 來解析。
     一個名稱若在不只一個根目錄下都找得到，就是有歧義：列出所有符合的項目並詢問是哪一個，絕不直接挑第一個。
   - **`run step N`**（選用）：放在結尾的 step 選擇子。
 
-- 若缺少必要輸入，向使用者索取。
+- 如果缺少必要的輸入，請使用者提供。
   本 skill 絕不提供檔案清單讓人挑選——prompt 沒有指名任何檔案時，請使用者輸入路徑或 skill 名稱，並等待回答。
 
 - 確認 source file 存在；遇到下列情況時停止並說明哪一項檢查失敗，而不是照樣翻譯：
@@ -315,7 +214,7 @@ flowchart TB
 - 推導 TW twin 的路徑：source file 自己的目錄，加上在 `.md` 前面插入 `-tw` 的檔名。
   若該檔已存在，先說明；要就地更新還是覆寫，由 Step 1 決定。
 
-- 保存標準化的 skill 叫用方式，供後續 step 參考。
+- 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
 - 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
 
@@ -326,15 +225,12 @@ flowchart TB
 
 ## Step 1 - Inventory the Kept-English Spans and the Changes
 
-- **Purpose**：一次讀完整份檔案，確定哪些內容必須不經翻譯保留下來，以及到底哪些內容需要翻譯——若在翻譯時逐段決定，同一個識別碼最後會在這一節是英文、在下一節是中文；而整份重新翻譯的 twin，會改寫別人已經讀過的各行。
-  這也是最後一個還能把不需要翻譯的來源檔擋下來的時間點。
-
-- 以 `--file` 與 `--keep` 參數執行腳本 `scan_md.py`。
+- 以 `--file` 與 `--keep` 參數執行 script `scan_md.py`。
   - `--file`：Step 0 解析出的 source file。
   - `--keep`：**keep-English list**。
-  - 範例：`{python} {skillGroups.common}\skills\chinese\scripts\scan_md.py --file "skill-groups\common\skills\check-skill\SKILL.md" --keep "{skillGroups.common}\references\tw-keep-english.md"`
+  - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/scan_md.py --file "skill-groups/common/skills/check-skill/SKILL.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
-- 腳本把清冊印到 **stdout**，不寫任何檔案：
+- script 把清冊印到 **stdout**，不寫任何檔案：
   1. 檔案是否有 frontmatter、能否解析，以及它帶有哪些鍵。
   2. 每一行 `#` / `##` / `###` 標題，依序列出，並附行號。
   3. fenced code block 的數量，以及每一條 fence 的行號。
@@ -349,20 +245,20 @@ flowchart TB
   11. 散文中 CJK 字元的比例、帶有 CJK 的標題行數、`description` 是否帶有 CJK，以及 `translatable` 或 `ALREADY-CHINESE` 的 **verdict**。
       fenced block 與 inline-code span 不列入計算，所以只是引用了一段中文字串的英文檔案不會被它誤判。
 
-- **若腳本以 `2` 結束，它的 verdict 是 `ALREADY-CHINESE`——就在這裡停止本 skill。**
+- **若 script 以 `2` 結束，它的 verdict 是 `ALREADY-CHINESE`——就在這裡停止本 skill。**
   回報它印出的比例，並說明來源檔不需要翻譯；不要進入 Step 2，也不要寫 TW twin。
   以 `0` 結束表示 `translatable`，執行繼續。
 
 - 閱讀印出的清冊。
-  它列出的每一項都是 kept-English span；以其他形式的字彙表定義的 **glossary term** 也是，只是腳本看不到——要閱讀檔案去找。
+  它列出的每一項都是 kept-English span；以其他形式的 glossary 定義的 **glossary term** 也是，只是 script 看不到——要閱讀檔案去找。
   除此之外都不是：兩者皆非的字詞就是散文，要翻譯。
 
-- 以 `--en` 與 `--tw` 參數執行腳本 `diff_md.py`。
+- 以 `--en` 與 `--tw` 參數執行 script `diff_md.py`。
   - `--en`：Step 0 解析出的 source file。
   - `--tw`：Step 0 推導出的 TW twin 路徑。
-  - 範例：`{python} {skillGroups.common}\skills\chinese\scripts\diff_md.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md"`
+  - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md"`
 
-- 腳本從 git 讀取 **baseline**，印到 **stdout**，不寫任何檔案：
+- script 從 git 讀取 **baseline**，印到 **stdout**，不寫任何檔案：
   1. 形狀：line for line，或逐個標題比對。
   2. baseline 的 commit、日期與主旨——或說明沒有 baseline，以及原因。
   3. **change set**：以 line for line 寫成的 twin，是每個 hunk 的來源行，以及它們所取代的 twin 行、或要接在其後的 twin 行；逐個標題比對的 twin，是每一組要整節翻譯的各節、它們所取代的 twin 各節或要接在其後的 twin 行，以及 frontmatter 是否改動。
@@ -384,14 +280,10 @@ flowchart TB
 
 ## Step 2 - Translate into the TW Twin
 
-- **Purpose**：產出譯文——這是本 workflow 中唯一屬於意義判斷、而不是文字比對的部分，也是本 skill 存在的理由。
-
-- **這個 step 沒有腳本**——把以一種語言寫成的論述轉成另一種語言，同時不動它的識別碼，是任何程式都做不到的閱讀與寫作，所以請自己依照下方的指示進行。
-
 - 讀取 **keep-English list**，以及 source file——整份翻譯時讀全部，就地更新時讀 change set 及其周圍的各行。
   以 Step 1 的清冊作為 kept-English span 的清單，並以它的 verdict 決定這個 step 做什麼：`UNCHANGED`，什麼都不做，這個 step 就此結束；`INCREMENTAL`，進行下方的就地更新；`FULL`，建立下方的整份 twin。
 
-- 適用於下方每一條指示的規則：
+- 下列規則適用於後續的每一個指示：
   - **只翻譯散文。**
     每一個 kept-English span 都逐字照搬。
   - **每一個 shared line 都照抄** template 的 twin，照 Step 1 印出的樣子、縮排跟 source 那一行相同，不翻譯——就地更新與完整建立時都一樣。
@@ -441,15 +333,13 @@ flowchart TB
 
 ## Step 3 - Parity Check
 
-- **Purpose**：證明 twin 保住了來源檔的骨架——掉了一個標題、少關一個 fence 或少了一個表格欄位的譯文，讀起來仍然完全通順，只有拿來源檔比對才抓得到。
-
-- 以 `--en`、`--tw` 與 `--keep` 參數執行腳本 `check_parity.py`。
+- 以 `--en`、`--tw` 與 `--keep` 參數執行 script `check_parity.py`。
   - `--en`：Step 0 解析出的 source file。
   - `--tw`：它旁邊的 TW twin。
   - `--keep`：**keep-English list**。
-  - 範例：`{python} {skillGroups.common}\skills\chinese\scripts\check_parity.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md" --keep "{skillGroups.common}\references\tw-keep-english.md"`
+  - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
-- 腳本為每一項比對在 **stdout** 印出一行，任何一項失敗就以非零值結束：
+- script 為每一項比對在 **stdout** 印出一行，任何一項失敗就以非零值結束：
   1. frontmatter：source file 有 frontmatter 時，兩份都能解析、帶有相同的鍵、持有相同的 `name`，而且來源檔有的 `description` 在 twin 中不是空的；source file 沒有時，twin 也沒有。
   2. 標題行完全相同，順序也相同，文件標題也一樣——標題是 kept-English span，所以以逐字相等作為判準。
      舊 twin 的文件標題若還以 `（繁體中文）` 結尾，會通過，但附一則警告。
@@ -458,7 +348,7 @@ flowchart TB
   5. pairing line。
      有 frontmatter 時，TW twin 在第一個標題之上帶有一個連回 source file 的連結——這是 twin 唯一可以有、而來源檔沒有的連結。
      沒有 frontmatter 時，若 source file 的開頭連到某個 `-tw.md` 檔，twin 的同一行就要連回同一個目標，只是把 `-tw.md` 換成 `.md`。
-     不論哪一種，腳本都會先把 pairing line 的連結放到一邊，再比對其餘的連結。
+     不論哪一種，script 都會先把 pairing line 的連結放到一邊，再比對其餘的連結。
   6. 其餘的連結目標（包括 wiki link 的 `[[name]]`）一對一相符，順序相同。
   7. 每一節的 inline-code span 都與來源檔相同。
      它們以段落為單位讀取、以集合比對：跨兩行的 span 仍是同一個 span，中文在英文說「which」的地方重複一個名稱也不會漏掉什麼；只有一邊才有的 span，就是被漏掉或被翻譯了。
@@ -487,12 +377,12 @@ flowchart TB
 - 它也會為 twin 中英文緊貼中文字、中間沒有空白的每一行——inline-code span 與 placeholder token 都算英文——以及兩個中文字之間有空白的每一行（中間隔著粗體標記也算），各印出一行 `[WARN]`。
   依 MUST FOLLOW 的說明逐一修正。
 
-- 在 Step 2 就地更新了 twin 的那次執行中，再以同樣的 `--en` 與 `--tw`，加上 `--verify`，執行腳本 `diff_md.py`。
+- 在 Step 2 就地更新了 TW twin 的那次執行中，再以同樣的 `--en` 與 `--tw`，加上 `--verify`，執行 script `diff_md.py`。
   它檢查 **change set** 之外的每一行或每一節，是否仍逐字是 baseline twin 的內容，有一處不是就以 `1` 結束：`[FAIL]` 指出 Step 2 應該保留的一行或一節，而 `git show <baseline>:<twin path>` 會印出 baseline twin，可以從中還原。
   在 `run step 3` 下沒有執行 Step 2，所以不做這項檢查。
-  - 範例：`{python} {skillGroups.common}\skills\chinese\scripts\diff_md.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md" --verify`
+  - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --verify`
 
-- 若任一支腳本以非零值結束，逐一回報每個不相符之處及其所在的行，修正 **TW twin**，並重新執行這個 step 直到通過。
+- 若任一支 script 以非零值結束，逐一回報每個不相符之處及其所在的行，修正 **TW twin**，並重新執行這個 step 直到通過。
   **修正 twin，絕不修正 source file。**
 
 - 若某個不相符之處其實是 source file 本身的缺陷——一個未關閉的 fence、一列欄數不對的表格、一個已停用寫法的 placeholder——就直接說明，不動來源檔，並回報為需要使用者另外執行一次來修正的事項。
@@ -503,8 +393,6 @@ flowchart TB
 
 
 ## Step 4 - Offer to Commit
-
-- **Purpose**：給下一次執行它的 **baseline**——下一次執行拿來源檔與最後一次改動 TW twin 的 commit 做 diff，所以沒有 commit 的 twin，或沒有連同它所翻譯的來源檔一起 commit 的 twin，都會讓下一次執行沒有精確的東西可以 diff，只好再把整份檔案翻譯一次。
 
 - 只有在本次執行有東西可以 commit、而且 twin 沒有問題時，才提議 commit。
   遇到下列情況時跳過這個 step，並說明原因：

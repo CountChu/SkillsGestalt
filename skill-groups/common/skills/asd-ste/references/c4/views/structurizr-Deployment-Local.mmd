@@ -1,0 +1,48 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Deployment View: ReviewPage - Local"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 46 ["User's computer"]
+      style 46 fill:#ffffff,stroke:#444444,color:#444444
+
+      subgraph 47 ["Web browser"]
+        style 47 fill:#ffffff,stroke:#444444,color:#444444
+
+        48("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML and JavaScript in a browser]</div><div style='font-size: 80%; margin-top:10px'>A review page in the browser,<br />with the script that marks<br />its items.</div>")
+        style 48 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 49 ["Node.js"]
+        style 49 fill:#ffffff,stroke:#444444,color:#444444
+
+        50("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that lists the<br />review pages, serves them and<br />keeps their statuses.</div>")
+        style 50 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 52 ["Python"]
+        style 52 fill:#ffffff,stroke:#444444,color:#444444
+
+        53("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The script that builds the<br />review page.</div>")
+        style 53 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 54 ["Run directory"]
+        style 54 fill:#ffffff,stroke:#444444,color:#444444
+
+        55[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+        style 55 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        58[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+        style 58 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+    end
+
+    48-. "<div>Asks for the index, a page<br />and its statuses, and sends<br />the marks</div><div style='font-size: 70%'>[HTTP]</div>" .->50
+    50-. "<div>Reads the page to serve and<br />its item keys</div><div style='font-size: 70%'>[File read]</div>" .->55
+    53-. "<div>Writes the review page</div><div style='font-size: 70%'>[File write]</div>" .->55
+    50-. "<div>Reads and writes the review<br />statuses</div><div style='font-size: 70%'>[File read and write]</div>" .->58
+    53-. "<div>Reads the marks saved last</div><div style='font-size: 70%'>[File read]</div>" .->58
+
+  end

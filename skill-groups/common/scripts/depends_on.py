@@ -41,7 +41,8 @@ with no date and fingerprint declares a dependency not recorded yet.
                 section whose heading opens with the heading cited, matched by its words rather
                 than its number, so that renumbering B moves no citation off its section. A citation
                 without a heading is matched by number; one right after another file's name -
-                `plan.md` §2 - is of that file.
+                `plan.md` §2 - is of that file; and one in inline code - `§2.6 *The Verdict*` -
+                only shows how a citation is written, and cites nothing.
 
 A fingerprint is the first 12 hex digits of the SHA-256 of B's text decoded as UTF-8, with any
 byte-order mark removed and every line ending made LF - as compile-skill's source_fingerprint()
@@ -256,9 +257,12 @@ def citations(lines: list[str]) -> set[tuple[str, str | None]]:
             continue
         if fenced:
             continue
+        code = [c.span() for c in CODE_RE.finditer(line)]
         for m in CITE_RE.finditer(line):
-            if not EXTERNAL_BEFORE_RE.search(line[:m.start()]):
-                out.add((f'{m.group(1)}.{m.group(2)}', (m.group(3) or '').strip() or None))
+            # one in inline code is an example of the form, not a citation
+            if any(a <= m.start() < b for a, b in code) or EXTERNAL_BEFORE_RE.search(line[:m.start()]):
+                continue
+            out.add((f'{m.group(1)}.{m.group(2)}', (m.group(3) or '').strip() or None))
     return out
 
 

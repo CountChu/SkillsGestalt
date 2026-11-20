@@ -1,30 +1,42 @@
 # check-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-02`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
+> [data-types.md](../../references/data-types.md)  `2026-11-18`  `fd7ca95c5d9f`
 > [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-02`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-07`  `cb4e585a6fbc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-06`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-06`  `549f2d3ba535`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-10-16`  `53b1d3e60eca`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-12`  `a731ad143960`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-15`  `55b7607994bd`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
 
-What the check-skill skill is made of, and what its [SKILL.md](SKILL.md) depends on.
-A skill loads its whole SKILL.md each time it runs, so the parts a run does not need are kept here: SKILL.md does not link to this file, and no run loads it.
-Read it before changing the skill: make every change that When the Skill Is Changed names, then run the checks listed there.
-How the steps of a skill are written is in [skill-writing.md](../../rules/skill-writing.md).
+This README.md tells about the parts of the check-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
+Each time a skill runs, it reads all of its SKILL.md.
+Thus, the parts that a run does not need are in this README.md.
+SKILL.md does not have a link to this README.md, thus no run reads it.
+
+Read this README.md before you change the skill.
+Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
+[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `check-skill/` is `skill-groups/common/skills/check-skill/`, and `common/` is `skill-groups/common/`.
-`<skill>/` is the directory of a checked skill, `{wikiDir}` is the wiki root that `config.yaml` gives, and `temp/` and `database/` are at the workspace root.
+`<skill>/` is the directory of a checked skill, `{wikiDir}` is the wiki root that `config.yaml` gives, and `checkpoints/`, `database/` and `AGENTS.md` are at the workspace root.
 
 # When the Skill Runs
 
 ## Dataflow
 
-How a run turns its prompt into what it leaves behind: every step of the Workflow in [SKILL.md](SKILL.md), and the data each one reads and writes, drawn as a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md say what each one reads and writes; the diagram draws it, so that a record a later step overwrites, data with no source, or a step reading what a later step writes shows at a glance.
-A step is named exactly as its heading, number included, so that no reader has to guess which step is meant.
-Only what a step reads or writes at run time is drawn; a document a step only cites is not.
+This section shows how a run changes its prompt into its outputs.
+It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
+It is a DFD in the notation of [DFD.md](../../references/DFD.md).
+The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
+Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
+It also shows a step that reads the data that a subsequent step writes.
+
+The name of each step is the same as its heading, with its number.
+Thus, the person or the agent that reads the document knows which step a box identifies.
+The diagram shows only the data that a step reads or writes when it runs.
+It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -34,10 +46,13 @@ flowchart TB
     CONFIG[/"config.yaml"/]
     STMPL[/"SKILL template"/]
     RTMPL[/"README template"/]
-    DECL[/"files the README declares"/]
+    DECL[/"files the header quotes declare"/]
+    FOLLOWED[/"references outside the skill that it follows"/]
     CRIT[/"checking criteria"/]
     DFDDOC[/"DFD.md"/]
+    TYPES[/"data-types.md"/]
     GSCRIPTS[/"skill-group scripts"/]
+    AGENTSMD[/"AGENTS.md"/]
     SETTINGS>"Run settings"]
     SEL>"Selection"]
     FACTS[("facts file")]
@@ -45,6 +60,11 @@ flowchart TB
     REPORT>"Report"]
     CHECKED[("checked skill")]
     DASH[("Skills Dashboard")]
+    ITEMS[("entries file")]
+    PAGE[("review page")]
+    STATUS[("status file")]
+    SERVER{{"Review Server"}}
+    CHOICES>"Choices"]
 
     USER --> PROMPT
     USER --> ANSWERS
@@ -55,7 +75,7 @@ flowchart TB
     ANSWERS --> S1
     CHECKED --> S1
     S1 --> SEL
-    SEL --> S2(["Step 2 - Scan the Selected Skills"])
+    SEL --> S2(["Step 2 - Scan the Checked Skills"])
     CONFIG --> S2
     STMPL --> S2
     RTMPL --> S2
@@ -79,7 +99,7 @@ flowchart TB
     SEL --> S5
     FINDINGS --> S5
     S5 <--> DASH
-    ANSWERS --> S6(["Step 6 - Apply the Named Items"])
+    ANSWERS --> S6(["Step 6 - Apply the Named Entries"])
     REPORT --> S6
     S6 <--> CHECKED
     S6 <--> DASH
@@ -87,52 +107,76 @@ flowchart TB
     GSCRIPTS --> S2
     SETTINGS --> S2
     SETTINGS --> S6
+    AGENTSMD --> S3
+    CHECKED --> S4
+    S4 --> ITEMS
+    S4 --> PAGE
+    STATUS --> S4
+    PAGE --> USER
+    PAGE --> SERVER
+    USER --> CHOICES
+    CHOICES --> SERVER
+    SERVER --> STATUS
+    STATUS --> S6
+    ITEMS --> S6
+    SETTINGS --> S4
+    SERVER --> S4
+    TYPES --> S3
+    FOLLOWED --> S3
 
-    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,24,26,27,29,30,31,32,34,35,36 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
 
-- A parallelogram is an external input: `config.yaml`, the two templates, the files a checked skill's README.md declares, the scripts in a skill group's `scripts/`, which Step 2 lists and Step 3 reads when a step runs one, the checking criteria and DFD.md — none of which any step writes.
-  A flag is one-run data: the prompt and the Answers, the run settings Step 0 resolves, the selection Step 1 makes, the findings Step 3 records and the report Step 4 prints.
-  The facts file is a record: a data file in the Working Dir, which the skill does not remove.
-  A cylinder is a record: the checked skill — its SKILL.md and README.md, their twins, its scripts and references — the facts file and the Skills Dashboard.
+- A parallelogram is an external input: `config.yaml`, the two templates, the files that the header quotes of a checked skill declare, the references outside the checked skill that it follows — a reference that a step names, a file that an Obey line names, and the `SKILL.md` of a skill that a step hands its work to — which Step 3 reads for check 3 and criteria 1.4 and 4.4, the scripts in a skill group's `scripts/`, which Step 2 lists and Step 3 reads when a step runs one, the checking criteria, DFD.md, data-types.md and `AGENTS.md`, which Step 3 reads for criterion 5.6 — none of which any step writes.
+  A flag is one-run data: the prompt and the Answers, the run settings Step 0 resolves, the selection Step 1 makes, the findings Step 3 records, the report Step 4 prints, and the Choices the user sets on the cards of the review page.
+  The facts file, the entries file, the review page and the status file are records: data files in the Working Dir, which the skill does not remove.
+  A cylinder is a record: the checked skill — its SKILL.md and README.md, their twins, its scripts and references — the facts file, the entries file, the review page, the status file and the Skills Dashboard.
   Each step also adds its time and model to the run record, and the diagram does not show this record.
   A rounded box is a step.
-- A hexagon is a role outside the skill: the user, who supplies the prompt and the Answers — the checks chosen in the picker and the items named after the report — and reads the report; the skill names the user types when Step 0 asks for them count as part of the prompt.
-- A solid arrow moves data, the way the data moves; a two-headed arrow is data one step both reads and writes.
-- A blue arrow carries data that is itself written into a record, or turned into a record's content; every other arrow is black.
+- A hexagon is a role outside the skill: the user, who supplies the prompt, the Answers — the checks chosen in the picker, and `apply` or the entries named after the report — and the Choices, and reads the report and the review page; the skill names the user types when Step 0 asks for them count as part of the prompt.
+  The Review Server, `review_server.js`, is a role too: it writes the Choices into the status file, after it reads the review page to check that each one is a choice of an entry on it, and it is no step, since it keeps running after the run and serves the pages of every run.
+  Step 4 reads its answer to the probe, the review root it serves, to give the link of the review page or its path; the answer only steers Step 4, so its arrow is black.
+- A solid arrow moves data, in the direction in which the data moves.
+  A two-headed arrow is data that one step reads and also writes.
+- A blue arrow moves data that goes into a record, or that becomes the content of a record.
+  All the other arrows are black.
   The skill names in the prompt, the paths Step 1 resolves and the date of the run become rows of the Skills Dashboard, and the findings become its counts and, through the report, the edits Step 6 makes, so their arrows are blue.
   Step 2 writes the selected skill names, the headings and shared terms of the two templates, the fingerprints of the declared files and the lines of the checked skill into the facts file, so the arrows that bring them are blue.
-  Data that only steers how a step works, such as `config.yaml`, the criteria, DFD.md, the facts, the Answers, or the templates and the checked skill as Step 3 reads them, stays black.
-- Two records are edited in turn, and both exist before the run.
+  Step 3 records each finding with its file, its line and the line quoted from the facts or from the checked skill, and Step 4 writes them into the entries file, so the arrows from the facts file and the checked skill into Step 3 are blue.
+  Step 4 writes the findings, the skills Step 1 resolved and the lines of the checked skill into the entries file and the review page, and a page built again starts from the choices of the status file, so those arrows are blue.
+  The Choices become the status file, and the status file becomes the entries Step 6 applies, so their arrows are blue too.
+  Data that only steers how a step works, such as `config.yaml`, the criteria, DFD.md, data-types.md, the Answers, the run settings Step 4 takes its Working Dir from, the entries file Step 6 reads only to match each choice to its entry, the review page as the Review Server reads it, or the templates as Step 3 reads them, stays black.
+- Two records are edited in turn: the checked skill exists before the run, and so does the Skills Dashboard, except on the first run, when Step 5 creates it.
   The Skills Dashboard is edited by Step 5 and then by Step 6, each reading the table it merges into, so neither erases what the other wrote.
-  The checked skill is read as it is found by Steps 1 to 3, and written only by Step 6, on the items the user names.
+  The checked skill is read as it is found by Steps 1 to 4, and written only by Step 6, on the entries the user names.
 
 ## Step Purposes
 
-Each step, named exactly as its heading in SKILL.md, with its Purpose: why it exists as a step.
+Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   Fix the config, the two templates, the clock and the Run Number for the whole run in one place, so every later step argues from the same resolved values and no run can split across two `{yymmdd-hh}` stamps.
 - Step 1 - Resolve Skills and Select Checks
   Settle both what is checked and what it is checked for before a single file is read, so no later step has to guess whether a silent check passed or was never selected.
-- Step 2 - Scan the Selected Skills
+- Step 2 - Scan the Checked Skills
   Separate gathering from judging — one pass records what the files contain, so every check that reads facts argues from the same facts file instead of re-reading the skill and deciding for itself what it saw.
 - Step 3 - Apply the Selected Checks
   Keep one judging loop for six checks that differ only in what they read, so a run narrowed to a single criterion does not drag five empty steps behind it.
 - Step 4 - Report the Findings
-  Put each problem and the change that settles it under one number, check by check, so the user decides item by item by naming a number instead of scrolling between a problem and its fix.
+  Put each problem and the change that settles it under one number and one card, check by check, so the user decides entry by entry — by a number or a click — instead of scrolling between a problem and its fix, or hunting for the line it cites.
 - Step 5 - Update the Skills Dashboard
   Leave the only trace a run keeps once the chat is gone — without it, nothing says next week which skills were checked, when, and what was still open.
-- Step 6 - Apply the Named Items
-  Carry out exactly the items the user chose and flag the skill on the dashboard, because an edited skill whose row still reads as checked is worse than having no row at all.
+- Step 6 - Apply the Named Entries
+  Carry out exactly the entries the user chose and flag the skill on the dashboard, because an edited skill whose row still reads as checked is worse than having no row at all; it takes the choices from the status file rather than the chat, so they can be made in another session.
 
 ## Files Each Step Uses
 
-The scripted-versus-not rule of skill-writing.md, answered once for this skill:
-**Steps 2 and 5 run a script for their work; Steps 0, 1, 3, 4 and 6 do not**, because gathering the facts and merging the dashboard are exact work that a program does without missing a line, whereas resolving the prompt turns on the user's words, judging a deviation and writing the report are reading and judgement, and settling an item rewrites prose so that it keeps its meaning.
-Step 6 also runs the dashboard script, only to mark the skill it edited.
+This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
+**Steps 2, 4 and 5 run a script for their work; Steps 0, 1, 3 and 6 do not**, because gathering the facts, laying out the review page and merging the dashboard are exact work that a program does without missing a line, whereas resolving the prompt turns on the user's words, judging a deviation and writing the report are reading and judgement, and settling an entry rewrites prose so that it keeps its meaning.
+Step 4 writes the report and the entries file itself; its script only checks every line reference and lays out the page, and it also makes sure the review server runs.
+Step 6 also runs two scripts that do none of its work: the review builder, only to read the choices back, and the dashboard script, only to mark the skill it edited.
 
 ```
 Step 0 - Warmup
@@ -140,8 +184,11 @@ Step 0 - Warmup
   checks  that these exist:
           check-skill/scripts/scan_skill.py
           check-skill/scripts/update_dashboard.py
+          check-skill/scripts/make_review.py
+          check-skill/scripts/review_server.js
           check-skill/references/checking-criteria.md
           common/references/DFD.md
+          common/references/data-types.md
           common/scripts/depends_on.py
           common/templates/SKILL-tmp.md
           common/templates/README-tmp.md
@@ -151,37 +198,52 @@ Step 1 - Resolve Skills and Select Checks
   checks  that each skill named resolves to <skill>/SKILL.md under a skillGroups root
   asks    the user which checks to apply, when the prompt names none
 
-Step 2 - Scan the Selected Skills
+Step 2 - Scan the Checked Skills
   runs    scan_skill.py
           ├─ reads config.yaml
           ├─ reads common/templates/SKILL-tmp.md and README-tmp.md: their headings, and SKILL-tmp.md's # TERMINOLOGY
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
           ├─ lists the scripts in the scripts/ of each skill group: a script a step names can be there
-          ├─ loads common/scripts/depends_on.py: reads every file README.md's header quote declares
-          └─ writes the facts file: temp/check-skill/{yymmdd}.{N}/facts.yaml
+          ├─ loads common/scripts/depends_on.py: reads every file that a header quote of the skill declares,
+          │  and gives the value of each {skillGroups.…} link of SKILL.md
+          └─ writes the facts file: checkpoints/check-skill/{yymmdd}.{N}/facts.yaml
   reads   the facts file
 
 Step 3 - Apply the Selected Checks
   reads   check-skill/references/checking-criteria.md
   reads   the facts file
-  reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md
+  reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md, and the leftover-placeholder rule of <skill>/SKILL.md
   reads   for check 2: config.yaml, and <skill>/config.yaml when there is one
-  reads   for checks 3 and 5: <skill>/SKILL.md whole
+  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18 and 2.9: <skill>/SKILL.md whole
+  reads   for criteria 1.4, 2.9 and 4.4: each reference in <skill>/ that a step has the agent follow
+  reads   for criteria 1.4 and 4.4: each reference outside <skill>/ that a step has the agent follow,
+          and each file that an Obey line of MUST FOLLOW names
+  reads   for criterion 4.4: the SKILL.md of each skill that a step hands its work to
   reads   for check 3: each reference or script that a step leaves a claim of the description to
-  reads   for check 5: every script a step runs:
+  reads   for check 5 and criteria 1.15 and 1.18: every script a step runs:
           in <skill>/scripts/, in <skill>/ itself, or in the scripts/ of a skill group,
           and every reference in <skill>/ that gives the agent a command to run
-  reads   for check 6: common/references/DFD.md, and <skill>/SKILL.md and <skill>/README.md whole
+  reads   for criterion 5.6: AGENTS.md
+  reads   for check 6: common/references/DFD.md and data-types.md, and <skill>/SKILL.md and <skill>/README.md whole
+  reads   for criterion 6.5: every script that writes data a step uses
 
 Step 4 - Report the Findings
-  writes  nothing: the report is in the chat
+  writes  the entries file: checkpoints/check-skill/{yymmdd}.{N}/entries.json
+  runs    make_review.py build
+          ├─ reads entries.json, the files of <skill>/ it cites, and review-status.json when it exists
+          └─ writes the review page: checkpoints/check-skill/{yymmdd}.{N}/review.html
+  runs    review_server.js --probe, and starts the review server when none answers
+          └─ the review server serves checkpoints/check-skill/ on http://127.0.0.1:8792/,
+             and writes review-status.json when the user changes a choice
 
 Step 5 - Update the Skills Dashboard
   runs    update_dashboard.py, once for each checked skill
           └─ edits {wikiDir}/dashboard/skills.md
 
-Step 6 - Apply the Named Items
-  edits   the files of <skill>/ that the named items change, and their 繁體中文 twins
+Step 6 - Apply the Named Entries
+  runs    make_review.py selections, on apply
+          └─ reads entries.json and review-status.json
+  edits   the files of <skill>/ that the named entries change, and their 繁體中文 twins
   runs    update_dashboard.py --mark-modified
           └─ edits {wikiDir}/dashboard/skills.md
 ```
@@ -191,8 +253,8 @@ No run reads SKILL-tw.md, this file, README-tw.md or checking-criteria-tw.md.
 
 # When the Skill Is Changed
 
-`⇄`: the two change together.
-`─▶`: depends on the rules or the format of the other.
+`⇄`: the two files change together.
+`─▶`: one file depends on the rules or the format of the other.
 
 ```
 check-skill/SKILL.md
@@ -208,12 +270,19 @@ check-skill/SKILL.md
  │     the facts Step 2 lists and the arguments it passes, and the fact groups the criteria read
  ├─⇄ check-skill/scripts/update_dashboard.py
  │     the --result format of Step 5, and the dashboard's cells: one for each check
+ ├─⇄ check-skill/scripts/make_review.py and review_server.js
+ │     the keys of entries.json that Step 4 gives, the line reference {{<file>:N}}, the choices
+ │     apply, skip, ? and the option letters, the file names entries.json, review.html and
+ │     review-status.json, port 8792, and the exit status of each command; the builder writes
+ │     data-key and data-choices on each card and the server reads them, so one changes with the other
+ │     and a text of entries.json is a list where its lines start with "- ", two more spaces for a point under another
  ├─▶ common/templates/SKILL-tmp.md and README-tmp.md: the headings check 1 compares against, and the shared terms of criterion 1.17,
  │     read from the templates at run time, so a heading or a shared term added there needs no change here
- ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14 and 5.6 hold a skill to
- ├─▶ common/references/DFD.md: what check 6 holds a Dataflow to
+ ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14, 1.18, 4.7 and 5.6 hold a skill to
+ ├─▶ common/references/DFD.md: the shapes and the lines check 6 holds a Dataflow to
+ ├─▶ common/references/data-types.md: the types of data and the defects check 6 holds a Dataflow to
  ├─▶ common/scripts/depends_on.py: the header quote format, and the statuses criterion 1.13 reads
- ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds the facts file,
+ ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds the facts file and the review page,
  │     and what criteria 1.15, 5.7 and 5.8 hold a skill to
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py (--twin: the twin's sentences one for one)
@@ -224,8 +293,8 @@ check-skill/README.md
        a step or a piece of data added or removed redraws the DFD and renumbers its blue arrows
 
 check-skill/scripts/scan_skill.py
- └─▶ common/scripts/depends_on.py: read_lines, entries, citations, resolve and fingerprint,
-       loaded as a module, so a change to them changes the statuses criterion 1.13 reads
+ └─▶ common/scripts/depends_on.py: read_lines, entries, citations, resolve, fingerprint, load_config, lookup and PLACEHOLDER_RE,
+       loaded as a module, so a change to them changes the statuses criterion 1.13 reads and the links criterion 1.16 resolves
 
 the skill that writes what this one checks
  └─ common/skills/gen-skill: writes from the same two templates, so a criterion of check 1
@@ -236,21 +305,23 @@ outputs already written
     until a run re-applies the check; a new check is a new column in update_dashboard.py
 ```
 
-After a change, run the checks that cover it:
+After a change, do the checks that apply to it:
 
 - `scan_skill.py` on asd-ste, gen-skill and check-skill, with `--config` when the workspace has no `config.yaml`: each has a README.md with no missing heading, no step missing from its Step Purposes or Files Each Step Uses, and every header quote entry UNCHANGED.
-- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for checking-criteria.md with checking-criteria-tw.md: no failure.
-- `depends_on.py check` on this file: every declared file is UNCHANGED, or read and recorded again.
-- `/check-skill check-skill`: every check passes, or each finding is settled.
+- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for checking-criteria.md with checking-criteria-tw.md: the three checks show no `[FAIL]` line.
+- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `/check-skill check-skill`: each check shows no problem, or you make a decision about each result.
 
 # Tracked Dependencies
 
-A header quote declares what a file depends on, and `depends_on.py check` says which of those files changed since the declaration was recorded.
-This file declares what SKILL.md depends on outside the skill, so that SKILL.md stays short.
+A header quote gives the files that a file depends on.
+`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
+To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
 check-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/references/DFD.md
+  ─▶ common/references/data-types.md
   ─▶ common/rules/md-style.md
   ─▶ common/rules/skill-writing.md
   ─▶ common/rules/run-data-rules.md
@@ -260,4 +331,5 @@ check-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-When one of them is reported CHANGED, read what changed, bring SKILL.md and this file in line, and then record it again with `depends_on.py record`.
+If `depends_on.py check` shows one of these files as CHANGED, read the change.
+Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.

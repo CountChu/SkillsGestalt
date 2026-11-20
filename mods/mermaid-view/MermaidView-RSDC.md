@@ -1,7 +1,7 @@
 # MermaidView - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> [[RSDC-Standard]]  `2026-11-15`  `082270f3497a`
+> [[DFD]]  `2026-11-15`  `c0510ee3bbed`
 > [[RSDC-App-tmp]]  `2026-10-31`  `fe18ef9acd6f`
 
 - **App**: mermaid-view — draws the mermaid diagrams of a Markdown document on a page in the browser, and lets a flowchart there be traced from any of its components.

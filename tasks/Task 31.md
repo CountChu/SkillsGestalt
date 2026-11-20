@@ -1,8 +1,34 @@
 # Task 31 - 交給 asd-ste 為 .github/common 的 references、rules、templates 產生 STE 草稿
 
-**Status**：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
-**Raised**：2026-10-12，列出 `.github/common` 底下（不含 `skills/`）的 md 檔之後，使用者要求逐步完成每一份的 STE 與 STE 中文版，人工審核後以 STE 取代原檔。
-**Depends on**：[[Task 33]]、[[Task 34]]、[[Task 35]]
+**Status**：
+- 完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+**Goal**：
+- 把 `.github/common` 底下、不含 `skills/` 的 11 份原檔交給 asd-ste 產生 STE 草稿，再由 chinese 寫出草稿的中文版。
+  - DFD 與 RSDC-Standard 兩份現有的草稿先照決定改好，包括只有規則改變才升版。
+  - 其餘 9 份依 rules、references、templates 的順序做：rules 的 6 份、tw-keep-english、SKILL-tmp 與 README-tmp。
+  - 每一份草稿 `check_ste.py` 沒有 FAIL，草稿與中文版的 `check_parity.py` 0 failure，一句一行。
+- 這個 task 不改原檔：人工審核與取代都交給 [[Task 32]]。
+
+**Raised**：
+- 2026-10-12，列出 `.github/common` 底下（不含 `skills/`）的 md 檔之後，使用者要求逐步完成每一份的 STE 與 STE 中文版，人工審核後以 STE 取代原檔。
+
+**Depends on**：
+- [[Task 33]]
+- [[Task 34]]
+- [[Task 35]]
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 32]] - 人工審核 STE 草稿，通過後由 asd-ste 取代原檔 | 依賴本 task——它逐份審核這裡產生的草稿，通過後由 asd-ste 取代原檔。 |
+| [[Task 33]] - 從所有原檔拿掉指向中文版的那一句 | 本 task 依賴它，2026-10-12 已完成——原檔與兩份現有的草稿都已沒有指向中文版的那一句，其餘的草稿產生時也不必寫這一句。 |
+| [[Task 34]] - 為 .github/common 中沒有中文版的 4 份原檔執行 /chinese | 本 task 依賴它——原本沒有中文版的 4 份，由它先寫出原檔的中文版；2026-10-12 已完成。 |
+| [[Task 23]] - 建立 asd-ste skill：把 Markdown 改寫成 ASD-STE100 STE | 建立 asd-ste，本 task 用它產生草稿。 |
+| [[Task 19]] - 決定 md 檔是否採用每個句子一行的寫法 | `RSDC-Standard-ste` 與 `tools` 兩組改由本 task 處理。 |
+| [[Task 25]] - 舊檔中的 `___PLACEHOLDER___` 一律視為錯誤 | 會改 `check_ste.py` 對 `___X___` 的處理；template 用的是 `{X}`，不受影響。 |
+| [[Task 26]] - 決定 ASD-STE100 規格的 PDF 是否留在 git 中 | 決定 ASD-STE100 的 PDF 是否留在 git；草稿的檔頭連到它，PDF 若只移出 git、仍留在磁碟上，連結照樣找得到。 |
 
 ## 1. 背景
 
@@ -13,9 +39,28 @@
 
 ## 2. 結論
 
+- 11 份原檔的 STE 草稿與草稿中文版都已產生，四步都打 ✅，每份的 commit 見 Status；每一步動手前都先問使用者，決定與「審核時可以留意的地方」記在「收集的資料」各步。
+- 第 1 步：RSDC-Standard-ste 改了 4 處、DFD-ste 改了 1 處，版本號改成只有規則改變才升版，維持 261010；刻意與原檔不同的 4 處記給 Task 32 對照。
+- 第 2 步：rules 的 6 份依行數由短到長一份一步，由 2.1 到 2.6；第 3 步是 tw-keep-english，第 4 步是 SKILL-tmp 與 README-tmp。
+- STE 字典之外，使用者核准的字放進新建的 `ste-custom.md`（[[Task 35]]），之後陸續加入 message、7 個字與 depend；每次加字，宣告它的草稿都重查並重記指紋。
+- 驗證通過：第 4 步完成之後 11 份全部重驗，`check_ste.py` 都 PASS，`check_parity.py` 都 0 failure，22 份試轉都沒有改變，`depends_on.py check` 除了 README-tmp 要 `--config` 才讀得到之外都 UNCHANGED。
+- 原檔指向中文版的那一句由 [[Task 33]] 拿掉；原本沒有中文版的 4 份由 [[Task 34]] 先寫出中文版。
+- 之後 11 份草稿都經 [[Task 32]] 審核並取代了原檔與中文版。
+- 留下的問題，交給 [[Task 32]]：
+  - `save_step.py --help` 出錯，以及 `check_ste.py` 的幾個限制，例如複數片語對不上、有連字號的 technical word 被拆開、不認 -ed 形式。
+  - RSDC-Standard 兩份中文版裡 metadata 的譯法 WARN。
+  - 兩份 template 草稿的檔頭混了 template 自己的依賴，取代時要決定怎麼處理。
+- 來源：Status、「收集的資料」的「檔案」「已決定」與第 1 到第 4 步的「做了什麼」、「要做的」、「驗證」與日誌；commit 是以 `task 31:` 開頭的 26 個，從 `0968150` 到 `ed0076e`（只在本地的 tag `archive/master`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
 **檔案（2026-10-12）**
 
@@ -43,7 +88,7 @@
 - **範圍**：其餘 9 份全部做——references 的 tw-keep-english、rules 的 6 份、templates 的 README-tmp 與 SKILL-tmp；DFD 與 RSDC-Standard 已有草稿，照下一段改好。
 - **STE 中文版**：每一份草稿都配一份中文版。
   原本沒有中文版的 4 份（tw-keep-english、md-style、report-md-rules、report-yaml-rules），先由 [[Task 34]] 執行 /chinese 寫出原檔的中文版，再產生草稿；Task 34 已於 2026-10-12 寫出。
-- **順序**：先改好 DFD 與 RSDC-Standard 兩份現有的草稿；其餘依 rules、references、templates 的順序做，範本影響最大，排最後。
+- **順序**：先改好 DFD 與 RSDC-Standard 兩份現有的草稿；其餘依 rules、references、templates 的順序做，template 影響最大，排最後。
   每完成一份，就可以交給 Task 32 審核。
 - **一句一行**：草稿要是一句一行。
   兩份現有的草稿已經是（2026-10-12 用 reformat-md 在副本上試轉，沒有一句要拆）。
@@ -62,7 +107,7 @@
 - **一句一行**：用 reformat-md 在副本上試轉，沒有一句要拆。
 - **刻意與原檔不同的 4 處**：給 Task 32 審核時對照，也記在 asd-ste 的 YAML checkpoint 的 `intentional_differences`。
   行號是 [[Task 33]] 第 2 步從兩份草稿拿掉指向中文版的 4 行、本 task 第 3 步在兩份的檔頭加上 `[[ste-custom]]` 一行之後的。
-  1. RSDC-Standard-ste 第 28–29 行：只有規則改變才產生新版本；改規則時才照下列步驟做。
+  1. RSDC-Standard-ste 第 28–29 行：只有規則改變才產生新版本；改規則時才照下列做法做。
      原檔說每次修訂都更新版本。
   2. RSDC-Standard-ste 第 37–38 行：只改文字或版面時不改版本，在該版本的小節說明這次改動。
   3. RSDC-Standard-ste 第 405–407 行：261010 一節開頭說明文字已改寫成 STE、規則未變，以及新的版本規則。
@@ -73,7 +118,7 @@
 
 **2026-10-12 做了什麼：第 2.1 步**（commit `2828bd5`）
 
-做之前問了 4 個問題，決定如下：兩句難寫成 STE 的話照建議的說法寫（見下面第 3、4 點）；草稿與它的中文版一個 commit；這筆紀錄另一個 commit，順便更正表格與第 2 步清單裡過期的行數。
+做之前問了 4 個問題，決定如下：兩句難寫成 STE 的話照建議的說法寫（見下面第 3、4 點）；草稿與它的中文版一個 commit；這筆紀錄另一個 commit，順便更正表格與第 2 步清單裡 stale 的行數。
 
 - **asd-ste**：Step 3 PASS，沒有 WARN；草稿 45 行、37 句，用了 27 個 technical word，沒有一句保留原文的說法。
   PDF 依賴記為 2026-10-12。
@@ -254,13 +299,13 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
 - **順帶發現**：
   1. RSDC-Standard-ste-tw 第 186 行與原檔中文版 RSDC-Standard-tw 第 72 行，都把 metadata 譯成「元數據」，`check_parity.py` 各有 1 個 WARN。
      metadata 是 [[Task 34]] 才加進清單的詞，這兩份寫成時還沒有這一條；這次是 INCREMENTAL，change set 以外的行要一字不動，所以沒有改，留給 Task 32。
-  2. RSDC-Standard 的 checkpoint 原本存的被動句行號（56、235、318），在 [[Task 33]] 拿掉 4 行之後就過期了；這次重存成目前的 53、232、315。
+  2. RSDC-Standard 的 checkpoint 原本存的被動句行號（56、235、318），在 [[Task 33]] 拿掉 4 行之後就變成 stale 了；這次重存成目前的 53、232、315。
   3. `check_ste.py` 的複數片語限制這次又碰到一次（technical terms），和 2.6 記的一樣。
 
 **2026-10-13 做了什麼：第 4 步**（commit `ffd16e4`、`cbf93d6`、`692b3ef`）
 
-做之前分兩輪問了 7 個問題，決定如下：範本裡會被 gen-skill 抄進每個新 skill 的共用句子，一樣改寫成 STE；範本中的 this file、this skill、this `SKILL.md` 指的是照範本寫出來的檔案，保留不改，不套 House Rule 7；save 保留，當 technical verb；depend 加進 ste-custom.md；粗體開頭改寫成 STE、保留粗體；先 SKILL-tmp、後 README-tmp，各自一個 commit。
-已寫好的 skill 不受影響：Task 32 取代範本之後，由它的「範本的後續」讓各 skill 的共用句子跟上。
+做之前分兩輪問了 7 個問題，決定如下：template 裡會被 gen-skill 抄進每個新 skill 的共用句子，一樣改寫成 STE；template 中的 this file、this skill、this `SKILL.md` 指的是照 template 寫出來的檔案，保留不改，不套 House Rule 7；save 保留，當 technical verb；depend 加進 ste-custom.md；粗體開頭改寫成 STE、保留粗體；先 SKILL-tmp、後 README-tmp，各自一個 commit。
+已寫好的 skill 不受影響：Task 32 取代 template 之後，由它的「template 的後續」讓各 skill 的共用句子跟上。
 
 - **ste-custom.md 加 depend**（commit `ffd16e4`）：表格與中文版各加一列 depend（v，詞形 depends、depended、depending）。
   清單一改，指紋從 `36190b0228ae` 變成 `2c858ad55ffc`；宣告 `[[ste-custom]]` 的 5 份草稿（DFD、RSDC-Standard、tw-keep-english、report-md-rules、md-style）都沒有用到 depend，`run step 3` 重查 PASS 並重記，中文版只改檔頭那一行，判定 INCREMENTAL，`diff_md.py --verify` 通過。
@@ -281,7 +326,7 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
     中文版也是先寫、才跑 Step 1 的兩支 script；它是新檔，沒有基準，所以判定一樣是 FULL。
 - **一句一行**：兩組都用 reformat-md 在副本上試轉，四份都沒有改變。
 - **審核時可以留意的地方**：行號是草稿的。
-  1. SKILL-tmp-ste 第 6–11 行：檔頭引用區與註記放在 frontmatter 之後；取代範本時要決定它們怎麼處理，見順帶發現 1。
+  1. SKILL-tmp-ste 第 6–11 行：檔頭引用區與註記放在 frontmatter 之後；取代 template 時要決定它們怎麼處理，見順帶發現 1。
   2. SKILL-tmp-ste 第 15–17 行：「a term defined but never used is drift waiting to happen」寫成「the definition of the term can become incorrect when the skill changes」。
   3. SKILL-tmp-ste 第 49–51 行：「Must run workflow step by step」寫成「Do the workflow one step at a time」；「**Honour a `run step N` selector**」寫成「**Obey a `run step N` selector**」，honour 是英式拼法，也不在字典裡。
   4. SKILL-tmp-ste 第 55–63 行：「**Every JSON … has exactly one writer step.**」那一條改寫後有 10 句，超過一段 6 句的上限，所以分成兩個條列，第 61–63 行另成一條，說明原因。
@@ -298,14 +343,22 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
   14. README-tmp-ste 第 170–172 行：「no failure」寫成「the two checks show no `[FAIL]` line」，「every check passes」寫成「each check shows no problem」，因為 pass 當動詞不是核准字。
   15. 兩份：this file、this skill、this `SKILL.md` 照使用者的選擇保留；fenced block 裡的文字照 House Rule 1 照抄，所以不是 STE。
 - **順帶發現**：
-  1. 兩份範本草稿的檔頭混了兩種依賴：README-tmp 原本的 9 行，是照範本寫出的 README 的依賴；草稿加上的 PDF 與 `[[ste-custom]]` 兩行與檔頭註記，SKILL-tmp-ste 的也一樣，則是範本這份 STE 檔自己的依賴。
-     Task 32 取代範本之後，gen-skill 會把這些行一起抄進每個新 skill；要決定取代時拿掉它們，或讓 gen-skill 不抄，可以列入 [[Task 32]] 的「範本的後續」。
+  1. 兩份 template 草稿的檔頭混了兩種依賴：README-tmp 原本的 9 行，是照 template 寫出的 README 的依賴；草稿加上的 PDF 與 `[[ste-custom]]` 兩行與檔頭註記，SKILL-tmp-ste 的也一樣，則是 template 這份 STE 檔自己的依賴。
+     Task 32 取代 template 之後，gen-skill 會把這些行一起抄進每個新 skill；要決定取代時拿掉它們，或讓 gen-skill 不抄，可以列入 [[Task 32]] 的「template 的後續」。
   2. `check_ste.py` 又碰到兩個限制：
      - 判斷 technical word 有沒有用到時，只認 -s 與 -es 的形式，不認 -ed；只用到 parsed 的檔案，會被報成「technical words listed but never used」。
        這次改寫成 parses 避開。
      - 它移除含空格的 technical word 片語時，順序不固定；重疊的片語，例如 data file 與 raw data 遇上 raw data file，會讓結果隨每次執行而不同。
        這次改寫成不重疊的說法。
   3. 原檔中文版 SKILL-tmp-tw 把 script 譯成「腳本」、canonical skill invocation 譯成「標準化的 skill 叫用方式」，都是 keep-English 清單標記的譯法；草稿的中文版照清單留了英文，取代之後這些會一起消失。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
@@ -314,32 +367,32 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
 由 asd-ste 修改這兩份草稿、跑 `check_ste.py`，再由 chinese skill 更新草稿的中文版：
 
 - **版本號是「規則的版本」**：評估過 261010 這類版本號存在的理由之後決定保留它，但只有規則改變才升版；措辭、格式、翻譯與 STE 改寫都不升版。
-  這次的 STE 改寫因此維持 261010，兩份 RSDC 範本記的版本也不必改。
+  這次的 STE 改寫因此維持 261010，兩份 RSDC template 記的版本也不必改。
 - **Version 行**：RSDC-Standard 的草稿寫成「**Version**: The version of RSDC-Standard.md is 261010.」，`check_rsdc.py --standard` 讀不到版本號，要改成「**Version**: 261010.」。
 - **版本規則句**：標準說「改版時只更新版本行並加一節」，DFD 說「本文件的任何改動都是標準的新版本」；兩句都改成只有規則改變才升版，其他修改保留版本，並在該版的一節註明。
 - **Changes in This Version**：在 261010 一節最前面加一條，說明文字已改寫成 STE（涵蓋 DFD），規則沒有改變。
 
 **要做的**
 
-1. ✅ DFD 與 RSDC-Standard：請 asd-ste 照上一段修改兩份草稿，chinese skill 更新它們的中文版（2026-10-12 完成，見下）。
-2. ✅ rules 的 6 份：逐份交給 asd-ste 產生草稿，再由 chinese skill 寫草稿的中文版（2026-10-12 完成）。
-   依行數由短到長，一份一步；每一步完成時打 ✅ 並附 commit，6 份都完成再在第 2 步打 ✅。
-   - **2.1 ✅ report-yaml-rules**（17 行，`2828bd5`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
-     asd-ste 的 README 與中文版記錄它的指紋（2 份）；asd-ste 的 `save_step.py` 照它寫 YAML checkpoint。
-   - **2.2 ✅ scratch-rules**（27 行，`1ac3459`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
-     check-skill 的 README 與中文版記錄它的指紋（2 份）。
-   - **2.3 ✅ skill-writing**（28 行，`85d6cd3`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
-     asd-ste、check-skill、gen-skill 的 README 與中文版記錄它的指紋（6 份）；`skills/CLAUDE.md` 要求改 skill 之前先讀它。
-   - **2.4 ✅ tools**（54 行，`fcc9ff4`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
-     沒有文件記錄它的指紋；是 [[Task 19]] 交來的那一組，原檔還不是一句一行，草稿寫成 STE 時就一句一行。
-   - **2.5 ✅ report-md-rules**（61 行，`7f3614d`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
-     沒有文件記錄它的指紋；InvestForge 的 report-cash-level 與 report-gross-margin 的 `gen_report.py` 照它寫報告的檔頭。
-   - **2.6 ✅ md-style**（76 行，`15aae9d`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
-     asd-ste、check-skill、gen-skill 的 README 與中文版記錄它的指紋（6 份）。
-     reformat-md 的 Step 0 會讀它，逐條對照「Transforms applied by reformat_md.py」一節的 10 個編號與腳本的轉換；草稿要保留這 10 個編號，一條對一條。
-3. ✅ references 的 tw-keep-english（108 行，`dd12730`）：同上；中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-13 完成，見下。
-   Task 34 為它加了 26 個詞，原檔從 82 行變成 108 行。
-4. ✅ templates 的 README-tmp 與 SKILL-tmp：同上；草稿與草稿中文版 2026-10-13 完成（SKILL-tmp `cbf93d6`、README-tmp `692b3ef`），見下。
+- ✅ Step 1 - ✅ DFD 與 RSDC-Standard：請 asd-ste 照上一段修改兩份草稿，chinese skill 更新它們的中文版（2026-10-12 完成，見下）。
+- ✅ Step 2 - ✅ rules 的 6 份：逐份交給 asd-ste 產生草稿，再由 chinese skill 寫草稿的中文版（2026-10-12 完成）。
+  依行數由短到長，一份一步；每一步完成時打 ✅ 並附 commit，6 份都完成再在第 2 步打 ✅。
+  - **2.1 ✅ report-yaml-rules**（17 行，`2828bd5`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
+    asd-ste 的 README 與中文版記錄它的指紋（2 份）；asd-ste 的 `save_step.py` 照它寫 YAML checkpoint。
+  - **2.2 ✅ scratch-rules**（27 行，`1ac3459`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
+    check-skill 的 README 與中文版記錄它的指紋（2 份）。
+  - **2.3 ✅ skill-writing**（28 行，`85d6cd3`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
+    asd-ste、check-skill、gen-skill 的 README 與中文版記錄它的指紋（6 份）；`skills/CLAUDE.md` 要求改 skill 之前先讀它。
+  - **2.4 ✅ tools**（54 行，`fcc9ff4`）：有中文版；草稿與草稿中文版 2026-10-12 完成，見下。
+    沒有文件記錄它的指紋；是 [[Task 19]] 交來的那一組，原檔還不是一句一行，草稿寫成 STE 時就一句一行。
+  - **2.5 ✅ report-md-rules**（61 行，`7f3614d`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
+    沒有文件記錄它的指紋；InvestForge 的 report-cash-level 與 report-gross-margin 的 `gen_report.py` 照它寫報告的檔頭。
+  - **2.6 ✅ md-style**（76 行，`15aae9d`）：中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-12 完成，見下。
+    asd-ste、check-skill、gen-skill 的 README 與中文版記錄它的指紋（6 份）。
+    reformat-md 的 Step 0 會讀它，逐條對照「Transforms applied by reformat_md.py」一節的 10 個編號與 script 的轉換；草稿要保留這 10 個編號，一條對一條。
+- ✅ Step 3 - ✅ references 的 tw-keep-english（108 行，`dd12730`）：同上；中文版已由 Task 34 寫出（2026-10-12）；草稿與草稿中文版 2026-10-13 完成，見下。
+  Task 34 為它加了 26 個詞，原檔從 82 行變成 108 行。
+- ✅ Step 4 - ✅ templates 的 README-tmp 與 SKILL-tmp：同上；草稿與草稿中文版 2026-10-13 完成（SKILL-tmp `cbf93d6`、README-tmp `692b3ef`），見下。
 
 ## 5. 驗證
 
@@ -348,58 +401,106 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
 - 每一份草稿：`check_ste.py` 沒有 FAIL，草稿與中文版的 `check_parity.py` 0 failure，一句一行。
 - 2026-10-13 第 4 步完成之後，11 份全部重驗一次：`check_ste.py` 都 PASS；`check_parity.py` 都 0 failure，warning 只有 RSDC-Standard 的「元數據」與 tw-keep-english 表格裡的譯法；用 reformat-md 在副本上試轉，22 份都沒有改變；`depends_on.py check` 都 UNCHANGED，README-tmp 除外，它的 `{COMMON_PATH}` 連結要 `--config` 才讀得到，原檔也一樣。
 
-## 6. 與其他 task 的關係
-
-**與其他 task 的關係**
-
-- [[Task 32]]：依賴本 task——它逐份審核這裡產生的草稿，通過後由 asd-ste 取代原檔。
-- [[Task 33]]：本 task 依賴它，2026-10-12 已完成——原檔與兩份現有的草稿都已沒有指向中文版的那一句，其餘的草稿產生時也不必寫這一句。
-- [[Task 34]]：本 task 依賴它——原本沒有中文版的 4 份，由它先寫出原檔的中文版；2026-10-12 已完成。
-- [[Task 23]]：建立 asd-ste，本 task 用它產生草稿。
-- [[Task 19]]：`RSDC-Standard-ste` 與 `tools` 兩組改由本 task 處理。
-- [[Task 25]]：會改 `check_ste.py` 對 `___X___` 的處理；範本用的是 `{X}`，不受影響。
-- [[Task 26]]：決定 ASD-STE100 的 PDF 是否留在 git；草稿的檔頭連到它，PDF 若只移出 git、仍留在磁碟上，連結照樣找得到。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-06
-
-- [[Task 100.4]] 刪掉 scratch-rules.md 與 report-yaml-rules.md，本檔連到它們的連結改成純文字的檔名。
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-19
-
-- 表格裡 README-tmp（[[Task 32.10]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
-- 照 keep-English list，1 處譯成中文的 pairing line 改成英文，意思沒有改（[[Task 68]]）。
-- 表格裡 SKILL-tmp（[[Task 32.11]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
-
-### 2026-10-18
-
-- 表格裡 tw-keep-english（[[Task 32.3]]）、report-md-rules（[[Task 32.5]]）、report-yaml-rules（[[Task 32.6]]）、scratch-rules（[[Task 32.7]]）、skill-writing（[[Task 32.8]]）與 tools（[[Task 32.9]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
-- 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
-
-### 2026-10-16
-
-- 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
-
-### 2026-10-14
-
-- RSDC-Standard 與 md-style 的 STE 草稿與草稿中文版取代了原檔。
-
-### 2026-10-13
-
-- DFD 的 STE 草稿與草稿中文版取代了原檔。
-- 完成第 3 步（tw-keep-english）與第 4 步（SKILL-tmp、README-tmp）。
-- 11 份全部重驗一次。
+## 7. 日誌
 
 ### 2026-10-12
 
-- 提出：列出 `.github/common` 底下的 md 檔，決定逐份產生 STE 草稿與草稿中文版。
-- 完成第 1 步（DFD 與 RSDC-Standard 的草稿改好）與第 2 步的 6 份 rules。
+#### 當天摘要
+
+- 提出
+  - 提出：列出 `.github/common` 底下的 md 檔，決定逐份產生 STE 草稿與草稿中文版。
+- 第 1、2 步
+  - 完成第 1 步（DFD 與 RSDC-Standard 的草稿改好）與第 2 步的 6 份 rules。
+
+#### 當天成果
+
+- 狀態：進行中——第 1 步與第 2 步的 6 份 rules 完成，第 3、4 步還沒做。
+
+### 2026-10-13
+
+#### 當天摘要
+
+- DFD 取代原檔
+  - DFD 的 STE 草稿與草稿中文版取代了原檔。
+- 第 3、4 步
+  - 完成第 3 步（tw-keep-english）與第 4 步（SKILL-tmp、README-tmp）。
+- 重驗
+  - 11 份全部重驗一次。
+
+#### 當天成果
+
+- 狀態：完成——第 3、4 步完成，11 份原檔的 STE 草稿與草稿中文版都已產生並重驗，可以交給 [[Task 32]] 審核。
+
+### 2026-10-14
+
+#### 當天摘要
+
+- RSDC-Standard 與 md-style 取代原檔
+  - RSDC-Standard 與 md-style 的 STE 草稿與草稿中文版取代了原檔。
+
+#### 當天成果
+
+- 狀態：完成——11 份草稿都已產生；RSDC-Standard 與 md-style 的草稿與草稿中文版取代了原檔。
+
+### 2026-10-16
+
+#### 當天摘要
+
+- 重排格式
+  - 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 改連結
+  - 表格裡 tw-keep-english（[[Task 32.3]]）、report-md-rules（[[Task 32.5]]）、report-yaml-rules（[[Task 32.6]]）、scratch-rules（[[Task 32.7]]）、skill-writing（[[Task 32.8]]）與 tools（[[Task 32.9]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
+  - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+### 2026-10-19
+
+#### 當天摘要
+
+- 改連結
+  - 表格裡 README-tmp（[[Task 32.10]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
+  - 表格裡 SKILL-tmp（[[Task 32.11]]）的草稿已取代原檔，指向草稿的連結改成行內程式碼。
+- 改 pairing line
+  - 照 keep-English list，1 處譯成中文的 pairing line 改成英文，意思沒有改（[[Task 68]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+### 2026-11-06
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 100.4]] 刪掉 scratch-rules.md 與 report-yaml-rules.md，本檔連到它們的連結改成純文字的檔名。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。

@@ -1,10 +1,10 @@
 # Skill Writing Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: action, criterion, Dataflow, definition, file, glossary, line, link, natural language, noun, question, script, section, sentence, skill, summary, term, text, twin.
+> Technical words: action, criterion, Dataflow, definition, file, glossary, line, link, LLM, natural language, noun, question, script, section, sentence, skill, summary, term, text, token, twin.
 
 These rules tell how to write the `SKILL.md` and the `README.md` of a skill.
 You use these rules when you write a skill, not when you operate a skill.
@@ -42,6 +42,9 @@ Thus, a `SKILL.md` does not contain these rules.
   If the same line is below most of the steps, it gives no information.
   Also, the Purpose of a step usually gives the same cause.
   The section "Files Each Step Uses" of the `README.md` gives this information.
+- **A program that a skill operates does not use an LLM.**
+  If a step needs an LLM, the agent does the step by the instructions of `SKILL.md`.
+  Thus, a program always gives the same output for the same input, and a run of the program uses no tokens.
 - **Each step has a Purpose**: one sentence that gives the cause to have this step.
   That is, it tells how the skill becomes worse if you put the step and an adjacent step together.
   The Purpose is not a summary of the work of the step, because the instructions of the step give that information.

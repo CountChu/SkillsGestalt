@@ -1,30 +1,27 @@
 # DFD
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-13`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: black, blue, box, caller, catalog, cylinder, defect, diagram, document, dotted arrow, dotted line, edit, file, flag, hexagon, legend, line, mermaid, operating system, parallelogram, parameter, query, section, setting, two-headed arrow, user, writer.
+> Technical words: agent, black, blue, box, caller, catalog, cylinder, defect, diagram, document, dotted arrow, dotted line, double-edged box, flag, hexagon, legend, line, mermaid, operating system, parallelogram, parameter, query, section, setting, skill, table, two-headed arrow, user, writer.
 
 A DFD (data flow diagram) shows how data moves through the processes of a flow.
 This document gives the items that are the same in all DFDs.
-These items are the types of data, the shapes, the lines, and the two defects to look for.
+These items are the shapes, the lines, and how a DFD shows the types of data and the two defects to look for.
+[data-types.md](data-types.md) gives the types of data and the defects.
 Thus, each document that shows a DFD refers to this document, and does not give these items again.
 The section that gives the rules for a flow also tells the items that the flow must contain.
 
 # Types of Data
 
-Each data item that a DFD shows is of one of three types, and of only one:
+Each data item that a DFD shows is of one of three types, and of only one: a record, an external input or one-run data.
+[data-types.md](data-types.md) gives these types.
 
-- A **record**: data that a process writes, and that the system keeps after the run that wrote it.
-  A record is only data that the system keeps.
-  The lines of a DFD show which data gets to a record.
+- The lines of a DFD show which data gets to a record.
   If a record can also be data that the system does not keep, the lines do not show which data the system keeps.
-- An **external input**: data that comes from a source external to the system, and that stays when a run ends.
-  An example is a file that the system only reads.
-  No process writes an external input, and the flow shows this.
-- **One-run data**: data that is there only during one run.
-  Its source is not important: it can be a request that a caller supplies, or a result that the system gives back.
+- No process writes an external input, and the DFD shows this.
 
 # Shapes
 
@@ -35,6 +32,10 @@ Each data item that a DFD shows is of one of three types, and of only one:
   The DFD shows a role in a fifth shape, with the data that the role reads and the data that it supplies.
   If the DFD does not show the role, an output that goes to the role has no end on the diagram.
   Also, an input that the role supplies has no source on the diagram.
+- **A process that runs a program of an RSDC system has a sixth shape.**
+  An example is a step of a skill that runs a program of a system.
+  The DFD does not show the data that the program reads and writes in the system.
+  The RSDC of the system gives this data in its read/write table, and the legend refers to that table.
 
 # Lines
 
@@ -54,7 +55,7 @@ Each data item that a DFD shows is of one of three types, and of only one:
   When one document refers to a different document, no data moves.
   Thus, the DFD shows no line between the two documents.
   If the DFD shows a line there, the line tells that a process reads data, but no process reads it.
-  Then a reader looks for data that is not there.
+  Then the person or the agent that reads the DFD looks for data that is not there.
 - Below the diagram, a legend identifies each shape and each type of line.
 
 # Example
@@ -93,6 +94,7 @@ How to read the diagram:
 - Flags are one-run data: Query and Results.
 - The cylinder, Search counts, is a record.
 - Rounded boxes are processes: Search, and Count the search.
+- A process that runs a program of an RSDC system is a double-edged box, `[["…"]]`, and the example has no such process.
 - Hexagons are roles external to the system.
   The User supplies the Query and reads the Results.
   The Editor changes the Catalog manually.
@@ -109,32 +111,10 @@ How to read the diagram:
 
 # What Counts as a Defect
 
-- **A record with more than one writer.**
-  Each record that the flow writes has one writer, and only one.
-  If necessary, divide a record into some records that each have one writer.
-  If a record has two writers, one process can operate again and erase the result of the other process.
-  The system does not tell you about this.
-  Only a record that processes edit in turn can have more than one writer, as the last item of this section tells.
-- **Data with no source.**
-  Each data item that a process reads must have one of these sources:
-  - It is an external input.
-  - A role external to the system supplies it.
-  - A process writes it.
+[data-types.md](data-types.md) gives the two defects to look for.
+A DFD shows them as follows:
 
-  If a data item has none of these sources, no process or role makes it.
-  You find this error only the first time that the data is missing.
-- **Not a defect: a record edited in turn.**
-  Some processes can edit one record in turn.
-  Then each process after the first one reads the record and also writes it.
-  The DFD shows this with a two-headed arrow.
-  Thus, each process adds to the record that the previous process left, and erases no part of it.
-
-  When the first writer also reads the record, the record was there before the flow started.
-  A process before the first writer can read the record.
-  That process reads the record in the condition that it found it, not the data that a subsequent process writes.
-
-  A record of this type causes one problem.
-  When its first writer operates again, it does again the work of the other processes.
-  Thus, the flow must tell the procedure for this condition:
-  - The first writer gets approval before it replaces the record.
-  - Or, the other processes operate again.
+- **A record with more than one writer**: lines from two or more processes write into the record.
+  It is not a defect when a two-headed arrow is between the record and each process after the first writer.
+  Then the processes change the record in turn.
+- **Data with no source**: a process reads data that is not an external input, and no line goes into that data from a role or a process.

@@ -1,24 +1,25 @@
 """Validate a Skill Source and print its step inventory.
 
 This is the design document's Source Scanner, as this skill implements it: its command-line
-contract is section 2.7 (CLI), and how it reaches its verdict section 3.2
+contract is section 2.8 (CLI), and how it reaches its verdict section 3.4
 (Execution Flow).
 
 The compile-skill design document accepts a Skill Source only as a `SKILL.md` directly inside a
 directory under a `skills` directory, with `Step N` headings under its `Workflow` section
-(sections 2.3, Exception Paths, and 2.4, Naming and Data Structures), and gives every Step Action
-a unique identifier (section 2.5, Step Identifier). This script decides that verdict and prints
+(sections 2.4, Exception Paths, and 2.5, Naming and Data Structures), and gives every Step Action
+a unique identifier (section 2.6, Step Identifier). This script decides that verdict and prints
 the inventory a compiler works from. It writes no file.
 
-It also prints the source fingerprint a compiled skill.py records as SOURCE_SHA256 (section 2.5,
-Source Fingerprint). source_fingerprint() is the one implementation of it:
-check_compiled.py imports it, so the value written at compile time and the value checked later
-can never be computed two different ways.
+It also prints the source fingerprint a compiled skill.py records as SOURCE_SHA256 (section 2.6,
+Source Fingerprint). source_text() and text_fingerprint() are the one implementation of it, and
+scan() takes the fingerprint from the very text it judges, read once: check_compiled.py judges a
+source through scan(), so the value written at compile time and the value checked later can never
+be computed two different ways, nor from two different reads.
 
 For each step it also lists the programs the step runs - every file name with a program extension
 inside the step's inline code or fenced blocks - and whether each is in the skill's directory. Which
 of a Deterministic step's work is core work and which a chore is a person's decision, not this
-script's (section 2.5, Core Work or Chore); this list only says where a
+script's (section 2.6, Core Work or Chore); this list only says where a
 program exists to be called.
 
 A relative --file is read from the root of the workspace - the nearest directory, from the
@@ -54,7 +55,7 @@ CODE_SPAN_RE = re.compile(r"(`+)(.+?)\1")
 PROGRAM_RE = re.compile(r"([\w.-]+\.(?:py|js|mjs|cjs|ts|sh|ps1|cmd|bat))(?![\w.])")
 SKIP_DIRS = {"__pycache__", "node_modules", ".git"}
 INVALID_EXIT = 2
-NO_VERDICT_EXIT = 64  # design document 2.7: no verdict, distinct from INVALID
+NO_VERDICT_EXIT = 64  # design document 2.8: no verdict, distinct from INVALID
 
 
 class Parser(argparse.ArgumentParser):
@@ -109,15 +110,24 @@ def split_frontmatter(text: str) -> tuple[dict | None, str | None]:
     return (data, None) if isinstance(data, dict) else (None, "frontmatter is not a mapping")
 
 
-def source_fingerprint(path: str | Path) -> str:
-    """SHA-256 of the text decoded as UTF-8, any BOM removed and line endings normalized to LF.
+def source_text(path: str | Path) -> str:
+    """The text of a file, read once: decoded as UTF-8, any BOM removed and line endings normalized to LF.
 
     Normalizing makes the fingerprint describe the text rather than the bytes, so a CRLF checkout
     of an unchanged SKILL.md is not mistaken for an edited one.
     """
     text = Path(path).read_bytes().decode("utf-8-sig")
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def text_fingerprint(text: str) -> str:
+    """SHA-256 of a text as source_text() returns it."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def source_fingerprint(path: str | Path) -> str:
+    """The fingerprint of a file: text_fingerprint() of its source_text()."""
+    return text_fingerprint(source_text(path))
 
 
 class NoWorkspace(Exception):
@@ -190,8 +200,9 @@ def scan(path: str | Path) -> Scan:
     if not result.shape_ok:
         result.errors.append(f"not a Skill Source path: expected .../skills/<name>/SKILL.md, got {p}")
 
-    text = p.read_text(encoding="utf-8-sig")
-    result.fingerprint = source_fingerprint(p)
+    # read once: the fingerprint describes exactly the text judged below (section 2.6)
+    text = source_text(p)
+    result.fingerprint = text_fingerprint(text)
     lines = text.splitlines()
     result.frontmatter, result.frontmatter_error = split_frontmatter(text)
     if result.frontmatter is None and result.frontmatter_error is None:

@@ -1,7 +1,7 @@
 # Run Data Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-06`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-06`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: agent, analysis, app, canonical skill invocation, checkpoint, clock, command, commit, data file, definition, design document, directory, efficiency, epoch, field, file, folder, format, git, handoff, handoff file, handoff files, heading, language, list, metadata, minute, model, noise, path, root, rounding, run, scratchpad, script, second, section, session, skill, temp dir, timestamp, title, untracked file, user, vault, wiki, wildcard, working data, working dir, workspace.
@@ -150,7 +150,7 @@ A run writes two types of data:
 
 ### Shared Data in `database\`
 
-- **`database\` at the root of the workspace contains data that many skills use, and that collects over many runs**, for example `database\tags.yaml`.
+- **`database\` at the root of the workspace contains data that many skills use, and that collects over many runs**, for example `database\skill-runs\`.
   A run adds to this data, or changes it.
   It does not make it again each time.
   Data that a run makes again each time for a different skill is a handoff file.

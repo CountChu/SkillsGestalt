@@ -4,7 +4,7 @@
  *
  * WHICH hub is not known here and must not become known here. The title, the
  * port and every button arrive through app.config.json, so two hubs are this
- * same file reading two different configs (design 2.10). Nothing below may be
+ * same file reading two different configs (design 2.11). Nothing below may be
  * specialised to whichever hub was built first.
  *
  * The buttons are rendered HERE, on the server, from app.config.json - not by a
@@ -13,7 +13,7 @@
  * client to fetch and nothing for it to render, so a label out of config can
  * never reach the DOM as anything but escaped text.
  *
- * A link may also be MOUNTED (design 2.9): the hub requires that app's app.js,
+ * A link may also be MOUNTED (design 2.10): the hub requires that app's app.js,
  * calls its createApp() once at startup, and routes the link's path to the
  * handler it returns - so the app answers on this port without its own server
  * being up. The prefix is stripped before the app sees the request, and a mount
@@ -22,7 +22,7 @@
  * A file:// link is rendered like any other button on purpose. A browser blocks
  * it from a page served over http and says nothing, but the hub cannot know how
  * the reader arrived, and the same link list may also be published as a page
- * opened straight off a share where that button works (design 2.7). The fact is
+ * opened straight off a share where that button works (design 2.8). The fact is
  * kept in /healthz instead, where it does not change the look.
  *
  * Node stdlib only - no npm install, no CDN, works offline.
@@ -51,10 +51,10 @@ function parseArgs(argv) {
   return out;
 }
 
-// Design 2.5: every one of these is required, and of its kind. Nothing is filled in.
+// Design 2.6: every one of these is required, and of its kind. Nothing is filled in.
 const CONFIG_FIELDS = ['title', 'port', 'links', 'assembledAt'];
 
-/** Read app.config.json and check it against design 2.5. It answers {app} or {problems}: a file
+/** Read app.config.json and check it against design 2.6. It answers {app} or {problems}: a file
  *  that is missing, is not JSON, lacks a field or holds one of another kind is never patched -
  *  each problem is named, for the caller to report. */
 function readAppConfig() {
@@ -77,12 +77,12 @@ function readAppConfig() {
 }
 
 function describeProblems(problems) {
-  return `${path.basename(APP_CONFIG)} breaks its schema (design 2.5):\n`
+  return `${path.basename(APP_CONFIG)} breaks its schema (design 2.6):\n`
          + problems.map((p) => `  ${p}`).join('\n') + '\n';
 }
 
 /** The options of this run, or null when app.config.json breaks its schema. An argument overrides
- *  a value for this run only; it never stands in for a field the file lacks (design 2.5). */
+ *  a value for this run only; it never stands in for a field the file lacks (design 2.6). */
 function resolveOptions() {
   const args = parseArgs(process.argv.slice(2));
   const { app, problems } = readAppConfig();
@@ -114,12 +114,12 @@ function schemeOf(href) {
   return m ? m[1].toLowerCase() : '';
 }
 
-// ----------------------------------------------------------------- mounts (design 2.8, 2.9) ---
+// ----------------------------------------------------------------- mounts (design 2.9, 2.10) ---
 
 // The hub's own routes. A mount prefix equal to one of these would shadow it, so it is refused.
 const RESERVED_PREFIXES = new Set(['/index.html', '/app.css', '/healthz']);
 
-/** A mounted entry's href is a path on this origin, and that path IS the prefix (design 2.6). */
+/** A mounted entry's href is a path on this origin, and that path IS the prefix (design 2.7). */
 function mountPrefix(href) {
   const raw = String(href || '').split('?')[0].split('#')[0];
   if (!raw.startsWith('/')) return null;
@@ -154,11 +154,11 @@ async function prepareMounts(links) {
       }
       const entry = path.join(m.appDir, 'app.js');
       if (!fs.existsSync(entry)) {
-        throw new Error(`no app.js in ${m.appDir} - that app is not mountable yet (design 2.9)`);
+        throw new Error(`no app.js in ${m.appDir} - that app is not mountable yet (design 2.10)`);
       }
       const mod = require(entry);
       if (typeof mod.createApp !== 'function') {
-        throw new Error(`${entry} exports no createApp(options) - see design 2.9`);
+        throw new Error(`${entry} exports no createApp(options) - see design 2.10`);
       }
       const handler = await mod.createApp({ mountedAt: m.prefix });
       if (typeof handler !== 'function') {
@@ -167,7 +167,7 @@ async function prepareMounts(links) {
       m.handler = handler;
       taken.set(m.prefix, m.label || m.appDir);
     } catch (err) {
-      // Design 2.9: preparing one mount cannot stop the hub or any other mount.
+      // Design 2.10: preparing one mount cannot stop the hub or any other mount.
       m.error = String(err && err.message ? err.message : err);
     }
     mounts.push(m);
@@ -240,7 +240,7 @@ function delegate(opt, m, req, res) {
     return send(res, 503, 'text/html; charset=utf-8', renderMountFailure(opt, m));
   }
   if (rawPath === m.prefix) {
-    // Design 2.8: without the trailing slash the app's relative URLs resolve above the mount.
+    // Design 2.9: without the trailing slash the app's relative URLs resolve above the mount.
     res.writeHead(308, { location: `${m.prefix}/${query}` });
     return res.end();
   }
@@ -259,8 +259,8 @@ function renderButtons(links) {
     return '    <p class="empty">No links configured. Add entries to this hub\'s link list '
            + 'and assemble it again.</p>';
   }
-  // Design 2.7: label, the URL verbatim, and the note when there is one. Every entry renders
-  // identically - a link this page cannot navigate to included (design 2.7), and a mount too.
+  // Design 2.8: label, the URL verbatim, and the note when there is one. Every entry renders
+  // identically - a link this page cannot navigate to included (design 2.8), and a mount too.
   return links.map((l) => {
     const note = l.note ? `\n      <span class="note">${esc(l.note)}</span>` : '';
     return `    <a href="${esc(l.href)}">
@@ -303,10 +303,10 @@ function send(res, code, type, body) {
 
 async function main() {
   const opt = resolveOptions();
-  if (!opt) return; // design 2.5: nothing is started on a configuration that breaks its schema
+  if (!opt) return; // design 2.6: nothing is started on a configuration that breaks its schema
 
   // Prepared once, at startup, so a mounted app's own setup failure is a startup fact rather
-  // than a surprise for whoever happens to arrive first (design 2.9).
+  // than a surprise for whoever happens to arrive first (design 2.10).
   const mounts = await prepareMounts(opt.links);
   const byPrefix = mounts.slice()
     .sort((a, b) => (b.prefix || '').length - (a.prefix || '').length);
@@ -319,7 +319,7 @@ async function main() {
     if (mount) return delegate(opt, mount, req, res);
 
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      // Design 2.7: a configuration change reaches the page on the next request, so the title and
+      // Design 2.8: a configuration change reaches the page on the next request, so the title and
       // the link list are read again here. A file that breaks its schema now is refused, named.
       const { app, problems } = readAppConfig();
       if (problems) return send(res, 500, 'text/plain; charset=utf-8', describeProblems(problems));
@@ -359,14 +359,14 @@ async function main() {
   });
 
   server.listen(opt.port, opt.host, () => {
-    // Design 2.10: a failure the hub was never handed must not be fatal either. A mounted app that
+    // Design 2.11: a failure the hub was never handed must not be fatal either. A mounted app that
     // throws on a later tick, or starts a promise and forgets to return it, gives delegate()
     // nothing to catch - the request it belonged to has already been answered. The runtime would
     // end the process, letting one app's loose end take down every other mount.
     //
     // Recorded and survived, never attributed: there is no request left to blame, and guessing
     // would be worse than saying so. The cost - continuing in a state the hub cannot vouch for -
-    // is accepted because the hub holds no data of its own (design 2.10).
+    // is accepted because the hub holds no data of its own (design 2.11).
     //
     // Installed HERE, not before listen: until the hub is actually serving there is nothing to
     // keep alive, and a startup failure must stay loud (design 4.1).

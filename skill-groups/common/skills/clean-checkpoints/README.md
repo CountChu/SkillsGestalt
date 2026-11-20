@@ -1,13 +1,13 @@
 # clean-checkpoints
 
-> [DFD.md](../../references/DFD.md)  `2026-11-12`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
 > [md-style.md](../../rules/md-style.md)  `2026-11-12`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-12`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-12`  `cb4e585a6fbc`
-> [chore-rules.md](../../rules/chore-rules.md)  `2026-11-12`  `bfd62b81486e`
-> [task-rules.md](../../rules/task-rules.md)  `2026-11-12`  `1f28de9855a4`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-12`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-12`  `549f2d3ba535`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [chore-rules.md](../../rules/chore-rules.md)  `2026-11-19`  `ccd9d58ff3a5`
+> [task-rules.md](../../rules/task-rules.md)  `2026-11-20`  `e1a8136a09cd`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
 
 This README.md tells about the parts of the clean-checkpoints skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -29,7 +29,8 @@ This section shows how a run changes its prompt into its outputs.
 It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
 
-The name of each step is the same as its heading, with its number, thus each reader knows which step a box identifies.
+The name of each step is the same as its heading, with its number.
+Thus, the person or the agent that reads the document knows which step a box identifies.
 The diagram shows only the data that a step reads or writes when it runs.
 
 ```mermaid

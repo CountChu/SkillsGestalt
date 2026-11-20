@@ -1,0 +1,361 @@
+---
+name: c4
+description: >-
+  從一個 app 的原始碼畫出它的 C4 model，絕不從它的 RSDC 畫——people、external system、container、component、relationship、person 啟動的每個動作各一個 dynamic flow，以及部署，每個 element 都引用它所來自的檔案；原始碼與先前的執行都沒給部署時，詢問部署方式；以英文的 Structurizr DSL 把 workspace.dsl 寫進 app 的 docs/c4（skill 則是 references/c4）或 prompt 指名的目錄，id 取自原始碼，更新時保留每個 element 的名稱，並列出新增、刪除與改名的部分；以本機的 structurizr validate 與 inspect 檢查它，並從它的 JSON 匯出計算每個 view；把每個 view 以 mermaid 匯出到 views/；在背景開 Structurizr local，它會加上 workspace.json 與 .structurizr。只在 macOS 與 Linux 上執行。用來為一個 app，或為一個 skill 執行的程式，畫 C4 model、架構圖、system context、container、component、dynamic 或 deployment 圖，或 Structurizr 圖。
+---
+
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
+任一份改了某節，另一份必須在同一次執行中一起改。
+
+# TERMINOLOGY
+
+每個 skill 都以相同的定義使用這些 term。
+
+- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
+- **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
+  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
+- **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
+  在本 skill 中，它是 Checkpoint Dir，由 **CONFIGURATION** 給出。
+  skill 不移除它。
+- **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
+- **Step file** — Working Dir 中的 `step_{N}.yaml`。
+  每個 step 都把它的輸出寫在那裡。
+  因此，後續的 step 讀取這些輸出，而不必再算一次。
+- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+  分析一個 skill 的效率時使用它。
+
+# DEDICATED TERMINOLOGY
+
+只有本 skill 使用的 term。
+
+- **app** — prompt 指名的目錄：一個 app 的根目錄，例如 `InvFinSight`，或一個 skill 的目錄，裡面有它的 `SKILL.md`。
+  model 畫的是它的原始碼：對 skill 而言，是 skill 執行的程式，而不是它的 step。
+- **C4 Dir** — 存放 **workspace file** 與 **view files** 的目錄：prompt 在 **app** 之後指名的目錄；否則 app 中是 `docs\c4\`，skill 中是 `references\c4\`。
+  另一個 skill 的 RSDC 不在 **app** 裡時，它就指名一個，讓 model 在 RSDC 旁邊。
+  Structurizr local 也在那裡加上它的 `workspace.json` 與 `.structurizr\`。
+- **workspace file** — **C4 Dir** 中的 `workspace.dsl`：以 Structurizr DSL 寫成的 C4 model 與它的各個 view。
+- **previous workspace file** — Working Dir 中的 `previous.dsl`：Step 0 找到的 **workspace file**，在這次執行重寫它之前的樣子。
+  第一次執行沒有它。
+- **view files** — **C4 Dir** 中的目錄 `views\`：每個 view 一個 `structurizr-<key>.mmd`，也就是 `structurizr export -format mermaid` 寫出的 mermaid 圖。
+  另一個 skill 把它們原封不動地嵌進 RSDC。
+- **model file** — Working Dir 中的 `model.yaml`：Step 1 從 **app** 的原始碼讀出的 C4 model，在寫任何 DSL 之前。
+  每一項都有一個 `id`，即 **workspace file** 使用的 identifier，以及一個 `source`，即它所來自的 app 檔案從 app 根目錄起的路徑；兩個以上的路徑以 `, ` 分隔。
+  它的鍵是：
+  - `system`：`id`、`name`、`description`、`source`。
+  - `people` 與 `externals`：`id`、`name`、`description`、`source` 的清單；external system 也可以有 `technology`。
+  - `containers`：`id`、`name`、`description`、`technology`、`store`（資料檔或資料庫為 true）、`source` 與 `components` 的清單，`components` 是 `id`、`name`、`description`、`technology`、`source` 的清單。
+  - `relationships`：`from`、`to`、`phrase`、`technology`、`source` 的清單，其中 `from` 與 `to` 是階層式 identifier，例如 `invFinSight.scripts.fetchReport`。
+  - `flows`：`key`、`title`、`action`、`source` 與 `steps` 的清單，`steps` 是 `from`、`to`、`phrase` 的清單。
+  - `deployment`：`found`（true 或 false）；為 true 時，另有 `source` 與 `environments`，`environments` 是 `name` 與 `nodes` 的清單，每個 node 有 `name`、`description`、`technology`、`containers` 與 `children`。
+- **modeling rules** — reference `c4-modeling-rules.md`：app 的原始碼怎麼變成 C4 model，以及 **workspace file** 怎麼寫。
+- **DSL Checker** — script `check_dsl.py`，以本機的 structurizr 指令檢查 **workspace file**，並拿它比對 **previous workspace file**。
+- **finding** — `structurizr inspect` 的一行：一個等級、一條規則與一則訊息，例如 `ERROR | model.relationship.technology | …`。
+- **changes** — **DSL Checker** 找到的、相對於 **previous workspace file** 的變更：新增、刪除與改名的 element，以及新增與刪除的 relationship。
+- **Viewer Opener** — script `open_viewer.py`，在 Structurizr local 中開啟 **C4 Dir**。
+
+# CONFIGURATION
+
+本 skill 在一次執行中所使用的值。
+
+執行時讀取或執行的輸入與工具：
+
+- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
+- **DSL Checker** — `{skillGroups.common}\skills\c4\scripts\check_dsl.py`。
+- **Viewer Opener** — `{skillGroups.common}\skills\c4\scripts\open_viewer.py`。
+- **modeling rules** — `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`。
+- **structurizr** — `structurizr` 指令，以 Homebrew 的 `brew install structurizr` 安裝；它需要 Java。
+- **process tools** — **Viewer Opener** 執行的 `ps` 與 `lsof`；macOS 內建，Linux 需要安裝 `lsof` 套件。
+- **app** — prompt 指名的目錄，以及它的原始碼。
+
+一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
+
+- **Working Dir** — Checkpoint Dir，`checkpoints\c4\{yymmdd}.{N}\`。
+  它存放 step 檔、**model file**、**previous workspace file**、附有每個 structurizr 指令輸出的 `check.json`，以及 `viewer.json` 與 `viewer.log`。
+
+最後的輸出，人、另一個 skill 或之後的分析會讀它：
+
+- **Run record** — `database\skill-runs\c4\{yymmdd}.{N}.yaml`。
+- **workspace file** — **C4 Dir** 中的 `workspace.dsl`。
+- **view files** — **C4 Dir** 中的 `views\`。
+
+# MUST FOLLOW
+
+- 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
+- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
+  從每一個先前 step 的 step 檔讀取它的輸出。
+  不要執行後續的 step。
+- **本 skill 只在 macOS 與 Linux 上執行。**
+  **Viewer Opener** 以 **process tools** 找出執行中的伺服器，並在獨立的 session 中啟動伺服器，而 Windows 沒有這種 session。
+- **本 skill 不產出 MD report。**
+  它的產物是 **workspace file**、**view files**，以及 Structurizr local 顯示的圖。
+- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
+  產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
+  後續做出決定的 step，把決定寫進它自己的 step 檔。
+  它不在另一個 step 寫的檔案中新增、修改或刪除任何鍵。
+  即使後續 step 的決定取代了那份檔案中的資料，這條規則也同樣適用。
+- 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
+  例如，一次 `run step 1` 會把整份 **model file** 重寫一次。
+  這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
+- **只讀 app 的原始碼。**
+  不要讀 RSDC 或它的 twin，即使 app 有 RSDC 也一樣：RSDC 會嵌入 **view files**，從 RSDC 讀出的 model 只會把 RSDC 抄回 model 裡。
+- **原始碼沒給的東西，一律不放進 model。**
+  **model file** 的每一項都有 `source`，也就是它所來自的 app 檔案，**workspace file** 把它保留成每個 element 的 property `source`。
+  背後沒有任何檔案的 element、relationship 或 deployment node，是被畫成事實的猜測。
+- **描述、動詞片語、view 的標題與註解都用英文寫。**
+- **更新時，保留使用者在已有的 workspace file 中定下的東西：每個 element 的名稱，以及原始碼沒給部署時的部署。**
+  element 的 id 取自原始碼，不會改變，而使用者可能已經給這個 element 取了 RSDC 用的名稱，或在先前的執行中給了部署。
+- **只以本機的 structurizr 指令檢查 workspace file。**
+  不要把 DSL 送到遠端伺服器，例如 Structurizr MCP 伺服器：DSL 寫出一個 system 可能不公開的各個部分。
+- **在 skill 停止之前，顯示 run record 的路徑。**
+  只顯示路徑，不要顯示它的內容。
+  把它寫成點一下就能開啟的 Markdown 連結，連結目標從 workspace 起算，以正斜線作為分隔符號：`[{yymmdd}.{N}.yaml](database/skill-runs/c4/{yymmdd}.{N}.yaml)`。
+  不要寫成 inline code 或純文字。
+  每一次執行都要這樣做，只有一個 step 的執行也一樣，例如 `run step 0`。
+
+# Prompt Examples
+
+
+## Prompt 1
+
+```
+/c4
+../InvestForge/InvFinSight
+```
+
+## Prompt 2
+
+```
+/c4
+../InvestForge/InvFinSight
+run step 4
+```
+
+## Prompt 3
+
+```
+/c4
+../InvestForge/.claude/skills/check-stop-price
+```
+
+## Prompt 4
+
+```
+/c4
+skill-groups/common/skills/imp-home/server
+skill-groups/common/skills/imp-home/references/c4
+```
+
+## Prompt 5
+
+```
+幫 InvFinSight 畫 C4 圖，用 Structurizr 看
+```
+
+
+# Workflow
+
+## Step 0 - Warmup
+
+- 找出 `{python}`，也就是 workspace 根目錄 `.venv` 的 Python。
+  macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
+  後面 step 的每個 script 都以 `{python}` 執行。
+  每個指令都在新的 shell 裡執行，新的 shell 不會沿用另一個指令啟動的 `.venv`。
+  workspace 沒有 `.venv` 時，停下來。
+  請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
+
+- 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
+  - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
+    本 skill 的目錄是 `{skillGroups.common}\skills\c4\`。
+  - 把本 `SKILL.md` 中的每一個 `{skillGroups.common}`，換成你找到的值。
+    指令中與每一個連結目標中也要這樣做。
+  - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
+
+- 執行 workflow 之前，確認下列 script 與檔案都在。
+  - `{skillGroups.common}\skills\c4\scripts\check_dsl.py`
+  - `{skillGroups.common}\skills\c4\scripts\open_viewer.py`
+  - `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`
+
+- 在 Windows 上，停止，並告訴使用者本 skill 只在 macOS 與 Linux 上執行。
+  確認 **process tools** 能運作：`lsof -v` 會印出版本。
+  如果不能，停止，並請使用者安裝 `lsof` 套件。
+
+- 確認 `structurizr` 指令能運作：`structurizr version` 會印出版本。
+  如果不能，停止，並請使用者以 `brew install structurizr` 安裝它。
+  不要為了看說明而執行 `structurizr local help` 或其他指令：`structurizr local` 會以下一個引數作為目錄，啟動一個伺服器。
+
+- prompt 符合 **Prompt Examples** 中的某一個例子。
+  解析它，並找出這些項目：
+  - **app** 的路徑：一個目錄。
+    Prompt 5 指名的是一個 app 而不是路徑：找出那個 app 的目錄，並請使用者確認路徑。
+  - **C4 Dir** 的路徑，當 **app** 的下一行是一個目錄、而不是 `run step N` 選擇子時，如 Prompt 4。
+  - 一個 `run step N` 選擇子，當 prompt 有它時。
+
+- 如果 **app** 不是一個目錄，告訴使用者，並停止。
+  如果它有 `SKILL.md`，它就是一個 skill，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `references\c4\`。
+  如果沒有，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `docs\c4\`。
+  prompt 指名的 **C4 Dir** 不存在時，建立這個目錄。
+
+- 保存 canonical skill invocation，讓後續的 step 可以參照它。
+
+- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+
+- 如果 **workspace file** 在 **C4 Dir** 中，把它複製到 Working Dir，作為 **previous workspace file**。
+
+- 保存 `step_0.yaml`，內含：`app`，**app** 的絕對路徑；`kind`，`app` 或 `skill`；`c4_dir`，**C4 Dir** 的絕對路徑；`workspace_file`，**workspace file** 的絕對路徑；`previous`，**previous workspace file** 的絕對路徑，或 `null`；以及 `prompt`，canonical skill invocation。
+  把這個 step 加進 run record。
+
+
+## Step 1 - Read the source into a model
+
+- 讀取 `step_0.yaml`。
+  讀取 **modeling rules** 的「From the Source to a C4 Model」一節。
+  然後照那一節所說，讀取 **app** 的原始碼。
+
+- 照 **modeling rules** 所說，給你寫的每一項它的 `source`、`id` 與 `name`，並寫出它的描述或動詞片語。
+
+- 寫出 **model file**：
+  1. `system`、`people` 與 `externals`。
+  2. `containers`：每個執行期與每個資料儲存各一個，連同 **modeling rules** 所說的 component。
+  3. `relationships`：程式碼做的各次呼叫、讀取與寫入。
+  4. `flows`：person 啟動的每個動作各一個 flow，連同它的各個 step，照 **modeling rules** 所說；沒有 flow 的動作寫進 step 檔的 `no_flow`。
+  5. `deployment`：原始碼說了 app 在哪裡執行時，`found: true`，連同各個 environment 與它們的 node；否則 `found: false`。
+
+- **model file** 的每個字串都加上雙引號。
+  沒有引號的字串，YAML 解析器會在 `{...}` 裡的逗號處與空格後的 `#` 處截斷它，而且不報錯。
+
+- 給使用者看 model 的表：每個 container 一列，附它的 technology、它的 component 與它的 `source`。
+  在表下，顯示 people、external system、relationship 與 flow 的數目，以及原始碼是否給出部署。
+
+- 保存 `step_1.yaml`，內含：`model`（**model file** 的路徑）、`counts`（model 每個鍵的數目）、`no_flow`（每一個沒有 flow 的動作，附原因），以及 `deployment_found`（true 或 false）。
+  把這個 step 加進 run record。
+
+
+## Step 2 - Write the workspace file
+
+- 讀取 `step_0.yaml` 與 **model file**。
+  讀取 **modeling rules** 的「Writing the DSL」一節。
+
+- 如果 **workspace file** 在 **C4 Dir** 中，在重寫它之前讀取它：它每個 element 的 identifier 與名稱、這些 element 是否有 property `source`、它的 deployment environment，以及它的 software system 的 property `deployment`。
+  照 **modeling rules** 的「Updating a Workspace File」所說保留它們。
+
+- 照 **modeling rules** 所說，在 **C4 Dir** 中寫出 **workspace file**：
+  1. **workspace file** 的 `workspace` 區塊帶有 system 的名稱，以及 `system` 的描述。
+  2. `model` 區塊帶有 **model file** 的每一項，以它的 `id` 作為 identifier，並帶有一個寫著它 `source` 的 `properties` 區塊。
+     資料儲存的 container 帶 tag `"Database"`，每個 external system 帶 tag `"External System"`。
+  3. 部署是 **model file** 的那一個，或 **modeling rules** 的「Updating a Workspace File」保留的那一個；沒有部署時，由 Step 3 詢問。
+  4. 各個 view 的順序、key 與標題，照 **modeling rules** 所給。
+  5. 每一組 element 與 relationship 的上方，以 `//` 註解寫出這一組的名稱。
+
+- 跑完 `run step 2` 之後，再跑一次 Step 4：本 step 寫出的 **workspace file** 不含 Step 4 的修正。
+
+- 保存 `step_2.yaml`，內含：`workspace_file`（它的絕對路徑）、`updated`（`step_0.yaml` 給出 **previous workspace file** 時為 true）、`kept_names`（名稱取自本 step 找到的 **workspace file**、而且和 **model file** 的名稱不同的每一個 element，附兩個名稱），以及 `views`（每個 view 的 key）。
+  把這個 step 加進 run record。
+
+
+## Step 3 - Get the deployment
+
+- 讀取 `step_0.yaml` 與 `step_1.yaml`。
+  讀取 Step 2 寫出的 **workspace file**，以及 **modeling rules** 的「Writing the DSL」一節。
+
+- 如果 **workspace file** 有 deployment environment，或它的 software system 有值為 `none` 的 property `deployment`，不要問使用者。
+  `step_1.yaml` 給出 `deployment_found: true` 時，在 step 檔中寫 `deployment: source`；沒有給出時，寫 `deployment: kept`：**workspace file** 保留了使用者先前給的部署。
+
+- 否則，問使用者一個選擇題：app 在哪裡執行？
+  給這些選項：
+  - **一台電腦**：所有 container 都在使用者的電腦上執行。
+  - **雲端**：Amazon Web Services、Microsoft Azure、Google Cloud Platform、Oracle Cloud Infrastructure 或 Kubernetes；接著問是哪一個，以及各個 container 怎麼放上去。
+  - **不要 Deployment view**：**workspace file** 沒有 deployment environment。
+  寫下使用者說的，不多寫。
+
+- 照 **modeling rules** 所說，把答案寫進 **workspace file**：
+  - **一台電腦**或**雲端**：deployment environment 連同它的 node，以及它的 Deployment view。
+  - **不要 Deployment view**：**modeling rules** 為它給的 property `deployment`。
+  不要把答案寫進 **model file**，因為那個檔案是 Step 1 的檔案。
+
+- 保存 `step_3.yaml`，內含：`deployment`（`source`、`kept`、`one-computer`、`cloud` 或 `none`）、`cloud`（使用者的雲端，或 `null`），以及 `nodes`（使用者給的 environment 與 node，形狀同 **model file** 的 `deployment`，或 `null`）。
+  把這個 step 加進 run record。
+
+
+## Step 4 - Check the workspace file
+
+- 讀取 `step_0.yaml`。
+
+- 執行 **DSL Checker**；`step_0.yaml` 給出 **previous workspace file** 時，加上 `--previous`：
+  - 範例：`{python} {skillGroups.common}/skills/c4/scripts/check_dsl.py --dsl "<workspace_file>" --dir "checkpoints/c4/{yymmdd}.{N}" --previous "<previous>"`
+
+- 這支 script：
+  1. 在 **workspace file** 自己的目錄中，對它執行 `structurizr validate`。
+  2. DSL 有效時，執行 `structurizr inspect`，以及把 `structurizr export -format json` 匯出到 Working Dir 的 `export\`。
+  3. 加上 `--previous` 時，也把 **previous workspace file** 匯出到 `previous-export\`，並比對兩個 model：這就是 **changes**。
+  4. 在 Working Dir 寫出 `check.json`：`valid`、validate 的錯誤、每一項 **finding**、每個 view 與整個 model 的 element 與 relationship 數目、每個 view 的 element、`not_shown`：沒有任何 view 顯示的每一個 person、software system、container 與 component、`no_source`：沒有 property `source` 的每一個，以及 `diff`：**changes**，沒有 `--previous` 時是 `null`。
+  5. 把每個指令的輸出保留在 Working Dir 的 `validate.txt`、`inspect.txt`、`export.txt` 與 `previous-export.txt`。
+  DSL 無效時，它以 `1` 結束。
+
+- 如果 script 以 `1` 結束，依 validate 的錯誤修正 **workspace file**，再執行一次 script。
+  最多這樣做三次。
+  如果第三次之後 DSL 仍然無效，顯示錯誤，在 run record 中寫 `result: stopped`，並停止。
+
+- 讀取 `check.json` 的每一項 **finding**，並決定怎麼處理：
+  - **fix**：**model file** 給出了缺少的值，例如一個描述或一個 technology。
+    把它加進 **workspace file**，再執行一次 script。
+  - **keep**：**modeling rules** 稱為預期中的 finding，或原始碼沒給的值。
+    不要為了讓 finding 消失而補上一個值。
+
+- 讀取 `check.json` 中的 `no_source`。
+  把 **model file** 中的 `source` 加給其中的每一個 element，再執行一次 script：**workspace file** 的每個 element 都有它的 source。
+
+- 讀取 `check.json` 中的 `not_shown`。
+  把其中每一個 element 寫成一個問題：**model file** 有它，但沒有任何 view 顯示它。
+
+- 保存 `step_4.yaml`，內含：`rounds`（script 執行的次數）、`valid`（true）、`findings`（每一項 **finding**，附 `fix` 或 `keep` 與原因）、`views`（`check.json` 中每個 view 的數目）、`not_shown`（沒有任何 view 顯示的 element），以及 `changes`（`check.json` 的 `diff`）。
+  把這個 step 加進 run record。
+
+
+## Step 5 - Export the views
+
+- 讀取 `step_0.yaml` 與 `step_4.yaml`。
+
+- 刪除 **view files** 中的每一個 `.mmd` 檔，讓 **workspace file** 不再有的 view 不留下檔案。
+  然後在 **workspace file** 自己的目錄中，對它執行 `structurizr export`：
+  - 範例：`structurizr export -workspace workspace.dsl -format mermaid -output views`
+
+- `step_4.yaml` 的每個 view 都有一個檔案，`structurizr-<key>.mmd`。
+  如果少了一個檔案，顯示這個指令的輸出，在 run record 中寫 `result: stopped`，並停止。
+
+- 保存 `step_5.yaml`，內含：`views_dir`（**view files** 的絕對路徑），以及 `files`（每個 view 的 key，附它的檔案）。
+  把這個 step 加進 run record。
+
+
+## Step 6 - Open the diagrams
+
+- 讀取 `step_0.yaml`、`step_2.yaml`、`step_3.yaml`、`step_4.yaml` 與 `step_5.yaml`。
+
+- 執行 **Viewer Opener**：
+  - 範例：`{python} {skillGroups.common}/skills/c4/scripts/open_viewer.py --c4-dir "<c4_dir>" --dir "checkpoints/c4/{yymmdd}.{N}"`
+  - agent 能在背景執行時就在背景執行，因為伺服器需要大約 20 到 30 秒才啟動。
+
+- 這支 script：
+  1. 找出已經在服務 **C4 Dir** 的 Structurizr local，並使用它的 port。
+  2. 如果沒有，找出 8080 到 8099 之間第一個空的 port，在背景對 **C4 Dir** 啟動 `structurizr local`，只供這台電腦使用。
+  3. 等到伺服器回應，並在最後一行印出它的 URL。
+  它在 Working Dir 寫出 `viewer.json`，伺服器在 120 秒內沒有回應時以 `1` 結束。
+
+- 如果 script 以 `1` 結束，顯示 Working Dir 中 `viewer.log` 的最後幾行，並告訴使用者圖沒有開啟。
+
+- 給使用者看：
+  - **workspace file** 的路徑，寫成 Markdown 連結。
+  - 各個 view 的表：key、類型，以及取自 `step_4.yaml` 的 element 與 relationship 數目。
+  - 取自 `step_4.yaml` 的 **changes**：新增、刪除與改名的 element，以及新增與刪除的 relationship；沒有 **previous workspace file** 時，說這是第一次執行。
+  - `step_2.yaml` 的 `kept_names`，以及部署的來源：`step_3.yaml` 的 `deployment`。
+  - 每一項 `keep` 的 **finding**，與它的原因。
+  - 沒有任何 view 顯示的 element，如果有的話。
+  - **view files** 的路徑，寫成 Markdown 連結。
+  - Structurizr local 的 URL、它的伺服器的 PID，以及 `kill <pid>` 可以停止它。
+  - Structurizr local 會在 **C4 Dir** 寫出 `workspace.json` 與 `.structurizr\`：`workspace.json` 保存使用者調整的版面，`.structurizr\` 是伺服器的索引。
+
+- 保存 `step_6.yaml`，內含：取自 `viewer.json` 的 `url`、`port`、`pid` 與 `reused`。
+
+- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是最後一個 step。
+
+- 最後以可點擊的 Markdown 連結顯示 run record 的路徑。

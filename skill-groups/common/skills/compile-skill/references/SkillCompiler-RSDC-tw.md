@@ -1,8 +1,8 @@
 # Skill Compiler - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
-> [[RSDC-Skill-System-tmp]]  `2026-10-20`  `50af8a37a22e`
+> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
+> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
+> [[RSDC-Skill-System-tmp]]  `2026-11-18`  `27204a60ce67`
 
 - **System**: SkillCompiler —— skill compiler：它把一個 skill 的 workflow 編譯成 headless 的 Python script，讓程式能做的 step 不靠 LLM 就能執行，並檢查它寫出的 script。
 - **Run as**: `python <program> <arguments>`
@@ -22,7 +22,7 @@
 
 ## 1.2 Core Vision
 
-大幅降低重複執行自動化任務的 Token 消耗，將自然語言的 skill 描述編譯成高度 deterministic、可獨立執行的自動化腳本。
+大幅降低重複執行自動化任務的 Token 消耗，將自然語言的 skill 描述編譯成高度 deterministic、可獨立執行的自動化 script。
 同時，實現核心執行邏輯與使用者介面的徹底解耦，打造出易於整合、擴充且具備高度防呆機制的自動化生態系。
 
 ## 1.3 Current Pain Points
@@ -46,7 +46,7 @@ skill compiler 在 skill 的 workflow 定型之後，接管程式做得到的 st
 - **step 自我描述** —— system 必須能以清楚、結構化的方式描述任務 step、所需輸入與執行邊界，使外部工具或 Agent 能據此引導使用者完成 workflow。
 - **可追溯的新鮮度** —— system 必須能判斷一份 compiled script 是否仍反映目前的 skill 定義，使由過時定義編譯而成的 script 絕不會被誤認為最新版本。
 - **穩定後才編譯** —— skill 要等它的 workflow 穩定下來之後才編譯，因為編譯的目的，是不再為已經定型的工作支付 token。
-  當 compiled script 的產出偏離預期太多時，處理方式是退回 skill 本身：修改 skill、以 skill 的方式執行，直到它再次穩定，才重新編譯出新版的腳本。
+  當 compiled script 的產出偏離預期太多時，處理方式是退回 skill 本身：修改 skill、以 skill 的方式執行，直到它再次穩定，才重新編譯出新版的 script。
   compiled script 從來不是修正 workflow 的地方。
 - **不花 token** —— 每一個可自動化的 step 都抽離成不依賴 LLM 的固定邏輯：compiled script 只依固定規則判斷，它沒有任何部分會閱讀或解讀散文，所以同樣的輸入永遠得到同樣的結果，一次呼叫也不花任何 token。
   token 只在編譯 skill 時花費，skill 的每一個版本一次。
@@ -99,6 +99,7 @@ skill compiler 處理的每一種資料：它是什麼、用來做什麼，以�
 - **Compiled Script** —— 由 Skill Source 轉換而成的可執行 artifact，寫成 Skill Source 所在目錄中名為 `skill.py` 的檔案——每個 caller 都在那裡找它，它也從那裡找到它必須對照檢查自己的 Skill Source。
   它是 **headless** 的：執行期間絕不停下來要求輸入，並透過明確的輸入與輸出 contract 對外提供能力。
   它還必須帶有編譯時所依據之 Skill Source 確切內容的 fingerprint，以及編譯的時間，且不必執行它就能讀取。
+  它的各部分如下：**Action Logic Builders**，每個 Step Action 一個函式，各自呼叫 skill 的該 step 所執行的程式、做人判定為 chore 的工作，或把 Cognitive step handoff 出去，絕不呼叫另一個 step 的 builder，也不為之後的呼叫在記憶體中保留任何東西；**Schema Exporter**，印出 introspection metadata，不執行任何 Step Action；以及 **Source Fingerprint**，它所記錄的兩個值——fingerprint 與編譯時間——連同在每一次呼叫一開始，將該 fingerprint 與 script 旁邊的 Skill Source 比對的那項檢查，而它絕不改寫這兩個值。
 - **Step outputs** —— skill 自己的檔案與保存的狀態，也就是 Deterministic step 執行時寫出的那些。
 
 **One-run data**
@@ -113,7 +114,37 @@ skill compiler 處理的每一種資料：它是什麼、用來做什麼，以�
 - **Decisions** —— person compiling 在一次 compile 中的回答：對每一個工作沒有執行任何程式的 Deterministic Step Action，那部分工作是 core work 還是 chore。
 - **Findings** —— 一次 compile 所回報的東西：Skill Source 為何不被處理、哪些 step 是沒有程式支撐的 core work、Compiled Script 違反的每一項 contract，以及每一個結果與其 Skill Source 所說不同的 step，並指出差異出在 script 還是來源。
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+誰使用 system，以及 system 連到它外部的哪些東西：`c4/workspace.dsl` 的 view `SystemContext`。
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: SkillCompiler"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>SkillCompiler</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Judges a skill's SKILL.md<br />before it is compiled, and<br />checks the skill.py compiled<br />from it against its<br />contracts.</div>")
+    style 5 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->5
+    5-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    5-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    5-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+
+  end
+```
+
+## 2.4 Dataflow
 
 資料如何在 skill compiler 的活動之間移動：有哪些 stage、每個 stage 讀取與寫入什麼、每一份資料由誰寫入、誰可以讀，以及資料本身強加了什麼順序。
 一次執行屬於兩個 phase 之一：**compile phase** 把 Skill Source 變成一份可以被依賴的 Compiled Script，**call phase** 則使用那份 script，caller 要求幾次就執行幾次。
@@ -132,84 +163,41 @@ skill compiler 處理的每一種資料：它是什麼、用來做什麼，以�
 | compile | Compile、Verify | AI automation agent | skill 的每一個版本一次 | 會花費：分類 step、寫出 script、判斷它產出的東西，都需要 LLM |
 | call | Check freshness、Introspect、Run a step | caller；Check freshness 由 Compiled Script 對自己執行 | caller 每要求一次就一次 | 不花費：Cognitive step 會 handoff，而不是被執行 |
 
-### DFD
+### Read/Write Table
 
-```mermaid
-flowchart TB
-    PERSON{{"person revising the skill"}}
-    COMPILING{{"person compiling"}}
-    CALLER{{"caller"}}
-    SRC[/"Skill Source"/]
-    ENV[/"workspace configuration and credentials"/]
-    DEC>"decisions"]
-    FIND>"findings"]
-    REQ>"request"]
-    META>"introspection metadata"]
-    RES>"outcome"]
-    CS[("Compiled Script")]
-    OUT[("step outputs")]
-    COMPILE(["Compile"])
-    VERIFY(["Verify"])
-    FRESH(["Check freshness"])
-    INTRO(["Introspect"])
-    RUN(["Run a step"])
-    PERSON -.->|by hand| SRC
-    COMPILING --> DEC
-    SRC --> COMPILE
-    DEC --> COMPILE
-    COMPILE <--> CS
-    COMPILE --> FIND
-    SRC --> VERIFY
-    CS --> VERIFY
-    VERIFY -.->|fails| COMPILE
-    VERIFY --> FIND
-    FIND --> COMPILING
-    FIND --> PERSON
-    CALLER --> REQ
-    VERIFY --> REQ
-    SRC --> FRESH
-    CS --> FRESH
-    FRESH -.->|before| INTRO
-    FRESH -.->|before| RUN
-    FRESH -->|stale| RES
-    REQ --> INTRO
-    CS --> INTRO
-    INTRO --> META
-    REQ --> RUN
-    CS --> RUN
-    ENV --> RUN
-    RUN <--> OUT
-    RUN --> RES
-    META --> CALLER
-    RES --> CALLER
-    OUT --> CALLER
-    META --> VERIFY
-    RES --> VERIFY
-    OUT --> VERIFY
-    linkStyle 2,3,4,25 stroke:#2563eb,stroke-width:2.5px
-```
+每一列是一份資料；這張表是唯一說出每個 stage 讀寫什麼、每一份資料由誰寫入、由誰讀取，以及它屬於哪一種的地方；沒有任何圖再說一次。
 
-圖例：
+- **Type** —— external input、one-run data 或 record，如 2.2 所定義。
+- **Written by** —— 寫入它的每個 stage 或 role；external input 沒有寫入者，以手動修改它的 role 寫在括號裡。
+- **Made from** —— 只用於 record：本身被寫進 record、或被轉成 record 內容的資料；它的寫入者會讀取這裡列出的每一份資料。
+  只決定寫入者怎麼做的資料，例如 input variable 或 workspace configuration，不列在這裡。
+- **Read by** —— 讀取它的每個 stage 或 role；讀取一份 record 也寫入它的 stage 兩欄都有，表示它輪流修改這份 record。
 
-- **平行四邊形** —— external input：Skill Source，以及 workspace configuration and credentials。
-- **旗形** —— one-run data：request 與 outcome、introspection metadata、decisions 與 findings。
-- **圓柱** —— record：Compiled Script 與 step outputs。
-- **圓角框** —— stage。
-- **六角形** —— system 外部的 role：person revising the skill，以人手修改 Skill Source，並讀取出在它之中的 findings；person compiling，提供 decisions，並讀取一次 compile 的 findings；以及 caller，提供 request，並讀取 introspection metadata、outcome 與 step outputs。
-- **雙向箭頭** —— 同一個 stage 既讀取、也寫入的資料：Compiled Script——重新編譯時會再次提出它所記錄的 decisions——以及 step outputs——step 在其中找到先前 step 留下的東西。
-- **藍色實線** —— 本身被寫進 record、或被轉成 record 內容的資料：Skill Source 與 decisions，由 Compile 轉成 Compiled Script；以及 Run a step 寫出的 step outputs。
-  只決定 stage 怎麼做的資料——input variable、workspace configuration——即使該 stage 會寫 record，也不是藍色；credential 永遠不是藍色，因為它從不被寫到任何地方。
-- **黑色實線** —— 其他資料：不會超出所到達之 stage 或 role 的資料。
-- **虛線** —— 不承載資料：表示順序，或從 system 外部做出的變更；這裡的 *by hand* 是 person revising the skill 對 Skill Source 所做的變更，*before* 是每一次呼叫一開始的 freshness 檢查，*fails* 是 Verify 送回 Compile 的 script。
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| Skill Source | external input | (person revising the skill) | — | Compile, Verify, Check freshness |
+| Workspace configuration | external input | — | — | Compile, Verify, Run a step |
+| Credentials | external input | — | — | Run a step |
+| decisions | one-run data | person compiling | — | Compile |
+| findings | one-run data | Compile, Verify | — | person compiling, person revising the skill |
+| request | one-run data | caller, Verify | — | Introspect, Run a step |
+| Introspection metadata | one-run data | Introspect | — | caller, Verify |
+| outcome | one-run data | Check freshness, Run a step | — | caller, Verify |
+| Compiled Script | record | Compile | Skill Source, decisions | Compile, Verify, Check freshness, Introspect, Run a step |
+| Step outputs | record | Run a step | Step outputs | Run a step, Verify, caller |
+
+system 外部的 role：person revising the skill，手動修改 Skill Source，並讀取落在它身上的 findings；person compiling，提供 decisions，並讀取一次編譯的 findings；以及 caller，提供 request，並讀取 introspection metadata、outcome 與 step outputs。
+Compiled Script 由兩個 phase 讀取，並整份重新編譯：Compile 讀取它記錄的 decisions，再一次把每一項提出來；Run a step 讀取先前各 step 留下的 step outputs，並加上自己的。
 
 ### Data Read/Write Rules
 
-圖畫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
+表寫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
 
 - **external input** 不由任何 stage 寫入；讀取它們的每個 stage 都只讀不寫。
 - **Skill Source** 只有在 person revising the skill 修改它時才會改變，而變更只經由 Compile 才會到達 Compiled Script：流程中沒有任何東西會把變更從 script 帶回來源。
 - **Workspace configuration and credentials** 在 call phase 中，從 script 執行時所在的環境讀取，絕不由 script 存放的位置推導；credential 絕不從命令列取得，也絕不向人詢問。
   以自身位置定位 workspace 的 script，一旦同一個 skill 被多個 workspace 共用就會出錯；而放在命令列上的 credential，機器上的其他每個程序都讀得到。
+  在 compile phase 中，Source Scanner 與 Contract Checker 讀 workspace configuration，只為了找到 workspace 的根目錄，再從那裡讀它們拿到的相對位置。
 - **request 與 outcome** 只存在於該次執行之中。
   兩者都不寫進任何 record：每一次執行的 outcome，都回到請求那次執行的一方——caller 或 Verify——不寫到任何地方。
   除此之外沒有東西保留它們，也就沒有東西刪除它們。
@@ -242,6 +230,10 @@ flowchart TB
   Introspect 只需要 Compiled Script，caller 何時要求就何時進行。
 - **Run a step 依 Skill Source 的順序** —— 彼此相依的 step 依 Skill Source 的順序執行，因為一個 step 只能從先前 step 保存下來的東西、或它們讀過的檔案中，找到先前 step 的產出——與 skill 自己單獨執行某一步時的找法相同。
   依賴前一次呼叫留在記憶體中之狀態的 step，只有在所有 step 於同一個程序中依序執行時才能運作——而一次只呼叫一個 step 的使用者介面或 scheduler 從來不會這樣做。
+- **在 Compile 之內，Validate 先於 Classify，Classify 先於 Write** —— 來源不會被處理時，什麼都不分類、也不寫出；script 的結構由各 type 而來；Write 記錄的 fingerprint，就是 Validate 從它讀到的內容取得的那一個。
+  執行不到任何程式的 Deterministic step，在 Classify 與 Write 之間交給人決定，而沒有程式的 core work 就在那裡讓編譯停止：一旦 Write 執行過，帶有 skill 從未執行過之行為的 script 就已經存在了。
+- **在 Verify 之內，Check contracts 先於 Prove the steps** —— Check contracts 不實際執行任何東西：違反 contract 的 script 一旦在 workspace 中執行，什麼都可能做——等一個永遠不會來的回答，或寫到不該寫的地方——所以它要先遵守 contract，才被證明。
+  Prove the steps 以 caller 的方式，把每一個 step 當成一次獨立的呼叫來執行，所以依賴另一個 step 留在記憶體中的東西的 step，會在這裡失敗，而不是在使用時。
 - 沒有任何 stage 讀取後面 stage 寫入的東西。
   Verify 所請求的每一次執行，都是一次獨立的呼叫，Verify 要等那次呼叫結束，才讀取它交回的東西。
 
@@ -266,7 +258,7 @@ flowchart TB
   它的起因是 Check freshness 發現 script 為 stale、Verify 發現來源有缺口，或是 script 的產出偏離預期太多：skill 先被修改、以 skill 的方式執行直到穩定，再重新編譯，而 Compile 會像第一次一樣，整份寫出 Compiled Script。
   在 call phase 中，Run a step 可以單獨執行任何一個 Step Action，作為一次獨立的呼叫：它只從先前 step 的 step outputs 中找到它們留下的東西，並以上述的某一種 outcome 結束。
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 skill compiler 寫出或讀取的資料如何命名與配置。
 
@@ -371,7 +363,7 @@ caller 讀的是這些名稱，而不是它們的意思：拼法不同的 type�
 
 `SOURCE_SHA256` 存放 64 個小寫十六進位數字，`COMPILED_AT` 則是含 UTC 位移的 ISO 8601 日期時間。
 
-## 2.5 Derivation Rules
+## 2.6 Derivation Rules
 
 skill compiler 並非直接觀察而來的每個值如何推導。
 
@@ -422,7 +414,7 @@ skill compiler 並非直接觀察而來的每個值如何推導。
 - fingerprint 缺失、或與目前 Skill Source 的 fingerprint 不同的 Compiled Script 即為 **stale**，必須重新編譯。
   Compiled Script 在做任何事之前會自己檢查這一點：stale 的 script 拒絕每一次呼叫，任何 caller 都不會誤用它。
 
-## 2.6 Presentation Contract
+## 2.7 Presentation Contract
 
 skill compiler 呈現的是資料，不是報告：透過 introspection metadata 呈現的 Compiled Script，以及每支程式的 outcome。
 把它們轉成使用者讀的東西的人，決定其形式與文字；以下是資料本身必須講清楚的事，讓任何忠實的呈現都不會誤導。
@@ -463,7 +455,7 @@ skill compiler 呈現的是資料，不是報告：透過 introspection metadata
    Contract Checker 只在 workspace 之外一個空的地方執行 script，那裡找不到任何 workspace configuration；只有 Verify 從 workspace 中請求的執行，才會觀察到 Deterministic step 在那裡所做的讀取，而且只限於它執行的 step。
    它沒有執行的 step，會回報為未執行。
 4. *資料若在 system 之外也取得得到，system 交得出那個位址嗎？*
-   Compiled Script 可以：2.4 把它的位置固定在 Skill Source 旁邊，而一次 compile 最後會指名它的路徑。
+   Compiled Script 可以：2.5 把它的位置固定在 Skill Source 旁邊，而一次 compile 最後會指名它的路徑。
    step outputs 是 skill 自己的檔案，位於它的 step 寫入它們的地方；system 不為它們交出自己的位址。
 5. *範圍收窄之後，record 裡的計數與後續動作的作用範圍一致嗎？*
    沒有可收窄的計數：一次呼叫執行一個 Step Action，而 introspection metadata 無論 caller 要求什麼，永遠列出每一個 Step Action。
@@ -481,7 +473,7 @@ skill compiler 呈現的是資料，不是報告：透過 introspection metadata
    Source Scanner 與 Contract Checker 不寫入任何在它們結束後仍留存的東西，而 Contract Checker 只在 workspace 之外的暫存地點執行 script。
    除了修改 Skill Source 之外，沒有任何東西會擴大它的範圍，而修改 Skill Source 會讓 script 成為 stale，直到重新編譯為止。
 
-## 2.7 CLI
+## 2.8 CLI
 
 每支程式都是 Python script，由 caller 以 `python <program> <arguments>` 執行。
 命令列是 caller 接觸 system 的唯一途徑：它傳入參數，讀回 exit status、印出的各行與寫出的 record，絕不 import 程式來呼叫它的函式。
@@ -500,7 +492,7 @@ Source Scanner 或 Contract Checker 收到的相對位置，從 workspace 的根
 - **每一個 exit status 只代表一種發現**，所以執行程式的一方只看 status 就能採取行動。
   若格式錯誤的命令與不合法的來源共用同一個代碼，打錯的路徑就會被回報成 skill 的缺陷；若 stale 的 script 與檢查失敗共用同一個代碼，它就會被手動修正，而不是重新編譯。
 
-caller 使用 Compiled Script 的方式有兩種：執行一個 step，或先詢問有什麼可以執行——也就是 Run a step 與 Introspect（2.3）。
+caller 使用 Compiled Script 的方式有兩種：執行一個 step，或先詢問有什麼可以執行——也就是 Run a step 與 Introspect（2.4）。
 使用者介面依 introspection 建立 step 列表與輸入表單，scheduler 或 Agent 藉它得知哪些 step 可以無人值守地執行、哪些必須 handoff，而在終端前的人可以先讀它、或讀 script 自己的說明，再選擇要執行哪個 step。
 
 compile phase 中有兩項判斷是精確的檢驗，各由一支程式做出，而不是靠閱讀：一份 Skill Source 是否會被處理，以及一份 Compiled Script 是否遵守它的 contract。
@@ -508,24 +500,24 @@ compile phase 中有兩項判斷是精確的檢驗，各由一支程式做出，
 兩支程式都從命令列執行，不寫入任何在它結束後仍留存的東西，也絕不改變 skill 的目錄：改變了被檢查對象的檢查，擔保的會是一個已經不存在的東西。
 
 - **Compiled Script**，程式 `skill.py` —— Check freshness、Introspect 與 Run a step 的計算：一次執行一個 Step Action，或描述全部的 Step Action。
-  - **Invocation** —— `python skill.py --step <id> [--<name> <value> ...]` 執行 identifier 為 `<id>` 的那一個 Step Action（2.5），它的每個 input variable 都以一個以該 variable 命名的選項傳入；`python skill.py --export-schema` 是 introspection，不執行任何業務邏輯。
+  - **Invocation** —— `python skill.py --step <id> [--<name> <value> ...]` 執行 identifier 為 `<id>` 的那一個 Step Action（2.6），它的每個 input variable 都以一個以該 variable 命名的選項傳入；`python skill.py --export-schema` 是 introspection，不執行任何業務邏輯。
     introspection 選項是專屬的，並且不出現在 script 的說明中：說明是寫給人看的純文字，會隨著人而改變。
-  - **Standard output** —— introspection 時，以一份 JSON 文件輸出 introspection metadata，此外什麼都沒有（2.4）——前面多一行 log，就會破壞每一個 caller 的 JSON 解析器。
+  - **Standard output** —— introspection 時，以一份 JSON 文件輸出 introspection metadata，此外什麼都沒有（2.5）——前面多一行 log，就會破壞每一個 caller 的 JSON 解析器。
     handoff 時，印出訊息 `This step is a cognitive task and cannot be processed by this system. Please have the user or Agent invoke the corresponding Skill separately.`
-  - **Exit status** —— `0` 成功；`2` refusal，在做任何工作之前，並指名哪裡不對——缺少 required 輸入、值的種類錯誤，或 identifier 不對應任何 step；`3` handoff，來自 Cognitive step，在它印出 handoff 訊息之後；`4` stale（2.5），由 Check freshness（2.3）在任何一次呼叫（包括 introspection）中結束，且標準輸出什麼都沒有。
+  - **Exit status** —— `0` 成功；`2` refusal，在做任何工作之前，並指名哪裡不對——缺少 required 輸入、值的種類錯誤，或 identifier 不對應任何 step；`3` handoff，來自 Cognitive step，在它印出 handoff 訊息之後；`4` stale（2.6），由 Check freshness（2.4）在任何一次呼叫（包括 introspection）中結束，且標準輸出什麼都沒有。
   - **Refuses** —— stale script 的每一次呼叫，以 `4`；缺少 required 輸入、值的種類錯誤，以及不對應任何 Step Action 的 identifier，各以 `2`。
-- **Source Scanner**，程式 `scan_source.py` —— Compile 計算的第一部分：判定一份 Skill Source 是否會被處理（2.3、2.4），並列出編譯所依據的內容。
+- **Source Scanner**，程式 `scan_source.py` —— Compile 計算的第一部分：判定一份 Skill Source 是否會被處理（2.4、2.5），並列出編譯所依據的內容。
   - **Invocation** —— `python scan_source.py --file <path>`，其中 `--file` 指名要判定的 `SKILL.md`；required。
-  - **Standard output** —— 路徑是否具有 2.4 所接受的形狀；skill 的名稱；其內容的 fingerprint（2.5）；**step inventory**——每個 Step Action 的 identifier、標題與行範圍，以及它所執行的程式，每一支都標明是否在 skill 的目錄中；不影響來源有效性的警告；以及 verdict `valid` 或 `INVALID`，判定為 INVALID 時附上每一項理由。
+  - **Standard output** —— 路徑是否具有 2.5 所接受的形狀；skill 的名稱；其內容的 fingerprint（2.6）；**step inventory**——每個 Step Action 的 identifier、標題與行範圍，以及它所執行的程式，每一支都標明是否在 skill 的目錄中；不影響來源有效性的警告；以及 verdict `valid` 或 `INVALID`，判定為 INVALID 時附上每一項理由。
   - **Exit status** —— `0` valid；`2` INVALID——不得從這份來源編譯出任何東西；`64` 沒有 verdict——命令格式錯誤，或檔案不存在、無法讀取。
   - **Refuses** —— 格式錯誤的命令，以及不存在或無法讀取的檔案，各以 `64`。
 - **Contract Checker**，程式 `check_compiled.py` —— Verify 計算的第一部分：依本文件為 Compiled Script 規定的各項 contract 檢查它，只以 caller 的方式使用它，並讀取它的文字。
   - **Invocation** —— `python check_compiled.py --source <path> --script <path> [--timeout <seconds>]`，其中 `--source` 指名 Skill Source，`--script` 指名由它編譯出的 Compiled Script，兩者皆為 required；`--timeout` 是 script 的一次執行可以花多久，超過即視為在等待回答，選用，預設 60。
   - **Standard output** —— 每一項檢查一行，標明通過或失敗，並附上它的發現；script 的 introspection 所宣告的 Step Action；以及失敗的檢查有幾項。
-  - **Exit status** —— `0` 每一項檢查都通過；`1` 至少一項檢查失敗；`2` Skill Source 為 INVALID，其他都沒有檢查；`4` Compiled Script 為 stale（2.5），其他都沒有檢查；`64` 沒有 verdict——命令格式錯誤，或它所指名的檔案不存在、無法讀取。
+  - **Exit status** —— `0` 每一項檢查都通過；`1` 至少一項檢查失敗；`2` Skill Source 為 INVALID，其他都沒有檢查；`4` Compiled Script 為 stale（2.6），其他都沒有檢查；`64` 沒有 verdict——命令格式錯誤，或它所指名的檔案不存在、無法讀取。
   - **Refuses** —— 格式錯誤的命令，以及它所指名、但不存在或無法讀取的檔案，各以 `64`。
 
-## 2.8 Invariants
+## 2.9 Invariants
 
 在每一個 stage 都成立、沒有例外的規則：
 
@@ -546,144 +538,134 @@ compile phase 中有兩項判斷是精確的檢驗，各由一支程式做出，
 
 | Goal | Carried by |
 |---|---|
-| 行為等同 | 2.3，Run a step 寫出 step outputs 的方式與 skill 的該 step 完全相同，而 Verify 對照來源證明每一個 Deterministic step；2.5 Action Type，step 所執行的程式只被呼叫，絕不被重寫 |
-| 雙重邊界識別 | 2.1，兩個 dimension；2.5 Action Type，把每一個 Step Action 歸入四種 Action type 之一 |
-| 執行與互動分離 | 2.5 Action Type，step 從人取得的每一個值都是它的 input variable；上面的「沒有任何程式等待人」 |
-| step 自我描述 | 2.4，introspection metadata 的欄位；2.6，metadata 講清楚的事 |
-| 可追溯的新鮮度 | 2.5 Source Fingerprint；2.3，每一次呼叫都最先進行 Check freshness |
-| 穩定後才編譯 | 2.3，重新編譯是回到 compile phase 的唯一途徑，而且經過 person revising the skill |
-| 不花 token | 2.7，call phase 的每一個 stage 都由 Compiled Script 計算；上面的「程式中不用 LLM」 |
+| 行為等同 | 2.4，Run a step 寫出 step outputs 的方式與 skill 的該 step 完全相同，而 Verify 對照來源證明每一個 Deterministic step；2.6 Action Type，step 所執行的程式只被呼叫，絕不被重寫 |
+| 雙重邊界識別 | 2.1，兩個 dimension；2.6 Action Type，把每一個 Step Action 歸入四種 Action type 之一 |
+| 執行與互動分離 | 2.6 Action Type，step 從人取得的每一個值都是它的 input variable；上面的「沒有任何程式等待人」 |
+| step 自我描述 | 2.5，introspection metadata 的欄位；2.7，metadata 講清楚的事 |
+| 可追溯的新鮮度 | 2.6 Source Fingerprint；2.4，每一次呼叫都最先進行 Check freshness |
+| 穩定後才編譯 | 2.4，重新編譯是回到 compile phase 的唯一途徑，而且經過 person revising the skill |
+| 不花 token | 2.8，call phase 的每一個 stage 都由 Compiled Script 計算；上面的「程式中不用 LLM」 |
 
 # 3. Design — "How is the system structured?"
 
-本章描述執行 2.3 各 stage 的 component，以及各自如何完成工作。
-本章沒有 Directory Structure：Source Scanner 與 Contract Checker 放在哪裡，由執行它們的一方決定，而且每一個位置都以參數傳給它們；唯一要緊的擺放方式——Compiled Script 在它的 Skill Source 旁邊——是一項 contract，已由 2.4 固定。
-本章也沒有 Presentation Form：沒有人使用 system 自己的控制項——命令列與它交回的東西已由 2.7 固定——而讀者看到的形式，如 2.6 所說，由呈現資料的一方決定。
+本章描述 system 的 container、執行 2.4 各 stage 的 component，以及每一個如何完成它的工作。
+本章沒有 Directory Structure：Source Scanner 與 Contract Checker 放在哪裡，由執行它們的一方決定，而且每一個位置都以參數傳給它們；唯一要緊的擺放方式——Compiled Script 在它的 Skill Source 旁邊——是一項 contract，已由 2.5 固定。
+本章也沒有 Presentation Form：沒有人使用 system 自己的控制項——命令列與它交回的東西已由 2.8 固定——而讀者看到的形式，如 2.7 所說，由呈現資料的一方決定。
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-每個 component 一條——2.7 指名的每一個，以及 system 之外沒有任何東西呼叫的每一個——寫出它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
-2.3 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+system 的程式與資料檔，以及誰使用它們：`c4/workspace.dsl` 的 view `Containers`。
 
-- **Compiler** —— 1.1 中執行編譯的 AI automation agent，而本文件就是它編譯所需的全部：無論它依循哪一套程序，都依照這裡陳述的規則，建出 Compiled Script 以及下列的程式。
-  在 Dataflow 中，它執行 Compile，以及 Verify 中需要判斷的那一部分：挑選可以安全執行的輸入，並閱讀跑回來的結果。
-  它唯一的工作：把 Skill Source 變成一份遵守第 2 章每一條規則的 Compiled Script，並判斷 script 的執行產出了什麼。
-  它的邊界：它絕不編輯 Skill Source，絕不自行決定某項工作是 core work 還是 chore，並把程式能決定的事——來源是否會被處理、script 是否遵守它的 contract——留給 Source Scanner 與 Contract Checker。
-- **Source Scanner** —— 2.7 中判定 Skill Source 的程式。
-  它執行 Compile 的第一部分 Validate。
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: SkillCompiler"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 5 ["SkillCompiler"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      6("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The two programs that the<br />skill's steps run.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->6
+    6-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    6-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    6-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+
+  end
+```
+
+## 3.2 Components
+
+每個有 component 的 container 的 component；沒有 component 的 container，例如資料檔，在這裡沒有 view。
+
+### Python scripts
+
+view `Components-scripts`。
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: SkillCompiler - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 5 ["SkillCompiler"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 6 ["Python scripts"]
+        style 6 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        7("<div style='font-weight: bold'>Source Scanner</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Validates a SKILL.md and<br />prints its step inventory and<br />fingerprint.</div>")
+        style 7 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+        8("<div style='font-weight: bold'>Contract Checker</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Checks a compiled skill.py<br />against its contracts by<br />running it as a caller does.</div>")
+        style 8 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+    end
+
+    1-. "<div>Runs it with a SKILL.md and<br />its skill.py</div><div style='font-size: 70%'>[Command line]</div>" .->8
+    7-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    7-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    8-. "<div>Loads it to judge the Skill<br />Source</div><div style='font-size: 70%'>[Python import]</div>" .->7
+    8-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+    8-. "<div>Judges it by the Source<br />Scanner's procedure</div><div style='font-size: 70%'>[File read]</div>" .->2
+    8-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->7
+
+  end
+```
+
+## 3.3 Core Component Responsibilities
+
+每個 component 一條——2.8 指名的每一個，以及 system 之外沒有任何東西呼叫的每一個——寫出它的檔案、畫它的 3.2 view、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
+2.4 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+
+- **Source Scanner**，檔案 `scripts/scan_source.py` —— 2.8 中執行 Validate（Compile 的第一部分）的程式，畫在 view `Components-scripts` 中。
   它唯一的工作：判定一份 Skill Source 是否會被處理，並列出 Step Action、每一個所執行的程式，以及編譯所依據的 fingerprint。
   它的邊界：它什麼都不改變，而 step 如何分類，是 Compiler 的事。
-- **Contract Checker** —— 2.7 中檢查 Compiled Script 的程式。
-  它執行 Verify 的第一部分 Check contracts。
+- **Contract Checker**，檔案 `scripts/check_compiled.py` —— 2.8 中執行 Check contracts（Verify 的第一部分）的程式，畫在 view `Components-scripts` 中。
   它唯一的工作：程式能對 Compiled Script 做的每一項檢查，方法是只以 caller 的方式執行 script，並讀取它的文字。
   它的邊界：它不執行任何 Deterministic step 的實際工作——證明各 step 是 Compiler 的事——也不改變 skill 的目錄或 workspace。
-- **Compiled Script** —— 2.7 中的程式，每個被編譯的 skill 一份，由 Compiler 寫出；它的各部分如下：
-  - **Action Logic Builders** —— `skill.py` 內的函式，每個 Step Action 一個。
-    在 Dataflow 中，它們執行 Run a step。
-    它們唯一的工作：各負責一個 Step Action——呼叫 skill 的該 step 所執行的程式、做人判定為 chore 的工作，或把 Cognitive step handoff 出去。
-    它們的邊界：builder 絕不呼叫另一個 step 的 builder，也不為之後的呼叫在記憶體中保留任何東西。
-  - **Schema Exporter** —— `skill.py` 中以 schema JSON 回應 introspection 的部分。
-    在 Dataflow 中，它執行 Introspect。
-    它唯一的工作：印出 introspection metadata。
-    它的邊界：它不執行任何 Step Action。
-  - **Source Fingerprint** —— `skill.py` 所記錄、關於它所編譯之 Skill Source 的兩個值——fingerprint 與編譯時間——以及在每一次呼叫一開始，將該 fingerprint 與 script 旁邊的 Skill Source 比對的那項檢查。
-    在 Dataflow 中，那項檢查就是 Check freshness。
-    它唯一的工作：拒絕 stale script 的每一次呼叫。
-    它的邊界：它絕不改寫它所保存的值，那些值只由 Compile 寫入。
 
-它們如何互動：Compiler 從命令列執行 Source Scanner 與 Contract Checker，並讀取它們印出的內容，而它只以 caller 的方式執行 Compiled Script；Contract Checker 以它所載入的 Source Scanner 自己的程序判定 Skill Source，使兩者對一份來源或它的 fingerprint 永遠不會有不同的看法；而在 `skill.py` 中，Source Fingerprint 在每一次呼叫中最先執行，先於 Schema Exporter 或任何 Action Logic Builder。
+它們如何互動：Contract Checker 以它所載入的 Source Scanner 自己的程序判定 Skill Source，使兩者對一份來源或它的 fingerprint 永遠不會有不同的看法；兩者都不從命令列呼叫對方。
+每個 stage 的其餘部分，由 2.4 指名的兩個 role 在 system 之外執行：
+- **Compiler**，1.1 中執行編譯的 AI automation agent，依照 compile SOP 執行 Compile 的其餘部分——Classify 與 Write——以及 Verify 的其餘部分——Prove the steps；無論它依循哪一套程序，都依照這裡陳述的規則建出 Compiled Script，把程式能決定的事留給 Source Scanner 與 Contract Checker，絕不編輯 Skill Source，也絕不自行決定某項工作是 core work 還是 chore。
+- 2.2 的 **Compiled Script** 在每一次呼叫中執行 Check freshness、Introspect 與 Run a step，它的 contract 由 2.8 與 2.6 的 Source Fingerprint 固定；Compiler 只以 caller 的方式執行它。
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-3.1 的每一個 component 在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括 component 自己選擇、而非資料強制的分支、重試、平行處理與順序。
-需要畫圖時，以 DFD 的記法繪製。
+3.3 的每一支程式在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括程式自己選擇、而非資料強制的分支、重試、平行處理與順序。
+2.8 每一個命令的呼叫順序，是 `c4/workspace.dsl` 的一個 dynamic view。
 這裡引用第 2 章的規則，絕不重述。
+
+| Command of 2.8 | Dynamic view |
+|---|---|
+| `python scan_source.py --file <path>` | `Dynamic-scanSource-file` |
+| `python check_compiled.py --source <path> --script <path>` | `Dynamic-checkCompiled-check` |
 Source Scanner 與 Contract Checker 執行期間都不詢問任何事，而且各自只依據自己的發現決定 exit status。
-
-### Compiler
-
-Compiler 依序執行 Compile 與 Verify，兩者都展開畫在下面，它的 step 用本節的名稱稱呼。
-
-#### Inside Compile
-
-把 Compile 展開：它依序做什麼。
-
-```mermaid
-flowchart TB
-    SRC[/"Skill Source"/]
-    STOP>"nothing written"]
-    subgraph COMPILE["Compile"]
-        VAL([Validate]) --> CLS([Classify])
-        CLS --> WRITE([Write])
-        VAL -->|"Step Actions found, fingerprint"| WRITE
-    end
-    CS[("Compiled Script")]
-    PERSON{{"person compiling"}}
-    SRC --> VAL
-    VAL -->|not processed| STOP
-    WRITE --> CS
-    CLS -->|"core work with no program"| STOP
-    CLS <-->|"chore or core work?"| PERSON
-    linkStyle 0,1,2,3,5 stroke:#2563eb,stroke-width:2.5px
-```
-
-| Inside Compile | Reads | Passes on |
-|---|---|---|
-| Validate | Skill Source：它所在的位置、它的 `Workflow` 區段與 `Step N` 標題 | 找到的 Step Action、每一個所執行的程式以及它是否在 skill 的目錄中，以及所讀內容的 fingerprint——或使編譯停止的發現 |
-| Classify | 每個 Step Action 的指示，依 2.5 的準則；每一個所執行的程式；人對每個沒有執行程式之 Deterministic step 的決定 | 每個 step identifier，以及它的 Action type、input variable 與它所呼叫的程式——以及對每個工作沒有執行程式的 Deterministic step，人的決定：chore 或 core work |
-| Write | Validate 與 Classify 傳下來的東西 | 整份 Compiled Script |
-
-**Compile 內部的順序。**
-Validate 最先，使不處理的來源不會被分類，也不會被寫出任何東西。
-Classify 在 Write 之前，因為腳本的結構取決於 type。
-Write 記錄的 fingerprint，就是 Validate 從它所讀內容取得的那一個，如 2.5 所要求。
-工作沒有執行程式的 Deterministic step，會在 Classify 與 Write 之間交給人決定，而沒有程式支撐的 core work 會讓編譯就此停止：一旦 Write 執行過，裝著 skill 從未執行過之行為的 script 就已經存在了。
-
-#### Inside Verify
-
-把 Verify 展開：它依序做什麼。
-
-```mermaid
-flowchart TB
-    SRC[/"Skill Source"/]
-    CS[("Compiled Script")]
-    META>"introspection metadata"]
-    RES>"outcome: success, refusal or handoff"]
-    OUT[("step outputs")]
-    subgraph VERIFY["Verify"]
-        CON([Check contracts]) -->|kept| PROVE([Prove the steps])
-    end
-    OK>"a script that can be relied on"]
-    BACK>"back to Compile"]
-    PERSON{{"person revising the skill"}}
-    SRC --> CON
-    CS --> CON
-    META --> CON
-    RES --> CON
-    SRC --> PROVE
-    META --> PROVE
-    RES --> PROVE
-    OUT --> PROVE
-    PROVE -->|passed| OK
-    CON -->|broken| BACK
-    PROVE -->|"differs: the script"| BACK
-    PROVE -->|"differs: the source"| PERSON
-```
-
-圖例：
-
-- **六角形** —— person revising the skill，位於 system 之外。
-- **指向六角形的箭頭** —— 出在來源的發現交到那裡，而不是送回 Compile。
-
-| Inside Verify | Reads | Passes on |
-|---|---|---|
-| Check contracts | Compiled Script 本身的文字（不必執行就能讀取）；它的 introspection metadata，對照 Skill Source 的 Step Action；腳本單獨執行時的 outcome——在 workspace 之外一個空的地方、不給任何輸入——包括每一個 Cognitive step、每一個缺少輸入的 Interactive step，以及一個不對應任何 step 的 identifier；以及一份 Skill Source 已被修改之腳本副本的 outcome | 腳本違反的每一項 contract，或沒有 |
-| Prove the steps | 每一個 Deterministic step：依來源順序、從 workspace 中、以各自獨立的呼叫、用不改變任何共享事物的輸入各執行一次；它的 outcome 與產出；它在 Skill Source 中的 step 說它產出什麼 | 每個 step 的結果：通過、未執行及原因，或一處差異——以及差異出在腳本還是來源 |
-
-**Verify 內部的順序。**
-Check contracts 最先，而且不實際執行任何東西：違反 contract 的腳本一旦在 workspace 中執行，什麼事都可能做——等待一個永遠不會來的回答，或寫到不該寫的地方——所以它要先遵守 contract，才會被證明。
-Prove the steps 以各自獨立的呼叫執行每一個 step，就像 caller 那樣，使依賴另一次呼叫留在記憶體中之狀態的 step 在這裡就失敗，而不是到使用時才失敗。
-會改變共享狀態的 step 不執行，如 2.3 所說。
 
 ### Source Scanner
 
@@ -706,23 +688,14 @@ Prove the steps 以各自獨立的呼叫執行每一個 step，就像 caller 那
 2. 它不執行 Compiled Script，只讀取它的文字。
    記錄的 fingerprint 最先檢查：缺失、或與 Skill Source 的不同，檢查就以 stale 結束。
    接著是記錄的編譯時間，以及單憑它的文字、或它所執行的直譯器就能看出的每一條撰寫規則。
-3. 它依上面 Check contracts 的方式執行 script，每一次執行都有時間上限：先是它的說明與它的 introspection，接著——手上有了 introspection metadata 之後——單獨執行每一個 Cognitive step、在缺少 required 輸入下執行每一個 Interactive step，以及一個不對應任何 step 的 identifier。
+3. 它只以 caller 的方式執行 script，每一次執行都有時間上限：先是它的說明與它的 introspection，接著——手上有了 introspection metadata 之後——單獨執行每一個 Cognitive step、在缺少 required 輸入下執行每一個 Interactive step，以及一個不對應任何 step 的 identifier。
    metadata 與 step inventory 比對：每一個來源 step 都在、可以整個或拆分但絕不同時兩者、沒有來源所沒有的 step、依來源順序。
-   Deterministic step 所執行、且位於 skill 目錄中的每一支程式，都必須出現在腳本的文字中；在 skill 目錄中沒有對應檔案的檔名，太常只是被提及而已，因此不檢查。
+   Deterministic step 所執行、且位於 skill 目錄中的每一支程式，都必須出現在 script 的文字中；在 skill 目錄中沒有對應檔案的檔名，太常只是被提及而已，因此不檢查。
    所有執行結束後，執行所在的地方必須仍是空的。
-4. 它把 skill 的目錄複製到第二個暫存地點，修改副本的 `SKILL.md`，再把複製出的腳本執行兩次——它的 introspection 與它的第一個 step——兩次都必須以 stale 結束，且標準輸出什麼都沒有。
+4. 它把 skill 的目錄複製到第二個暫存地點，修改副本的 `SKILL.md`，再把複製出的 script 執行兩次——它的 introspection 與它的第一個 step——兩次都必須以 stale 結束，且標準輸出什麼都沒有。
+   這兩次執行在它們自己的一個空的地方進行，執行後那裡必須仍是空的，而副本的目錄除了它的 `SKILL.md` 之外必須沒有改變。
    skill 自己的目錄絕不被碰到。
 5. 它把 skill 的目錄與第一次執行之前的狀態比對：必須沒有改變。
-
-### Compiled Script
-
-1. 在每一次呼叫一開始（包括 `--export-schema`），它依 2.5 的規則計算自己目錄中 `SKILL.md` 的 fingerprint，並與 `SOURCE_SHA256` 比對。
-   Skill Source 是 script 唯一一個從自身位置去找的檔案，因為它就是在 script 旁邊被編譯的。
-   兩者不一致、或 `SKILL.md` 不存在時，它在標準錯誤輸出寫明 script 已 stale、必須重新編譯，並以 stale status 退出。
-2. `click` 讀取命令列：缺少 required 選項，或值被它的 parameter type 拒絕，都會在做任何工作之前，以 refusal status 結束這次呼叫。
-3. 有 `--export-schema` 時，Schema Exporter 印出 introspection metadata，並以 `0` 退出。
-4. 有 `--step <id>` 時，它執行該 step 的 Action Logic Builder；不對應任何 step 的 identifier，以 refusal status 結束。
-   Cognitive step 的 builder 印出 handoff 訊息，並以 `3` 退出；Deterministic step 的 builder 做該 step 的工作，並以 `0` 退出。
 
 # 4. Coding — "How should the code be written?"
 
@@ -730,7 +703,7 @@ Prove the steps 以各自獨立的呼叫執行每一個 step，就像 caller 那
 
 ## 4.1 Key Development Guidelines
 
-- **Strictly Headless** —— 在 `skill.py` 中，絕不呼叫 `input()`、`click.prompt()` 或任何其他會等待人的東西，使沒有任何程式等待人（2.8）。
+- **Strictly Headless** —— 在 `skill.py` 中，絕不呼叫 `input()`、`click.prompt()` 或任何其他會等待人的東西，使沒有任何程式等待人（2.9）。
   每個 input variable 都以命令列選項傳入；credential 是唯一的例外，從 Skill Source 讀取它的環境變數或金鑰儲存區讀取。
 
 ## 4.2 Implementation Guidelines and Tools
@@ -741,62 +714,54 @@ Prove the steps 以各自獨立的呼叫執行每一個 step，就像 caller 那
 - 每個檔案都以 UTF-8 讀取，並移除任何 byte-order mark。
 - Compiled Script `skill.py`：
   - 為每個 input variable 的選項，指定與它宣告的 `type` 相符的 `click` parameter type——`path` 用 `click.Path`，其餘分別用 `str`、`int`、`float` 與 `bool`——使種類錯誤的值在做任何工作之前就被拒絕。
-  - 以 `hidden=True` 宣告 `--export-schema`；收到它時，以 Python 內建的 `json.dumps()` 輸出 metadata（2.4），隨即 `sys.exit(0)`。
-  - 照 2.4 的配置寫出 `SOURCE_SHA256`、`COMPILED_AT` 與 module docstring。
+  - 以 `hidden=True` 宣告 `--export-schema`；收到它時，以 Python 內建的 `json.dumps()` 輸出 metadata（2.5），隨即 `sys.exit(0)`。
+  - 照 2.5 的配置寫出 `SOURCE_SHA256`、`COMPILED_AT` 與 module docstring。
   - 從目前的工作目錄——也就是 workspace configuration 檔所在之處——解析 workspace，絕不從 script 自己的檔案位置推導。
 
 ## 4.3 Safety and Robustness
 
-- **Refusal 由 `click` 產生** —— 缺少 required 選項、值被它的 parameter type 拒絕，以及不對應任何 step 的 identifier——以 `click.BadParameter` 拋出——都以 `click` 的 usage-error 狀態 2 退出，也就是 2.7 的 refusal status，且在做任何工作之前。
+- **Refusal 由 `click` 產生** —— 缺少 required 選項、值被它的 parameter type 拒絕，以及不對應任何 step 的 identifier——以 `click.BadParameter` 拋出——都以 `click` 的 usage-error 狀態 2 退出，也就是 2.8 的 refusal status，且在做任何工作之前。
 
 ## 4.4 Verification Obligations
 
-本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.1 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
-一條規則要在它的行為被觀察到時才算被證明，而不是讀過應當產生它的程式碼就算。
+本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.3 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
+規則要在其行為被觀察到之後才算證明成立，而不是在讀過負責產生它的程式碼之後。
 這張表是前面各章規則的收束點：在這裡沒有列、或被標為 *not verified* 的規則，只在沒有人違反它的期間成立——與一條從未被寫下的規則無異。
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| 不處理的來源得不到 script | 2.3、2.7 | 在任何分類之前得出的格式 verdict；verdict 不合法即停止執行 | Source Scanner |
-| 每個 Step Action 有一個取自其 `Step N` 標題的 identifier | 2.5 | 同一個編號用了兩次即判定不合法 | Source Scanner |
-| stale 的 script 被重新編譯，絕不被依賴 | 2.5、2.7 | 在任何其他檢查之前，比對記錄的 fingerprint 與目前的 Skill Source | Contract Checker |
-| stale 的 script 拒絕每一次呼叫 | 2.5、2.7、3.2 | 從一份 `SKILL.md` 已被修改的目錄副本執行 script，無論 introspection 或執行，都以代碼 4 結束，且標準輸出什麼都沒有 | Contract Checker |
-| 沒有任何東西等待人 | 2.8、4.1 | script 的文字中沒有等待輸入的呼叫，且每次執行都不給任何輸入、並有時間上限 | Contract Checker |
-| Python 3.10+、`click` 與 type hint | 4.2 | 直譯器，以及腳本的文字 | Contract Checker |
-| Introspection 是隱藏的，並輸出一份符合 schema 格式的 JSON 文件 | 2.4、2.7 | `--help` 列出 `--step` 但不列出該旗標；該旗標的輸出能解析為一份文件，帶有每一個必要的鍵、Action type 與參數 `type` | Contract Checker |
-| metadata 依來源順序列出每一個 Step Action，不多也不少 | 2.4 | 它的 identifier 對照 Skill Source 的 identifier | Contract Checker |
-| 輸入符合 Action type | 2.5 | 沒有任何 Deterministic Automated step 要求輸入；每個 Deterministic Interactive step 都宣告了輸入 | Contract Checker |
-| Cognitive step 會 handoff | 2.7、2.8 | 每一個單獨執行時，都印出 handoff 訊息並以 handoff 代碼結束 | Contract Checker |
-| 缺少的輸入在做任何工作之前被拒絕 | 2.7、4.3 | 每個 Interactive step 在缺少 required 輸入下執行時，都指名缺少的那一個，並以 refusal status 結束 | Contract Checker |
-| 不對應任何 step 的 identifier 被拒絕 | 2.7、2.8 | 以這種 identifier 執行，以 refusal status 結束 | Contract Checker |
-| Introspection 與 refusal 不寫入任何東西 | 2.3、2.7 | 每次執行都在 workspace 之外一個空的地方進行，除了兩次 stale 的執行之外，每次執行後都確認那裡仍是空的，而 skill 的目錄保持不變 | Contract Checker |
-| Deterministic step 寫出的，就是 skill 的該 step 所寫出的 | 1.4、2.3 | 從 workspace 中用不改變任何共享事物的輸入把該 step 執行一次，與其來源 step 所說的產出比對 | Compiler——先觀察，再判斷 |
-| 單獨執行的 step 從保存下來的東西中找到先前的工作 | 2.3 | 那次執行中的每一個 step 都是各自獨立的呼叫 | Compiler |
-| 執行程式的 Deterministic step 呼叫該程式，而不是重寫它 | 2.5 | Skill Source 中 Deterministic step 所執行、且位於 skill 目錄中的每一支程式，都出現在 Compiled Script 的文字中；放在別處的程式不檢查 | Contract Checker |
-| Core work 若沒有程式支撐，會讓編譯停止 | 2.5 | 每個工作沒有執行程式的 Deterministic step，都在寫入任何東西之前交給人決定，決定記錄在 Compiled Script 中 | Compiler——由人決定 |
-| Source Scanner 與 Contract Checker 遵守它們的命令列 contract | 2.7 | — | *not verified* |
-| 每個 step 的 Action type 正確 | 2.5 | 在寫任何程式碼之前把分類呈現給人看；沒有任何檢查證明它 | *not verified* |
-| Cognitive step 不含任何 LLM 呼叫 | 2.8 | — | *not verified* |
-| credential 絕不從命令列取得 | 2.3、4.1 | — | *not verified* |
-| workspace 從工作目錄解析 | 2.3、4.2 | — | *not verified*：以自身位置找 workspace 的腳本，只要兩者剛好一致，每一項檢查都會通過 |
+| 不處理的來源得不到 script | 2.4、2.8 | 在任何分類之前得出的格式 verdict；verdict 不合法即停止執行 | Source Scanner |
+| 每個 Step Action 有一個取自其 `Step N` 標題的 identifier | 2.6 | 同一個編號用了兩次即判定不合法 | Source Scanner |
+| stale 的 script 被重新編譯，絕不被依賴 | 2.6、2.8 | 在任何其他檢查之前，比對記錄的 fingerprint 與目前的 Skill Source | Contract Checker |
+| stale 的 script 拒絕每一次呼叫 | 2.6、2.8、3.4 | 從一份 `SKILL.md` 已被修改的目錄副本執行 script，無論 introspection 或執行，都以代碼 4 結束，且標準輸出什麼都沒有 | Contract Checker |
+| 沒有任何東西等待人 | 2.9、4.1 | script 的文字中沒有等待輸入的呼叫，且每次執行都不給任何輸入、並有時間上限 | Contract Checker |
+| Python 3.10+、`click` 與 type hint | 4.2 | 直譯器，以及 script 的文字 | Contract Checker |
+| Introspection 是隱藏的，並輸出一份符合 schema 格式的 JSON 文件 | 2.5、2.8 | `--help` 列出 `--step` 但不列出該旗標；該旗標的輸出能解析為一份文件，帶有每一個必要的鍵、Action type 與參數 `type` | Contract Checker |
+| metadata 依來源順序列出每一個 Step Action，不多也不少 | 2.5 | 它的 identifier 對照 Skill Source 的 identifier | Contract Checker |
+| 輸入符合 Action type | 2.6 | 沒有任何 Deterministic Automated step 要求輸入；每個 Deterministic Interactive step 都宣告了輸入 | Contract Checker |
+| Cognitive step 會 handoff | 2.8、2.9 | 每一個單獨執行時，都印出 handoff 訊息並以 handoff 代碼結束 | Contract Checker |
+| 缺少的輸入在做任何工作之前被拒絕 | 2.8、4.3 | 每個 Interactive step 在缺少 required 輸入下執行時，都指名缺少的那一個，並以 refusal status 結束 | Contract Checker |
+| 不對應任何 step 的 identifier 被拒絕 | 2.8、2.9 | 以這種 identifier 執行，以 refusal status 結束 | Contract Checker |
+| Introspection 與 refusal 不寫入任何東西 | 2.4、2.8 | 每次執行都在 workspace 之外一個空的地方進行，每次執行後都確認那裡仍是空的，而 skill 的目錄保持不變，stale 副本的目錄除了它的 `SKILL.md` 之外也保持不變 | Contract Checker |
+| Deterministic step 寫出的，就是 skill 的該 step 所寫出的 | 1.4、2.4 | 從 workspace 中用不改變任何共享事物的輸入把該 step 執行一次，與其來源 step 所說的產出比對 | Compiler——先觀察，再判斷 |
+| 單獨執行的 step 從保存下來的東西中找到先前的工作 | 2.4 | 那次執行中的每一個 step 都是各自獨立的呼叫 | Compiler |
+| 執行程式的 Deterministic step 呼叫該程式，而不是重寫它 | 2.6 | Skill Source 中 Deterministic step 所執行、且位於 skill 目錄中的每一支程式，都出現在 Compiled Script 的文字中；放在別處的程式不檢查 | Contract Checker |
+| Core work 若沒有程式支撐，會讓編譯停止 | 2.6 | 每個工作沒有執行程式的 Deterministic step，都在寫入任何東西之前交給人決定，決定記錄在 Compiled Script 中 | Compiler——由人決定 |
+| Source Scanner 與 Contract Checker 遵守它們的命令列 contract | 2.8 | — | *not verified* |
+| 每個 step 的 Action type 正確 | 2.6 | 在寫任何程式碼之前把分類呈現給人看；沒有任何檢查證明它 | *not verified* |
+| Cognitive step 不含任何 LLM 呼叫 | 2.9 | — | *not verified* |
+| credential 絕不從命令列取得 | 2.4、4.1 | — | *not verified* |
+| workspace 從工作目錄解析 | 2.4、4.2 | — | *not verified*：以自身位置找 workspace 的 script，只要兩者剛好一致，每一項檢查都會通過 |
 | 每個輸入的 `click` parameter type 與它宣告的 `type` 相符 | 4.2 | — | *not verified* |
-| module docstring 以 description 開頭，並列出每一個 Step Action | 2.4 | — | *not verified* |
-| Compiled Script 絕不被手動修改 | 2.3 | — | *not verified*：fingerprint 涵蓋的是 Skill Source，不是腳本 |
+| module docstring 以 description 開頭，並列出每一個 Step Action | 2.5 | — | *not verified* |
+| Compiled Script 絕不被手動修改 | 2.4 | — | *not verified*：fingerprint 涵蓋的是 Skill Source，不是 script |
 
-**標為 not verified 的那幾列**，是尚待撰寫的檢查。
-除了一項之外，都能做成機械式的檢查——在腳本的文字中找 LLM client、接收 credential 的選項、由腳本自身位置組出的路徑、與宣告不符的選項 type、不以 description 開頭的 docstring、以各種來源與腳本執行 Source Scanner 與 Contract Checker，以及另外記錄腳本本身的 fingerprint。
+**標為 not verified 的列**，是尚待撰寫的檢查。
+除了一項之外，都能做成機械式的檢查——在 script 的文字中找 LLM client、接收 credential 的選項、由 script 自身位置組出的路徑、與宣告不符的選項 type、不以 description 開頭的 docstring、以各種來源與 script 執行 Source Scanner 與 Contract Checker，以及另外記錄 script 本身的 fingerprint。
 分類是例外：它是判斷，也會一直是判斷；正是為了讓人能修正它，分類才在寫任何程式碼之前就呈現出來。
 
 ## 4.5 Defects
 
 程式做了第 2 章說它不該做之事的每一處，各附觀察到的地方與代價：
 
-- **Source Scanner 讀取 Skill Source 兩次。**
-  `scan_source.py` 先讀取它所判定的文字，再為了 fingerprint 重新讀取一次檔案，所以兩次讀取之間若有變更，得到的 fingerprint 就屬於另一份來源，而不是被判定的那一份，違反 2.5。
-  這是讀程式碼時看到的，不是在執行中觀察到的；它會讓 Compiled Script 替一份沒有人編譯過的來源背書。
-- **Contract Checker 不檢查 stale 執行寫了什麼。**
-  `check_compiled.py` 先確認它執行 script 的地方仍是空的，然後才在同一個地方執行 script 的 stale 副本兩次，所以 stale script 若在拒絕之前在那裡寫了東西，照樣會通過，但 2.3 規定 refusal 什麼都不寫。
-  這是讀程式碼時看到的，不是在執行中觀察到的。
-- **無法解析的 stale script 被回報成檢查失敗。**
-  `check_compiled.py` 在讀取記錄的 fingerprint 之前先解析 script，script 無法解析時就以 `1` 結束，所以有語法錯誤的 stale script 會被回報成要修正的 script，而不是要重新編譯的 script，違反 2.7。
-  這是讀程式碼時看到的，不是在執行中觀察到的。
+目前沒有已知缺陷。

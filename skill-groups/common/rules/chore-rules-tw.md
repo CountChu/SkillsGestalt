@@ -1,7 +1,7 @@
 # Chore Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：agency、blob、cell、chapter、chore、column、command、commit、content、day、digit、directory、document、file、format、hunk、hyphen、icon、index、legend、letter、line、link、lowercase、paragraph、path、prefix、private、repository、root、section、session、shell、skill、stage、status、subject、summary、table、term、text、title、twin、vault、wikilink、word、workspace。
@@ -26,6 +26,7 @@ chore 是每次它的條件成立就要做的工作。
   再只開那個 chore。
 - **workspace 也可以把摘要表放在別的檔案，例如它的 vault。**
   這時在 `config.yaml` 設 `choreSummary`。
+  chore 所在的 vault 的根目錄不是 workspace 的根目錄時，也設 `vaultDir`。
   `AGENTS.md` 會用這個值寫出路徑與檢查的指令。
 - **chore 做的是在做它的那個 workspace 的檔案上的工作。**
   一個 workspace 用了某個 agency 的 skill group，就可以做那個 agency 的 chore。
@@ -159,11 +160,13 @@ chore 檔的格式如下：
 每次改完，都從 workspace 的根目錄執行這個指令：
 
 ```bash
-python {skillGroups.common}/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores
+python {skillGroups.common}/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores --vault .
 ```
 
 - `{skillGroups.common}` 是這個 workspace 的 skill group `common` 的根目錄。
   workspace 根目錄的 `AGENTS.md` 寫出代換好這個路徑的指令。
+- `--vault` 一定要給：它給出 vault 的根目錄，wikilink 在那裡找檔。
+  指令不找 vault，因為那樣可能搜尋太多目錄。
 - 這個指令比對摘要表與每個 chore 檔。
   它比對名稱、順序、連結、標題、Started 日期與何時要做。
   它也比對上次執行、狀態圖示、執行紀錄與章的編號。

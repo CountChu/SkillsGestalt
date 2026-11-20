@@ -28,8 +28,8 @@ This table gives each skill group of the `skillGroups` of the `config.yaml` at t
 
 | Skill group | Root | Skills |
 | --- | --- | --- |
-| `common` | `skill-groups/common` | `add-tags`, `add-tags-note`, `asd-ste`, `ask-note`, `check-md-deps`, `check-skill`, `check-wiki-doc`, `chinese`, `clean-checkpoints`, `compile-skill`, `del-tags`, `gen-imp-app`, `gen-rsdc-app`, `gen-rsdc-skill`, `gen-skill`, `imp-app`, `imp-home`, `reformat-md`, `set-tag-status`, `write-note`, `write-note-new-files`, `write-note-tags`, `write-topic` |
-| `external` | `skill-groups/external` | — |
+| `common` | `skill-groups/common` | `asd-ste`, `ask-note`, `c4`, `check-md-deps`, `check-rsdc`, `check-skill`, `check-wiki-doc`, `chinese`, `clean-checkpoints`, `compile-skill`, `gen-imp-app`, `gen-rsdc-app`, `gen-rsdc-skill`, `gen-skill`, `imp-app`, `imp-home`, `reformat-md`, `write-note`, `write-note-new-files`, `write-topic` |
+| `external` | `skill-groups/external` | `playwright-cli` |
 
 A skill is in `<root of its skill group>/skills/<name of the skill>/SKILL.md`, for example `skill-groups/common/skills/chinese/SKILL.md`.
 These skills are not in the skill list of the agent.
@@ -91,7 +91,7 @@ To add or change a task, follow [task-rules.md](skill-groups/common/rules/task-r
 After a change, run this command from the root:
 
 ```bash
-python skill-groups/common/scripts/check_tasks.py --summary dashboard/task-summary.md --tasks-dir tasks
+python skill-groups/common/scripts/check_tasks.py --summary dashboard/task-summary.md --tasks-dir tasks --vault .
 ```
 
 ## Chores
@@ -104,8 +104,33 @@ To add, change or do a chore, follow [chore-rules.md](skill-groups/common/rules/
 After a change, run this command from the root:
 
 ```bash
-python skill-groups/common/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores
+python skill-groups/common/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores --vault .
 ```
+
+## Replies
+
+At the end of each reply in the chat, write the tasks that the reply is for.
+A subagent also does this at the end of its report.
+Put a horizontal rule on a line of its own.
+Then write the line `> 📌 **對應 task**：`, and after it, one line for each task:
+
+```
+> 📌 **對應 task**：
+> - Task 126 - 建立 c4 skill：讀 RSDC 畫出 C4 model，用 Structurizr 看圖（改寫規則）
+> - Task 129 - 修正 check-skill run 261115.7 找到的 3 個 checker 缺陷（只提到，未動）
+```
+
+- Write each task that the reply does work on or gives information about.
+- Write the line of each task as `> - Task N - <title>（<work>）`.
+  Do not put `[[` and `]]` around `Task N`.
+- For `<title>`, use the title of the task in the summary table of the tasks.
+  If the title is long, you can remove words from it, but do not add or change words.
+- For `<work>`, write the work that the reply did on the task.
+  For a task that the reply only names, write `只提到，未動`.
+- Put the lines that have `只提到，未動` after the other lines.
+- If the reply is for no task, write only the line `> 📌 **對應 task**：無` after the horizontal rule.
+- Do not write a different line after these lines.
+- This rule does not apply to a commit message or to a file.
 
 ## Settings of This Agency
 

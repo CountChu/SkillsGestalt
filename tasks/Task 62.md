@@ -12,7 +12,7 @@
   - 一半是 InvestForge：[[Task 18]] 的 5 個 sub task 隨 [[Task 62.4]] 搬走；[[Task 32]]、[[Task 38]]、[[Task 54]]、[[Task 55]] 與 [[keep-english]] 見 [[Task 62.5]]。
   - 只在紀錄裡提到：其餘 37 個，都已完成，記的是當時順手改了 InvestForge 的哪些檔、commit 是哪一個。
 - 這些提及一直冒出來，有兩個原因。
-  - 上游的 task 直接改下游的檔：這裡改了共用的標準、範本或清單，就順手去 InvestForge 重記指紋或改中文版，commit 也用這裡的編號。
+  - 上游的 task 直接改下游的檔：這裡改了共用的標準、template 或清單，就順手去 InvestForge 重記指紋或改中文版，commit 也用這裡的編號。
     InvestForge 的 git log 有 40 個 `task N:` commit，用的都是這裡的編號：14、18、19、28、32、32.8、33、44–48。
     asd-ste 的 Step 7 明文要問還有哪些 workspace 用這個 skill group，把它們加成 `--root`；[[rerecord-ste-custom]] 的第 1 步也一樣。
   - 借 InvestForge 的設定：這裡沒有 `config.yaml`，check-skill 一直借 InvestForge 的（[[Task 7]]、[[Task 35]]、[[Task 39]]、[[Task 50]]）；Skills Dashboard 也在 InvestForge 的 `wikiDir` 裡。
@@ -31,7 +31,7 @@
 使用者回答了 8 個問題，都照建議：
 
 - 方向：下游可以提到上游，上游不提任何一個下游。
-  SkillsGestalt 是上游，提供 common 的 skill、規則、範本與腳本；InvestForge 是下游，以 `skillGroups.common` 用它們。
+  SkillsGestalt 是上游，提供 common 的 skill、規則、template 與 script；InvestForge 是下游，以 `skillGroups.common` 用它們。
 - 每個 workspace 有自己的 `tasks/`、`chores/`、`dashboard/task-summary.md` 與 `dashboard/chore-summary.md`，編號各自從 1 起。
   InvestForge 的兩張摘要表也放在 `dashboard/`；它的 `config.yaml` 另有一個 `dashboardDir`，指向 repo 外產生的頁面，和 repo 裡的 `dashboard/` 不衝突。
 - 規則放在 common：[task-rules.md](../skill-groups/common/rules/task-rules.md) 與 [chore-rules.md](../skill-groups/common/rules/chore-rules.md)，英文加中文版；每個 workspace 的根目錄 CLAUDE.md 直接指向它們，並寫出自己的檢查指令，`tasks/`、`chores/` 裡不放 CLAUDE.md（[[Task 62.1]]）。
@@ -57,7 +57,7 @@
 這裡的 commit 前綴是 `task 62.N`；InvestForge 裡的 commit 用什麼前綴，在 [[Task 62.3]] 決定。
 
 - [[Task 62.1]] ✅ task 與 chore 的規則搬進 common
-- [[Task 62.2]] ✅ 檢查腳本允許空號，只掃 git 追蹤的檔
+- [[Task 62.2]] ✅ 檢查 script 允許空號，只掃 git 追蹤的檔
 - [[Task 62.3]] ✅ 建立 InvestForge 的 task 與 chore
 - [[Task 62.4]] ✅ 搬走 InvestForge 的 9 個 task，Task 18 只留這裡的 3 份
 - [[Task 62.5]] ✅ 拆開 Task 32、38、54、55 與 Chore 2

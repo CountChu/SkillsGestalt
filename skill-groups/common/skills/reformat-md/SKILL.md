@@ -1,11 +1,11 @@
 ---
 name: reformat-md
-description: "Reformat a user-specified Markdown file, and its 繁體中文 twin with it, to the MD style rules in md-style.md - one sentence per line among them - then verify that no text was lost or added and that the twin still lines up with its English file sentence for sentence"
+description: "Write a reformatted copy of a user-specified Markdown file, and of its 繁體中文 twin with it, into the Working Dir, to the MD style rules in md-style.md - one sentence per line among them - never changing the files themselves, then verify that no text was lost or added and that the twin still lines up with its English file sentence for sentence"
 ---
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
@@ -22,14 +22,14 @@ Terms that mean the same thing in every skill.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill.
+The terms that only this skill uses.
 
 - **`#v1` copy** — the reformatted copy of one half of the pair, `<name>#v1.md` for the English file and `<name>-tw#v1.md` for the twin, in the Working Dir.
   The original stays as it was; the run reformats only the copies.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -48,14 +48,14 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
+- Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
   Read the output of each previous step from its step file.
   Do not run a subsequent step.
 - Never modify the user-specified MD file or its twin — `<name>-tw.md` beside it, or the English file when the given one is the twin.
   The run writes only its `#v1` copies, its step files and its run record.
   Do NOT modify any other files.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
 - **Before the skill stops, show the paths of the `#v1` copies and of the run record.**
   Show only the paths, as Markdown links whose target starts at the workspace and uses the forward slash — not as inline code or plain text.
   Write the `#` of a `#v1` copy as `%23` in the link target, or the link opens `<name>` at a heading `v1.md`: `[SKILL#v1.md](checkpoints/reformat-md/{yymmdd}.{N}/SKILL%23v1.md)` and `[{yymmdd}.{N}.yaml](database/skill-runs/reformat-md/{yymmdd}.{N}.yaml)`.
@@ -72,7 +72,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 ## Prompt 1
 
 ```
-What skills do you have?
+/reformat-md
+skill-groups\common\skills\check-skill\SKILL.md
 ```
 
 ## Prompt 2
@@ -102,9 +103,18 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 ## Step 0 - Warmup
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve **`skillGroups`**: this skill's own directory is `{skillGroups.common}\skills\reformat-md\`, and the MD style rules are `{skillGroups.common}\rules\md-style.md`.
-  Substitute the resolved value wherever `{skillGroups.common}` appears below, commands included.
-  If `config.yaml` is missing or has no `skillGroups`, stop and ask the user.
+- Find `{python}`, the Python of the `.venv` at the root of the workspace.
+  It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
+  Run each script of the steps that follow with `{python}`.
+  If the workspace has no `.venv`, stop.
+  Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
+
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\reformat-md\`, and the MD style rules are `{skillGroups.common}\rules\md-style.md`.
+  - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
 
 - The user provides the **MD file path** in their prompt.
   Parse it from the prompt text.
@@ -117,19 +127,18 @@ skill-groups\common\skills\check-skill\SKILL.md
   Whichever of the two the prompt names, the pair is reformatted together, and the English file decides the mode.
 
 - Decide the mode: `clean` for a file this repo already holds, and the detection's own choice only for a paste just brought in from Word, Docs or a chat export.
-  A repo file is given `--mode clean` in Step 1, since one `*` bullet would make the detection read it as a paste ([md-style.md](skill-groups/common/rules/md-style.md), transform 2).
+  A repo file is given `--mode clean` in Step 1, since one `*` bullet would make the detection read it as a paste (the [MD style rules]({skillGroups.common}/rules/md-style.md), transform 2).
 
-- Check if the below scripts exist before running workflow.
-  They must exist.
+- Before you run the workflow, make sure that the scripts that follow are there.
   - `{skillGroups.common}\skills\reformat-md\scripts\reformat_md.py`
   - `{skillGroups.common}\skills\reformat-md\scripts\check_reformat.py`
 
-- Read [md-style.md](skill-groups/common/rules/md-style.md) to anchor the rules in scope.
+- Read the [MD style rules]({skillGroups.common}/rules/md-style.md) to anchor the rules in scope.
 
 - Audit [reformat_md.py](./scripts/reformat_md.py) against the rules just anchored.
-  Confirm each rule in [md-style.md](skill-groups/common/rules/md-style.md) has a corresponding transform in the script — every rule but those under its "Rules checked elsewhere".
+  Confirm each rule in the [MD style rules]({skillGroups.common}/rules/md-style.md) has a corresponding transform in the script — every rule but those under its "Rules checked elsewhere".
   Those rules change words, which this skill never does, and each one names what checks it instead.
-  If a rule has no matching transform — or the script enforces a rule not in `md-style.md` — stop and surface the gap before running Step 1.
+  If a rule has no matching transform — or the script enforces a rule not in the **MD style rules** — stop and surface the gap before running Step 1.
   Do not edit the script in this skill; flag it for a separate change.
 
 - Save the canonical skill invocation, thus the subsequent steps can refer to it.
@@ -149,13 +158,14 @@ skill-groups\common\skills\check-skill\SKILL.md
   A pair gets one for each half: `SKILL.md` → `{Working Dir}\SKILL#v1.md`, `SKILL-tw.md` → `{Working Dir}\SKILL-tw#v1.md`.
 
 - Copy each original MD file to its `#v1` path first, then run the script on the copies.
+  A `run step 1` writes the `#v1` copies again, and loses each number that Step 2 put back by hand: run Step 2 again after it.
   Create the Working Dir when it is not there.
 
 - Read the user-specified MD file end-to-end first, so you can describe what changed after the script runs.
 
 - Run the script [reformat_md.py](./scripts/reformat_md.py) to apply every Markdown-style transformation in one pass:
   ```bash
-  python3 {skillGroups.common}/skills/reformat-md/scripts/reformat_md.py "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md" --twin "checkpoints/reformat-md/{yymmdd}.{N}/<name>-tw#v1.md" --mode clean
+  {python} {skillGroups.common}/skills/reformat-md/scripts/reformat_md.py "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md" --twin "checkpoints/reformat-md/{yymmdd}.{N}/<name>-tw#v1.md" --mode clean
   ```
   - The first argument is the English file's `#v1` copy, and `--twin` the twin's.
     Quote each path: a name can hold a space, and in a shell a `#` at the start of a word starts a comment.
@@ -177,7 +187,7 @@ skill-groups\common\skills\check-skill\SKILL.md
     ```
   - Exit codes: `0` success, `1` file missing, `2` bad arguments.
 
-- The script applies the ten transforms documented in [md-style.md](skill-groups/common/rules/md-style.md) ("Transforms applied by reformat_md.py").
+- The script applies the ten transforms documented in the [MD style rules]({skillGroups.common}/rules/md-style.md) ("Transforms applied by reformat_md.py").
   Skim them so you know what to expect in the diff, especially transform 2's idempotent-only mode for already-clean inputs and its modes, transform 7's math conversion, transforms 8 and 9 — inline-coding and citation stripping, both raw mode only — and transform 10's sentence lines.
 
 - Use the script's output metrics to build the summary table, one column per file:
@@ -207,7 +217,7 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - Run the script [check_reformat.py](./scripts/check_reformat.py) on each original and its `#v1` copy, in the mode Step 1 reported:
   ```bash
-  python3 {skillGroups.common}/skills/reformat-md/scripts/check_reformat.py --mode <mode> <original-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md" --twin <original-tw-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>-tw#v1.md"
+  {python} {skillGroups.common}/skills/reformat-md/scripts/check_reformat.py --mode <mode> <original-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md" --twin <original-tw-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>-tw#v1.md"
   ```
   - In clean mode every character but whitespace must read as it did; in raw mode it sets aside what the raw transforms may change.
     It lists every change with its line on each side, then compares the headings and the bold markers, and for a pair, the two `#v1` files block by block: after transform 10 a block holds one line per sentence, so a block whose line counts differ is a paragraph whose sentences the translation did not keep one for one.
@@ -233,19 +243,19 @@ skill-groups\common\skills\check-skill\SKILL.md
 - Eyeball the diff for anything the script couldn't infer (a brand-new sub-section type, a Syntax block that uses an unfamiliar marker word, a custom code-ish identifier that isn't in the inline-code list).
   Hand-touch only those.
 
-- Run these greps as well.
+- Search each `#v1` copy for the five patterns that follow as well, with a search that reads extended regular expressions and gives the line number of each match.
   The first four should return zero matches.
   `\#` is deliberately absent from the fourth — transform 5 keeps that escape where a bare `#` would become a tag or a heading:
-  Run each on each `#v1` copy, `"checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"` here, quoted for its `#`:
-  ```bash
-  grep -nE '[0-9]\\\.' "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"
-  grep -nE '^\s*\*\s' "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"
-  grep -nE '^#+ \*\*' "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"
-  grep -nE '\\[-_\[\]>+]' "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"
-  grep -nE '[^0-9\\$][0-9]{1,2}(, ?[0-9]{1,2})*[。，：！]' "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md"
+  The five patterns:
+  ```
+  [0-9]\\\.
+  ^\s*\*\s
+  ^#+ \*\*
+  \\[-_\[\]>+]
+  [^0-9\\$][0-9]{1,2}(, ?[0-9]{1,2})*[。，：！]
   ```
 
-- The last grep is the citation check, and applies to raw mode only — transform 9 runs in no other.
+- The last pattern is the citation check, and applies to raw mode only — transform 9 runs in no other.
   It can return a legitimate hit — a sentence that really does end in a small number (`本益比是 15。`) — so read each match rather than assuming zero.
   Transform 9 cannot tell those apart; if the script removed one, restore it by hand.
 
@@ -258,9 +268,10 @@ skill-groups\common\skills\check-skill\SKILL.md
   - **Citations removed**: count of NotebookLM/Gemini source markers dropped.
   - **Lines joined** and **Sentences split**: from the metrics.
   - **Content check**: the verdict of `check_reformat.py`, with every finding it listed.
-  - **Style greps**: each of the five verification greps with its match count (expected: 0 for the first four).
+  - **Style patterns**: each of the five verification patterns with its match count (expected: 0 for the first four).
 
-- Save `step_2.yaml`, with: the verdict of `check_reformat.py`, each finding it listed, and the match count of each grep.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
+- Save `step_2.yaml`, with: the verdict of `check_reformat.py`, each finding it listed, and the match count of each pattern.
+
+- Add this step to the run record, and write `result: completed`, because it is the last step.
 
 - Show the links to the `#v1` copies and to the run record, as **MUST FOLLOW** tells.

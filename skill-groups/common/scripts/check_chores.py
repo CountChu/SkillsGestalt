@@ -60,8 +60,8 @@ script compares:
   11. icons      each row's icon is one of 🔁 ⏸️ ⏹️ - and, for this workspace's chores, its Status line's word
   12. legend     the legend of the icons follows the table
   13. references each wikilink and relative Markdown link in a chore file of this workspace lands on a file
-                 that exists - a wikilink by file name anywhere in the vault (--vault, else the folder with
-                 .obsidian, else the folder holding both the summary and the chores); in a git repository,
+                 that exists - a wikilink by file name anywhere in the vault that --vault gives (a required
+                 option, so no folder is guessed); in a git repository,
                  among the vault's files that git tracks or does not ignore
   14. chapters   each chore file of this workspace has the five numbered "##" chapters, in order
   15. runs       "## 執行紀錄" has a "### <name>" only for a row of the table, in its order, each once; its days
@@ -245,14 +245,6 @@ def links_outside_code(lines: list[str]) -> tuple[list[str], list[str]]:
     return found, wikis
 
 
-def vault_root(summary: Path, folder: Path, given: Path | None) -> Path:
-    if given:
-        return given
-    here = summary.resolve().parent
-    found = next((d for d in (here, *here.parents) if (d / '.obsidian').is_dir()), None)
-    return found or Path(os.path.commonpath([here, folder.resolve()]))
-
-
 def chapters(body: list[str]) -> list[str]:
     """The "##" chapters of a file, outside fenced blocks."""
     heads, fenced = [], False
@@ -277,8 +269,11 @@ def main() -> None:
     ap.add_argument('--summary', required=True, type=Path, help='the chore-summary.md to check')
     ap.add_argument('--chores-dir', type=Path, help='the folder of the <name>.md files (default: the summary own folder)')
     ap.add_argument('--config', type=Path, help='the config.yaml whose agencies to look in (default: the one beside the folder of the summary, else the one in the current folder)')
-    ap.add_argument('--vault', type=Path, help='the folder wikilinks resolve in (default: nearest ancestor with .obsidian)')
+    ap.add_argument('--vault', type=Path, required=True, help='the folder wikilinks resolve in: the root of the Obsidian vault, . when the workspace root is the vault')
     a = ap.parse_args()
+    if not a.vault.is_dir():
+        print(f'--vault {a.vault}: not a folder', file=sys.stderr)
+        sys.exit(2)
     folder = a.chores_dir or a.summary.parent
     config = a.config or a.summary.resolve().parent.parent / 'config.yaml'
     if not a.config and not config.is_file() and Path('config.yaml').is_file():
@@ -347,7 +342,7 @@ def main() -> None:
               [f'rows:     {", ".join(n for _, n in keyed)}', f'expected: {", ".join(n for _, n in want)}'])
 
     heads, titles, missing, started, whens, icons, refs, secs, programs = ([] for _ in range(9))
-    root = vault_root(a.summary, folder, a.vault)
+    root = a.vault
     known = known_names(root)
     for r, n, own in good:
         body = files.get(n) if own or n in files else other_files.get(n)

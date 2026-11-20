@@ -3,20 +3,20 @@ name: gen-rsdc-app
 description: >-
   Writes the RSDC design pair of one local web app from its own source - an app started with
   `node server.js` whose real work is done by a Python kernel - to the design template in this
-  skill's assets: the English document first, then its 繁體中文 twin, which it has the chinese skill
-  write in the same run. The prompt names the app dir, the app name, where the pair goes, and a
-  record of what was asked, or none. It first checks that the design template has kept up with the
-  RSDC standard, and stops if it has not; then it reads the whole source, draws the components, and
-  derives every statement from what the code does, not from what was asked - each disagreement a
-  finding - checking the chapters against the standard, the English document with the RSDC Checker,
-  and the twin with the chinese skill's parity check. It changes no code, leaves nothing running,
-  writes no MD report, keeps a run record of the run, and hands back the components, findings,
-  defects and verification obligations it wrote in a handoff file for the skill that ran it.
+  skill's assets: the English document, then its 繁體中文 twin, which the chinese skill writes in
+  the same run. The prompt names the app dir, the app name, where the pair goes, and a record of
+  what was asked, or none. It stops if the template has not kept up with the RSDC standard; then
+  the c4 skill draws the C4 model of the app, the user confirms the names of its people and external
+  systems, and the skill embeds the views and derives every statement from what the code does, not
+  from what was asked - each disagreement a finding - checked by the RSDC Checker against the
+  template and the C4 model, and the twin by parity. It changes no code, leaves only the
+  Structurizr local of the c4 skill running, keeps a run record, and hands back the components,
+  findings, defects and verification obligations in a handoff file.
 ---
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
@@ -25,23 +25,23 @@ Terms that mean the same thing in every skill.
   The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there, so a later step reads them back instead of recomputing them.
+  Each step writes its outputs there.
+  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the time and the model of each step of one run.
   The analysis of the efficiency of a skill uses it.
 - **Handoff file** — the Markdown file a run writes for a different skill to read, in `handoff\{skill}\`, named by the **Run Number**.
-- **MD report** — the Markdown report a skill writes into the wiki vault, in a folder named after that skill, carrying the standard header (Skill, Run record, Created, Updated, Prompt) above its result sections.
-- **no forward-reference** — the rule that a step must never depend on a step that comes after it.
-  Naming a later step to route control flow does not break it; borrowing that step's output does.
+- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
 - **the app** — what this skill documents: a self-contained directory started with `node server.js`, whose real work is done by the **python kernel**, both standard library only.
   Node serves and spawns; Python decides.
 - **app dir** — the directory the prompt names on its second line, holding the source of **the app**.
-  This skill reads it, and writes nothing into it but the **design pair**, when the **output dir** lies inside it.
+  This skill reads it, and writes nothing into it but the **design pair**, when the **output dir** lies inside it, and the names that Step 2 changes in the **C4 model**; the **c4 skill** writes the **C4 Dir** in it.
 - **app name** — the name the prompt gives on its third line.
   It names the **design pair**.
 - **output dir** — the directory the prompt names on its fourth line, where the **design pair** is written.
@@ -62,53 +62,57 @@ The glossary owns each definition — a step uses the term rather than restating
 - **RSDC standard** — the chapter-responsibility rules the **design pair** is written to: which question each of the four parts answers, and what each may not reach forward into.
   The **design template** carries its shape; it carries the reasoning, and is the reference a disagreement about where something belongs is settled against.
 - **component** — one implementable piece of **the app** that has one job: the server, the **mountable handler**, one page, one **python kernel** entry point.
-  The **design pair**'s Design part draws the boundaries, and every component is named in at least one **verification obligation**.
+  The components are those of the **C4 model**, each with the file it comes from; the **design pair**'s Design part says where each boundary is, and every component is named in at least one **verification obligation**.
 - **verification obligation** — a row of the **design pair**'s Verification Obligations, in its Coding part: a claim, the rule it proves, the observation that proves it and who makes it — or *not verified*, with what has been read so far.
   Every **component** is named in at least one; the rows are the only definition of "proved" an app documented this way has.
 - **finding** — a disagreement between the **requirements record** and what the code does: a rule that was asked for and never landed, or a behaviour nobody asked for.
 - **dependency checker** — the shared `depends_on.py`, not this skill's own: its `check` compares the fingerprint a document records after each link of its header quote with the linked file's content now; the **design template** links the **RSDC standard** there, and the **design pair** links the **design template**, recorded by its `record`.
-- **RSDC Checker** — gen-rsdc-skill's `check_rsdc.py`, not this skill's own: it checks an RSDC against the template its header quote names — for a **design pair**, the **design template** — and prints `[PASS]`, `[FAIL]` or `[WARN]` for each check.
+- **RSDC Checker** — the shared `check_rsdc.py`, which gen-rsdc-skill and check-rsdc also run: it checks an RSDC against the template its header quote names — for a **design pair**, the **design template** — and prints `[PASS]`, `[FAIL]` or `[WARN]` for each check.
   A warning marks what only a reader can settle.
   This skill runs it on the English half; the twin is proved by the **chinese skill**'s parity check.
-- **chinese skill** — the shared `chinese` skill, not this skill's own: it translates one English Markdown file into its 繁體中文 twin beside it — line for line, every heading, inline-code span and header-quote line kept in English, and every line the file shares with its template copied from the template's twin — then proves the twin with its parity check, and offers to commit the two.
+- **chinese skill** — the shared `chinese` skill, not this skill's own: it writes the 繁體中文 twin of the English half, proves it with its parity check, and offers to commit the pair.
+- **c4 skill** — the shared `c4` skill, not this skill's own: it writes the **C4 model** and the **view files** of an app, and leaves Structurizr local running on them.
+- **C4 Dir** — `{app dir}\docs\c4\`, where the **c4 skill** writes the C4 model of **the app**.
+- **C4 model** — `workspace.dsl` in the **C4 Dir**: the people, the external systems, the containers, the components, the relationships and the views of **the app**, each element with its id and the property `source`, the file of the app it comes from.
+- **view files** — `views\structurizr-<key>.mmd` in the **C4 Dir**: one mermaid diagram for each view of the **C4 model**, which the **design pair** embeds unchanged.
+- **context names** — the name of each person and each external system in the view `SystemContext` of the **C4 model**, and of each store in its view `Containers`: Step 2 settles them with the user, and the **design pair**'s Terminology and Artifact Types use them; the read/write table finds each store by this name.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 Every path below is a constant of the skill; everything about the app being documented is read from what the prompt names.
 
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **design template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, with its twin `RSDC-App-tmp-tw.md` beside it.
-- **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`, with its diagram notation in `{skillGroups.common}\references\DFD.md`.
+- **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **dependency checker** — `{skillGroups.common}\scripts\depends_on.py`.
-- **RSDC Checker** — `{skillGroups.common}\skills\gen-rsdc-skill\scripts\check_rsdc.py`.
+- **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
-- **run-data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
+- **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`.
+- **structurizr** — the `structurizr` command, which the **c4 skill** also runs; Step 2 runs it to export the views again.
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **app source** — the whole source of the **app dir** that the prompt names: `server.js`, `app.js`, `public\`, `scripts\`, the **app config** and `tests\`.
 - **requirements record** — the file that the prompt names, or `none`.
 
 The working data of a run, which no person and no skill reads after the run:
 
-- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-app\{yymmdd}.{N}\`.
+- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-app\{yymmdd}.{N}\`: the step files, and the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\gen-rsdc-app\{yymmdd}.{N}.yaml`.
 - **Handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`.
 - **design pair** — `{output dir}\{app name}-RSDC.md` and `{output dir}\{app name}-RSDC-tw.md`.
+- **C4 model** and **view files** — `{app dir}\docs\c4\workspace.dsl` and `{app dir}\docs\c4\views\`, which the **c4 skill** writes, and in which Step 2 changes names.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
+- Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector — every run is a whole run.**
-  Step 1 writes the design from one reading of the source; run alone, it would write it from none.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+  Step 3 writes the design from one reading of the source and from the names Step 2 settled; run alone, it would write it from neither.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
 - **This skill produces no MD report.**
   Its output is the **design pair**.
   What a run found — the **components**, the **findings**, the defects and the **verification obligations** — is handed back at its end in the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`, for whoever ran it to record.
@@ -122,15 +126,18 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   A run that writes `{app name}-RSDC.md` has the **chinese skill** write `{app name}-RSDC-tw.md` from it in the same run.
   Two files that drift no longer say what the app is; they argue about it.
 - **Never write the twin by hand.**
-  Step 2 hands the English half to the **chinese skill**, and that skill's parity check is what proves the twin kept its headings, fences, tables, links, inline code and the sentences it shares with the **design template**; a twin written here would skip that check.
+  Step 4 hands the English half to the **chinese skill**, and that skill's parity check is what proves the twin kept its headings, fences, tables, links, inline code and the sentences it shares with the **design template**; a twin written here would skip that check.
 - **The design pair never names this skill, the one that ran it, or any tool.**
   A design that points at the procedure that produced it is half of a circular definition, and leaves no single source.
   A document states its own authority without naming what it outranks: *any implementation disagreeing with this document is what changes*.
 - **Never hardcode an app.**
   No **app name**, **app dir** path, port, title or endpoint may appear in this file, in the **design template**, or in this skill's tools.
   The prompt names the app.
-- **This skill changes no code and leaves nothing running.**
-  It reads **the app**; it never starts it, and writes no file but the **design pair** and the run data of [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) — the step files, the run record and the **handoff file**; the **chinese skill** it runs may add a term to its keep-English list, and commits only on a yes.
+- **This skill changes no code, and leaves only the Structurizr local of the c4 skill running.**
+  It reads **the app**; it never starts it, and writes no file but the **design pair**, the names Step 2 changes in the **C4 model** with the **view files** exported again, and the run data of [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) — the step files, the run record and the **handoff file**.
+  The **c4 skill** it runs writes the **C4 Dir** and opens Structurizr local on it, which stays running until the user stops it; the **chinese skill** it runs may add a term to its keep-English list, and commits only on a yes.
+- **Embed each view as its view file holds it.**
+  A diagram drawn or changed by hand is a second copy of the **C4 model**, and it drifts from the code; a name is changed in the **C4 model**, and the views are exported again.
 - **Whoever runs this skill decides whether a design pair already in the output dir may be replaced.**
   This skill replaces it whole, because a re-derivation is what it is for; a pair that has since been given decisions the source cannot show is not one to run it over.
 
@@ -162,101 +169,9 @@ none
 Write the design pair of the app in artifacts/InvCov into its docs folder, from its source alone.
 ```
 
-# Dataflow
-
-How a run turns its prompt into what it leaves behind: every step of the **Workflow**, and the data each one reads and writes, drawn as a DFD in the notation of [DFD.md](skill-groups/common/references/DFD.md).
-The steps say what each one reads and writes; the diagram draws it, so that a record with two writers, data with no source, or a step reading what a later step writes shows at a glance.
-A step is named exactly as its heading, number included, so that no reader has to guess which step is meant.
-Only what a step reads or writes at run time is drawn; a document a step only cites is not.
-
-```mermaid
-flowchart TB
-    CALLER{{"Caller"}}
-    PROMPT>"Prompt"]
-    CONFIG[/"config.yaml"/]
-    STD[/"RSDC standard"/]
-    TMPL[/"design template"/]
-    TTW[/"design template's twin"/]
-    SRC[/"app source"/]
-    REQ[/"requirements record"/]
-    CK0[("Step file: step_0.yaml")]
-    CK1[("Step file: step_1.yaml")]
-    ANSWER>"Answer to the commit"]
-    EN[("{app name}-RSDC.md")]
-    TW[("{app name}-RSDC-tw.md")]
-    KEEP[("keep-English list")]
-    GIT[("git history")]
-    CK2[("Step file: step_2.yaml")]
-    HAND[("Handoff file: {yymmdd}.{N}.md")]
-
-    CALLER --> PROMPT
-    PROMPT --> S0(["Step 0 - Warmup"])
-    CONFIG --> S0
-    STD --> S0
-    TMPL --> S0
-    S0 --> CK0
-    CK0 --> S1(["Step 1 - Derive the Design Pair from the Source"])
-    SRC --> S1
-    REQ --> S1
-    TMPL --> S1
-    STD --> S1
-    CONFIG --> S1
-    S1 <--> EN
-    S1 --> CK1
-    CK0 --> S2(["Step 2 - Have chinese Write the Twin"])
-    CONFIG --> S2
-    EN --> S2
-    TTW --> S2
-    CK1 --> S2
-    CALLER --> ANSWER
-    ANSWER --> S2
-    S2 <--> TW
-    S2 <--> KEEP
-    S2 <--> GIT
-    S2 --> CK2
-    S2 --> HAND
-    HAND --> CALLER
-    EN --> CALLER
-    TW --> CALLER
-
-    linkStyle 1,5,7,8,9,12,13,16,17,18,21,22,23,24,25 stroke:#2563eb,stroke-width:2.5px
-```
-
-How to read the diagram:
-
-- A parallelogram is an external input: `config.yaml`, the **RSDC standard**, the **design template** and its twin, the source in the **app dir** and the **requirements record**.
-  A flag is one-run data: the prompt, and the caller's answer to the commit the **chinese skill** offers.
-  A cylinder is a record: the step file of each step, the two halves of the **design pair**, the keep-English list the **chinese skill** may add a term to, the git history it may add a commit to, and the **handoff file** Step 2 hands back.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
-  A rounded box is a step.
-- A hexagon is a role outside the skill: the caller — a person, or a skill that runs this one — who supplies the prompt and the answer to the commit, and reads the **design pair** and the **handoff file**.
-- A solid arrow moves data, the way the data moves; a two-headed arrow is data one step both reads and writes.
-  A dotted arrow carries no data: it is an order, or a change made by hand.
-- A blue arrow carries data that is itself written into a record, or turned into a record's content: the prompt becomes the inputs in `step_0.yaml`; the source, the **requirements record** and the **design template** become the English half; what Step 1 found goes into `step_1.yaml`, and from it into the **handoff file**; the English half and the template's twin become the twin; a term the **chinese skill** keeps English goes into its list, and the pair into the git history; what the **chinese skill** reported goes into `step_2.yaml`.
-  Every other arrow is black; the **RSDC standard**, `config.yaml`, the inputs in `step_0.yaml` and the answer to the commit only steer how a step works, and stay black even where that step writes a record.
-- Each record has one writer.
-  Step 1 reads the English half it is about to replace, to say what is there; Step 2 reads the twin it updates, the list it adds to, and the history it finds the twin's baseline in and commits to.
-
-# Steps at a Glance
-
-Each step at a glance, one row per step, named exactly as its heading: the script it runs, or a dash when it runs none, and what it saves in its step file.
-
-| Step | Script | Step file |
-|---|---|---|
-| Step 0 - Warmup | `depends_on.py check` | `step_0.yaml`: the **app dir**, the **app name**, the **output dir**, the **requirements record** or `none`, the template check |
-| Step 1 - Derive the Design Pair from the Source | `depends_on.py record`, `check_rsdc.py` | `step_1.yaml`: the **components**, the **findings**, the defects, the **RSDC Checker** verdict and warnings |
-| Step 2 - Have chinese Write the Twin | — | `step_2.yaml`: what the **chinese skill** reported, the path of the **handoff file** |
-
-
 # Workflow
 
-Each step opens with a **Purpose**: one sentence saying why that step exists as a step — what this skill would lose by folding it into its neighbour.
-
-**Step 0 runs a script, Step 1 runs scripts only to record and check what it wrote, and Step 2 runs none of its own**, because comparing and recording the fingerprints a document keeps of the files it names, and checking a document against the shape of its template, are deterministic, whereas deriving a design from source code and drawing **component** boundaries is judgement, and Step 2 hands its work to the **chinese skill**, which runs its own scripts.
-
 ## Step 0 - Warmup
-
-- **Purpose**: settle which app is documented, where its **design pair** goes, and whether the **design template** is still the standard's shape — before the source is read, since a design written to a stale shape follows rules the standard has since dropped.
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
@@ -265,21 +180,24 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
-  - **`skillGroups`**: the group name -> skills-root map — this skill's own directory is `{skillGroups.common}\skills\gen-rsdc-app\`.
-  - Substitute the resolved values wherever `{python}` or `{skillGroups.common}` appears in the steps below, including in commands.
-  - If `config.yaml` is missing or the key is absent, stop and ask the user.
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\gen-rsdc-app\`.
+  - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
 
-- Check the below files exist before running the workflow.
+- Before you run the workflow, make sure that the files that follow are there.
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp-tw.md`
   - `{skillGroups.common}\references\RSDC-Standard.md`
-  - `{skillGroups.common}\references\DFD.md`
+  - `{skillGroups.common}\references\data-types.md`
   - `{skillGroups.common}\scripts\depends_on.py`
-  - `{skillGroups.common}\skills\gen-rsdc-skill\scripts\check_rsdc.py`
+  - `{skillGroups.common}\scripts\check_rsdc.py`
   - `{skillGroups.common}\skills\chinese\SKILL.md`
+  - `{skillGroups.common}\skills\c4\SKILL.md`
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
+- The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it **positionally**:
   - **app dir** — the second line.
     A directory with no `server.js` is a stop saying there is no app to document.
@@ -289,7 +207,7 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
     A path that names no file is a stop.
   - A missing line is asked for, never inferred.
 
-- Check that the **design template** has kept up with the **RSDC standard**: read the standard's version on the Version line its header quote opens with, and the version the template records where it names the standard; then run the **dependency checker**'s `check` on the **design template**, which compares the fingerprint recorded after each of its links to the standard — `> [[RSDC-Standard]]` and `> [[DFD]]` — with that file's content now: a version alone misses a change made under the same version.
+- Check that the **design template** has kept up with the **RSDC standard**: read the standard's version on the Version line its header quote opens with, and the version the template records where it names the standard; then run the **dependency checker**'s `check` on the **design template**, which compares the fingerprint recorded after each of its links to the standard — `> [[RSDC-Standard]]` and `> [[data-types]]` — with that file's content now: a version alone misses a change made under the same version.
   If the versions differ or a fingerprint has changed, stop before anything is written.
   Name what differs, and say that `RSDC-App-tmp.md` and its reading copy `RSDC-App-tmp-tw.md` are brought up to the standard first — from the standard's "Changes in This Version", or from its git history where the content changed under the same version — and their version and links to the standard recorded anew, in a change of their own.
   A **design pair** written to a stale shape follows rules the standard has since dropped, and once it carries decisions of its own it can only be corrected by hand.
@@ -304,17 +222,62 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 - Save `step_0.yaml`, with: the **app dir**, the **app name**, the **output dir**, the **requirements record** or `none`, and what the template check found.
   Add this step to the run record.
 
-## Step 1 - Derive the Design Pair from the Source
+## Step 1 - Have c4 Draw the C4 Model
 
-- **Purpose**: fix in writing what the app **is**, derived from the app rather than from what was asked — the point at which an app stops being a conversation and becomes something a later reader can check it against.
+- Read `step_0.yaml`.
 
-- **No script derives the design** — deriving a design from source code and drawing **component** boundaries is judgement; a program asked to do it would only be asserting it had.
-  The two scripts this step runs record the **design template**'s fingerprint once the English half is written, and check it.
+- Run the **c4 skill** on the **app dir**, handing it the path:
+
+  ```
+  /c4
+  {app dir}
+  ```
+
+  - It writes the **C4 model** and the **view files** in the **C4 Dir**, and shows the URL of Structurizr local and the PID of its server, which stays running until the user stops it.
+  - Pass each question it asks to the caller — or, when a skill runs this one, to the person it passes the question to.
+
+- Do not change the **C4 model** or the **view files** while the **c4 skill** runs.
+  If it stops before its last step, stop too: show what it reported, write `result: stopped` in the run record, and show the run record, as **MUST FOLLOW** tells.
+
+- Save `step_1.yaml`, with: the Run Number of the run of the **c4 skill**, and the path of its run record; the paths of the **C4 model** and of the **view files**; the key and the file of each view it exported; where the deployment comes from; and the URL of Structurizr local and the PID of its server, or that it did not open.
+  Add this step to the run record.
+
+## Step 2 - Match the Context Names
+
+- Read `step_0.yaml` and `step_1.yaml`.
+
+- Read the **C4 model**: each person and each external system that the view `SystemContext` shows, and each store that the view `Containers` shows, with its id, its name and its `source`.
+
+- If a **design pair** of that **app name** is already in the **output dir**, read the name its Terminology and Artifact Types give each of them.
+  Read only these names: Step 3 derives the rest of the **design pair** again.
+
+- Show the user a table, one row for each person, each external system and each store: its id, its name in the **C4 model**, the name of the **design pair** already there or `—`, and its `source`.
+  Then ask the user to keep each name of the **C4 model**, or to give a different one; where the two names differ, offer both.
+  The answer is the caller's — or, when a skill runs this one, the person's it passes the question to.
+
+- For each name the user changes, change only the name of that element in the **C4 model**: keep its id, its description and its `source`.
+  The **c4 skill** keeps the name of each element when it updates the model, so the next run keeps this name.
+  Then, in the **C4 Dir**, validate the **C4 model**, remove each `.mmd` file in the **view files**, and export the views again, as the **c4 skill** exports them:
+  - Example: `structurizr validate -workspace workspace.dsl`
+  - Example: `structurizr export -workspace workspace.dsl -format mermaid -output views`
+  - If the validation fails, put back the names, show its errors, write `result: stopped` in the run record, and stop.
+  - Each view of `step_1.yaml` has its file again.
+    If a file is missing, show the output of the export, write `result: stopped` in the run record, and stop.
+
+- When the user changes no name, write nothing into the **C4 Dir**.
+
+- Save `step_2.yaml`, with: the **context names**, each with its id, its name in the **C4 model** as Step 1 left it, the name of the **design pair** already there or `null`, the name the user settled, and whether it changed; and `exported`, true when the views were exported again.
+  Add this step to the run record.
+
+## Step 3 - Derive the Design Pair from the Source
+
+- Read `step_0.yaml`, `step_1.yaml` and `step_2.yaml`.
 
 - With no **requirements record**, say so and work from the source alone.
 
-- **Read the app's whole source, top down**: `server.js`, `app.js`, `public\`, `scripts\`, the **app config**, `tests\`.
-  Then name the **components**: the smallest set of pieces that each have one job, saying where each boundary is and what crossing it would break.
+- **Read the app's whole source, top down**: `server.js`, the **mountable handler** (`app.js`), `public\`, `scripts\`, the **app config**, `tests\`.
+  Then take the **components** of the **C4 model**, each with its `source`, and say where each boundary is and what crossing it would break.
+  A piece of the source with one job that the **C4 model** has no component for is a defect of the **C4 model**: write it down with its file, and do not add the component to the **design pair** alone.
 
 - **Derive from the source, not from the requirements record.**
   The code is what the app *is*; the **requirements record** is why.
@@ -331,6 +294,10 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
     Under the links to the standard, the English half carries `> [[RSDC-App-tmp]]`; once it is written, record it with the **dependency checker**, passing the workspace `config.yaml`, through which a pair kept in another workspace finds the template.
     The **chinese skill** copies the header quote into the twin as it stands, and finds the template's twin through that line; a later change to the template shows as a change.
     - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{output dir}/{app name}-RSDC.md" --target "[[RSDC-App-tmp]]" --config config.yaml`
+  - **Name each person and each external system as Step 2 settled it**, in Terminology and Artifact Types: the view `SystemContext` shows these names.
+  - **Embed each view from its file in the view files, unchanged**, in the mermaid block the **design template** gives it: the view `SystemContext` in System Context, the view `Containers` in Containers, and in Components one subsection for each container with components, with each of its Component views.
+    Copy the content of `views\structurizr-<key>.mmd`; do not draw a diagram, and do not change one.
+  - In Core Component Responsibilities, give each component its file as the `source` of the **C4 model** gives it, and the Component view that draws it; in Execution Flow, give each flow the user can start the key of its dynamic view in the **C4 model**.
   - Give the Coding part a **verification obligation** for every rule of the Specification, with every **component** named in at least one and each claim not yet proven marked *not verified* — the rows are the only definition of "proved" the app will have, and a rule no row names is one nothing checks.
   - **Answer the Presentation contract's eight questions, all of them.**
     An app may legitimately answer "there is none"; a question left blank is a gap, and the one about a narrowed view's count matching the next action's scope is the one that most often turns out to be answered "no".
@@ -343,47 +310,46 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
   - Keep the one-way rule in **MUST FOLLOW**: the documents state their authority without naming this skill, the one that ran it, or a tool.
     Say "the app resolves" rather than "the tool wrote".
 
-- **Run the RSDC Checker on the English half**, and correct it until no check fails.
+- **Run the RSDC Checker on the English half and the C4 model**, and correct the English half until no check fails.
+  With `--c4`, it also compares the files and the views of the components, and the dynamic views of Execution Flow, with the **C4 model**.
+  With `--work-dir`, the exports of the **C4 model** that it compares stay in `c4-export/` of the Working Dir.
   Read each warning, and either correct the English half or leave the warning standing with its reason.
   What the derivation missed — a section left out, a placeholder left — is caught here, before the English half is translated.
-  - Example: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md"`
+  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --c4 "{app dir}/docs/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-app/{yymmdd}.{N}"`
 
-- Save `step_1.yaml`, with what this step found, to hand back at the end of the run: the **components**, with where each one's source lives and the claims that name it; the **findings**; every defect, with the section that records it; and the **RSDC Checker**'s verdict on the English half, with each warning left standing and its reason.
+- Save `step_3.yaml`, with what this step found, to hand back at the end of the run: the **components**, with where each one's source lives and the claims that name it; the **findings**; every defect, with the section that records it; the key of each view embedded, with its section; and the **RSDC Checker**'s verdict on the English half, with each warning left standing and its reason.
   Add this step to the run record.
 
-## Step 2 - Have chinese Write the Twin
+## Step 4 - Have chinese Write the Twin
 
-- **Purpose**: have the twin written and proved by the skill that owns translation, from the English half once it has passed its check — folded into Step 1, the twin would be written by hand and skip the parity check that catches a dropped heading, a translated identifier or a shared sentence worded afresh.
-
-- Run the **chinese skill** on the English half Step 1 wrote, handing it the path:
+- Run the **chinese skill** on the English half Step 3 wrote, handing it the path:
 
   ```
   /chinese
   {output dir}\{app name}-RSDC.md
   ```
 
-  - It writes `{app name}-RSDC-tw.md` beside it, line for line: the header quote, every heading and every inline-code span stay English, and every line the English half shares with the **design template** is copied from the template's twin.
-  - A twin already there, committed with its English half, is updated in place: only what changed since that commit is translated again.
-    Otherwise the whole file is translated, and a twin already there is overwritten only once the caller says so.
-  - It ends with its parity check, correcting the twin — never the English half — until the check passes.
-  - It then asks whether to commit the pair.
-    The answer is the caller's — or, when a skill runs this one, the person's it passes the question to; a pair committed together is what lets the next run translate only what changed.
+  - It writes `{app name}-RSDC-tw.md` beside it, and reports whether it translated the whole twin or only what changed, and its parity result.
+  - Pass each question it asks — whether to overwrite a twin, whether to commit the pair — to the caller, or, when a skill runs this one, to the person it passes the question to; a pair committed together is what lets the next run translate only what changed.
 
 - Translate nothing here, and do not edit the English half while the **chinese skill** runs — it treats its source as read-only.
   A defect it reports in the English half is corrected after it ends, and the **chinese skill** is run again.
 
 - **Hand back what was written**, for whoever ran this skill to record.
-  Write the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md` whole, with the Run Number of this run; read what Step 1 found from `step_1.yaml`.
+  Write the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md` whole, with the Run Number of this run; read what the **c4 skill** reported from `step_1.yaml`, the **context names** from `step_2.yaml`, and what Step 3 found from `step_3.yaml`.
   It holds:
   - the **design pair** as two links, with the section counts its two halves were matched on;
+  - the **C4 model** and the **view files** as two links, with the Run Number of the run of the **c4 skill** and where the deployment comes from;
+  - the **context names**, with the name of the **C4 model** before each one the user changed;
   - a **Components** table with columns **Component** (its name in the design pair), **File** (where its source lives in the **app dir**) and **Obligations** (the claims of the **verification obligations** that name it, each one not yet proven marked *not verified*);
   - a **Findings** table with columns **Asked for** (the **requirements record** entry, or `—` when there is none), **What the code does** and **Recorded as** (the section that now carries it);
   - every defect the derivation found, with the section that records it;
   - what the **RSDC Checker** found on the English half: its verdict, and each warning left standing, with its reason;
   - what the **chinese skill** reported: whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed;
-  - and that no code changed and nothing was left running.
+  - and that no code changed, and that only Structurizr local was left running: its URL, the PID of its server, and that `kill <pid>` stops it, or `Stop-Process -Id <pid>` on Windows.
 
-- Save `step_2.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — and the path of the **handoff file**.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
+- Save `step_4.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — and the path of the **handoff file**.
+
+- Add this step to the run record, and write `result: completed`, because it is the last step.
 
 - Show the paths of the **handoff file** and of the run record, as **MUST FOLLOW** tells.

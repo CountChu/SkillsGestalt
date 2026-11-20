@@ -1,7 +1,7 @@
 # Forge Setup
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-31`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: agency, branch, cell, chore, clone, command, commit, computer, day, directory, document, environment, file, Forge, Gestalt, git, introduction, InvestForge, line, link, package, path, placeholder, print, quote, repository, root, rule, script, section, sentence, setup, skill, skill group, status, summary, table, task, template, term, text, twin, vault, workspace.
@@ -19,15 +19,17 @@ Each step gives the work to do and how to check it.
 1. **Make the root of the workspace adjacent to the root of SkillsGestalt, and make it a git repository.**
    An example is `~/Library/CloudStorage/Dropbox/2-Areas-I/BookForge`.
    When the two roots are adjacent, the links that the script writes in step 5 are short.
+   If they are not adjacent, the links are long, but they are correct.
    Check: `git status` in the root shows a repository.
 2. **Copy [config-forge-tmp.yaml](../templates/config-forge-tmp.yaml) to `config.shared.yaml` at the root, and write `config.local.yaml` adjacent to it.**
    In `config.shared.yaml`, replace `{WORK_BRANCH}` with the work branch of this clone, for example `m1`.
    `config.local.yaml` gives the values of this computer, one on each line, for example `workBranch: m1`.
-   It gives `gestaltRoot`, the root of SkillsGestalt, and `workBranch`.
-   It also gives `wikiDir`, the vault of the Forge, and `wikiRootDir`, the directory that contains the vaults of all the agencies.
-   Check: `config.shared.yaml` does not contain `{WORK_BRANCH}`, and `config.local.yaml` gives the four values.
+   It gives `gestaltRoot`, the root of SkillsGestalt, `workBranch`, and `wikiDir`, the vault of the Forge.
+   Check: the item of `workBranches` in `config.shared.yaml` is the work branch of this clone, not `{WORK_BRANCH}`.
+   `config.local.yaml` gives the three values.
 
    Add the lines `/config.yaml` and `/config.local.yaml` to `.gitignore`, because the values of each computer are different.
+   Also add the lines `checkpoints/`, `temp/`, `database/` and `handoff/`: the runs of the skills write their data there, as [run-data-rules.md](../rules/run-data-rules.md) tells.
    Each clone has its own work branch, and it is not `main`.
    A clone of the Forge on a different computer writes its own `config.local.yaml`, and adds its work branch to `workBranches` in `config.shared.yaml`.
 3. **Make the Python environment `.venv` at the root, and install the packages that the `common` skill group needs.**
@@ -83,9 +85,20 @@ The file `tasks/Task 1.md` of step 6:
 ```
 # Task 1 - 接上 SkillsGestalt
 
-**Status**：進行中——照 forge-setup.md 接上 SkillsGestalt。
-**Raised**：2026-10-31，建立本 agency，使用 SkillsGestalt 的 common skill group。
-**Depends on**：—
+**Status**：
+- 進行中——照 forge-setup.md 接上 SkillsGestalt。
+
+**Goal**：
+- 本 agency 用 SkillsGestalt 的 common skill group，forge-setup.md 每一步的檢查都通過。
+
+**Raised**：
+- 2026-10-31，建立本 agency，使用 SkillsGestalt 的 common skill group。
+
+**Depends on**：
+- —
+
+**Related**：
+- —
 
 ## 1. 背景
 
@@ -95,7 +108,21 @@ The file `tasks/Task 1.md` of step 6:
 
 —
 
-## 3. 過程
+## 3. 規劃
+
+### 要收集的資料
+
+—
+
+### 收集的資料
+
+—
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
 
 —
 
@@ -107,17 +134,25 @@ The file `tasks/Task 1.md` of step 6:
 
 —
 
-## 6. 與其他 task 的關係
+## 6. 知識
+
+### 適合寫成新 topic
 
 —
 
-## 7. 知識
+### 適合併進現有 topic
 
 —
 
-## 8. 日誌
+### 不算知識
+
+—
+
+## 7. 日誌
 
 ### 2026-10-31
+
+#### 建立 task
 
 - 建立 task。
 ```
@@ -130,9 +165,31 @@ The file `dashboard/task-summary.md` of step 6:
 跨 session 的待辦工作。
 每個 task 是 `tasks/Task N.md` 一個檔案。
 
+## 1. 正在進行的
+
+**表 1：正在進行的 task**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 1]] | 接上 SkillsGestalt | 🔄 | — |
+
+## 2. 尚未完成的
+
+**表 2.1：接上 SkillsGestalt**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 1]] | 接上 SkillsGestalt | 🔄 | — |
+
+## 3. 所有 Task
+
+**表 3：所有 task**
+
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
 | [[Task 1]] | 2026-10-31 | 接上 SkillsGestalt | 🔄 | — |
+
+## 4. 圖例
 
 Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。
 ```

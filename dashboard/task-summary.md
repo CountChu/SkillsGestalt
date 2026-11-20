@@ -2,14 +2,152 @@
 
 跨 session 的待辦工作。
 每個 task 是 `tasks/Task N.md` 一個檔案。
-本檔只放下面的摘要表：先讀這張表，再只開需要的那個 task。
+本檔有三張摘要表：「正在進行的」一節的表 1 只列正在進行的 task；「尚未完成的」一節的表 2 列出尚未完成的 task（⬜ 與 🔄），分成表 2.1、表 2.2 等子表；「所有 Task」一節的表 3 列出所有 task；「圖例」一節說明圖示與空號。
+先讀表 1 與表 2，再只開需要的那個 task。
 task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-groups/common/rules/task-rules.md)；檢查指令見根目錄的 [AGENTS.md](../AGENTS.md)。
+
+## 1. 正在進行的
+
+**表 1：正在進行的 task**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 136]] | 探討 imp-app update 改成先改 code、再改 RSDC 與相關文件 | 🔄 | [[Task 132.4]] ✅ |
+| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
+
+## 2. 尚未完成的
+
+**表 2.1：check-skill 的 checker 缺陷與準則**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
+| [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
+| [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ⬜ | — |
+| [[Task 152]] | scan_skill.py 比對 Dataflow 的 step 時解開 mermaid 標籤的 HTML entity | ✅ | — |
+| [[Task 151]] | check-skill 的 review page 加「白話解釋」按鈕 | ✅ | — |
+| [[Task 145]] | 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷 | ✅ | — |
+| [[Task 137]] | check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | ✅ | [[Task 132.2]] ✅ |
+| [[Task 129]] | 修正 check-skill run 261115.7 找到的 3 個 checker 缺陷 | ✅ | [[Task 127]] ✅ |
+
+**表 2.2：相依記錄與定期巡檢的 chore**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 144]] | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⬜ | — |
+| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
+| └─ [[Task 62.7]] | asd-ste 的 Step 7 只重記本 workspace 的依賴方 | ⬜ | [[Task 62.5]] ✅ |
+| [[Task 57]] | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
+| [[Task 56]] | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
+| [[Task 55]] | 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | ⬜ | — |
+| [[Task 54]] | 建立 Chore 3：定期以 check-skill 檢查每個 skill | ⬜ | [[Task 24]] ✅ |
+
+**表 2.3：skill 的格式與 template**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 149]] | 拿掉 write-note 與 write-note-new-files 的 tag 功能 | ✅ | — |
+| [[Task 148]] | 把 5 個 tag skill 搬到 skill-groups/archived | ✅ | — |
+| [[Task 143]] | 決定 skill README 的 Dataflow 怎麼寫，並檢查 README-tmp | ✅ | [[Task 132]] ✅ |
+| [[Task 66]] | README 的共用句子換成 STE template 的寫法 | ✅ | — |
+| [[Task 24]] | 把其餘 skill 改成 SKILL.md 與 README.md 的新格式 | ✅ | [[Task 22]] ✅、[[Task 32]] ✅ |
+
+**表 2.4：imp-app 與 RSDC**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 141]] | 決定 mermaid-view mod 的去留與 source 的位置 | ⬜ | — |
+| [[Task 136]] | 探討 imp-app update 改成先改 code、再改 RSDC 與相關文件 | 🔄 | [[Task 132.4]] ✅ |
+| └─ [[Task 136.1]] | imp-app 加 doc 指令，update 改成只改程式 | ✅ | — |
+| [[Task 153]] | imp-app 的 MUST FOLLOW 與 step 不一致的兩處 | ✅ | — |
+| [[Task 146]] | check_rsdc.py 的 C4 export 改寫進 Working Dir | ✅ | — |
+
+**表 2.5：task 與發佈的 script**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
+| [[Task 155]] | 摘要表的「尚未完成的」也列出近兩天完成的 task | ✅ | [[Task 154]] ✅ |
+| [[Task 154]] | task 檔的清單改用 ⬜ 與 ✅，不用 [ ] 與 [x] | ✅ | [[Task 150.2]] ✅ |
+| [[Task 150]] | 評估把已完成的舊格式 task 轉成 Task-tmp.md 格式的轉換 script | ✅ | — |
+| ├─ [[Task 150.1]] | 補已完成 task 的結論與 Goal | ✅ | [[Task 150]] ✅ |
+| └─ [[Task 150.2]] | 補已完成 task 的日誌狀態、topic、Step N 與決定 | ✅ | [[Task 150.1]] ✅ |
+| [[Task 147]] | 修正 check_tasks.py 在 vault 外掃描整個硬碟時的 PermissionError | ✅ | — |
+
+**表 2.6：keep-English 與中文版**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 63]] | 決定 task、chore 等新詞是否加進 keep-English list | ⬜ | — |
+
+**表 2.7：新工具**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 72]] | 建 Agentic Panel | ⬜ | — |
+
+## 3. 所有 Task
+
+**表 3：所有 task**
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| [[Task 117]] | 2026-11-13 | 修正 check-skill run 261113.3 找到的 3 個 checker 缺陷 | ⬜ | — |
+| [[Task 156]] | 2026-11-20 | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
+| [[Task 155]] | 2026-11-20 | 摘要表的「尚未完成的」也列出近兩天完成的 task | ✅ | [[Task 154]] ✅ |
+| [[Task 154]] | 2026-11-19 | task 檔的清單改用 ⬜ 與 ✅，不用 [ ] 與 [x] | ✅ | [[Task 150.2]] ✅ |
+| [[Task 153]] | 2026-11-19 | imp-app 的 MUST FOLLOW 與 step 不一致的兩處 | ✅ | — |
+| [[Task 152]] | 2026-11-19 | scan_skill.py 比對 Dataflow 的 step 時解開 mermaid 標籤的 HTML entity | ✅ | — |
+| [[Task 151]] | 2026-11-19 | check-skill 的 review page 加「白話解釋」按鈕 | ✅ | — |
+| [[Task 150]] | 2026-11-19 | 評估把已完成的舊格式 task 轉成 Task-tmp.md 格式的轉換 script | ✅ | — |
+| ├─ [[Task 150.1]] | 2026-11-19 | 補已完成 task 的結論與 Goal | ✅ | [[Task 150]] ✅ |
+| └─ [[Task 150.2]] | 2026-11-19 | 補已完成 task 的日誌狀態、topic、Step N 與決定 | ✅ | [[Task 150.1]] ✅ |
+| [[Task 149]] | 2026-11-19 | 拿掉 write-note 與 write-note-new-files 的 tag 功能 | ✅ | — |
+| [[Task 148]] | 2026-11-19 | 把 5 個 tag skill 搬到 skill-groups/archived | ✅ | — |
+| [[Task 147]] | 2026-11-19 | 修正 check_tasks.py 在 vault 外掃描整個硬碟時的 PermissionError | ✅ | — |
+| [[Task 146]] | 2026-11-19 | check_rsdc.py 的 C4 export 改寫進 Working Dir | ✅ | — |
+| [[Task 145]] | 2026-11-19 | 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷 | ✅ | — |
+| [[Task 144]] | 2026-11-19 | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⬜ | — |
+| [[Task 143]] | 2026-11-18 | 決定 skill README 的 Dataflow 怎麼寫，並檢查 README-tmp | ✅ | [[Task 132]] ✅ |
+| [[Task 142]] | 2026-11-18 | task-summary 分成進行中、尚未開始與所有 task 三張表 | ✅ | — |
+| [[Task 141]] | 2026-11-18 | 決定 mermaid-view mod 的去留與 source 的位置 | ⬜ | — |
+| [[Task 140]] | 2026-11-18 | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
+| [[Task 139]] | 2026-11-18 | check-skill 找出跨 skill 的 term 撞名 | ⬜ | — |
+| [[Task 138]] | 2026-11-18 | 修正 check-skill run 261118.1 找到的 2 個 checker 缺陷 | ✅ | — |
+| [[Task 137]] | 2026-11-17 | check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | ✅ | [[Task 132.2]] ✅ |
+| [[Task 136]] | 2026-11-17 | 探討 imp-app update 改成先改 code、再改 RSDC 與相關文件 | 🔄 | [[Task 132.4]] ✅ |
+| └─ [[Task 136.1]] | 2026-11-18 | imp-app 加 doc 指令，update 改成只改程式 | ✅ | — |
+| [[Task 135]] | 2026-11-15 | 修正第二次沙盒測試看到的 gen-skill 與 template 問題 | ✅ | — |
+| [[Task 134]] | 2026-11-15 | 修正 forge-setup.md 的 4 個問題 | ✅ | — |
+| [[Task 133]] | 2026-11-15 | keep-English list 的 glossary 加上「字彙表」 | ✅ | — |
+| [[Task 132]] | 2026-11-15 | RSDC 用 C4 圖與讀寫表取代 DFD，c4 改成只讀 app | ✅ | — |
+| ├─ [[Task 132.1]] | 2026-11-16 | RSDC 的 2.3 改用 System Context 與讀寫表，第 3 章用 Containers、Components 與 dynamic view | ✅ | — |
+| ├─ [[Task 132.2]] | 2026-11-16 | check-rsdc 檢查讀寫表、System Context 與第 3 章的 view | ✅ | [[Task 132.1]] ✅、[[Task 132.6]] ✅、[[Task 132.7]] ✅ |
+| ├─ [[Task 132.3]] | 2026-11-16 | c4 改成只讀 app | ✅ | — |
+| ├─ [[Task 132.4]] | 2026-11-16 | gen-rsdc-app、gen-rsdc-skill 與 imp-app 呼叫 /c4 {app} | ✅ | [[Task 132.1]] ✅、[[Task 132.3]] ✅、[[Task 132.6]] ✅、[[Task 132.7]] ✅ |
+| ├─ [[Task 132.5]] | 2026-11-16 | 舊格式的 RSDC 改成新格式 | ✅ | [[Task 132.2]] ✅、[[Task 132.4]] ✅、[[Task 132.11]] ✅ |
+| ├─ [[Task 132.6]] | 2026-11-16 | System Context 自成 2.3，第 2 章從 Dataflow 起重新編號 | ✅ | [[Task 132.1]] ✅ |
+| ├─ [[Task 132.7]] | 2026-11-16 | RSDC 的 Dataflow 不再引用 DFD | ✅ | [[Task 132.6]] ✅ |
+| ├─ [[Task 132.8]] | 2026-11-16 | check-rsdc 以檔案路徑比對 RSDC 與 workspace.dsl | ✅ | [[Task 132.2]] ✅、[[Task 132.3]] ✅ |
+| ├─ [[Task 132.9]] | 2026-11-17 | check-skill、gen-skill、imp-home 與 gen-imp-app 跟上 data-types.md | ✅ | [[Task 132.7]] ✅ |
+| ├─ [[Task 132.10]] | 2026-11-17 | check-rsdc 比對 workspace.dsl 的關係、record 的 writer 與嵌入的圖 | ✅ | [[Task 132.8]] ✅ |
+| └─ [[Task 132.11]] | 2026-11-18 | c4 畫單一檔的 component，並可指定 C4 Dir | ✅ | — |
+| [[Task 131]] | 2026-11-15 | 修正 asd-ste 的 description 長度與 depends_on.py 的記錄 | ✅ | — |
+| [[Task 130]] | 2026-11-15 | template twin 的「識別碼」改回 identifier | ✅ | — |
+| [[Task 129]] | 2026-11-15 | 修正 check-skill run 261115.7 找到的 3 個 checker 缺陷 | ✅ | [[Task 127]] ✅ |
+| [[Task 128]] | 2026-11-15 | 修正 check-skill run 261115.4 與沙盒測試找到的 7 個 checker 缺陷 | ✅ | — |
+| [[Task 127]] | 2026-11-15 | 給 check-skill 一個審核頁，在頁面上選要套用的 item | ✅ | [[Task 124]] ✅ |
+| [[Task 126]] | 2026-11-15 | 建立 c4 skill：讀 RSDC 畫出 C4 model，用 Structurizr 看圖 | ✅ | — |
+| [[Task 125]] | 2026-11-15 | 給 check-rsdc 一個審核頁，在頁面上選要套用的 item | ✅ | — |
+| [[Task 124]] | 2026-11-15 | 修正 check-skill run 261115.3 找到的 3 個 checker 缺陷 | ✅ | — |
+| [[Task 123]] | 2026-11-15 | 改寫 STE 檔裡的 reader | ✅ | — |
+| [[Task 122]] | 2026-11-14 | 修正 check-skill run 261114.2 找到的 2 個 checker 缺陷 | ✅ | — |
+| [[Task 121]] | 2026-11-14 | 寫清楚 asd-ste 審閱頁面上 review status 的意思 | ✅ | — |
+| [[Task 120]] | 2026-11-14 | 修正 check-skill run 261114.1 找到的 4 個 checker 缺陷 | ✅ | — |
+| [[Task 119]] | 2026-11-14 | 新增 check-rsdc skill：對照 RSDC-Standard.md 檢查一份 RSDC | ✅ | — |
+| [[Task 118]] | 2026-11-14 | 修正 check-skill run 261113.4 找到的 2 個 checker 缺陷 | ✅ | — |
+| [[Task 117]] | 2026-11-13 | 修正 check-skill run 261113.3 找到的 3 個 checker 缺陷 | ✅ | — |
 | [[Task 116]] | 2026-11-13 | 修正 check-skill 重新檢查時找到的 10 個 checker 缺陷 | ✅ | — |
-| [[Task 115]] | 2026-11-13 | 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | ⬜ | — |
+| [[Task 115]] | 2026-11-13 | 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | ✅ | — |
 | [[Task 114]] | 2026-11-12 | 處理 check-skill 兩次檢查剩下的 finding 與 checker 缺陷，並重新檢查 | ✅ | — |
 | [[Task 113]] | 2026-11-13 | AGENTS-tmp.md 的指令能直接跑，找 skill 與載入的 token 變少 | ✅ | — |
 | [[Task 112]] | 2026-11-13 | AGENTS.shared.md 裡通用的規則搬到 AGENTS-tmp.md | ✅ | [[Task 111]] ✅ |
@@ -20,14 +158,14 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 107]] | 2026-11-13 | commit 訊息不加 Co-Authored-By | ✅ | — |
 | [[Task 106]] | 2026-11-13 | publish-gestalt 第 4 步拿掉 --co-author | ✅ | — |
 | [[Task 105]] | 2026-11-13 | clone-gestalt 加上 core.autocrlf=false | ✅ | — |
-| [[Task 104]] | 2026-11-13 | 整理在新電腦上安裝 SkillsGestalt 的步驟 | ✅ | — |
+| [[Task 104]] | 2026-11-13 | 整理在新電腦上安裝 SkillsGestalt 的做法 | ✅ | — |
 | [[Task 103]] | 2026-11-12 | 加 skill 與 chore clean-checkpoints：checkpoints\ 太大時列出舊的項目，確認後清掉 | ✅ | — |
 | [[Task 102]] | 2026-11-10 | publish_snapshot.py 改成可以設定，讓 Forge 也能照 publish-gestalt、pull-gestalt 發佈快照 | ✅ | — |
 | [[Task 101]] | 2026-11-10 | 讓 Dropbox 不同步 SkillsGestalt 的 .git | ✅ | — |
 | [[Task 100]] | 2026-11-05 | 決定 skill 執行中的資料該寫進 checkpoints 還是 temp | ✅ | — |
 | ├─ [[Task 100.1]] | 2026-11-06 | 把很少用的 skill 搬到 skill-groups/archived | ✅ | — |
 | ├─ [[Task 100.2]] | 2026-11-06 | 寫 run-data-rules.md，取代 scratch-rules 與 report-yaml-rules | ✅ | — |
-| ├─ [[Task 100.3]] | 2026-11-06 | 範本與 gen-skill、check-skill 照 run-data-rules 改 | ✅ | [[Task 100.2]] ✅ |
+| ├─ [[Task 100.3]] | 2026-11-06 | template 與 gen-skill、check-skill 照 run-data-rules 改 | ✅ | [[Task 100.2]] ✅ |
 | ├─ [[Task 100.4]] | 2026-11-06 | 各個 skill 照 run-data-rules 改 | ✅ | [[Task 100.2]] ✅、[[Task 100.3]] ✅ |
 | ├─ [[Task 100.5]] | 2026-11-06 | 檢查 Task 100 是否完成 | ✅ | [[Task 100.2]] ✅、[[Task 100.3]] ✅、[[Task 100.4]] ✅、[[Task 100.6]] ✅ |
 | ├─ [[Task 100.6]] | 2026-11-06 | 其餘 9 個 skill 補上 process record | ✅ | [[Task 100.4]] ✅ |
@@ -44,7 +182,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | ├─ [[Task 97.2]] | 2026-11-02 | 規則改寫在 AGENTS.md，CLAUDE.md 只引用它 | ✅ | — |
 | ├─ [[Task 97.3]] | 2026-11-02 | skill 只寫動作，不寫某個 agent 才有的工具名稱 | ✅ | — |
 | ├─ [[Task 97.4]] | 2026-11-02 | 建 plugin marketplace：gestalt 與 gestalt-ext 兩個 plugin | ⊘ | [[Task 97.1]] ✅ |
-| ├─ [[Task 97.5]] | 2026-11-02 | 三個 chore 的步驟改成 gestalt 的 skill，並以 hook 提醒 | ⊘ | [[Task 97.4]] ⊘ |
+| ├─ [[Task 97.5]] | 2026-11-02 | 三個 chore 的做法改成 gestalt 的 skill，並以 hook 提醒 | ⊘ | [[Task 97.4]] ⊘ |
 | ├─ [[Task 97.6]] | 2026-11-02 | mermaid-view 的 mod 搬進 repo，成為 marketplace 的 plugin | ⊘ | [[Task 97.4]] ⊘ |
 | └─ [[Task 97.7]] | 2026-11-02 | 把 .github 改名為 skill-groups | ✅ | — |
 | [[Task 96]] | 2026-11-02 | Forge 必須有 .venv，skill 以 .venv 的 Python 執行 script | ✅ | — |
@@ -56,7 +194,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 90]] | 2026-10-31 | 快照的作者與 committer 由 publish_snapshot.py 指定 | ✅ | [[Task 89]] ✅ |
 | [[Task 89]] | 2026-10-31 | 設計 chore pull-gestalt：把 GitHub 上的新快照拿進 m1 | ✅ | — |
 | [[Task 88]] | 2026-10-31 | 讓別的 agency 能自己接上 SkillsGestalt | ✅ | — |
-| ├─ [[Task 88.1]] | 2026-10-31 | Forge 用的 config.yaml 範本 | ✅ | — |
+| ├─ [[Task 88.1]] | 2026-10-31 | Forge 用的 config.yaml template | ✅ | — |
 | ├─ [[Task 88.2]] | 2026-10-31 | 接上 SkillsGestalt 的指南 forge-setup.md | ✅ | [[Task 88.1]] ✅ |
 | └─ [[Task 88.3]] | 2026-10-31 | 改了會影響 Forge 的東西時怎麼通知 | ✅ | — |
 | [[Task 87]] | 2026-10-30 | chore 不放自己的程式，只呼叫 skill group 裡的 | ✅ | [[Task 86]] ✅ |
@@ -65,28 +203,28 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 84]] | 2026-10-30 | 由 CLAUDE-tmp.md 與 CLAUDE-local.md 產生 CLAUDE.md | ✅ | [[Task 82]] ✅、[[Task 83]] ✅ |
 | [[Task 83]] | 2026-10-30 | CLAUDE.md 裡 common 的路徑要和 config.yaml 一致 | ✅ | [[Task 82]] ✅ |
 | [[Task 82]] | 2026-10-30 | 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份規則檔 | ✅ | — |
-| [[Task 81]] | 2026-10-30 | 術語表：Agency、Gestalt 與 Forge | ✅ | — |
+| [[Task 81]] | 2026-10-30 | glossary：Agency、Gestalt 與 Forge | ✅ | — |
 | [[Task 80]] | 2026-10-30 | 根目錄的 CLAUDE.md 改寫成英文 | ✅ | — |
 | [[Task 79]] | 2026-10-30 | 本機分支改名：master 改為 m1，public 改為 main | ✅ | — |
 | [[Task 78]] | 2026-10-30 | 把 SkillsGestalt 公開到 GitHub，排除 checkpoints 與公司內部資訊 | ✅ | — |
 | [[Task 77]] | 2026-10-20 | 拆出 SKILL-Compile.md，並替 compile-skill 寫 README | ✅ | — |
-| [[Task 76]] | 2026-10-20 | skill-writing.md 加一條規則：skill 執行的程式不呼叫 LLM | ⬜ | — |
-| [[Task 75]] | 2026-10-20 | 讓 check_rsdc.py 與 depends_on.py 分辨範例引用 | ⬜ | — |
-| [[Task 74]] | 2026-10-20 | 修正 compile-skill 兩支 script 的三個缺陷 | ⬜ | — |
-| [[Task 73]] | 2026-10-20 | 照 keep-English 稽核改中文版的譯法：261018 版 | ⬜ | — |
+| [[Task 76]] | 2026-10-20 | skill-writing.md 加一條規則：skill 執行的程式不呼叫 LLM | ✅ | — |
+| [[Task 75]] | 2026-10-20 | 讓 check_rsdc.py 與 depends_on.py 分辨範例引用 | ✅ | — |
+| [[Task 74]] | 2026-10-20 | 修正 compile-skill 兩支 script 的三個缺陷 | ✅ | — |
+| [[Task 73]] | 2026-10-20 | 照 keep-English 稽核改中文版的譯法：261116 版 | ✅ | — |
 | [[Task 72]] | 2026-10-04 | 建 Agentic Panel | ⬜ | — |
 | [[Task 71]] | 2026-10-20 | 把 skill 目錄下的 Tasks.md 交給 tasks 管理 | ✅ | — |
-| [[Task 70]] | 2026-10-19 | SKILL.md 的共用句子換成 STE 範本的寫法 | ⬜ | — |
-| [[Task 69]] | 2026-10-19 | 盤點 task 檔裡其他 keep-English 譯法，決定 check_tasks.py 要不要掃描 | ⬜ | — |
+| [[Task 70]] | 2026-10-19 | SKILL.md 的共用句子換成 STE template 的寫法 | ✅ | — |
+| [[Task 69]] | 2026-10-19 | 盤點 task 檔裡其他 keep-English 譯法，決定 check_tasks.py 要不要掃描 | ✅ | — |
 | [[Task 68]] | 2026-10-19 | 把 task 檔裡的「配對行」改成 pairing line | ✅ | — |
 | [[Task 67]] | 2026-10-19 | draft.py replace 把中文版的 pairing line 指回原檔 | ✅ | — |
-| [[Task 66]] | 2026-10-19 | README 的共用句子換成 STE 範本的寫法 | ⬜ | — |
-| [[Task 65]] | 2026-10-18 | 檢查 README-tmp 的 Dataflow | ⬜ | [[Task 32.10]] ✅ |
-| [[Task 64]] | 2026-10-18 | gen-skill 抄範本時，不帶 STE 檔頭 | ✅ | — |
+| [[Task 66]] | 2026-10-19 | README 的共用句子換成 STE template 的寫法 | ✅ | — |
+| [[Task 65]] | 2026-10-18 | 檢查 README-tmp 的 Dataflow | ⊘ | [[Task 32.10]] ✅、[[Task 143]] ✅ |
+| [[Task 64]] | 2026-10-18 | gen-skill 抄 template 時，不帶 STE 檔頭 | ✅ | — |
 | [[Task 63]] | 2026-10-18 | 決定 task、chore 等新詞是否加進 keep-English list | ⬜ | — |
 | [[Task 62]] | 2026-10-18 | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
 | ├─ [[Task 62.1]] | 2026-10-18 | task 與 chore 的規則搬進 common | ✅ | — |
-| ├─ [[Task 62.2]] | 2026-10-18 | 檢查腳本允許空號，只掃 git 追蹤的檔 | ✅ | — |
+| ├─ [[Task 62.2]] | 2026-10-18 | 檢查 script 允許空號，只掃 git 追蹤的檔 | ✅ | — |
 | ├─ [[Task 62.3]] | 2026-10-18 | 建立 InvestForge 的 task 與 chore | ✅ | [[Task 62.1]] ✅ |
 | ├─ [[Task 62.4]] | 2026-10-18 | 搬走 InvestForge 的 9 個 task，Task 18 只留這裡的 3 份 | ✅ | [[Task 62.2]] ✅、[[Task 62.3]] ✅ |
 | ├─ [[Task 62.5]] | 2026-10-18 | 拆開 Task 32、38、54、55 與 Chore 2 | ✅ | [[Task 62.3]] ✅ |
@@ -98,8 +236,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 58]] | 2026-10-18 | md-style 加一條規則：文件不寫自己的來歷 | ✅ | — |
 | [[Task 57]] | 2026-10-18 | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
 | [[Task 56]] | 2026-10-18 | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
-| [[Task 55]] | 2026-10-18 | 建立依賴巡檢的 chore：定期找出檔頭紀錄過期的文件 | ⬜ | — |
-| [[Task 54]] | 2026-10-18 | 建立 Chore 3：定期以 check-skill 檢查每個 skill | ⬜ | [[Task 24]] ⬜ |
+| [[Task 55]] | 2026-10-18 | 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | ⬜ | — |
+| [[Task 54]] | 2026-10-18 | 建立 Chore 3：定期以 check-skill 檢查每個 skill | ⬜ | [[Task 24]] ✅ |
 | [[Task 53]] | 2026-10-18 | 建立 chore：會重複做的例行工作 | ✅ | — |
 | [[Task 52]] | 2026-10-18 | ste-custom 一天改好幾次時，集中一次重記 | ✅ | — |
 | [[Task 51]] | 2026-10-18 | 把 update 收進專案核准詞，STE 檔不再把它列為技術用字 | ✅ | — |
@@ -137,33 +275,35 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 27]] | 2026-10-12 | 確認在桌面版刪除 session 時是否會觸發 SessionEnd hook | ✅ | — |
 | [[Task 26]] | 2026-10-12 | 決定 ASD-STE100 規格的 PDF 是否留在 git 中 | ✅ | — |
 | [[Task 25]] | 2026-10-12 | 舊檔中的 `___PLACEHOLDER___` 一律視為錯誤 | ✅ | [[Task 15]] ✅ |
-| [[Task 24]] | 2026-10-11 | 把其餘 skill 改成 SKILL.md 與 README.md 的新格式 | ⬜ | [[Task 22]] ✅、[[Task 32]] ✅ |
+| [[Task 24]] | 2026-10-11 | 把其餘 skill 改成 SKILL.md 與 README.md 的新格式 | ✅ | [[Task 22]] ✅、[[Task 32]] ✅ |
 | [[Task 23]] | 2026-10-11 | 建立 asd-ste skill：把 Markdown 改寫成 ASD-STE100 STE | ✅ | — |
-| [[Task 22]] | 2026-10-11 | 讓 gen-skill、check-skill 與 SKILL 範本跟上 README.md 的拆分 | ✅ | [[Task 20]] ✅ |
+| [[Task 22]] | 2026-10-11 | 讓 gen-skill、check-skill 與 SKILL template 跟上 README.md 的拆分 | ✅ | [[Task 20]] ✅ |
 | [[Task 21]] | 2026-10-11 | 把 SKILL.md 中執行時用不到的內容移到 README.md | ✅ | — |
 | [[Task 20]] | 2026-10-11 | 為 skill 建立 README.md：Dependency，以及 SKILL.md 執行時用不到的內容 | ✅ | — |
 | [[Task 19]] | 2026-10-11 | 決定 md 檔是否採用每個句子一行的寫法 | ✅ | — |
-| [[Task 18]] | 2026-10-10 | 讓已寫好的 RSDC 跟上對齊後的範本 | ✅ | [[Task 12]] ✅、[[Task 10]] ✅、[[Task 33]] ✅ |
+| [[Task 18]] | 2026-10-10 | 讓已寫好的 RSDC 跟上對齊後的 template | ✅ | [[Task 12]] ✅、[[Task 10]] ✅、[[Task 33]] ✅ |
 | ├─ [[Task 18.2]] | 2026-10-10 | SkillCompiler-RSDC | ✅ | — |
 | ├─ [[Task 18.7]] | 2026-10-10 | Home-RSDC（imp-home 的 seed） | ✅ | — |
 | └─ [[Task 18.8]] | 2026-10-10 | MermaidView-RSDC | ✅ | — |
-| [[Task 17]] | 2026-10-10 | 讓 gen-rsdc-app 與 imp-app 跟上對齊後的 App 範本 | ✅ | [[Task 12]] ✅ |
+| [[Task 17]] | 2026-10-10 | 讓 gen-rsdc-app 與 imp-app 跟上對齊後的 App template | ✅ | [[Task 12]] ✅ |
 | [[Task 16]] | 2026-10-10 | 讓 compile-skill 與 gen-skill 處理檔頭引用區的依賴格式 | ✅ | [[Task 13]] ✅ |
-| [[Task 15]] | 2026-10-10 | 把其餘範本與 skill 的佔位符改成大括號寫法 | ✅ | — |
+| [[Task 15]] | 2026-10-10 | 把其餘 template 與 skill 的 placeholder 改成大括號寫法 | ✅ | — |
 | [[Task 14]] | 2026-10-10 | 將 imp-app 的 reverse 抽成 gen-rsdc-code skill，由 imp-app reverse 呼叫 | ✅ | [[Task 10]] ✅、[[Task 12]] ✅、[[Task 17]] ✅ |
 | [[Task 13]] | 2026-10-10 | 讓其他 skill 處理檔頭引用區的依賴格式 | ✅ | — |
-| [[Task 12]] | 2026-10-10 | 對齊 RSDC-App-tmp 與 RSDC-Skill-System-tmp 兩份範本的格式與內容 | ✅ | — |
+| [[Task 12]] | 2026-10-10 | 對齊 RSDC-App-tmp 與 RSDC-Skill-System-tmp 兩份 template 的格式與內容 | ✅ | — |
 | [[Task 11]] | 2026-10-10 | 統一六份 twin 中被 keep-English list 新標記的譯法 | ✅ | — |
 | [[Task 10]] | 2026-10-10 | 讓 chinese skill 承接 RSDC twin 的專用規則 | ✅ | — |
 | [[Task 9]] | 2026-10-09 | 修正三份未通過 chinese parity check 的既有 twin | ✅ | — |
 | [[Task 8]] | 2026-10-09 | 文件依賴的檢查方式——依賴方記下被依賴方的 hash | ✅ | — |
 | [[Task 7]] | 2026-10-09 | 決定如何處理 gen-rsdc-skill 與 chinese 的 Dataflow 揭露的多寫入者與往回讀取 | ✅ | — |
 | [[Task 6]] | 2026-10-09 | 評估是否建立 tasks skill 來處理 tasks.md | ✅ | — |
-| [[Task 5]] | 2026-10-09 | 將兩份 RSDC 範本第 2 章的 Flowchart 改稱 DFD | ✅ | — |
+| [[Task 5]] | 2026-10-09 | 將兩份 RSDC template 第 2 章的 Flowchart 改稱 DFD | ✅ | — |
 | [[Task 4]] | 2026-10-09 | 為 RSDC-Responsibilities 改一個較短的名稱 | ✅ | — |
 | [[Task 3]] | 2026-10-09 | 決定 RSDC-Skill-System-tmp 的 Dataflow 是否只留 DFD | ✅ | — |
-| [[Task 2]] | 2026-10-09 | 兩份 RSDC 範本的 Naming and Data Structures 對齊標準 | ✅ | — |
+| [[Task 2]] | 2026-10-09 | 兩份 RSDC template 的 Naming and Data Structures 對齊標準 | ✅ | — |
 | [[Task 1]] | 2026-10-09 | 決定 Skill Source 是否改名為 Skill MD File | ✅ | — |
+
+## 4. 圖例
 
 Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。
 每一項的細節（例如「尚未決定」）寫在它自己的 **Status** 行。

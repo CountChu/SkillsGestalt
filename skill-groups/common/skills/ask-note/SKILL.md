@@ -13,10 +13,8 @@ description: >-
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
-- **no forward-reference** - the rule that a step must never depend on a step that comes after it.
-  Naming a later step to route control flow does not break it; borrowing that step's output does.
 - **Run Number** - the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** - the file that records the time and the model of each step of one run.
@@ -24,7 +22,7 @@ Terms that mean the same thing in every skill.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 
 - **Notes Dir** - the one directory of the vault this run reads, `{wikiDir}\{notesDir}\`.
   Parsed from the prompt; `write-note` when the prompt names none.
@@ -44,7 +42,7 @@ Terms specific to this skill's domain.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -59,11 +57,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted - write it as natural-language instructions for the agent to perform directly.
+- Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector - every run is a whole run.**
   Every step feeds the next, and with nothing persisted between runs there is no earlier output to resume from.
   Never invent a step selector for it.
@@ -77,7 +71,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   A statement no row supports must be cut or rewritten until a row supports it.
 - **The Evidence Table is the last thing the run displays, except the link to the run record.**
   Nothing else follows it.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
 - A run that stops before Step 4 writes `result: stopped` and `stopped_at` - the step that did not complete, for example `step_2` - into its run record.
 - **Before the skill stops, show the path of the run record.**
   Show the path only, never its contents, as a clickable Markdown link - never as inline code or plain text.
@@ -111,13 +105,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 # Workflow
 
-Each step opens with a **Purpose**: one sentence saying why that step exists as a step - what this skill would lose by folding it into its neighbour.
-
-**Step 2 runs a script; Steps 0, 1, 3 and 4 do not**, because choosing what words to look for, judging which **Hits** bear on the **Question**, and writing the answer are all readings of meaning, while scanning a directory of notes for a fixed set of strings is not.
-
 ## Step 0 - Warmup
-
-- **Purpose**: settle what the run reads and what it is being asked, so no later step has to guess either.
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
@@ -126,22 +114,25 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
   - **`wikiDir`**: the vault root - the **Notes Dir** is a directory directly under it.
-  - **`vaultName`**: the last path segment of `wikiDir` (e.g. `MyVault`) - the Obsidian vault name used to build the `obsidian://` links in Step 4.
-  - **`skillGroups`**: the group name -> skills-root map - this skill's own directory is `{skillGroups.common}\skills\ask-note\`.
-  - Substitute the resolved values wherever `{python}`, `{wikiDir}`, `{vaultName}` or `{skillGroups.common}` appears in the steps below (including in commands).
-  - If `config.yaml` is missing or a needed key is absent, stop and ask the user.
+  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
+    It is the name of the Obsidian vault, and the `obsidian://` links in Step 4 use it.
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\ask-note\`.
+  - Replace each `{python}`, `{wikiDir}`, `{vaultName}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Save the canonical skill invocation, for the `prompt` field of the run record.
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
 
-- Check the below script exists before running the workflow.
+- Before you run the workflow, make sure that the script that follows is there.
   - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
-  Parse it for:
+- The prompt agrees with one of the examples in **Prompt Examples**.
+  Parse it, and find these items:
   - **Notes Dir**: the line after the command, *only when* it names an existing directory under `{wikiDir}`.
     Otherwise there is no such line - the notes directory is `write-note` and that line is part of the **Question**.
     Resolve this by testing the path, never by guessing from the wording.
@@ -158,8 +149,6 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 
 ## Step 1 - Derive the Search Terms
-
-- **Purpose**: notes are written in their author's vocabulary, not the question's, so the gap between the two has to be closed deliberately before anything is scanned - a term never tried cannot be distinguished from a term that matched nothing.
 
 - From the **Question**, write the list of **Search Terms**.
   Include:
@@ -181,10 +170,8 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 ## Step 2 - Scan the notes for the Search Terms
 
-- **Purpose**: turning a term list into the exact set of sections that carry them is mechanical and total, and it is precisely the part that eyes skip - a section missed here is invisible to every step after it.
-
 - Run the script `search_notes.py` with the **Notes Dir** and the **Search Terms**.
-  - Example: `{python} {skillGroups.common}\skills\ask-note\scripts\search_notes.py --notes-dir "{wikiDir}\write-note" --terms X750 passed succeeded buildId`
+  - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{wikiDir}/write-note" --terms X750 passed succeeded buildId`
 
 - The script:
   1. Reads every `*.md` directly in the **Notes Dir** (non-recursive).
@@ -206,8 +193,6 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 
 ## Step 3 - Read the Hits and answer the Question
-
-- **Purpose**: a **Hit** is only a section that contains a word, and the difference between that and a section that answers the question is the whole reading this skill exists to do.
 
 - Read each **Hit**'s `body` from Step 2's output.
 
@@ -231,8 +216,6 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 
 ## Step 4 - Display the Evidence Table
-
-- **Purpose**: an answer assembled out of a vault is only checkable if each part names the note it came from, and showing what was rejected is what stops a confident answer from hiding how thin its evidence was.
 
 - Display a final section holding the **Evidence Table**, one row per **Surviving Hit**, newest note first, with columns:
   - **Note** - the note's basename without `.md`, rendered as a clickable `obsidian://open?vault={vaultName}&file={notesDir}/<basename>.md` link.

@@ -1,11 +1,12 @@
 # ArtifactFlowAgent: The Responsibilities of the Four RSDC Chapters
 
-> Version: 261016
+> Version: 261116
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：activity、address、answer、app、architecture、argument、authorization、boundary、branch、button、call、caller、chapter、checklist、code label、column、command、configuration、constraining rule、content、contract、cost、coverage、Dataflow、day、decimal、default、defect、derived value、description、development、diagram、directory、document、endpoint、environment、exception path、field、file、file-locking mechanism、flag、flowchart、git、goal、granting rule、guideline、heading、hint、history、import、kernel、key、label、layout、legend、library、line、link、list、logic、mapping、mermaid、metadata、module、network、node、notation、noun、operating system、orphan、parallelogram、parameter、parse、path、pathlib、platform、process、project、proof、query、question、record、refactor、request、researcher、response、retries、retrieval、rounding、schema、scope、screen、section、separator、server、skill、specification、spelling、stage、standard、status、style、subsection、syntax、table、task runner、template、term、terminology、text、title、topic、twin、user、verdict、verification、version、viewer、vocabularies、word、writer。
+> 技術用字：activity、address、agent、answer、app、architecture、argument、authorization、boundary、branch、button、call、caller、chapter、checklist、code label、column、command、configuration、constraining rule、container、content、contract、cost、coverage、Dataflow、day、decimal、default、defect、derived value、description、development、diagram、directory、document、dynamic、endpoint、environment、exception path、field、file、file-locking mechanism、flag、flowchart、git、goal、granting rule、guideline、heading、hint、history、import、kernel、key、label、layout、legend、library、line、link、list、logic、mapping、mermaid、metadata、model、module、network、noun、operating system、orphan、parallelogram、parameter、parse、path、pathlib、platform、process、project、proof、query、question、record、refactor、request、researcher、response、retries、retrieval、rounding、runtime、schema、scope、screen、script、section、separator、server、skill、specification、spelling、stage、standard、status、style、subsection、syntax、table、task runner、template、term、terminology、text、title、topic、twin、user、verdict、verification、version、viewer、vocabularies、word、writer。
 
 RSDC 是 **Requirements**、**Specification**、**Design** 與 **Coding** 的簡稱。
 一份 RSDC 有四**章**，這四項各占一章。
@@ -19,7 +20,7 @@ RSDC 是 **Requirements**、**Specification**、**Design** 與 **Coding** 的簡
 RSDC-Standard.md 以 ArtifactFlowAgent 專案的 RSDC 為範例。
 它提供的標準，適用於你從此以後寫的所有 RSDC。
 
-本版取代 261010。
+本版取代 261016。
 git 歷史保留先前的版本。
 RSDC-Standard.md 文末的「Changes in This Version」一節，寫出各項改動及其原因。
 同樣位於文末的「Versioning」一節，寫出新版本的規則。
@@ -50,7 +51,7 @@ RSDC-Standard.md 文末的「Changes in This Version」一節，寫出各項改�
   不論畫面怎麼改，使用者都必須仍然分得出這兩種情況。
 - **No Forward Reference**：一節不得引用編號比它大的章或節。
   一段文字，例如「參閱下面那一節」，看似無害。
-  但這樣一來，讀者不看另一節就讀不懂這一節。
+  但這樣一來，讀文件的人或 agent 不看另一節就讀不懂這一節。
   若甲節少了乙節的內容就不完整，就把那些內容放進甲節。
   或者，把甲節排在乙節之後。
 
@@ -107,14 +108,26 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
 - **Artifact Types**：各種資料物件（例如 Sequence、Dataset、Archive）。
   對每一種，寫出它所承載的資訊、它的用途，以及內容上的限制。
   由誰寫入資料、由誰讀取資料，由 Dataflow 說明。
+  每一項資料都屬於 [data-types.md](data-types.md) 寫出的三種之一：record、external input 或 one-run data。
+- **System Context**：system 的 C4 System Context 圖。
+  它畫出使用 system 的人與外部 system，以及 system 使用的外部 system。
+  system 的 C4 模型是一個由工具從程式碼寫出的檔案，例如 c4 skill 寫出的 `workspace.dsl`。
+  圖也由工具從 C4 模型產生。
+  不要手動畫這張圖，也不要修改它。
+  人畫出的圖是 C4 模型的第二份副本，它會變得和程式碼不一樣。
+  - **命名**：圖中的每個人與每個外部 system，都用 Terminology 或 Artifact Types 給它的名稱。
+    C4 模型用了不同的名稱時，由使用者從兩個名稱中選一個。
+    然後修改 C4 模型、Terminology 或 Artifact Types，讓它們用選定的名稱。
+    一個項目若有兩個名稱，讀文件的人或 agent 就無法知道它們指的是同一個項目。
+  - **位置**：把本項放在 Artifact Types 之後，因為圖用到 Terminology 與 Artifact Types 說明的名稱。
+    把本項放在 Dataflow 之前，因為讀寫表用到圖中畫出的外部 role。
 - **Dataflow**：資料如何在 system 的活動之間移動。
   寫出各個 **stage**，以及每個 stage 讀取與寫入的資料。
   說明每一份 **record** 由誰寫入、誰可以讀取。
   說明由資料而來的先後順序。
 
-  把 Dataflow 畫成 DFD。
-  [DFD.md](DFD.md) 寫出 DFD 的資料種類、形狀與線型。
-  它也寫出每一張 DFD 都要檢查的缺陷。
+  把 Dataflow 寫成一張讀寫表。
+  [data-types.md](data-types.md) 寫出資料的種類與要檢查的缺陷。
   本項與相鄰各項的分界如下：
   - 「Hierarchy」說明有哪些單位，以及哪個單位包含哪個單位。
     單位只以 stage 讀取的資料出現在本項中（例如它的配置），而不是以 stage 的身分出現。
@@ -125,12 +138,31 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
     第 3 章中兩套詞彙之間的對應，把這兩項接在一起。
 
   - **必備內容**：
-    1. **DFD**：各 stage 的圖，system 外部的所有 role 都畫在圖上。
-       只有 DFD 說出每個 stage 讀寫的資料。
-       只有 DFD 說出每一項資料由誰寫入、由誰讀取，以及每一項資料屬於哪一種。
-       不要再寫一張表重複這些資訊。
-       第二份副本會變得和圖不一樣，而且沒有人會發現這個差異。
-    2. **Data Read/Write Rules**：關於資料、而圖畫不出來的規則。
+    1. **讀寫表**：每一項資料一列，欄是 Data、Type、Written by、Made from 與 Read by。
+       只有這張表說出每個 stage 讀寫的資料。
+       只有這張表說出每一項資料由誰寫入、由誰讀取，以及每一項資料屬於哪一種。
+       不要再畫一張圖重複這些資訊。
+       第二份副本會變得和表不一樣，而且沒有人會發現這個差異。
+       - **Type**：external input、one-run data 或 record，如 data-types.md 所說。
+       - **Written by**：寫入這項資料的每個 stage 或外部 role。
+         external input 沒有寫入者。
+         手動修改 external input 的 role，寫在「(」與「)」之間。
+       - **Made from**：只用於 record。
+         寫進這份 record 的資料。
+         只用來控制寫入者的資料不在這一欄。
+         record 的寫入者必須讀取這一欄的每一項資料。
+         它若沒有讀取，這份 record 就有一個表沒有寫出的來源。
+       - **Read by**：讀取這項資料的每個 stage 或外部 role。
+         讀取一份 record 也寫入它的 stage，在兩欄裡都有。
+         這個 stage 輪流修改這份 record。
+       - **缺陷**：表這樣呈現 data-types.md 的缺陷。
+         - **一份 record 有不止一個寫入者**：一份 record 的 Written by 欄有兩個以上的 stage。
+           第一個之後的某個 stage，不在 Read by 欄。
+           第一個寫入者之後的每一個 stage 也都在 Read by 欄時，這些 stage 是輪流修改這份 record。
+           這份 record 不算缺陷。
+           Exception Paths 要說明第一個寫入者再次運作時的處理程序。
+         - **資料沒有來源**：某個 stage 讀取一項資料，它不是 external input，在 Written by 欄也沒有寫入者。
+    2. **Data Read/Write Rules**：關於資料、而表寫不出來的規則。
        說明每條規則適用於哪裡。
        說明 stage 是否把一項資料整份寫入。
        說明一項資料在 stage 寫入之後是否保持唯讀。
@@ -162,23 +194,28 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
     不要用寫入它的模組名稱。
     用那個名稱，就等於 Specification 搶在 Design 之前替 Design 做了決定。
 
-    圖也用到其他名稱。
-    例如外部 role 的名稱、一項資料的名稱，以及圖中畫成一個節點的一組輸入的名稱。
+    表也用到其他名稱。
+    例如外部 role 的名稱、一項資料的名稱，以及表中寫成一列的一組輸入的名稱。
     這些名稱都要在 Dataflow 之前，由 Terminology 或 Artifact Types 說明。
-    如果 Dataflow 用了某個名稱，卻沒有任何一節說明它，讀者就無法知道這個名稱指的是什麼。
+    Dataflow 可能用了某個沒有任何一節說明的名稱。
+    這時讀文件的人或 agent 就無法知道這個名稱指的是什麼。
+
+    C4 模型的 container 與 component，名稱都來自程式碼。
+    這些名稱可以和表的名稱不同。
+    比對表與 C4 模型的工具用檔案路徑，而不用名稱。
   - **位置**：本項提供後面各節所用的 stage 與 record 的名稱。
     依「No Forward Reference」，本項要排在所有使用這些名稱的節之前。
     不要給它一個固定不變的節號。
-- **Naming and Data Structures**：名稱的標準規則（例如用 # 當分隔符），以及解析元數據的規則。
+- **Naming and Data Structures**：名稱的標準規則（例如用 # 當分隔符），以及解析 metadata 的規則。
   - **代碼標籤是契約**：代碼標籤是一段不會改變的文字。
-    程式寫出它，讀者精確地比對它。
+    程式寫出它，讀它的程式精確地比對它。
     例如狀態、種類與 verdict。
     代碼標籤不是畫面上控制項的文字。
     每個存放代碼標籤的欄位，都要列出它可能存放的所有代碼標籤。
-    代碼標籤的寫法一旦不同，就沒有讀者認得這個值，system 中也沒有任何部分會告知這個差異。
+    代碼標籤的寫法一旦不同，就沒有任何讀它的程式認得這個值，system 也不會顯示這個差異。
   - **每個數字都寫明精度**：說明數字在小數點後保留幾位，以及它的進位方式。
-    如果兩個讀者對同一個值用了不同的進位方式，他們對這個值的看法就不一致。
-    於是兩個讀者拿這個值和某個界限比較時，可能得到不同的結果。
+    如果兩個讀同一個值的程式用了不同的進位方式，它們對這個值的看法就不一致。
+    於是這兩個程式拿這個值和某個界限比較時，可能得到不同的結果。
 - **Config Schemas**：system 讀取的每一份配置檔必須包含的欄位，以及這些欄位的邏輯限制。
   完整寫出這些欄位（例如 I/O 契約，以及向 AI 說明它的欄位）。
   system 有 Hierarchy 時，每個層級各有一份 schema（例如 Lambda、Flow 與 Agent 各自的 config.yaml）。
@@ -270,8 +307,18 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
 本章寫出 system 的結構與 component。
 它也說明 system 用哪些方法來遵守它之前的 Specification。
 
+- **Containers**：system 的 C4 Container 圖。
+  它畫出 system 的執行環境與資料檔，以及使用它們的人與外部 system。
+  圖由工具從 C4 模型產生，和第 2 章的 System Context 圖一樣。
+- **Components**：每個有 component 的 container，各有一張 C4 Component 圖。
+  沒有 component 的 container，例如資料檔，沒有圖。
+  每張圖都由工具從 C4 模型產生。
+  圖太大時，把它在 C4 模型裡的 view 拆成兩個以上的 view。
+  然後每一個 view 都放上來。
+  不要為了讓圖變小而拿掉 component。
 - **Core Component Responsibilities**：第 2 章指認的 component，各自拆成它的模組。
   另外也列出外部 system 不會呼叫的 component（例如 ArtifactManager、File Table、Runtime），以及所有 component 如何協同運作。
+  每個 component 都寫出畫它的 Component view 的名稱。
   每個 component 只負責**一種工作**，並且有一條 **boundary**。
   boundary 說明一次跨越它的修改，可能讓哪些項目出錯。
 
@@ -281,13 +328,16 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
 - **Execution Flow**：每個 component 在執行時如何完成它的工作。
   例如 system 如何讀取它的配置，以及如何在執行時產生它的任務網絡（例如 dodo.py 給出的任務）。
   以及 system 在執行時的其餘邏輯。
-  需要畫圖時，用 [DFD.md](DFD.md) 記法的 DFD。
-  這張 DFD 和 Dataflow 有兩點不同：
-  - 它的 process 是 component 的 step。
-    step 用程式碼裡的名稱。
-  - 它可以畫出 Dataflow 不畫的東西。
-    這些東西是 stage 的內部、分支、重試與平行處理。
-    也包括由程式碼選擇、而不是由資料造成的順序。
+
+  把每個 component 的 step 寫成一份清單。
+  step 用程式碼裡的名稱。
+  清單可以寫出 Dataflow 不寫的東西。
+  這些東西是 stage 的內部、分支、重試與平行處理。
+  也包括由程式碼選擇、而不是由資料造成的順序。
+
+  第 2 章的 Presentation Contract 寫出使用者可以啟動的流程。
+  每一條這樣的流程，都由 C4 模型的一個 dynamic view 畫出呼叫的先後順序。
+  寫一張表，把每一條流程對到它的 dynamic view。
 
   每一條規則都引用第 2 章。
   不要把規則再寫一次。
@@ -323,7 +373,7 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
     **表中不列出它是正確的。**
     這就是第 2 章開頭的判準。
     只有能讓通過的驗證不再通過的改動，才是規則。
-    若不寫明這一點，後來的讀者會把這類控制項當成 orphan 去「修正」。
+    若不寫明這一點，後來讀文件的人與 agent 會把這類控制項當成 orphan 去「修正」。
   - **僅止於名稱**：使用者所見的名稱，只能出現在表中對應的那一欄。
     不要用它來說明 system 如何運作，也不要用它寫出版面配置、位置或樣式。
     這些項目仍屬於 Coding。
@@ -333,7 +383,7 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
   兩套詞彙說的是同一個 system。
   Design 必須明白寫出兩者之間的對應（哪個 component 執行哪個活動）。
 
-  若沒有寫出，讀者就無從得知這個對應。
+  若沒有寫出，讀文件的人或 agent 就無從得知這個對應。
   兩章看起來就會像在說兩個不同的 system。
   Dataflow 的每一個 stage，都必須有執行它的 component。
   外部 system 呼叫的 component 寫在第 2 章的 Interfaces，其餘的寫在本章。
@@ -373,16 +423,17 @@ RSDC 中沒有任何部分能確保 system 得到那個目標的結果。
     把它標為 **「not verified」**，並寫出到目前為止為它找到的資訊。
   - 在本項的最後，說明每一個「not verified」的項目可以如何改成自動化的證明。
 
-  不在清單上的項目，之後的每個讀者都會以為它已有證明。
-  標著「not verified」的項目，每個讀者都看得出它還沒有證明，也能補上證明。
+  不在清單上的項目，之後讀文件的每個人或 agent 都會以為它已有證明。
+  標著「not verified」的項目，讀文件的所有人與 agent 都看得出它還沒有證明。
+  這樣他們就能補上證明。
 - **Defects**：程式碼不遵守第 2 章某條規則的每一處。
   每個缺陷都寫出你在哪裡看到它，以及它的代價。
   規則仍然留在第 2 章。
   本項只記錄程式碼在哪裡沒有遵守它們。
 
   這樣可以避免為了把缺陷寫成規則而改動 Specification。
-  本項記下的缺陷，後來的讀者能夠結案。
-  本項沒記下的缺陷，後來的讀者只能重新找出來。
+  本項記下的缺陷，後來讀文件的人或 agent 能夠結案。
+  本項沒記下的缺陷，後來讀文件的人或 agent 只能重新找出來。
 
 # Versioning
 
@@ -400,6 +451,36 @@ RSDC-Standard.md 的檔名不含日期。
 在該版本的小節中說明這次改動。
 
 # Changes in This Version
+
+## 261116
+
+第 2 章的 Dataflow 現在沒有 DFD。
+一張讀寫表取代它。
+第 2 章在 Dataflow 之前多了一項：System Context，它畫出 C4 System Context 圖。
+第 3 章在 Core Component Responsibilities 之前多了兩項：Containers 與 Components。
+Execution Flow 現在沒有 DFD：C4 模型的 dynamic view 畫出每一條流程的呼叫順序。
+
+原因是 DFD 常常線太多。
+我們用 DFD 找出 system 的架構，但 DFD 沒有把架構畫清楚。
+C4 圖畫出架構，而且由工具從程式碼產生。
+
+讀寫表提供 DFD 原本提供的資料資訊。
+它的 Made from 欄取代 DFD 中進入 record 的線。
+在 InvFinSight app 的 RSDC 上的試做，顯示一支 script 能在表中找出 DFD.md 的缺陷。
+這支 script 也找到一個 DFD 沒有畫出的 record 來源。
+
+System Context 是獨立的一項，不是 Dataflow 的一部分。
+它的圖畫出使用 system 的人與外部 system，而不是資料的移動。
+它放在 Artifact Types 之後，因為它用到 Terminology 與 Artifact Types 說明的名稱。
+圖中的每個人與每個外部 system，都用這兩項給它的名稱。
+在兩個 RSDC template 中，System Context 是 2.3 節。
+Dataflow 與第 2 章其後的每一節，各自用下一個號碼。
+
+有一份新文件 data-types.md，寫出三種資料與要檢查的缺陷。
+在這一版之前，由 DFD.md 寫出它們，而且只寫給 DFD 用。
+現在 Dataflow 與 DFD.md 都引用 data-types.md，各自只說明它們如何呈現這些項目。
+Dataflow 不引用 DFD.md，DFD.md 也不引用本標準。
+因此，本標準與 DFD.md 彼此不互相依賴。
 
 ## 261016
 
@@ -441,9 +522,9 @@ app 的 template 與 skill system 的 template，各自獨立寫下了其中一�
   本版中，這張表是 Invariants 的一部分，第 1 章也指向它。
 - **代碼標籤與精度。**
   Naming and Data Structures 這一項規範了名稱。
-  它沒有規範程式寫出、讀者比對的值。
+  它沒有規範一個程式寫出、讀它的程式比對的值。
   代碼標籤可能有兩種寫法，數字也可能有兩種進位方式。
-  這時寫入者與讀者的認知就不一致，而且不會出現任何錯誤。
+  這時寫入這個值的程式與讀它的程式認知就不一致，而且不會出現任何錯誤。
 
   本版中，每個存放代碼標籤的欄位都列出它的代碼標籤。
   每個數字都寫明精度。
@@ -487,7 +568,7 @@ app 的 template 與 skill system 的 template，各自獨立寫下了其中一�
 - **沒有證明的項目留在表中。**
   Verification Obligations 要求寫下有人看到的運作。
   它沒有說到當時還沒有人看到的項目。
-  表中若沒有列出這些項目，讀者就會以為它們已有證明。
+  表中若沒有列出這些項目，讀文件的人與 agent 就會以為這些項目已有證明。
   本版中，這些項目留在表中，並標為「not verified」。
   表中也為每一項說明如何把它的證明自動化。
 - **輸入值沒有預設值。**
@@ -538,7 +619,7 @@ app 的 template 與 skill system 的 template，各自獨立寫下了其中一�
   這張圖畫的則是資料往哪裡去。
 
   有些 RSDC 談的就是 flowchart，例如 mermaid 檢視器的 RSDC。
-  在這樣的 RSDC 中，讀者分不出這個名稱指的是哪一張圖。
+  在這樣的 RSDC 中，讀文件的人或 agent 分不出這個名稱指的是哪一張圖。
   本版中，這一部分的名稱是 DFD，與 DFD.md 所用的名稱相同。
 - **由各 step 依序修改的 record，沒有第二個寫入者。**
   DFD.md 原本把每一份有不止一個寫入者的 record 都算成缺陷。
@@ -599,7 +680,7 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
 ## 261008
 
 我們用英文把標準重寫一次，再逐行讀過。
-我們發現有些措辭會讓讀者把一條規則當成另一條。
+我們發現有些措辭會讓讀文件的人或 agent 把一條規則當成另一條。
 也發現有一條規則，它的字面所涵蓋的比它的理由少。
 
 - **同一份標準，以英文與繁體中文寫成。**
@@ -607,10 +688,10 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
   twin 的標題、主題名稱與 Dataflow 的 term 保留英文。
   這樣兩份檔案就與每一份 RSDC 及其 twin 用同一套詞。
   原本的中文版把這些詞寫成了中文。
-  所以讀者在每次檢查之前，都得先把「階段」對回 stage。
+  所以讀文件的人或 agent 在每次檢查之前，都得先把「階段」對回 stage。
 - **標準寫明哪個部分是章、哪個部分是節。**
   「章節」這個詞同時指這兩種部分。
-  所以讀者可能把關於其中一個的規則，讀成關於另一個的規則。
+  所以讀文件的人或 agent 可能把關於其中一個的規則，讀成關於另一個的規則。
   本版中，章是四個固定不變的部分（Requirements、Specification、Design、Coding）之一，編號 1 到 4。
   節是章的一部分，編號為 N.M。
 - **我們把兩條 One-way 規則區分開來。**
@@ -624,7 +705,7 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
 - **No Forward Reference 涵蓋章。**
   這條規則原本只寫了「節」。
   所以「見第 3 章」這段文字，照字面並沒有違反這條規則。
-  但讀者不看另一節，就讀不懂那一節。
+  但讀文件的人或 agent 不看另一節，就讀不懂那一節。
 - **Specification 的界線寫在第 2 章。**
   「可以規定『什麼』，不得規定『長什麼樣子』」這條規則，原本和適用於所有章的規則放在一起。
   但它只適用於第 2 章。
@@ -634,7 +715,7 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
   它們不再重寫一次。
 - **「每條規則都要寫出違反它會怎樣」的措辭變清楚了。**
   「符合的例子」與「具名的失敗」這兩個說法並不清楚。
-  讀者得先取得更多說明，才用得上它們。
+  讀文件的人或 agent 得先取得更多說明，才用得上它們。
   本版中，用一個例子從規則一路講到它所給出的測試。
 - **由另一份文件說明這種圖。**
   第 2 章的 Dataflow、第 3 章的 Execution Flow，以及 skill 的 Dataflow，都用同一種圖。
@@ -653,7 +734,7 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
   這份文件附有一個 mermaid 例子。
   例子的圖例逐一點名例子裡的各個部分。
 - **Hierarchy 這一項寫明何時適用、到哪裡為止。**
-  有讀者把 Hierarchy 和 Dataflow 一起讀。
+  讀文件的人或 agent 把 Hierarchy 和 Dataflow 一起讀。
   於是 Hierarchy 看起來就像是 Dataflow 所包含的一部分。
   但其實不是。
   Hierarchy 說明使用者用哪些單位組合出 system，以及哪個單位包含哪個單位。
@@ -684,7 +765,7 @@ AI agent 或 skill 透過 API 與 CLI 呼叫 system 的 component。
   我們在本版之前寫的一些 RSDC，有一節名為 Artifact Types and Flow。
   下次讓這些 RSDC 與標準對齊時，把那一節改名。
 - **只有內部本身是規則時，Dataflow 才畫出 stage 的內部。**
-  「必要時」這幾個字讓讀者自行選擇。
+  「必要時」這幾個字讓讀文件的人或 agent 自行選擇。
   於是 component 的做法可能混進 Specification。
   本版中，第 2 章只在一種情況下畫出 stage 的內部。
   stage 內部的順序，或在它各部分之間移動的資料，必須是某個驗證所依賴的。

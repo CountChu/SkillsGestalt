@@ -29,7 +29,21 @@ CANONICAL_SECTIONS = [
     "Prompt Examples",
     "Workflow",
 ]
-PLACEHOLDER_RE = re.compile(r"_{3,}[A-Z0-9_]*_{3,}")
+# A placeholder of the templates, {SKILL_NAME}, or of their retired form, ___SKILL_NAME___.
+# One capital and a lowercase run, such as {N} or {yymmdd}, is a value a skill shows on purpose.
+PLACEHOLDER_RE = re.compile(r"\{[A-Z][A-Z0-9_]+\}|_{3,}[A-Z0-9_]*_{3,}")
+# The headings of README-tmp.md, and the Prompts section that gen-imp-app adds after them.
+README_HEADINGS = [
+    "# When the Skill Runs",
+    "## Dataflow",
+    "## Step Purposes",
+    "## Files Each Step Uses",
+    "# When the Skill Is Changed",
+    "# Tracked Dependencies",
+    "# Prompts",
+]
+# What a run does not need, which belongs in README.md and not in SKILL.md.
+README_CONTENT_RE = re.compile(r"^# (?:Dataflow|Steps at a Glance)\s*$|^\s*- \*\*Purpose\*\*:", re.M)
 SECTION_NO_RE = re.compile(r"^#{1,4}\s+(\d+(?:\.\d+)*)\s")
 # Node 'require' / ESM import of a bare specifier; anything not relative and not node: is a package.
 BARE_IMPORT_RE = re.compile(r"""require\(\s*['"]([^'"]+)['"]\s*\)|from\s+['"]([^'"]+)['"]""")
@@ -100,6 +114,27 @@ def check_sections(text, results):
     steps = [int(n) for n in re.findall(r"^## Step (\d+) - ", text, re.M)]
     contiguous = steps == list(range(len(steps))) and len(steps) >= 2
     results.append(("step headings contiguous from 0", contiguous, f"steps {steps}"))
+
+
+def check_readme(skill_dir, skill_text, results):
+    """The README pair holds what a run does not need, and SKILL.md does not."""
+    found_in_skill = [m.group(0).strip() for m in README_CONTENT_RE.finditer(skill_text)]
+    results.append(("SKILL.md holds no README content", not found_in_skill,
+                    "; ".join(found_in_skill) or "no Dataflow, Steps at a Glance or Purpose line"))
+    heads = {}
+    for name in ("README.md", "README-tw.md"):
+        path = os.path.join(skill_dir, name)
+        if not os.path.isfile(path):
+            results.append((f"{name} present", False, f"no {path}"))
+            continue
+        heads[name] = [h for h in re.findall(r"^#{1,2} .+$", read(path), re.M) if h.strip() in README_HEADINGS]
+        missing = [h for h in README_HEADINGS if h not in heads[name]]
+        in_order = heads[name] == [h for h in README_HEADINGS if h in heads[name]]
+        results.append((f"{name} headings", not missing and in_order,
+                        f"missing {missing or 'none'}; in order: {in_order}"))
+    if len(heads) == 2:
+        results.append(("README pair headings match", heads["README.md"] == heads["README-tw.md"],
+                        f"{len(heads['README.md'])} and {len(heads['README-tw.md'])} template headings"))
 
 
 def check_markdown(text, label, results):
@@ -265,6 +300,7 @@ def main():
     check_markdown(text, "SKILL.md", results)
     check_design_pair(skill_dir, text, results)
     check_wireframe_pair(skill_dir, text, results)
+    check_readme(skill_dir, text, results)
     check_app_dir(app_dir, results)
 
     width = max(len(name) for name, _, _ in results)

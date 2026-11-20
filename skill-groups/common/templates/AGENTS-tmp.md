@@ -1,7 +1,7 @@
 # {agencyName}
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-30`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: agency, argument, audit, branch, chore, clone, command, commit, computer, directory, English, file, git, glob, line, list, message, pattern, repository, root, script, section, session, skill, summary, table, template, term, text, twin, user, version.
@@ -96,7 +96,7 @@ To add or change a task, follow [task-rules.md]({skillGroups.common}/rules/task-
 After a change, run this command from the root:
 
 ```bash
-python {skillGroups.common}/scripts/check_tasks.py --summary {taskSummary!q} --tasks-dir {tasksDir!q}
+python {skillGroups.common}/scripts/check_tasks.py --summary {taskSummary!q} --tasks-dir {tasksDir!q} --vault {vaultDir!q}
 ```
 
 ## Chores
@@ -109,7 +109,7 @@ To add, change or do a chore, follow [chore-rules.md]({skillGroups.common}/rules
 After a change, run this command from the root:
 
 ```bash
-python {skillGroups.common}/scripts/check_chores.py --summary {choreSummary!q} --chores-dir chores
+python {skillGroups.common}/scripts/check_chores.py --summary {choreSummary!q} --chores-dir chores --vault {vaultDir!q}
 ```
 
 {AGENTS-shared}

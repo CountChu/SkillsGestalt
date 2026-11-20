@@ -1,0 +1,19 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: Home"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that renders the<br />page, answers the health<br />check and delegates to the<br />mounts.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    2-. "<div>1. GET /healthz</div><div style='font-size: 70%'>[HTTP]</div>" .->6
+
+  end

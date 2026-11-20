@@ -1,8 +1,30 @@
 # Task 23 - 建立 asd-ste skill：把 Markdown 改寫成 ASD-STE100 STE
 
-**Status**：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
-**Raised**：2026-10-11，補記建立 asd-ste skill 的那個 session 所做的工作。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
+
+**Goal**：
+- 建立 asd-ste skill：`/asd-ste` 依 ASD-STE100 STE Issue 9 把一份 Markdown 改寫成 STE 版，在原檔旁寫出 `<name>-ste.md`。
+  - 照 gen-skill 手動建立，含 SKILL-tw.md、檢查 script、從 PDF 抽出的字典與規則摘要。
+  - 每個 step 的輸出存進 YAML checkpoint。
+  - 用它寫出的 STE 檔通過檢查。
+- 補記建立它的那個 session 所做的工作，並處理留下的待辦。
+
+**Raised**：
+- 2026-10-11，補記建立 asd-ste skill 的那個 session 所做的工作。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 20]] - 為 skill 建立 README.md：Dependency，以及 SKILL.md 執行時用不到的內容 | 建立 asd-ste 之後，檢視 SKILL.md 中執行時用不到的內容而提出；asd-ste 是拆出 README.md 的試點。 |
+| [[Task 21]] - 把 SKILL.md 中執行時用不到的內容移到 README.md | 建立 asd-ste 之後，檢視 SKILL.md 中執行時用不到的內容而提出；asd-ste 是拆出 README.md 的試點。 |
+| [[Task 22]] - 讓 gen-skill、check-skill 與 SKILL template 跟上 README.md 的拆分 | 讓 gen-skill、check-skill 與 SKILL template 跟上這次拆分。 |
+| [[Task 26]] - 決定 ASD-STE100 規格的 PDF 是否留在 git 中 | 從本 task 的待辦移出。 |
+| [[Task 27]] - 確認在桌面版刪除 session 時是否會觸發 SessionEnd hook | 從本 task 的待辦移出。 |
 
 ## 1. 背景
 
@@ -12,9 +34,24 @@
 
 ## 2. 結論
 
+- 建立 asd-ste（`9d5558f`）：`check_ste.py` 盤點原文並檢查 STE file，例如 kept span、句長、每段句數、分號、縮約形與逐詞比對字典；`ste-rules.md` 是以自己的話寫的規則摘要，加上 House Rules。
+- `depends_on.py` 支援 PDF（`3245c36`）：不是 UTF-8 文字的檔案以整個檔案位元組的 SHA-256 取 fingerprint，`.md` 的算法不變。
+- PDF 轉 MD 的查詢功能試行之後撤回（`6ec542c`、`4c2ed8b`）：`convert_spec.py` 改為只產生字典 JSON，與先前的逐位元組相同。
+- 每個 step 存進 YAML checkpoint（`910f3d8`）：每份原文一個目錄、每次執行重用，新增 `save_step.py`；在 DFD 上逐一實跑 `run step` 都讀得到前面的輸出。
+- 待辦 1、2 完成：以 `/asd-ste RSDC-Standard` 重跑 `RSDC-Standard-ste.md`，`check_ste.py` 第 5 次執行通過，剩下 4 個被動語態警告都在照原文保留的粗體標題中；twin 由 chinese 增量更新，parity check 通過；DFD-ste.md 重驗仍然通過。
+- 兩份 STE 檔後來經 [[Task 32]] 審核，取代了 DFD.md 與 RSDC-Standard.md。
+- 其餘兩項待辦移出：PDF 進 git 的版權問題交給 [[Task 26]]，刪除 session 是否觸發 hook 交給 [[Task 27]]。
+- 來源：Status、「背景」、「收集的資料」的「已決定」「做了什麼」「其他 session 的改動」、「要做的」的「移出的待辦」；commit 是以 `task 23:` 開頭的 4 個，從 `684260d` 到 `9dd4c79`，以及「做了什麼」列出的 commit（只在本地的 tag `archive/master`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
 **已決定（2026-10-11）**
 
@@ -35,7 +72,7 @@
 - YAML checkpoint：使用者之後要求執行時要有 YAML checkpoint，又決定了下列各項。
   - 每份原文一個目錄 `checkpoints/asd-ste/{上層目錄}-{name}/`，每次執行都重用，不照 repo 慣例每次執行另開一個 `{target}-{yymmdd-hhmm}` 目錄。
     目錄名一律加上上層目錄，以區分不同目錄的同名原文，例如各 skill 的 `SKILL.md`。
-  - `run step N` 照範本，從 checkpoint 讀前面 step 的輸出。
+  - `run step N` 照 template，從 checkpoint 讀前面 step 的輸出。
   - 每個 step 存完整清單，由 script 產生並合併進 checkpoint。
   - `check_ste.py` 的完整輸出另存成文字檔。
   - 提早停止的執行，例如拒絕原文、NOT-ENGLISH 或不同意覆寫，也寫 checkpoint，記下停在哪裡與原因。
@@ -81,14 +118,22 @@
 - 依 [[Task 20]]：
   - `3387b89`：把執行時用不到的內容，例如 Dataflow，從 SKILL.md 移到 README.md。
   - `6b1ad3f`：各 step 的 Purpose 改列在 README.md。
-  - `11ed3f1`：精簡術語表，並把寫 skill 的規則移到 skill-writing.md。
+  - `11ed3f1`：精簡 glossary，並把寫 skill 的規則移到 skill-writing.md。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
 **移出的待辦**
 
-- PDF 進 git 的版權問題：移到 [[Task 26]]。
-- 刪除 session 是否觸發 hook：移到 [[Task 27]]。
+- ⊘ Step 1 - PDF 進 git 的版權問題：移到 [[Task 26]]。
+- ⊘ Step 2 - 刪除 session 是否觸發 hook：移到 [[Task 27]]。
 
 **牽涉的檔案**
 
@@ -102,40 +147,69 @@
 
 —
 
-## 6. 與其他 task 的關係
-
-**與其他 task 的關係**
-
-- [[Task 20]] 與 [[Task 21]]（已併入 Task 20）：建立 asd-ste 之後，檢視 SKILL.md 中執行時用不到的內容而提出；asd-ste 是拆出 README.md 的試點。
-- [[Task 22]]：讓 gen-skill、check-skill 與 SKILL 範本跟上這次拆分。
-- [[Task 26]]、[[Task 27]]：從本 task 的待辦移出。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連到的 `skills/CLAUDE.md` 已刪除，內容搬進 `AGENTS-tmp.md` 的 Skills 一節；連結改成 inline code，字句沒有改（[[Task 97.2]]）。
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-18
-
-- 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
-
-### 2026-10-16
-
-- 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
-
-### 2026-10-12
-
-- 完成原本的待辦 1、2：重跑 RSDC-Standard-ste.md，並增量更新它的 twin。
-- DFD-ste.md 以目前的 check_ste.py 重驗，仍然通過。
-- 其餘兩項待辦移到 Task 26 與 Task 27。
+## 7. 日誌
 
 ### 2026-10-11
 
-- 提出：補記建立 asd-ste skill 的那個 session 所做的工作。
-- 建立 asd-ste，並擴充 depends_on.py 支援 PDF。
+#### 當天摘要
+
+- 提出
+  - 提出：補記建立 asd-ste skill 的那個 session 所做的工作。
+- 建立 asd-ste
+  - 建立 asd-ste，並擴充 depends_on.py 支援 PDF。
+
+#### 當天成果
+
+- 狀態：進行中——建立 asd-ste，depends_on.py 支援 PDF；原本的待辦還沒做。
+
+### 2026-10-12
+
+#### 當天摘要
+
+- 待辦 1、2
+  - 完成原本的待辦 1、2：重跑 RSDC-Standard-ste.md，並增量更新它的 twin。
+  - DFD-ste.md 以目前的 check_ste.py 重驗，仍然通過。
+- 移出其餘待辦
+  - 其餘兩項待辦移到 Task 26 與 Task 27。
+
+#### 當天成果
+
+- 狀態：完成——待辦 1、2 完成，兩份 STE 檔都通過重驗；其餘兩項待辦移到 Task 26 與 Task 27。
+
+### 2026-10-16
+
+#### 當天摘要
+
+- 重排格式
+  - 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 改連結
+  - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連到的 `skills/CLAUDE.md` 已刪除，內容搬進 `AGENTS-tmp.md` 的 Skills 一節；連結改成 inline code，字句沒有改（[[Task 97.2]]）。
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。

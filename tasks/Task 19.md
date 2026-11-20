@@ -1,8 +1,22 @@
 # Task 19 - 決定 md 檔是否採用每個句子一行的寫法
 
-**Status**：完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。
-**Raised**：2026-10-11，把 task-summary.md 的說明文字改成每個句子一行之後提出。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。
+
+**Goal**：
+- 決定 md 檔是否採用每個句子一行的寫法，以及範圍與做法；決定採用之後，把範圍內的 md 都轉成一句一行。
+  - 工具：reformat-md 加上拆句的轉換，`check_reformat.py` 檢查沒有少字。
+  - 規則：寫進 md-style.md，並讓 Claude 在 skill 之外寫 md 時也照它。
+
+**Raised**：
+- 2026-10-11，把 task-summary.md 的說明文字改成每個句子一行之後提出。
+
+**Depends on**：
+- —
+
+**Related**：
+
+- —
 
 ## 1. 背景
 
@@ -17,11 +31,43 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 - 逐行對照變得容易。
   twin 的規則本來就是「逐行對應英文檔」，句子成為一行之後，英文的一句和中文的一句直接對上，漏譯或多譯一眼看得出。
 
+其他關係：
+
+交給其他 task 的：
+- tools 與它的中文版：由 [[Task 31]] 寫成 STE 之後取代原檔，原檔不必再轉。
+- reformat_md.py 的兩個斷句問題：[[Task 36]]。
+- StopPriceChecker-RSDC-tw.md 的 2 條 shared-line WARN：[[Task 32]]。
+
 ## 2. 結論
+
+- 採用每個句子一行：規則寫進 [md-style.md](../skill-groups/common/rules/md-style.md)，根目錄的 CLAUDE.md 加一條「建立或修改 md 時照 md-style.md」，沒有加 hook。
+- 範圍內的 md 除了 tools 都轉成一句一行，見表 1；每一份除了空白與換行，都和轉換前逐字相同。
+- 轉換時修好 `reformat_md.py` 的三個缺陷：LaTeX 的轉換不避開 inline code、中文句號後的 `**` 被當成粗體的結尾、跨行的粗體被拆壞；`check_reformat.py` 改成除了空白，任何字元改變都算失敗。
+- 留下的問題，交給其他 task：
+  - tools 與中文版由 [[Task 31]] 的 STE 版取代，原檔不轉。
+  - `reformat_md.py` 不認直引號裡的句子、不認以 ⌘ 或小寫名稱開頭的句子，交給 [[Task 36]]。
+  - StopPriceChecker-RSDC-tw.md 的 2 條 shared-line WARN 交給 [[Task 32]]。
+- 來源：Status、「收集的資料」的「轉換進度」「最後 8 組中英對照」「task 檔與 InvestForge」「收尾」各節，以及「其他關係」；commit 是以 `task 19:` 開頭的 54 個，從 `891d09e` 到 `d14e34e`（只在本地的 tag `archive/master`）。
+
+**表 1：轉成一句一行的檔**
+
+| 批 | 份數 | commit |
+| --- | --- | --- |
+| references、rules、SKILL-tmp、27 個 skill、tasks/ | 70 | 以 `task 19:` 開頭的 commit |
+| 最後 8 組中英對照，中文版的 11 處照提案調整句數 | 16 | `5edb298`；依賴指紋重記 10 筆，`8ae693d` |
+| Task 33 與 Task 34 | 2 | `497be8e` |
+| Task 16 的 2 行 | 1 | 收尾的 commit |
+| InvestForge 的 InvCov-RSDC 與 StopPriceChecker-RSDC 的第 8 題 | 2 組 | InvestForge 的 `ee3ce1b` 與收尾的 commit |
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
 
 —
 
-## 3. 過程
+### 收集的資料
 
 **能否用 reformat-md 完成（2026-10-11 查過）**
 
@@ -37,8 +83,8 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   它的規則檔已移到 [md-style.md](../skill-groups/common/rules/md-style.md)，正好可以當共用的 md 寫作規則；`reformat_md.py` 也可以加一個拆句的轉換。
   前提是：先做完本 task 的決定；把只適合聊天匯出的轉換（尤其第 9 個）改成選用；並支援 EN 與 tw 成對處理。
 - 規則與轉換要一起加。
-  reformat-md 的 Step 0 要求 md-style.md 的每一條規則都有對應的轉換，腳本也不能執行規則以外的轉換，否則就停下。
-  只在 md-style.md 加一條「每個句子一行」而腳本沒有對應的轉換，reformat-md 就會在 Step 0 停下。
+  reformat-md 的 Step 0 要求 md-style.md 的每一條規則都有對應的轉換，script 也不能執行規則以外的轉換，否則就停下。
+  只在 md-style.md 加一條「每個句子一行」而 script 沒有對應的轉換，reformat-md 就會在 Step 0 停下。
 
 **工具已完成，檔案還沒轉換（2026-10-11）**
 
@@ -94,7 +140,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 - 中文版的 11 處照提案改：把句子合併或拆開，讓句數和英文一致，意思不變。
 - MermaidView-RSDC.md 有 4 句以 ⌘ 或小寫的 mermaid-view 開頭，reformat_md.py 認不出是新句，所以在英文版手動換行。
 - Tasks 與 SkillCompiler-RSDC 各有一段用直引號包住兩句的英文訊息，中英兩邊都改成 inline code。
-- 兩份 RSDC 範本的第 8 題先只改本 repo，其他 workspace 的文件之後再跟著改。
+- 兩份 RSDC template 的第 8 題先只改本 repo，其他 workspace 的文件之後再跟著改。
 - 只因轉換而變更的依賴指紋重記。
 - 轉換、指紋、task 記錄分成 3 個 commit。
 
@@ -112,7 +158,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 動手前問了 7 個問題，決定如下：
 
 - Task 33.md 與 Task 34.md 用 reformat_md.py 轉；Task 16.md 有其他 session 未 commit 的改動，等它 commit 後再轉。
-- InvestForge 的 InvCov-RSDC 照範本改第 8 題，並重記 `[[RSDC-App-tmp]]` 的指紋。
+- InvestForge 的 InvCov-RSDC 照 template 改第 8 題，並重記 `[[RSDC-App-tmp]]` 的指紋。
 - InvestForge 的 StopPriceChecker-RSDC 有其他 session 未 commit 的改動，等它 commit 後再改。
 - SkillsGestalt 兩個 commit、InvestForge 一個 commit；Task 19 維持進行中。
 - reformat_md.py 的兩處問題另開 [[Task 36]]。
@@ -122,7 +168,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 - [[Task 33]] 與 [[Task 34]] 的 3 行已轉成一句一行（497be8e）。
 - InvestForge 的 InvCov-RSDC-tw.md 第 8 題照 RSDC-App-tmp-tw.md 改，中英兩份重記 `[[RSDC-App-tmp]]` 的指紋（InvestForge ee3ce1b）。
   check_parity.py 的第 8 題 WARN 已消失，依賴記錄全部 UNCHANGED。
-- 其他 workspace 的 RSDC 都沒有引用這兩份範本，不受影響：ArtifactPipe、CompileSkill、EvernoteCli、GeminiChatOrganizer、LlmWikiGenerator，以及 InvestForge 其餘的 7 份。
+- 其他 workspace 的 RSDC 都沒有引用這兩份 template，不受影響：ArtifactPipe、CompileSkill、EvernoteCli、GeminiChatOrganizer、LlmWikiGenerator，以及 InvestForge 其餘的 7 份。
 
 **收尾（2026-10-13）**
 
@@ -130,16 +176,24 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 
 - Task 16.md 裡 10-12 關閉 Task 16 的改動一直沒 commit，先照原樣 commit，再轉其中的 2 行。
 - InvestForge 的 StopPriceChecker-RSDC 有 Stop Warning 的改動未 commit，所以以 HEAD 為底組出 blob，只 commit 第 8 題與 `[[RSDC-Skill-System-tmp]]` 的指紋。
-- 它的中文版另有 2 條 shared-line WARN（Caller 與「黑色實線」那兩行），來自 Task 32 對範本中文版的修改，留給 [[Task 32]]。
+- 它的中文版另有 2 條 shared-line WARN（Caller 與「黑色實線」那兩行），來自 Task 32 對 template 中文版的修改，留給 [[Task 32]]。
 - 每件工作各一個 commit；Task 19 標為完成。
 
 結果：
 
 - Task 16 的關閉照原樣 commit（5a74dca），[[Task 16]] 的 2 行轉成一句一行（baab0b2）。
 - InvestForge 的 StopPriceChecker-RSDC-tw.md 第 8 題照 RSDC-Skill-System-tmp-tw.md 改，中英兩份重記 `[[RSDC-Skill-System-tmp]]` 的指紋（InvestForge 7ab1a64）。
-  範本英文版在 5edb298 之後只改過檔頭引用區，指紋不受影響，所以這次重記只反映轉換。
+  template 英文版在 5edb298 之後只改過檔頭引用區，指紋不受影響，所以這次重記只反映轉換。
   Stop Warning 的改動仍留在工作目錄，沒有動。
 - 範圍內的 md 共 152 份，除了 tools 與它的中文版，都已一句一行；本 task 共轉換 89 份。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
@@ -148,20 +202,20 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 - **範圍**（2026-10-11 已定）：repo 底下除了 external 目錄以外的所有 md。
   external 目錄指 `.github/external/`，裡面是匯入的第三方 skill；根目錄的 `external/` 只有一份 PDF，沒有 md。
   2026-10-11 時範圍內共 92 份：`.github/common` 70 份、`tasks/` 19 份、`mods/` 2 份、根目錄的 task-summary.md 1 份。
-  我抽樣數了幾組文件裡「一行有兩個以上句子」的行數：RSDC 標準與 DFD（4 檔）272 行文字中有 180 行；兩份 RSDC 範本（4 檔）938 行中有 51 行；gen-rsdc-skill 的 SKILL（2 檔）583 行中有 162 行；SkillCompiler-RSDC（2 檔）308 行中有 151 行。
+  我抽樣數了幾組文件裡「一行有兩個以上句子」的行數：RSDC 標準與 DFD（4 檔）272 行文字中有 180 行；兩份 RSDC template（4 檔）938 行中有 51 行；gen-rsdc-skill 的 SKILL（2 檔）583 行中有 162 行；SkillCompiler-RSDC（2 檔）308 行中有 151 行。
   這是粗略的估算，沒有把縮寫和小數點排除得很準。
-  範本的比例低，因為它們本來就是一個段落一行或在約 100 欄折行；標準與 SKILL 的比例高，轉換的改動量大。
+  template 的比例低，因為它們本來就是一個段落一行或在約 100 欄折行；標準與 SKILL 的比例高，轉換的改動量大。
 - **twin 的逐行對應**：EN 與 tw 的行數必須相同。
   句子拆開後，兩邊同一段的句子數也必須相同，否則行數對不上。
   翻譯時把兩句併成一句、或把一句拆成兩句，現在不會被發現，之後就會讓 parity check 失敗。
   要先決定：這是好事（逼出漏譯）還是負擔？
 - **怎麼定義「一個句子」**：中文以「。」「？」「！」結尾；英文以句號、問號、驚嘆號加空白結尾。
-  但英文有縮寫（e.g.、i.e.、vs.）、節號與版本號（2.1、261010）、檔名與網址、行內程式碼裡的句點；清單項目、表格的儲存格、標題、引用區塊（`>` 開頭）、程式碼區塊要不要拆；句子中間的冒號與分號不拆。
-  這些都要寫成規則，轉換才能用腳本做。
+  但英文有縮寫（e.g.、i.e.、vs.）、節號與版本號（2.1、261010）、檔名與網址、inline code 裡的句點；清單項目、表格的儲存格、標題、引用區塊（`>` 開頭）、fenced block 要不要拆；句子中間的冒號與分號不拆。
+  這些都要寫成規則，轉換才能用 script 做。
 - **顯示**：Markdown 把同一段落裡的單一換行當作空白，預覽時句子會接在一起。
   Obsidian 要把設定裡的 Strict line breaks 關掉，才會照原樣分行；GitHub 與其他預覽器不會。
   如果讀者不只在 Obsidian 看，要決定能不能接受預覽時看不到分行。
-- **和現有版面規則的衝突**：RSDC 範本目前的規則是約 100 欄折行（App 範本）或一個段落一行（Skill-System 範本）。
+- **和現有版面規則的衝突**：RSDC template 目前的規則是約 100 欄折行（App template）或一個段落一行（Skill-System template）。
   Task 12 把兩者的版面列為「乙類」差異，當時選的是哪一種，要回頭看，免得這次又改一遍。
 
 **牽涉的檔案（若要做）**
@@ -170,64 +224,103 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   可能是 chinese skill（twin 的版面）、RSDC 標準（文件的寫法），或一份共用的 md 寫作規則，例如 [md-style.md](../skill-groups/common/rules/md-style.md)。
 - 檢查：`.github/common/skills/chinese/scripts/check_parity.py` 與 `.github/common/skills/gen-rsdc-skill/scripts/check_rsdc.py` 的 pair 檢查逐行比較行的種類，句子拆開後仍然適用，但兩邊的句子數不同時會報失敗。
   `.github/common/scripts/check_tasks.py` 的圖例檢查只看圖例第一行，不受影響。
-- 轉換：一支腳本，依上面的句子定義拆行，並能在 EN 與 tw 兩邊用同一個規則，轉換後立刻跑 parity 檢查。
+- 轉換：一支 script，依上面的句子定義拆行，並能在 EN 與 tw 兩邊用同一個規則，轉換後立刻跑 parity 檢查。
 - 已在 task-summary.md 做的部分：導言兩段與圖例；表格與標題不動。
 
 **做法（2026-10-11 決定：(a)）**
 
-- 規則寫進 [md-style.md](../skill-groups/common/rules/md-style.md)，`reformat_md.py` 完全依照它，新增第 10 個轉換「每個句子一行」。
+- ✅ Step 1 - 規則寫進 [md-style.md](../skill-groups/common/rules/md-style.md)，`reformat_md.py` 完全依照它，新增第 10 個轉換「每個句子一行」。
   句子的定義、哪些地方不拆，以及「twin 與英文檔的句子一對一」都寫在那條規則裡。
   規則寫進去就生效，之後新寫或修改的 md 都照它寫。
-- 第 8、9 個轉換（加 inline code、刪引用編號）改成只在 raw 模式執行，第 9 個也不再動 inline code 與表格列。
+- ✅ Step 2 - 第 8、9 個轉換（加 inline code、刪引用編號）改成只在 raw 模式執行，第 9 個也不再動 inline code 與表格列。
   repo 裡的檔案一律用 `--mode clean`，因為一個 `*` 條列就會被當成貼上的檔案，raw 模式會把每個標題降一級。
-- reformat-md 成對處理中英兩份：由英文檔決定模式，兩份一起轉。
-- 新增 [check_reformat.py](../skill-groups/common/skills/reformat-md/scripts/check_reformat.py)，作為 reformat-md 的最後一步。
+- ✅ Step 3 - reformat-md 成對處理中英兩份：由英文檔決定模式，兩份一起轉。
+- ✅ Step 4 - 新增 [check_reformat.py](../skill-groups/common/skills/reformat-md/scripts/check_reformat.py)，作為 reformat-md 的最後一步。
   它逐字比對原檔與結果，列出每一段少掉或多出的文字，並逐段比對中英兩份的句子行數。
 
 ## 5. 驗證
 
 —
 
-## 6. 與其他 task 的關係
-
-交給其他 task 的：
-
-- tools 與它的中文版：由 [[Task 31]] 寫成 STE 之後取代原檔，原檔不必再轉。
-- reformat_md.py 的兩個斷句問題：[[Task 36]]。
-- StopPriceChecker-RSDC-tw.md 的 2 條 shared-line WARN：[[Task 32]]。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-18
-
-- 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
-
-### 2026-10-16
-
-- 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
-
-### 2026-10-13
-
-- 最後 8 組中英對照轉換並 commit。
-- task 檔與 InvestForge 的 RSDC 轉換並 commit。
-- 收尾：Task 16.md 與 StopPriceChecker-RSDC 處理完，Task 19 標為完成。
-
-### 2026-10-12
-
-- 已轉換並 commit 70 份。
-- 轉換中修好 reformat_md.py 與 check_reformat.py 的三個缺陷。
-- 在根目錄 CLAUDE.md 加一條連到 md-style.md 的規則。
+## 7. 日誌
 
 ### 2026-10-11
 
-- 提出：把 task-summary.md 的說明文字改成每個句子一行之後。
-- 決定範圍與做法 (a)：規則寫進 md-style.md，reformat_md.py 新增第 10 個轉換。
-- 工具完成，檔案還沒轉換。
+#### 當天摘要
+
+- 提出
+  - 提出：把 task-summary.md 的說明文字改成每個句子一行之後。
+- 決定範圍與做法
+  - 決定範圍與做法 (a)：規則寫進 md-style.md，reformat_md.py 新增第 10 個轉換。
+- 工具
+  - 工具完成，檔案還沒轉換。
+
+#### 當天成果
+
+- 狀態：進行中——範圍與做法 (a) 已決定，工具完成，檔案還沒轉換。
+
+### 2026-10-12
+
+#### 當天摘要
+
+- 轉換
+  - 已轉換並 commit 70 份。
+- 修工具的缺陷
+  - 轉換中修好 reformat_md.py 與 check_reformat.py 的三個缺陷。
+- CLAUDE.md 的規則
+  - 在根目錄 CLAUDE.md 加一條連到 md-style.md 的規則。
+
+#### 當天成果
+
+- 狀態：進行中——已轉換並 commit 70 份，最後 8 組中英對照、task 檔與 InvestForge 的 RSDC 還沒轉換。
+
+### 2026-10-13
+
+#### 當天摘要
+
+- 轉換
+  - 最後 8 組中英對照轉換並 commit。
+  - task 檔與 InvestForge 的 RSDC 轉換並 commit。
+- 結案
+  - 收尾：Task 16.md 與 StopPriceChecker-RSDC 處理完，Task 19 標為完成。
+
+#### 當天成果
+
+- 狀態：完成——範圍內的 md 除了 tools 都已一句一行，Task 16.md 與 StopPriceChecker-RSDC 處理完。
+
+### 2026-10-16
+
+#### 當天摘要
+
+- 重排格式
+  - 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 改連結
+  - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。

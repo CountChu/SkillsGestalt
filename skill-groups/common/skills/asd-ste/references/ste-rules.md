@@ -142,7 +142,7 @@ They are not rules, but advice for the places where STE text most often goes wro
   Use only the pronouns the dictionary approves, so never *he* or *she*.
   When a pronoun can point to more than one noun, write the noun again.
 - **The pronoun *this* (GR-4).**
-  Make sure that the reader knows what *this* points to, and when it can be more than one thing, say that thing again.
+  Make sure that the person or the agent that reads the document knows what *this* points to, and when it can be more than one thing, say that thing again.
 - **False friends (GR-5).**
   A word that looks like a word of your own language can mean something else in English: use it only in its English meaning.
 - **Latin abbreviations (GR-6).**
@@ -197,10 +197,10 @@ How this skill applies STE to a Markdown file.
 2. **Every statement stays.**
    No rule, condition, number, example or reason is dropped, merged away or added.
    A long sentence becomes several sentences or a vertical list, never a shorter claim.
-   The reason a rule gives, such as "otherwise the reader cannot tell", is a statement too.
+   The reason a rule gives, such as "otherwise the user cannot tell", is a statement too.
 3. **One sentence on each line** (*checked*), as [md-style.md](../../../rules/md-style.md) requires.
 4. **An instruction or a description.**
-   A sentence that tells the reader to do something is an instruction: the imperative, at most 20 words.
+   A sentence that tells the person or the agent that reads the document to do something is an instruction: the imperative, at most 20 words.
    A sentence that says what something is or how it works is a description: at most 25 words.
    A rule addressed to the writer of a document is an instruction.
 5. **The head of the file** (*checked*), in this order:

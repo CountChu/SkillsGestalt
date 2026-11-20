@@ -1,11 +1,11 @@
 # Terms Kept in English in 繁體中文 Twins
 
-> Version: 261110
+> Version: 261116
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agency、agent、alias、app、argument、automated、baseline、bug、build、caller、canonical skill invocation、cell、character、checkpoint、class、clean mode、clock、cognitive、column、command、command line、commit、context、contract、data structure、delimiter、design document、diff、docstring、document、epoch、event、exit status、external input、feature、fence、fenced block、file、fingerprint、flag、folded block scalar、Forge、frontmatter、Gestalt、glossary、handler、handoff、hard break、hash、heading、here-string、hexagon、hook、hunk、idempotent-only mode、identifier、import、inline code、inline-code span、interactive、interpolation、introspection、line、line break、link、link target、list、match、math、MD report、metadata、no-op、non-breaking space、null、one-run data、operating system、pairing line、parse、path、pattern、pipe、pipeline、placeholder、plain scalar、process、prose、pull request、raw mode、record、regular expression、rendering、repository、request、route、scalar、schema、script、second、section、section partial、sentence、separator、server、session、shell、skill、span、spelling、stage、stale、statement、step、string、string literal、style、table、template、term、test case、text、token、traceback、twin、variable、verdict、version、wiki、wireframe、word、word character、work item、workflow、working data、workspace。
+> 技術用字：agency、agent、alias、app、argument、automated、baseline、bug、build、caller、canonical skill invocation、cell、character、checkpoint、class、clean mode、clock、cognitive、column、command、command line、commit、context、contract、data structure、delimiter、design document、diagram、diff、docstring、document、dynamic、element、epoch、event、exit status、external input、feature、fence、fenced block、file、fingerprint、flag、folded block scalar、Forge、frontmatter、Gestalt、glossary、handler、handoff、hard break、hash、heading、here-string、hexagon、hook、hunk、idempotent-only mode、identifier、import、inline code、inline-code span、interactive、interpolation、introspection、line、line break、link、link target、list、match、math、MD report、metadata、model、no-op、non-breaking space、null、one-run data、operating system、pairing line、parse、path、pattern、pipe、pipeline、placeholder、plain scalar、process、prose、pull request、raw mode、record、regular expression、rendering、repository、request、route、scalar、schema、script、second、section、section partial、sentence、separator、server、session、shell、skill、span、spelling、stage、stale、statement、step、string、string literal、style、table、template、term、test case、text、token、traceback、twin、user、variable、verdict、version、wiki、wireframe、word、word character、work item、workflow、working data、workspace
 
 每一份 `-tw` twin，都在它的正文中把下列清單的 term 保留為英文。
 twin 的例子有 skill 的 `SKILL-tw.md`、設計文件的 `-RSDC-tw.md`，以及 wireframe 的 `-tw.md`。
@@ -27,13 +27,13 @@ term 符合這三個條件中的**一個**，或符合不只一個時，保留�
 
 - **twin 為它用了不只一種中文譯法。**
   譯者可以選其中一種譯法，下一份 twin 的譯者則可以選另一種。
-  這時讀者就無法知道，這兩個詞是同一樣東西的名稱。
+  這時讀文件的人或 agent 就無法知道，這兩個詞是同一樣東西的名稱。
 - **它是 system 中一種類型、狀態、outcome 或 role 的名稱。**
   替它取的中文詞，會對不上程式碼、schema 或英文文件所用的 identifier。
-  這時讀者必須把這個詞再譯回英文，才找得到它所指的東西。
+  這時讀文件的人或 agent 必須把這個詞再譯回英文，才找得到它所指的東西。
 - **它是一個指令的名稱。**
   替它取的中文詞，會對不上你執行這個指令時打的名稱。
-  這時讀者必須把這個詞再譯回英文，才找得到這個指令。
+  這時讀文件的人或 agent 必須把這個詞再譯回英文，才找得到這個指令。
 
 其餘的詞一律翻譯。
 這適用於一般的詞，以及只有一種固定中文譯法的 term，例如指紋、規格或檢查。
@@ -51,12 +51,12 @@ term 符合這三個條件中的**一個**，或符合不只一個時，保留�
 twin 的正文使用英文的 term。
 
 工具在 twin 的正文中檢查 **Flagged** 欄的每一種譯法，找到時就顯示警告。
-這些工具是 `chinese` skill 的 `check_parity.py --keep`，以及 `gen-rsdc-skill` skill 的 `check_rsdc.py`。
+這些工具是 `chinese` skill 的 `check_parity.py --keep`，以及許多 skill 共用的 `check_rsdc.py`。
 
 有些譯法也是一般用語，或是一般用語的一部分。
 例子有自動化裡的自動，以及作為一般詞的互動。
 工具在正確的句子中也會找到這些譯法。
-讀者收到關於正確文字的警告時，可能會開始忽略所有的警告。
+使用者或 agent 收到關於正確文字的警告時，可能會開始忽略所有的警告。
 因此，只有 **Replaces** 欄列出這些譯法。
 **Flagged** 欄寫「—」時，表示這個 term 沒有任何譯法，能讓工具檢查正文而不誤報。
 
@@ -80,6 +80,7 @@ twin 的正文使用英文的 term。
 | clean mode | 乾淨模式, 清理模式 | 乾淨模式, 清理模式 | 它是 `reformat-md` 的一種模式的名稱，由 `--mode clean` 選用。 |
 | cognitive | 認知型, 認知性 | 認知型, 認知性 | 它是一種 step 類型的名稱，而且 twin 已用了兩種譯法。 |
 | commit | 提交, 送交 | 提交 | 它是 `git` 的一種 record 的名稱，而且 twin 已用了不只一種譯法。 |
+| container | 容器 | 容器 | 它是 C4 模型中一種元素的名稱：system 的一支程式或一個資料檔。 |
 | context | 上下文, 前後文, 語境, 情境 | — | 它是 pattern 必須在比對處周圍找到的文字的名稱，而且 twin 已用了四種譯法。它們全都太常出現，不列入 Flagged。 |
 | delimiter | 定界符, 分隔符號, 分隔符 | 定界符 | 它是開啟或關閉一段內容的符號的名稱，例如一段數學式，而且 twin 已用了不只一種譯法。分隔符太常出現，不列入 Flagged，因為它也是 separator 的名稱。 |
 | deterministic | 確定性, 決定性 | 確定性, 決定性 | 它是一種 step 類型的名稱，而且 twin 已用了兩種譯法。 |
@@ -95,7 +96,7 @@ twin 的正文使用英文的 term。
 | Forge | 工坊, 鍛造坊 | 工坊, 鍛造坊 | 它是 glossary 裡一種 agency 的名稱，沒有標準的中文譯法。 |
 | frontmatter | 前置資料, 頁首資訊, 前言 | 前置資料, 頁首資訊 | twin 已用了兩種譯法，而且它是檢查會解析的檔案部分的名稱。 |
 | Gestalt | 完形, 格式塔 | 格式塔 | 它是 glossary 裡一種 agency 的名稱。twin 可能用兩種譯法；在說明這個德文字的意思的句子裡，完形是正確的。 |
-| glossary | 詞彙表, 術語表 | 詞彙表, 術語表 | twin 已用了三種譯法：詞彙表、術語表，以及英文的 glossary。 |
+| glossary | 詞彙表, 術語表, 字彙表 | 詞彙表, 術語表, 字彙表 | twin 已用了四種譯法：詞彙表、術語表、字彙表，以及英文的 glossary。 |
 | handler | 處理器, 處理常式, 處理函式 | 處理器, 處理常式, 處理函式 | 它是程式針對某一種輸入或事件所用的程式碼的名稱，而且 twin 已用了三種譯法。 |
 | handoff | 交棒 | 交棒 | 它是一種 outcome 的名稱。 |
 | hard break | 強制換行, 硬換行 | 強制換行, 硬換行 | 它是 Markdown 在行尾保留的換行的名稱，而且 twin 已用了兩種譯法。 |
@@ -146,6 +147,7 @@ twin 的正文使用英文的 term。
 | traceback | 回溯, 追蹤訊息 | — | 它是程式因錯誤而停止時所給的輸出的名稱，而且沒有固定的中文譯法。 |
 | twin | 孿生檔, 雙胞胎 | 孿生檔, 雙胞胎 | twin 已用了三種譯法：孿生檔、雙胞胎，以及英文的 twin。 |
 | verdict | 判定結果, 裁決 | — | 它是一種 outcome 的名稱。 |
+| view | 視圖, 檢視 | 視圖 | 它是 C4 模型中一張圖的名稱，例如 Component view 或 dynamic view。檢視太常出現，不列入 Flagged，因為它也是「檢查」這個詞。 |
 | wiki | 維基 | — | 它是 skill 寫入其 MD report 的位置的名稱，由 `wikiDir` 設定。維基太常出現，不列入 Flagged，例如維基百科裡就有它。 |
 | wireframe | 線框圖, 線框稿 | 線框圖, 線框稿 | 它是 system 中一種文件類型的名稱，而且沒有固定的中文譯法。 |
 | word character | 文字字元, 單字字元 | 文字字元, 單字字元 | 它是正規表示式中一類字元的名稱，而且 twin 已用了兩種譯法。 |

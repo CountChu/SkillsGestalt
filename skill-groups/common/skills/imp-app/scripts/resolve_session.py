@@ -44,7 +44,7 @@ from pathlib import Path
 import yaml
 
 SKILL = "imp-app"
-COMMANDS = ("vibe", "reverse", "update", "test", "start", "deploy")
+COMMANDS = ("vibe", "reverse", "update", "doc", "test", "start", "deploy")
 RUN_RE = re.compile(r"^(?P<date>\d{6})\.(?P<n>[1-9]\d*)$")
 # The app name is the app dir's last path segment with a trailing -app stripped, spelled as the
 # directory is. It names a document, so nothing but word characters and dashes.

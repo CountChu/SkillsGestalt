@@ -1,7 +1,7 @@
 # Run Data Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-06`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-06`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：agent、analysis、app、canonical skill invocation、checkpoint、clock、command、commit、data file、definition、design document、directory、efficiency、epoch、field、file、folder、format、git、handoff、handoff file、handoff files、heading、language、list、metadata、minute、model、noise、path、root、rounding、run、scratchpad、script、second、section、session、skill、temp dir、timestamp、title、untracked file、user、vault、wiki、wildcard、working data、working dir、workspace。
@@ -150,7 +150,7 @@
 
 ### Shared Data in `database\`
 
-- **workspace 根目錄的 `database\` 包含許多 skill 使用、並在多次執行中累積的資料**，例如 `database\tags.yaml`。
+- **workspace 根目錄的 `database\` 包含許多 skill 使用、並在多次執行中累積的資料**，例如 `database\skill-runs\`。
   一次執行在這些資料中加上內容，或改變它。
   它不會每次都重新產生這些資料。
   一次執行每次為另一個 skill 重新產生的資料是 handoff 檔。

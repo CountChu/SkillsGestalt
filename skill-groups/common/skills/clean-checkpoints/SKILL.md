@@ -65,7 +65,9 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Honor a `run step N` selector**: run Step N, and then stop.
   Read the output of each previous step from its step file.
   Do not run a subsequent step.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- **The data file of a run is `items.yaml`, in the Working Dir.**
+  It is not a step file.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
@@ -126,8 +128,8 @@ checkpoints\ is too large. Find the old items and clean them.
     If the block or one of its keys is not there, the script uses the default.
   - **`tasksDir`** and **`taskSummary`**: the open tasks.
     If one of them is not there, the script does not look for items in open tasks, and it writes the cause in its output.
-  - Replace each `{skillGroups.common}` in the steps that follow with the value that you found.
-    Do this also in the commands.
+  - Replace each `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
 
 - Before you run the workflow, make sure that this script is there:
@@ -154,7 +156,6 @@ checkpoints\ is too large. Find the old items and clean them.
   2. Measures the size of `checkpoints\`, and the size and the date of each item.
   3. Gives each item the verdict `clean` or `keep`, with the reason.
   4. Saves the results as `items.yaml` in the Working Dir.
-     The subsequent steps of the run use this data file, and it is not a step file.
 - If the script stops with the exit code `2`, show its message to the user, and stop.
 
 - Save `step_1.yaml`, with: `totalGB`, `maxSizeGB`, `overThreshold`, `cleanCount`, `cleanGB`, `openTasks`, and `defaults`, from `items.yaml`.
@@ -212,7 +213,8 @@ checkpoints\ is too large. Find the old items and clean them.
   Do not remove these items in a different way.
 
 - Save `step_3.yaml`, with: `movedCount`, `movedGB`, and the number of skipped items and of failed items, from `recycled.yaml`.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
+
+- Add this step to the run record, and write `result: completed`, because it is the last step.
 
 - Tell the user the number and the total size of the moved items, and that they are in the recycle bin.
   Show the skipped items and the failed items, with their causes.

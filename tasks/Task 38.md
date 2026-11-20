@@ -1,8 +1,26 @@
 # Task 38 - 為英文文件訂下美式拼法的規則與檢查
 
-**Status**：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。
-**Raised**：2026-10-13，[[Task 32]] 審核 DFD 時，範例圖的英式拼法 `Catalogue` 一路留到 STE 草稿；當時定下的防範中，與拼法有關的兩項和一項待決定移到本 task。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見「要問使用者的問題」）。
+
+**Goal**：
+- `check_ste.py` 加上 STE 規則 1.14 的美式拼法檢查，句中以大寫開頭的字與 kept span 都要查；kept span 裡的，報成「先改原文」。
+- md-style.md、它的 STE 草稿與兩者的中文版加上美式拼法的規則，並解決這條規則與 reformat-md 的衝突。
+- 對 [[Task 31]] 的 11 份草稿重跑 `check_ste.py`，kept span 裡找到的先改原文。
+- 列出既有檔案的英式拼法，之後再決定要不要轉換。
+
+**Raised**：
+- 2026-10-13，[[Task 32]] 審核 DFD 時，範例圖的英式拼法 `Catalogue` 一路留到 STE 草稿；當時定下的防範中，與拼法有關的兩項和一項待決定移到本 task。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 32]] - 人工審核 STE 草稿，通過後由 asd-ste 取代原檔 | 本 task 的來源；它依賴本 task，本 task 完成之前不審核其餘 10 份草稿。 |
+| [[Task 31]] - 交給 asd-ste 為 .github/common 的 references、rules、templates 產生 STE 草稿 | 產生 11 份草稿；本 task 加上拼法檢查之後，要對它們重跑。 |
 
 ## 1. 背景
 
@@ -16,14 +34,28 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 
 ## 2. 結論
 
+- `check_ste.py` 新增 `--spelling`，依共用的 `us-spelling.json`（191 組，字尾由 script 推出）檢查：散文裡的報 `[WARN]` 並附美式拼法，kept span 裡的報 `[FAIL]` 並說先改原文。
+  asd-ste 的 SKILL.md、README.md 與中文版跟著改，也順手補上 [[Task 39]] 漏掉的 `make_review.py`。
+- md-style.md 新增「Rules checked elsewhere」一節與「Write English in American spelling」的規則，中文版、STE 草稿與草稿的中文版跟著改；reformat-md 的 Step 0 只對照這一節以外的規則，所以不會停下。
+- 11 份草稿重跑都通過；唯一一處 kept span 裡的英式拼法是 README-tmp 的 placeholder，四份檔案都改成 `{WHY_THOSE_STEPS_NEED_JUDGMENT}`，記錄 README-tmp.md 的 6 份 README 重記。
+- 驗證：`ed0076e` 的 DFD 在圖裡的 `Catalogue` FAIL 並說要先改原文；`check_parity.py` 都是 0 failure；`depends_on.py check` 找不到還記著舊指紋的文件；check-skill 對 asd-ste 的六項都通過。
+- 既有檔案的英式拼法照決定不轉換，只列成清單：SkillsGestalt 32 份、166 處，InvestForge 29 份、308 處；要不要轉換留在「要問使用者的問題」。
+- 來源：Status、「收集的資料」的「結果」與「既有的英式拼法」、「要做的」「驗證」；commit 是以 `task 38:` 開頭的 4 個，從 `24680c8` 到 `be6367b`（只在本地的 tag `archive/master`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
 **結果（2026-10-13）**
 
 - 第一個 commit `98cf26d`：字表與 `check_ste.py`。
-  - `us-spelling.json` 有 191 組；腳本替英式與美式加上同樣的 -s、-ed、-ing、-er、-ers 字尾，`not_british` 列出美式也這樣拼的 7 個字形，例如 analyses。
+  - `us-spelling.json` 有 191 組；script 替英式與美式加上同樣的 -s、-ed、-ing、-er、-ers 字尾，`not_british` 列出美式也這樣拼的 7 個字形，例如 analyses。
   - `check_ste.py` 新增 `--spelling`：散文裡的報 `[WARN]` 並附美式拼法；kept span 裡的報 `[FAIL]`，說明先改原文；盤點把兩者都列成 `[TODO]`。
     句中以大寫開頭的字也查；header note 列為 technical word 的字、引文與網址不報；英式拼法不再同時報成「not in the dictionary」。
   - asd-ste 的 SKILL.md、README.md 與兩者的中文版，以及 STE rules digest 跟著改：新名詞 US spelling list，Step 0、1、2、3 的說明，Dataflow 多一個 external input 與兩條藍色箭頭，README 的 header quote 記錄 `us-spelling.json`。
@@ -34,7 +66,7 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
   - reformat-md 的 Step 0 改成只對照這一節以外的規則；記錄 md-style.md 的 6 份 README 重記。
 - 第三個 commit：重跑 11 份草稿時找到的唯一一處 kept span，是 README-tmp 的 placeholder `{WHY_THOSE_STEPS_NEED_JUDGEMENT}`。
   提出本 task 時的掃描沒有把 placeholder 算成 kept span，所以沒列出來。
-  照決定先改原文：原文、中文版、草稿與草稿的中文版都改成 `{WHY_THOSE_STEPS_NEED_JUDGMENT}`，只有這四份檔案用到它；記錄 README-tmp.md 的 6 份 README 重記，並以 `run step 3` 更新範本的 checkpoint。
+  照決定先改原文：原文、中文版、草稿與草稿的中文版都改成 `{WHY_THOSE_STEPS_NEED_JUDGMENT}`，只有這四份檔案用到它；記錄 README-tmp.md 的 6 份 README 重記，並以 `run step 3` 更新 template 的 checkpoint。
 - 驗證：
   - `ed0076e` 的 DFD：檢查在圖裡的 `Catalogue`（第 85 行，fenced block）失敗，並說要先改原文；散文第 105、111 行是 `[WARN]`；盤點把這兩種都列出來。
   - 11 份草稿都通過；原文散文裡的英式拼法照決定不轉換，有 DFD.md 3 處、RSDC-Standard.md 7 處、skill-writing.md 2 處、tools.md 1 處、SKILL-tmp.md 1 處，草稿取代原文時就會消失。
@@ -50,7 +82,7 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 「在 kept span 裡的」是在標題、fenced block、inline code 或連結目標裡的，其餘都在散文裡。
 
 - DFD.md、RSDC-Standard.md、skill-writing.md、tools.md、SKILL-tmp.md 的 14 處，[[Task 32]] 以草稿取代原檔時就會消失。
-- SKILL.md 裡的 `Honour` 多半來自 SKILL-tmp.md 的共用句子「Honour a `run step N` selector」，Task 32 的「範本的後續」改共用句子時會一併換掉。
+- SKILL.md 裡的 `Honour` 多半來自 SKILL-tmp.md 的共用句子「Honour a `run step N` selector」，Task 32 的「template 的後續」改共用句子時會一併換掉。
 - 中文版：SkillsGestalt 沒有；InvestForge 有 10 份、62 處，多半是照抄英文的名稱，例如 `Page behaviour`，英文檔轉換時照 chinese skill 跟著改，不另列。
 
 **SkillsGestalt**：32 份、166 處，都在散文裡。
@@ -124,40 +156,36 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 | `InvIndexAnalyzer/docs/Prompts.md` | 3 | behaviour 2、totalling | — |
 | `InvIndexAnalyzer/docs/Wireframe.md` | 18 | colour 7、emphasised 7、analyse、behaviour、grey、labelled | — |
 
-## 4. 要做的
+### 要問使用者的問題
 
-**已決定（2026-10-13）**
+- ✅ **既有檔案之後要不要轉換**：本 workspace 的既有檔案；轉換會改到被其他文件記錄的檔案，要重記指紋；kept span 裡的名稱一改，中文版與引用它的地方都要跟著改。
+
+### 使用者的回答
 
 - **範圍**：
   1. `check_ste.py` 加上規則 1.14 的拼法檢查，句中以大寫開頭的字與 kept span 都要查；kept span 裡的，報成「先改原文」。
   2. [md-style.md](../skill-groups/common/rules/md-style.md) 加上「English uses American spelling」一條，它的 STE 草稿 md-style-ste.md 也加；兩者的中文版照 chinese skill 跟著改。
-  3. 解決這條規則與 reformat-md 的衝突，見「動手前決定的」。
+  3. 解決這條規則與 reformat-md 的衝突，見「與 reformat-md 的衝突」。
 - **既有檔案**：先不轉換，只把既有的英式拼法列在下方的清單，之後再決定。
 - **依賴**：[[Task 32]] 依賴本 task：本 task 完成之前，Task 32 不審核其餘 10 份草稿；已經送審的 DFD 照常審完。
 - **留在 Task 32 的**：asd-ste 的 Step 1 發現 kept span 裡有不符 STE 的字就停下，這項防範也管 kind 這類未核准的字，所以仍和 Task 32 其他 asd-ste 的修改一起做。
-
-**動手前決定的（2026-10-13）**
-
-原本待決定的第 1、2 項，以及做法的細節，問過之後決定：
-
+- 原本待決定的第 1、2 項，以及做法的細節，問過之後決定：
 - **與 reformat-md 的衝突**：md-style.md 另立一節「Rules checked elsewhere」，拼法規則放在那裡，並寫明由什麼檢查；reformat-md 的 Step 0 只對照這一節以外的規則。
-- **怎麼認出英式拼法**：英美對照字表；-s、-ed、-ing 這些字尾變化由腳本推出。
+- **怎麼認出英式拼法**：英美對照字表；-s、-ed、-ing 這些字尾變化由 script 推出。
 - **字表**：共用的 `.github/common/references/us-spelling.json`，JSON 不需要中文版；內容是掃描到的字，加上常見的英式拼法。
 - **嚴重度**：散文裡的是 `[WARN]`，附上美式拼法；kept span 裡的是 `[FAIL]`，說明要先改原文。
 - **例外**：規則寫明引文、專有名詞，以及其他文件或程式碼也用的名稱保留原本的拼法；STE file 的 header note 列為 technical word 的字不報。
 - **Step 1 的盤點**：kept span 裡的列成「先改原文」的 `[TODO]`，exit code 不變；Step 1 停下仍是 [[Task 32]] 的防範。
 - **commit**：三個，前綴 `task 38`。
 
-**待決定**
-
-1. **既有檔案之後要不要轉換**：本 workspace 的既有檔案；轉換會改到被其他文件記錄的檔案，要重記指紋；kept span 裡的名稱一改，中文版與引用它的地方都要跟著改。
+## 4. 要做的
 
 **要做的**
 
-1. 決定原本待決定的第 1、2 項，已在「動手前決定的」。
-2. 改 asd-ste：照「改 asd-ste 時」加上拼法檢查，再對 [[Task 31]] 的 11 份草稿與它們的原檔重跑 `check_ste.py`。
-   kept span 裡找到的，先改原文，草稿與兩份中文版跟著改，記錄原文的文件重記。
-3. md-style.md、md-style-ste.md 與兩者的中文版加上規則，並照「動手前決定的」處理 reformat-md；記錄 md-style.md 的文件重記。
+- ✅ Step 1 - 決定原本待決定的第 1、2 項，已在「使用者的回答」。
+- ✅ Step 2 - 改 asd-ste：照「改 asd-ste 時」加上拼法檢查，再對 [[Task 31]] 的 11 份草稿與它們的原檔重跑 `check_ste.py`。
+  kept span 裡找到的，先改原文，草稿與兩份中文版跟著改，記錄原文的文件重記。
+- ✅ Step 3 - md-style.md、md-style-ste.md 與兩者的中文版加上規則，並照「使用者的回答」處理 reformat-md；記錄 md-style.md 的文件重記。
 
 **改 asd-ste 時**
 
@@ -173,38 +201,69 @@ reformat-md 沒有 README.md，改它時照 [skill-writing.md](../skill-groups/c
 - md-style.md 加上規則之後，reformat-md 的 Step 0 不會停下。
 - md-style.md 與它的草稿，兩對中英對照的 `check_parity.py` 都是 0 failure；`depends_on.py check` 找不到還記著 md-style.md 舊指紋的文件。
 
-## 6. 與其他 task 的關係
-
-**與其他 task 的關係**
-
-- [[Task 32]]：本 task 的來源；它依賴本 task，本 task 完成之前不審核其餘 10 份草稿。
-- [[Task 31]]：產生 11 份草稿；本 task 加上拼法檢查之後，要對它們重跑。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-19
-
-- 「待決定 1」只留本 workspace 的既有檔案，另一個 workspace 的那部分移出本 task（[[Task 62.5]]）。
-
-### 2026-10-18
-
-- 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
-
-### 2026-10-16
-
-- 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+## 7. 日誌
 
 ### 2026-10-13
 
-- 提出：Task 32 審核 DFD 時，範例圖的英式拼法 `Catalogue` 一路留到 STE 草稿。
-- 動手前決定了與 reformat-md 的衝突、字表、嚴重度、例外與 commit 的做法。
-- 完成三個 commit：字表與 `check_ste.py`、md-style.md 的規則、README-tmp 的 placeholder。
-- 掃描兩個 repo 既有的英式拼法，列成清單。
+#### 當天摘要
+
+- 提出
+  - 提出：Task 32 審核 DFD 時，範例圖的英式拼法 `Catalogue` 一路留到 STE 草稿。
+- 動手前決定
+  - 動手前決定了與 reformat-md 的衝突、字表、嚴重度、例外與 commit 的做法。
+- 三個 commit
+  - 完成三個 commit：字表與 `check_ste.py`、md-style.md 的規則、README-tmp 的 placeholder。
+- 盤點既有的英式拼法
+  - 掃描兩個 repo 既有的英式拼法，列成清單。
+
+#### 當天成果
+
+- 狀態：完成——字表與 `check_ste.py`、md-style.md 的規則、README-tmp 的 placeholder 三個 commit 都完成，兩個 repo 既有的英式拼法列成清單。
+
+### 2026-10-16
+
+#### 當天摘要
+
+- 重排格式
+  - 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 改連結
+  - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。
+
+### 2026-10-19
+
+#### 當天摘要
+
+- 移出另一個 workspace 的部分
+  - 「待決定 1」只留本 workspace 的既有檔案，另一個 workspace 的那部分移出本 task（[[Task 62.5]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。

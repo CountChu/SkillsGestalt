@@ -470,6 +470,7 @@ STYLE = '''
 #review-notes ol>li>button.st{left:-4.4em} #review-notes ul>li>button.st{left:-3.4em}
 #review-notes button.st[data-s="v"]{color:var(--ok);border-color:var(--ok)} #review-notes button.st[data-s="x"]{color:var(--no);border-color:var(--no)}
 #review-notes button.st[data-s="?"]{color:var(--warn);border-color:var(--warn)}
+#st-note{white-space:pre-line}
 .st-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:13px;margin:0 0 6px} .st-bar b{font-weight:600}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
 header{padding:20px 24px 8px} h1{margin:0 0 4px;font-size:22px} .sub{color:var(--mut)}
@@ -631,6 +632,13 @@ mark();
  const LABEL={'':'[ ]',v:'[v]',x:'[x]','?':'[?]'}, NAME={'':'待審',v:'審核通過',x:'不通過','?':'待解釋'}, NEXT={'':'v',v:'?','?':'x',x:''};
  const boxes=[...document.querySelectorAll('#review-notes button.st')];
  const count=document.getElementById('st-count'), flag=document.getElementById('st-flag'), note=document.getElementById('st-note');
+ // What each mark means, one line each: [v] passes the draft as it stands, and an approval replaces the whole source,
+ // so a suggestion, another wording and the source wording all take [x].
+ const MEANING='[ ] 待審：還沒審。\\n'
+  +'[v] 審核通過：草稿（STE 版）這一處照現在的寫法通過；不是保留原文。\\n'
+  +'[?] 待解釋：請我在對話裡解釋這一項，審閱筆記不會改。\\n'
+  +'[x] 不通過：草稿這一處要改。同意這一項的建議、有別的改法，或要沿用原文，都標 [x]，再在對話裡告訴我怎麼改。\\n'
+  +'整份審核通過後，原文會整份被草稿取代，所以沒有「保留原文」的標記：要沿用原文的地方，請標 [x]。';
  let state={}, served=false;
  try{ state=JSON.parse(document.getElementById('status-data').textContent)||{}; }catch(e){ state={}; }
  function own(b){ const li=b.closest('li'); if(!li) return ''; const c=li.cloneNode(true); c.querySelectorAll('ul,ol,button.st').forEach(x=>x.remove()); return c.textContent.replace(/\s+/g,' ').trim().slice(0,120); }
@@ -657,11 +665,11 @@ mark();
   if(j.updated){ state={}; Object.entries(j.items||{}).forEach(([k,v])=>{ if(v&&(v.s==='v'||v.s==='x'||v.s==='?')) state[k]=v.s; }); }
   served=true; paint();
   const h=await fetch('/healthz',{cache:'no-store'}).then(x=>x.json()).catch(()=>null);
-  note.textContent='點方框切換：[ ] 待審 → [v] 審核通過 → [?] 待解釋 → [x] 不通過，每一次都會存進這份草稿 Checkpoint Dir 的 step_6-status.json；標 [?] 的項目，請在對話裡要我解釋；同意某一項的建議、要照它改，請標 [x]；[v] 表示草稿這一處照現狀通過。'
-   +(h&&h.pid?'審核伺服器的 PID 是 '+h.pid+'：要關掉它，macOS／Linux 執行 kill '+h.pid+'，PowerShell 執行 Stop-Process -Id '+h.pid+'。':'');
+  note.textContent='點方框切換：[ ] 待審 → [v] 審核通過 → [?] 待解釋 → [x] 不通過，每一次都會存進這份草稿 Checkpoint Dir 的 step_6-status.json。\\n'+MEANING
+   +(h&&h.pid?'\\n審核伺服器的 PID 是 '+h.pid+'：要關掉它，macOS／Linux 執行 kill '+h.pid+'，PowerShell 執行 Stop-Process -Id '+h.pid+'。':'');
  }
  paint();
- load().catch(()=>{ note.textContent='這份頁面不是從審核伺服器開啟的：方框可以切換，但不會儲存，顯示的是建頁時的狀態；要儲存，請用 Step 6 給的 http://127.0.0.1 連結開啟。同意某一項的建議、要照它改，請標 [x]；[v] 表示草稿這一處照現狀通過。'; });
+ load().catch(()=>{ note.textContent='這份頁面不是從審核伺服器開啟的：方框可以切換，但不會儲存，顯示的是建頁時的狀態；要儲存，請用 Step 6 給的 http://127.0.0.1 連結開啟。\\n'+MEANING; });
 })();
 '''
 

@@ -1,8 +1,27 @@
 # Task 58 - md-style 加一條規則：文件不寫自己的來歷
 
-**Status**：完成——2026-10-18 md-style 的 Rules checked elsewhere 加上這條規則，scratch-rules 刪掉一句來歷，report-my-chats 改寫一句，記錄 md-style 的 6 份 README 重記。
-**Raised**：2026-10-18，審 scratch-rules（[[Task 32.7]]）時，使用者問草稿第 37 行「在這些規則之前，執行通常把暫存檔放在那裡」這類提及過去的話是否必要，決定把「不寫來歷」訂成規則。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-18 md-style 的 Rules checked elsewhere 加上這條規則，scratch-rules 刪掉一句來歷，report-my-chats 改寫一句，記錄 md-style 的 6 份 README 重記。
+
+**Goal**：
+- 在 md-style 加一條規則：文件不寫自己的來歷，只禁文字本身先前的版本與它取代的做法，記錄工作或變更的文件除外。
+  - md-style 與 twin 一起改，記錄 md-style 的文件重記。
+- 改掉既有文件裡的來歷：scratch-rules 的一句與 report-my-chats 的一句。
+
+**Raised**：
+- 2026-10-18，審 scratch-rules（[[Task 32.7]]）時，使用者問草稿第 37 行「在這些規則之前，執行通常把暫存檔放在那裡」這類提及過去的話是否必要，決定把「不寫來歷」訂成規則。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 32.7]] - scratch-rules | 審 scratch-rules 時提出；那一句在 scratch-rules 取代之後是第 36 行，由這個 task 刪掉。 |
+| [[Task 32.8]] - skill-writing | skill-writing 正在審，所以規則不放在 skill-writing.md。 |
+| [[Task 55]] - 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | 依賴巡檢的 chore 還沒建立，這次的依賴方在 task 裡直接重記。 |
+| [[Task 59]] - 把 app 加進 tw-keep-english，imp-home 中文版的「應用」改成 app | 順帶發現的 app 由它加進 tw-keep-english。 |
 
 ## 1. 背景
 
@@ -13,11 +32,25 @@ scratch-rules.md 原文第 21 行有「since that is the habit this replaces」�
 
 ## 2. 結論
 
+- 規則放在 md-style.md 的 Rules checked elsewhere（第 167–174 行），附允許的例子，例外寫在子項；沒有工具檢查，由審閱檔案的人檢查。
+  不放 ste-custom、skill-writing.md 或根目錄的 CLAUDE.md，原因見「決定」。
+- md-style.md 的 Technical words 加上 app、design document、git、history；`check_ste.py --ste` PASS，twin 照 chinese skill 只譯 change set 的 10 行。
+- scratch-rules.md 與 twin 刪掉第 36 行那一句來歷；report-my-chats 的 SKILL.md 第 266 行改成直接的指示「Never wrap a URL in backticks」。
+- 記錄 md-style.md 與 scratch-rules.md 的 asd-ste、check-skill、gen-skill 的 README 讀過之後重記，`depends_on.py check` 都是 UNCHANGED。
+- 順帶發現 app 不在 tw-keep-english 的清單上，imp-home 的三份 twin 有 37 處寫成「應用」，交給 [[Task 59]]。
+- 來源：Status、「收集的資料」的「決定」「進度」「順帶發現」、「驗證」與日誌；commit `435d543`（只在本地的 tag `archive/master`）改了 13 個檔。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
-### 決定
+#### 決定
 
 - **放在 md-style**：[CLAUDE.md](../CLAUDE.md) 要求新增或修改 Markdown 時都照 md-style 做，gen-skill 也一定讀它，寫文件的人下筆時就會看到。
   這一節本來就放會改動文字的規則，美式拼法就在這裡；`reformat_md.py` 不套用這一節，reformat-md 的 Step 0 核對 transform 時也跳過它，所以不必寫 transform。
@@ -34,7 +67,7 @@ scratch-rules.md 原文第 21 行有「since that is the habit this replaces」�
   scratch-rules.md 取代後的第 36 行刪掉；report-my-chats 的 SKILL.md 第 266 行改成直接的指示，後面說原因的部分留著。
 - **依賴方在這個 task 裡重記**，照 `20417cf` 的前例。
 
-### 進度
+#### 進度
 
 - md-style.md 第 167–174 行加上規則；Technical words 加上 app、design document、git、history，原有的順序不動。
   `check_ste.py --ste` PASS，只有改之前就有的 op 警告。
@@ -51,11 +84,19 @@ scratch-rules.md 原文第 21 行有「since that is the habit this replaces」�
   讀過三個 skill 的 When the Skill Is Changed：它們引用 md-style 是為了一句一行，asd-ste 另外為了美式拼法，check-skill 引用 scratch-rules 是為了 facts file 放在哪裡、怎麼清理，都仍成立。
   6 份重記之後，`depends_on.py check` 都是 UNCHANGED。
 
-### 順帶發現
+#### 順帶發現
 
 - app 不在 [tw-keep-english.md](../skill-groups/common/references/tw-keep-english.md) 的清單上，但大多數 twin 都保留英文；只有 imp-home 的三份中文版有 37 處寫成「應用」。
   chinese skill 規定，清單沒有的詞若保留英文，要在同一個 step 加進清單；這次沒有改清單，由 [[Task 59]] 加進清單，並改掉這 37 處。
   compile-skill 的 Tasks-tw.md 有 2 處「應用程式」，翻的是英文的 application，不是 app 的譯法。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
@@ -68,25 +109,34 @@ scratch-rules.md 原文第 21 行有「since that is the habit this replaces」�
 - 6 份 README 的 `depends_on.py check` 都是 UNCHANGED；三對 README 的 `check_parity.py` 都是 0 failure，警告和 HEAD 相同。
 - check-skill 的 `scan_skill.py` 掃 asd-ste、check-skill、gen-skill：沒有缺少的標題，README 檔頭的紀錄都是 UNCHANGED。
 
-## 6. 與其他 task 的關係
-
-- [[Task 32.7]]：審 scratch-rules 時提出；那一句在 scratch-rules 取代之後是第 36 行，由這個 task 刪掉。
-- [[Task 32.8]]：skill-writing 正在審，所以規則不放在 skill-writing.md。
-- [[Task 55]]：依賴巡檢的 chore 還沒建立，這次的依賴方在 task 裡直接重記。
-- [[Task 59]]：順帶發現的 app 由它加進 tw-keep-english。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+## 7. 日誌
 
 ### 2026-10-18
 
-- 建立：使用者決定把「文件不寫自己的來歷」訂成 md-style 的規則，並在這個 task 裡處理既有的兩處。
-- 規則加進 md-style 與它的中文版；scratch-rules 刪掉一句，report-my-chats 改寫一句；記錄 md-style 與 scratch-rules 的 6 份 README 重記。
-- 更正順帶發現：原本寫 Tasks-tw.md 的「應用程式」是 app 的另一種譯法，其實那兩處翻的是 application；app 的另一種譯法是 imp-home 中文版的「應用」，由 [[Task 59]] 處理。
+#### 當天摘要
+
+- 建立
+  - 建立：使用者決定把「文件不寫自己的來歷」訂成 md-style 的規則，並在這個 task 裡處理既有的兩處。
+- 加規則、改兩處來歷
+  - 規則加進 md-style 與它的中文版；scratch-rules 刪掉一句，report-my-chats 改寫一句；記錄 md-style 與 scratch-rules 的 6 份 README 重記。
+- 更正
+  - 更正順帶發現：原本寫 Tasks-tw.md 的「應用程式」是 app 的另一種譯法，其實那兩處翻的是 application；app 的另一種譯法是 imp-home 中文版的「應用」，由 [[Task 59]] 處理。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 md-style 的 Rules checked elsewhere 加上這條規則，scratch-rules 刪掉一句來歷，report-my-chats 改寫一句，記錄 md-style 的 6 份 README 重記。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 md-style 的 Rules checked elsewhere 加上這條規則，scratch-rules 刪掉一句來歷，report-my-chats 改寫一句，記錄 md-style 的 6 份 README 重記。

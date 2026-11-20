@@ -1,48 +1,52 @@
 ---
 name: check-wiki-doc
-description: 依 skill 內建的系統規範條文，搭配一份「架構文件」（宣告納管文件與文件依賴）裡的依賴關係，檢查另一份文件是否符合指定的條次。使用者給出架構文件、待查文件與規範編號（例如「2」或「3.2」）時使用，也適用於「檢查 3.2」「檢查這份文件是否符合系統規範」這類要求。
+description: 依 skill 內建的系統規範條文，搭配一份「架構文件」（宣告納管文件與文件依賴）裡的依賴關係，檢查另一份文件是否符合指定的條次；回報後不經同意就把結果寫回架構文件與兩份文件的檔頭，並重新產生 HTML 依賴圖。使用者給出架構文件、待查文件與規範編號（例如「2」或「3.2」）時使用，也適用於「檢查 3.2」「檢查這份文件是否符合系統規範」這類要求。
 ---
 
-# check-wiki-doc
-
-一組互相依賴的文件會有一份**架構文件**，宣告了納管文件與它們之間的依賴關係。
-整組文件都要遵守的**規範條文寫在 `references/checking-criteria.md`**，那是條文的唯一出處。
-此 skill 依其中的某幾條，檢查指定文件。
-
-## TERMINOLOGY
+# TERMINOLOGY
 
 - **Run Number**——一次執行的編號 `{yymmdd}.{N}`。
   `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Run record**——記下一次執行每個步驟的時間與模型的檔案。
   分析一個 skill 的效率時使用它。
 
-## CONFIGURATION
+# DEDICATED TERMINOLOGY
+
+- **架構文件**——一組互相依賴的文件裡，宣告了納管文件與它們之間依賴關係的那一份。
+- **規範條文**——整組文件都要遵守的條文，寫在 `references/checking-criteria.md`，那是條文的唯一出處。
+  此 skill 依其中的某幾條，檢查指定文件。
+
+# CONFIGURATION
 
 執行時讀取或執行的輸入與工具：
 
 - **Workspace configuration**——workspace 根目錄的 [config.yaml](config.yaml)。
 - **Scripts**——`{skillGroups.common}\skills\check-md-deps\scripts\scan_md_deps.py`、`{skillGroups.common}\scripts\depends_on.py` 與 `{skillGroups.common}\skills\check-wiki-doc\scripts\build_dependency_graph.py`。
-- **檢查判準**——`{skillGroups.common}\skills\check-wiki-doc\references\checking-criteria.md`，步驟 3 讀它。
-- **依賴圖規則**——`{skillGroups.common}\skills\check-wiki-doc\references\dependency-graph.md`，步驟 4 讀它。
+- **檢查判準**——`{skillGroups.common}\skills\check-wiki-doc\references\checking-criteria.md`。
+- **依賴圖規則**——`{skillGroups.common}\skills\check-wiki-doc\references\dependency-graph.md`。
 
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record**——`database\skill-runs\check-wiki-doc\{yymmdd}.{N}.yaml`。
 - **HTML 依賴圖**——`{架構文件名}-文件依賴圖.html`，在架構文件同目錄。
-- **架構文件與待查文件**——步驟 4 寫回的檢查結果與檔頭紀錄，以及步驟 5 經使用者同意後的修改。
+- **架構文件與待查文件**——在 `{wikiDir}\` 底下，由 prompt 指名。
 
-## MUST FOLLOW
+# MUST FOLLOW
 
-- 一次執行的 Run Number、run record 與暫存檔，遵守 [run-data-rules.md](skill-groups/common/rules/run-data-rules.md)。
+- 一次執行一個步驟，並顯示每個步驟的編號。
+- **此 skill 沒有 `run step N` selector，每次執行都是完整的一次。**
+- **此 skill 不寫 MD report，也不寫 step file。**
+  它改的是架構文件、待查文件與 HTML 依賴圖，並寫出每次執行的 run record。
+- 一次執行的 Run Number、run record 與暫存檔，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - 在步驟 4 之前停下的執行，在 run record 寫 `result: stopped` 與 `stopped_at`（沒有完成的那個步驟，例如 `step_2`）。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示路徑，不要顯示內容；寫成點一下就能開啟的 Markdown 連結，不要寫成 inline code 或純文字。
   連結目標從 workspace 起算，以正斜線作為分隔符號，例如：`[{yymmdd}.{N}.yaml](database/skill-runs/check-wiki-doc/{yymmdd}.{N}.yaml)`。
   每一次執行都要這樣做，提早停下的執行也一樣。
 
-## 參數
+# Prompt Examples
 
-使用者輸入是三行：
+## Prompt 1
 
 ```
 /check-wiki-doc
@@ -50,6 +54,13 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 資產配置 - 華盛頓房貸270萬
 2
 ```
+
+
+# Workflow
+
+## Step 0 - Warmup
+
+使用者輸入是 `/check-wiki-doc` 之後的三行，見 Prompt Examples：
 
 - **第一行**：**架構文件**名稱——宣告納管文件與文件依賴的那一份。
 - **第二行**：要檢查的文件名稱（可含或不含 `.md`）。
@@ -64,10 +75,7 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 
 使用者常把條次寫成 `3.2`，那是規範還寫在架構文件第 3 節時的舊寫法，指當時的第 2 條〈不允許 Forward Reference〉，即現在的第 4 條。
 
-## 步驟
-
-### 0. 先確定兩個範圍
-
+先確定兩個範圍。
 這兩個範圍不同，混用會產生假陽性或漏檢：
 
 - **文件庫**＝workspace 根目錄 `config.yaml` 的 **`wikiDir`**。
@@ -84,17 +92,27 @@ macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\pyt
 workspace 沒有 `.venv` 時，停下來。
 請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
 
+讀 workspace 根目錄的設定檔 [config.yaml](config.yaml)，找出這些值：
+
+- **`wikiDir`**：文件庫的根目錄。
+- **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
+  本 skill 的目錄是 `{skillGroups.common}\skills\check-wiki-doc\`。
+- 把本 `SKILL.md` 中的每一個 `{python}`、`{wikiDir}` 與 `{skillGroups.common}`，換成你找到的值。
+  指令與每一個連結目標也一樣。
+- `config.yaml` 不存在，或缺少必要的鍵時，停下來，請使用者提供。
+
 保存標準化的 skill 叫用方式，作為 run record 的 `prompt` 欄。
 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
 把這個步驟加進 run record。
 
-### 1. 讀取架構文件（不要憑記憶）
 
-內容會被修改，每次都要重讀：
+## Step 1 - Read the Architecture Document
+
+不要憑記憶：內容會被修改，每次都要重讀：
 
 1. 依第一行的名稱找出檔案。
    架構文件常獨立存放，不一定和待查文件同目錄，依序找：待查文件所在目錄 → 其上層目錄 → 上層目錄底下的設定／索引類子目錄（如 `config/`、`meta/`、`_index/`）。
-   仍找不到就用 `find` 掃整個 `wikiDir`，而不是放棄——架構文件一定在裡面。
+   仍找不到就在整個 `wikiDir` 底下依檔名搜尋，而不是放棄——架構文件一定在裡面。
 2. 名稱即檔名，不帶版號。
 3. 取出四樣東西，**以表格為主**：
    - **文件依賴關係表**：一列一份納管文件。
@@ -132,7 +150,8 @@ workspace 沒有 `.venv` 時，停下來。
 
 把這個步驟加進 run record。
 
-### 2. 定位待查文件
+
+## Step 2 - Locate the Document to Check
 
 - 名稱即檔名。
   名稱不在〈名稱〉欄裡時，指出它未納管，但仍照使用者指定的那份檔案查。
@@ -143,7 +162,8 @@ workspace 沒有 `.venv` 時，停下來。
   第 3 條只需要**下層**清單（比對術語一致性），第 1、4、6 條上下層都要。
 - 把這個步驟加進 run record。
 
-### 3. 逐條檢查
+
+## Step 3 - Check Each Criterion
 
 **先讀 `references/checking-criteria.md`**，那裡有每一條的**條文**本身，以及檢查判準：算違規／不算違規的分界、實際查法、回報格式。
 只讀使用者指定的那幾條對應的段落即可。
@@ -153,7 +173,8 @@ workspace 沒有 `.venv` 時，停下來。
 
 把這個步驟加進 run record。
 
-### 4. 回報
+
+## Step 4 - Report the Results
 
 **逐條回報，每一條自成一段：判定 → 發現 → 該條的建議修改。**
 
@@ -216,7 +237,10 @@ workspace 沒有 `.venv` 時，停下來。
 - 除了架構文件與待查文件檔頭的紀錄，其餘內容（關係表、各文件本文）這一步都不動。
 - 把這個步驟加進 run record，並寫出 `result: completed`，因為它是這次執行的最後一個步驟。
 
-### 5. 修改（僅在使用者同意後）
+
+## Step 5 - Change the Documents
+
+僅在使用者同意後執行這一步。
 
 - 預設**只檢查不修改**。
   修改要等使用者說「好」或明確指示。

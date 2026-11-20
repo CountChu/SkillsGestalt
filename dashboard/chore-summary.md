@@ -12,7 +12,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-13 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-13 | 🔁 |
-| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-10 | 🔁 |
+| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-16 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-10-30 | 🔁 |
 
 Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
@@ -101,6 +101,10 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-13
 
+- `m1` 這台：先做 [[pull-gestalt]]，拿進 `countdell` 的 `04a90cc` 到 `49cf1fc`；之後以 `m1` 的 `8300307` 做出快照 `09705e3`，接在 `49cf1fc` 之後，推到 `main`；變動 48 個檔，主要是 [[Task 114]] 到 [[Task 117]] 的 check-skill 修正，以及 skill 以 `{python}` 執行 script。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，照 [[Task 106]] 不加 `--co-author`。
+  `m1` 跟著從 `09705e3` 重新開始（`405ed0f`），舊的在 tag `archive/m1-261113`。
+  GitHub 上確認：`main` 有 22 個 commit，最新的是 `09705e3`，tree 和本機做出的 `86732ad` 相同，321 個檔裡沒有排除的路徑。
 - 第四次發佈：以 `devbox` 的 `828652e` 做出快照 `b16b300`，接在 `8e9e9d1` 之後，推到 `main`；變動 39 個檔，是 [[Task 110]]、[[Task 111]]、[[Task 112]] 與第三次發佈的執行紀錄。
   先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`。
   發佈前把 `c39a780` 存成 tag `archive/devbox-261113-3`，因為下面一筆引用它；發佈後 `archive/devbox-261113` 從 `c39a780` 移到 `828652e`，`devbox` 從 `b16b300` 重新開始（`5381a4e`）。
@@ -204,6 +208,27 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 寫好程式之後試跑：`check` 對 master 的 `5c5094a` 是 `nothing found`；對清理之前的 `6cb068b` 找到 101 筆，以 `1` 結束。
 
 ### keep-english
+
+#### 2026-11-16
+
+- 清單 261116 版（[[Task 132.1]] 加上 C4 的 container 與 view）：43 對中英對照，2 份中文版有 5 行警告。
+- 和 2026-11-15 的 261115 版報告比：0 筆新出現，17 筆消失；沒有任何中文版用「容器」或「視圖」。
+  消失的 17 筆是 [[Task 73]] 與 [[Task 115]] 這段時間改掉的譯法，例如 gen-rsdc-app、gen-rsdc-skill 與 imp-app `SKILL-tw.md` 的「腳本」。
+- 剩下的都是 script 的「腳本」：asd-ste `README-tw.md` 3 行、gen-skill `README-tw.md` 2 行；這兩份在工作區有別的 session 還沒 commit 的改動，稽核讀的是工作區。
+- 「英文也寫中文」1 行，不算進警告：MermaidView-RSDC-tw.md 的「角色」，和上次相同。
+- 只列出，沒有改中文版；要改的仍記在 [[Task 73]]。
+- 報告：`checkpoints/chores/keep-english/2026-11-16-261116.txt`。
+
+#### 2026-11-15
+
+- 清單 261115 版（[[Task 133]] 在 glossary 加上「字彙表」）：43 對中英對照，12 份中文版有 87 行警告。
+- 程式和本機上一份報告比，那是 2026-11-06 的 261106 版，因為 261110 版的報告只在 `countdell` 的 clone：4 筆新出現，22 筆消失。
+  新出現的 4 筆都是「字彙表」：chinese `SKILL-tw.md` 3 行、check-skill `SKILL-tw.md` 10 行、checking-criteria-tw.md 9 行、check-md-deps `SKILL-tw.md` 1 行。
+- 另外和今天 [[Task 73]] 第一批之後的 261110 版稽核比，那份報告只在 session 的 scratchpad：多了「字彙表」的 23 行；gen-skill `SKILL-tw.md` 從 7 行變成 0 行、`README-tw.md` 從 3 行變成 2 行，是 [[Task 115]] 還沒 commit 的改動，HEAD 仍是 7 行與 3 行；其他 10 份相同。
+- 最多的 3 種譯法：script 的「腳本」54 行（8 份）、glossary 的「字彙表」23 行（4 份）、glossary 的「詞彙表」3 行（2 份）。
+- 「英文也寫中文」1 行，不算進警告：MermaidView-RSDC-tw.md 的「角色」，和上次相同。
+- 只列出，沒有改中文版；要改的記在 [[Task 73]]。
+- 報告：`checkpoints/chores/keep-english/2026-11-15-261115.txt`。
 
 #### 2026-11-10
 

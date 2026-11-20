@@ -1,8 +1,8 @@
 # ReviewPage - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
-> [[RSDC-App-tmp]]  `2026-11-01`  `fe18ef9acd6f`
+> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
+> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
+> [[RSDC-App-tmp]]  `2026-11-18`  `4299e32fad27`
 
 - **App**: the asd-ste review page — sets an STE draft beside the file it rewrites, with the two TW twins, for the person who reviews the draft, and keeps the mark the reviewer gives each item of the review notes.
 - **Started with**: `node review_server.js`, which serves every review page that Step 6 of asd-ste builds with `make_review.py`.
@@ -44,7 +44,7 @@ The page takes over the comparison and the record of what was decided on each po
 - **One place to compare** — the source, the draft and their two twins are on one page, and a point's lines are one click away.
 - **Each column on its own** — each file scrolls on its own, and can follow the other section by section when the reviewer asks.
 - **A mark per point that lasts** — the reviewer's mark on each point outlives a rebuild of the page, and only a point that changed loses it.
-- **Unambiguous marks** — the four marks say pass as it stands, explain first, change it, or not yet, and the page says which one agreeing with a suggestion takes.
+- **Unambiguous marks** — the four marks say pass as it stands, explain first, change it, or not yet, and the page says which one a change takes, and that an approval replaces the whole source.
 - **Every review at a glance** — one place lists every draft under review and how far its review is.
 - **Nothing installed, nothing exposed** — the page works on a machine with nothing installed, and is reachable from that machine only.
 - **Opens from the hub, runs alone** — the hub is the one place a user opens their apps from.
@@ -68,7 +68,7 @@ Every noun the later sections rely on and none of them defines, each defined her
 - **Review root** — the directory whose run directories the app serves: `checkpoints/asd-ste` under the workspace root, unless the server is told another; a review root given as a relative path is read from the workspace root as well.
 - **Item** — one list item of the review notes, each item under it being an item of its own.
 - **Review status** — the mark an item carries: pending, approved, to be explained or rejected.
-  Approved means the draft passes at that point as it stands; rejected means the draft must change there, including when the reviewer agrees with the item's suggestion; to be explained means the reviewer does not follow how the item is handled, and the agent explains it in the conversation.
+  Approved means the draft passes at that point as it stands; rejected means the draft must change there, including when the reviewer agrees with the item's suggestion, wants another wording, or wants the source wording back; to be explained means the reviewer does not follow how the item is handled, and the agent explains it in the conversation.
 - **Line reference** — how the review notes name lines: line N, a range N-M or a list N,M of one of four files.
 - **Tab** — one of the page's three views: English, 中文, and the draft against its TW twin line by line.
 
@@ -103,7 +103,43 @@ The other inputs lie in the run directory:
 - **The request** — what a caller sends in one call: the four files, the run checkpoint, the review notes and the review statuses to build from; or a route of the server, and for a save the full set of marks the page holds.
 - **The outcome** — the app's answer to that call: the review page and a summary of it, or the reason it was not written; or a page, an index, the review statuses, a save's counts, or a refusal.
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+Who uses the app, and what it reaches outside the app: the view `SystemContext` of `c4/workspace.dsl`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: ReviewPage"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reviewer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>The person who opens a review<br />page and marks its items.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>The four files</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The source file, the STE<br />draft and their two TW twins,<br />which a build sets side by<br />side.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Run checkpoint</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The step files of the draft's<br />run, with the STE check's<br />verdict.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Review notes</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The points the reviewer is<br />asked to judge, as an HTML<br />fragment.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    7("<div style='font-weight: bold'>ReviewPage</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Sets an STE draft beside the<br />file it rewrites, with the<br />two TW twins, and keeps the<br />mark a reviewer gives each<br />item of the review notes.</div>")
+    style 7 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    2-. "<div>Runs it to build a review<br />page</div><div style='font-size: 70%'>[Command line]</div>" .->7
+    7-. "<div>Reads the four files</div><div style='font-size: 70%'>[File read]</div>" .->3
+    7-. "<div>Reads the STE check's verdict</div><div style='font-size: 70%'>[File read]</div>" .->4
+    7-. "<div>Reads the review notes</div><div style='font-size: 70%'>[File read]</div>" .->5
+    7-. "<div>Finds the workspace root</div><div style='font-size: 70%'>[File read]</div>" .->6
+    1-. "<div>Opens a review page and marks<br />its items</div><div style='font-size: 70%'></div>" .->7
+
+  end
+```
+
+## 2.4 Dataflow
 
 How data moves between the app's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
 A call has these stages, in this order:
@@ -113,59 +149,31 @@ A call has these stages, in this order:
 - **Read the statuses** gives the page the review statuses saved last, so the reviewer sees the latest marks, not those of the build; while its run directory has none, the page keeps the marks it was built with, and its first save writes them there.
 - **Save the statuses** checks the marks a page sends against the items of that review page, and writes them as the review statuses.
 
-### DFD
+### Read/Write Table
 
-```mermaid
-flowchart TB
-    CALLER{{"caller"}}
-    REQ>"request"]
-    FOUR[/"the four files"/]
-    CKPT[/"Run checkpoint"/]
-    NOTES[/"Review notes"/]
-    S1(["Build the page"])
-    S2(["Show the page"])
-    S3(["Read the statuses"])
-    S4(["Save the statuses"])
-    PAGE[("Review page")]
-    ST[("Review statuses")]
-    OUT>"outcome"]
-    CALLER --> REQ
-    REQ --> S1
-    FOUR --> S1
-    CKPT --> S1
-    NOTES --> S1
-    ST --> S1
-    S1 --> PAGE
-    REQ --> S2
-    PAGE --> S2
-    ST --> S2
-    REQ --> S3
-    ST --> S3
-    REQ --> S4
-    PAGE --> S4
-    S4 --> ST
-    S1 --> OUT
-    S2 --> OUT
-    S3 --> OUT
-    S4 --> OUT
-    OUT --> CALLER
-    linkStyle 2,4,5,6,12,14 stroke:#2563eb,stroke-width:2.5px
-```
+Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
 
-How to read the diagram:
+- **Type** — an external input, one-run data or a record, as 2.2 defines them.
+- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
+- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
+  Data that only steers the writer, such as the run checkpoint's verdict, or the review page that a save checks its keys against, is not here.
+- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
 
-- **Parallelogram** — an external input: the four files, the run checkpoint and the review notes.
-- **Flag** — one-run data: the request and the outcome.
-- **Cylinder** — a record: the review page and the review statuses.
-- **Rounded box** — a stage.
-- **Hexagon** — a role outside the app: the caller, who supplies the request — the agent that builds a page, or the reviewer's page that shows, reads and saves — and reads the outcome.
-- **Blue solid arrow** — data that is itself written into a record, or turned into the content of one: the four files, the review notes and the review statuses become the review page, and the marks of a save's request become the review statuses.
-  Data that only steers what a stage does — the run checkpoint's verdict, or the review page that a save checks its keys against — is not blue, even when the stage writes a record.
-- **Black solid arrow** — any other data: data that goes no further than the stage or role it reaches.
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| the four files | external input | — | — | Build the page |
+| Run checkpoint | external input | — | — | Build the page |
+| Review notes | external input | — | — | Build the page |
+| request | one-run data | caller | — | Build the page, Show the page, Read the statuses, Save the statuses |
+| Review page | record | Build the page | the four files, Review notes, Review statuses | Show the page, Save the statuses |
+| Review statuses | record | Save the statuses | request | Build the page, Show the page, Read the statuses |
+| outcome | one-run data | Build the page, Show the page, Read the statuses, Save the statuses | — | caller |
+
+The roles outside the app: the caller, who supplies the request — the agent that builds a page, or the reviewer's page that shows, reads and saves — and reads the outcome.
 
 ### Data Read/Write Rules
 
-What the diagram cannot show about the data it draws — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
 
 - **External inputs** are written by no stage; every stage that reads one only reads it.
 - **The request and the outcome** last as long as the call.
@@ -188,7 +196,7 @@ What the diagram cannot show about the data it draws — where it applies, wheth
 - **Stopping midway** — none: a build writes the review page in one write at its end, and a save writes the review statuses to a temporary file and then puts it in place, so neither leaves half a record.
 - **Re-entering midway** — Build the page runs alone at any time, and keeps the mark of every item that did not change; the page shown at that moment still shows the old build until it is loaded again.
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 How the data the app writes or reads is named and laid out.
 
@@ -223,13 +231,13 @@ The fields that hold code labels, with every code label each may hold:
 
 `updated` is written to the second, as `yyyy-mm-dd HH:MM:SS`.
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 The app reads no configuration file, so it has no schema: the server only reads whether a `config.yaml` has `skillGroups`, to find the workspace root.
 What a configuration file would hold is given on the command line instead, as part of how each program is started: the workspace root, the review root, the port and the address to listen on, and the paths of a build.
 Where a value is left out, the server uses the workspace root it finds, the review root `checkpoints/asd-ste`, the port 8790 and the address 127.0.0.1, and a build uses the workspace root it finds and titles the page after the source file.
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 How each value the app does not observe directly is derived.
 
@@ -250,7 +258,7 @@ How each value the app does not observe directly is derived.
 - The counts on a page and on the index are counted over the items the review page holds, not over the review statuses: a saved mark whose item is no longer on the page counts nowhere.
 - Pending is every item of the page with no other mark.
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 What may be shown, to whom, which actions the user must be able to start, and whether what is seen is what is done.
 
@@ -260,8 +268,10 @@ What may be shown, to whom, which actions the user must be able to start, and wh
   A line number in a point carries a pointer toward its column, before the number on the left and after it on the right, and its tooltip names the tab, the column and the file; without it, line 9 of the source and line 9 of the draft read alike.
 - **Which lines a point has shown.**
   Every line the reviewer opens from one item stays marked, the last one darker, until they open a line from another item; otherwise lines named by one point cannot be compared.
-- **What each mark means, and that agreeing takes the rejected mark.**
-  The page states the order of the marks and that agreeing with a suggestion is marked rejected; otherwise an approval lets the unchanged draft replace the source.
+- **What each mark means, and that a change takes the rejected mark.**
+  The page states the order of the marks and what each one means: that approved passes the draft as it stands, and does not keep the source wording; and that agreeing with a suggestion, another wording and the source wording are each marked rejected.
+  It also states that an approval of the review replaces the whole source with the draft.
+  Otherwise a reviewer takes approved for keeping the source wording, and an approval lets the unchanged draft replace the source.
 - **Whether a mark is saved.**
   A page served by the app says each save, or why it failed; a page opened as a file says that no mark is saved.
 - **Where the headings do not match.**
@@ -286,7 +296,7 @@ What may be shown, to whom, which actions the user must be able to start, and wh
    No view is narrowed: every tab shows whole files, and the counts always cover every item of the page.
 6. *What is the ceiling on a bulk action?
    How is an excess refused, and can it leave a half-done result?*
-   There is no bulk action: a click marks one item, and each save sends the page's whole set; a set over 1 MiB is refused, and no save leaves half a record (2.3).
+   There is no bulk action: a click marks one item, and each save sends the page's whole set; a set over 1 MiB is refused, and no save leaves half a record (2.4).
 7. *What should a refused user do next?*
    A page that cannot save says so and keeps the marks on screen only: open it again from the server's link.
    A mark refused because its item is not on the page means the page is stale: load it again.
@@ -294,9 +304,9 @@ What may be shown, to whom, which actions the user must be able to start, and wh
    To this machine only: the server listens on 127.0.0.1.
    A different address can be given when the server starts, and nothing reports the wider reach.
 
-## 2.8 HTTP API
+## 2.9 HTTP API
 
-Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.3 each call runs.
+Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.4 each call runs.
 
 A caller reaches the app only through these routes, or the handler a hub mounts, and never by importing another of its modules or reading its internal files.
 
@@ -327,7 +337,7 @@ The routes:
   - **Refuses** — as `GET /{run directory}/`
 - `PUT /{run directory}/status` — runs Save the statuses.
   - **Takes** — a JSON body with `items`: the page's whole set of marks that are not pending
-  - **Answers** — how many were saved, the save's time, and the counts of 2.6
+  - **Answers** — how many were saved, the save's time, and the counts of 2.7
   - **Refuses** — by the guards below: a body that is not JSON or holds no items, with 400; a key not on the review page or a status that is not a review status, with 400 and nothing saved; a body over 1 MiB, by closing the connection; a review page that cannot be read, with 404; a record that cannot be written, with 500; another method, with 405
 - `GET /healthz` — runs no stage.
   - **Takes** — nothing
@@ -344,18 +354,18 @@ The routes:
 - **Methods** — a page answers GET and HEAD only, the review statuses GET and PUT only; any other is answered 405.
 - **Line references** — a build refuses every line reference that names no line of its file, or is not a line reference, and writes no page.
 
-## 2.9 Mountable Handler
+## 2.10 Mountable Handler
 
 How a hub serves the app: it requires `app.js` and calls `createApp(options)` once, when it starts.
 
 - `mountedAt` — the path prefix the app answers under; requests reach the handler with it already stripped.
 - `root` — the review root, as the server's own is given.
 
-It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.8, guards included, as the app's own server would.
+It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.9, guards included, as the app's own server would.
 Loading `app.js` starts nothing.
 When the review root cannot be read, the handler still answers, with an index that lists no review page.
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 Rules that hold in every stage and every route, without exception:
 
@@ -376,35 +386,186 @@ The goals of 1.4, and the rules that carry them:
 
 | Goal | Carried by |
 |---|---|
-| One place to compare | 2.2 Review page; 2.7, which column a line number points to |
-| Each column on its own | 2.6 Where a Column Is; 2.7, where the headings do not match |
-| A mark per point that lasts | 2.6 Item Key; the invariant that a mark is kept only for its item |
-| Unambiguous marks | 2.1 Review status; 2.7, what each mark means |
-| Every review at a glance | 2.8 `GET /`; 2.6 How Far a Review Is |
-| Nothing installed, nothing exposed | 2.8 Loopback address; the invariant that nothing is fetched from the network |
-| Opens from the hub, runs alone | 2.9 Mountable Handler |
+| One place to compare | 2.2 Review page; 2.8, which column a line number points to |
+| Each column on its own | 2.7 Where a Column Is; 2.8, where the headings do not match |
+| A mark per point that lasts | 2.7 Item Key; the invariant that a mark is kept only for its item |
+| Unambiguous marks | 2.1 Review status; 2.8, what each mark means |
+| Every review at a glance | 2.9 `GET /`; 2.7 How Far a Review Is |
+| Nothing installed, nothing exposed | 2.9 Loopback address; the invariant that nothing is fetched from the network |
+| Opens from the hub, runs alone | 2.10 Mountable Handler |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes how the app is built to keep chapter 2: its components, how each component does its work, where the files live, and the form each capability takes for the user.
+This chapter describes how the app is built to keep chapter 2: its containers and components, how each component does its work, where the files live, and the form each capability takes for the user.
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-One bullet per component, with its file, the stages of 2.3 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.3 is performed by one of them; a stage none performs is an activity nobody implemented.
+The app's runtimes and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
 
-- **Review Builder**, the file `make_review.py` — performs Build the page of 2.3.
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: ReviewPage"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reviewer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>The person who opens a review<br />page and marks its items.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>The four files</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The source file, the STE<br />draft and their two TW twins,<br />which a build sets side by<br />side.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Run checkpoint</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The step files of the draft's<br />run, with the STE check's<br />verdict.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Review notes</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The points the reviewer is<br />asked to judge, as an HTML<br />fragment.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 7 ["ReviewPage"]
+      style 7 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      10("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that lists the<br />review pages, serves them and<br />keeps their statuses.</div>")
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      12("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML and JavaScript in a browser]</div><div style='font-size: 80%; margin-top:10px'>A review page in the browser,<br />with the script that marks<br />its items.</div>")
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      14[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+      style 14 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The script that builds the<br />review page.</div>")
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    2-. "<div>Runs it to build a review<br />page</div><div style='font-size: 70%'>[Command line]</div>" .->8
+    2-. "<div>Starts it, or asks whether it<br />is up</div><div style='font-size: 70%'>[Command line]</div>" .->10
+    8-. "<div>Reads the four files</div><div style='font-size: 70%'>[File read]</div>" .->3
+    8-. "<div>Reads the STE check's verdict</div><div style='font-size: 70%'>[File read]</div>" .->4
+    8-. "<div>Reads the review notes</div><div style='font-size: 70%'>[File read]</div>" .->5
+    8-. "<div>Finds the workspace root</div><div style='font-size: 70%'>[File read]</div>" .->6
+    8-. "<div>Reads the marks saved last</div><div style='font-size: 70%'>[File read]</div>" .->14
+    8-. "<div>Writes the review page</div><div style='font-size: 70%'>[File write]</div>" .->13
+    1-. "<div>Opens a review page and marks<br />its items</div><div style='font-size: 70%'></div>" .->12
+    12-. "<div>Asks for the index, a page<br />and its statuses, and sends<br />the marks</div><div style='font-size: 70%'>[HTTP]</div>" .->10
+    10-. "<div>Reads the page to serve and<br />its item keys</div><div style='font-size: 70%'>[File read]</div>" .->13
+    10-. "<div>Reads and writes the review<br />statuses</div><div style='font-size: 70%'>[File read and write]</div>" .->14
+    10-. "<div>Finds the review root</div><div style='font-size: 70%'>[File read]</div>" .->6
+
+  end
+```
+
+## 3.2 Components
+
+The components of each container that has any; a container with none, such as a data file, has no view here.
+
+### Python scripts
+
+The view `Components-python`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: ReviewPage - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>The four files</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The source file, the STE<br />draft and their two TW twins,<br />which a build sets side by<br />side.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Run checkpoint</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The step files of the draft's<br />run, with the STE check's<br />verdict.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Review notes</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The points the reviewer is<br />asked to judge, as an HTML<br />fragment.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 7 ["ReviewPage"]
+      style 7 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 8 ["Python scripts"]
+        style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        9("<div style='font-weight: bold'>Review Builder</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Builds one self-contained<br />review page from the four<br />files, the checkpoint, the<br />notes and the saved statuses.</div>")
+        style 9 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      13[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      14[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+      style 14 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    2-. "<div>Runs it to build a review<br />page</div><div style='font-size: 70%'>[Command line]</div>" .->9
+    9-. "<div>Reads the four files</div><div style='font-size: 70%'>[File read]</div>" .->3
+    9-. "<div>Reads the STE check's verdict</div><div style='font-size: 70%'>[File read]</div>" .->4
+    9-. "<div>Reads the review notes</div><div style='font-size: 70%'>[File read]</div>" .->5
+    9-. "<div>Finds the workspace root</div><div style='font-size: 70%'>[File read]</div>" .->6
+    9-. "<div>Reads the marks saved last</div><div style='font-size: 70%'>[File read]</div>" .->14
+    9-. "<div>Writes the review page</div><div style='font-size: 70%'>[File write]</div>" .->13
+
+  end
+```
+
+### Node server
+
+The view `Components-node`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: ReviewPage - Node server"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 7 ["ReviewPage"]
+      style 7 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 10 ["Node server"]
+        style 10 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        11("<div style='font-weight: bold'>Review Server</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Serves the review pages of<br />one review root, lists them,<br />and keeps each page's review<br />statuses.</div>")
+        style 11 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      12("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML and JavaScript in a browser]</div><div style='font-size: 80%; margin-top:10px'>A review page in the browser,<br />with the script that marks<br />its items.</div>")
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      14[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+      style 14 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    2-. "<div>Starts it, or asks whether it<br />is up</div><div style='font-size: 70%'>[Command line]</div>" .->11
+    12-. "<div>Asks for the index, a page<br />and its statuses, and sends<br />the marks</div><div style='font-size: 70%'>[HTTP]</div>" .->11
+    11-. "<div>Reads the page to serve and<br />its item keys</div><div style='font-size: 70%'>[File read]</div>" .->13
+    11-. "<div>Reads and writes the review<br />statuses</div><div style='font-size: 70%'>[File read and write]</div>" .->14
+    11-. "<div>Finds the review root</div><div style='font-size: 70%'>[File read]</div>" .->6
+
+  end
+```
+
+## 3.3 Core Component Responsibilities
+
+One bullet per component, with its file, the stages of 2.4 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
+Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+
+- **Review Builder**, the file `make_review.py` — performs Build the page of 2.4, and is drawn in the view `Components-python` of 3.2.
   Its one job: turn the four files, the run checkpoint, the review notes and the review statuses into one self-contained review page.
   Its boundary: it writes the page and never serves it; a change that made it read the server, or the page read the four files, would split the page between two writers.
-- **Page Script**, the script the Review Builder writes into every review page — performs Read the statuses, and starts Save the statuses, of 2.3.
-  Its one job: make the page respond — tabs, columns, line links, marks — and send the reviewer's marks to the server that served it.
-  Its boundary: it decides the next mark and sends the whole set, and never decides whether a mark is valid; that is the server's.
-- **Review Server**, the file `review_server.js` — performs Show the page, Read the statuses and Save the statuses of 2.3.
+  It also writes the Page Script into every review page: the script that makes the page respond — tabs, columns, line links, marks — reads the statuses, and sends the reviewer's marks to the server that served it.
+  The Page Script decides the next mark and sends the whole set, and never decides whether a mark is valid; that is the server's.
+- **Review Server**, the file `review_server.js` — performs Show the page, Read the statuses and Save the statuses of 2.4, and is drawn in the view `Components-node` of 3.2.
   Its one job: serve the review pages of one review root, list them, and keep each page's review statuses.
   Its boundary: it never builds or changes a page; a change that made it rewrite a page would make it a second writer of the review page.
 
 How they interact: the Review Builder and the Review Server never call each other; what passes between them is the review page, which the builder writes and the server serves and reads the item keys from, and the review statuses, which the server writes and the builder reads at the next build.
-The Page Script reaches the server only through the routes of 2.8, by addresses relative to the page, but for `/healthz`.
+The Page Script reaches the server only through the routes of 2.9, by addresses relative to the page, but for `/healthz`.
 
 **Python builds; Node serves and keeps the marks.**
 
@@ -412,24 +573,33 @@ The Review Builder decides everything about a page: its layout, its item keys, a
 The Review Server decides only which marks to keep: it reads the item keys out of the page, and checks each mark against them and against the four review statuses.
 Neither spawns the other: the agent runs the build, and starts the server once for every review page.
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-For each component of 3.1, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
-Where a drawing helps, it is drawn in the notation of the DFD.
+For each component of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
+The order of the calls of each flow the user can start is a dynamic view of `c4/workspace.dsl`.
 Chapter 2's rules are cited here, never restated.
+
+| Flow the user can start | Dynamic view |
+|---|---|
+| Open a line a point names | — |
+| Switch between the three views | — |
+| Have the two columns follow each other | — |
+| Resize the notes and the files | — |
+| Mark an item | `Dynamic-reviewServer-status` |
+| See every review and open one | `Dynamic-reviewServer-index` |
 
 ### Review Builder
 
 1. `main` reads each relative path from the workspace root that `workspace_root` finds, checks that each of the four files is a file, and reads them with `read_lines`.
-2. It loads the run checkpoint, `step_3.yaml` and `step_2.yaml` in the run directory that `--checkpoint` names, with PyYAML, and stops when there is no `step_3.yaml` (2.8).
+2. It loads the run checkpoint, `step_3.yaml` and `step_2.yaml` in the run directory that `--checkpoint` names, with PyYAML, and stops when there is no `step_3.yaml` (2.9).
 3. It builds the English and 中文 tabs with `pane`, which splits each file at its level-1 headings with `sections` and renders each line with `render`, folding each fenced block; and the line-by-line tab with `line_pane`, which sets aside the twin's pairing lines found by `pairing_block`.
 4. It lists what the run checkpoint and the draft say with `facts`.
 5. `check_refs` checks every line reference in that list and in the review notes against the lines the tabs show; one at fault ends the build with exit status 1, before anything is written.
-6. `item_keys` derives each item's key (2.6), with the parser `_Items`; when the parser does not see every list item, no item gets a status box, with a warning.
+6. `item_keys` derives each item's key (2.7), with the parser `_Items`; when the parser does not see every list item, no item gets a status box, with a warning.
 7. `read_statuses` takes the marks of `--status` for the keys of this page.
 8. `add_status_boxes` and `link_refs` put a status box on each item and turn each line reference into a link; the page is assembled with its style and the Page Script, and written in one write.
 
-### Page Script
+**The Page Script it writes**, once the page is open in a browser:
 
 1. `show` switches tabs; `follow` scrolls the other column to the same place in the same section while the switch to follow is on.
 2. A click on a line link marks it with `mark`, opening a folded block that holds the line, and scrolls to it; a link in another item clears the marks of the last.
@@ -444,7 +614,7 @@ Chapter 2's rules are cited here, never restated.
 3. `handler` decodes the path, answers `/` with `indexPage`, which names the source of each run directory with `sourceOf`, and `/healthz` itself, and checks the run directory's name and its review page before anything else.
 4. A save goes to `saveStatus`: `readBody` reads up to 1 MiB, `pageKeys` reads the item keys out of the review page, every mark is checked, and the record is written to a temporary file and renamed into place.
 
-## 3.3 Directory Structure
+## 3.5 Directory Structure
 
 Where the app's files physically live, and the logic of their layering.
 The app's two programs live with the asd-ste skill, and what they write lives in each run directory under the review root, which git ignores.
@@ -460,20 +630,20 @@ The app's two programs live with the asd-ste skill, and what they write lives in
 The two programs can move together or apart: neither names the other's path, and the build takes every path it reads and writes as an argument, and reads a relative one from the workspace root.
 The review root is read from the workspace root, never from the server's own directory, so the server's file can live in a skill group that a different workspace reads in place; a server started outside every workspace finds no workspace root, and stops.
 
-## 3.4 Presentation Form
+## 3.6 Presentation Form
 
-Every "the user must be able to…" of 2.7: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
+Every "the user must be able to…" of 2.8: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
-| Open a line a point names | Page Script | one link per line, range or list item in a point | `◄ 9`, `10 ►` |
-| Switch between the three views | Page Script | three buttons in the tab bar | **English**, **中文**, **草稿英中逐行** |
-| Have the two columns follow each other | Page Script | one toggle button at the right of the tab bar, off at first, disabled on the line-by-line tab | **同步捲動** |
-| Resize the notes and the files | Page Script | one divider to drag, or to move with the arrow keys | — |
-| Mark an item | Page Script | one box at the start of each item, a click moving it on | `[ ]`, `[v]`, `[?]`, `[x]` |
+| Open a line a point names | Review Builder | one link per line, range or list item in a point | `◄ 9`, `10 ►` |
+| Switch between the three views | Review Builder | three buttons in the tab bar | **English**, **中文**, **草稿英中逐行** |
+| Have the two columns follow each other | Review Builder | one toggle button at the right of the tab bar, off at first, disabled on the line-by-line tab | **同步捲動** |
+| Resize the notes and the files | Review Builder | one divider to drag, or to move with the arrow keys | — |
+| Mark an item | Review Builder | one box at the start of each item, a click moving it on | `[ ]`, `[v]`, `[?]`, `[x]` |
 | See every review and open one | Review Server | one page, one row and one link per review page | **asd-ste 審核** |
 
-The rules of 2.7 that only say what may be shown — the pointer and tooltip of a line number, the marks of a point's lines, the meaning of each mark, whether a mark is saved, the headings that do not match — grant nothing, and have no row here by design.
+The rules of 2.8 that only say what may be shown — the pointer and tooltip of a line number, the marks of a point's lines, the meaning of each mark, whether a mark is saved, the headings that do not match — grant nothing, and have no row here by design.
 Neither do the counts of marks and the hints above the notes: they explain what the reviewer sees, and removing them would take away no capability.
 A folded block opens with a click on its summary, as any folded block in a browser does; it is a way to show more, and no capability.
 
@@ -484,13 +654,13 @@ This chapter keeps the code's quality up and the app working alike on every plat
 ## 4.1 Key Development Guidelines
 
 - **`server.js` keeps its `listen` behind `require.main === module`, and `app.js` exports `createApp(options)`.**
-  Otherwise loading the app, as the hub of 2.9 does, starts a server of its own beside the hub's.
+  Otherwise loading the app, as the hub of 2.10 does, starts a server of its own beside the hub's.
 - **Every address the page emits is relative to the page: `./api/x`, never `/api/x`.**
-  Otherwise, served under the prefix of 2.9, the page asks the hub's root instead of the app.
+  Otherwise, served under the prefix of 2.10, the page asks the hub's root instead of the app.
 - **One page, everything in it.**
-  The review page carries its style, its script and the marks of its build, so that it also works opened as a file, with no server and no network (2.10).
+  The review page carries its style, its script and the marks of its build, so that it also works opened as a file, with no server and no network (2.11).
 - **The item key is computed in one place.**
-  Only the Review Builder derives keys, and the server reads them out of the page rather than computing them again; two computations would drift, and every mark would be lost (2.4).
+  Only the Review Builder derives keys, and the server reads them out of the page rather than computing them again; two computations would drift, and every mark would be lost (2.5).
 - **No prompt at run time.**
   Both programs take everything as arguments and print what they did; the agent that runs them reads the output.
 
@@ -528,33 +698,33 @@ Only cases that have actually produced a plausible but wrong result:
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.1 is named in at least one row, since a component no row proves cannot be shown to work.
+Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
 A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| The Review Builder writes the page, and its summary, when every line reference names a line | 2.8 the build | four 15-line test files and three items: exit 0, 3 sections each, 4 line references, 3 items pending | agent, 2026-11-01 |
-| The Review Builder writes no page when a line reference names no line | 2.10; 2.8 Line references | `{{en-d:99}}` in a 15-line draft: exit 1, a `[FAIL]` line, no page written | agent, 2026-11-01 |
-| The Review Builder refuses a missing file and a run checkpoint with no STE check result | 2.8 the build | a missing draft, and a checkpoint without `step_3`: exit 2 each | agent, 2026-11-01 |
-| The Review Builder reads the run checkpoint from the step files of a run directory | 2.4 Run checkpoint | a run directory with `step_3.yaml`, and no `step_2.yaml`: exit 0, the page written | agent, 2026-11-06 |
-| The Review Builder reads a relative path from the workspace root | 2.8 the build; 2.1 Workspace root | a build from a directory below a test workspace, with every path relative to its root: exit 0, the page written in the run directory, nothing where it ran; outside every workspace: exit 2; every path absolute: exit 0 | agent, 2026-11-09 |
-| A rebuild keeps the marks of unchanged items, and only those | 2.6 Item Key; 2.10 | `--status` with one known and one unknown key: one approved, two pending; one item reworded: only its key changed | agent, 2026-11-01 |
-| Line numbers carry their pointers | 2.7 | the test page: `◄ 3` for the source, `3 ►` and `7 ►` for the drafts | agent, 2026-11-01 |
-| The Review Server lists every review page with its counts, and marks one built before marks | 2.8 `GET /`; 2.6 How Far a Review Is | a review root with two run directories, one page with no status box: the counts, and the note to build it again | agent, 2026-11-01 |
-| The Review Server finds its review root under the workspace root, and names the source of each run directory on the index | 2.1 Workspace root; 3.3; 2.8 `GET /` | servers started below a test workspace, beside a `config.yaml` with no `skillGroups`, and from the InvestForge root: `/healthz` gives `checkpoints/asd-ste` under that workspace's root; one started outside every workspace stops with exit 2; `/` lists both runs with their `source_file` | agent, 2026-11-09 |
-| The Review Server serves a page, redirects the address without its last `/`, and refuses the rest | 2.8 Guards | 200; 301; POST 405; DELETE 405; a directory with no page 404; another part 404; `..%2f..%2fetc` 404; a bad encoding 400 | agent, 2026-11-01 |
-| The Review Server saves valid marks whole, and refuses invalid ones with nothing saved | 2.8 `PUT`; 4.3 | one `?` saved and read back; an unknown key, a status `y`, a body not JSON, and one with no items: 400 each | agent, 2026-11-01 |
-| The Review Server closes the connection on a body over 1 MiB | 2.8 Body size | 1.1 MB body: connection reset, no answer | agent, 2026-11-01 |
-| The probe and a taken port | 2.8 the server | nothing: exit 1; a review server: exit 0; another program: exit 2; a second server on the same port: exit 1; port 70000: exit 2 | agent, 2026-11-01 |
-| The Page Script switches tabs, follows columns, marks a point's lines, and shows each column's chapter | 2.6 Where a Column Is; 2.7 | a test page and the RSDC-Standard page in the browser at 1280×800 and 700 pixels wide | agent, 2026-10-13 ([[Task 40]] items 1, 5, 7) |
-| The Page Script moves a mark through the four in order, saves each click, and keeps them over a reload | 2.1 Review status; 2.3 Save the statuses | the test page in the browser, served by the Review Server: `[v]`, `[?]`, `[x]`, `[ ]`, each in the record | agent, 2026-10-13 ([[Task 40]] items 3, 8) |
-| A page built from an earlier run's statuses keeps them while its run directory has none, and its first save writes them there | 2.3 Read the statuses | a page built with `--status` of an earlier run directory, served for a run directory with no record, in the browser pane: the earlier `[v]` shown, and one click saved both marks into its own record | agent, 2026-11-06 |
-| A page opened as a file shows its build's marks and says it saves none | 2.7 | the test page opened as a file, and served by a static server that has no status route | agent, 2026-10-18 ([[Task 40]] item 9) |
-| The page says that agreeing with a suggestion is marked rejected | 2.7 | the scratch-rules page served by the Review Server, and as a static page | agent, 2026-10-18 ([[Task 40]] item 9) |
-| A hub can mount the app | 2.9 | — | *not verified*: there is no `app.js` |
+| The Review Builder writes the page, and its summary, when every line reference names a line | 2.9 the build | four 15-line test files and three items: exit 0, 3 sections each, 4 line references, 3 items pending | agent, 2026-11-01 |
+| The Review Builder writes no page when a line reference names no line | 2.11; 2.9 Line references | `{{en-d:99}}` in a 15-line draft: exit 1, a `[FAIL]` line, no page written | agent, 2026-11-01 |
+| The Review Builder refuses a missing file and a run checkpoint with no STE check result | 2.9 the build | a missing draft, and a checkpoint without `step_3`: exit 2 each | agent, 2026-11-01 |
+| The Review Builder reads the run checkpoint from the step files of a run directory | 2.5 Run checkpoint | a run directory with `step_3.yaml`, and no `step_2.yaml`: exit 0, the page written | agent, 2026-11-06 |
+| The Review Builder reads a relative path from the workspace root | 2.9 the build; 2.1 Workspace root | a build from a directory below a test workspace, with every path relative to its root: exit 0, the page written in the run directory, nothing where it ran; outside every workspace: exit 2; every path absolute: exit 0 | agent, 2026-11-09 |
+| A rebuild keeps the marks of unchanged items, and only those | 2.7 Item Key; 2.11 | `--status` with one known and one unknown key: one approved, two pending; one item reworded: only its key changed | agent, 2026-11-01 |
+| Line numbers carry their pointers | 2.8 | the test page: `◄ 3` for the source, `3 ►` and `7 ►` for the drafts | agent, 2026-11-01 |
+| The Review Server lists every review page with its counts, and marks one built before marks | 2.9 `GET /`; 2.7 How Far a Review Is | a review root with two run directories, one page with no status box: the counts, and the note to build it again | agent, 2026-11-01 |
+| The Review Server finds its review root under the workspace root, and names the source of each run directory on the index | 2.1 Workspace root; 3.5; 2.9 `GET /` | servers started below a test workspace, beside a `config.yaml` with no `skillGroups`, and from the InvestForge root: `/healthz` gives `checkpoints/asd-ste` under that workspace's root; one started outside every workspace stops with exit 2; `/` lists both runs with their `source_file` | agent, 2026-11-09 |
+| The Review Server serves a page, redirects the address without its last `/`, and refuses the rest | 2.9 Guards | 200; 301; POST 405; DELETE 405; a directory with no page 404; another part 404; `..%2f..%2fetc` 404; a bad encoding 400 | agent, 2026-11-01 |
+| The Review Server saves valid marks whole, and refuses invalid ones with nothing saved | 2.9 `PUT`; 4.3 | one `?` saved and read back; an unknown key, a status `y`, a body not JSON, and one with no items: 400 each | agent, 2026-11-01 |
+| The Review Server closes the connection on a body over 1 MiB | 2.9 Body size | 1.1 MB body: connection reset, no answer | agent, 2026-11-01 |
+| The probe and a taken port | 2.9 the server | nothing: exit 1; a review server: exit 0; another program: exit 2; a second server on the same port: exit 1; port 70000: exit 2 | agent, 2026-11-01 |
+| The Page Script switches tabs, follows columns, marks a point's lines, and shows each column's chapter | 2.7 Where a Column Is; 2.8 | a test page and the RSDC-Standard page in the browser at 1280×800 and 700 pixels wide | agent, 2026-10-13 ([[Task 40]] items 1, 5, 7) |
+| The Page Script moves a mark through the four in order, saves each click, and keeps them over a reload | 2.1 Review status; 2.4 Save the statuses | the test page in the browser, served by the Review Server: `[v]`, `[?]`, `[x]`, `[ ]`, each in the record | agent, 2026-10-13 ([[Task 40]] items 3, 8) |
+| A page built from an earlier run's statuses keeps them while its run directory has none, and its first save writes them there | 2.4 Read the statuses | a page built with `--status` of an earlier run directory, served for a run directory with no record, in the browser pane: the earlier `[v]` shown, and one click saved both marks into its own record | agent, 2026-11-06 |
+| A page opened as a file shows its build's marks and says it saves none | 2.8 | the test page opened as a file, and served by a static server that has no status route | agent, 2026-10-18 ([[Task 40]] item 9) |
+| The page says that agreeing with a suggestion is marked rejected | 2.8 | the scratch-rules page served by the Review Server, and as a static page | agent, 2026-10-18 ([[Task 40]] item 9) |
+| A hub can mount the app | 2.10 | — | *not verified*: there is no `app.js` |
 
 **The rows not verified** are the checks still to be written.
-The hub row becomes a test once `app.js` exists: require it, call `createApp` with a prefix and a test review root, and request each route of 2.8 under the prefix.
+The hub row becomes a test once `app.js` exists: require it, call `createApp` with a prefix and a test review root, and request each route of 2.9 under the prefix.
 The rows dated before 2026-11-01 were observed in a browser by hand; a script that drives a browser could repeat them.
 
 ## 4.6 Defects
@@ -562,7 +732,7 @@ The rows dated before 2026-11-01 were observed in a browser by hand; a script th
 Every place where the app does what chapter 2 says it should not, each where it was observed and what it costs:
 
 - **No handler a hub can mount.**
-  There is no `app.js`, and `review_server.js` calls `listen` when it is loaded; a hub cannot serve the review pages (2.9), so the goal "Opens from the hub, runs alone" is not met.
+  There is no `app.js`, and `review_server.js` calls `listen` when it is loaded; a hub cannot serve the review pages (2.10), so the goal "Opens from the hub, runs alone" is not met.
 - **Two addresses are absolute.**
   The Page Script asks `/healthz`, and the index links each page as `/{run directory}/`; served under a hub's prefix, both would reach the hub's root instead of the app (4.1).
 - **A second open copy of a page erases the first one's marks.**
@@ -571,7 +741,7 @@ Every place where the app does what chapter 2 says it should not, each where it 
 - **A body over 1 MiB gets no answer.**
   The server closes the connection instead of answering 400, observed on 2026-11-01; the page then says only that the server did not answer.
 - **A probe does not tell which workspace a review server serves.**
-  One server on the port serves the review root of the workspace it was started in (2.1), and a probe exits 0 for any review server (2.8): on 2026-11-09, a probe from SkillsGestalt exited 0 for a server started from the InvestForge root.
+  One server on the port serves the review root of the workspace it was started in (2.1), and a probe exits 0 for any review server (2.9): on 2026-11-09, a probe from SkillsGestalt exited 0 for a server started from the InvestForge root.
   A link to that server leads to the runs of the other workspace; the probe prints the review root it was given, which shows it.
 - **The address to listen on can be widened, and nothing says so.**
-  The server takes any address it is given, though its own description says loopback only; started on another address, it serves every review page to the network without a warning (2.7, question 8).
+  The server takes any address it is given, though its own description says loopback only; started on another address, it serves every review page to the network without a warning (2.8, question 8).

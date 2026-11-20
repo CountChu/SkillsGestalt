@@ -27,7 +27,6 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | message | n | — | 程式顯示給人看、告知某種狀況的文字，例如「no error message」 | 2026-10-12，使用者在以 STE 改寫 md-style.md 時（Task 31 第 2.6 步）核准：Issue 9 沒有收錄這個詞，而「and no message tells you」說出了 silently 的意思；report-md-rules-ste.md 原本把它列為 technical word。 |
 | translate | v | translates, translated, translating | 把一段文字用另一種語言重新寫出，就像 twin 對它的英文檔所做的 | 2026-10-13，使用者在以 STE 改寫 tw-keep-english.md 時（Task 31 第 3 步）核准：Issue 9 沒有收錄這個詞，而那份檔案講的就是翻譯。 |
 | translator | n | — | 翻譯文字的人或 agent | 2026-10-13，使用者與 translate 一起核准：Issue 9 沒有收錄這個詞。 |
-| reader | n | — | 閱讀文件或其中資料的人或程式 | 2026-10-13，使用者與 translate 一起核准：Issue 9 沒有收錄這個詞；DFD-ste.md 與 RSDC-Standard-ste.md 原本把它列為 technical word。 |
 | warning | n | — | 檢查針對可能的問題所顯示、不會中止執行的一行，例如一行 `[WARN]` | 2026-10-13，使用者與 translate 一起核准：Issue 9 只把 WARNING 列為 technical noun。 |
 | state | n | — | system 的某個部分可能處於的狀況之一，例如 stale 就是一種 state | 2026-10-13，使用者在以 STE 改寫 tw-keep-english.md 時（Task 31 第 3 步）核准：Issue 9 以 CONDITION 取代這個詞，但那份檔案的規則把 type、state、outcome 與 role 當成 system 裡的四種東西。 |
 | outcome | n | — | 一次執行或一個 step 交回的結果，例如 verdict 或 handoff | 2026-10-13，使用者與 state 一起核准：Issue 9 沒有收錄這個詞，而 outcome 本身就是 keep-English list 上的詞。 |
@@ -43,7 +42,7 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | false alarm | n | false alarms | 對正確事物發出的警告，例如工具在正確的句子裡找到某個譯法 | 2026-10-17，使用者與 false 一起核准：Issue 9 沒有收錄 alarm，而原文寫的是「without false alarms」。 |
 | update | v | updates, updated, updating | 修改檔案或其中的資料，讓它成為最新的狀態，例如 skill 更新它的 MD report 檔案 | 2026-10-18，使用者在審核 report-md-rules.md 時（Task 32.5）核准：Issue 9 沒有收錄這個詞，而 report-md-rules.md 的第二節名為「Update MD report file」，這個標題要維持原樣，而內文必須用同一個詞稱呼這個動作；report-md-rules-ste.md 原本把它列為 technical word。 |
 | merge | v | merges, merged, merging | 把新的值併進既有的檔案或群組，沒有改的值照舊，例如 step 把它的群組合併進 YAML checkpoint | 2026-10-18，使用者在審核 report-yaml-rules.md 時（Task 32.6）核准：Issue 9 沒有收錄這個詞，而 report-yaml-rules.md 寫的是「merge/update only the relevant `step_{number}` group」；草稿原本寫的 change 說不出沒有改的值會照舊。 |
-| own | adj, pron | — | 屬於前面提到的那一個、不屬於別的，例如「each output has its own path」；當代名詞時，指屬於它的那一個，例如「a path of its own」 | 2026-10-18，使用者在審核 scratch-rules.md 時（Task 32.7）核准：Issue 9 沒有收錄這個詞，而「has its own path」說出了「has a different path」沒說出的意思：這個路徑只給那一種輸出用。 |
+| own | adj, pron, v | owns, owned, owning | 屬於前面提到的那一個、不屬於別的，例如「each output has its own path」；當代名詞時，指屬於它的那一個，例如「a path of its own」；當動詞時，指是唯一存放某樣東西、並由它決定那樣東西的地方，例如 standard own 它的規則、template own 形狀 | 2026-10-18，使用者在審核 scratch-rules.md 時（Task 32.7）核准：Issue 9 沒有收錄這個詞，而「has its own path」說出了「has a different path」沒說出的意思：這個路徑只給那一種輸出用。2026-11-15，使用者在審核 check-rsdc 的 SKILL.md 時（Task 119）加入動詞：「It owns the rules」說出規則只在那份檔案裡、而且由那份檔案決定，「The rules are in this file only」沒說出後半。 |
 | program | n | — | 電腦執行的一組指令，例如 script 或 `check_ste.py` | 2026-10-18，使用者在審核 skill-writing.md 時（Task 32.8）核准：Issue 9 不核准這個名詞，並以 SEQUENCE 取代，但 sequence 是 step 的順序，不是電腦執行的一組指令，例如「A step that a program can do deterministically runs a script」；原本有 3 份 STE 檔把它列為 technical word。 |
 | programming | n | — | 寫程式這件工作，例如「the programming style」 | 2026-10-18，使用者與 program 一起核准：Issue 9 沒有收錄這個詞；RSDC-Standard.md 原本把它列為 technical word。 |
 | deterministic | adj | — | 同樣的輸入總是得到同樣的輸出，例如 script 能做的 step | 2026-10-18，使用者在審核 skill-writing.md 時（Task 32.8）核准：Issue 9 沒有收錄這個詞，而 skill-writing.md 寫的是「A step that a program can do deterministically runs a script」；它是 keep-English list 上的 term，tw-keep-english.md 原本把它列為 technical word。 |
@@ -61,6 +60,17 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | route | n | — | app 的 HTTP API 的一個路徑，app 會回應它，例如 `/healthz` | 2026-11-02，使用者在處理各 STE 檔的警告時（Task 41.1）核准：Issue 9 以 ROUTING 取代，而 tw-keep-english.md 把它當成 app 的 term、保留英文。 |
 | stage | n | — | RSDC 的 Dataflow 裡的一個 process，以它的 activity 命名 | 2026-11-02，使用者在處理各 STE 檔的警告時（Task 41.1）核准：Issue 9 以 STEP 取代，但 RSDC-Standard.md 以這個詞稱呼 Dataflow 的 process，而 step 是程序的一部分。 |
 | variable | n | — | 程式或 shell 裡存放一個值的名稱 | 2026-11-02，使用者在處理各 STE 檔的警告時（Task 41.1）核准：Issue 9 只把這個詞當形容詞，並以 CHANGE 取代，而 tw-keep-english.md 把它當 shell 的名詞用。 |
+| responsibility | n | responsibilities | 文件或系統的某一部分必須做或存放、而且沒有別的部分做的事，例如 RSDC 四章各自的 responsibility | 2026-11-15，使用者在審核 check-rsdc 的 SKILL.md 時（Task 119）核准：Issue 9 沒有收錄這個詞，而 RSDC-Standard.md 的標題是「The Responsibilities of the Four RSDC Chapters」；FUNCTION 只說一個部分做什麼，沒說它必須做、而且沒有別的部分做。 |
+
+## Words Not Approved
+
+- 下表的每個字原本是專案核准字，使用者已把它從 Words 表拿掉。
+- `check_ste.py` 不讀這張表，因此會把表中的每個字當成 Issue 9 不核准的字回報。
+- 沒有使用者新的決定，不要把這張表的字再加回 Words 表。
+
+| Word | Use instead | Why |
+|---|---|---|
+| reader | 執行 skill 的 agent 寫 the agent；讀報告的人寫 the user；只有人會讀的文件，讀它的人寫 the person who reads the document；人或 agent 都可能讀的文件，寫 the person or the agent that reads the document；讀資料的程式寫 the program that reads it | 2026-11-15，使用者在審核 check-rsdc 的 SKILL.md 時（Task 119）拿掉：同一份檔案用這個字指執行 skill 的 agent，也指讀報告的使用者，而 RSDC 還有讀文件的人；一個字指三個不同的 role，違反 STE 規則 1.11。用到它的 STE 檔在 Task 123 改寫。2026-11-15，使用者在開始 Task 123 時補上：本專案大部分的文件人或 agent 都可能讀，因此表中也列出 the person or the agent that reads the document。 |
 
 ## Rules
 
@@ -70,5 +80,5 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 
 | Rule | Example | Checked | Why |
 |---|---|---|---|
-| 不要用兩個否定表達一個肯定的意思：改寫成肯定句。 | 「Do not write a command incorrectly.」改成「Write each command correctly.」 | `check_ste.py` 發出一行 `[WARN]`「double negative?」：否定詞之後，在同一個子句中接著一個由否定字首加上核准詞所構成的詞 | 2026-10-17，使用者在審核 tw-keep-english.md 時（Task 32 第 2.3 步）決定：Issue 9 沒有關於雙重否定的規則，而兩個否定會讓讀者停下來，才找得到肯定的意思。 |
+| 不要用兩個否定表達一個肯定的意思：改寫成肯定句。 | 「Do not write a command incorrectly.」改成「Write each command correctly.」 | `check_ste.py` 發出一行 `[WARN]`「double negative?」：否定詞之後，在同一個子句中接著一個由否定字首加上核准詞所構成的詞 | 2026-10-17，使用者在審核 tw-keep-english.md 時（Task 32 第 2.3 步）決定：Issue 9 沒有關於雙重否定的規則，而兩個否定會讓讀文件的人停下來，才找得到肯定的意思。 |
 | 原文替一樣東西取的名稱，例如一條規則的名稱，要照原樣保留，寫在引號裡。 | 「The scripted-versus-not rule of skill-writing.md」寫成「the "scripted-versus-not" rule of skill-writing.md」，不寫成「the rule of skill-writing.md about scripts」。 | — | 2026-10-18，使用者在審核 README-tmp.md 時（Task 32.10）決定：草稿把 scripted-versus-not 規則寫成「the rule of skill-writing.md about scripts」，但 check-skill、gen-skill 與三份 README 都用這個名稱稱呼它，而 STE 規定一樣東西只用一個名稱（規則 1.11）；skill-writing-ste.md 也因同樣的理由把「no forward-reference」寫在引號裡。 |

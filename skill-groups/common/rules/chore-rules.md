@@ -1,7 +1,7 @@
 # Chore Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: agency, blob, cell, chapter, chore, column, command, commit, content, day, digit, directory, document, file, format, hunk, hyphen, icon, index, legend, letter, line, link, lowercase, paragraph, path, prefix, private, repository, root, section, session, shell, skill, stage, status, subject, summary, table, term, text, title, twin, vault, wikilink, word, workspace.
@@ -26,6 +26,7 @@ When you make, change or stop a chore, record this work as a task.
   Then open only that chore.
 - **A workspace can keep the summary table in a different file, for example in its vault.**
   Then set `choreSummary` in `config.yaml`.
+  If the root of the vault of the chores is not the root of the workspace, also set `vaultDir`.
   `AGENTS.md` gives the path and the command of the check with this value.
 - **A chore does work on the files of the workspace that does it.**
   A workspace can do a chore of an agency if it uses the skill group of that agency.
@@ -159,11 +160,13 @@ A chore file has this format:
 After each change, run this command from the root of the workspace:
 
 ```bash
-python {skillGroups.common}/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores
+python {skillGroups.common}/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores --vault .
 ```
 
 - `{skillGroups.common}` is the root of the skill group `common` of the workspace.
   The `AGENTS.md` at the root of the workspace gives the command with this path.
+- `--vault` is necessary: it gives the root of the vault, where a wikilink finds its file.
+  The command does not find the vault, because it can search too many directories.
 - The command compares the table with each chore file.
   It compares the names, the sequence, the links, the titles, the Started dates and the 何時要做 cells.
   It also compares the 上次執行 cells, the status icons, the run records and the chapter numbers.

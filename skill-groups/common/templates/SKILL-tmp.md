@@ -4,10 +4,10 @@ description: {SKILL_DESCRIPTION}
 ---
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: analysis, API, argument, bearer token, call, canonical skill invocation, column, command, configuration, configuration file, credential, data file, definition, development, directory, efficiency, file, folder, forward slash, glossary, header, inline code, key, line, link, link target, list, macOS, map, MD report, model, output directory, parse, parser, PAT, path, plain text, process, run record, project, raw data, registry, root, run, run number, save, scope, script, section, selector, separator, session, shell, skill, step file, table, temp dir, term, terminal, user, vault, wiki, workflow, working data, working dir, workspace, writer step.
+> Technical words: analysis, API, argument, bearer token, call, canonical skill invocation, column, command, configuration, configuration file, credential, data file, definition, development, directory, efficiency, file, folder, forward slash, glossary, header, inline code, key, line, link, link target, list, macOS, map, MD report, model, parse, parser, PAT, path, plain text, process, run record, project, registry, root, run, run number, save, scope, script, section, selector, separator, session, shell, skill, step file, table, temp dir, term, terminal, user, vault, wiki, workflow, working data, working dir, workspace, writer step.
 
 # TERMINOLOGY
 
@@ -49,6 +49,8 @@ The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Scripts** — `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\scripts\{SCRIPT_PATH_1}`.
+- **Report rules** — `{skillGroups.common}\rules\report-md-rules.md`.
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 
 The working data of a run, which no person and no skill reads after the run:
 
@@ -67,10 +69,15 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
+  A `run step 0` starts a new run.
+  Each other `run step N` continues the last run of the skill.
+  It uses the Run Number, the Working Dir and the run record of that run.
   Read the output of each previous step from its step file.
   Do not run a subsequent step.
-- Obey [report-md-rules.md](skill-groups/common/rules/report-md-rules.md) for the header and the shape of the MD report.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- **The data file of a run is `{STEP_1_OUTPUT}`, in the Working Dir.**
+  It is not a step file.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
@@ -89,7 +96,9 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   - For the **run record**, use a link target that starts at the workspace.
     Use the forward slash as the separator in it.
     For example: `[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`.
-  - Do this for each run, and also for a run of only one step, for example `run step 0`.
+  - Do this for each run, and also for a run of only one step.
+    If the MD report file is not there, for example after a `run step 0`, show only the path of the run record.
+    If the run stops before it writes the run record, show no path, and tell the user where it stopped.
 
 # Prompt Examples
 
@@ -132,8 +141,8 @@ run step 0
     It is the name of the Obsidian vault, and the `obsidian://` links use it.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\`.
-  - Replace each `{wikiDir}`, `{vaultName}` and `{skillGroups.{SKILL_GROUP}}` in the steps that follow with the value that you found.
-    Do this also in the commands.
+  - Replace each `{wikiDir}`, `{vaultName}`, `{skillGroups.common}` and `{skillGroups.{SKILL_GROUP}}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Get the PAT with `[Environment]::GetEnvironmentVariable('ADO_PAT','User')`.
@@ -170,31 +179,34 @@ run step 0
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
 
-- Save `step_0.yaml`, with the parsed inputs.
-  Add this step to the run record.
+- Save `step_0.yaml`, with the parsed inputs, the canonical skill invocation, the Run Number and the values from `config.yaml`.
+  The subsequent steps read these values from `step_0.yaml`.
+  Thus, a `run step N` can use them, and does not run Step 0 again.
   In this step, it is not necessary to create the MD report file, because the run possibly has no important results at this time.
+
+- Add this step to the run record.
 
 
 ## Step 1 - {STEP_1_TITLE}
 
-- Run the script `{SCRIPT_PATH_1}` with the `{STEP_1_ARG_1}` and `{STEP_1_ARG_2}` arguments.
-  - `{STEP_1_ARG_3}`: the Working Dir of this run.
-  - Example: `{python} {skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\scripts\{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} {STEP_1_ARG_3} "{WORKING_DIR}"`
+- Run the script `{SCRIPT_PATH_1}` with the `{STEP_1_ARG_1}` and `--run` arguments.
+  - `--run`: the Run Number of this run, from which the script makes the path of the Working Dir.
+  - Example: `{python} {skillGroups.{SKILL_GROUP}}/skills/{SKILL_NAME}/scripts/{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} --run {yymmdd}.{N}`
 
 - The script:
   1. {SCRIPT_1_ACTION_1}
   2. {SCRIPT_1_ACTION_2}
-  3. Saves the results as `{STEP_1_OUTPUT}` in the output directory.
-     All the steps of the run use this file of raw data, and it is not a step file.
+  3. Saves the results as `{STEP_1_OUTPUT}` in the Working Dir.
 
 - Save `step_1.yaml`, with: {STEP_1_CHECKPOINT_FIELDS}.
-  Add this step to the run record.
 
 - Save the MD report file.
   Add a **{STEP_1_SECTION}** section at the end of the file, and show it:
   - **{STEP_1_TABLE} table** with rows:
     - **{ROW_1}**
     - **{ROW_2}**: {ROW_2_RENDER_RULE}
+
+- Add this step to the run record.
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -219,7 +231,6 @@ run step 0
   Do not write them into `{STEP_1_OUTPUT}`, because that file is the file of Step 1.
 
 - Save `step_2.yaml`, with: {STEP_2_CHECKPOINT_FIELDS}.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
 
 - Save the MD report file.
   Add a **{STEP_2_SECTION}** section at the end of the file, and show it:
@@ -228,3 +239,5 @@ run step 0
     - **{COLUMN_1}**
     - **{COLUMN_2}**: {COLUMN_2_RENDER_RULE}
   - **Notes**: {STEP_2_NOTES}
+
+- Add this step to the run record, and write `result: completed`, because it is the last step.

@@ -1,8 +1,26 @@
-# Task 62.2 - 檢查腳本允許空號，只掃 git 追蹤的檔
+# Task 62.2 - 檢查 script 允許空號，只掃 git 追蹤的檔
 
-**Status**：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
-**Raised**：2026-10-18，[[Task 62]] 拆出的第 2 步：搬走 task 之後這裡會有空號，而在 InvestForge 跑一次檢查要 20 秒。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-18 兩支檢查 script 允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+
+**Goal**：
+- 讓 `check_tasks.py` 與 `check_chores.py` 允許空號：空號記在摘要表的空號那一行，check 1 照它檢查，sub task 也一樣。
+- check 10 在 git repo 裡只在 git 追蹤或沒被忽略的檔裡找 wikilink 的目標，不再對整個 vault 做 `rglob`。
+- 規則檔與 twin 加上空號那一行的規則；使用者看過之後 commit。
+
+**Raised**：
+- 2026-10-18，[[Task 62]] 拆出的第 2 步：搬走 task 之後這裡會有空號，而在 InvestForge 跑一次檢查要 20 秒。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 6]] - 評估是否建立 tasks skill 來處理 tasks.md | `check_tasks.py` 是那時寫的。 |
+| [[Task 53]] - 建立 chore：會重複做的例行工作 | `check_chores.py` 是那時寫的。 |
+| [[Task 62.4]] - 搬走 InvestForge 的 9 個 task，Task 18 只留這裡的 3 份 | 搬走 task 之前，要先做完本 task；搬走時把 9 個號碼寫進空號那一行，並在圖例的說明加一句。 |
 
 ## 1. 背景
 
@@ -15,11 +33,26 @@
 
 ## 2. 結論
 
+- 動手前問了 8 個問題，都照建議，決定見「已決定」。
+- 兩支 script 加上 `read_gaps`：從 1 到最大編號的每個號碼，不是有檔案就是在空號那一行；`tasks/`、`chores/` 裡放了 CLAUDE.md 也報 FAIL。
+- 兩支 script 加上 `known_names`，以 `git ls-files --cached --others --exclude-standard` 列出檔案；不在 git repo 時照舊 `rglob`。
+  代價是連到被忽略資料夾的 wikilink 會報成斷掉。
+- task-rules.md、chore-rules.md 與 twin 的 Numbers 一節加上空號那一行的規則，`check_ste.py --ste` PASS，`check_parity.py` 0 failure。
+- 驗證：在 scratchpad 的 12 個副本上跑 check 1，結果都和預期相同；以 `--vault ../InvestForge` 跑，新版 0.2 秒、舊版 20.7 秒，兩邊找到的 859 個斷掉的連結相同。
+- 兩份規則檔的 ste-custom 紀錄不在本 task 重記，留給同時在改的 session 與 [[rerecord-ste-custom]]。
+- 來源：Status、「收集的資料」的「已決定」「結果」、「驗證」的結果與日誌；commit `23bd632`（只在本地的 tag `archive/master`）改了 10 個檔。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
-### 已決定（2026-10-18）
+#### 已決定
 
 動手前問了 8 個問題，都照建議：
 
@@ -30,11 +63,11 @@
 - 資料夾裡的 CLAUDE.md 不再是例外：規則是 `tasks/`、`chores/` 裡不放 CLAUDE.md，放了 check 1 就報 FAIL。
 - check 10：vault 在 git repo 裡時，只在 git 追蹤或沒被忽略、而且還在的檔裡找 wikilink 的目標；不在 git repo 裡時照舊 `rglob`。
   代價：連到被忽略資料夾（例如 `checkpoints/`）的 wikilink，會報成斷掉。
-- 兩支腳本各改一份，照舊只用標準函式庫。
+- 兩支 script 各改一份，照舊只用標準函式庫。
 - chore 的摘要表也支援空號那一行。
 - task-rules.md 與 chore-rules.md 的 Numbers 一節各加一條：搬走時把號碼寫進空號那一行；中文版跟著改。
 
-### 結果（2026-10-18）
+#### 結果
 
 - [check_tasks.py](../skill-groups/common/scripts/check_tasks.py) 與 [check_chores.py](../skill-groups/common/scripts/check_chores.py)：
   - 新的 `read_gaps` 讀空號那一行，check 1 照上面的規則檢查；兩支的 check 1 都不再放過 CLAUDE.md。
@@ -43,13 +76,21 @@
 - task-rules.md、chore-rules.md 與中文版：Numbers 一節加上空號那一行的規則；`check_ste.py --ste` PASS，`check_parity.py` 0 failure。
   ste-custom.md 有別的 session 還沒 commit 的改動（run 成為專案核准詞），那個 session 也在改兩份規則的 Technical words；兩份的 ste-custom 紀錄不在本 task 重記，留給那個 session 與 [[rerecord-ste-custom]]。
 
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
+
 ## 4. 要做的
 
-1. ✅ check 1：允許空號，空號記在摘要表的空號那一行；sub task 也一樣。
-2. ✅ 新 task 的號碼是用過的最大號碼加 1，最大的可能在空號那一行；規則檔寫明。
-3. ✅ check 10：vault 是 git repo 時，只在 git 追蹤或沒被忽略的檔裡找 wikilink 的目標（`git ls-files --cached --others --exclude-standard`）；不是 git repo 時照舊 `rglob`。
-4. ✅ 兩支腳本的 docstring 跟著改；[[Task 62.1]] 的規則檔寫的檢查項目也一致。
-5. ✅ 使用者看過之後 commit，前綴 `task 62.2`；兩份規則檔照規則只 stage 自己的修改。
+- ✅ Step 1 - check 1：允許空號，空號記在摘要表的空號那一行；sub task 也一樣。
+- ✅ Step 2 - 新 task 的號碼是用過的最大號碼加 1，最大的可能在空號那一行；規則檔寫明。
+- ✅ Step 3 - check 10：vault 是 git repo 時，只在 git 追蹤或沒被忽略的檔裡找 wikilink 的目標（`git ls-files --cached --others --exclude-standard`）；不是 git repo 時照舊 `rglob`。
+- ✅ Step 4 - 兩支 script 的 docstring 跟著改；[[Task 62.1]] 的規則檔寫的檢查項目也一致。
+- ✅ Step 5 - 使用者看過之後 commit，前綴 `task 62.2`；兩份規則檔照規則只 stage 自己的修改。
 
 ## 5. 驗證
 
@@ -74,31 +115,51 @@
   在這裡不加 `--vault`：新版 0.11 秒，舊版 0.40 秒。
 - 這裡的 `check_tasks.py` 18 項、`check_chores.py` 14 項 PASS。
 
-## 6. 與其他 task 的關係
-
-- [[Task 6]]：`check_tasks.py` 是那時寫的。
-- [[Task 53]]：`check_chores.py` 是那時寫的。
-- [[Task 62.4]]：搬走 task 之前，要先做完本 task；搬走時把 9 個號碼寫進空號那一行，並在圖例的說明加一句。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-30
-
-- [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
+## 7. 日誌
 
 ### 2026-10-18
 
-- 從 [[Task 62]] 拆出。
-- 在 InvestForge 量了 `rglob` 的時間：53.8 萬個檔，19.9 秒。
-- [[Task 62.1]] 的規則檔已寫好改過之後的編號規則，背景記下這一點：腳本要跟上。
-- 開始：問了 8 個問題，見「已決定」。
-- 改好兩支腳本、兩份規則檔與中文版，在 scratchpad 驗證過，結果見第 4 章。
-- 使用者看過，同意 commit；本 task 完成。
+#### 當天摘要
+
+- 拆成 sub task
+  - 從 [[Task 62]] 拆出。
+- 量時間
+  - 在 InvestForge 量了 `rglob` 的時間：53.8 萬個檔，19.9 秒。
+- 記下背景
+  - [[Task 62.1]] 的規則檔已寫好改過之後的編號規則，背景記下這一點：腳本要跟上。
+- 開始
+  - 開始：問了 8 個問題，見「已決定」。
+- 改 script 與規則檔
+  - 改好兩支腳本、兩份規則檔與中文版，在 scratchpad 驗證過，結果見第 4 章。
+- 結案
+  - 使用者看過，同意 commit；本 task 完成。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+
+### 2026-10-30
+
+#### 當天摘要
+
+- 改 chore 連結
+  - [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。

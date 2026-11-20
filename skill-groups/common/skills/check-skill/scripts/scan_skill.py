@@ -15,11 +15,12 @@ The workspace config.yaml is the one that --config names, or else the one at the
 workspace the skill runs in: the nearest directory, from the current directory up, whose
 config.yaml has skillGroups. It is never found from this file. A workspace can read a skill group
 in place from a different workspace, and then the config.yaml above this file is that other
-workspace's: its skillGroups, its templates and its temp/ would stand in for the ones of the
+workspace's: its skillGroups, its templates and its checkpoints/ would stand in for the ones of the
 workspace being checked. The Dashboard Updater finds the root with workspace_root from here.
 """
 
 import argparse
+import html
 import importlib.util
 import re
 import sys
@@ -55,14 +56,35 @@ PLACEHOLDER = re.compile(r"\{(?!PLACEHOLDER\})[A-Z][A-Z0-9_]+\}")
 # A placeholder in the retired form ___UPPER_SNAKE___, which Markdown shows in bold italics instead of as
 # written: always a fact, shown or not, since common/scripts/placeholders.py converts it to {UPPER_SNAKE}.
 OLD_PLACEHOLDER = re.compile(r"___[A-Z0-9_]+___")
-# The Run Number of a run, {yymmdd}.{N}: it names the Working Dir, a Temp Dir, that holds the facts file.
+# The Run Number of a run, {yymmdd}.{N}: it names the Working Dir, a Checkpoint Dir, that holds the facts file.
 RUN_NUMBER = re.compile(r"\d{6}\.[1-9]\d*")
-MD_LINK = re.compile(r"\]\(((?:\.github|skill-groups)[^)]+)\)")
+# A link into the repository: a literal skill-groups/... path, or one that starts at the root of a skill group,
+# {skillGroups.common}/..., which config.yaml resolves.
+MD_LINK = re.compile(r"\]\(((?:\.github|skill-groups|\{skillGroups[.\[])[^)]+)\)")
+# The stub that gen-skill writes stops with an error that says the script is not written yet: a sys.exit or a
+# raise whose message says so. The message can span lines, as adjacent string literals, so the text of the
+# call is read up to its closing parenthesis, and the quotes and the spaces between two literals are removed.
+STOP_CALL = re.compile(r"\b(?:sys\.exit|raise\s+\w+)\(")
+JOINED_LITERALS = re.compile(r"[\"']\s*[rbuf]?[\"']")
+
+
+def is_stub(text: str) -> bool:
+    """True when a sys.exit or a raise of the script says that the script is not written yet."""
+    for m in STOP_CALL.finditer(text):
+        end = text.find(")", m.end())
+        message = JOINED_LITERALS.sub("", text[m.end():end if end != -1 else None])
+        if "not written yet" in re.sub(r"\s+", " ", message).lower():
+            return True
+    return False
 NAMED_SCRIPT = re.compile(r"([\w-]+\.py)")
 ANY_HEAD = re.compile(r"^#{1,2}\s+(.+)$")
-TERM_DEF = re.compile(r"^- \*\*(.+?)\*\*\s+[-\u2014]")
-# A code span that opens a definition, after its dash and an article: the raw artefact the term stands for.
-OPENING_SPAN = re.compile(r"^\s*[-\u2014]+\s*(?:(?:the|a|an)\s+)?`([^`]+)`")
+# Any heading line: a heading gives each word a capital, so a term in title case is the term there.
+HEADING_LINE = re.compile(r"^#{1,6}\s")
+# A span in quotation marks: a heading of another document is quoted, as "Updating a Workspace File" of the **modeling rules**.
+QUOTED = re.compile(r'"[^"\n]+"|\u201c[^\u201d]+\u201d|\u300c[^\u300d]+\u300d')
+# A code span that opens a definition: the raw artefact the term stands for. An article or "this", and at most one
+# adjective or possessive, may come before it, as in "the shared `depends_on.py`" or "this skill's `draft.py`".
+OPENING_SPAN = re.compile(r"^\s*[-\u2014]+\s*(?:(?:the|a|an|this)\s+)?(?:[\w-]+(?:'s)?\s+)?`([^`]+)`")
 BACKTICKED = re.compile(r"`([^`]+)`")
 # The two kinds of Working Dir (run-data-rules.md), and the names a skill gives them.
 WORKING_DIR_TERMS = ("Working Dir", "Temp Dir", "Checkpoint Dir")
@@ -71,9 +93,12 @@ WORKING_DIR_PATH = re.compile(r"(?<![\w.-])(temp|checkpoints)[\\/]")
 # A name of two or more capitalised words, such as Checkpoint Dir: the form a skill gives the things its
 # steps pass between them. A determiner before it, and a Step that a number follows, are not part of it.
 TITLE_NAME = re.compile(r"(?<![\w.#/{-])([A-Z][a-z]+(?: [A-Z][a-z]+)+)(?![\w-])")
-NAME_DETERMINERS = {"The", "A", "An", "Each", "Every", "This", "That", "These", "Those", "Its", "Their",
+NAME_DETERMINERS = {"In", "On", "At", "For", "From", "To", "With", "Without", "By", "Of", "After", "Before",
+                    "If", "When", "Then", "And", "Or", "But", "Also", "Only",
+                    "The", "A", "An", "Each", "Every", "This", "That", "These", "Those", "Its", "Their",
                     "Any", "No", "Both", "All", "Some", "One"}
-FILE_LITERAL = re.compile(r"^[\w.-]+\.\w+$")
+# A file name that opens a definition; a placeholder in it, such as {N}, is part of the name: step_{N}.yaml.
+FILE_LITERAL = re.compile(r"^(?:[\w.-]|\{\w+\})+\.\w+$")
 COMMENT_LEAD = re.compile(r"^\s*(#|//|/\*|\*|<!--|REM\b|::)")
 NAME_CHARSET = re.compile(r"[a-z0-9-]+")
 
@@ -88,6 +113,9 @@ TREE_RUNS = re.compile(r"^\s+runs\s+(.+?)\s*$")
 PURPOSE_INTRO = re.compile(r"opens with a \*\*Purpose\*\*")
 README_LINK = re.compile(r"\]\(<?(?:\./)?README(?:-tw)?\.md")
 SCRIPTED_RULE = re.compile(r"\*\*[^*]*\bscripts?\b[^*]*\*\*")
+# One bold span, and the word script in it: a bold sentence of SKILL.md that answers the scripted-versus-not rule.
+BOLD_SPAN = re.compile(r"\*\*(.+?)\*\*")
+SCRIPT_WORD = re.compile(r"\bscript(?:s|ed)?\b")
 README_SECTIONS = ("Dataflow", "Steps at a Glance")
 
 DATAFLOW = "Dataflow"
@@ -119,6 +147,21 @@ MERMAID_SKIP = re.compile(r"^(?:flowchart|graph|subgraph|end|direction|classDef|
 LINK_STYLE = re.compile(r"^linkStyle\s+(?P<idx>default|[\d,\s]+?)\s+(?P<style>\S.*)$")
 STEP_NUMBER = re.compile(r"^Step\s+(\d+)\b")
 BLUE = "#2563eb"
+# A mermaid label cannot hold a quotation mark, so a README writes it as an entity: the HTML form, such as
+# &quot; and &amp;, or the mermaid form, such as #quot; and #34;. The label is decoded before it is recorded,
+# so it is compared with a step heading as the heading is written.
+# Only a whole entity is decoded, and only when it names one character: other text stays as it is written.
+MERMAID_ENTITY = re.compile(r"[&#](#?\w+);")
+
+
+def mermaid_text(label):
+    """A mermaid label with its entities decoded."""
+    def decode(m):
+        name = m.group(1)
+        entity = f"&#{name};" if name.isdigit() else f"&{name};"
+        char = html.unescape(entity)
+        return char if len(char) == 1 else m.group(0)
+    return MERMAID_ENTITY.sub(decode, label)
 
 PATH_FACTS = (
     ("literal_wiki_path", WIKI_PATH),
@@ -270,6 +313,11 @@ def sections(lines):
     return out
 
 
+def title_case(term: str) -> str:
+    """The term as a heading writes it, each word with a capital: Checked Skill for checked skill."""
+    return " ".join(w[:1].upper() + w[1:] for w in term.split(" "))
+
+
 def same_term(text: str, term: str) -> bool:
     """Whether text is the term itself, its first letter in either case.
 
@@ -277,6 +325,39 @@ def same_term(text: str, term: str) -> bool:
     running text writes the same term in lowercase, as it writes the run record.
     """
     return text == term or (text[1:] == term[1:] and text[:1].lower() == term[:1].lower())
+
+
+class TermDef:
+    """A bullet that defines one or more bold terms: its labels, as written, backticks kept;
+    `tail`, where the text after the last label starts; and `end`, where the text after its dash starts."""
+
+    def __init__(self, labels, tail, end):
+        self.labels, self.tail, self.end = labels, tail, end
+
+
+def term_def(ln: str):
+    """Read a line such as `- **Term** — what it is`, or `- **A** and **B** — what they are`, as a
+    TermDef; None for any other line. Each `**...**` before the dash is a term, whatever text comes
+    between two of them, and the last one ends in white space and a dash, `-` or an em dash."""
+    if not ln.startswith("- **"):
+        return None
+    labels, pos = [], 2
+    while True:
+        close = ln.find("**", pos + 2)
+        if close < 0:
+            return None
+        label = ln[pos + 2:close]
+        if not label.strip():
+            return None
+        labels.append(label)
+        after = j = close + 2
+        while j < len(ln) and ln[j].isspace():
+            j += 1
+        if j > after and j < len(ln) and ln[j] in "-\u2014":
+            return TermDef(labels, after, j + 1)
+        pos = ln.find("**", after)
+        if pos < 0:
+            return None
 
 
 def opening_literal(tail: str) -> list:
@@ -290,24 +371,27 @@ def glossary_entries(lines, heading: str) -> dict:
     """The terms defined under the `# <heading>` section, outside fenced blocks: for each, its line
     and its definition - the bullet's text after the dash and its continuation lines, its spaces collapsed."""
     in_fence = fenced(lines)
-    entries, cur, term = {}, None, None
+    # A bullet that defines two terms gives both the same text, its continuation lines too.
+    entries, cur, terms = {}, None, []
     for i, ln in enumerate(lines):
         if in_fence[i]:
             continue
         m = TOP_HEAD.match(ln)
         if m:
-            cur, term = m.group(1).strip(), None
+            cur, terms = m.group(1).strip(), []
             continue
         if cur != heading:
             continue
-        d = TERM_DEF.match(ln)
+        d = term_def(ln)
         if d:
-            term = d.group(1).replace("`", "")
-            entries[term] = {"line": i + 1, "text": ln[d.end():].strip(), "code": "`" in d.group(1)}
-        elif term and ln.startswith("  ") and ln.strip():
-            entries[term]["text"] += " " + ln.strip()
+            terms = [label.replace("`", "") for label in d.labels]
+            for term, label in zip(terms, d.labels):
+                entries[term] = {"line": i + 1, "text": ln[d.end:].strip(), "code": "`" in label}
+        elif terms and ln.startswith("  ") and ln.strip():
+            for term in terms:
+                entries[term]["text"] += " " + ln.strip()
         else:
-            term = None
+            terms = []
     for e in entries.values():
         e["text"] = " ".join(e["text"].split())
     return entries
@@ -320,9 +404,10 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
     glossary = {s for s in set(secs) if "TERMINOLOGY" in s.upper()}
     # A term defined under CONFIGURATION is a definition the glossary does not own.
     in_config = [
-        {"term": m.group(1).replace("`", ""), "line": i + 1, "section": secs[i]}
+        {"term": label.replace("`", ""), "line": i + 1, "section": secs[i]}
         for i, ln in enumerate(lines)
-        if "CONFIGURATION" in secs[i].upper() and (m := TERM_DEF.match(ln))
+        if "CONFIGURATION" in secs[i].upper() and (d := term_def(ln))
+        for label in d.labels
     ]
     if not glossary:
         return {"has_glossary": False, "terms_defined_in_configuration": in_config}
@@ -331,18 +416,18 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
     for i, ln in enumerate(lines):
         if secs[i] not in glossary:
             continue
-        m = TERM_DEF.match(ln)
-        if not m:
+        d = term_def(ln)
+        if not d:
             continue
-        tail = ln.split("**", 2)[-1]
-        terms.append({
-            "term": m.group(1).replace("`", ""),
-            # A label in backticks, such as **`run step N`**, is a literal token: only inline code uses it.
-            "code_term": "`" in m.group(1),
-            "defined_at": i + 1,
-            "defined_in": secs[i],
-            "literals": opening_literal(tail),
-        })
+        for label in d.labels:
+            terms.append({
+                "term": label.replace("`", ""),
+                # A label in backticks, such as **`run step N`**, is a literal token: only inline code uses it.
+                "code_term": "`" in label,
+                "defined_at": i + 1,
+                "defined_in": secs[i],
+                "literals": opening_literal(ln[d.tail:]),
+            })
 
     def tags(i, ln, start, end):
         spans = [(c.start(), c.end()) for c in CODE_SPAN.finditer(ln)]
@@ -359,7 +444,13 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
                 rec = {"line": i + 1, "section": secs[i], "text": m.group(0), **tags(i, ln, m.start(), m.end())}
                 if t["code_term"] and not rec["backticked"] and not rec["fenced"]:
                     continue
-                same = same_term(m.group(1), t["term"])
+                same = same_term(m.group(1), t["term"]) or (
+                    HEADING_LINE.match(ln) is not None and m.group(1) == title_case(t["term"]))
+                # The title case of a term in quotation marks is a heading of another document, which
+                # gives each word a capital: it is no use of the term and no variant of it.
+                if not same and m.group(1) == title_case(t["term"]) and any(
+                        q.start() <= m.start() and m.end() <= q.end() for q in QUOTED.finditer(ln)):
+                    continue
                 # The words of a plain term in another case inside code are a code identifier, such as
                 # `{PLACEHOLDER}` for **placeholder**: criterion 4 never judges one, so it is no variant.
                 if not same and not t["code_term"] and (rec["backticked"] or rec["fenced"]):
@@ -397,7 +488,7 @@ def undefined_names(lines, secs, in_fence, region, template_terms, heading_names
     CONFIGURATION or anywhere else: a name of capitalised words, and a term the SKILL template defines
     for every skill. A name that a heading's words hold, of this file or of either template, names a
     section and not a thing; the frontmatter and the prompt examples are not searched."""
-    defined = [m.group(1).replace("`", "") for ln in lines if (m := TERM_DEF.match(ln))]
+    defined = [label.replace("`", "") for ln in lines if (d := term_def(ln)) for label in d.labels]
     headings = set(heading_names) | {m.group(2) for ln in lines if (m := SECTION_HEAD.match(ln))}
 
     def defines(name):
@@ -433,7 +524,7 @@ def undefined_names(lines, secs, in_fence, region, template_terms, heading_names
             words = m.group(1).split()
             while words and words[0] in NAME_DETERMINERS:
                 words.pop(0)
-            if words and words[-1] in ("Step", "Steps") and re.match(r"\s*\d", ln[m.end():]):
+            if words and words[-1] in ("Step", "Steps", "Prompt", "Prompts") and re.match(r"\s*\d", ln[m.end():]):
                 words.pop()
             if len(words) < 2:
                 continue
@@ -455,17 +546,27 @@ def working_dir(lines, secs, region, in_fence):
     starts = [i for i, c in enumerate(in_config) if c]
     config_lines = []
     for i in starts:
-        m = TERM_DEF.match(lines[i])
-        if not m or m.group(1).replace("`", "") not in WORKING_DIR_TERMS:
+        d = term_def(lines[i])
+        if not d:
             continue
         kinds = {k.lower() for k in WORKING_DIR_PATH.findall(lines[i])}
-        config_lines.append({
-            "line": i + 1,
-            "term": m.group(1).replace("`", ""),
-            # The path on the line tells the kind: temp for the Temp Dir, checkpoints for the Checkpoint Dir.
-            "kind": kinds.pop() if len(kinds) == 1 else "unknown",
-            "line_text": lines[i].strip(),
-        })
+        for label in d.labels:
+            if label.replace("`", "") not in WORKING_DIR_TERMS:
+                continue
+            config_lines.append({
+                "line": i + 1,
+                "term": label.replace("`", ""),
+                # The path on the line tells the kind: temp for the Temp Dir, checkpoints for the Checkpoint Dir.
+                "kind": next(iter(kinds)) if len(kinds) == 1 else "unknown",
+                "line_text": lines[i].strip(),
+                # The lines indented under it say what the directory holds, which criterion 1.15 compares.
+                "continuation": [
+                    {"line": k + 1, "line_text": lines[k].strip()}
+                    for k in range(i + 1, len(lines))
+                    if in_config[k] and lines[k].startswith("  ") and lines[k].strip()
+                    and all(lines[j].startswith("  ") and lines[j].strip() for j in range(i + 1, k + 1))
+                ],
+            })
 
     names, paths = [], []
     if starts:
@@ -564,7 +665,7 @@ def dataflow(lines, in_fence, steps, path):
                 k = next(k for k in range(len(DFD_SHAPES)) if m.group(f"q{k}") is not None or m.group(f"u{k}") is not None)
                 label = m.group(f"q{k}") if m.group(f"q{k}") is not None else m.group(f"u{k}")
                 nodes.setdefault(m.group("id"), {
-                    "label": label.strip(), "shape": DFD_SHAPES[k][0], "kind": DFD_SHAPES[k][1], "line": i + 1,
+                    "label": mermaid_text(label.strip()), "shape": DFD_SHAPES[k][0], "kind": DFD_SHAPES[k][1], "line": i + 1,
                 })
             for a, b, arrow in mermaid_edges(MERMAID_NODE.sub(lambda m: m.group("id"), raw)):
                 l, r = arrow.group("l"), arrow.group("r")
@@ -806,11 +907,17 @@ def files_each_step_uses(lines, in_fence, headings) -> dict:
 
 def readme_content_in_skill_md(lines, in_fence) -> dict:
     """What SKILL.md still holds that belongs in README.md - a Dataflow or Steps at a Glance heading, a
-    Purpose line, the paragraph that introduces the Purposes - and every link it makes to README.md."""
-    found, links = [], []
+    Purpose line, the paragraph that introduces the Purposes, a bold sentence that answers the
+    scripted-versus-not rule - and every link it makes to README.md.
+
+    A bold span with the word script, outside the glossary and CONFIGURATION, is such a sentence, as
+    **No script for this step**; a condition, as **If the script exits `2`**, is not."""
+    found, links, top = [], [], ""
     for i, ln in enumerate(lines):
         if in_fence[i]:
             continue
+        if m := TOP_HEAD.match(ln):
+            top = m.group(1).strip().upper()
         kind = None
         if (m := TOP_HEAD.match(ln)) and m.group(1).strip() in README_SECTIONS:
             kind = "heading"
@@ -818,11 +925,29 @@ def readme_content_in_skill_md(lines, in_fence) -> dict:
             kind = "purpose"
         elif PURPOSE_INTRO.search(ln):
             kind = "purpose intro"
+        elif top and "TERMINOLOGY" not in top and "CONFIGURATION" not in top and any(
+                SCRIPT_WORD.search(b.group(1)) and not b.group(1).startswith("If ") for b in BOLD_SPAN.finditer(ln)):
+            kind = "scripted rule"
         if kind:
             found.append({"line": i + 1, "kind": kind, "line_text": ln.strip()[:400]})
         if README_LINK.search(ln):
             links.append({"line": i + 1, "line_text": ln.strip()[:400]})
     return {"found": found, "links_to_readme": links}
+
+
+def other_header_quotes(skill_dir: Path, dep, dep_config) -> list:
+    """The header quote of each Markdown file of the skill other than README.md - a reference, a template, a
+    twin - with the status depends_on.py check gives each dependency: what criterion 1.13 reads besides the
+    README's, since a reference that records a file that changed is as stale as a README that does."""
+    out = []
+    for f in sorted(skill_dir.rglob("*.md")):
+        rel = f.relative_to(skill_dir)
+        if rel.as_posix() == "README.md" or any(part in SKIP_DIRS for part in rel.parts[:-1]):
+            continue
+        quote = header_quote(f, dep, dep_config)
+        if quote.get("entries") or quote.get("error"):
+            out.append({"file": rel.as_posix(), **quote})
+    return out
 
 
 def readme(skill_dir: Path, name: str, steps, required: list, dep, dep_config):
@@ -1004,6 +1129,41 @@ def frontmatter(text: str, lines, skill_name: str) -> dict:
     }
 
 
+SCRIPT_SUFFIXES = (".py", ".js", ".sh", ".ps1")
+
+
+def script_step_references(skill_dir: Path, lines) -> list:
+    """Each script of the skill whose text names a Step N, with every such line, and the steps of SKILL.md whose
+    section names the script: what criterion 1.19 compares, since a script keeps a step number that a renumbering
+    of the steps leaves behind, as a docstring that says Step 5 where Step 6 runs the script."""
+    run_by, cur = {}, None
+    for ln in lines:
+        if m := STEP_HEAD.match(ln):
+            cur = int(m.group(1))
+            continue
+        if TOP_HEAD.match(ln):
+            cur = None
+        if cur is not None:
+            for w in re.findall(r"[\w.-]+(?:" + "|".join(re.escape(x) for x in SCRIPT_SUFFIXES) + r")\b", ln):
+                run_by.setdefault(w, set()).add(cur)
+    out = []
+    for d in (skill_dir / "scripts", skill_dir):
+        if not d.is_dir():
+            continue
+        for f in sorted(d.iterdir()):
+            if f.suffix not in SCRIPT_SUFFIXES or not f.is_file():
+                continue
+            refs = [
+                {"line": i, "ref": r.group(0), "line_text": ln.strip()[:400]}
+                for i, ln in enumerate(f.read_text(encoding="utf-8", errors="replace").split("\n"), 1)
+                for r in STEP_REF.finditer(ln)
+            ]
+            if refs:
+                out.append({"script": f.name, "file": f.relative_to(skill_dir).as_posix(),
+                            "run_by_steps": sorted(run_by.get(f.name, ())), "step_references": refs})
+    return out
+
+
 def scan(path: Path, group: str, name: str, required: list, readme_required: list, root: Path,
          dep, dep_config, group_scripts: set, template_terms: dict, heading_names: set) -> dict:
     text = path.read_text(encoding="utf-8")
@@ -1038,7 +1198,9 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
                 forward_refs.append(ref)
 
     readme_facts, readme_lines, readme_fence = readme(path.parent, name, steps, readme_required, dep, dep_config)
+    script_steps = script_step_references(path.parent, lines)
     readme_facts["readme_content_in_skill_md"] = readme_content_in_skill_md(lines, in_fence)
+    readme_facts["other_header_quotes"] = other_header_quotes(path.parent, dep, dep_config)
 
     def collect(pattern):
         out = []
@@ -1064,8 +1226,21 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
     for i, ln in enumerate(lines, 1):
         for m in MD_LINK.finditer(ln):
             target = m.group(1).split("#")[0].replace("\\", "/")
-            if not (root / target).exists():
+            if target.startswith("{"):
+                try:
+                    target = dep.PLACEHOLDER_RE.sub(lambda k: dep.lookup(dep_config, k.group(1)), target)
+                except dep.Fault:
+                    broken_links.append({"line": i, "target": m.group(1)})
+                    continue
+            found = Path(target) if Path(target).is_absolute() else root / target
+            if not found.exists():
                 broken_links.append({"line": i, "target": m.group(1)})
+    stubs = sorted(p.name for d in (path.parent / "scripts", path.parent) if d.is_dir() for p in d.glob("*.py")
+                   if is_stub(p.read_text(encoding="utf-8", errors="replace")))
+    # A link that writes the root of its skill group literally, as skill-groups/common/...: it resolves only in a
+    # workspace that holds the group at that path.
+    literal_links = [{"line": i, "target": m.group(1), "line_text": ln.strip()[:400]}
+                     for i, ln in enumerate(lines, 1) for m in MD_LINK.finditer(ln) if not m.group(1).startswith("{")]
 
     return {
         "skill": name,
@@ -1087,6 +1262,7 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             "forward_references": forward_refs,
             "other_document_steps": other_document_steps,
             "working_dir": working_dir(lines, secs, region, in_fence),
+            "script_step_references": script_steps,
         },
         "config_shape": {
             "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if "config.yaml" in ln],
@@ -1094,6 +1270,7 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             "absolute_paths": collect(ABS_PATH),
             "unc_paths": collect(UNC_PATH),
             "literal_github_paths": collect(GITHUB_PATH),
+            "literal_group_links": literal_links,
             "placeholders": {
                 key: [i for i, ln in enumerate(lines, 1) if key in ln]
                 for key in ("{wikiDir}", "{vaultName}", "{skillGroups")
@@ -1109,6 +1286,7 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             # A script of a skill group, such as common/scripts/depends_on.py, is not missing.
             "scripts_named_but_missing": sorted(n for n in named if n not in on_disk and n not in group_scripts),
             "scripts_on_disk_not_named": sorted(n for n in on_disk if n not in named),
+            "scripts_that_are_stubs": stubs,
         },
         "readme_shape": readme_facts,
         "terminology": terminology(lines, secs, in_fence, region, template_terms, heading_names),
@@ -1154,7 +1332,7 @@ def main():
     ap.add_argument("--skill", action="append", required=True, help="skill name; repeat per skill")
     ap.add_argument("--run-number", required=True,
                     help="the Run Number of the run, {yymmdd}.{N}; the facts file is facts.yaml in the Working Dir of the run, "
-                         "the Temp Dir temp/check-skill/{yymmdd}.{N}/ under the workspace root")
+                         "the Checkpoint Dir checkpoints/check-skill/{yymmdd}.{N}/ under the workspace root")
     ap.add_argument("--template", required=True, help="path to SKILL-tmp.md; its headings are the reference (relative: from the workspace root)")
     ap.add_argument("--readme-template", required=True,
                     help="path to README-tmp.md; its # and ## headings are the reference for README.md")
@@ -1218,8 +1396,8 @@ def main():
     if not docs:
         return 1
 
-    # The Working Dir of the run, a Temp Dir; the skill does not remove it.
-    facts_path = root / "temp" / "check-skill" / args.run_number / "facts.yaml"
+    # The Working Dir of the run, a Checkpoint Dir; the skill does not remove it.
+    facts_path = root / "checkpoints" / "check-skill" / args.run_number / "facts.yaml"
     facts_path.parent.mkdir(parents=True, exist_ok=True)
     facts_path.write_text(
         yaml.safe_dump_all(docs, sort_keys=False, allow_unicode=True, width=4096),

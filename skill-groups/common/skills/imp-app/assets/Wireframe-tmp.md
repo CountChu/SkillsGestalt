@@ -61,7 +61,7 @@ Each with what it carries.
 # 6 Defects
 
 What the scan found that the page should not do, or does wrongly.
-An element that shows a wrong value is still an element: it is listed in 1 **and** here, and the same defect is written into the design document's Specification.
+An element that shows a wrong value is still an element: it is listed in 1 **and** here, and the same defect is written into the design document's Defects.
 
 | Defect | Where | Observed | Which document must change |
 |--------|-------|----------|----------------------------|

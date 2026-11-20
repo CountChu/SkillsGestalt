@@ -1,8 +1,21 @@
 # Task 7 - 決定如何處理 gen-rsdc-skill 與 chinese 的 Dataflow 揭露的多寫入者與往回讀取
 
-**Status**：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
-**Raised**：2026-10-09，為 gen-rsdc-skill 的 SKILL.md 加上 `# Dataflow` 後，用 check-skill 的 `scan_skill.py` 檢查時發現。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+
+**Goal**：
+- 決定如何處理 `scan_skill.py` 在 gen-rsdc-skill 與 chinese 的 Dataflow 報出的多寫入者與讀取較後寫入，讓「寫 → 審查 → 檢查並修正」與就地修改的 workflow 不再被報成 issue，真正的問題仍會被報出。
+  - 依決定改規則（DFD.md、標準）、check-skill 的掃描器與判準、SKILL template、兩份 RSDC template 與兩個 skill 的 `# Dataflow`，EN 與 twin 一起改。
+
+**Raised**：
+- 2026-10-09，為 gen-rsdc-skill 的 SKILL.md 加上 `# Dataflow` 後，用 check-skill 的 `scan_skill.py` 檢查時發現。
+
+**Depends on**：
+- —
+
+**Related**：
+
+- —
 
 ## 1. 背景
 
@@ -31,9 +44,26 @@
 
 ## 2. 結論
 
+- 採用選項 1 的變體：不新增圖上的標記，用圖上本來就有的雙向箭頭區分；後面的寫入者讀了再改是依序編輯，不是缺陷，第一個寫入者也讀取的 record 在執行前就存在。
+- DFD.md 新增「不算缺陷：依序編輯的 record」，標準的 261010 changelog 新增 **A record edited in turn is not a second writer.**
+- `scan_skill.py` 的 `dataflow()` 新增 `records_edited_in_turn` 與 `records_read_as_found`，`multi_writer_records` 只列被覆寫的 record；`checking-criteria.md` 第 6 節第 4、6 項與 check-skill 的 `SKILL.md` 跟著改。
+- SKILL template、gen-rsdc-skill 與 chinese 的 `# Dataflow` 開頭那句、chinese 的圖例，以及兩份 RSDC template 的多寫入者缺陷段落都跟著改；四份 template 的依賴指紋重新記下。
+- 驗證通過：gen-rsdc-skill 的多寫入者與讀取較後寫入從 2 與 14 變成 0 與 0，chinese 從 1 與 6 變成 0 與 0；反向測試仍抓得到只寫不讀的第二個寫入者與 forward reference。
+- 留下的問題：
+  - `records_read_as_found` 不能確認 record 真的在執行前就存在，寫進判準，由 check-skill 判斷。
+  - InvestForge 的 StopPriceChecker-RSDC 的 Check Table「兩個寫入者」要重新判斷。
+  - gen-rsdc-skill 圖例引用 SkillCompiler-RSDC 的 §2.3，重寫後會 stale，沒有處理。
+- 來源：Status、「背景」的評估、「收集的資料」的「做了什麼」、「要做的」的「留下的」與「驗證」；沒有以 `task 7:` 開頭的 commit。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
 **編號**：這一節寫成之後，gen-rsdc-skill 新增了 Step 1 - Check the RSDC Template Against the Standard（2026-10-09），原 Step 1–10 改為 Step 2–11。
 下文的 step 編號是改號之前的；`scan_skill.py` 現在印出新編號，問題本身沒有變——新的 Step 1 只讀 RSDC standard 與 RSDC template。
@@ -46,9 +76,9 @@
 **併入 chinese skill（2026-10-10）**：為 [chinese skill](../skill-groups/common/skills/chinese/SKILL.md) 加上 `# Dataflow` 後，`scan_skill.py` 報出同樣兩類問題，原因也相同：
 
 - `multi_writer_records`：TW twin——Step 2 - Translate into the TW Twin 寫出它，Step 3 - Parity Check 檢查不通過時就地修正它（「寫 → 檢查並修正」的循環）。
-- `reads_of_later_writes`，兩處（就地修改既有的檔案）：keep-English list——Step 1 讀取，Step 2 才在其中新增術語；TW twin——Step 2 覆寫前讀取舊檔，只為了保留標題的 `（繁體中文）` 後綴，Step 3 之後再修正它。
+- `reads_of_later_writes`，兩處（就地修改既有的檔案）：keep-English list——Step 1 讀取，Step 2 才在其中新增 term；TW twin——Step 2 覆寫前讀取舊檔，只為了保留標題的 `（繁體中文）` 後綴，Step 3 之後再修正它。
 - chinese 的圖例最後一行已照實寫明這三處（"Both records are changed in place…"）。
-  這裡若決定修訂規則（選項 1），那一行要跟著改，或換成規則要求的標記；若決定改 workflow（選項 2），chinese 能消掉的只有 Step 1 那一處——把 Step 1 清冊的第 8 項（散文用到哪些 keep-English 術語）移到 Step 2，Step 1 就不必讀清單——另外兩處就是就地覆寫與檢查並修正本身，消不掉。
+  這裡若決定修訂規則（選項 1），那一行要跟著改，或換成規則要求的標記；若決定改 workflow（選項 2），chinese 能消掉的只有 Step 1 那一處——把 Step 1 清冊的第 8 項（散文用到哪些 keep-English term）移到 Step 2，Step 1 就不必讀清單——另外兩處就是就地覆寫與檢查並修正本身，消不掉。
 - 重現時不必借別的 workspace 的 config：臨時寫一份只有 `skillGroups: {common: <workspace>/.github/common}` 的 config 給 `--config` 即可。
   但 `scan_skill.py` 以 config 所在的目錄當作 workspace 根目錄來解析連結，臨時 config 放在別處時，`broken_github_links` 會把 `.github/...` 的連結誤報為斷掉。
 
@@ -75,8 +105,16 @@
   - `checking-criteria.md` 與 tw 的第 6 節第 4、6 項：覆寫是 issue；依序編輯不是，只判斷重跑第一個寫入者會怎樣（沒有說明是 recommendation）；`records_read_as_found` 要確認那份 record 在執行前就存在，否則仍是 issue。
   - `SKILL.md` 與 tw 列出 dataflow 事實的那一句，補上兩個新事實。
 - **SKILL template**（`templates/SKILL-tmp.md` 與 tw）`# Dataflow` 開頭的那句，「有兩個寫入者的 record」改為「被較後 step 覆寫的 record」；gen-rsdc-skill 與 chinese 的 `# Dataflow` 抄了同一句，一併改；chinese 圖例的最後一個項目，把「TW twin 有兩個寫入者」改為「依序編輯」，並說明每個寫入者也讀取它所改的 record。
-- **兩份 RSDC 範本**（Skill-System 與 App，EN 與 tw）：一份 record 有多個寫入者的缺陷段落，改為「第二個寫入者不先讀取它」才是缺陷；Skill-System 範本的指示行同步。
-  四份檔案記下的 `[[RSDC-Standard]]` 與 `[[DFD]]` 指紋，讀完變動、確認範本仍然成立之後，用 `depends_on.py record` 重新記下。
+- **兩份 RSDC template**（Skill-System 與 App，EN 與 tw）：一份 record 有多個寫入者的缺陷段落，改為「第二個寫入者不先讀取它」才是缺陷；Skill-System template 的指示行同步。
+  四份檔案記下的 `[[RSDC-Standard]]` 與 `[[DFD]]` 指紋，讀完變動、確認 template 仍然成立之後，用 `depends_on.py record` 重新記下。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
@@ -95,13 +133,13 @@
 
 - 規則：`.github/common/references/DFD.md` 與 tw；`.github/common/references/RSDC-Standard.md` 與 tw（記版本）；`.github/common/skills/check-skill/references/checking-criteria.md` 與 tw 的第 6 節。
 - 檢查：`.github/common/skills/check-skill/scripts/scan_skill.py` 的 `dataflow()`（`multi_writer_records`、`reads_of_later_writes`）。
-- 範本：SKILL template（`.github/common/templates/SKILL-tmp.md` 與 tw）`# Dataflow` 的開頭段落，說這張圖要讓「有兩個寫入者的 record……或讀取較後 step 所寫之物的 step」一眼就看得出來；規則修訂的話，這句要跟著改。
+- template：SKILL template（`.github/common/templates/SKILL-tmp.md` 與 tw）`# Dataflow` 的開頭段落，說這張圖要讓「有兩個寫入者的 record……或讀取較後 step 所寫之物的 step」一眼就看得出來；規則修訂的話，這句要跟著改。
 - skill：gen-rsdc-skill 的 `SKILL.md` 與 tw 的 `# Dataflow`；選 2 的話還有 Step 3–9。
   chinese 的 `SKILL.md` 與 tw 的 `# Dataflow`（圖例的最後一行）；選 2 的話還有它的 Step 1 與 Step 2。
   日後其他有檢查並修正循環、或會就地修改檔案的 skill 加上 Dataflow 時，也會遇到同樣的問題。
 
 **另一件相關的小事**：gen-rsdc-skill 的 Dataflow 圖例引用 [SkillCompiler-RSDC](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) §2.3 *Dataflow*（Step 1、9 畫成雙邊框，因為它們執行的 Source Scanner 屬於 SkillCompiler 這個 RSDC system）。
-SkillCompiler-RSDC 還是舊格式；用現在的 RSDC 範本重寫後，Dataflow 會是 2.2，這個引用就過期了，而目前沒有任何檢查會發現。
+SkillCompiler-RSDC 還是舊格式；用現在的 RSDC template 重寫後，Dataflow 會是 2.2，這個引用就變成 stale 了，而目前沒有任何檢查會發現。
 
 留下的：
 
@@ -117,36 +155,69 @@ SkillCompiler-RSDC 還是舊格式；用現在的 RSDC 範本重寫後，Dataflo
 - 重跑 `scan_skill.py`：gen-rsdc-skill 原本 2 筆多寫入者、14 筆讀取較後寫入，現在 0 與 0，另列 2 筆依序編輯的 record 與 1 筆原本樣子的讀取；chinese 原本 1 筆與 6 筆，現在 0 與 0，另列 1 筆依序編輯與 3 筆原本樣子的讀取。
   其餘所有 skill 掃描不出錯，也沒有新增的 Dataflow 問題。
 - 反向測試（合成的 skill）：兩個只寫不讀的寫入者仍被列為 `multi_writer_records`；先只寫的建立者加上雙向箭頭的編輯者，列為依序編輯；在建立者之前讀取的 step 仍被列為 `reads_of_later_writes`。
-- 用範本填的樣本：single PASS（29 項）、pair PASS（13 項）；所有改過的雙語檔，chinese parity 的結果與 HEAD 相同；`scan_source.py` 對 gen-rsdc-skill、chinese、check-skill 都 valid；`depends_on.py check` 四份範本全部 UNCHANGED。
+- 用 template 填的樣本：single PASS（29 項）、pair PASS（13 項）；所有改過的雙語檔，chinese parity 的結果與 HEAD 相同；`scan_source.py` 對 gen-rsdc-skill、chinese、check-skill 都 valid；`depends_on.py check` 四份 template 全部 UNCHANGED。
 
-## 6. 與其他 task 的關係
-
-—
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-18
-
-- 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
-
-### 2026-10-16
-
-- 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
-
-### 2026-10-10
-
-- 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
-- DFD.md、RSDC-Standard.md、check-skill、SKILL template 與兩份 RSDC 範本依此修改，EN 與 tw 一起改。
-- 重跑 scan_skill.py 與反向測試，gen-rsdc-skill 與 chinese 的多寫入者及讀取較後寫入都歸零。
+## 7. 日誌
 
 ### 2026-10-09
 
-- 提出：為 gen-rsdc-skill 的 SKILL.md 加上 Dataflow 後，用 scan_skill.py 檢查時發現多寫入者與往回讀取的問題。
+#### 當天摘要
+
+- 提出
+  - 提出：為 gen-rsdc-skill 的 SKILL.md 加上 Dataflow 後，用 scan_skill.py 檢查時發現多寫入者與往回讀取的問題。
+
+#### 當天成果
+
+- 狀態：尚未開始——提出，還沒決定如何處理多寫入者與往回讀取。
+
+### 2026-10-10
+
+#### 當天摘要
+
+- 決定
+  - 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+- 改規則、check-skill 與 template
+  - DFD.md、RSDC-Standard.md、check-skill、SKILL template 與兩份 RSDC 範本依此修改，EN 與 tw 一起改。
+- 驗證
+  - 重跑 scan_skill.py 與反向測試，gen-rsdc-skill 與 chinese 的多寫入者及讀取較後寫入都歸零。
+
+#### 當天成果
+
+- 狀態：完成——採用選項 1 的變體，規則、check-skill 與 template 都已改，gen-rsdc-skill 與 chinese 的多寫入者及讀取較後寫入都歸零。
+
+### 2026-10-16
+
+#### 當天摘要
+
+- 重排格式
+  - 依 `tasks/CLAUDE.md` 的格式重排成六章，內容沒有改。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 改連結
+  - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。

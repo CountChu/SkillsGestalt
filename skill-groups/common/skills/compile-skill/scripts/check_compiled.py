@@ -1,7 +1,7 @@
 """Check a compiled skill.py against the interface contracts of the compile-skill design document.
 
 This is the design document's Contract Checker, as this skill implements it: its command-line
-contract is section 2.7 (CLI), and the order of its checks section 3.2
+contract is section 2.8 (CLI), and the order of its checks section 3.4
 (Execution Flow).
 
 Every run of the script happens in a fresh, empty temporary directory outside the workspace - so
@@ -9,13 +9,18 @@ no workspace config.yaml can be found from it, the isolated test that run-data-r
 the system's temporary directory - with nothing on stdin, and no deterministic step
 is asked to do its real work: only --help, --export-schema, an unknown step identifier, each
 cognitive step's handoff, and each deterministic interactive step with its required arguments
-left out. The script's own directory must be unchanged afterwards. Each temporary directory this
-checker makes is removed by its full path when the check ends, also when it fails.
+left out. The script's own directory must be unchanged afterwards. A copy of the script whose
+SKILL.md has been changed is then run twice, with --export-schema and with its first step, from
+an empty directory of its own: each run must end as stale, and leave that directory empty and the
+copy's directory unchanged but for that SKILL.md (sections 2.4 and 2.8). Each temporary directory
+this checker makes is removed by its full path when the check ends, also when it fails.
 
 Before anything runs, the source fingerprint the script records (SOURCE_SHA256) is compared with
-the Skill Source as it is now, read by parsing the file rather than importing it (section 2.4,
-Naming and Data Structures). A missing or different fingerprint means the script is
-stale, and nothing else is checked: a stale script is recompiled, never fixed (section 2.7, CLI).
+the Skill Source as it is now, read by parsing the file rather than importing it (section 2.5,
+Naming and Data Structures), or from the file's tokens when it does not parse, so that a stale
+script with a syntax error is still found stale. A missing or different fingerprint means the
+script is stale, and nothing else is checked, not even whether it parses: a stale script is
+recompiled, never fixed (section 2.8, CLI).
 
 A relative --source or --script is read from the root of the workspace, as scan_source.py's
 from_root() reads it: the nearest directory, from the current directory up, whose config.yaml has
@@ -23,7 +28,8 @@ skillGroups. An absolute path is read as given, after a leading ~ is expanded.
 
 Exit codes: 0 every check passed, 1 at least one failed, 2 the Skill Source is INVALID, 4 the
 Compiled Script is stale - 4 rather than 3, which is the Compiled Script's own handoff code - and
-64 no verdict: the command was malformed, or a file it names is missing or cannot be read.
+64 no verdict: the command was malformed, or a file it names is missing or cannot be read as
+UTF-8 text.
 
 Usage:
     python check_compiled.py --source <skills-root>/skills/<name>/SKILL.md --script <skills-root>/skills/<name>/skill.py
@@ -31,12 +37,14 @@ Usage:
 from __future__ import annotations
 
 import ast
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import tokenize
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
@@ -44,15 +52,15 @@ from pathlib import Path
 
 from scan_source import INVALID_EXIT, NO_VERDICT_EXIT, NoWorkspace, Parser, from_root, scan
 
-REFUSAL_EXIT = 2  # design document section 2.7, CLI: a refusal before any work
-HANDOFF_EXIT = 3  # design document section 2.7, CLI: the dedicated handoff status code
-STALE_EXIT = 4  # the stale code: this checker's verdict, and what a stale skill.py itself exits with (design document 2.7)
+REFUSAL_EXIT = 2  # design document section 2.8, CLI: a refusal before any work
+HANDOFF_EXIT = 3  # design document section 2.8, CLI: the dedicated handoff status code
+STALE_EXIT = 4  # the stale code: this checker's verdict, and what a stale skill.py itself exits with (design document 2.8)
 HANDOFF_TEXT = "This step is a cognitive task and cannot be processed by this system."
 TYPES = ("deterministic_automated", "cognitive_automated", "deterministic_interactive", "cognitive_interactive")
 COGNITIVE = {"cognitive_automated", "cognitive_interactive"}
 STEP_KEYS = ("id", "name", "type", "description", "arguments")
 ARG_KEYS = ("name", "required", "type", "description")
-ARG_TYPES = ("string", "integer", "number", "boolean", "path")  # design document section 2.4: an argument's data type
+ARG_TYPES = ("string", "integer", "number", "boolean", "path")  # design document section 2.5: an argument's data type
 BLOCKING_CLICK = {"prompt", "confirm", "pause", "getchar", "edit", "password_option", "confirmation_option"}
 UNKNOWN_STEP = "no-such-step"
 
@@ -164,6 +172,45 @@ def recorded(tree: ast.Module, name: str) -> str | None:
     return None
 
 
+def recorded_in_tokens(text: str, name: str) -> str | None:
+    """What recorded() reads, from a script that does not parse: the string literal that the first
+    line opening with `NAME =` or `NAME: <annotation> =` at column 0 assigns, read from its tokens.
+
+    The tokens are read up to the first error, so a fingerprint above a syntax error is still found,
+    and a line inside a string or a comment is never taken for one. A NUL is read as a space,
+    because the tokenizer of Python 3.12 and later stops at one.
+    """
+    tokens: list[tokenize.TokenInfo] = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text.replace("\0", " ")).readline):
+            tokens.append(token)
+    except (tokenize.TokenError, SyntaxError):  # an IndentationError is a SyntaxError
+        pass
+    lines: list[list[tokenize.TokenInfo]] = [[]]
+    for token in tokens:
+        if token.type in (tokenize.NEWLINE, tokenize.NL, tokenize.ENDMARKER):
+            lines.append([])
+        elif token.type not in (tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT):
+            lines[-1].append(token)
+    for line in lines:
+        if not line or line[0].type != tokenize.NAME or line[0].string != name or line[0].start[1] != 0:
+            continue
+        ops = [t.string if t.type == tokenize.OP else "" for t in line]
+        if len(line) < 2 or ops[1] not in ("=", ":"):
+            continue  # not an assignment to NAME, such as `NAME += ...` or `NAME.upper()`: recorded() skips it too
+        if "=" not in ops:
+            return None  # an annotation with no value, which recorded() reads as no string
+        value = line[ops.index("=") + 1:]
+        if len(value) != 1 or value[0].type != tokenize.STRING:
+            return None
+        try:
+            literal = ast.literal_eval(value[0].string)
+        except (ValueError, SyntaxError):
+            return None
+        return literal if isinstance(literal, str) else None
+    return None
+
+
 def iso_with_offset(value: str | None) -> bool:
     if not value:
         return False
@@ -253,21 +300,32 @@ def main() -> int:
     if not script.is_file():
         print(f"STOP: no Compiled Script at {script}")
         return NO_VERDICT_EXIT
+    try:
+        text = script.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"STOP: cannot read {args.script}: {exc}")
+        return NO_VERDICT_EXIT
 
     c = Checker()
     c.check("interpreter is Python 3.10+", sys.version_info >= (3, 10), sys.version.split()[0])
 
+    # design document 3.4: the recorded fingerprint comes first, even when the script does not parse,
+    # because a stale script is recompiled, not corrected (2.8)
+    tree: ast.Module | None = None
+    unparsed = ""
     try:
-        tree = ast.parse(script.read_text(encoding="utf-8-sig"), filename=str(script))
-    except SyntaxError as exc:
-        c.check("script parses", False, f"L{exc.lineno}: {exc.msg}")
-        print(f"\n{len(c.failures)} failure(s)")
-        return 1
+        tree = ast.parse(text, filename=str(script))
+    except (SyntaxError, ValueError) as exc:  # a NUL raises ValueError before Python 3.12
+        unparsed = f"L{exc.lineno}: {exc.msg}" if isinstance(exc, SyntaxError) and exc.lineno else str(exc)
 
-    recorded_sha = recorded(tree, "SOURCE_SHA256")
-    compiled_at = recorded(tree, "COMPILED_AT")
+    if tree is not None:
+        recorded_sha, compiled_at = recorded(tree, "SOURCE_SHA256"), recorded(tree, "COMPILED_AT")
+    else:
+        recorded_sha, compiled_at = recorded_in_tokens(text, "SOURCE_SHA256"), recorded_in_tokens(text, "COMPILED_AT")
     fresh = recorded_sha is not None and recorded_sha == source.fingerprint
-    if recorded_sha is None:
+    if recorded_sha is None and tree is None:
+        why = "it does not parse, and no SOURCE_SHA256 string literal can be read from it"
+    elif recorded_sha is None:
         why = "it records no SOURCE_SHA256 string literal"
     else:
         why = (f"the Skill Source changed after {compiled_at or 'an unrecorded time'} "
@@ -276,6 +334,10 @@ def main() -> int:
     if not fresh:
         print(f"\nSTOP: the Compiled Script is stale - {why}. Recompile it; never rewrite its fingerprint by hand.")
         return STALE_EXIT
+    if tree is None:
+        c.check("script parses", False, unparsed)
+        print(f"\n{len(c.failures)} failure(s)")
+        return 1
     c.check("COMPILED_AT is an ISO 8601 date-time with a UTC offset", iso_with_offset(compiled_at), repr(compiled_at))
 
     c.check("CLI is built with click", imports_click(tree))
@@ -333,7 +395,7 @@ def main() -> int:
                 heads = [int(s["id"].split(".", 1)[0]) for s in steps if s["id"].split(".", 1)[0].isdigit()]
                 c.check("Step Actions are in source order", heads == sorted(heads))
 
-                # design document 2.5: a program a Deterministic step runs is called, never rewritten
+                # design document 2.6: a program a Deterministic step runs is called, never rewritten
                 det_heads = {s["id"].split(".", 1)[0] for s in steps if str(s.get("type", "")).startswith("deterministic_")}
                 text = script.read_text(encoding="utf-8-sig")
                 uncalled = [f"Step {st.id}: {name}" for st in source.steps if st.id in det_heads
@@ -365,19 +427,26 @@ def main() -> int:
         left = sorted(str(p.relative_to(cwd)) for p in cwd.rglob("*"))
         c.check("no run wrote into its working directory", not left, ", ".join(left[:5]))
 
-        # design document 2.7: a stale script refuses every invocation itself, with the stale code
+        # design document 2.8: a stale script refuses every invocation itself, with the stale code;
+        # 2.4: and its refusal writes nothing, neither where it runs nor beside itself
         steps_ = schema.get("steps") if isinstance(schema, dict) else None
         first_id = steps_[0].get("id", "0") if isinstance(steps_, list) and steps_ and isinstance(steps_[0], dict) else "0"
-        with isolated_dir("compile-skill-stale-") as stale_tmp:
+        with isolated_dir("compile-skill-stale-") as stale_tmp, isolated_dir("compile-skill-stale-run-") as stale_cwd:
             copy = stale_tmp / script.parent.name
             shutil.copytree(script.parent, copy, ignore=shutil.ignore_patterns("__pycache__"))
             src_copy = copy / "SKILL.md"
             src_copy.write_text(src_copy.read_text(encoding="utf-8-sig") + "\n<!-- changed after compiling -->\n", encoding="utf-8")
+            copied = snapshot(copy)
             for argv in (["--export-schema"], ["--step", str(first_id)]):
-                proc = run(copy / script.name, argv, cwd, args.timeout)
+                proc = run(copy / script.name, argv, stale_cwd, args.timeout)
                 ok = proc is not None and proc.returncode == STALE_EXIT and not proc.stdout.strip()
                 c.check(f"a stale script refuses {' '.join(argv)} with exit {STALE_EXIT} and empty stdout", ok,
                         "" if ok else said(proc))
+            left = sorted(str(p.relative_to(stale_cwd)) for p in stale_cwd.rglob("*"))
+            now = snapshot(copy)
+            changed = sorted(k for k in copied.keys() | now.keys() if copied.get(k) != now.get(k))
+            wrote = [f"{where}: {', '.join(paths[:5])}" for where, paths in (("where it ran", left), ("in its directory", changed)) if paths]
+            c.check("no stale run wrote anything", not wrote, "; ".join(wrote))
 
     after = snapshot(script.parent)
     changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))

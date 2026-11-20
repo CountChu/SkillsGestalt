@@ -19,6 +19,14 @@ Each skill uses these terms with the same definition.
 - **Run record** — the file that records the time and the model of each step of one run.
   The analysis of the efficiency of a skill uses it.
 
+# DEDICATED TERMINOLOGY
+
+The terms that only this skill uses.
+
+- **Daily note** — the note of one day that the write-note skill writes, and that this skill makes when it is not there.
+- **Recently-added-files data** — the `data.json` of the recently-added-files plugin of Obsidian, which lists the files that were added to the wiki vault.
+- **New Notes section** — the section `## <N>. New Notes` of the **Daily note**, with one `Note:` line for each new file.
+
 # CONFIGURATION
 
 The values that this skill uses in a run.
@@ -26,32 +34,31 @@ The values that this skill uses in a run.
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
-- **Tag database** — `database\tags.yaml` at the root of the workspace, which gives the approved tags.
 - **Recently-added-files data** — `{wikiDir}\.obsidian\plugins\recently-added-files\data.json`, or the path that the prompt gives.
-  Step 1 reads its `recentFiles.newFiles`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\write-note-new-files\{yymmdd}.{N}.yaml`.
-- **Note file** — `{wikiDir}\write-note\note-{yyMMdd}-{day}.md`.
-  Step 2 makes it, or writes its New Notes section.
+- **Daily note** — `{wikiDir}\write-note\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
+- Run the workflow one step at a time, and show the number of each step.
+- **This skill has no `run step N` selector — every run is a whole run.**
+- **This skill produces neither an MD report nor step files.**
+  It changes the **Daily note**, and writes the run record of each run.
 - This skill only **reads** the Obsidian recently-added-files `data.json` and **edits the target daily note**.
   It must not modify `data.json` and must not call any ADO write API.
-- Follow the [write-note](skill-groups/common/skills/write-note/SKILL.md) conventions for the daily-note header and section numbering (`## <N>. <Title>`).
+- Follow the [write-note]({skillGroups.common}/skills/write-note/SKILL.md) conventions for the daily-note header and section numbering (`## <N>. <Title>`).
   For the `Note:` line, **prefer an Obsidian wikilink** `Note: [[<basename>]]`, and **fall back** to the `Note: [<name>](<relative-path>)` Markdown link only when that wikilink is not workable (see Step 2).
 - `Note:` is the current label; `Notes:` is its legacy form.
   Write only `Note:`, but recognize an existing `Notes:` line as the same kind of entry when merging and de-duplicating.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number and the run record of a run.
-- **Before the skill stops, show the paths of the note file and of the run record.**
-  Show the path of the note file only if the run wrote it.
+- **The skill does not support tags.**
+  If the prompt has a `tags:` line, tell the user in Step 0 that the skill does not support tags and does not write them, and then continue the run.
+  Do not read or change the `Tags:` lines and the `- **Tags**:` field that a daily note already has.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
+- **Before the skill stops, show the paths of the daily note and of the run record.**
+  Show the path of the daily note only if the run wrote it.
   Write the path of the run record as a Markdown link that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/write-note-new-files/{yymmdd}.{N}.yaml)`.
   Do this for each run, also for a run that stops before Step 2.
 - A run that stops before Step 2 ends writes `result: stopped` and `stopped_at` in its run record.
@@ -67,13 +74,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 ## Prompt 2
 
 ```
-/write-note-new-files
-tags: 2606-pipeline-report
-```
-
-## Prompt 3
-
-```
 Add today's Obsidian recently-added files as a new Notes section in today's daily note.
 ```
 
@@ -82,10 +82,13 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
 
 ## Step 0 - Warmup
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
   - **`wikiDir`**: the Obsidian vault root — every wiki file this skill reads or writes lives under `{wikiDir}\`.
-  - Substitute the resolved value wherever `{wikiDir}` appears in the steps below (including in commands).
-  - If `config.yaml` is missing or `wikiDir` is absent, stop and ask the user.
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\write-note-new-files\`.
+  - Replace each `{wikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Parse the user's prompt for:
   - **Data.json path** (optional): the Obsidian recently-added-files plugin data file.
@@ -93,15 +96,13 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
     Use the user-supplied path if provided.
     It MUST exist — if it does not, abort and tell the user.
   - **Date** (optional): the target daily-note date in `yyyy-MM-dd`.
-    Defaults to today (`Get-Date -Format "yyyy-MM-dd"`).
-  - **Tags** (optional): a comma/space-separated list given as `tags: <tag1>, <tag2>`.
-    Every tag MUST be defined in `database\tags.yaml` — resolved relative to the **workspace root**, not `{wikiDir}` (the tag database stays in the repo even when the vault lives outside it).
-    If any is not listed there, warn the user and ask for confirmation before writing it.
-    Omit if not provided.
+    Defaults to the current local date.
+  - **Tags line** (not supported): a `tags: <tag1>, <tag2>` line.
+    If the prompt has one, tell the user that the skill does not support tags and does not write them, and continue.
 
-- Derive the target note slug `note-<yyMMdd>-<day>` where `<day>` is the two-letter weekday abbreviation (`Su`/`Mo`/`Tu`/`We`/`Th`/`Fr`/`Sa`) of the target date (PowerShell: `$d = Get-Date '<date>'; "note-$($d.ToString('yyMMdd'))-$($d.DayOfWeek.ToString().Substring(0,2))"`).
+- Derive the target note slug `note-<yyMMdd>-<day>` where `<day>` is the two-letter weekday abbreviation (`Su`/`Mo`/`Tu`/`We`/`Th`/`Fr`/`Sa`) of the target date.
 
-- Get the current local date-time using `Get-Date -Format "yyyy-MM-dd HH:mm"` for the header timestamps.
+- Get the current local date and time, in the format `yyyy-MM-dd HH:mm`, for the header timestamps.
 
 - Save the canonical skill invocation, thus the run record can store it as its prompt.
 
@@ -150,9 +151,6 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
     - **Zero or two-or-more matches** (Obsidian cannot disambiguate a duplicated basename) → **not workable** → fall back to the **vault-root-relative Markdown link** `Note: [<basename>](<relative-path>)`, where `<relative-path>` is the entry's vault-relative `path` prefixed with `/` (e.g. `/triage-pipeline-run/build_2797162_triage.md`).
       Use forward slashes `/` and URL-encode spaces (` ` → `%20`).
   - **Do not duplicate** a `Note:` line already present in the `New Notes` section — treat the wikilink `[[<basename>]]` and the Markdown link `[<basename>](<relative-path>)` for the same file as the **same** entry (do not add one form when the other is already present), and treat a legacy `Notes:` line as the same entry as a `Note:` line.
-
-- If **Tags** were parsed in Step 0, add/merge a `Tags: <tag1>, <tag2>` line after the `Note:` lines in the `New Notes` section, and merge those tags into the file-level `- **Tags**:` header (create it after the header bullet block if absent), per write-note.
-  Only tags validated against `database\tags.yaml` may be written.
 
 - Save the file.
 

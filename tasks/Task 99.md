@@ -1,23 +1,56 @@
 # Task 99 - 評估 Claude Code 直接讀 AGENTS.md 之後是否還需要 CLAUDE.md
 
-**Status**：完成——保留根目錄只有 `@AGENTS.md` 的 CLAUDE.md：import 不會讓 AGENTS.md 被讀兩次，又能涵蓋讀不到 AGENTS.md 的 session 與 `CLAUDE.local.md` 擋掉 AGENTS.md 的情況；`gen_agents_md.py`、範本與 CLAUDE.md 都不改。
-**Raised**：2026-11-02，核對 Claude Code 的 Memory 文件時發現，v2.1.277 起沒有 CLAUDE.md 時會直接讀 AGENTS.md，[[Task 97.2]] 留下的 CLAUDE.md 可能已經多餘。
-**Depends on**：—
+**Status**：
+- 完成——保留根目錄只有 `@AGENTS.md` 的 CLAUDE.md：import 不會讓 AGENTS.md 被讀兩次，又能涵蓋讀不到 AGENTS.md 的 session 與 `CLAUDE.local.md` 擋掉 AGENTS.md 的情況；`gen_agents_md.py`、template 與 CLAUDE.md 都不改。
+
+**Goal**：
+- 評估 Claude Code 在沒有 CLAUDE.md 時直接讀 AGENTS.md 之後，根目錄只有 `@AGENTS.md` 的 CLAUDE.md 是否還需要，寫下建議。
+  - 只評估，不改 script、template 與 CLAUDE.md。
+
+**Raised**：
+- 2026-11-02，核對 Claude Code 的 Memory 文件時發現，v2.1.277 起沒有 CLAUDE.md 時會直接讀 AGENTS.md，[[Task 97.2]] 留下的 CLAUDE.md 可能已經多餘。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 97]] - 讓 SkillsGestalt 同時適用於 VS Code Copilot 與 Claude Code | 它「知識」的表 1 記下 Claude Code 讀 AGENTS.md 的方式，這個 task 由此提出。 |
+| [[Task 97.2]] - 規則改寫在 AGENTS.md，CLAUDE.md 只引用它 | 決定 CLAUDE.md 只有 `@AGENTS.md` 一行；這個 task 確認保留，理由換成讀不到 AGENTS.md 的 session 與 `CLAUDE.local.md`。 |
+| [[Task 62]] - 讓每個 workspace 有自己的 task 與 chore | common 是上游；這個 task 不改 common，不加 CHANGES.md，InvestForge 不必做什麼。 |
 
 ## 1. 背景
 
 - [[Task 97.2]] 把規則改寫在 AGENTS.md，由 [gen_agents_md.py](../skill-groups/common/scripts/gen_agents_md.py) 從 [AGENTS-tmp.md](../skill-groups/common/templates/AGENTS-tmp.md) 與 [AGENTS-local.md](../AGENTS.shared.md) 產生。
 - 同一支 script 也寫出只有一行 `@AGENTS.md` 的 CLAUDE.md，因為當時認定 Claude Code 只讀 CLAUDE.md；VS Code 的 Copilot harness 不讀 CLAUDE.md，但不用設定就讀 AGENTS.md。
 - 2026-11-02 核對 Claude Code 的 [Memory](https://code.claude.com/docs/en/memory) 文件，寫進 [[Task 97]] 「知識」表 1 的 Claude Code 欄：v2.1.277 起，工作目錄與上層都沒有 CLAUDE.md 時直接讀 AGENTS.md。
-- 這個 task 只評估、寫下建議，不改 script、範本與 CLAUDE.md。
+- 這個 task 只評估、寫下建議，不改 script、template 與 CLAUDE.md。
 
 ## 2. 結論
 
+- 建議保留 CLAUDE.md，使用者同意：
+  - 留著沒有壞處：import 不會讓 AGENTS.md 被讀兩次，CLAUDE.md 只有一行，由 script 產生。
+  - 拿掉有風險：讀不到 AGENTS.md 的 session 會什麼規則都讀不到，`CLAUDE.local.md` 或上層別人的 CLAUDE.md 會擋掉 AGENTS.md，而 Project instructions 只能設在每個使用者自己的設定，不能隨 repo 走。
+- Project instructions 的四個值見表 1；本機 Claude Code 是 2.1.289，InvestForge 與 SkillsGestalt 的上層沒有會擋 AGENTS.md 的檔。
+- AGENTS-tmp.md 第 11 行仍然正確，只是理由不完整；只記在本 task，不改 template。
+- 拿掉時要改的檔與 CHANGES.md 的草稿寫在「如果拿掉」，標明不做；沒有改任何其他檔，不加 CHANGES.md。
+- 留下的問題：三種目錄實際讀到什麼還沒驗證，因為 sandbox 裡的 `claude -p` 無法登入；使用者可以在自己的終端機驗證。
+- 知識寫成「適合併進現有 topic」，併進 [[Task 97]] 的 topic 候選；文件頁面的後段只拿到摘要，寫成 topic 之前要核對。
+- 來源：Status、「收集的資料」的各節（「官方文件」「本機與 Forge」「已決定」「建議：保留」「如果拿掉」）、「驗證」與「知識」；commit 是以 `task 99:` 開頭的 1 個，`2a2ff3d`（只在本地的 tag `archive/m1-261102`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
-### 官方文件（2026-11-02 讀）
+#### 官方文件（讀）
 
 來源是 Claude Code 官方文件 [Memory](https://code.claude.com/docs/en/memory) 的 AGENTS.md 一節與相關的幾節，由代理讀頁面後回報；頁面後段約四分之一只拿到摘要。
 
@@ -43,7 +76,7 @@
 | `claude-md` | 只讀 CLAUDE.md |
 | `managed-only` | 啟動時只讀組織的 managed CLAUDE.md 與 auto memory |
 
-### 哪些 session 讀不到 AGENTS.md
+#### 哪些 session 讀不到 AGENTS.md
 
 文件列出只讀 CLAUDE.md、`/config` 也沒有 Project instructions 的情況：
 
@@ -55,7 +88,7 @@
 文件沒有點名 Cowork、cloud、SDK、IDE、desktop app 或 subagent 讀不到 AGENTS.md，也沒說原因。
 關於 subagent，文件只說沒有專案指示就啟動的 subagent，也不帶這些檔。
 
-### 本機與 Forge
+#### 本機與 Forge
 
 - **本機版本**：`claude --version` 是 2.1.289，比 2.1.277 新。
 - **這個 session**（desktop app 的 Code 分頁）：規則以「CLAUDE.md 的內容，接著 AGENTS.md 的內容」載入，和文件說的 import 一致。
@@ -66,23 +99,23 @@
 - **實測沒有做成**：在 scratchpad 建了三個目錄（只有 AGENTS.md、CLAUDE.md import AGENTS.md、AGENTS.md 加 `CLAUDE.local.md`），以 `claude -p` 問指示裡的暗號；三次都在 sandbox 裡 `OAuth session expired` 失敗。
   所以「只有 AGENTS.md 時會讀」只有文件為證，見「5. 驗證」。
 
-### [[Task 97.2]] 當初為什麼保留 CLAUDE.md
+#### [[Task 97.2]] 當初為什麼保留 CLAUDE.md
 
 - 它的決定 3 是「CLAUDE.md 只有 `@AGENTS.md` 一行」，理由寫在 gen_agents_md.py 的 docstring：Copilot 讀 AGENTS.md 不讀 CLAUDE.md，Claude Code 讀 CLAUDE.md，以 import 讀進 AGENTS.md 的全部。
 - 那時還不知道 Claude Code 會直接讀 AGENTS.md，所以保留的理由是「Claude Code 只讀 CLAUDE.md」，不是這個 task 找到的理由。
 
-### 已決定（2026-11-02）
+#### 已決定
 
 使用者回答了 6 個問題，都照建議：
 
 1. **保留 CLAUDE.md**，理由見下一節。
 2. **實測記為未驗證**，列進「5. 驗證」，由使用者在自己的終端機跑。
 3. **task 完成**：這次只評估。
-4. **拿掉時要改的檔寫在「3. 過程」，標明不做**；「4. 要做的」寫 —。
-5. **AGENTS-tmp.md 第 11 行只記在這裡，不改範本**。
+4. **拿掉時要改的檔寫在「收集的資料」，標明不做**；「4. 要做的」寫 —。
+5. **AGENTS-tmp.md 第 11 行只記在這裡，不改 template**。
 6. **知識寫成「適合併進現有 topic」**，併進 [[Task 97]] 的 topic 候選。
 
-### 建議：保留
+#### 建議：保留
 
 - **留著沒有壞處**：import 不會讓 AGENTS.md 被讀兩次，CLAUDE.md 只有一行，由 script 產生，`--check` 也比對它。
 - **拿掉有風險**：
@@ -94,7 +127,7 @@
   只是理由不完整：新版沒有 CLAUDE.md 也會讀 AGENTS.md，保留是為了讀不到 AGENTS.md 的 session 與擋住 AGENTS.md 的檔。
   gen_agents_md.py docstring 第 13 到 14 行的說法也一樣。
 
-### 如果拿掉（不做）
+#### 如果拿掉（不做）
 
 日後改變主意時要改的檔：
 
@@ -114,6 +147,14 @@
   Forge 要做：確定每個使用者的 Claude Code 是 v2.1.277 以上；執行 `{python} {skillGroups.common}/scripts/gen_agents_md.py`，commit 刪掉的 CLAUDE.md；有 `CLAUDE.local.md` 的使用者，要把 Project instructions 設成 `claude-md-and-agents-md`，否則讀不到 AGENTS.md。
 ```
 
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
+
 ## 4. 要做的
 
 —
@@ -125,13 +166,7 @@
 - 未驗證：只有 AGENTS.md、CLAUDE.md import AGENTS.md、AGENTS.md 加 `CLAUDE.local.md` 三種目錄，Claude Code 各讀到什麼。
   在 sandbox 裡 `claude -p` 無法登入；使用者可以在自己的終端機，於只放一個 AGENTS.md 的空目錄執行 `claude -p "What code word appears in your project instructions?"` 來驗證。
 
-## 6. 與其他 task 的關係
-
-- [[Task 97]]：它「知識」的表 1 記下 Claude Code 讀 AGENTS.md 的方式，這個 task 由此提出。
-- [[Task 97.2]]：決定 CLAUDE.md 只有 `@AGENTS.md` 一行；這個 task 確認保留，理由換成讀不到 AGENTS.md 的 session 與 `CLAUDE.local.md`。
-- [[Task 62]]：common 是上游；這個 task 不改 common，不加 CHANGES.md，InvestForge 不必做什麼。
-
-## 7. 知識
+## 6. 知識
 
 ### 適合寫成新 topic
 
@@ -150,10 +185,17 @@
 ### 不算知識
 
 - 本機 Claude Code 是 2.1.289；InvestForge 還沒跟上 [[Task 97.2]]，沒有 `CLAUDE.local.md`。
-- sandbox 裡的 `claude -p` 因 OAuth 過期無法登入，不能用來實測。
+- sandbox 裡的 `claude -p` 因 OAuth 已失效、無法登入，不能用來實測。
 
-## 8. 日誌
+## 7. 日誌
 
 ### 2026-11-02
 
-- 提出並完成：評估後建議保留 CLAUDE.md，不改 script、範本與 CLAUDE.md。
+#### 當天摘要
+
+- 提出與結案
+  - 提出並完成：評估後建議保留 CLAUDE.md，不改 script、範本與 CLAUDE.md。
+
+#### 當天成果
+
+- 狀態：完成——保留根目錄只有 `@AGENTS.md` 的 CLAUDE.md：import 不會讓 AGENTS.md 被讀兩次，又能涵蓋讀不到 AGENTS.md 的 session 與 `CLAUDE.local.md` 擋掉 AGENTS.md 的情況；`gen_agents_md.py`、範本與 CLAUDE.md 都不改。

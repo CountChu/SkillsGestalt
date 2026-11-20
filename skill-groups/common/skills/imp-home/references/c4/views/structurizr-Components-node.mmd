@@ -1,0 +1,33 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: Home - Node server"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 6 ["Node server"]
+        style 6 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        7("<div style='font-weight: bold'>Hub server</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Renders the page from the<br />link list, answers /healthz<br />and hands a mount prefix to<br />its app.</div>")
+        style 7 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page of buttons in the<br />browser, with its style<br />sheet.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port and the<br />link list of the hub.</div>")]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Asks for the page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    7-. "<div>Reads the title, the port and<br />the link list</div><div style='font-size: 70%'>[File read]</div>" .->8
+    7-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end

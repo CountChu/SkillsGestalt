@@ -11,7 +11,13 @@ rewriting the frame would discard what the target has become.
 It is the only program that reads the skill config. The hub it seeds reads only its own
 app.config.json, which is what lets the folder be moved as a whole.
 
-A relative target, and a relative mount appDir of the seed, resolve against the workspace root: the
+Each --mount names an entry of the skill config's app registry, `apps`, the way a `mounts:` line of
+the prompt does; it becomes a mounted link entry after the seed entry's links, checked as the seed's
+own mounts are. A --mount that the seed entry already mounts, on the same prefix and appDir, adds
+nothing.
+
+A relative target, and a relative mount appDir of the seed or of the registry, resolve against the
+workspace root: the
 root of the workspace the skill runs in, which is the directory --root names, or else the nearest
 directory, from the current directory up, whose config.yaml has skillGroups. It is never found from
 this file. A workspace can read a skill group in place from a different workspace, and then the
@@ -155,6 +161,9 @@ def main() -> int:
                          "has skillGroups)")
     ap.add_argument("--port", type=int, help="override the seed entry's port")
     ap.add_argument("--title", help="override the seed entry's title")
+    ap.add_argument("--mount", action="append", default=[], metavar="NAME",
+                    help="a registry name of the skill config's apps, mounted after the seed entry's links; "
+                         "repeat it for each mount source of the prompt's mounts: line")
     args = ap.parse_args()
 
     # Never frame "the only one" or "the first one": which hub is the caller's to say.
@@ -180,10 +189,23 @@ def main() -> int:
         sys.exit(f"homes.{args.hub}.links is missing or empty - the hub would have no buttons, "
                  "which is never what was wanted")
 
+    # The seed entry's links, then each --mount as the link entry its registry entry gives.
+    apps = cfg.get("apps") or {}
+    sources: list[tuple[str, dict]] = [(f"homes.{args.hub}.links[{i}]", e) for i, e in enumerate(links_raw)]
+    for name in args.mount:
+        reg = apps.get(name)
+        if not isinstance(reg, dict):
+            sys.exit(f"--mount {name!r} is not a key of `apps` in {SKILL_CONFIG}.\n"
+                     "  registry names: " + (", ".join(sorted(apps)) or "(none)"))
+        e = {"label": reg.get("label"), "href": reg.get("href"),
+             "mount": {"appDir": reg.get("appDir"), "skill": reg.get("skill")}}
+        if reg.get("note"):
+            e["note"] = reg["note"]
+        sources.append((f"apps.{name}", e))
+
     links: list[dict] = []
     mounts: list[dict] = []
-    for i, e in enumerate(links_raw):
-        where = f"homes.{args.hub}.links[{i}]"
+    for where, e in sources:
         if not isinstance(e, dict) or not e.get("label") or not e.get("href"):
             sys.exit(f"{where} needs both a label and an href: {e!r}")
         link = {"label": str(e["label"]), "href": str(e["href"])}
@@ -201,13 +223,15 @@ def main() -> int:
             if prefix in RESERVED_PREFIXES:
                 sys.exit(f"{where} would mount on {prefix}, which is one of the hub's own routes "
                          "and would shadow it")
-            clash = next((m for m in mounts if m["prefix"] == prefix), None)
-            if clash:
-                sys.exit(f"{where} would mount on {prefix}, already taken by {clash['label']!r}")
-
-            raw_dir = str(spec["appDir"])
+            # A \ is not a separator on macOS and Linux; Windows takes / as well.
+            raw_dir = str(spec["appDir"]).replace("\\", "/")
             app_dir = raw_dir if os.path.isabs(raw_dir) else os.path.join(root, raw_dir)
             app_dir = os.path.abspath(app_dir)
+            clash = next((m for m in mounts if m["prefix"] == prefix), None)
+            if clash and where.startswith("apps.") and clash["appDir"] == app_dir:
+                continue  # the seed entry already mounts this one
+            if clash:
+                sys.exit(f"{where} would mount on {prefix}, already taken by {clash['label']!r}")
             # Absolute, because the hub resolves its own paths against its own directory and a
             # mount is the one thing that lives outside it.
             link["mount"] = {"appDir": app_dir}

@@ -1,7 +1,7 @@
 # Glossary
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-30`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：agency、AI assistant、chore、directory、document、domain、file、Forge、Gestalt、glossary、investment、note、Obsidian、path、report、repository、root、rule、script、session、setting、skill、skill group、SkillsGestalt、subject、summary、table、target、template、term、vault、wiki、wikilink、workspace。
@@ -36,7 +36,6 @@
   `config.yaml` 的 `wikiDir` 設定給出它的路徑。
   每個 agency 有自己的 wiki，例如 SkillsLlmWiki 與 InvLlmWiki。
 - **knowledge-base root**——裝著所有 agency 的 wiki 的目錄。
-  `config.yaml` 的 `wikiRootDir` 設定給出它的路徑。
   一個 wikilink 可以連到這個根目錄裡任何一個 wiki 的筆記。
   因此，要找 wikilink 的目標，檢查必須掃過整個根目錄。
 - **skill group**——有同一個根目錄的一組 skill。

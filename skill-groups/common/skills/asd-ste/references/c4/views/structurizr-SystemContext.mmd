@@ -1,0 +1,29 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: ReviewPage"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reviewer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>The person who opens a review<br />page and marks its items.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>The four files</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The source file, the STE<br />draft and their two TW twins,<br />which a build sets side by<br />side.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Run checkpoint</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The step files of the draft's<br />run, with the STE check's<br />verdict.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Review notes</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The points the reviewer is<br />asked to judge, as an HTML<br />fragment.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    7("<div style='font-weight: bold'>ReviewPage</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Sets an STE draft beside the<br />file it rewrites, with the<br />two TW twins, and keeps the<br />mark a reviewer gives each<br />item of the review notes.</div>")
+    style 7 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    2-. "<div>Runs it to build a review<br />page</div><div style='font-size: 70%'>[Command line]</div>" .->7
+    7-. "<div>Reads the four files</div><div style='font-size: 70%'>[File read]</div>" .->3
+    7-. "<div>Reads the STE check's verdict</div><div style='font-size: 70%'>[File read]</div>" .->4
+    7-. "<div>Reads the review notes</div><div style='font-size: 70%'>[File read]</div>" .->5
+    7-. "<div>Finds the workspace root</div><div style='font-size: 70%'>[File read]</div>" .->6
+    1-. "<div>Opens a review page and marks<br />its items</div><div style='font-size: 70%'></div>" .->7
+
+  end

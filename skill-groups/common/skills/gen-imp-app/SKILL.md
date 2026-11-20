@@ -10,16 +10,15 @@ description: >-
   `build_app.py` that assembles the app dir, and a `config.yaml` holding every value the app reads
   - then inverts ownership, so the source lives in the skill and the app dir becomes a build
   product. After Step 3, every change to the app goes through `imp-{app}`, never another round of
-  vibe coding. It builds one app per run, and writes an MD report, a run record, and a step
-  file for each step that a later step reopens.
+  vibe coding. It builds one app per run, and writes an MD report, a run record, its step
+  files and a handoff file for gen-rsdc-app.
 ---
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
-- **`run step N`** — a trailing prompt selector naming one step.
-  It runs **only** that step, reading every earlier step's output back from its step file.
+- **`run step N`** — a selector at the end of a prompt, which identifies one step.
   This skill also accepts the bare form `step N`.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
@@ -28,17 +27,17 @@ Terms that mean the same thing in every skill.
   The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there, so a later step reads them back instead of recomputing them.
+  Each step writes its outputs there.
+  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the time and the model of each step of one run.
   The analysis of the efficiency of a skill uses it.
 - **Handoff file** — the Markdown file a run writes for a different skill to read, in `handoff\{skill}\`, named by the **Run Number**.
-- **MD report** — the Markdown report a skill writes into the wiki vault, in a folder named after that skill, carrying the standard header (Skill, Run record, Created, Updated, Prompt) above its result sections.
-- **no forward-reference** — the rule that a step must never depend on a step that comes after it.
-  Naming a later step to route control flow does not break it; borrowing that step's output does.
+- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
 - **the SOP** — the three steps this skill runs for one app: **vibe coding** the first cut (Step 1), iterating it until it is right (Step 2), and **reverse engineering** it into the **owner skill** (Step 3).
@@ -73,6 +72,9 @@ The glossary owns each definition — a step uses the term rather than restating
 - **skill pair** — the **owner skill**'s `SKILL.md` and its 繁體中文 twin `SKILL-tw.md`, both at the **owner skill root**.
   Unlike the **design pair** and the **wireframe pair**, its two halves are not equals: `SKILL.md` is the only one that runs, and `SKILL-tw.md` exists so a reader can review the procedure in their own language.
   That is what it is for — a procedure nobody can read is a procedure nobody audits.
+- **README pair** — `README.md` and its 繁體中文 twin `README-tw.md`, at the **owner skill root**.
+  They hold what a run of the **owner skill** does not need — its Dataflow, its **step purposes**, the files each step uses, what changes with it — and the **prompt log**, under a `# Prompts` heading after the sections of the **README template**.
+  No run of the owner skill reads them.
 - **wireframe pair** — `references\Wireframe.md` and its 繁體中文 twin `references\Wireframe-tw.md`, inside the **owner skill**.
   They are the page's element inventory — every panel, control, table column and visibility state — read off the **running** page rather than written from the markup.
   The pair owns that inventory: the **owner skill** points at it and never restates it.
@@ -82,7 +84,7 @@ The glossary owns each definition — a step uses the term rather than restating
   Each of the **owner skill**'s steps names its component's contract and builds against it, and never restates what it says.
 - **verification obligation** — a row of the **design pair**'s Verification Obligations, in its Coding part: a claim, the rule it proves, the observation that proves it and who makes it — or *not verified*, with what has been read so far.
   Every **component** is named in at least one; the rows are the only definition of "proved" the **owner skill** has.
-- **step purpose** — the one sentence at the head of each of the **owner skill**'s steps saying why that step exists as a step: what the procedure would lose by folding it into its neighbour.
+- **step purpose** — the one sentence for each of the **owner skill**'s steps, in the Step Purposes of its **README pair**, saying why that step exists as a step: what the procedure would lose by folding it into its neighbour.
   It is not what the component does — that is the component's one job, and it already has a home in the **design pair**.
 - **builder** — `build_app.py` in the **owner skill**.
   It reads the **skill config**, copies the source components over the **app dir** and writes the **app config**.
@@ -102,17 +104,18 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`, the file Step 3 writes the **owner skill** from.
+- **README template** — `{skillGroups.common}\templates\README-tmp.md`, the file Step 3 writes the **README pair** from.
 - **session resolver** — `{skillGroups.common}\skills\gen-imp-app\scripts\resolve_session.py`.
 - **owner-skill checker** — `{skillGroups.common}\skills\gen-imp-app\scripts\check_owner_skill.py`.
-- **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`, with its diagram notation in `{skillGroups.common}\references\DFD.md`.
+- **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **gen-rsdc-app** — `{skillGroups.common}\skills\gen-rsdc-app\SKILL.md`.
-- **run-data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **referenced notes** — the wiki notes that a brief names, under `{wikiDir}\write-note\`.
 - **gen-rsdc-app handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`, which Step 3 reads back.
 - **Node** — `node`, on `PATH`, which starts **the app**.
@@ -136,12 +139,9 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
-- **Honour a `run step N` selector**: run Step N, then stop; never a later step.
+- Run the workflow one step at a time, and show the number of each step.
+- **Honor a `run step N` selector**: run Step N, and then stop.
+  Do not run a subsequent step.
 - **One step per invocation, and the SOP is not run end to end.**
   Step 1 is one conversation, Step 2 is as many as it takes, Step 3 is another.
   An invocation with no step selector is asking which step to run, not asking for all of them.
@@ -198,8 +198,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
     This rule is about what every app publishes, not about who consumes it.
 - **Every output carries the one Run Number** — one MD report, one Working Dir and one run record per SOP run, appended to by each step.
   The **app dir** is **unnumbered**: it is meant to be replaced, and numbering it would leave a trail of stale copies where a reader expects one current folder.
-- Follow [report-md-rules.md](skill-groups/common/rules/report-md-rules.md) for the MD report's header and shape.
-- Follow [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record, the handoff file and the Working Dir of a run.
+- Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
   This SOP writes more temporary files than most — every proof in Steps 1 and 2 is a probe, and it goes into the Working Dir — and a probe left in the workspace root is indistinguishable from the app it was testing.
   - The one data file of a run is `owner-skill-check.json` in the Working Dir, which the **owner-skill checker** writes in Step 3.
   - The **handoff file** of a run is `handoff\gen-imp-app\{yymmdd}.{N}.md`, which Step 3 writes for **gen-rsdc-app**.
@@ -208,10 +208,17 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   Steps 1 and 2 end the invocation with `result: stopped` and `stopped_at` the next step that has not run — `step_2` after Step 1, `step_3` after a round of Step 2; Step 3 writes `result: completed` and removes `stopped_at`.
 - **Each file in the Working Dir has one writer step only.**
   `step_2.yaml` is written whole by each round of Step 2, which reads the rounds before it and adds its own.
-- **Before the skill ends, display the MD report and run record paths** — show only the two paths, never their contents, and render both as clickable Markdown links, never as inline code or plain text.
-  - Link the **MD report** with an `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI — the vault lives outside this workspace, so a workspace-relative target cannot resolve to it (e.g. `[gen-imp-app-redfish-test-260829.1.md](obsidian://open?vault={vaultName}&file=gen-imp-app/gen-imp-app-redfish-test-260829.1.md)`).
-  - Link the **run record** with a workspace-relative, forward-slash target (e.g. `[{yymmdd}.{N}.yaml](database/skill-runs/gen-imp-app/{yymmdd}.{N}.yaml)`).
-  - Do this for every run, including a partial one such as `run step 0`.
+- **Before the skill stops, show the paths of the MD report and of the run record.**
+  Show only the two paths, and do not show their contents.
+  Write the two paths as Markdown links that open with a click.
+  Do not write them as inline code or as plain text.
+  - For the **MD report**, use a link with an `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI.
+    The vault is not in this workspace, thus a link target that starts at the workspace cannot find it.
+    For example: `[gen-imp-app-redfish-test-260829.1.md](obsidian://open?vault={vaultName}&file=gen-imp-app/gen-imp-app-redfish-test-260829.1.md)`.
+  - For the **run record**, use a link target that starts at the workspace.
+    Use the forward slash as the separator in it.
+    For example: `[{yymmdd}.{N}.yaml](database/skill-runs/gen-imp-app/{yymmdd}.{N}.yaml)`.
+  - Do this for each run, and also for a run of only one step.
 
 # Prompt Examples
 
@@ -257,19 +264,23 @@ step 3
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
-  - **`wikiDir`**: the MD report root — this skill's reports go under `{wikiDir}\gen-imp-app\`.
-  - **`vaultName`**: the last path segment of `wikiDir` (e.g. `MyVault`) — the Obsidian vault name used to build `obsidian://` links.
-  - **`skillGroups`**: the group name -> skills-root map — this skill's own directory is `{skillGroups.common}\skills\gen-imp-app\`, and the group Step 3 writes into is `{skillGroups.<group>}`.
-  - Substitute the resolved values wherever `{python}`, `{wikiDir}`, `{vaultName}`, `{skillGroups.common}` or `{skillGroups.<group>}` appears in the steps below (including in commands).
-  - If `config.yaml` is missing or a needed key is absent, stop and ask the user.
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
+  - **`wikiDir`**: the root of the MD reports.
+    The reports of this skill go into `{wikiDir}\gen-imp-app\`.
+  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
+    It is the name of the Obsidian vault, and the `obsidian://` links use it.
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\gen-imp-app\`, and the group that Step 3 writes into is `{skillGroups.<group>}`.
+  - Replace each `{python}`, `{wikiDir}`, `{vaultName}`, `{skillGroups.common}` and `{skillGroups.<group>}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
-- Check if the below scripts/files exist before running workflow.
+- Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\gen-imp-app\scripts\resolve_session.py`
   - `{skillGroups.common}\skills\gen-imp-app\scripts\check_owner_skill.py`
   - `{skillGroups.common}\skills\gen-rsdc-app\SKILL.md`
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
+- The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it **positionally**, so a brief line is never mistaken for one of the two arguments:
   - **Line 2 — the app dir name**, e.g. `redfish-test-app`.
     It names the directory under **the artifacts root** directly; the **app name** is that name with a trailing `-app` stripped, so `redfish-test-app` yields `redfish-test`, an **app dir** of `artifacts\redfish-test-app` and an **owner skill** named `imp-redfish-test`.
@@ -289,13 +300,13 @@ step 3
   - A prompt written as free-form prose carries none of these positional arguments.
     Ask for the app dir name and the step rather than inferring either from the prose.
 
-- If a required input is missing, ask the user for it.
+- If a necessary input is missing, tell the user to supply it.
 
-- Save the canonical skill invocation for reference in later steps.
+- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
   The **session resolver** does this deterministically, so two invocations of the same run cannot land in different directories.
-  - Example: `{python} {skillGroups.common}\skills\gen-imp-app\scripts\resolve_session.py --app redfish-test --step 1`
+  - Example: `{python} {skillGroups.common}/skills/gen-imp-app/scripts/resolve_session.py --app redfish-test --step 1`
   - On `--step 1` it finds the largest `{N}` of today in `database\skill-runs\gen-imp-app\`, adds 1, creates the Working Dir, and writes the run record at once with `skill`, `run` and an empty `steps`.
     Add the canonical skill invocation to it as `prompt`.
   - On `--step 2` or `--step 3` it reopens the run that `--run {yymmdd}.{N}` names, or else the **newest** run whose `step_0.yaml` records the app.
@@ -309,12 +320,13 @@ step 3
 - Save `step_0.yaml`, with: `app`, `run`, `appDir`, `brief`, `referencedNotes`.
   On Steps 2 and 3, write it whole again with the same `app` and the brief of this invocation.
   Add this step to the run record.
-  Creating the MD report file is optional in this step since there may not be meaningful results yet.
+  In this step, it is not necessary to create the MD report file, because the run possibly has no important results at this time.
 
 
 ## Step 1 - Vibe-code the first cut
 
-- **No script for this step** — writing an app from a natural-language brief is the whole of **vibe coding** and needs judgement, so follow the instructions below yourself.
+- If the **app dir** is already there, stop and ask the user whether to give the app another app dir name or to write over it.
+  Step 1 writes the app dir whole, thus it would erase each round of Step 2, or the app dir that the **builder** makes after the **handoff**; an app after its handoff changes through `/imp-{app}`.
 
 - Read the brief and every note it references, then say back in one paragraph what the app is for, what it replaces, and what the user will click.
   Get that agreed before writing code: everything after this is built on it.
@@ -345,8 +357,8 @@ step 3
 - Save `step_1.yaml`, with: `appDir`, `entry`, `serverPort`, `pythonScripts`, `pageFiles`, `appConfigKeys`, `promptLog`, `proof`, `openIssues`.
   Add this step to the run record, and write `result: stopped` and `stopped_at: step_2`.
 
-- Save MD report file.
-  Append and display a **First Cut** section:
+- Save the MD report file.
+  Add a **First Cut** section at the end of the file, and show it:
   - **Summary line**: what the app is for, what it replaces, and the one command that starts it.
   - **Files table** with columns:
     - **File**: the path relative to the **app dir**.
@@ -359,13 +371,11 @@ step 3
 
 ## Step 2 - Iterate until the app is right
 
-- **No script for this step** — deciding whether a change belongs in the code, in the **app config** or nowhere is judgement, so follow the instructions below yourself.
-
 - This step **repeats**.
   Each invocation carries one change brief, and there are as many invocations as the app needs.
   Read `step_1.yaml` and any existing `step_2.yaml` first, so this round starts from what the app already is.
 
-- Rules that apply to every round:
+- These rules apply to each round:
   - **Change the source, then re-run, then read the result.**
     A round ends at the proof, not at the edit.
   - **A new value belongs in the app config, a new behaviour belongs in the Python.**
@@ -397,7 +407,7 @@ step 3
 - Save `step_2.yaml`, with: `rounds` (append one entry carrying `n`, `brief`, `filesTouched`, `proof`, `notes`), `roundCount`, `appConfigKeys`, `openIssues`.
   Add this step to the run record, and write `result: stopped` and `stopped_at: step_3`.
 
-- Save MD report file.
+- Save the MD report file.
   Append to (or create) an **Iterations** section:
   - **Rounds table**, one row per round, with columns:
     - **#**: the round number.
@@ -408,9 +418,6 @@ step 3
 
 
 ## Step 3 - Reverse-engineer the app into imp-{app}
-
-- **No script for this step's reading and writing** — deriving a design from source code, drawing **component** boundaries and writing a skill are judgement: **gen-rsdc-app** derives the design, and the rest is done by following the instructions below yourself.
-  Only the final conformance check is scripted.
 
 - Read `step_0.yaml`, `step_1.yaml` and `step_2.yaml` for the **app name**, the **app dir** and the **prompt log**.
   Then **read the app's whole source**, top down: `server.js`, `public\`, `scripts\`, the **app config**.
@@ -440,7 +447,7 @@ step 3
        Its documents name no skill and no tool, so they keep the one-way rule of **MUST FOLLOW**.
      - Each **component** it hands back becomes one step of the **owner skill**: the smallest set of pieces that each have one job and one owner, so a piece too large to build in one step is still two components.
      - It has the `chinese` skill write the twin, which asks whether to commit the **design pair**; pass the question to the user.
-     - Read the handoff file of gen-rsdc-app, as [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) tells: the file `handoff\gen-rsdc-app\{yymmdd}.{N}.md` that the user names, or else the one with the largest number, and say which file you read.
+     - Read the handoff file of gen-rsdc-app, as [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) tells: the file `handoff\gen-rsdc-app\{yymmdd}.{N}.md` that the user names, or else the one with the largest number, and say which file you read.
        It carries the **components**, the findings, the defects, the **verification obligations**, its check of the English half and what the `chinese` skill reported of the twin — for `step_3.yaml` and the report below.
   3. **Scan the running UI into the wireframe pair.**
      Start the app, open its page in a browser, and read the **live DOM** — not the markup file — into `references\Wireframe.md` and `references\Wireframe-tw.md` under the **owner skill root**, both in the same run:
@@ -453,16 +460,15 @@ step 3
      - Where the scan reveals a defect, write it in the wireframe as a defect and in the **design pair**'s Defects, in its Coding part, as one — in both halves, under the same number.
        An element that shows a wrong value is still an element; the wireframe records both facts.
   4. **Write the owner skill** from the **SKILL template** into `{skillGroups.<group>}\skills\imp-{app}\SKILL.md`: one step per component, a DEDICATED TERMINOLOGY entry naming every component, every file, the **design pair** and the **wireframe pair**, and a MUST FOLLOW carrying the seven rules that make the skill hold — the **design pair** is the source of record; a design change is a design-pair change first and in both languages; the skill carries no architecture and no UI detail, because what the app must be already lives in the **design pair** and what a page contains already lives in the **wireframe pair**; a **step purpose** says why the step exists, never what its component does; edit the components and never the **app dir**; the app must keep working with no skill present; and no guard is widened to make a change work.
-     Draw its `# Dataflow` from those steps, as the template lays it out: each step named exactly as its heading, and the data each one reads and writes.
      Leave none of the template's placeholder tokens behind.
-     - **Give every step the same four-part head**: a **step purpose**, the **component** it owns, the **contract** it builds against — the design-pair sections, plus `Wireframe.md` for a page step — and the **verification obligations** it is proved by, which are the rows of the design pair's Verification Obligations that name its component.
+     The Dataflow, the **step purposes** and the answer to the scripted-versus-not rule go into the **README pair**, never into `SKILL.md`: every run of the owner skill reads all of `SKILL.md`, and a second copy beside the README drifts from it.
+     - **Give every step the same three-part head**: the **component** it owns, the **contract** it builds against — the design-pair sections, plus `Wireframe.md` for a page step — and the **verification obligations** it is proved by, which are the rows of the design pair's Verification Obligations that name its component.
        Say the shared shape once above the steps rather than eleven times inside them.
      - **A step names its contract and stops.**
        It does not repeat what the contract says: a rule, an endpoint, a field, a file layout, a panel or a column written into the skill is a second copy of something that already has a home, and the two will drift.
        The step that owns a page says how the page is **built and proved** and refers to `Wireframe.md` for what it **contains**.
-     - **Say once, above the steps, which of them are not scripted and why** — never under each heading.
+     - **Answer the scripted-versus-not rule once, for the whole workflow, in the README pair** — never under each heading of `SKILL.md`.
        A line repeated beneath nine of eleven steps carries no information, and once a step has a **step purpose** the two end up saying the same thing: the reason a step needs judgement is usually the reason it exists.
-       The scripted-versus-not rule in **MUST FOLLOW** still has to be answered — answer it once, for the whole workflow.
      - **A step purpose says why the step is a step** — what the SOP would lose by folding it into its neighbour.
        It must not slide into describing the component, which is the *one job* column of the design pair's component table; that is architecture, and the rule above forbids it.
        One sentence.
@@ -476,7 +482,7 @@ step 3
      Moving, not copying: two originals is the failure this step exists to prevent.
   6. **Write the builder.**
      `build_app.py` under the **owner skill root**, reading the **skill config** and assembling the **app dir**: copying the components over it — the **mountable handler** among them, at the app dir's root and not under `public\` — and writing the **app config** from the `app.config` block.
-     Assert it carries every key of that block into the **app config** under the same name and invents none, then run it and diff the rebuilt app dir against what was moved — a byte difference here means the builder is not reproducing the app that was proved.
+     Assert it carries every one of the **app config keys** into the **app config** under the same name and invents none, then run it and diff the rebuilt app dir against what was moved — a byte difference here means the builder is not reproducing the app that was proved.
   7. **Write the skill config.**
      `config.yaml` at the **owner skill root**, carrying `app` with its `appDir` and its `config` block, each key commented with what it is for and what changing it costs.
      Head the file with what the two levels mean, so the next reader does not have to infer the rule from the indentation they are looking at.
@@ -484,36 +490,47 @@ step 3
      - **Do not add these keys to the group's `config.yaml`.**
        The group file is shared, and a key in it invites the question of who else reads it — which for an app exactly one skill owns has no answer worth the search.
      - **A path key is relative to the workspace root unless its own comment says otherwise**, so the file can be read without knowing where a run started.
-  8. **Render the prompt log.**
-     Write `README.md` under the **owner skill root** with a `# Prompts` section carrying every **prompt log** brief in order, followed by whatever a reader needs to run the app's pieces by hand.
+  8. **Write the README pair.**
+     Write `README.md` under the **owner skill root** from the **README template**, by [skill-writing.md]({skillGroups.common}/rules/skill-writing.md), and leave none of its placeholder tokens behind:
+     - **Dataflow**: one diagram of the owner skill's steps, each named exactly as its heading, and the data each one reads and writes, in the notation of [DFD.md]({skillGroups.common}/references/DFD.md), with its legend.
+     - **Step Purposes**: each step under its heading, and its **step purpose** beneath it.
+     - **Files Each Step Uses**: the scripted-versus-not rule answered once, in a bold sentence, and then what each step reads, runs and writes.
+     - **When the Skill Is Changed** and **Tracked Dependencies**: the files that change with the owner skill, among them the **design pair**, the **wireframe pair**, the **builder** and the **skill config**, and the files it depends on.
+     - **Prompts**: a `# Prompts` section after the template's sections, carrying every **prompt log** brief in order, followed by whatever a reader needs to run the app's pieces by hand.
+
+     Record its header quote with `{python} {skillGroups.common}/scripts/depends_on.py record "<owner skill root>/README.md"`.
+     Then write `README-tw.md` beside it in the same run, as the 繁體中文 half of the skill pair is written: every section in the same order, the headings in English, and nothing dropped.
 
 - Run the **owner-skill checker** to verify what was written, rather than trusting that it was.
-  - Example: `{python} {skillGroups.common}\skills\gen-imp-app\scripts\check_owner_skill.py --skill-dir "{skillGroups.<group>}\skills\imp-{app}" --app-dir "artifacts\{app}-app" --out "checkpoints\gen-imp-app\{yymmdd}.{N}"`
+  - Example: `{python} {skillGroups.common}/skills/gen-imp-app/scripts/check_owner_skill.py --skill-dir "{skillGroups.<group>}/skills/imp-{app}" --app-dir "artifacts/{app}-app" --out "checkpoints/gen-imp-app/{yymmdd}.{N}"`
   - The script:
-    1. Parses the SKILL.md frontmatter, and checks `name` equals the parent directory name, that a description is present, and that no placeholder token from the template survives.
+    1. Parses the SKILL.md frontmatter, and checks `name` equals the parent directory name, that a description is present, and that no placeholder token from the template survives, such as `{SKILL_NAME}`, also in the retired form with three underscores on each side.
     2. Checks the top-level sections appear in the canonical order and that the `## Step N` headings run contiguously from 0.
     3. Checks the Markdown is well formed — balanced code fences, and every table row carrying the same column count as its separator once escaped pipes are removed.
     4. Checks the **design pair**: both files present, their numbered section headings matching one for one so a translation that lost or gained a section is caught, that neither file names `SKILL.md`, the **owner skill** or the **builder**, and that the SKILL.md does name the design document — the dependency runs one way and both of its ends are checked.
     5. Checks the **wireframe pair**: both files present, the two carrying the same shape — heading, bullet and table-row counts — and the SKILL.md naming `Wireframe.md`.
        A skill that lists its own panels instead of pointing at the wireframe is the drift this pair exists to prevent.
     6. Checks the **app dir** is self-contained — no `node_modules`, no non-builtin `require`, no external `script`, `link` or CDN reference in the page.
-    7. Saves the results as `owner-skill-check.json` in the Working Dir, and exits non-zero if any check failed.
+    7. Checks the **README pair**: both files present, each with the headings of the **README template** and `# Prompts` in that order, the two carrying the same of them, and `SKILL.md` holding no `# Dataflow`, no `# Steps at a Glance` and no `- **Purpose**:` line.
+    8. Saves the results as `owner-skill-check.json` in the Working Dir, and exits non-zero if any check failed.
        A relative `--out` is relative to the workspace root, not the current directory.
        It finds that root as the **session resolver** does, and takes the same `--workspace`.
 
 - **The checker does not read `SKILL-tw.md`, so verify the skill pair by hand before the handoff**: list the headings of both files and confirm they match one for one, and that every `## Step N - ` title is present in both under the same number.
+  The checker compares only the template headings of the **README pair**, so read `README-tw.md` beside `README.md` too, step by step in Step Purposes.
   A heading only the English half has is a section the reviewer will never see.
   Report the two heading counts alongside the checker's results.
 - Do not report the **handoff** until every check passes.
   A failing check is a defect in what was just written, not a note for later.
 
-- Save `step_3.yaml`, with: `ownerSkill`, `group`, `ownerSkillDir`, `promptLogFile` (the path of the **handoff file** of this run), `rsdcHandoffFile` (the handoff file of gen-rsdc-app that was read), `components`, `findings`, `skillPair`, `designPair`, `wireframePair`, `wireframeScan`, `builder`, `skillConfig`, `readme`, `checks`, `handoff`.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
+- Save `step_3.yaml`, with: `ownerSkill`, `group`, `ownerSkillDir`, `promptLogFile` (the path of the **handoff file** of this run), `rsdcHandoffFile` (the handoff file of gen-rsdc-app that was read), `components`, `findings`, `skillPair`, `readmePair`, `designPair`, `wireframePair`, `wireframeScan`, `builder`, `skillConfig`, `checks`, `handoff`.
 
-- Save MD report file.
-  Append and display a **Handoff** section:
+- Add this step to the run record, and write `result: completed`, because it is the last step.
+
+- Save the MD report file.
+  Add a **Handoff** section at the end of the file, and show it:
   - **Summary line**: the **owner skill** that now owns the app, where its source lives, and the one sentence that matters — every further change to this app goes through `/imp-{app}`, and this skill will not run on it again.
-  - **Documents line**: the **skill pair**, the **design pair** and the **wireframe pair** as six links, with the counts the checker compared, the heading counts the skill pair was matched on, and how the page was reached for the scan.
+  - **Documents line**: the **skill pair**, the **README pair**, the **design pair** and the **wireframe pair** as eight links, with the counts the checker compared, the heading counts the skill pair was matched on, and how the page was reached for the scan.
   - **Components table** with columns:
     - **Component**: its name in the owner skill's glossary.
     - **File**: where its source now lives.

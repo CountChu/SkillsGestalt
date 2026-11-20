@@ -7,10 +7,10 @@ description: {SKILL_DESCRIPTION}
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：analysis、API、argument、bearer token、call、canonical skill invocation、column、command、configuration、configuration file、credential、data file、definition、development、directory、efficiency、file、folder、forward slash、glossary、header、inline code、key、line、link、link target、list、map、MD report、model、output directory、parse、parser、PAT、path、plain text、process、run record、project、raw data、registry、root、run、run number、save、scope、script、section、selector、separator、session、shell、skill、step file、table、temp dir、term、terminal、user、vault、wiki、workflow、working data、working dir、workspace、writer step。
+> 技術用字：analysis、API、argument、bearer token、call、canonical skill invocation、column、command、configuration、configuration file、credential、data file、definition、development、directory、efficiency、file、folder、forward slash、glossary、header、inline code、key、line、link、link target、list、macOS、map、MD report、model、parse、parser、PAT、path、plain text、process、run record、project、registry、root、run、run number、save、scope、script、section、selector、separator、session、shell、skill、step file、table、temp dir、term、terminal、user、vault、wiki、workflow、working data、working dir、workspace、writer step。
 
 # TERMINOLOGY
 
@@ -52,6 +52,8 @@ description: {SKILL_DESCRIPTION}
 
 - **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **Scripts** — `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\scripts\{SCRIPT_PATH_1}`。
+- **Report rules** — `{skillGroups.common}\rules\report-md-rules.md`。
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 
 一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
 
@@ -70,10 +72,15 @@ description: {SKILL_DESCRIPTION}
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
+  `run step 0` 會開始一次新的執行。
+  其他每一個 `run step N`，都接續本 skill 的上一次執行。
+  它使用那次執行的 Run Number、Working Dir 與 run record。
   從每一個先前 step 的 step 檔讀取它的輸出。
   不要執行後續的 step。
-- MD report 的表頭與形狀，遵守 [report-md-rules.md](skill-groups/common/rules/report-md-rules.md)。
-- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md](skill-groups/common/rules/run-data-rules.md)。
+- MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
+- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **一次執行的資料檔是 Working Dir 中的 `{STEP_1_OUTPUT}`。**
+  它不是 step 檔。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
   後續做出決定的 step，把決定寫進它自己的 step 檔。
@@ -92,7 +99,9 @@ description: {SKILL_DESCRIPTION}
   - **run record** 要用從 workspace 起算的連結目標。
     以正斜線作為其中的分隔符號。
     例如：`[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`。
-  - 每一次執行都要這樣做，只有一個 step 的執行也一樣，例如 `run step 0`。
+  - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
+    MD report 檔還不存在時，例如在 `run step 0` 之後，只顯示 run record 的路徑。
+    若這次執行在寫出 run record 之前就停下，不顯示任何路徑，並告訴使用者它停在哪裡。
 
 # Prompt Examples
 
@@ -135,8 +144,8 @@ run step 0
     它是 Obsidian vault 的名稱，`obsidian://` 連結會用到它。
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
     本 skill 的目錄是 `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\`。
-  - 把後續 step 中的每一個 `{wikiDir}`、`{vaultName}` 與 `{skillGroups.{SKILL_GROUP}}`，換成你找到的值。
-    指令中也要這樣做。
+  - 把本 `SKILL.md` 中的每一個 `{wikiDir}`、`{vaultName}`、`{skillGroups.common}` 與 `{skillGroups.{SKILL_GROUP}}`，換成你找到的值。
+    指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
 
 - 以 `[Environment]::GetEnvironmentVariable('ADO_PAT','User')` 取得 PAT。
@@ -173,31 +182,34 @@ run step 0
 
 - 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
 
-- 以解析出的輸入，保存 `step_0.yaml`。
-  把這個 step 加進 run record。
+- 保存 `step_0.yaml`，內容為解析出的輸入、canonical skill invocation、Run Number，以及來自 `config.yaml` 的值。
+  後續的 step 從 `step_0.yaml` 讀取這些值。
+  因此，`run step N` 可以使用它們，不必再執行 Step 0。
   在這個 step 中，不必建立 MD report 檔，因為這次執行此時可能還沒有重要的結果。
+
+- 把這個 step 加進 run record。
 
 
 ## Step 1 - {STEP_1_TITLE}
 
-- 以 `{STEP_1_ARG_1}` 與 `{STEP_1_ARG_2}` 引數執行 script `{SCRIPT_PATH_1}`。
-  - `{STEP_1_ARG_3}`：這次執行的 Working Dir。
-  - 範例：`{python} {skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\scripts\{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} {STEP_1_ARG_3} "{WORKING_DIR}"`
+- 以 `{STEP_1_ARG_1}` 與 `--run` 引數執行 script `{SCRIPT_PATH_1}`。
+  - `--run`：這次執行的 Run Number，script 由它算出 Working Dir 的路徑。
+  - 範例：`{python} {skillGroups.{SKILL_GROUP}}/skills/{SKILL_NAME}/scripts/{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} --run {yymmdd}.{N}`
 
 - 該 script：
   1. {SCRIPT_1_ACTION_1}
   2. {SCRIPT_1_ACTION_2}
-  3. 把結果以 `{STEP_1_OUTPUT}` 存進輸出目錄。
-     這次執行的所有 step 都使用這份原始資料檔，它不是 step 檔。
+  3. 把結果以 `{STEP_1_OUTPUT}` 存進 Working Dir。
 
 - 保存 `step_1.yaml`，內容為：{STEP_1_CHECKPOINT_FIELDS}。
-  把這個 step 加進 run record。
 
 - 保存 MD report 檔。
   在檔案末尾加上一個 **{STEP_1_SECTION}** 區段，並顯示它：
   - **{STEP_1_TABLE} table**，各列為：
     - **{ROW_1}**
     - **{ROW_2}**：{ROW_2_RENDER_RULE}
+
+- 把這個 step 加進 run record。
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -222,7 +234,6 @@ run step 0
   不要寫進 `{STEP_1_OUTPUT}`，因為那份檔案是 Step 1 的。
 
 - 保存 `step_2.yaml`，內容為：{STEP_2_CHECKPOINT_FIELDS}。
-  把這個 step 加進 run record，並寫出 `result: completed`，因為它是最後一個 step。
 
 - 保存 MD report 檔。
   在檔案末尾加上一個 **{STEP_2_SECTION}** 區段，並顯示它：
@@ -231,3 +242,5 @@ run step 0
     - **{COLUMN_1}**
     - **{COLUMN_2}**：{COLUMN_2_RENDER_RULE}
   - **Notes**：{STEP_2_NOTES}
+
+- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是最後一個 step。

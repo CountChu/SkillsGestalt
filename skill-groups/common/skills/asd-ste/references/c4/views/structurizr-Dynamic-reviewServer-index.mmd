@@ -1,0 +1,29 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: ReviewPage"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 7 ["ReviewPage"]
+      style 7 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      10("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that lists the<br />review pages, serves them and<br />keeps their statuses.</div>")
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      12("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML and JavaScript in a browser]</div><div style='font-size: 80%; margin-top:10px'>A review page in the browser,<br />with the script that marks<br />its items.</div>")
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      14[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+      style 14 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>Reviewer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>The person who opens a review<br />page and marks its items.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    1-. "<div>1. Opens the index and a<br />review page from it</div><div style='font-size: 70%'></div>" .->12
+    12-. "<div>2. GET / and GET the review<br />page</div><div style='font-size: 70%'>[HTTP]</div>" .->10
+    10-. "<div>3. Reads the review page</div><div style='font-size: 70%'>[File read]</div>" .->13
+    12-. "<div>4. GET the review statuses</div><div style='font-size: 70%'>[HTTP]</div>" .->10
+    10-. "<div>5. Reads the marks saved last</div><div style='font-size: 70%'>[File read and write]</div>" .->14
+
+  end

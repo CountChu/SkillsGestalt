@@ -1,8 +1,8 @@
 # {APP} - RSDC
 
-> Version: 261016
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> Version: 261116
+> [[RSDC-Standard]]  `2026-11-16`  `cfc7079a7135`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > **This is the template, not a document.**
 > Every `{PLACEHOLDER}` is filled from the app's own source and what its runs show; a filled document still holding one has a part nobody wrote.
@@ -10,10 +10,11 @@
 > `RSDC-App-tmp-tw.md` is this file's twin, line for line: it words every shared sentence for the RSDC twin, and the shape comes from this file alone.
 > A filled document links this file in its header quote, under the links to the standard: `> [[RSDC-App-tmp]]`, its fingerprint recorded by `depends_on.py`. That line is how the document's twin finds the wording of every shared sentence, and how a later change to this file shows.
 >
-> The standard this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261016: the version this shape was last brought in line with.
+> The standard this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261116: the version this shape was last brought in line with.
 > The links to the standard above record, after each, the fingerprint of the content it was brought in line with.
 > Its rules are not restated here.
-> Its 2.3 is the standard's Dataflow, drawn in the notation of `{skillGroups.common}/references/DFD.md`.
+> Its 2.3 is the standard's System Context, the view `SystemContext` of the C4 model, and its 2.4 is the standard's Dataflow, a read/write table.
+> Every diagram is a view of `c4/workspace.dsl`, the C4 model beside this document, embedded as `structurizr export -w c4/workspace.dsl -f mermaid` writes it, unchanged: a diagram drawn or edited by hand is a second copy of the model, and it drifts from the code.
 >
 > Delete this block when the document is written, and with it every other line that opens with `>` — all but the links to the standard above.
 
@@ -78,7 +79,7 @@ Its data is of three kinds: **external inputs**, which come from outside the app
 
 **External inputs**
 
-> Name a group only when the Dataflow draws several inputs as one node; otherwise list the inputs alone.
+> Name a group only when the read/write table shows several inputs as one row; otherwise list the inputs alone.
 >
 > Give where each input lies as a location the app's configuration names — never one machine's absolute path.
 
@@ -96,7 +97,18 @@ They lie under {THE_LOCATIONS_THE_CONFIGURATION_NAMES}.
 - **The request** — what a caller sends in one call: {WHAT_THE_REQUEST_HOLDS}.
 - **The outcome** — the app's answer to that call: {WHAT_THE_OUTCOME_HOLDS}.
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+Who uses the app, and what it reaches outside the app: the view `SystemContext` of `c4/workspace.dsl`.
+
+> Embed the view as the header block says.
+> Every person and every external system it shows is named as 2.1 or 2.2 names it: a name the model gives otherwise is settled with the user, in the model or in 2.1 or 2.2, before the view is embedded.
+
+```mermaid
+{SYSTEM_CONTEXT_VIEW}
+```
+
+## 2.4 Dataflow
 
 How data moves between the app's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
 A call has these stages, in this order:
@@ -104,49 +116,32 @@ A call has these stages, in this order:
 - **{STAGE_1}** {WHAT_IT_DOES}
 - **{STAGE_2}** {WHAT_IT_DOES}
 
-### DFD
+### Read/Write Table
 
-> This diagram is the one place that says what each stage reads and writes: draw every stage as a rounded box, and every piece of data a call touches in the shape of its kind.
-> Label every node with a name 2.1 or 2.2 defines, verbatim.
-> Draw only what is read or written at run time — a citation between documents moves no data — and draw blue an input echoed into a record, such as the request's values written into a record.
+Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
 
-```mermaid
-flowchart TB
-    CALLER{{"caller"}}
-    REQ>"request"]
-    IN[/"{EXTERNAL_INPUT}"/]
-    S1(["{STAGE_1}"])
-    S2(["{STAGE_2}"])
-    REC[("{RECORD}")]
-    OUT>"outcome"]
-    CALLER --> REQ
-    REQ --> S1
-    IN --> S1
-    S1 --> REC
-    REC --> S2
-    S2 --> OUT
-    OUT --> CALLER
-    linkStyle 3 stroke:#2563eb,stroke-width:2.5px
-```
+> One row for every piece of data a call touches, named as 2.1 or 2.2 defines it, verbatim.
+> Name only what is read or written at run time: a citation between documents moves no data.
+> The table uses the names of the data and the stages, and the C4 model the names of the code; the two may differ, and check-rsdc matches them by file path.
 
-How to read the diagram:
+- **Type** — an external input, one-run data or a record, as 2.2 defines them.
+- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
+- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
+  Data that only steers the writer, such as {AN_EXAMPLE_FROM_THIS_TABLE}, is not here.
+- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
 
-> Keep a bullet only for a shape or a line this diagram uses, and name this diagram's own examples in it.
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| {EXTERNAL_INPUT} | external input | — | — | {STAGE_1} |
+| request | one-run data | caller | — | {STAGE_1} |
+| {RECORD} | record | {STAGE_1} | request | {STAGE_2} |
+| outcome | one-run data | {STAGE_2} | — | caller |
 
-- **Parallelogram** — an external input: {THE_EXTERNAL_INPUTS_DRAWN}.
-- **Flag** — one-run data: the request and the outcome.
-- **Cylinder** — a record: {THE_RECORDS_DRAWN}.
-- **Rounded box** — a stage.
-- **Hexagon** — a role outside the app: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
-- **Two-headed arrow** — data the same stage both reads and writes.
-- **Blue solid arrow** — data that is itself written into a record, or turned into the content of one: {THIS_DIAGRAMS_BLUE_ARROWS}.
-  Data that only steers what a stage does — {AN_EXAMPLE_FROM_THIS_DIAGRAM} — is not blue, even when the stage writes a record.
-- **Black solid arrow** — any other data: data that goes no further than the stage or role it reaches.
-- **Dotted arrow** — no data: an order, or a change made from outside the app; {WHAT_IT_SHOWS_HERE}.
+The roles outside the app: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
 
 ### Data Read/Write Rules
 
-What the diagram cannot show about the data it draws — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
 
 - **External inputs** are written by no stage; every stage that reads one only reads it.
 - **The request and the outcome** last as long as the call.
@@ -180,10 +175,10 @@ Every piece of data a stage reads must be an external input, be supplied by a ro
 - **Stopping midway** — {WHEN_A_CALL_STOPS_PART_WAY_AND_WHAT_IT_LEAVES}
 - **Re-entering midway** — {WHICH_STAGE_RUNS_ALONE_AND_WITH_WHAT_RESULT}
 
-> No stage is drawn open here: what happens inside a stage is the Design's, drawn in its Execution Flow.
+> No stage is opened here: what happens inside a stage is the Design's, told in its Execution Flow.
 > Where an order inside a stage, or something passed between its parts, is a rule a verification depends on, say the rule in words, as behaviour seen from outside the stage, among the rules it belongs with — a Derivation Rule, an Invariant, an exception path above.
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 How the data the app writes or reads is named and laid out.
 
@@ -211,7 +206,7 @@ The fields that hold code labels, with every code label each may hold:
 
 {THE_PRECISION_OF_EVERY_NUMBER_WRITTEN}
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 > There is no Default column: a field the file lacks is reported missing, never filled in by the code — a default is a substitute that never says it was used.
 
@@ -225,7 +220,7 @@ The app reads its own `app.config.json` and no other configuration file.
 |---|---|---|---|
 | `{FIELD}` | {WHAT_IT_MEANS} | {WHAT_IT_MAY_HOLD_AND_WHICH_FIELDS_IT_DEPENDS_ON} | {WHAT_A_CHANGE_TO_IT_CHANGES} |
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 > **Optional.** Only when the app uses a value it does not observe directly.
 >
@@ -239,7 +234,7 @@ How each value the app does not observe directly is derived.
 - {WHAT_MUST_NEVER_STAND_IN_FOR_IT}
 - {HOW_IT_IS_MARKED_WHEN_NO_SOURCE_ANSWERS}
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 What may be shown, to whom, which actions the user must be able to start, and whether what is seen is what is done.
 
@@ -271,9 +266,9 @@ What may be shown, to whom, which actions the user must be able to start, and wh
 8. *How far is it exposed by default, and who finds out when that widens?*
    {ANSWER}
 
-## 2.8 HTTP API
+## 2.9 HTTP API
 
-Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.3 each call runs.
+Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.4 each call runs.
 
 A caller reaches the app only through these routes, or the handler a hub mounts, and never by importing another of its modules or reading its internal files.
 
@@ -293,18 +288,18 @@ A caller reaches the app only through these routes, or the handler a hub mounts,
 
 - **{GUARD}** — {WHAT_IT_ALLOWS_WHAT_IT_REFUSES_WITH_WHAT_ANSWER_AND_WHICH_ROUTES}
 
-## 2.9 Mountable Handler
+## 2.10 Mountable Handler
 
 How a hub serves the app: it requires `app.js` and calls `createApp(options)` once, when it starts.
 
 - `mountedAt` — the path prefix the app answers under; requests reach the handler with it already stripped.
 - `{ANY_FURTHER_OPTION}` — {WHAT_IT_DOES}
 
-It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.8, guards included, as the app's own server would.
+It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.9, guards included, as the app's own server would.
 Loading `app.js` starts nothing.
 {WHAT_HAPPENS_WHEN_IT_CANNOT_PREPARE}
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 Rules that hold in every stage and every route, without exception:
 
@@ -315,24 +310,49 @@ The goals of 1.4, and the rules that carry them:
 | Goal | Carried by |
 |---|---|
 | {GOAL} | {THE_SECTIONS_AND_RULES_THAT_CARRY_IT} |
-| Opens from the hub, runs alone | 2.9 Mountable Handler |
+| Opens from the hub, runs alone | 2.10 Mountable Handler |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes how the app is built to keep chapter 2: its components, how each component does its work, where the files live, and the form each capability takes for the user.
+This chapter describes how the app is built to keep chapter 2: its containers and components, how each component does its work, where the files live, and the form each capability takes for the user.
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-One bullet per component, with its file, the stages of 2.3 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.3 is performed by one of them; a stage none performs is an activity nobody implemented.
+The app's runtimes and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
 
-- **{COMPONENT}**, the file `{FILE}` — performs {ITS_STAGES} of 2.3.
+> Embed the view as the header block says.
+
+```mermaid
+{CONTAINERS_VIEW}
+```
+
+## 3.2 Components
+
+The components of each container that has any; a container with none, such as a data file, has no view here.
+
+> One subsection per container with components, named as the container, embedding its Component view as the header block says.
+> A view too large to read is split into several views in `c4/workspace.dsl`, and each one is embedded; none of its components is left out.
+
+### {CONTAINER}
+
+The view `{COMPONENT_VIEW}`.
+
+```mermaid
+{COMPONENT_VIEW_EXPORTED}
+```
+
+## 3.3 Core Component Responsibilities
+
+One bullet per component, with its file, the stages of 2.4 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
+Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+
+- **{COMPONENT}**, the file `{FILE}` — performs {ITS_STAGES} of 2.4, and is drawn in the view `{COMPONENT_VIEW}` of 3.2.
   Its one job: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
 
 How they interact: {WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 
-> Say what passes between them — the request a route receives and its answer, a child process's stdin and stdout, or a record of 2.3 one writes and another reads.
+> Say what passes between them — the request a route receives and its answer, a child process's stdin and stdout, or a record of 2.4 one writes and another reads.
 
 **Node serves and spawns; Python decides.**
 
@@ -341,41 +361,47 @@ How they interact: {WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 {WHERE_THE_LINE_SITS_FOR_THIS_APP}
 The server parses none of the domain, so swapping the kernel changes the app.
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-For each component of 3.1, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
-Where a drawing helps, it is drawn in the notation of the DFD.
+For each component of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
+The order of the calls of each flow the user can start is a dynamic view of `c4/workspace.dsl`.
 Chapter 2's rules are cited here, never restated.
 
+> One row per flow of question 2 of 2.8 that the user can start themselves.
+> A flow that stays on its page and calls no route has no dynamic view: write `—` in its cell.
+
+| Flow the user can start | Dynamic view |
+|---|---|
+| {FLOW} | `{DYNAMIC_VIEW}` |
+
 > One subsection per component.
-> Where the parts of a component's work, and what each reads and passes on, are worth seeing, draw the component open under its subsection: a DFD, its processes the component's steps, named as the code names them.
 
 ### {COMPONENT}
 
 1. {ITS_STEPS_IN_ORDER}
 
-## 3.3 Directory Structure
+## 3.5 Directory Structure
 
 Where the app's files physically live, and the logic of their layering.
 {HOW_THE_FILES_ARE_LAYERED_AND_WHY}
 
 > One bullet per file: only then can a reader tell a missing file from a renamed one.
-> A file 3.1 already names says only which component it is; its job is written in 3.1.
+> A file 3.3 already names says only which component it is; its job is written in 3.3.
 
 - `{FILE}` — {WHAT_IT_IS_FOR}
 
 **What is relocatable, and what that costs.**
-{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES} The folder can be copied elsewhere whole and run unchanged, because the app reads only the `app.config.json` of 2.5 and resolves every path against its own directory.
+{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES} The folder can be copied elsewhere whole and run unchanged, because the app reads only the `app.config.json` of 2.6 and resolves every path against its own directory.
 
-## 3.4 Presentation Form
+## 3.6 Presentation Form
 
-Every "the user must be able to…" of 2.7: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
+Every "the user must be able to…" of 2.8: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
 
-> Each row is one flow of question 2 of 2.7 that the user can start themselves; a row that matches none of those flows is a capability nobody agreed to: write the rule, or remove it.
+> Each row is one flow of question 2 of 2.8 that the user can start themselves; a row that matches none of those flows is a capability nobody agreed to: write the rule, or remove it.
 > The flows of question 2 the user cannot start, and the rules that only say what may not be shown or to whom it may not be open, have no entrance by their nature, and are left out.
 > A control that only changes how much is revealed or how something is displayed, and whose removal would falsify no verification, such as expand all or collapse all, is not a capability and is left out; when the app has such controls, say so under the table, so that no later reader "fixes" them as orphans.
 > A name the user sees goes only in the Name the user sees column, and never describes behaviour, layout, position or styling: those belong to chapter 4.
-> The Component column holds the names of the components of 3.1.
+> The Component column holds the names of the components of 3.3.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
@@ -397,9 +423,9 @@ This chapter keeps the code's quality up and the app working alike on every plat
 > A guideline that keeps a rule of chapter 2, such as every location coming from the app's configuration, cites that rule and says how the code keeps it, rather than stating it again.
 
 - **`server.js` keeps its `listen` behind `require.main === module`, and `app.js` exports `createApp(options)`.**
-  Otherwise loading the app, as the hub of 2.9 does, starts a server of its own beside the hub's.
+  Otherwise loading the app, as the hub of 2.10 does, starts a server of its own beside the hub's.
 - **Every address the page emits is relative to the page: `./api/x`, never `/api/x`.**
-  Otherwise, served under the prefix of 2.9, the page asks the hub's root instead of the app.
+  Otherwise, served under the prefix of 2.10, the page asks the hub's root instead of the app.
 - **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
@@ -417,7 +443,7 @@ This chapter keeps the code's quality up and the app working alike on every plat
 
 - **No secret on a command line.**
   A process list is readable by every other process, so a password reaches Python on `stdin` or not at all.
-- **The guards of 2.8 are enforced again inside the Python kernel.**
+- **The guards of 2.9 are enforced again inside the Python kernel.**
   Otherwise one route that forgets a check turns the server into a relay into the network behind it.
 - **Every value that reaches the page is escaped, both quote forms included.**
   Otherwise a value from a request or a file runs as markup in the page.
@@ -435,7 +461,7 @@ Only cases that have actually produced a plausible but wrong result:
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.1 is named in at least one row, since a component no row proves cannot be shown to work.
+Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
 A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
 
 | Claim | Rule | Proven by | Performed by |

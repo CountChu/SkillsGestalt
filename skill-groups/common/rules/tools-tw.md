@@ -1,7 +1,7 @@
 # Tool Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：alias、binary、block、byte、call、command、content、default、definition、directory、false negative、field、file、filter、flag、glossary、harness、hit、line、macOS、path、pattern、prefix、preview、project、query、scope、separator、skill、string、term、token、verification。

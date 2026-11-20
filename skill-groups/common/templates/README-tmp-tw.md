@@ -9,10 +9,10 @@
 > [README-tmp.md]({COMMON_PATH}/templates/README-tmp.md)
 > [chinese/SKILL.md]({COMMON_PATH}/skills/chinese/SKILL.md)
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：black、blue、box、content、cylinder、data file、diagram、document、dotted arrow、external input、file、flag、format、header quote、heading、hexagon、line、link、MD report、model、notation、one-run data、parallelogram、parse、path、run record、record、script、section、skill、step file、two-headed arrow、user、workflow、Working Dir。
+> 技術用字：agent、black、blue、box、canonical skill invocation、content、cylinder、data file、diagram、document、dotted arrow、double-edged box、external input、file、flag、format、header、header quote、heading、hexagon、line、link、MD report、model、notation、one-run data、parallelogram、parse、path、record、run record、script、section、skill、step file、two-headed arrow、user、workflow、Working Dir、writer。
 
 這份 README.md 說明 {SKILL_NAME} skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。
@@ -34,10 +34,11 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md]({COMMON_PATH}/rules/skil
 它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md]({COMMON_PATH}/references/DFD.md) 的畫法畫成的 DFD。
 SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
-因此，被後續 step 再次寫入的 record，以及沒有來源的資料，在圖上一眼就看得出來。
+因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
 讀取後續 step 所寫資料的 step，也一樣看得出來。
 
-每個 step 的名稱都和它的標題相同，連編號一起，因此每個讀者都知道一個方框指的是哪一個 step。
+每個 step 的名稱都和它的標題相同，連編號一起。
+因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
 圖中只畫出 step 在執行時讀寫的資料。
 step 只引用的文件不畫。
 
@@ -68,8 +69,9 @@ flowchart TB
     S2 --> MD2
     MD1 --> USER
     MD2 --> USER
+    CK0 --> S2
 
-    linkStyle 0,1,3,5,6,7,8,9,10,11 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,3,4,5,6,7,8,9,10,11 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
@@ -79,6 +81,8 @@ flowchart TB
   Working Dir 中的每個資料檔也是 record。
   每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record。
   圓角方框是 step。
+- 雙邊框是執行 RSDC 系統程式的 step。
+  那個程式讀寫的資料，由那個系統的 RSDC 寫出。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 並閱讀 MD report。
 - 實線箭頭沿著資料移動的方向搬移資料。
   雙頭箭頭是某個 step 既讀又寫的資料。
@@ -86,7 +90,15 @@ flowchart TB
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   只決定某個 step 如何運作的資料，箭頭是黑色，即使那個 step 會寫 record。
-  例如 `config.yaml`，以及 Step 0 解析 prompt 時取得的輸入。
+  例如 `config.yaml`。
+  Step 0 解析 prompt 時取得的輸入，箭頭是藍色，因為 Step 0 把它們寫進自己的 step 檔。
+- 從輸入進到 Step 1、從 Step 1 的輸出進到 Step 2 的箭頭是藍色。
+  這兩個 step 都用那些資料做出自己的 record。
+  step 只讀、不做成 record 的輸入，箭頭是黑色。
+- Step 0 的 step 檔把這些輸入、canonical skill invocation、Run Number 與 `config.yaml` 的值交給後續的 step。
+  因此，每一個用到它們的 step，都有一個從那份 step 檔出來的箭頭。
+  進到 Step 1 的箭頭是藍色。
+  Step 1 把 canonical skill invocation 與 run record 的路徑寫進 MD report 的 header。
 
 ## Step Purposes
 
@@ -112,6 +124,7 @@ Step 0 - Warmup
   writes  the step file: step_0.yaml
 
 Step 1 - {STEP_1_TITLE}
+  reads   the step file: step_0.yaml
   runs    {SCRIPT_PATH_1}
           ├─ reads {AN_INPUT_THE_SKILL_READS}
           └─ writes {STEP_1_OUTPUT}
@@ -119,6 +132,7 @@ Step 1 - {STEP_1_TITLE}
   writes  the MD report: {STEP_1_SECTION}
 
 Step 2 - {STEP_2_TITLE}
+  reads   the step file: step_0.yaml
   reads   {STEP_1_OUTPUT}
   writes  the step file: step_2.yaml
   writes  the MD report: {STEP_2_SECTION}

@@ -3,14 +3,10 @@ name: check-md-deps
 description: Checks the dependencies a Markdown file declares in its header quote - the > lines at its head, one link to each document it depends on, then the date and the fingerprint it was last confirmed against - and whether the TW twin beside it, <name>-tw.md, has kept up with it, and reports what has gone stale and what is malformed, each with a numbered suggestion in check-wiki-doc's report format. It changes no file until the user names the suggestions to apply. Use it on a SKILL.md, an RSDC, a template or a wiki note, or on a directory of them, and when asked whether a document's dependencies are still current.
 ---
 
-> [check-wiki-doc](../check-wiki-doc/SKILL.md)  `2026-11-12`  `909b993b2207`
-
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
-- **no forward-reference** — the rule that a step must never depend on a step that comes after it.
-  Naming a later step to route control flow does not break it; borrowing that step's output does.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the time and the model of each step of one run.
@@ -18,7 +14,7 @@ Terms that mean the same thing in every skill.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 Define every noun the steps rely on, then **use the term** below instead of restating what it means — the glossary owns the definition, and a step that repeats it will drift from it.
 
 - **target file** — a Markdown file this run checks, named on the prompt by its path; a directory named there stands for every `.md` file under it.
@@ -46,7 +42,7 @@ Define every noun the steps rely on, then **use the term** below instead of rest
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -54,23 +50,18 @@ The inputs and tools, which the run reads or runs:
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`.
 - **Dependency Scanner** — `{skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py`.
 - **Twin Differ** — `{skillGroups.common}/skills/chinese/scripts/diff_md.py`.
-- **report format** — 「4. 回報」 of [check-wiki-doc](../check-wiki-doc/SKILL.md).
-- **documents depended on** — each file that a dependency in a target file's header quote names.
-- **run data rules** — `{skillGroups.common}/rules/run-data-rules.md`.
+- **report format** — Step 4 - Report the Results of [check-wiki-doc](../check-wiki-doc/SKILL.md).
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **chinese skill** — `{skillGroups.common}/skills/chinese/SKILL.md`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-md-deps\{yymmdd}.{N}.yaml`.
-- **Target files** — the target file and its TW twin; Step 3 changes them only for the suggestions that the user names.
+- **Target files** — the paths that the prompt gives, and the `<name>-tw.md` beside each.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
+- Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector — every run is a whole run.**
   It keeps no step file for a step to read back, and a whole run costs one scan.
 - **This skill produces neither an MD report nor a step file.**
@@ -79,7 +70,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   The report is what a run is for; a fix made unasked hides the finding it fixes.
 - **Never suggest a record the run has not earned.**
   A `record` is suggested only for a dependency whose document has been read where it changed, and the target file found to still hold; a record made to silence a verdict vouches for a file nobody checked.
-- Follow [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
 - **Before the skill stops, show the path of the run record** — at the end of Step 2, and again at the end of Step 3 when it runs.
   Show only the path, as a Markdown link whose target starts at the workspace and uses the forward slash — not as inline code or plain text: `[{yymmdd}.{N}.yaml](database/skill-runs/check-md-deps/{yymmdd}.{N}.yaml)`.
 
@@ -108,87 +99,9 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 ```
 
 
-# Dataflow
-
-How a run turns its prompt into what it leaves behind: every step of the **Workflow**, and the data each one reads and writes, drawn as a DFD in the notation of [DFD.md](skill-groups/common/references/DFD.md).
-The steps say what each one reads and writes; the diagram draws it, so that a record with two writers, data with no source, or a step reading what a later step writes shows at a glance.
-A step is named exactly as its heading, number included, so that no reader has to guess which step is meant.
-Only what a step reads or writes at run time is drawn; a document a step only cites is not.
-Drop the nodes and arrows for any output this skill does not produce.
-
-```mermaid
-flowchart TB
-    USER{{"User"}}
-    PROMPT>"Prompt"]
-    CONFIG[/"config.yaml"/]
-    PATHS>"target paths"]
-    TARGET[("target files")]
-    LINKED[/"documents depended on"/]
-    TWIN[("TW twins")]
-    FACTS>"Dependency Scanner JSON"]
-    REPORT>"report"]
-    NAMED>"suggestions named"]
-
-    USER --> PROMPT
-    PROMPT --> S0(["Step 0 - Warmup"])
-    CONFIG --> S0
-    S0 --> PATHS
-    PATHS --> S1(["Step 1 - Scan the Dependencies"])
-    TARGET --> S1
-    LINKED --> S1
-    TWIN --> S1
-    S1 --> FACTS
-    FACTS --> S2(["Step 2 - Write the Suggestions"])
-    TARGET --> S2
-    LINKED --> S2
-    S2 --> REPORT
-    REPORT --> USER
-    USER --> NAMED
-    NAMED --> S3(["Step 3 - Apply the Named Suggestions"])
-    REPORT --> S3
-    LINKED --> S3
-    S3 <--> TARGET
-    S3 <--> TWIN
-
-    linkStyle 16,17,18,19 stroke:#2563eb,stroke-width:2.5px
-```
-
-How to read the diagram:
-
-- A parallelogram is an external input: `config.yaml`, and the documents the target files depend on.
-  A flag is one-run data: the prompt, the target paths Step 0 parses from it, the Dependency Scanner JSON, the report, and the suggestions the user names.
-  A cylinder is a record: the target files, which Step 3 alone writes, and the TW twins, which Step 3 has the `chinese` skill write.
-  A rounded box is a step.
-- A hexagon is a role outside the skill: the user, who supplies the prompt, reads the report, and names the suggestions to apply.
-- A solid arrow moves data, the way the data moves; a two-headed arrow is data one step both reads and writes.
-  A dotted arrow carries no data: it is an order, or a change made by hand.
-- A blue arrow carries data that is itself written into a record, or turned into a record's content: the suggestions applied, the fingerprints of the documents depended on, recorded in the target files, and a target file translated into its TW twin.
-  Every other arrow is black; the suggestions named only choose which of them Step 3 applies.
-- Each step also adds its time and model to the run record, and the diagram does not draw this record.
-
-# Steps at a Glance
-
-Each step at a glance, one row per step, named exactly as its heading: the script it runs, or a dash when it runs none.
-This skill writes no step file, so every Step file cell is a dash.
-
-| Step | Script | Step file |
-|---|---|---|
-| Step 0 - Warmup | — | — |
-| Step 1 - Scan the Dependencies | `scan_md_deps.py`, which runs `diff_md.py` | — |
-| Step 2 - Write the Suggestions | — | — |
-| Step 3 - Apply the Named Suggestions | `depends_on.py record`, for a suggestion that records; the `chinese` skill, for a twin suggestion; `scan_md_deps.py` | — |
-
-
 # Workflow
 
-Each step opens with a **Purpose**: one sentence saying why that step exists as a step — what this skill would lose by folding it into its neighbour.
-It is not a summary of what the step does; the bullets below it already say that, and a Purpose that repeats them is a second copy that will drift.
-
-**Step 1 runs a script, and Step 3 runs one for every suggestion that records; Step 0 and Step 2 do not**, because finding what changed, and where a header quote breaks its format, is a comparison a program makes exhaustively, whereas deciding whether a target file still holds after a document it relies on changed — and what to write instead — is a reading.
-
 ## Step 0 - Warmup
-
-- **Purpose**: settle which files this run checks and where its programs are, so that no later step guesses a path.
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
@@ -197,16 +110,18 @@ It is not a summary of what the step does; the bullets below it already say that
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root, when there is one, and resolve:
-  - **`skillGroups`**: the group name -> skills-root map — this skill's own directory is `{skillGroups.common}\skills\check-md-deps\`, and the **Dependency Checker** lies under `{skillGroups.common}\scripts\`.
-  - Substitute the resolved values wherever `{python}` or `{skillGroups.common}` appears in the steps below (including in commands).
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, if it is there, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\check-md-deps\`, and the **Dependency Checker** is in `{skillGroups.common}\scripts\`.
+  - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
   - Without a `config.yaml`, take `{skillGroups.common}` to be the directory two levels above this skill's own — the one that holds `skills\` — and run without `--config`: a dependency whose link names a value of `config.yaml`, such as `{wikiDir}`, then shows as `UNRESOLVED`, and a `[[Name]]` link to a note outside the target file's vault — the RSDC standard, for a document written in another workspace — shows as `MISSING`; the report says why.
 
 - Check the **Dependency Scanner** and the **Dependency Checker** exist before running the workflow.
   Without the **Twin Differ**, every TW twin shows as `UNCHECKED`.
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
-  Parse it for:
+- The prompt agrees with one of the examples in **Prompt Examples**.
+  Parse it, and find these items:
   - the **target files**: each path on its own line after the command, or the files a natural-language request names — a directory stands for every `.md` file under it.
 
 - If no target file can be parsed, ask the user for it.
@@ -219,10 +134,8 @@ It is not a summary of what the step does; the bullets below it already say that
 
 ## Step 1 - Scan the Dependencies
 
-- **Purpose**: let a program find every fact a reader could miss — a fingerprint compared by eye, a line one blank line out of the header quote, what changed in a document since its date — so that a reader is left only what needs judgement.
-
 - Run the **Dependency Scanner** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
-  - Example: `{python} {skillGroups.common}\skills\check-md-deps\scripts\scan_md_deps.py "skill-groups\common\skills\compile-skill\SKILL.md" --config config.yaml`
+  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
 
 - The script:
   1. Finds each target file's **header quote**, reads each **dependency** on it, and lists every **format problem** — malformed, misplaced or a second declaration.
@@ -243,13 +156,11 @@ It is not a summary of what the step does; the bullets below it already say that
 
 ## Step 2 - Write the Suggestions
 
-- **Purpose**: turn the facts into decisions the user can take one at a time — whether a changed document still leaves the target file true is a reading, not a comparison.
-
 - Read the JSON of Step 1.
   For each `CHANGED` dependency, read its diff — or, with no diff, the sections it names, or the whole document, as they are now — and the lines of the target file that rely on it: those citing the sections it names, or, for a dependency that is not `cited`, every line that relies on the document.
   For each TW twin whose twin verdict is not `UNCHANGED`, read its change set and the reason it gives.
 
-- Rules that apply to every instruction below:
+- These rules apply to each instruction that follows:
   - Write the report in the **report format**, in the language of the prompt.
     Leave out check-wiki-doc's write-back to its architecture document: this step writes nothing but the run record.
   - Base every finding on the JSON and on what was read above — invent no change and no line.
@@ -270,8 +181,6 @@ It is not a summary of what the step does; the bullets below it already say that
 
 ## Step 3 - Apply the Named Suggestions
 
-- **Purpose**: change exactly what the user agreed to, and show that it took — a fix made unasked hides the finding it fixes.
-
 - Run this step only once the user names suggestions of the report of Step 2 by their numbers — `做 1.1 3.2`, `1.1-1.3`, or every suggestion of one criterion.
   When a number is unclear, or names nothing in that report, ask; never guess.
 
@@ -279,13 +188,13 @@ It is not a summary of what the step does; the bullets below it already say that
   - an edit: change exactly the lines it names, and no other;
   - a record: run the **Dependency Checker**'s `record` on the target file and the link it names, with `--cited` for a `cited` dependency.
     When a twin sits beside the target file, `<name>-tw.md`, record it the same way: the `chinese` skill copies the header quote into the twin unchanged, so the two must keep the same record.
-    - Example: `{python} {skillGroups.common}\scripts\depends_on.py record "skill-groups\common\skills\compile-skill\README.md" --target "[[SkillCompiler-RSDC]]" --cited`
+    - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
   - a twin: run the `chinese` skill on the target file — e.g. `/chinese skill-groups\common\skills\compile-skill\SKILL.md`.
     It translates only the change set when the twin has a baseline, and the whole file when it has none; it asks before it writes, and commits the pair on the user's yes.
     A twin updated and not committed shows as `FULL` in the scan that follows, its changes being uncommitted, until the pair is committed.
 
 - Run the **Dependency Scanner** again on the target files changed, as Step 1 does.
-  - Example: `{python} {skillGroups.common}\skills\check-md-deps\scripts\scan_md_deps.py "skill-groups\common\skills\compile-skill\SKILL.md"`
+  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md"`
 
 - Report each named suggestion as done, with the verdicts the scan now gives, and say which suggestions remain unapplied.
 

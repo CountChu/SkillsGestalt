@@ -1,19 +1,23 @@
 # asd-ste
 
-> [DFD.md](../../references/DFD.md)  `2026-11-02`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
 > [us-spelling.json](../../references/us-spelling.json)  `2026-10-13`  `8871984ff0d8`
 > [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-02`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-09`  `cb4e585a6fbc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-06`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-06`  `549f2d3ba535`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-10-16`  `53b1d3e60eca`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-12`  `a731ad143960`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-15`  `55b7607994bd`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
 
-What the asd-ste skill is made of, and what its [SKILL.md](SKILL.md) depends on.
-A skill loads its whole SKILL.md each time it runs, so the parts a run does not need are kept here: SKILL.md does not link to this file, and no run loads it.
-Read it before changing the skill: make every change that When the Skill Is Changed names, then run the checks listed there.
-How the steps of a skill are written is in [skill-writing.md](../../rules/skill-writing.md).
+This README.md tells about the parts of the asd-ste skill, and about the files that its [SKILL.md](SKILL.md) depends on.
+Each time a skill runs, it reads all of its SKILL.md.
+Thus, the parts that a run does not need are in this README.md.
+SKILL.md does not have a link to this README.md, thus no run reads it.
+
+Read this README.md before you change the skill.
+Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
+[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `asd-ste/` is `skill-groups/common/skills/asd-ste/`, `common/` is `skill-groups/common/`, and `external/` is at the workspace root.
 `<name>.md` is the file a run rewrites, and the draft is its rewrite, at the path the draft tool gives beside it.
@@ -24,10 +28,17 @@ The run record of the run, `database/skill-runs/asd-ste/{yymmdd}.{N}.yaml`, is n
 
 ## Dataflow
 
-How a run turns its prompt into what it leaves behind: every step of the Workflow in [SKILL.md](SKILL.md), and the data each one reads and writes, drawn as a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md say what each one reads and writes; the diagram draws it, so that a record a later step overwrites, data with no source, or a step reading what a later step writes shows at a glance.
-A step is named exactly as its heading, number included, so that no reader has to guess which step is meant.
-Only what a step reads or writes at run time is drawn; a document a step only cites is not.
+This section shows how a run changes its prompt into its outputs.
+It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
+It is a DFD in the notation of [DFD.md](../../references/DFD.md).
+The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
+Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
+It also shows a step that reads the data that a subsequent step writes.
+
+The name of each step is the same as its heading, with its number.
+Thus, the person or the agent that reads the document knows which step a box identifies.
+The diagram shows only the data that a step reads or writes when it runs.
+It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -160,8 +171,10 @@ How to read the diagram:
   A cylinder is a record: the source file and its TW twin, which only Step 7 writes; the draft and its TW twin; each step's step file; the seven files Steps 1, 3 and 6 write in the Working Dir; the git history; and the header quotes of the dependents.
   A rounded box is a step.
 - A hexagon is a role outside the skill: the user, who supplies the prompt, the Answers and the review statuses, and reads the check result, the draft, the review page and the replacement result.
-- A solid arrow moves data, the way the data moves; a two-headed arrow is data one step both reads and writes.
-- A blue arrow carries data that is itself written into a record, or turned into a record's content; every other arrow is black.
+- A solid arrow moves data, in the direction in which the data moves.
+  A two-headed arrow is data that one step reads and also writes.
+- A blue arrow moves data that goes into a record, or that becomes the content of a record.
+  All the other arrows are black.
   The prompt goes into the run record, and the Answers into the step files; the source file's skeleton, the dictionary's replacements, the project-approved words a file uses and the American spelling of each British one go into the findings files; so their arrows are blue.
   The source file reaches the draft through Step 2, which says it again in STE, and the STE specification reaches it through Step 3, which records its fingerprint in the header quote — as it records that of ste-custom.md.
   Step 6 builds the review page from the source file, the draft, their TW twins, the statements kept in source wording in `step_2.yaml`, the warnings left in `step_3.yaml` and the review notes it writes, so each of those arrows is blue.
@@ -185,7 +198,7 @@ How to read the diagram:
 
 ## Step Purposes
 
-Each step, named exactly as its heading in SKILL.md, with its Purpose: why it exists as a step.
+Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   Pin down which file is rewritten and where its draft goes before anything is written — a run that guesses rewrites the wrong `DFD.md`, and nothing later in the workflow would notice.
@@ -207,7 +220,7 @@ Each step, named exactly as its heading in SKILL.md, with its Purpose: why it ex
 
 ## Files Each Step Uses
 
-The scripted-versus-not rule of skill-writing.md, answered once for this skill:
+This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Steps 1, 3, 6 and 7 run a script for their work, Step 0 runs one for its paths, and Steps 2, 4 and 5 do not**, because the inventory and the check are exact comparisons that a program makes faster and without missing one, the review page lays out four files and links every line reference the same way each time, and the replacement cuts the header note, points the TW twin's pairing line back at the source file and finds the dependents the same way each time, whereas Step 0 has to decide which file the user meant, Step 2 is the rewrite itself — a judgement about meaning that no program can make — and Steps 4 and 5 turn on the user's answers.
 Step 6 writes its review notes itself, because what a reviewer should compare is a reading of the rewrite, and leaves the layout and the check of every line reference to its script.
 Step 7 reads each dependent itself, because whether it still holds after the change is a reading, and leaves the replacement and the search to the draft tool.
@@ -337,8 +350,8 @@ SKILL.md cites md-style.md, but only for the writer to read.
 
 # When the Skill Is Changed
 
-`⇄`: the two change together.
-`─▶`: depends on the rules or the format of the other.
+`⇄`: the two files change together.
+`─▶`: one file depends on the rules or the format of the other.
 
 ```
 asd-ste/SKILL.md
@@ -415,7 +428,9 @@ asd-ste/references/ReviewPage-RSDC.md (the design of the review page and the rev
  │     a change made on purpose to either script changes the RSDC and its twin in the same run;
  │     a script that disagrees with the RSDC otherwise is a defect, and the script is what changes
  ├─▶ common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md (header quote): the shape it follows
- └─ checked by common/skills/gen-rsdc-skill/scripts/check_rsdc.py, with --tw for the twin
+ ├─⇄ asd-ste/references/c4/: the C4 model of the two scripts, which the c4 skill draws from asd-ste/scripts;
+ │     its views are embedded in the RSDC, and a change to the two scripts draws it again
+ └─ checked by common/scripts/check_rsdc.py, with --tw for the twin and --c4 for the C4 model
 
 asd-ste/scripts/check_ste.py
  ├─▶ the structure of asd-ste/references/ste-dictionary.json (spec, approved, forms, unapproved)
@@ -457,7 +472,7 @@ outputs already written (after a rule, the dictionary, or the project-approved w
     no step reads them, and the user removes them when they want
 ```
 
-After a change, run the checks that cover it:
+After a change, do the checks that apply to it:
 
 - `check_ste.py`, with `--custom` and `--spelling`, on DFD.md and its draft as commit `1710643` holds them — DFD.md before Step 7 replaced it, and the draft the user approved — written out with `git show` to a directory outside the repository: on DFD.md alone, for the inventory, and on the two, for the check: both pass.
 - `check_ste.py`, with `--spelling`, on DFD.md and its draft as commit `ed0076e` holds them, written out the same way: the check fails on `Catalogue` in the diagram, and says to change the source file first; the inventory of that DFD.md exits `3` with the verdict `SOURCE-FIRST`, and does not ask about *Kinds*, a word of a heading.
@@ -468,19 +483,20 @@ After a change, run the checks that cover it:
 - `save_step.py`: `--new-run` twice on one day gives `{yymmdd}.{N}` and `{yymmdd}.{N+1}`, each with its run record and its Working Dir; a save of Step 0 and of Step 1, with `--summary`, writes `step_0.yaml` and `step_1.yaml` with only their outputs — the findings file's name and verdict, not its findings — and adds two items, each with its `title`, `model` and `time`, to the run record; `--stopped` writes `result: stopped` and `stopped_at`, and `--last` writes `result: completed`; a save to a Run Number with no run record exits `2`.
   Remove each file and directory the check made, by its full name.
 - `draft.py runs`, with a path and with a bare name: it lists the runs whose `step_0.yaml` names the source file, newest first, with the `step_6-status.json` of each.
-- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for ste-custom.md with ste-custom-tw.md: no failure.
-- `depends_on.py check` on SKILL.md and on this file: every declared file is UNCHANGED, or read and recorded again.
-- `/check-skill asd-ste`: every check passes, or each finding is settled.
+- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for ste-custom.md with ste-custom-tw.md: the three checks show no `[FAIL]` line.
+- `depends_on.py check` on SKILL.md and on this README.md: it gives UNCHANGED for each file in the header quotes, or you read the change and record the file again.
+- `/check-skill asd-ste`: each check shows no problem, or you make a decision about each result.
 - A run of Steps 0, 1, 3, 4 and 6 on DFD.md as commit `1710643` holds it, written out with `git show`, with its TW twin and the two drafts, to a directory named `test` outside the workspace — a second DFD.md under the workspace makes `[[DFD]]` name two files, and `depends_on.py` refuses to record it — and run from the workspace root: its Working Dir, `checkpoints/asd-ste/{yymmdd}.{N}/`, holds `step_0.yaml`, `step_1.yaml`, `step_3.yaml`, `step_4.yaml` and `step_6.yaml`, its run record holds the five steps, each with its `title`, `model` and `time`, and `step_6-review.html` opens on the review notes, with every line reference a link.
 - `make_review.py` with review notes that name a line past the end of the draft: it exits `1` and writes no page.
 - `review_server.js` on a free port, started from a directory below the workspace root, with the page of that run: `--probe` exits `0` there and `1` on a port nothing uses; `/` lists the run, `{yymmdd}.{N}`, with its source file; a `PUT /{yymmdd}.{N}/status` with one key of the page is written to `step_6-status.json` and read back, and one with a key the page does not hold is refused with `400`; a page built with the `step_6-status.json` of an earlier run, served while its own run has none, keeps those review statuses.
-- `check_rsdc.py --rsdc references/ReviewPage-RSDC.md --tw references/ReviewPage-RSDC-tw.md`: no failure.
+- `check_rsdc.py --rsdc references/ReviewPage-RSDC.md --tw references/ReviewPage-RSDC-tw.md --c4 references/c4/workspace.dsl`: no failure.
 
 # Tracked Dependencies
 
-A header quote declares what a file depends on, and `depends_on.py check` says which of those files changed since the declaration was recorded.
+A header quote gives the files that a file depends on.
+`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 SKILL.md declares only ste-rules.md, which Step 2 writes by.
-This file declares the rest of what SKILL.md depends on outside the skill, so that SKILL.md stays short.
+To keep SKILL.md short, this README.md gives the other files external to the skill that SKILL.md depends on.
 
 ```
 asd-ste/SKILL.md
@@ -508,4 +524,5 @@ asd-ste/references/ste-custom.md
   ◀─ the TW twin of each, whose header quote the chinese skill copies
 ```
 
-When one of them is reported CHANGED, read what changed, bring SKILL.md and this file in line, and then record it again with `depends_on.py record`.
+If `depends_on.py check` shows one of these files as CHANGED, read the change.
+Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.

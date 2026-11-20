@@ -1,30 +1,42 @@
 # check-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-02`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
+> [data-types.md](../../references/data-types.md)  `2026-11-18`  `fd7ca95c5d9f`
 > [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-02`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-07`  `cb4e585a6fbc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-06`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-06`  `549f2d3ba535`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-10-16`  `53b1d3e60eca`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-12`  `a731ad143960`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-15`  `55b7607994bd`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
 
-check-skill skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行都會載入整份 SKILL.md，所以執行時用不到的部分放在這裡：SKILL.md 不連到本檔，也沒有任何一次執行會載入它。
-修改本 skill 之前先讀這份：做完 When the Skill Is Changed 列出的每一項修改，再跑那裡列出的檢查。
+這份 README.md 說明 check-skill skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
+skill 每次執行時，都會讀取整份 SKILL.md。
+因此，執行時不需要的部分都放在這份 README.md。
+SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
+
+修改本 skill 之前，先讀這份 README.md。
+做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
 skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`check-skill/` 指 `skill-groups/common/skills/check-skill/`，`common/` 指 `skill-groups/common/`。
-`<skill>/` 是某個 checked skill 的目錄，`{wikiDir}` 是 `config.yaml` 所給的 wiki 根目錄，`temp/` 與 `database/` 位於 workspace 根目錄。
+`<skill>/` 是某個 checked skill 的目錄，`{wikiDir}` 是 `config.yaml` 所給的 wiki 根目錄，`checkpoints/`、`database/` 與 `AGENTS.md` 位於 workspace 根目錄。
 
 # When the Skill Runs
 
 ## Dataflow
 
-一次執行如何把它的 prompt 變成它留下的東西：[SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料，以 [DFD.md](../../references/DFD.md) 的畫法畫成 DFD。
-SKILL.md 的各個 step 寫明自己讀寫什麼；這張圖把它畫出來，讓被較後 step 覆寫的 record、沒有來源的資料，或讀取較後 step 所寫之物的 step，一眼就看得出來。
-step 的名稱與它的標題完全相同、連編號一起，讀者就不必猜是哪一個 step。
-只畫 step 在執行時讀寫的東西；step 只引用的文件不畫。
+本節說明一次執行如何把它的 prompt 變成它的輸出。
+它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
+它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
+SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
+因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
+讀取後續 step 所寫資料的 step，也一樣看得出來。
+
+每個 step 的名稱都和它的標題相同，連編號一起。
+因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
+圖中只畫出 step 在執行時讀寫的資料。
+step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -34,10 +46,13 @@ flowchart TB
     CONFIG[/"config.yaml"/]
     STMPL[/"SKILL template"/]
     RTMPL[/"README template"/]
-    DECL[/"files the README declares"/]
+    DECL[/"files the header quotes declare"/]
+    FOLLOWED[/"references outside the skill that it follows"/]
     CRIT[/"checking criteria"/]
     DFDDOC[/"DFD.md"/]
+    TYPES[/"data-types.md"/]
     GSCRIPTS[/"skill-group scripts"/]
+    AGENTSMD[/"AGENTS.md"/]
     SETTINGS>"Run settings"]
     SEL>"Selection"]
     FACTS[("facts file")]
@@ -45,6 +60,11 @@ flowchart TB
     REPORT>"Report"]
     CHECKED[("checked skill")]
     DASH[("Skills Dashboard")]
+    ITEMS[("entries file")]
+    PAGE[("review page")]
+    STATUS[("status file")]
+    SERVER{{"Review Server"}}
+    CHOICES>"Choices"]
 
     USER --> PROMPT
     USER --> ANSWERS
@@ -55,7 +75,7 @@ flowchart TB
     ANSWERS --> S1
     CHECKED --> S1
     S1 --> SEL
-    SEL --> S2(["Step 2 - Scan the Selected Skills"])
+    SEL --> S2(["Step 2 - Scan the Checked Skills"])
     CONFIG --> S2
     STMPL --> S2
     RTMPL --> S2
@@ -79,7 +99,7 @@ flowchart TB
     SEL --> S5
     FINDINGS --> S5
     S5 <--> DASH
-    ANSWERS --> S6(["Step 6 - Apply the Named Items"])
+    ANSWERS --> S6(["Step 6 - Apply the Named Entries"])
     REPORT --> S6
     S6 <--> CHECKED
     S6 <--> DASH
@@ -87,52 +107,76 @@ flowchart TB
     GSCRIPTS --> S2
     SETTINGS --> S2
     SETTINGS --> S6
+    AGENTSMD --> S3
+    CHECKED --> S4
+    S4 --> ITEMS
+    S4 --> PAGE
+    STATUS --> S4
+    PAGE --> USER
+    PAGE --> SERVER
+    USER --> CHOICES
+    CHOICES --> SERVER
+    SERVER --> STATUS
+    STATUS --> S6
+    ITEMS --> S6
+    SETTINGS --> S4
+    SERVER --> S4
+    TYPES --> S3
+    FOLLOWED --> S3
 
-    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,24,26,27,29,30,31,32,34,35,36 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
 
-- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 README.md 所宣告的檔案、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking criteria 與 DFD.md——沒有任何 step 會寫入它們。
-  旗形是 one-run data：prompt 與 Answers、Step 0 解析出的執行設定、Step 1 做出的選取、Step 3 記下的 finding，以及 Step 4 印出的報告。
-  facts file 是 record：Working Dir 裡的一個資料檔，skill 不會刪掉它。
-  圓柱是 record：checked skill——它的 SKILL.md 與 README.md、它們的 twin、它的 script 與參考檔——facts file，以及 Skills Dashboard。
+- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 header quote 所宣告的檔案、checked skill 遵循、位在它之外的 reference——step 寫出名稱的 reference、Obey 行寫出名稱的檔，以及 step 交出工作的 skill 的 `SKILL.md`——Step 3 為 check 3 與準則 1.4、4.4 讀它們、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking criteria、DFD.md、data-types.md 與 `AGENTS.md`（Step 3 為準則 5.6 讀它）——沒有任何 step 會寫入它們。
+  旗形是 one-run data：prompt 與 Answers、Step 0 解析出的執行設定、Step 1 做出的選取、Step 3 記下的 finding、Step 4 印出的報告，以及使用者在 review page 的卡片上設定的 Choices。
+  facts file、entries file、review page 與 status file 都是 record：Working Dir 裡的資料檔，skill 不會刪掉它們。
+  圓柱是 record：checked skill——它的 SKILL.md 與 README.md、它們的 twin、它的 script 與參考檔——facts file、entries file、review page、status file，以及 Skills Dashboard。
   每個 step 也會把它的時間與模型加入 run record，而圖中不畫這個 record。
   圓角方框是 step。
-- 六角形是 skill 之外的 role：使用者，提供 prompt 與 Answers——在選單中選的 check，以及看完報告後指名的 item——並閱讀報告；Step 0 詢問時使用者打的 skill 名稱，算是 prompt 的一部分。
-- 實線箭頭沿著資料移動的方向搬移資料；雙頭箭頭表示某個 step 對同一份資料既讀又寫。
-- 藍色箭頭承載的資料，本身會被寫進某個 record，或被轉成某個 record 的內容；其餘箭頭一律是黑色。
+- 六角形是 skill 之外的 role：使用者，提供 prompt、Answers——在選單中選的 check，以及看完報告後的 `apply` 或指名的 entry——與 Choices，並閱讀報告與 review page；Step 0 詢問時使用者打的 skill 名稱，算是 prompt 的一部分。
+  Review Server `review_server.js` 也是 role：它先讀 review page，確認每個 choice 都是該頁上某個 entry 的 choice，再把 Choices 寫進 status file；它不是 step，因為它在執行結束後仍繼續運作，並服務每一次執行的頁面。
+  Step 4 讀它對 probe 的回答，也就是它所服務的 review 根目錄，以決定給出 review page 的連結還是路徑；這份回答只決定 Step 4 怎麼做，所以它的箭頭是黑色。
+- 實線箭頭沿著資料移動的方向搬移資料。
+  雙頭箭頭是某個 step 既讀又寫的資料。
+- 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
+  其餘箭頭一律是黑色。
   prompt 中的 skill 名稱、Step 1 解析出的路徑與這次執行的日期，會成為 Skills Dashboard 的列；finding 則成為它的計數，並透過報告成為 Step 6 所做的編輯，所以它們的箭頭是藍色。
   Step 2 把選取的 skill 名稱、兩份 template 的標題與共用 term、所宣告檔案的指紋，以及 checked skill 的各行寫進 facts file，所以帶來這些資料的箭頭是藍色。
-  只決定某個 step 怎麼做的資料，例如 `config.yaml`、criteria、DFD.md、facts、Answers，或 Step 3 所讀到的 template 與 checked skill，維持黑色。
-- 有兩個 record 是輪流編輯的，而且兩者在這次執行之前就已存在。
+  Step 3 為每項 finding 記下它的檔案、行號，以及取自 facts 或 checked skill 的整行原文，Step 4 再把它們寫進 entries file，所以從 facts file 與 checked skill 到 Step 3 的箭頭是藍色。
+  Step 4 把 finding、Step 1 解析出的 skill，以及 checked skill 的各行寫進 entries file 與 review page，而重新產生的頁面會從 status file 的 choice 開始，所以這些箭頭是藍色。
+  Choices 會成為 status file，status file 會成為 Step 6 套用的 entry，所以它們的箭頭也是藍色。
+  只決定某個 step 怎麼做的資料，例如 `config.yaml`、criteria、DFD.md、data-types.md、Answers、Step 4 用來找出 Working Dir 的執行設定、Step 6 只用來把每個 choice 對應到 entry 的 entries file、Review Server 讀到的 review page，或 Step 3 所讀到的 template，維持黑色。
+- 有兩個 record 是輪流編輯的：checked skill 在這次執行之前就已存在，Skills Dashboard 也是，只有第一次執行時由 Step 5 建立它。
   Skills Dashboard 先由 Step 5、再由 Step 6 編輯，兩者都會讀取自己要合併進去的那張表，所以誰也不會抹掉對方寫的東西。
-  checked skill 由 Step 1 到 Step 3 照它被找到時的樣子讀取，只有 Step 6 會依使用者指名的 item 寫入它。
+  checked skill 由 Step 1 到 Step 4 照它被找到時的樣子讀取，只有 Step 6 會依使用者指名的 entry 寫入它。
 
 ## Step Purposes
 
-每個 step 都以它在 SKILL.md 中的標題命名，並附上它的 Purpose：它為何要獨立存在。
+每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   在同一處把 config、兩份 template、時鐘與 Run Number 一次固定下來，讓後續每個 step 都以相同的解析值為依據，也讓一次執行不可能裂成兩個 `{yymmdd-hh}` 戳記。
 - Step 1 - Resolve Skills and Select Checks
   在讀進任何一個檔案之前，就把「檢查什麼」與「檢查哪些項目」兩件事一併定案，讓後續沒有任何 step 需要去猜一項沒有發話的 check 是通過了、還是從未被選取。
-- Step 2 - Scan the Selected Skills
+- Step 2 - Scan the Checked Skills
   把蒐集與判定分開——一次掃描就記錄下每個檔案含有什麼，讓每一項讀取事實的 check 都以同一份 facts file 為依據，而不是重讀一遍該 skill、各自認定自己看到了什麼。
 - Step 3 - Apply the Selected Checks
   讓六項只在「讀什麼」上有差別的 check 共用同一個判定迴圈，這樣一次縮到單一判準的執行，就不必再拖著五個空轉的 step。
 - Step 4 - Report the Findings
-  逐項 check，把每個問題與解決它的變更放在同一個編號之下，讓使用者靠指名編號逐項決定，而不必在問題與它的修正之間來回捲動。
+  逐項 check，把每個問題與解決它的變更放在同一個編號與同一張卡片之下，讓使用者靠編號或點選逐項決定，而不必在問題與它的修正之間來回捲動，也不必去找它所引用的那一行。
 - Step 5 - Update the Skills Dashboard
   留下對話結束後一次執行唯一的痕跡——少了它，下週就沒有任何東西能說出哪些 skill 被檢查過、何時檢查的，以及還有什麼沒解決。
-- Step 6 - Apply the Named Items
-  只執行使用者選定的那些 item，並在 dashboard 上標記該 skill，因為一個被編輯過、那一列卻仍讀作「已檢查」的 skill，比根本沒有那一列更糟。
+- Step 6 - Apply the Named Entries
+  只執行使用者選定的那些 entry，並在 dashboard 上標記該 skill，因為一個被編輯過、那一列卻仍讀作「已檢查」的 skill，比根本沒有那一列更糟；它從 status file 而不是對話中取得 choice，所以 choice 可以在另一個 session 裡做。
 
 ## Files Each Step Uses
 
-skill-writing.md 中「哪些 step 執行腳本」那條規則，本 skill 的回答只寫這一次：
-**Step 2 與 Step 5 以腳本完成自己的工作；Step 0、Step 1、Step 3、Step 4 與 Step 6 不用**，因為蒐集事實與合併 dashboard 都是精確的工作，程式做起來一行也不會漏；而解析 prompt 取決於使用者的用詞，判定一項偏差與撰寫報告是閱讀與判斷，處理一個 item 則是改寫文字並保住它的意思。
-Step 6 也會執行 dashboard 的腳本，但只用來標記它編輯過的 skill。
+這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
+**Step 2、Step 4 與 Step 5 以 script 完成自己的工作；Step 0、Step 1、Step 3 與 Step 6 不用**，因為蒐集事實、排出 review page 與合併 dashboard 都是精確的工作，程式做起來一行也不會漏；而解析 prompt 取決於使用者的用詞，判定一項偏差與撰寫報告是閱讀與判斷，處理一個 entry 則是改寫文字並保住它的意思。
+Step 4 自己寫報告與 entries file；它的 script 只檢查每個 line reference 並排出頁面，Step 4 也會確認 review server 在運作。
+Step 6 另外執行兩個不做它本身工作的 script：review builder，只用來讀回 choice；dashboard 的 script，只用來標記它編輯過的 skill。
 
 ```
 Step 0 - Warmup
@@ -140,8 +184,11 @@ Step 0 - Warmup
   checks  that these exist:
           check-skill/scripts/scan_skill.py
           check-skill/scripts/update_dashboard.py
+          check-skill/scripts/make_review.py
+          check-skill/scripts/review_server.js
           check-skill/references/checking-criteria.md
           common/references/DFD.md
+          common/references/data-types.md
           common/scripts/depends_on.py
           common/templates/SKILL-tmp.md
           common/templates/README-tmp.md
@@ -151,37 +198,52 @@ Step 1 - Resolve Skills and Select Checks
   checks  that each skill named resolves to <skill>/SKILL.md under a skillGroups root
   asks    the user which checks to apply, when the prompt names none
 
-Step 2 - Scan the Selected Skills
+Step 2 - Scan the Checked Skills
   runs    scan_skill.py
           ├─ reads config.yaml
           ├─ reads common/templates/SKILL-tmp.md and README-tmp.md: their headings, and SKILL-tmp.md's # TERMINOLOGY
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
           ├─ lists the scripts in the scripts/ of each skill group: a script a step names can be there
-          ├─ loads common/scripts/depends_on.py: reads every file README.md's header quote declares
-          └─ writes the facts file: temp/check-skill/{yymmdd}.{N}/facts.yaml
+          ├─ loads common/scripts/depends_on.py: reads every file that a header quote of the skill declares,
+          │  and gives the value of each {skillGroups.…} link of SKILL.md
+          └─ writes the facts file: checkpoints/check-skill/{yymmdd}.{N}/facts.yaml
   reads   the facts file
 
 Step 3 - Apply the Selected Checks
   reads   check-skill/references/checking-criteria.md
   reads   the facts file
-  reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md
+  reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md, and the leftover-placeholder rule of <skill>/SKILL.md
   reads   for check 2: config.yaml, and <skill>/config.yaml when there is one
-  reads   for checks 3 and 5: <skill>/SKILL.md whole
+  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18 and 2.9: <skill>/SKILL.md whole
+  reads   for criteria 1.4, 2.9 and 4.4: each reference in <skill>/ that a step has the agent follow
+  reads   for criteria 1.4 and 4.4: each reference outside <skill>/ that a step has the agent follow,
+          and each file that an Obey line of MUST FOLLOW names
+  reads   for criterion 4.4: the SKILL.md of each skill that a step hands its work to
   reads   for check 3: each reference or script that a step leaves a claim of the description to
-  reads   for check 5: every script a step runs:
+  reads   for check 5 and criteria 1.15 and 1.18: every script a step runs:
           in <skill>/scripts/, in <skill>/ itself, or in the scripts/ of a skill group,
           and every reference in <skill>/ that gives the agent a command to run
-  reads   for check 6: common/references/DFD.md, and <skill>/SKILL.md and <skill>/README.md whole
+  reads   for criterion 5.6: AGENTS.md
+  reads   for check 6: common/references/DFD.md and data-types.md, and <skill>/SKILL.md and <skill>/README.md whole
+  reads   for criterion 6.5: every script that writes data a step uses
 
 Step 4 - Report the Findings
-  writes  nothing: the report is in the chat
+  writes  the entries file: checkpoints/check-skill/{yymmdd}.{N}/entries.json
+  runs    make_review.py build
+          ├─ reads entries.json, the files of <skill>/ it cites, and review-status.json when it exists
+          └─ writes the review page: checkpoints/check-skill/{yymmdd}.{N}/review.html
+  runs    review_server.js --probe, and starts the review server when none answers
+          └─ the review server serves checkpoints/check-skill/ on http://127.0.0.1:8792/,
+             and writes review-status.json when the user changes a choice
 
 Step 5 - Update the Skills Dashboard
   runs    update_dashboard.py, once for each checked skill
           └─ edits {wikiDir}/dashboard/skills.md
 
-Step 6 - Apply the Named Items
-  edits   the files of <skill>/ that the named items change, and their 繁體中文 twins
+Step 6 - Apply the Named Entries
+  runs    make_review.py selections, on apply
+          └─ reads entries.json and review-status.json
+  edits   the files of <skill>/ that the named entries change, and their 繁體中文 twins
   runs    update_dashboard.py --mark-modified
           └─ edits {wikiDir}/dashboard/skills.md
 ```
@@ -191,8 +253,8 @@ Step 6 - Apply the Named Items
 
 # When the Skill Is Changed
 
-`⇄`：兩邊一起改。
-`─▶`：依賴另一方的規定或格式。
+`⇄`：兩份檔案一起改。
+`─▶`：一份檔案依賴另一份的規定或格式。
 
 ```
 check-skill/SKILL.md
@@ -208,12 +270,19 @@ check-skill/SKILL.md
  │     the facts Step 2 lists and the arguments it passes, and the fact groups the criteria read
  ├─⇄ check-skill/scripts/update_dashboard.py
  │     the --result format of Step 5, and the dashboard's cells: one for each check
+ ├─⇄ check-skill/scripts/make_review.py and review_server.js
+ │     the keys of entries.json that Step 4 gives, the line reference {{<file>:N}}, the choices
+ │     apply, skip, ? and the option letters, the file names entries.json, review.html and
+ │     review-status.json, port 8792, and the exit status of each command; the builder writes
+ │     data-key and data-choices on each card and the server reads them, so one changes with the other
+ │     and a text of entries.json is a list where its lines start with "- ", two more spaces for a point under another
  ├─▶ common/templates/SKILL-tmp.md and README-tmp.md: the headings check 1 compares against, and the shared terms of criterion 1.17,
  │     read from the templates at run time, so a heading or a shared term added there needs no change here
- ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14 and 5.6 hold a skill to
- ├─▶ common/references/DFD.md: what check 6 holds a Dataflow to
+ ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14, 1.18, 4.7 and 5.6 hold a skill to
+ ├─▶ common/references/DFD.md: the shapes and the lines check 6 holds a Dataflow to
+ ├─▶ common/references/data-types.md: the types of data and the defects check 6 holds a Dataflow to
  ├─▶ common/scripts/depends_on.py: the header quote format, and the statuses criterion 1.13 reads
- ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds the facts file,
+ ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds the facts file and the review page,
  │     and what criteria 1.15, 5.7 and 5.8 hold a skill to
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py (--twin: the twin's sentences one for one)
@@ -224,8 +293,8 @@ check-skill/README.md
        a step or a piece of data added or removed redraws the DFD and renumbers its blue arrows
 
 check-skill/scripts/scan_skill.py
- └─▶ common/scripts/depends_on.py: read_lines, entries, citations, resolve and fingerprint,
-       loaded as a module, so a change to them changes the statuses criterion 1.13 reads
+ └─▶ common/scripts/depends_on.py: read_lines, entries, citations, resolve, fingerprint, load_config, lookup and PLACEHOLDER_RE,
+       loaded as a module, so a change to them changes the statuses criterion 1.13 reads and the links criterion 1.16 resolves
 
 the skill that writes what this one checks
  └─ common/skills/gen-skill: writes from the same two templates, so a criterion of check 1
@@ -236,21 +305,23 @@ outputs already written
     until a run re-applies the check; a new check is a new column in update_dashboard.py
 ```
 
-改動之後，執行涵蓋它的檢查：
+改動之後，做適用於它的檢查：
 
 - 對 asd-ste、gen-skill 與 check-skill 執行 `scan_skill.py`，workspace 沒有 `config.yaml` 時加上 `--config`：每一個都有 README.md、沒有缺少的標題、Step Purposes 與 Files Each Step Uses 都沒有漏掉 step，而且 header quote 的每一項都是 UNCHANGED。
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md、checking-criteria.md 與 checking-criteria-tw.md 各執行一次 `check_parity.py`：都沒有失敗。
-- 對本檔執行 `depends_on.py check`：每一個宣告的檔案都是 UNCHANGED，或已經讀過並重新記錄。
-- `/check-skill check-skill`：每一項檢查都通過，或每一個 finding 都已處理。
+- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md、checking-criteria.md 與 checking-criteria-tw.md 各執行一次 `check_parity.py`：三次檢查都沒有 `[FAIL]` 行。
+- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `/check-skill check-skill`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 
 # Tracked Dependencies
 
-header quote 宣告一個檔案依賴哪些檔案，`depends_on.py check` 則指出其中哪些檔案在宣告記錄之後改過。
-本檔宣告 SKILL.md 在 skill 之外的依賴，讓 SKILL.md 保持精簡。
+header quote 列出一個檔案所依賴的檔案。
+`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
+為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的檔案。
 
 ```
 check-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/references/DFD.md
+  ─▶ common/references/data-types.md
   ─▶ common/rules/md-style.md
   ─▶ common/rules/skill-writing.md
   ─▶ common/rules/run-data-rules.md
@@ -260,4 +331,5 @@ check-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-其中任何一個被回報為 CHANGED 時，先讀它改了什麼，讓 SKILL.md 與本檔跟著一致，再以 `depends_on.py record` 重新記錄。
+如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
+讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。

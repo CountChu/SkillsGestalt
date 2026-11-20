@@ -1,16 +1,13 @@
 ---
 name: chinese
-description: Translates one English Markdown file into Traditional Chinese, writing it beside the original as its twin with -tw before .md. Headings, glossary terms, inline code, fenced blocks, link targets, placeholders and terms on the keep-English list stay English. A file without a frontmatter is translated line for line; a SKILL.md is matched heading by heading, and its twin gains a pairing line. When the twin is already in git, only what git diff shows changed in the source since the twin's last commit is translated again. It refuses a source already in Traditional Chinese or itself a -tw.md twin, never edits the source, and besides the twin and its run record writes only a term it adds to the keep-English list. Every run ends with a parity check, then offers to commit the twin with its source. Whenever an English file with a -tw.md twin beside it changes, run this skill on it in the same run. Triggers "translate this skill", "translate this md", "build the chinese version of", "update the twin", "SKILL-tw", "-tw.md".
+description: Translates one English Markdown file into Traditional Chinese, writing it beside the original as its twin with -tw before .md. Headings, glossary terms, inline code, fenced blocks, link targets, placeholders and terms on the keep-English list stay English. A file with no frontmatter is translated line for line; a SKILL.md is matched heading by heading, and its twin gains a pairing line. When the twin is already in git, only what git diff shows changed in the source since the twin's last commit is translated again. It refuses a source already in Traditional Chinese or itself a -tw.md twin, never edits the source, and besides the twin and its run record writes only a term it adds to the keep-English list. Each run ends with a parity check and offers to commit the twin with its source. Whenever an English file with a -tw.md twin beside it changes, run this skill on it in the same run. Triggers "translate this skill", "translate this md", "build the chinese version of", "update the twin", "SKILL-tw", "-tw.md".
 ---
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
-- **`run step N`** — a trailing prompt selector naming one step.
-  It runs **only** that step, then stops.
-- **no forward-reference** — the rule that a step must never depend on a step that comes after it.
-  Naming a later step to route control flow does not break it; borrowing that step's output does.
+- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the time and the model of each step of one run.
@@ -18,7 +15,7 @@ Terms that mean the same thing in every skill.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 
 - **source file** — the English Markdown file this run translates: a skill's `SKILL.md`, a template, a reference, a rule file — any `.md`.
   It is read and never written.
@@ -44,7 +41,7 @@ Terms specific to this skill's domain.
 - **shared line** — a line of the source file that is, whitespace at either end aside, a line of its **template**: not blank, fenced, a heading, a quote or a table's rule, and holding no `{PLACEHOLDER}` left to fill — a sentence, a row or a label the document took from the template unchanged.
   Its TW twin line is copied from the template's twin, the line at the same number there, so that every document filled from one template words what they share alike, as the template's twin was reviewed to word it.
 - **parity check** — the comparison that proves the TW twin kept the source file's skeleton: the same heading lines in the same order, the same fenced blocks byte for byte, the same table column counts, the same link targets, the same inline-code spans and section citations in every section, every **glossary term** bolded at least as often, a frontmatter that still parses with the same keys — or none where the source has none — and, **line for line**, the same line count and the same kind of line at every number.
-  Given the **keep-English list**, it also warns about every flagged rendering it finds in the twin's prose, it warns about every `**` the twin set where the page would show the asterisks, and, given a **template**, it warns about every **shared line** worded otherwise than the template's twin words it.
+  Given the **keep-English list**, it also warns about every flagged rendering it finds in the TW twin's prose, it warns about every `**` the TW twin set where the page would show the asterisks, and, given a **template**, it warns about every **shared line** worded otherwise than the template's twin words it.
 - **baseline** — the commit that last changed the TW twin, with the source file as that commit holds it: the version of the source the twin was last translated from, when the two were committed together — as Step 4 commits them.
   A `git diff` from it to the source as it stands is what has changed since the twin was written.
 - **change set** — what the source file has changed since its **baseline**, as Step 1's `diff_md.py` reads it from `git diff`: for a twin written **line for line**, each hunk's source lines and the twin lines they replace; for one matched heading by heading, the sections a hunk touches — translated whole — and the twin sections they replace.
@@ -52,7 +49,7 @@ Terms specific to this skill's domain.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -72,18 +69,15 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
-- **Honour a `run step N` selector**: run Step N, then stop; never a later step.
+- Run the workflow one step at a time, and show the number of each step.
+- **Honor a `run step N` selector**: run Step N, and then stop.
+  Do not run a subsequent step.
   This skill writes no step file, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the source file, the TW twin and their git history are the only state any step needs.
   A `run step N` run still gets its Run Number and writes its run record first, as Step 0 does; Step N is then its last step.
 - **This skill produces no MD report and no step file.**
   The TW twin is its output; the only other files it writes to are its run record and the **keep-English list**, and the list only to add a term the run decided.
   Its one other write is the commit Step 4 makes, and only on the user's yes.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
 - A run that stops before its last step writes `result: stopped` and `stopped_at` — the step that did not complete, for example `step_1` — into its run record.
 - **Commit only on the user's yes, and only this run's files.**
   Step 4 commits the TW twin, its source file and the **keep-English list**, where they changed, on the branch already checked out — never another file that is staged or modified, and never with a push, a new branch or an amend.
@@ -130,9 +124,14 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **A space sets English apart from Chinese.**
   An English word, a number, an inline-code span or a placeholder token (`{PLACEHOLDER}`, `{variable}`) that touches a Chinese character has one space between them, and needs none against full-width punctuation.
   Two Chinese characters never have a space between them, whether or not a bold marker stands between them too — so a placeholder filled with Chinese words loses the spaces it had in the template.
-- **Before the skill ends, display the TW twin path and the run record path** — the paths only, never their contents, each rendered as a clickable Markdown link and never as inline code or plain text.
-  The run record's link target starts at the workspace and uses the forward slash: `[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`.
-  Do this for every run, including a partial one such as `run step 0`.
+- **Before the skill stops, show the paths of the TW twin and of the run record.**
+  Show only the two paths, and do not show their contents.
+  Write the two paths as Markdown links that open with a click.
+  Do not write them as inline code or as plain text.
+  - For the **run record**, use a link target that starts at the workspace.
+    Use the forward slash as the separator in it.
+    For example: `[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`.
+  - Do this for each run, and also for a run of only one step.
 
 # Prompt Examples
 
@@ -165,111 +164,9 @@ run step 3
 skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 ```
 
-# Dataflow
-
-How a run turns its prompt into what it leaves behind: every step of the **Workflow**, and the data each one reads and writes, drawn as a DFD in the notation of [DFD.md](skill-groups/common/references/DFD.md).
-The steps say what each one reads and writes; the diagram draws it, so that a record a later step overwrites, data with no source, or a step reading what a later step writes shows at a glance.
-A step is named exactly as its heading, number included, so that no reader has to guess which step is meant.
-Only what a step reads or writes at run time is drawn; a document a step only cites is not.
-Drop the nodes and arrows for any output this skill does not produce.
-
-```mermaid
-flowchart TB
-    USER{{"User"}}
-    PROMPT>"Prompt"]
-    ANSWERS>"Answers"]
-    CONFIG[/"config.yaml"/]
-    SRC[/"source file"/]
-    TMPL[/"template and its twin"/]
-    PATHS>"Resolved paths"]
-    INV>"Inventory"]
-    CHANGES>"Change set"]
-    RESULT>"Parity result"]
-    KEEP[("keep-English list")]
-    TWIN[("TW twin")]
-    GIT[("git history")]
-
-    USER --> PROMPT
-    USER --> ANSWERS
-    PROMPT --> S0(["Step 0 - Warmup"])
-    ANSWERS --> S0
-    CONFIG --> S0
-    SRC --> S0
-    S0 --> PATHS
-    PATHS --> S1(["Step 1 - Inventory the Kept-English Spans and the Changes"])
-    SRC --> S1
-    KEEP --> S1
-    TWIN --> S1
-    GIT --> S1
-    ANSWERS --> S1
-    S1 --> INV
-    S1 --> CHANGES
-    PATHS --> S2(["Step 2 - Translate into the TW Twin"])
-    INV --> S2
-    CHANGES --> S2
-    SRC --> S2
-    S2 <--> KEEP
-    S2 <--> TWIN
-    PATHS --> S3(["Step 3 - Parity Check"])
-    SRC --> S3
-    KEEP --> S3
-    GIT --> S3
-    S3 <--> TWIN
-    S3 --> RESULT
-    PATHS --> S4(["Step 4 - Offer to Commit"])
-    RESULT --> S4
-    ANSWERS --> S4
-    SRC --> S4
-    TWIN --> S4
-    KEEP --> S4
-    S4 <--> GIT
-    RESULT --> USER
-    TWIN --> USER
-    TMPL --> S1
-    TMPL --> S2
-    TMPL --> S3
-
-    linkStyle 18,19,20,25,30,31,32,33,37 stroke:#2563eb,stroke-width:2.5px
-```
-
-How to read the diagram:
-
-- A parallelogram is an external input: `config.yaml`, the source file, and the template its header quote names, with the template's twin — none of which any step writes.
-  A flag is one-run data: the prompt and the Answers, the paths Step 0 resolved, the inventory and the change set Step 1 prints, and the parity result Step 3 prints.
-  A cylinder is a record: the TW twin, the keep-English list and the git history.
-  A rounded box is a step.
-- A hexagon is a role outside the skill: the user, who supplies the prompt and the Answers, and reads the parity result and the TW twin.
-- A solid arrow moves data, the way the data moves; a two-headed arrow is data one step both reads and writes.
-- A blue arrow carries data that is itself written into a record, or turned into a record's content; every other arrow is black.
-  The template's twin reaches the TW twin through Step 2, which copies its shared lines, so that arrow is blue; Step 1 and Step 3 only compare against it.
-  Data that only steers how a step works, such as `config.yaml`, the paths Step 0 resolved, the inventory, the change set, or the baseline Step 1 and Step 3 read from the git history, stays black even when that step writes a record.
-- All three records are changed in place.
-  Step 1 reads the keep-English list as earlier runs left it, before Step 2 adds a term to it; Step 1 reads the TW twin, and Step 2 the lines it keeps, before Step 2 rewrites what the change set names — or, in a full translation, Step 2 reads the twin it is about to overwrite, for its title alone; Step 3 corrects the TW twin it checks, so the TW twin is edited in turn by Step 2 and Step 3; and Step 1 and Step 3 read the git history as earlier runs and the user left it, before Step 4 adds a commit to it.
-  Every writer also reads the record it changes, which is what the two-headed arrow draws.
-
-# Steps at a Glance
-
-Each step at a glance: the script it runs.
-This skill writes no step file — each step re-derives its inputs from the prompt and from the files on disk (MUST FOLLOW) — so every YAML cell is a dash.
-
-| Step | Script | YAML |
-|---|---|---|
-| Step 0 - Warmup | — | — |
-| Step 1 - Inventory the Kept-English Spans and the Changes | `scan_md.py`, `diff_md.py` | — |
-| Step 2 - Translate into the TW Twin | — | — |
-| Step 3 - Parity Check | `check_parity.py`, `diff_md.py --verify` | — |
-| Step 4 - Offer to Commit | — | — |
-
-
 # Workflow
 
-Each step opens with a **Purpose**: one sentence saying why that step exists as a step — what this skill would lose by folding it into its neighbour.
-
-**Steps 1 and 3 run a script; Steps 0, 2 and 4 do not**, because the inventory, the change set and the checks are exact comparisons that a program makes faster and without missing one, whereas Step 0 has to decide what the user meant, Step 2 is the translation itself — a judgement about meaning that no program can make — and Step 4 turns on the user's answer, its commit being one `git` command.
-
 ## Step 0 - Warmup
-
-- **Purpose**: pin down which file is being translated and where its twin goes before any translating starts — a run that guesses writes the twin into another skill's directory, and nothing later in the workflow would notice.
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
@@ -278,28 +175,30 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
-  - **`skillGroups`**: the group name -> skills-root map — a bare skill name resolves to `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`, and this skill's own directory is `{skillGroups.common}\skills\chinese\`.
-  - Substitute the resolved values wherever `{python}`, `{skillGroups.common}` or `{skillGroups[<group>]}` appears in the steps below, including in commands.
-  - If `config.yaml` is missing or `skillGroups` is absent, stop and ask the user.
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    A skill name without a path is `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`, and the directory of this skill is `{skillGroups.common}\skills\chinese\`.
+  - Replace each `{python}`, `{skillGroups.common}` and `{skillGroups[<group>]}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
 
 - This skill calls no Azure DevOps API and needs no `ADO_PAT` — it reads and writes local files only.
   Never prompt for a credential.
 
-- Check if the below scripts/files exist before running workflow.
+- Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\chinese\scripts\scan_md.py`
   - `{skillGroups.common}\skills\chinese\scripts\check_parity.py`
   - `{skillGroups.common}\skills\chinese\scripts\diff_md.py`
   - `{skillGroups.common}\references\tw-keep-english.md`
   - `{skillGroups.common}\scripts\depends_on.py` — `scan_md.py` and `check_parity.py` read the source file's header quote with it.
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
-  Parse it for:
+- The prompt agrees with one of the examples in **Prompt Examples**.
+  Parse it, and find these items:
   - **source file** (required): either a path to a `.md` file — workspace-relative or absolute, as in Prompt 1 and Prompt 4 — or a bare skill name, which stands for that skill's `SKILL.md`, resolved by looking for `<root>\skills\<name>\SKILL.md` under every `skillGroups` root.
     A name that matches under more than one root is ambiguous: list the matches and ask which one, never pick the first.
   - **`run step N`** (optional): a trailing step selector.
 
-- If a required input is missing, ask the user for it.
+- If a necessary input is missing, tell the user to supply it.
   This skill never offers a list of files to choose from — when the prompt names none, ask the user to type the path or the skill name and wait for the answer.
 
 - Confirm the source file exists, then stop and say which check failed, rather than translating it anyway, when:
@@ -311,7 +210,7 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 - Derive the TW twin path: the source file's own directory, and its name with `-tw` inserted before `.md`.
   If it already exists, say so; whether it is updated in place or overwritten is Step 1's to settle.
 
-- Save the canonical skill invocation for reference in later steps.
+- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
 
@@ -322,13 +221,10 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 ## Step 1 - Inventory the Kept-English Spans and the Changes
 
-- **Purpose**: settle, from the whole file at once, what must survive untranslated and what must be translated at all — decided span by span while translating, the same identifier ends up English in one section and Chinese in the next, and a twin translated again in full rewrites lines someone has already read.
-  It is also the last point at which a source that needs no translating can still be turned away.
-
 - Run the script `scan_md.py` with the `--file` and `--keep` arguments.
   - `--file`: the source file resolved in Step 0.
   - `--keep`: the **keep-English list**.
-  - Example: `{python} {skillGroups.common}\skills\chinese\scripts\scan_md.py --file "skill-groups\common\skills\check-skill\SKILL.md" --keep "{skillGroups.common}\references\tw-keep-english.md"`
+  - Example: `{python} {skillGroups.common}/skills/chinese/scripts/scan_md.py --file "skill-groups/common/skills/check-skill/SKILL.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - The script prints its inventory to **stdout** and writes no file:
   1. Whether the file has a frontmatter, whether it parses, and which keys it carries.
@@ -356,7 +252,7 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 - Run the script `diff_md.py` with the `--en` and `--tw` arguments.
   - `--en`: the source file resolved in Step 0.
   - `--tw`: the TW twin path Step 0 derived.
-  - Example: `{python} {skillGroups.common}\skills\chinese\scripts\diff_md.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md"`
+  - Example: `{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md"`
 
 - The script reads the **baseline** from git, prints to **stdout** and writes no file:
   1. The shape: line for line, or heading by heading.
@@ -380,14 +276,10 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 ## Step 2 - Translate into the TW Twin
 
-- **Purpose**: produce the translation — the one part of this workflow that is a judgement about meaning rather than a comparison of text, and the reason the skill exists.
-
-- **No script for this step** — rendering an argument written in one language into another, while leaving its identifiers alone, is reading and writing that no program can do, so follow the instructions below yourself.
-
 - Read the **keep-English list**, and the source file — all of it for a full translation, the change set and the lines around it for one in place.
   Use the Step 1 inventory as the list of kept-English spans, and its verdict to decide what this step does: `UNCHANGED`, nothing, and the step ends here; `INCREMENTAL`, the update in place below; `FULL`, the whole twin built below.
 
-- Rules that apply to every instruction below:
+- These rules apply to each instruction that follows:
   - **Translate prose only.**
     Every kept-English span is copied through byte for byte.
   - **Copy every shared line** from the template's twin as Step 1 printed it, with the source line's indent, instead of translating it — in an update in place as in a full build.
@@ -437,13 +329,11 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 ## Step 3 - Parity Check
 
-- **Purpose**: prove the twin kept the source's skeleton — a translation that dropped a heading, unbalanced a fence or lost a table column still reads perfectly, and only a comparison against the source catches it.
-
 - Run the script `check_parity.py` with the `--en`, `--tw` and `--keep` arguments.
   - `--en`: the source file resolved in Step 0.
   - `--tw`: the TW twin beside it.
   - `--keep`: the **keep-English list**.
-  - Example: `{python} {skillGroups.common}\skills\chinese\scripts\check_parity.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md" --keep "{skillGroups.common}\references\tw-keep-english.md"`
+  - Example: `{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - The script prints one line per comparison to **stdout** and exits non-zero if any of them fails:
   1. The frontmatter: where the source file has one, both parse, carry the same keys and hold the same `name`, and a `description` the source has is not empty in the twin; where it has none, neither has the twin.
@@ -483,10 +373,10 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 - It also prints a `[WARN]` line for each line of the twin where English touches a Chinese character with no space between them — an inline-code span and a placeholder token count as English — and for each line with a space between two Chinese characters, a bold marker between them or not.
   Correct each one as MUST FOLLOW says.
 
-- In a run whose Step 2 updated the twin in place, also run the script `diff_md.py` with the same `--en` and `--tw`, and `--verify`.
+- In a run whose Step 2 updated the TW twin in place, also run the script `diff_md.py` with the same `--en` and `--tw`, and `--verify`.
   It checks that every line or section outside the **change set** is still byte for byte what the baseline twin holds, and exits `1` when one is not: a `[FAIL]` names a line or section Step 2 should have kept, and `git show <baseline>:<twin path>` prints the baseline twin to restore it from.
   Under `run step 3` no Step 2 ran, so this check is not made.
-  - Example: `{python} {skillGroups.common}\skills\chinese\scripts\diff_md.py --en "skill-groups\common\skills\check-skill\SKILL.md" --tw "skill-groups\common\skills\check-skill\SKILL-tw.md" --verify`
+  - Example: `{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --verify`
 
 - If either script exits non-zero, report each mismatch with its line, correct the **TW twin**, and re-run this step until it passes.
   **Fix the twin, never the source file.**
@@ -499,8 +389,6 @@ Each step opens with a **Purpose**: one sentence saying why that step exists as 
 
 
 ## Step 4 - Offer to Commit
-
-- **Purpose**: give the next run its **baseline** — it diffs the source against the commit that last changed the TW twin, so a twin left uncommitted, or committed without the source it translates, leaves the next run nothing exact to diff against, and it translates the whole file again.
 
 - Offer a commit only when this run has something to commit and the twin is sound.
   Skip the step, saying why, when:

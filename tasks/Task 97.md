@@ -1,8 +1,27 @@
 # Task 97 - 讓 SkillsGestalt 同時適用於 VS Code Copilot 與 Claude Code
 
-**Status**：完成——七個 sub task：97.1、97.2、97.3 與 97.7 完成，97.4 到 97.6 的 plugin 做法已取消；Claude Code 與 VS Code Local 照 AGENTS.md 找到 skill，Copilot harness 不照，是已知限制。
-**Raised**：2026-11-02，使用者問目前的架構是否適用於 VS Code Copilot；查了官方說明，Copilot harness 找不到 `.github/common/skills` 的 skill，也不讀 CLAUDE.md。
-**Depends on**：—
+**Status**：
+- 完成——七個 sub task：97.1、97.2、97.3 與 97.7 完成，97.4 到 97.6 的 plugin 做法已取消；Claude Code 與 VS Code Local 照 AGENTS.md 找到 skill，Copilot harness 不照，是已知限制。
+
+**Goal**：
+- SkillsGestalt 的 skill 與規則同時適用於 VS Code Copilot 與 Claude Code：
+  - 規則寫在 AGENTS.md，CLAUDE.md 只引用它。
+  - agent 照 AGENTS.md 找到 `skill-groups` 的 skill。
+  - skill 只寫動作，不寫某個 agent 才有的工具名稱。
+
+**Raised**：
+- 2026-11-02，使用者問目前的架構是否適用於 VS Code Copilot；查了官方說明，Copilot harness 找不到 `.github/common/skills` 的 skill，也不讀 CLAUDE.md。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 93]] - 縮短超過 1024 字元的 skill description，並寫出 asd-ste 的 Step 6 會啟動審核伺服器 | 把超過 1024 字元的 description 縮短，Copilot 才載入得了這些 skill。 |
+| [[Task 88]] - 讓別的 agency 能自己接上 SkillsGestalt | 寫了 forge-setup.md；skill 位置或規則檔改了，它要跟著改。 |
+| [[Task 62]] - 讓每個 workspace 有自己的 task 與 chore | common 是上游；InvestForge 的改動只經 CHANGES.md，不在本 task 改。 |
 
 ## 1. 背景
 
@@ -13,16 +32,33 @@
 
 ## 2. 結論
 
+- 七個 sub task 中，四個完成，三個取消：
+  - [[Task 97.1]] 實測：Claude Code 與 VS Code 的 Local harness 照 AGENTS.md 找到 `skill-groups/` 的 skill；Copilot harness 不照，是已知限制。
+  - [[Task 97.2]] 規則寫在 AGENTS.md，CLAUDE.md 只有 `@AGENTS.md`。
+  - [[Task 97.3]] skill 只寫動作；skill-writing.md 多一條規則，check-skill 多了 criterion 5.6。
+  - [[Task 97.7]] `.github` 改名為 `skill-groups`。
+  - [[Task 97.4]]、[[Task 97.5]]、[[Task 97.6]] 的 plugin 做法取消，因為 plugin 的架構放不下 chores；SessionStart hook 的提醒也跟著捨棄。
+- 驗證改成 Claude Code 與 Local harness：原本要 Copilot harness 照 AGENTS.md 找到 skill 的一條，改成 Local 那一條。
+- 兩個 harness 與 Claude Code 找 skill 與規則的位置，以及兩個 harness 的差別，寫進「知識」的表 1 與表 2，作為 topic 候選「VS Code 的 Copilot 與 Local harness」；內容還沒有逐頁核對，寫成 topic 之前要核對。
+- InvestForge 的改動只經 [CHANGES.md](../skill-groups/common/CHANGES.md)，不在本 task 改。
+- 來源：Status、「收集的資料」的「已決定」「加上 plugin 的三個 sub task」「取消 plugin，改名為 skill-groups」、「要做的」、「驗證」、「知識」與日誌；commit 是以 `task 97:` 開頭的 8 個，從 `09a7794` 到 `6c2ad75`（只在本地的 tag `archive/m1-261102`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
-### 2026-11-02 查的官方說明
+#### 查的官方說明
 
 讀的是 VS Code 的 [Agent Skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills) 與 [Custom instructions](https://code.visualstudio.com/docs/copilot/customization/custom-instructions) 兩頁，頁尾日期 2026-10-28。
 兩個 harness 找 skill 與規則的位置，整理在「知識」的表 1。
 
-### 已決定（2026-11-02）
+#### 已決定
 
 使用者回答了 8 個問題，除了第 3 題，都照建議：
 
@@ -35,11 +71,11 @@
 7. **標題**：讓 SkillsGestalt 同時適用於 VS Code Copilot 與 Claude Code。
 8. **先只開 task**，等使用者指定再做。
 
-### 加上 plugin 的三個 sub task（2026-11-02）
+#### 加上 plugin 的三個 sub task
 
 使用者問了 plugin 的做法，又回答了 8 個問題，除了第 6 題，都照建議：
 
-1. **再加三個 sub task**：[[Task 97.4]] marketplace 與兩個 skill group 的 plugin、[[Task 97.5]] chore 的步驟改成 skill、[[Task 97.6]] mermaid-view 成為 plugin。
+1. **再加三個 sub task**：[[Task 97.4]] marketplace 與兩個 skill group 的 plugin、[[Task 97.5]] chore 的做法改成 skill、[[Task 97.6]] mermaid-view 成為 plugin。
 2. **依賴**：97.4 依賴 97.1；97.5 與 97.6 依賴 97.4。
 3. **SessionStart hook** 提醒該做的 chore，放在 97.5。
 4. **mermaid-view 只搬 mod 本身**：Finder Quick Action 與頁面檔維持現在的位置。
@@ -48,7 +84,7 @@
 7. **97.1 跟著改**：plugin 加進候選，並優先實測。
 8. **先只加 sub task**。
 
-### 取消 plugin，改名為 skill-groups（2026-11-02）
+#### 取消 plugin，改名為 skill-groups
 
 使用者決定捨棄 plugin 的做法，又回答了 8 個問題：
 
@@ -60,7 +96,7 @@
 6. **名稱**：`skill-groups`；`config.yaml` 的 key 仍是 `skillGroups`。
 7. **先只改 task**。
 
-### 2026-11-02 兩個 harness 的差別對本 task 的影響
+#### 兩個 harness 的差別對本 task 的影響
 
 兩個 harness 的差別寫在「知識」一章；對本 task 的影響是：
 
@@ -69,13 +105,21 @@
 - Session Target 裡沒有 Local 時，要打開實驗設定 `chat.editor.localAgent.enabled`。
 - 使用者設定裡沒有 `chat.agentSkillsLocations`，所以實測不受它影響。
 
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
+
 ## 4. 要做的
 
 - [[Task 97.1]] ✅ 實測 agent 照 AGENTS.md 找到 skill-groups 的 skill
 - [[Task 97.2]] ✅ 規則改寫在 AGENTS.md，CLAUDE.md 只引用它
 - [[Task 97.3]] ✅ skill 只寫動作，不寫某個 agent 才有的工具名稱
 - [[Task 97.4]] ⊘ 建 plugin marketplace：gestalt 與 gestalt-ext 兩個 plugin
-- [[Task 97.5]] ⊘ 三個 chore 的步驟改成 gestalt 的 skill，並以 hook 提醒
+- [[Task 97.5]] ⊘ 三個 chore 的做法改成 gestalt 的 skill，並以 hook 提醒
 - [[Task 97.6]] ⊘ mermaid-view 的 mod 搬進 repo，成為 marketplace 的 plugin
 - [[Task 97.7]] ✅ 把 .github 改名為 skill-groups
 
@@ -86,13 +130,7 @@
 - VS Code 的 Copilot harness 不照 AGENTS.md 找 skill，是已知限制，見 [[Task 97.1]]；原本要它照 AGENTS.md 找到 skill 的這一條，改成上一條。
 - 在 Claude Code 裡，規則照舊載入。
 
-## 6. 與其他 task 的關係
-
-- [[Task 93]]：把超過 1024 字元的 description 縮短，Copilot 才載入得了這些 skill。
-- [[Task 88]]：寫了 forge-setup.md；skill 位置或規則檔改了，它要跟著改。
-- [[Task 62]]：common 是上游；InvestForge 的改動只經 CHANGES.md，不在本 task 改。
-
-## 7. 知識
+## 6. 知識
 
 ### 適合寫成新 topic
 
@@ -146,20 +184,35 @@
 
 - InvestForge 的 `chat.agentSkillsLocations` 寫在 `InvestForge.code-workspace`。
 
-## 8. 日誌
+## 7. 日誌
 
 ### 2026-11-02
 
-- 表 1 加上 Claude Code 一欄：Claude Code 不讀 `.agents/` 下的任何檔；沒有 CLAUDE.md 時直接讀 AGENTS.md。
-- 表 1 從「現況」搬到「知識」，兩個 topic 候選合併成「VS Code 的 Copilot 與 Local harness」；「現況」只留一句指向它。
-- 「知識」裡兩個 harness 的差別改寫成表 2，表放不下的留成條列。
-- 完成：[[Task 97.1]] 完成，Copilot harness 不照 AGENTS.md 找 skill，記成已知限制；驗證改成 Claude Code 與 Local，「知識」補上實測的結果。
-- 查了兩個 harness 的差別：細節寫進「知識」，對本 task 的影響寫進「現況」。
-- [[Task 97.3]] 完成：skill 只寫動作；skill-writing.md 多一條規則，check-skill 多了 criterion 5.6。
-- [[Task 97.2]] 完成：規則寫在 AGENTS.md，CLAUDE.md 只有 `@AGENTS.md`。
-- 連結的目標從 `CLAUDE-local.md`、`CLAUDE-tmp.md`、`gen_claude_md.py` 改成改名後的 `AGENTS-local.md`、`AGENTS-tmp.md`、`gen_agents_md.py`，字句沒有改（[[Task 97.2]]）。
-- [[Task 97.7]] 完成：`.github` 改名為 `skill-groups`。
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-- 取消 plugin 的做法（[[Task 97.4]]、[[Task 97.5]]、[[Task 97.6]]），加上 [[Task 97.7]]，[[Task 97.1]] 改成實測 AGENTS.md 的做法。
-- 加上 [[Task 97.4]]、[[Task 97.5]]、[[Task 97.6]]：把 skill group、chore 與 mod 做成 plugin。
-- 提出：查了官方說明，決定分成 [[Task 97.1]]、[[Task 97.2]]、[[Task 97.3]]。
+#### 當天摘要
+
+- 提出與拆成 sub task
+  - 提出：查了官方說明，決定分成 [[Task 97.1]]、[[Task 97.2]]、[[Task 97.3]]。
+- 加上 plugin 的 sub task
+  - 加上 [[Task 97.4]]、[[Task 97.5]]、[[Task 97.6]]：把 skill group、chore 與 mod 做成 plugin。
+- 取消 plugin
+  - 取消 plugin 的做法（[[Task 97.4]]、[[Task 97.5]]、[[Task 97.6]]），加上 [[Task 97.7]]，[[Task 97.1]] 改成實測 AGENTS.md 的做法。
+- Task 97.7 完成
+  - [[Task 97.7]] 完成：`.github` 改名為 `skill-groups`。
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+- Task 97.2 完成
+  - [[Task 97.2]] 完成：規則寫在 AGENTS.md，CLAUDE.md 只有 `@AGENTS.md`。
+  - 連結的目標從 `CLAUDE-local.md`、`CLAUDE-tmp.md`、`gen_claude_md.py` 改成改名後的 `AGENTS-local.md`、`AGENTS-tmp.md`、`gen_agents_md.py`，字句沒有改（[[Task 97.2]]）。
+- Task 97.3 完成
+  - [[Task 97.3]] 完成：skill 只寫動作；skill-writing.md 多一條規則，check-skill 多了 criterion 5.6。
+- 查兩個 harness 的差別
+  - 查了兩個 harness 的差別：細節寫進「知識」，對本 task 的影響寫進「現況」。
+- Task 97.1 完成與結案
+  - 完成：[[Task 97.1]] 完成，Copilot harness 不照 AGENTS.md 找 skill，記成已知限制；驗證改成 Claude Code 與 Local，「知識」補上實測的結果。
+- 整理知識
+  - 「知識」裡兩個 harness 的差別改寫成表 2，表放不下的留成條列。
+  - 表 1 從「現況」搬到「知識」，兩個 topic 候選合併成「VS Code 的 Copilot 與 Local harness」；「現況」只留一句指向它。
+  - 表 1 加上 Claude Code 一欄：Claude Code 不讀 `.agents/` 下的任何檔；沒有 CLAUDE.md 時直接讀 AGENTS.md。
+
+#### 當天成果
+
+- 狀態：完成——七個 sub task：97.1、97.2、97.3 與 97.7 完成，97.4 到 97.6 的 plugin 做法已取消；Claude Code 與 VS Code Local 照 AGENTS.md 找到 skill，Copilot harness 不照，是已知限制。

@@ -1,28 +1,70 @@
 # Task 32.8 - skill-writing
 
-**Status**：完成——2026-10-18 第三輪審核 27 項全部通過，同日由 Step 7 取代原檔與它的中文版。
-**Raised**：2026-10-12，[[Task 32]] 提出時列出的草稿之一，原本是它要做的 2.8。
-**Depends on**：—
+**Status**：
+- 完成——2026-10-18 第三輪審核 27 項全部通過，同日由 Step 7 取代原檔與它的中文版。
+
+**Goal**：
+- 審核 [[Task 31]] 為 skill-writing.md 產生的 STE 草稿與草稿中文版，直到使用者通過。
+- 通過後由 asd-ste 的 Step 7 取代 skill-writing.md 與它的中文版，並做 [[Task 32]] 的「每取代一份要一併做的」。
+
+**Raised**：
+- 2026-10-12，[[Task 32]] 提出時列出的草稿之一，原本是它要做的 2.8。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 44]] - 把 rule 收進專案核准詞，STE 檔不再把它列為技術用字 | 標題的 Rules 收進專案核准詞。 |
+| [[Task 41]] - 讓 check_ste.py 提醒字典不核准的技術用字 | Technical words 裡的 program 字典不核准，`check_ste.py` 不提醒；第二輪改由 ste-custom.md 核准，Task 41 的清單拿掉它。 |
+| [[Task 47]] - 把 phrase 收進專案核准詞，STE 檔不再把它列為技術用字 | 把 phrase 收進專案核准詞的做法，program 與 programming 照著做。 |
+| [[Task 61]] - 規則只寫一次：找出定規則的 md 之間重複的規則 | 審本草稿時刪掉兩處重複之後提出，檢查所有定規則的 md 之間重複的規則；skill-writing 取代原檔之後，也在它的範圍內。 |
 
 ## 1. 背景
 
 審核 [[Task 31]] 為 [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 產生的 STE 草稿與草稿中文版；通過就由 asd-ste 的 Step 7 取代原檔與它的中文版。
 分工、取代的方式與「每取代一份要一併做的」，見 [[Task 32]]。
 
+其他關係：
+
+- [[rerecord-ste-custom]]：ste-custom.md 有改動的日子集中重記一次，本草稿與它的中文版也在其中。
+
 ## 2. 結論
+
+- skill-writing 的草稿審了三輪，第三輪 27 項全部通過。
+  - 送審前先改兩處 depend，草稿不再繞開這個字。
+  - 原文與草稿都補上 glossary 的定義：glossary 是 `# TERMINOLOGY` 與 `# DEDICATED TERMINOLOGY` 兩節；原文中文版另外三處「術語表」改成 glossary。
+  - 第二輪：program 與 programming 收進 ste-custom.md，RSDC-Standard、tw-keep-english 與草稿不再把它們列為技術用字；第 48 行改說 skill 會怎樣變差。
+  - 原文與草稿刪掉兩處重複的規則，第三處保留。
+  - 第三輪：deterministic 與 deterministically 收進 ste-custom.md，第 39 行照原文的句型改寫。
+- Step 7 取代了 skill-writing.md 與它的中文版，兩份都是 49 行。
+  記錄它的 6 份 README（asd-ste、check-skill、gen-skill 與中文版）讀過都仍成立，重記，`depends_on.py check` 都是 UNCHANGED。
+  `check_ste.py --ste` PASS，沒有警告；parity check 0 failure、0 warning。
+- 留下的事：
+  - 另外 20 份的 ste-custom 紀錄交給 [[rerecord-ste-custom]]，在當天最後一次修改 ste-custom.md 之後重記。
+  - 找出定規則的 md 之間重複的規則，交給 [[Task 61]]。
+- 來源：Status、「收集的資料」的「審核時決定的」「進度」與 Related；commit 是以 `task 32.8:` 開頭的 6 個，從 `c402fc4` 到 `bd8351d`（只在本地的 tag `archive/master`）。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
 
 —
 
-## 3. 過程
+### 收集的資料
 
-### 審核時決定的
+#### 審核時決定的
 
 - **送審前的準備**（2026-10-18）：重跑 Step 1，存下標題詞的判定：清冊沒有問任何字；Skill 是技術用字，Writing 是文件名稱裡的字，Rules 是專案核准詞（[[Task 44]]）。
 - **先改兩處 depend**（2026-10-18）：草稿寫在 depend 收進 ste-custom.md（2026-10-13）之前，繞開了 depend，意思跑掉；使用者決定送審前先改。
   第 24 行改成「It also tells which files change together, and which files the skill depends on.」，中文版寫「以及 skill 依賴哪些檔案」。
   第 34 行改成「A step does not depend on a step that comes after it.」，中文版寫「一個 step 不依賴排在它之後的 step。」。
 - **補上 glossary 的定義**（2026-10-18）：使用者問 glossary 與 term 有沒有定義；term 在 chinese skill 與 tw-keep-english 都有，glossary 沒有，skill-writing 也沒指出是哪兩節。
-  使用者決定不改用 terminology（意思是「一套術語」，而且 chinese 的 glossary term 會變得彆扭），改在 skill-writing 補一句定義，原文與草稿都改。
+  使用者決定不改用 terminology（意思是「一套 term」，而且 chinese 的 glossary term 會變得彆扭），改在 skill-writing 補一句定義，原文與草稿都改。
   原文第 16 行：「The glossary is the two sections `# TERMINOLOGY` and `# DEDICATED TERMINOLOGY`: the terms that mean the same thing in every skill, then the terms of the skill's own domain.」
   草稿第 29–30 行寫成兩句：meaning、second 不在字典，first 只核准副詞，所以直接點名兩節，「意義相同」寫成 identify the same item，和 tw-keep-english 對 term 的 STE 定義一致。
   這一條因此有 7 句，超過一段 6 句的上限，使用者決定在定義後面空一行，分成兩段。
@@ -34,9 +76,9 @@
   - program 收進 ste-custom.md，只核准名詞，意思是「a set of instructions that a computer runs, as a script or `check_ste.py`」：字典的替代字 SEQUENCE 是 step 的順序，不是電腦執行的指令。
     RSDC-Standard 第 359 行的 programming 一起收進，意思是「the work of writing a program, as in "the programming style"」。
   - 在本 task 裡做，不另開 task：三份 STE 檔的 Technical words 拿掉 program，RSDC-Standard 再拿掉 programming，各自的中文版同步；RSDC-Standard 只改文字，版本維持 261016，和 [[Task 47]] 一樣。
-  - 記錄 RSDC-Standard.md 的 8 份讀過都仍成立、重記；InvestForge 的 StopPriceChecker-RSDC 兩份有別的 session 還沒提交的改動，只提交檔頭紀錄那一行。
+  - 記錄 RSDC-Standard.md 的 8 份讀過都仍成立、重記；InvestForge 的 StopPriceChecker-RSDC 兩份有別的 session 還沒 commit 的改動，只 commit 檔頭紀錄那一行。
   - 其他 20 份的 ste-custom 紀錄等本草稿取代、當天不再改 ste-custom.md 之後，由 [[rerecord-ste-custom]] 集中重記。
-  - 提交：本 workspace 與 InvestForge 各一個 commit，前綴 `task 32.8`。
+  - commit：本 workspace 與 InvestForge 各一個 commit，前綴 `task 32.8`。
 - **刪掉兩處重複**（2026-10-18）：使用者問草稿中文版第 19、26 行是否重複，再要找出其他重複的規則。
   找到三處，都是原文本來就重複：「SKILL.md 不連到 README，所以執行不會讀它」（原文第 9、13 行）、「README 說明哪些檔案要一起改」（原文第 9、12 行）、「Purpose 寫在 README、不寫在 SKILL.md，因為執行用不到」（原文第 12、29 行）。
   使用者決定刪掉第一與第三處，原文與草稿都改：原文第 9 行刪掉分號後半句，第 29 行只留「Each Purpose is given in the Step Purposes section of the `README.md`.」，草稿與中文版刪掉對應的兩句。
@@ -48,7 +90,7 @@
   草稿第 39 行照原文的句型改成「If a program can do a step deterministically, the step operates a script.」，中文版寫「如果程式能以 deterministic 方式做某個 step」，和原文中文版一致。
   tw-keep-english 的 Technical words 拿掉 deterministic，中文版同步，版本維持 261018；其他 20 份的 ste-custom 紀錄照舊等取代之後由 [[rerecord-ste-custom]] 重記；一個 commit，前綴 `task 32.8`。
 
-### 進度
+#### 進度
 
 - skill-writing：2026-10-18 以 Step 6 產生對照頁送審，連結是 `http://127.0.0.1:8790/rules-skill-writing/`。
   Step 3 原本已是最新：[[rerecord-ste-custom]] 當天重記過，ste-custom 指紋 `3c5050b6a240`；兩處改好之後重跑 PASS，沒有警告，多了 depend 的 `[INFO]`；`[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]` 重記，指紋不變。
@@ -61,7 +103,7 @@
   Technical words：RSDC-Standard 由 124 個減為 122 個，tw-keep-english 由 125 個減為 124 個，草稿由 18 個減為 17 個，三份中文版同步；三對中英對照 `check_parity.py` 0 failure、警告和之前相同，`diff_md.py --verify` 都 PASS。
   RSDC-Standard 與 tw-keep-english 的 `check_ste.py --ste` PASS，只多了 program（RSDC-Standard 另有 programming）的 `[INFO]`。
   草稿第 48 行改寫，中文版照 chinese skill 只改 change set 的 2 行；Step 3 重跑 PASS，沒有警告，多了 program 的 `[INFO]`；草稿與中文版重記 `[[ASD-STE100_ISSUE9.pdf]]`（指紋不變）與 `[[ste-custom]]`。
-  記錄 RSDC-Standard.md 的 8 份重記（新指紋 `150b54d00af5`）：本 workspace 的兩份 RSDC 範本與中文版、InvestForge 的 StopPriceChecker-RSDC 與 InvCov-RSDC 與中文版；`depends_on.py check` 都是 UNCHANGED，兩份範本的 `check_rsdc.py --standard` 都是 8 項 PASS。
+  記錄 RSDC-Standard.md 的 8 份重記（新指紋 `150b54d00af5`）：本 workspace 的兩份 RSDC template 與中文版、InvestForge 的 StopPriceChecker-RSDC 與 InvCov-RSDC 與中文版；`depends_on.py check` 都是 UNCHANGED，兩份 template 的 `check_rsdc.py --standard` 都是 8 項 PASS。
   asd-ste 的 SKILL.md、README.md 與中文版 `depends_on.py check` 都是 UNCHANGED，check-skill 的 `scan_skill.py` 只多了 ste-custom 兩份的行數。
   註記改寫英文的檔頭、第 47–48 行與第 8 行三項，以及中文第 48 行一項，各自註明第二輪已改；對照頁重建，共 11 項、21 個審核狀態、66 個行號，12 項通過、9 項待審。
   刪掉兩處重複之後（同日）：原文與中文版照 chinese skill 只改 change set 的 2 行，`check_parity.py` 0 failure、警告和之前相同，`diff_md.py --verify` PASS；草稿與中文版各刪 2 行，剩 50 行，`check_parity.py` 0 failure，`diff_md.py --verify` PASS。
@@ -80,8 +122,16 @@
   `draft.py dependents` 以本 workspace、InvestForge 與 BookMaster 為 root，找到 asd-ste、check-skill、gen-skill 的 README 與中文版 6 份。
   它們引用的是 step 怎麼寫、scripted-versus-not 那條規則與 check-skill 的準則 1.4、1.7、1.10–1.14，STE 版的規則相同，讀過都仍成立，重記（新指紋 `dc4fdbb634cb`）。
   檢查：`check_ste.py --ste` PASS，沒有警告；parity check 0 failure、0 warning，原文中文版「腳本」的那則警告也沒有了；6 份 README 的 `depends_on.py check` 都是 UNCHANGED。
-  [[Task 31]] 表格裡指向兩份草稿的連結改成行內程式碼，並註明已取代。
+  [[Task 31]] 表格裡指向兩份草稿的連結改成 inline code，並註明已取代。
   另外 20 份的 ste-custom 紀錄仍是舊的：使用者說今天可能還會改 ste-custom.md，[[rerecord-ste-custom]] 等當天最後一次修改之後再跑。
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
 
 ## 4. 要做的
 
@@ -91,38 +141,63 @@
 
 —
 
-## 6. 與其他 task 的關係
-
-- [[Task 44]]：標題的 Rules 收進專案核准詞。
-- [[Task 41]]：Technical words 裡的 program 字典不核准，`check_ste.py` 不提醒；第二輪改由 ste-custom.md 核准，Task 41 的清單拿掉它。
-- [[Task 47]]：把 phrase 收進專案核准詞的做法，program 與 programming 照著做。
-- [[Task 61]]：審本草稿時刪掉兩處重複之後提出，檢查所有定規則的 md 之間重複的規則；skill-writing 取代原檔之後，也在它的範圍內。
-- [[rerecord-ste-custom]]：ste-custom.md 有改動的日子集中重記一次，本草稿與它的中文版也在其中。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
-
-### 2026-11-02
-
-- 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
-
-### 2026-10-30
-
-- [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
-
-### 2026-10-18
-
-- 從 [[Task 32]] 拆出：原本是它要做的 2.8；屬於這份檔案的內容搬到這裡，內容沒有改。
-- 送審：重跑 Step 1，先改兩處 depend，Step 3 PASS，對照頁 16 項送審。
-- 補上 glossary 的定義：原文與草稿各加一句（草稿兩句、另起一段），兩份中文版都寫 glossary；6 份 README 重記，對照頁重建為 21 項。
-- 第二輪：兩項 `[?]` 照使用者的決定處理——第 48 行改寫，program 與 programming 收進 ste-custom.md，三份 STE 檔的 Technical words 拿掉它們，記錄 RSDC-Standard 的 8 份重記；Step 3 PASS，對照頁重建，9 項待審。
-- 刪掉兩處重複：原文第 9、29 行各刪半句，草稿與中文版各刪 2 行；6 份 README 重記，Step 3 PASS，對照頁重建，21 項待審。
-- 第三輪：deterministic 與 deterministically 收進 ste-custom.md，草稿第 39 行照原文的句型改寫，tw-keep-english 拿掉這個技術用字；Step 3 PASS，對照頁重建，2 項待審。
-- 第三輪審核 27 項全部通過，由 Step 7 取代原檔與它的中文版；6 份 README 重記，[[Task 31]] 表格的草稿連結改成行內程式碼。
+## 7. 日誌
 
 ### 2026-10-12
 
-- 列為 [[Task 32]] 要審核的草稿之一。
+#### 當天摘要
+
+- 列入審核
+  - 列為 [[Task 32]] 要審核的草稿之一。
+
+#### 當天成果
+
+- 狀態：尚未開始——列為 [[Task 32]] 要審核的草稿之一，還沒審核。
+
+### 2026-10-18
+
+#### 當天摘要
+
+- 從 Task 32 拆出
+  - 從 [[Task 32]] 拆出：原本是它要做的 2.8；屬於這份檔案的內容搬到這裡，內容沒有改。
+- 送審
+  - 送審：重跑 Step 1，先改兩處 depend，Step 3 PASS，對照頁 16 項送審。
+- 補上 glossary 的定義
+  - 補上 glossary 的定義：原文與草稿各加一句（草稿兩句、另起一段），兩份中文版都寫 glossary；6 份 README 重記，對照頁重建為 21 項。
+- 第二輪與刪掉重複
+  - 第二輪：兩項 `[?]` 照使用者的決定處理——第 48 行改寫，program 與 programming 收進 ste-custom.md，三份 STE 檔的 Technical words 拿掉它們，記錄 RSDC-Standard 的 8 份重記；Step 3 PASS，對照頁重建，9 項待審。
+  - 刪掉兩處重複：原文第 9、29 行各刪半句，草稿與中文版各刪 2 行；6 份 README 重記，Step 3 PASS，對照頁重建，21 項待審。
+- 第三輪
+  - 第三輪：deterministic 與 deterministically 收進 ste-custom.md，草稿第 39 行照原文的句型改寫，tw-keep-english 拿掉這個技術用字；Step 3 PASS，對照頁重建，2 項待審。
+- 審核通過與取代
+  - 第三輪審核 27 項全部通過，由 Step 7 取代原檔與它的中文版；6 份 README 重記，[[Task 31]] 表格的草稿連結改成行內程式碼。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 第三輪審核 27 項全部通過，同日由 Step 7 取代原檔與它的中文版。
+
+### 2026-10-30
+
+#### 當天摘要
+
+- 改 chore 連結
+  - [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 第三輪審核 27 項全部通過，同日由 Step 7 取代原檔與它的中文版。
+
+### 2026-11-02
+
+#### 當天摘要
+
+- 改連結
+  - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 第三輪審核 27 項全部通過，同日由 Step 7 取代原檔與它的中文版。

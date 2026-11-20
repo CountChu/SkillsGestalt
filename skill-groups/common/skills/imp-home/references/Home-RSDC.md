@@ -1,8 +1,8 @@
 # Home - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
-> [[RSDC-App-tmp]]  `2026-10-18`  `fe18ef9acd6f`
+> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
+> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
+> [[RSDC-App-tmp]]  `2026-11-18`  `4299e32fad27`
 
 - **App**: Home — one page of buttons, one for each app a reader may want, which can also serve some of those apps under its own address.
 - **Started with**: `node server.js`
@@ -105,7 +105,34 @@ The hub writes no record: nothing it produces outlasts the call that produced it
 - **Mount failure page** — the page answered at the mount prefix of a mount that could not be prepared: which app is missing, from which directory, and who assembles it.
 - **Refusal** — the answer to a request the hub will not or cannot answer: a status, and the reason in words.
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+Who uses the app, and what it reaches outside the app: the view `SystemContext` of `c4/workspace.dsl`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: Home"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reader</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Home</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Serves one page of buttons,<br />one for each app, and serves<br />some of those apps under its<br />own address.</div>")
+    style 4 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    1-. "<div>Opens the page and chooses an<br />app</div><div style='font-size: 70%'></div>" .->4
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->4
+    4-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end
+```
+
+## 2.4 Dataflow
 
 How data moves between the app's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
 The hub has these stages:
@@ -117,64 +144,35 @@ The hub has these stages:
 
 Prepare the mounts runs once, before the hub answers anything; each request then runs at most one of the other three, the one its path selects, and a request none of them takes is refused.
 
-### DFD
+### Read/Write Table
 
-```mermaid
-flowchart TB
-    READER{{"reader"}}
-    CLIENT{{"client"}}
-    ASSEMBLER{{"assembler"}}
-    MOUNTED{{"mounted app"}}
-    CONF[/"App config"/]
-    MODULE[/"Mount module"/]
-    REQ>"request"]
-    PREP>"Prepared mounts"]
-    FWD>"Delegated request"]
-    ANSWER>"Mounted answer"]
-    FAIL>"Mount failure page"]
-    PAGE>"Hub page"]
-    HEALTH>"Health answer"]
-    S1(["Prepare the mounts"])
-    S2(["Delegate to a mount"])
-    S3(["Render the page"])
-    S4(["Report health"])
-    ASSEMBLER -.-> CONF
-    CONF --> S1
-    MODULE --> S1
-    S1 --> PREP
-    READER --> REQ
-    CLIENT --> REQ
-    REQ --> S2
-    PREP --> S2
-    S2 --> FWD
-    FWD --> MOUNTED
-    MOUNTED --> ANSWER
-    ANSWER --> READER
-    S2 --> FAIL
-    FAIL --> READER
-    REQ --> S3
-    CONF --> S3
-    S3 --> PAGE
-    PAGE --> READER
-    REQ --> S4
-    CONF --> S4
-    PREP --> S4
-    S4 --> HEALTH
-    HEALTH --> CLIENT
-```
+Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
 
-How to read the diagram:
+- **Type** — an external input, one-run data or a record, as 2.2 defines them.
+- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
+- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
+  Data that only steers the writer, such as the App config, is not here.
+- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
 
-- **Parallelogram** — an external input: the App config and the Mount module.
-- **Flag** — one-run data: the request and the outcome, here the Hub page, the Health answer, the Mounted answer and the Mount failure page; and what passes between stages and roles: the Prepared mounts and the Delegated request.
-- **Rounded box** — a stage.
-- **Hexagon** — a role outside the app: the reader, who supplies a request and reads the Hub page, a Mounted answer or the Mount failure page; a client, which supplies a request and reads the Health answer; the assembler, who writes the App config; and the mounted app, which reads a Delegated request and supplies the Mounted answer.
-- **Black solid arrow** — data that goes no further than the stage or role it reaches: here every piece of data, since nothing is written into a record, and so the diagram draws no cylinder and no blue arrow.
-- **Dotted arrow** — no data: an order, or a change made from outside the app; here the assembler's writing of the App config.
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| App config | external input | (assembler) | — | Prepare the mounts, Render the page, Report health |
+| Mount module | external input | — | — | Prepare the mounts |
+| request | one-run data | reader, client | — | Delegate to a mount, Render the page, Report health |
+| Prepared mounts | one-run data | Prepare the mounts | — | Delegate to a mount, Report health |
+| Delegated request | one-run data | Delegate to a mount | — | mounted app |
+| Mounted answer | one-run data | mounted app | — | reader |
+| Mount failure page | one-run data | Delegate to a mount | — | reader |
+| Hub page | one-run data | Render the page | — | reader |
+| Health answer | one-run data | Report health | — | client |
+| Refusal | one-run data | Delegate to a mount, Render the page | — | reader, client |
+
+The roles outside the app: the reader, who supplies a request and reads the Hub page, a Mounted answer, the Mount failure page or a Refusal; a client, which supplies a request and reads the Health answer or a Refusal; the assembler, who writes the App config by hand; and the mounted app, which reads a Delegated request and supplies the Mounted answer.
+The hub writes no record, so no row is a record.
 
 ### Data Read/Write Rules
 
-What the diagram cannot show about the data it draws — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
 
 - **External inputs** are written by no stage; every stage that reads one only reads it.
 - **The App config** is read by Render the page at every request it answers, so an edit to the link list reaches the Hub page on the next request.
@@ -208,7 +206,7 @@ What the diagram cannot show about the data it draws — where it applies, wheth
   A failure the hub was never handed — a throw on a later tick, or a promise the handler starts and never returns — is recorded and survived, never attributed to a mount, since the request it belonged to is already answered.
 - **Re-entering midway** — nothing re-enters: every request starts from its path, and the Prepared mounts change only when the hub starts again.
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 How the data the app writes or reads is named and laid out.
 
@@ -239,7 +237,7 @@ The Health answer's fields:
 | `mounts` | one object for each mount: `prefix`, `label`, `ok` — whether it was prepared — and `error`, the reason when it was not |
 | `assembledAt` | the App config's `assembledAt` |
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 The fields the app's configuration file must contain, and the constraints between them.
 The app reads its own `app.config.json` and no other configuration file.
@@ -273,7 +271,7 @@ The registry also carries each app's default label, href and note, so asking for
 A hub with no mounts can be moved as a whole, and a hub with them only together with the directories it mounts.
 Copying each mounted app into the hub instead would make copies that go stale silently, and a stale copy is far harder to see than a path that does not resolve.
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 How each value the app does not observe directly is derived.
 
@@ -289,7 +287,7 @@ How each value the app does not observe directly is derived.
 - Never a probe of whether a link answers: the hub cannot know how the reader reached the page, and the same link list may be opened straight from a file, where such a link works.
 - It is reported by the Health answer and when the hub is framed, and never on the Hub page.
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 What may be shown, to whom, which actions the user must be able to start, and whether what is seen is what is done.
 Everyone who reaches the hub sees all of it: it asks no one who they are, and it shows nothing but its configuration.
@@ -344,9 +342,9 @@ The test is a repaint: if a statement would stop being true when the buttons cha
    `--host` widens it, and the lines printed at start say the hub is reachable from other machines, to whoever reads the console that started it.
    A mount inherits it: widening the hub widens everything mounted on it.
 
-## 2.8 HTTP API
+## 2.9 HTTP API
 
-Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.3 each call runs.
+Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.4 each call runs.
 
 A caller reaches the hub only through these routes, and never by importing one of its modules or reading its files.
 
@@ -381,7 +379,7 @@ A caller reaches the hub only through these routes, and never by importing one o
 - **One prefix, one mount** — a mount prefix that an earlier mount already holds is refused for the later one, which is reported as not prepared.
 - **No path from the request reaches the filesystem** — the stylesheet is read by its fixed name, and a mount prefix is matched against the configured list, never built from the request.
 
-## 2.9 Mountable Handler
+## 2.10 Mountable Handler
 
 How a hub serves the app: it requires `app.js` and calls `createApp(options)` once, when it starts.
 This hub is the one that serves, and nothing mounts it, so this section states that contract from the hub's side: what the hub requires of every app it mounts.
@@ -410,7 +408,7 @@ The hub does not paper over the second: it is shown by observing the mounted app
 
 When the hub cannot prepare a mount — no `app.js` in its directory, no `createApp` exported, a handler that is not a function, or a throw or a rejection while preparing — the mount is not prepared: its prefix answers with the Mount failure page, the Health answer gives the reason, and the hub and every other mount go on answering.
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 Rules that hold in every stage and every route, without exception:
 
@@ -442,31 +440,110 @@ The goals of 1.4, and the rules that carry them:
 
 | Goal | Carried by |
 |---|---|
-| One page, one address | 2.7 one page; 2.8 the Hub page |
-| The links are configuration, never code | 2.5 `links`; 2.7 the buttons are exactly the link list's entries |
-| The hub itself is configuration too | 2.5; Invariants, The App config is the only thing that distinguishes one hub from another |
-| Never claim a button works when it cannot | 2.6 The dead count; 2.7 every link renders identically, a mount whose app is not there |
+| One page, one address | 2.8 one page; 2.9 the Hub page |
+| The links are configuration, never code | 2.6 `links`; 2.8 the buttons are exactly the link list's entries |
+| The hub itself is configuration too | 2.6; Invariants, The App config is the only thing that distinguishes one hub from another |
+| Never claim a button works when it cannot | 2.7 The dead count; 2.8 every link renders identically, a mount whose app is not there |
 | Nothing to install | Invariants, The hub reads nothing but its own configuration |
-| Least exposure by default | 2.7 question 8; Invariants, Least exposure by default |
-| An app may be served by the hub itself | 2.3 Delegate to a mount; 2.8 Guards; 2.9 Mountable Handler; Invariants, A mounted app's failure stays inside its mount, Mounting is additive in both directions |
+| Least exposure by default | 2.8 question 8; Invariants, Least exposure by default |
+| An app may be served by the hub itself | 2.4 Delegate to a mount; 2.9 Guards; 2.10 Mountable Handler; Invariants, A mounted app's failure stays inside its mount, Mounting is additive in both directions |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes how the app is built to keep chapter 2: its components, how each component does its work, where the files live, and the form each capability takes for the user.
+This chapter describes how the app is built to keep chapter 2: its containers and components, how each component does its work, where the files live, and the form each capability takes for the user.
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-One bullet per component, with its file, the stages of 2.3 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.3 is performed by one of them; a stage none performs is an activity nobody implemented.
+The app's runtimes and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
 
-- **Hub server**, the file `server.js` — performs Prepare the mounts, Delegate to a mount, Render the page and Report health of 2.3.
-  Its one job: answering every route of 2.8 from the App config and the Prepared mounts, and owning the address — binding it and saying how far it is exposed.
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: Home"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reader</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page of buttons in the<br />browser, with its style<br />sheet.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that renders the<br />page, answers the health<br />check and delegates to the<br />mounts.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port and the<br />link list of the hub.</div>")]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Asks for the page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->6
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->6
+    6-. "<div>Reads the title, the port and<br />the link list</div><div style='font-size: 70%'>[File read]</div>" .->8
+    6-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+    1-. "<div>Opens the page and chooses an<br />app</div><div style='font-size: 70%'></div>" .->5
+
+  end
+```
+
+## 3.2 Components
+
+The components of each container that has any; a container with none, such as a data file, has no view here.
+
+### Node server
+
+The view `Components-node`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: Home - Node server"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 6 ["Node server"]
+        style 6 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        7("<div style='font-weight: bold'>Hub server</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Renders the page from the<br />link list, answers /healthz<br />and hands a mount prefix to<br />its app.</div>")
+        style 7 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page of buttons in the<br />browser, with its style<br />sheet.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port and the<br />link list of the hub.</div>")]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Asks for the page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    7-. "<div>Reads the title, the port and<br />the link list</div><div style='font-size: 70%'>[File read]</div>" .->8
+    7-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end
+```
+
+## 3.3 Core Component Responsibilities
+
+One bullet per component, with its file, the stages of 2.4 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
+Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+
+- **Hub server**, the file `server.js` — performs Prepare the mounts, Delegate to a mount, Render the page and Report health of 2.4, and is drawn in the view `Components-node` of 3.2.
+  Its one job: answering every route of 2.9 from the App config and the Prepared mounts, and owning the address — binding it and saying how far it is exposed.
   Its boundary: a decision about how the page looks made here is a second place to change it, and a route that reads a file the request names opens the filesystem to the network.
-- **Stylesheet**, the file `public/app.css` — performs no stage of 2.3.
-  Its one job: how the Hub page looks.
-  Its boundary: a rule written here that says what the page does, rather than how it looks, is one the Hub server does not keep.
-
-How they interact: the Hub server renders the Hub page, which loads the Stylesheet by an address relative to itself, and serves the Stylesheet when the browser asks for it.
+How they interact: the Hub server renders the Hub page, which loads the Stylesheet, the file `public/app.css`, by an address relative to itself, and serves the Stylesheet when the browser asks for it.
+The Stylesheet is not a component: it performs no stage, and decides only how the Hub page looks; a rule written there that says what the page does, rather than how it looks, is one the Hub server does not keep.
 The page is not a third component: it has no behavior of its own, and is the Hub server's output.
 A mounted app is not a component of this system either: it is another system, reached through one.
 
@@ -475,37 +552,38 @@ A mounted app is not a component of this system either: it is another system, re
 The Hub server routes, renders the link list, serves the Stylesheet, gives the Health answer, and loads and delegates to mounted apps; it starts no process, and decides nothing about any app's domain.
 Swapping a mounted app changes what is reached through the hub, never the hub.
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-For each component of 3.1, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
-Where a drawing helps, it is drawn in the notation of the DFD.
+For each component of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
+The order of the calls of each flow the user can start is a dynamic view of `c4/workspace.dsl`.
 Chapter 2's rules are cited here, never restated.
+
+| Flow the user can start | Dynamic view |
+|---|---|
+| Open an app on the link list, a mounted one included | `Dynamic-server-mount` |
+| Come back to the hub from the Mount failure page | `Dynamic-server-load` |
 
 ### Hub server
 
-1. `main` runs whenever `server.js` is started; nothing requires the hub, since nothing mounts it (2.9).
-2. `resolveOptions` takes `--port`, `--host` and `--title` through `parseArgs`, and `readAppConfig` reads `app.config.json` beside `server.js` and checks every field of 2.5.
-   A file that breaks the schema is reported problem by problem, and `main` starts nothing: the process exits with 2 (2.5).
-   Otherwise the port and the title are the argument's, else the file's, and the host is the argument's, else loopback (2.10).
-3. `prepareMounts` runs Prepare the mounts: for each link entry with a `mount`, `mountPrefix` takes the mount prefix from its `href` (2.6); a missing prefix, one of the hub's own routes, or one already held is refused (2.8, Guards); then `app.js` in the directory is required, and `createApp` is called with `mountedAt` and awaited (2.9).
+1. `main` runs whenever `server.js` is started; nothing requires the hub, since nothing mounts it (2.10).
+2. `resolveOptions` takes `--port`, `--host` and `--title` through `parseArgs`, and `readAppConfig` reads `app.config.json` beside `server.js` and checks every field of 2.6.
+   A file that breaks the schema is reported problem by problem, and `main` starts nothing: the process exits with 2 (2.6).
+   Otherwise the port and the title are the argument's, else the file's, and the host is the argument's, else loopback (2.11).
+3. `prepareMounts` runs Prepare the mounts: for each link entry with a `mount`, `mountPrefix` takes the mount prefix from its `href` (2.7); a missing prefix, one of the hub's own routes, or one already held is refused (2.9, Guards); then `app.js` in the directory is required, and `createApp` is called with `mountedAt` and awaited (2.10).
    A refusal or a failure keeps its reason, and the mount stays not prepared.
 4. The Prepared mounts are sorted longest prefix first.
-5. For each request, `matchMount` finds the mount whose prefix the path falls under, before the hub's own routes are considered (2.3, Order Imposed by the Data).
+5. For each request, `matchMount` finds the mount whose prefix the path falls under, before the hub's own routes are considered (2.4, Order Imposed by the Data).
 6. `delegate` answers a mount that has no handler with the Mount failure page from `renderMountFailure`, the bare prefix with a 308, and otherwise strips the prefix, keeps the query and calls the handler.
-   A throw, or a rejection of the promise the handler returns, goes to `mountFailed`, which answers 502, or closes the connection when the answer has already started (2.3, Exception Paths).
-7. `/` and `/index.html` run `readAppConfig` again, and are answered with `renderPage` from the title and the link list just read, or with 500 and the problems that `describeProblems` names (2.3, Exception Paths).
+   A throw, or a rejection of the promise the handler returns, goes to `mountFailed`, which answers 502, or closes the connection when the answer has already started (2.4, Exception Paths).
+7. `/` and `/index.html` run `readAppConfig` again, and are answered with `renderPage` from the title and the link list just read, or with 500 and the problems that `describeProblems` names (2.4, Exception Paths).
    `renderButtons` makes the buttons, every value passed through `esc`.
-8. `/app.css` is read from `public/` by its fixed name; `/healthz` is answered from the resolved options and the Prepared mounts, `dead` counted with `schemeOf` (2.6); anything else is a 404.
-9. A port in use is reported, and the process exits with 3 (2.10).
-10. Once listening, it installs the handlers that record an uncaught exception and an unhandled rejection and keep the hub answering (2.10).
+8. `/app.css` is read from `public/` by its fixed name; `/healthz` is answered from the resolved options and the Prepared mounts, `dead` counted with `schemeOf` (2.7); anything else is a 404.
+9. A port in use is reported, and the process exits with 3 (2.11).
+10. Once listening, it installs the handlers that record an uncaught exception and an unhandled rejection and keep the hub answering (2.11).
     Before listening, a failure stays loud: there is nothing to keep alive yet.
-11. Then it prints the title, every link with the dead count, every mount with whether it was prepared, the address served, and how far it is exposed (2.7, question 8).
+11. Then it prints the title, every link with the dead count, every mount with whether it was prepared, the address served, and how far it is exposed (2.8, question 8).
 
-### Stylesheet
-
-1. It is read whole from `public/app.css` at each request for `/app.css`, and has no steps of its own.
-
-## 3.3 Directory Structure
+## 3.5 Directory Structure
 
 Where the app's files physically live, and the logic of their layering.
 A hub's files sit at its root and under `public/` and `docs/`: the Hub server and its configuration at the root, what the browser loads under `public/`, and the design documents under `docs/`, which the hub never reads.
@@ -517,26 +595,27 @@ Its configuration sits beside the server, never above it, so the directory can b
 - `start.cmd` — a one-line launcher that starts the Hub server on Windows.
 - `README.txt` — what the hub needs and how to run it.
 - `docs/` — this design document and the page's element inventory, each with its twin.
+- `docs/c4/` — the C4 model whose views this document embeds: `workspace.dsl` and `views/`.
 
 The directory also holds the record the framing skill keeps of the hub's lifecycle; the hub never reads it.
 A mount adds no file here: the mounted app stays where it was assembled and is loaded from there, so this layout holds however many apps the hub serves.
 Every hub is this same layout; two hubs differ by their `app.config.json` and by whatever their own `docs/` has since diverged into.
 
 **What is relocatable, and what that costs.**
-A hub with mounts moves only together with the directories it mounts, since each `appDir` is absolute (2.5).
+A hub with mounts moves only together with the directories it mounts, since each `appDir` is absolute (2.6).
 Moving a mounted app costs its mount: until its `appDir` is written anew, the hub reports it as not prepared.
-Without a mount, the folder can be copied elsewhere whole and run unchanged, because the app reads only the `app.config.json` of 2.5 and resolves every path against its own directory.
+Without a mount, the folder can be copied elsewhere whole and run unchanged, because the app reads only the `app.config.json` of 2.6 and resolves every path against its own directory.
 
-## 3.4 Presentation Form
+## 3.6 Presentation Form
 
-Every "the user must be able to…" of 2.7: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
+Every "the user must be able to…" of 2.8: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
 | Open an app on the link list, a mounted one included | Hub server | one button for each entry of the link list, in its order | the entry's label |
 | Come back to the hub from a mount that is not there | Hub server | a link on the Mount failure page | Back to, followed by the hub's title |
 
-Every row is a flow of question 2 of 2.7, and every flow the reader can start has a row.
+Every row is a flow of question 2 of 2.8, and every flow the reader can start has a row.
 The Health answer is for a client and has no entrance on the page; adding or mounting an app is the assembler's, and has none either.
 
 # 4. Coding — "How should the code be written?"
@@ -546,15 +625,15 @@ This chapter keeps the code's quality up and the app working alike on every plat
 ## 4.1 Key Development Guidelines
 
 - **Configuration-driven: no host, port, title or address is written in the Hub server or the Stylesheet, and no hub's name either.**
-  The code cannot tell which hub it is serving, and that is the point (2.10).
+  The code cannot tell which hub it is serving, and that is the point (2.11).
 - **No default for an input value: a field the App config lacks is reported missing, never filled in.**
-  Otherwise a hub missing its port answers on one nobody chose, and nothing says a substitute was used (2.5).
+  Otherwise a hub missing its port answers on one nobody chose, and nothing says a substitute was used (2.6).
 - **A mount is loaded, not started.**
-  The hub requires the mounted app's `app.js` and calls its factory; it never spawns a second process and never starts that app's own server, so the hub stays one process, one port and one thing to stop (2.9).
+  The hub requires the mounted app's `app.js` and calls its factory; it never spawns a second process and never starts that app's own server, so the hub stays one process, one port and one thing to stop (2.10).
 - **Every address the Hub page emits is relative to the page: `./app.css`, never `/app.css`.**
   The Mount failure page is the exception: it answers at any depth under a prefix, so it links the hub by `/` and carries its style inline, since no one relative address to the Stylesheet is right at every depth.
 - **Fail loudly at startup, locally afterwards.**
-  A malformed App config stops the hub with a message naming what is wrong, and a taken port stops it too (2.5, 2.10).
+  A malformed App config stops the hub with a message naming what is wrong, and a taken port stops it too (2.6, 2.11).
   Once the hub is listening, a mount that cannot be prepared stops only itself and says so at its own prefix, because one app that was not assembled is not a reason to withhold the other buttons.
 - **Neither design document names the other, in either direction.**
   This document and the page's element inventory each state their own scope, so either can be read first, and neither goes stale when the other is renumbered.
@@ -576,11 +655,11 @@ This chapter keeps the code's quality up and the app working alike on every plat
 - **Every value that reaches the page is escaped, both quote forms included.**
   `&`, `<`, `>`, `"` and `'` are escaped once, where a value becomes markup, rather than trusted because it is configuration: a value lands in an attribute as well as in text, and unescaped it breaks out of the attribute it sits in.
 - **The Stylesheet is read by its fixed name, and nothing is joined from the request's path.**
-  Otherwise a crafted path reaches the App config or the documents (2.10).
+  Otherwise a crafted path reaches the App config or the documents (2.11).
 - **A mount prefix is matched against the configured list, never built from the request.**
-  Otherwise a request could select a directory (2.10).
+  Otherwise a request could select a directory (2.11).
 - **A mounted app's throw, rejection and loose failure are caught by the hub.**
-  Otherwise one app's failure ends the process, and every other mount with it (2.10).
+  Otherwise one app's failure ends the process, and every other mount with it (2.11).
 - **A binding beyond loopback is announced when the hub starts.**
   Whoever started it learns that every mounted app is exposed with it.
 
@@ -590,32 +669,32 @@ Only cases that have actually produced a plausible but wrong result:
 
 - **A browser blocks a `file://` link on a page served over `http`, and says nothing.**
   Met with a static list of links served over `http`: its `file://` buttons did nothing when clicked, and looked exactly like the ones that worked.
-  The hub renders such a link like every other and counts it in the Health answer (2.7), rather than marking it on a page where the mark would be a lie elsewhere.
+  The hub renders such a link like every other and counts it in the Health answer (2.8), rather than marking it on a page where the mark would be a lie elsewhere.
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.1 is named in at least one row, since a component no row proves cannot be shown to work.
+Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
 A rule is proven when its behavior has been observed, not when the code meant to produce it has been read.
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| A missing or broken App config stops the hub before it listens, naming every problem, with exit 2; an argument does not stand in for a field the file lacks | 2.5 | on 2026-11-02, the copy started on seven files — no `port`; no `port`, with `--port`; no `title`, with `--title`; no `links` and no `assembledAt`; `port` as text and `links` not a list; a file that is not JSON; and no file — exited with 2 each time, naming each problem, and never listened; each seen to fail on the code that filled the fields in | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| An edit to the App config reaches the page on the next request, and a file broken while the hub runs is refused for the page alone | 2.3; 2.7 | on 2026-11-02, a title and a button added to the running copy's file were on the page at the next request; the file then broken, and then lacking `title`, was answered with 500 naming the problem while `/healthz` answered; seen to fail on the code that read the file once | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The buttons match the App config | 2.7 | on 2026-11-02, the page's 8 anchors against the App config's labels and hrefs, in order | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A missing or broken App config stops the hub before it listens, naming every problem, with exit 2; an argument does not stand in for a field the file lacks | 2.6 | on 2026-11-02, the copy started on seven files — no `port`; no `port`, with `--port`; no `title`, with `--title`; no `links` and no `assembledAt`; `port` as text and `links` not a list; a file that is not JSON; and no file — exited with 2 each time, naming each problem, and never listened; each seen to fail on the code that filled the fields in | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| An edit to the App config reaches the page on the next request, and a file broken while the hub runs is refused for the page alone | 2.4; 2.8 | on 2026-11-02, a title and a button added to the running copy's file were on the page at the next request; the file then broken, and then lacking `title`, was answered with 500 naming the problem while `/healthz` answered; seen to fail on the code that read the file once | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| The buttons match the App config | 2.8 | on 2026-11-02, the page's 8 anchors against the App config's labels and hrefs, in order | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
 | Configuration text cannot become markup | 4.3 | on 2026-11-02, a label carrying `<script>`, an href carrying a double quote and a note carrying `</a>` and `'`: the page held exactly 8 anchors and no script, every value escaped | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The Hub page is self-contained, loading nothing but the Stylesheet | 2.7; 4.1 | on 2026-11-02, the page's one reference besides its buttons was `./app.css`, and it held no script | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The dead count is in the Health answer and not on the page | 2.6; 2.7 | on 2026-11-02, `/healthz` gave `dead` 1 for the one `file://` entry, and the page did not mark it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The hub runs from its own directory | 3.3 | on 2026-11-02, the copy started from its own directory and answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The Hub server is not specialized to one hub | 2.10; 4.1 | on 2026-11-02, the same source served a second App config with its own title and its one button | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app answers under its prefix | 2.8; 2.9 | on 2026-11-02, an app mounted at `/ok` answered `/ok/`, and was given `mountedAt` as `/ok` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| The prefix is stripped before the app sees it | 2.8 | on 2026-11-02, `/ok/a/b?q=1` reached the app as `/a/b?q=1` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A bare prefix reaches the mount, not above it | 2.8 Guards | on 2026-11-02, `/ok?q=1` was redirected with 308 to `/ok/?q=1` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| An absent mount does not break the hub | 2.9; 2.10 | on 2026-11-02, a mount at a directory with no `app.js` answered 503 naming its owner skill, and another mount answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app's throw stays in its mount | 2.3; 2.10 | on 2026-11-02, a handler that threw was answered with 502, and `/healthz` and another mount answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app's rejected promise stays in its mount | 2.3; 2.10 | on 2026-11-02, a handler that returned a rejected promise was answered with 502, and `/healthz` answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app's floating throw is not fatal | 2.10 | on 2026-11-02, a handler that answered and then threw on a later tick left the process alive, and `/healthz` answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app's forgotten rejection is not fatal | 2.10 | on 2026-11-02, a handler that answered and left a rejected promise it never returned left the process alive, and `/healthz` answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
-| A mounted app emits no absolute address | 2.9 | — | *not verified*: the hub cannot enforce it, and no mounted app's page has been read for one |
+| The Hub page is self-contained, loading nothing but the Stylesheet | 2.8; 4.1 | on 2026-11-02, the page's one reference besides its buttons was `./app.css`, and it held no script | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| The dead count is in the Health answer and not on the page | 2.7; 2.8 | on 2026-11-02, `/healthz` gave `dead` 1 for the one `file://` entry, and the page did not mark it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| The hub runs from its own directory | 3.5 | on 2026-11-02, the copy started from its own directory and answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| The Hub server is not specialized to one hub | 2.11; 4.1 | on 2026-11-02, the same source served a second App config with its own title and its one button | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app answers under its prefix | 2.9; 2.10 | on 2026-11-02, an app mounted at `/ok` answered `/ok/`, and was given `mountedAt` as `/ok` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| The prefix is stripped before the app sees it | 2.9 | on 2026-11-02, `/ok/a/b?q=1` reached the app as `/a/b?q=1` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A bare prefix reaches the mount, not above it | 2.9 Guards | on 2026-11-02, `/ok?q=1` was redirected with 308 to `/ok/?q=1` | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| An absent mount does not break the hub | 2.10; 2.11 | on 2026-11-02, a mount at a directory with no `app.js` answered 503 naming its owner skill, and another mount answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app's throw stays in its mount | 2.4; 2.11 | on 2026-11-02, a handler that threw was answered with 502, and `/healthz` and another mount answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app's rejected promise stays in its mount | 2.4; 2.11 | on 2026-11-02, a handler that returned a rejected promise was answered with 502, and `/healthz` answered after it | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app's floating throw is not fatal | 2.11 | on 2026-11-02, a handler that answered and then threw on a later tick left the process alive, and `/healthz` answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app's forgotten rejection is not fatal | 2.11 | on 2026-11-02, a handler that answered and left a rejected promise it never returned left the process alive, and `/healthz` answered | `test_hub.js`, run with `node`, on a copy of the hub in a temporary directory |
+| A mounted app emits no absolute address | 2.10 | — | *not verified*: the hub cannot enforce it, and no mounted app's page has been read for one |
 
 **The rows not verified** are the checks still to be written.
 An absolute address can be found mechanically: read the mounted app's served page for `src`, `href` and fetch paths beginning `/`; the hub cannot enforce this one, so it is checked here rather than assumed.

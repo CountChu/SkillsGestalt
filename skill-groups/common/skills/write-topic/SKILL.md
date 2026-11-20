@@ -28,28 +28,29 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
-- **Images directory** — `{wikiDir}\images\`, where Step 1 looks for each image that the source refers to.
+- **Images directory** — `{wikiDir}\images\`.
 
 The working data of a run, which no person and no skill reads after the run:
 
-- **Working Dir**: the Checkpoint Dir, `checkpoints\write-topic\{yymmdd}.{N}\`.
+- **Working Dir** — the Checkpoint Dir, `checkpoints\write-topic\{yymmdd}.{N}\`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
-- **Run record**: `database\skill-runs\write-topic\{yymmdd}.{N}.yaml`.
-- **Topic file**: `{wikiDir}\write-topic\<Title>.md`.
-  `wikiDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 resolves it.
+- **Run record** — `database\skill-runs\write-topic\{yymmdd}.{N}.yaml`.
+- **Topic file** — `{wikiDir}\write-topic\<Title>.md`.
+  `wikiDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 finds its value.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
+- Run the workflow one step at a time, and show the number of each step.
+- **This skill has no `run step N` selector — every run is a whole run.**
 - The topic filename is `<Title>.md` (verbatim title with spaces, e.g., `TSG.md`, `Agent Feature in Teams.md`).
   The full path is `{wikiDir}\write-topic\<Title>.md`.
 - Never write a topic file whose title contains a forbidden title character.
   Do not change the title yourself: Step 0 asks the user for a different title.
 - The topic file is a wiki page, not an MD report of one run.
   It collects sections over many runs, so its header has no `Run record` and no `Prompt` field, and a run never removes its existing content.
-- Follow [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
 - **Before the skill stops, show the paths of the topic file and of the run record.**
   Show only the two paths as clickable Markdown links, not as inline code or plain text.
   - For the **topic file**, use `[<Title>.md](obsidian://open?vault={vaultName}&file=write-topic/<Title>.md)`, where `{vaultName}` is the last path segment of `wikiDir`.
@@ -87,10 +88,15 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
 
 ## Step 0 - Warmup
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
   - **`wikiDir`**: the Obsidian vault root — every wiki file this skill reads or writes lives under `{wikiDir}\`.
-  - Substitute the resolved value wherever `{wikiDir}` appears in the steps below (including in commands).
-  - If `config.yaml` is missing or `wikiDir` is absent, stop and ask the user.
+  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
+    It is the name of the Obsidian vault, and the `obsidian://` link uses it.
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\write-topic\`.
+  - Replace each `{wikiDir}`, `{vaultName}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Parse the user's prompt for required inputs:
   - **Output language**: Inspect the first non-empty line after `/write-topic`.
@@ -177,7 +183,8 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
 - Save the topic file.
 
 - Save `step_1.yaml`, with: the topic file path, whether the file was created or appended, and the heading of the new section.
-  Add this step to the run record, and write `result: completed`, because it is the last step.
+
+- Add this step to the run record, and write `result: completed`, because it is the last step.
 
 - Display a short preview (the new or appended section), and then the paths of the topic file and of the run record, as MUST FOLLOW tells.
 

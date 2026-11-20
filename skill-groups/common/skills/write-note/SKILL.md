@@ -1,6 +1,6 @@
 ---
 name: write-note
-description: The skill creates a daily note Markdown file in wiki/write-note, translating any non-English content (e.g., Chinese) to English.
+description: The skill creates a daily note Markdown file in wiki/write-note, or adds a section to the daily note that is already there, translating any non-English content (e.g., Chinese) to English. It connects to Azure DevOps to get the title of each work item, build, pull request or shared parameter that the note links.
 ---
 
 # TERMINOLOGY
@@ -12,6 +12,13 @@ Each skill uses these terms with the same definition.
 - **Run record** — the file that records the time and the model of each step of one run.
   The analysis of the efficiency of a skill uses it.
 
+# DEDICATED TERMINOLOGY
+
+The terms that only this skill uses.
+
+- **Daily note** — the note of one day, which this skill makes and adds sections to, and which other skills read and change.
+- **Referenced note** — the wiki Markdown file that the `notes:` line of the prompt names.
+
 # CONFIGURATION
 
 The values that this skill uses in a run.
@@ -19,33 +26,31 @@ The values that this skill uses in a run.
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
-- **Tag database** — `database\tags.yaml` at the root of the workspace, which gives the approved tags.
-- **Referenced note** — the wiki Markdown file that the `notes:` line of the prompt gives, in `{wikiDir}\`.
-  Step 0 finds it, and Step 1 writes its path in the `Note:` line.
+- **Referenced note** — in `{wikiDir}\`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\write-note\{yymmdd}.{N}.yaml`.
-- **Note file** — `{wikiDir}\write-note\note-{yyMMdd}-{day}.md`.
-  Step 1 makes it, or adds a section to it.
+- **Daily note** — `{wikiDir}\write-note\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- Each step must be self-contained.
-  **No forward-reference.**
-- A step that a program can do deterministically must be run as a script.
-  A step that needs reading, judgement, or summarization **must not** be scripted — write it as natural-language instructions for the agent to perform directly.
+- Run the workflow one step at a time, and show the number of each step.
+- **This skill has no `run step N` selector — every run is a whole run.**
+- **This skill produces neither an MD report nor step files.**
+  It makes or changes the **Daily note**, and writes the run record of each run.
 - Translate any non-English content (e.g., Traditional Chinese, Simplified Chinese, Japanese) to English.
   Preserve URLs, code, command names, identifiers, and proper nouns verbatim.
 - Preserve the meaning faithfully.
   Do not paraphrase away technical detail.
-- If the prompt specifies `tags:`, every tag MUST be defined in `database/tags.yaml`.
-  If it specifies `notes:`, the referenced note MD MUST exist (resolve it under `{wikiDir}\`).
-  Validate both in Step 0 before writing anything.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number and the run record of a run.
-- **Before the skill stops, show the paths of the note file and of the run record.**
-  Show the path of the note file only if the run wrote it.
+- If the prompt specifies `notes:`, the referenced note MD MUST exist (resolve it under `{wikiDir}\`).
+  Validate it in Step 0 before writing anything.
+- **The skill does not support tags.**
+  If the prompt has a `tags:` line, tell the user in Step 0 that the skill does not support tags and does not write them, and then continue the run.
+  Do not read or change the `Tags:` lines and the `- **Tags**:` field that a daily note already has.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
+- **Before the skill stops, show the paths of the daily note and of the run record.**
+  Show the path of the daily note only if the run wrote it.
   Write the path of the run record as a Markdown link that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/write-note/{yymmdd}.{N}.yaml)`.
   Do this for each run, also for a run that stops before Step 1.
 - A run that stops before Step 1 ends writes `result: stopped` and `stopped_at` in its run record.
@@ -57,7 +62,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 ```
 /write-note
 notes:  pr-fix_0709
-tags: 2607-acpi-tpm2
 ```
 
 ## Prompt 2
@@ -80,20 +84,22 @@ Pipeline 觸發後 結果會 mail 給我
 
 ## Step 0 - Warmup
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
   - **`wikiDir`**: the Obsidian vault root — every wiki file this skill reads or writes lives under `{wikiDir}\`.
-  - Substitute the resolved value wherever `{wikiDir}` appears in the steps below (including in commands).
-  - If `config.yaml` is missing or `wikiDir` is absent, stop and ask the user.
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\write-note\`.
+  - Replace each `{wikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Parse the user's prompt for:
   - **Date**: Target note date in `yyyy-MM-dd`.
-    If not provided, default to today (`Get-Date -Format "yyyy-MM-dd"`).
+    If not provided, default to the current local date.
   - **Source / Author**: The person the note is from (e.g., `Kane`).
     If not provided, omit the source heading.
   - **Body**: The raw note text (may contain non-English characters and URLs).
-  - **Tags** (optional): a comma/space-separated tag list given as `tags: <tag1>, <tag2>`.
-    Every tag MUST be defined in `database\tags.yaml`; if any tag is not listed there, warn the user and ask for confirmation before writing it.
-    Omit if not provided.
+  - **Tags line** (not supported): a `tags: <tag1>, <tag2>` line.
+    If the prompt has one, tell the user that the skill does not support tags and does not write them, and continue.
   - **Note reference** (optional): a reference to an existing note/report MD given as `notes: <name>` (e.g. `notes: pr-fix_0709`).
     Resolve `<name>` to a wiki MD file — try `{wikiDir}\write-note\<name>.md`, else glob `{wikiDir}\**\<name>.md` — and it MUST exist.
     If it does not resolve to exactly one existing file, abort and tell the user (do not invent a path).
@@ -106,15 +112,13 @@ Pipeline 觸發後 結果會 mail 給我
   - `yyMMdd` is two-digit year, two-digit month, two-digit day, no separators.
   - `<day>` is the two-letter abbreviation of the target date's weekday: `Su`, `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa`.
   - Example: `2026-05-12` (a Tuesday) -> `note-260512-Tu`.
-  - PowerShell (today): `"note-$(Get-Date -Format 'yyMMdd')-$((Get-Date).DayOfWeek.ToString().Substring(0,2))"`.
-  - PowerShell (specific date): `$d = Get-Date '2026-05-12'; "note-$($d.ToString('yyMMdd'))-$($d.DayOfWeek.ToString().Substring(0,2))"`.
 
 - If the body is missing, ask the user.
 
 - Ensure the notes directory exists.
   Create it if not.
 
-- Get the current local date-time using `Get-Date -Format "yyyy-MM-dd HH:mm"` for header timestamps.
+- Get the current local date and time, in the format `yyyy-MM-dd HH:mm`, for header timestamps.
 
 - Save the canonical skill invocation, thus the run record can store it as its prompt.
 
@@ -177,13 +181,6 @@ Pipeline 觸發後 結果會 mail 給我
   - Append a plain (non-blockquote) `Note: [<name>](<relative-path>)` line at the end of the section body (before the next `## ` heading or EOF), using the resolved MD path as a **vault-root-relative** link (from the `{wikiDir}\` vault root use `/<dir>/<name>.md`, e.g. `/triage-test-case/<name>.md`; URL-encode spaces `%20`).
   - Idempotency: if a plain `Note:` line — or a legacy `Notes:` line — for the same `<name>` already exists in the section, do not duplicate it.
     The `> Note:` blockquote added by **Auto-add references** is a separate form and does not count.
-    When both are present, place the `Note:` line above the `Tags:` line.
-
-- Add the `tags:` line (only if **Tags** were parsed in Step 0):
-  - Append a `Tags: <tag1>, <tag2>, ...` line (comma + space separated, in the order given) at the end of the section body (before the next `## ` heading or EOF).
-    If a `Tags:` line already exists in the section, merge — append only tags not already listed, preserving order.
-  - Merge the same tags into the file-level `- **Tags**:` header: create it right after the header bullet block if absent (matching the surrounding `- **<Field>**:` style), else append only new tags to the existing comma-separated list.
-  - Only tags validated against `database\tags.yaml` in Step 0 may be written.
 
 - Save the file.
 

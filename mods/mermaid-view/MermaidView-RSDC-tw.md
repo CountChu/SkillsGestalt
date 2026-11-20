@@ -1,7 +1,7 @@
 # MermaidView - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> [[RSDC-Standard]]  `2026-11-15`  `082270f3497a`
+> [[DFD]]  `2026-11-15`  `c0510ee3bbed`
 > [[RSDC-App-tmp]]  `2026-10-31`  `fe18ef9acd6f`
 
 - **App**: mermaid-view —— 把一份 Markdown 文件裡的 mermaid 圖畫在瀏覽器的網頁上，並讓網頁上的 flowchart 能從任何一個 component 開始追溯。
@@ -11,7 +11,7 @@
 # 1. Requirements — "What problem does this solve?"
 
 本章定義這個 app 的目標與它要解決的痛點，以使用者自己的說法來寫，絕不觸及它如何建構：
-不寫 component、函式庫、路由或取自 app 原始碼的識別碼，也不寫從某一次執行中量到的數字。
+不寫 component、函式庫、路由或取自 app 原始碼的 identifier，也不寫從某一次執行中量到的數字。
 指名這個 app 接管的是什麼（即使那是一支程式），以及舊做法讓使用者付出什麼代價，描述的是使用者面對的問題，所以寫在這一章。
 
 ## 1.1 Target Users

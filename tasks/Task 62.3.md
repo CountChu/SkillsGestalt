@@ -1,8 +1,28 @@
 # Task 62.3 - 建立 InvestForge 的 task 與 chore
 
-**Status**：完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份規則檔寫進 `Task N @ <workspace>`；使用者看過。
-**Raised**：2026-10-18，[[Task 62]] 拆出的第 3 步：搬過去的 task 與 chore 要有地方放。
-**Depends on**：[[Task 62.1]]
+**Status**：
+- 完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份規則檔寫進 `Task N @ <workspace>`；使用者看過。
+
+**Goal**：
+- 在 InvestForge 建好放 task 的地方，讓搬過去的 task 有地方放。
+  - `tasks/` 與它的 Task 1、`dashboard/task-summary.md`，以及根目錄 CLAUDE.md 的 Tasks 一節。
+  - 摘要表的開頭寫明 commit 前綴的編號屬於哪一個 workspace。
+- 定下提到別的 workspace 的 task 的寫法，寫進 task-rules.md 與 chore-rules.md。
+- 使用者看過之後，兩個 repo 各 commit 一次。
+
+**Raised**：
+- 2026-10-18，[[Task 62]] 拆出的第 3 步：搬過去的 task 與 chore 要有地方放。
+
+**Depends on**：
+- [[Task 62.1]]
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 62.4]] - 搬走 InvestForge 的 9 個 task，Task 18 只留這裡的 3 份 | 把 task 與 chore 搬進本 task 建好的地方；[[Task 62.5]] 也建 InvestForge 的 `chores/`。 |
+| [[Task 62.5]] - 拆開 Task 32、38、54、55 與 Chore 2 | 把 task 與 chore 搬進本 task 建好的地方；[[Task 62.5]] 也建 InvestForge 的 `chores/`。 |
+| [[Task 62.7]] - asd-ste 的 Step 7 只重記本 workspace 的依賴方 | 做完之後，這裡的 session 不再在 InvestForge commit。 |
 
 ## 1. 背景
 
@@ -16,11 +36,25 @@
 
 ## 2. 結論
 
+- 動手前問了 10 個問題，決定見「已決定」。
+- InvestForge 建好 `tasks/Task 1.md`、`dashboard/task-summary.md`，根目錄 CLAUDE.md 加上 `## Tasks` 一節，common 的路徑寫成 `{skillGroups.common}`；從 InvestForge 的根目錄跑 `check_tasks.py`，18 項 PASS。
+- InvestForge 的 Task 1 就是建立本 workspace 的 task 與 chore；`chores/` 等第一個 chore 時由 [[Task 62.5]] 建。
+- 提到別的 workspace 的 task 時寫成純文字 `Task N @ <workspace>`：task-rules.md、chore-rules.md 與 twin 的 Links 一節跟著改，`check_ste.py --ste` PASS，`check_parity.py` 0 failure。
+- [[Task 62.4]] 第 1 步改用這個寫法，[[Task 62.5]] 加上建 InvestForge 的 `chores/`。
+- 使用者看過，同意 commit。
+- 來源：Status、「收集的資料」的「已決定」「結果」、「要做的」與日誌；commit `58cdf1f`（只在本地的 tag `archive/master`）改了這裡的 9 個檔，InvestForge 另有 `8e48cfa`。
+
+## 3. 規劃
+
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
 —
 
-## 3. 過程
+### 收集的資料
 
-### 已決定（2026-10-18）
+#### 已決定
 
 動手前問了 10 個問題：
 
@@ -34,7 +68,7 @@
 - InvestForge 的 Task 1 在 `tasks/`、摘要表與 Tasks 一節建好時就完成。
 - 驗證只檢查內容：讀 InvestForge 的 CLAUDE.md，代換 `{skillGroups.common}` 之後規則檔存在，指令在 InvestForge 的根目錄跑得通。
 
-### 結果（2026-10-18）
+#### 結果
 
 - InvestForge：`tasks/Task 1.md`、`dashboard/task-summary.md`，根目錄 CLAUDE.md 加上 `## Tasks` 一節（10 行）。
   從 InvestForge 的根目錄跑 `check_tasks.py`：18 項 PASS。
@@ -42,36 +76,51 @@
 - 這裡：task-rules.md、chore-rules.md 與中文版的 Links 一節改成 `Task N @ <workspace>` 的寫法；`check_ste.py --ste` PASS，`check_parity.py` 0 failure。
 - [[Task 62.4]] 第 1 步引用這裡的 task 時改用這個寫法；[[Task 62.5]] 加上建 InvestForge 的 `chores/` 這件事。
 
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
+
 ## 4. 要做的
 
-1. ✅ 建 InvestForge 的 `tasks/` 與 `dashboard/task-summary.md`：開頭說明、表頭與圖例，照 [[Task 62.1]] 的規則檔；`tasks/` 裡是 Task 1。
-2. ✅ InvestForge 根目錄的 CLAUDE.md 加上 `## Tasks` 一節，用英文：照 task-rules.md 做，並寫出檢查指令。
-   `tasks/` 裡不放 CLAUDE.md，和這裡一樣。
-3. ✅ `dashboard/task-summary.md` 的開頭註明 commit 前綴的編號屬於哪一個 workspace。
-4. ✅ 在 InvestForge 的根目錄跑 `check_tasks.py`。
-5. ✅ 使用者看過之後 commit：InvestForge 一個，前綴 `task 1`；這裡一個，前綴 `task 62.3`。
+- ✅ Step 1 - 建 InvestForge 的 `tasks/` 與 `dashboard/task-summary.md`：開頭說明、表頭與圖例，照 [[Task 62.1]] 的規則檔；`tasks/` 裡是 Task 1。
+- ✅ Step 2 - InvestForge 根目錄的 CLAUDE.md 加上 `## Tasks` 一節，用英文：照 task-rules.md 做，並寫出檢查指令。
+  `tasks/` 裡不放 CLAUDE.md，和這裡一樣。
+- ✅ Step 3 - `dashboard/task-summary.md` 的開頭註明 commit 前綴的編號屬於哪一個 workspace。
+- ✅ Step 4 - 在 InvestForge 的根目錄跑 `check_tasks.py`。
+- ✅ Step 5 - 使用者看過之後 commit：InvestForge 一個，前綴 `task 1`；這裡一個，前綴 `task 62.3`。
 
 ## 5. 驗證
 
 - 在 InvestForge 的根目錄跑 `check_tasks.py`，PASS；`check_chores.py` 等 [[Task 62.5]] 建了 `chores/` 再跑。
 - 只讀 InvestForge 的 CLAUDE.md，就找得到 task 的規則與檢查指令。
 
-## 6. 與其他 task 的關係
-
-- [[Task 62.4]]、[[Task 62.5]]：把 task 與 chore 搬進本 task 建好的地方；[[Task 62.5]] 也建 InvestForge 的 `chores/`。
-- [[Task 62.7]]：做完之後，這裡的 session 不再在 InvestForge commit。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
+## 7. 日誌
 
 ### 2026-10-18
 
-- 從 [[Task 62]] 拆出。
-- 在 scratchpad 試過：兩支檢查遇到空的摘要表都 PASS。
-- [[Task 62.1]] 決定根目錄的 CLAUDE.md 直接指向規則檔，所以 InvestForge 不建資料夾裡的 CLAUDE.md；第 3 章跟著改。
-- 開始：問了 10 個問題，見「已決定」。
-- 建好 InvestForge 的 `tasks/`、摘要表、Task 1 與 CLAUDE.md 的 Tasks 一節；兩份規則檔的 Links 一節寫進 `Task N @ <workspace>`。
-- 使用者看過，同意 commit；本 task 完成。
+#### 當天摘要
+
+- 拆成 sub task
+  - 從 [[Task 62]] 拆出。
+- 試跑檢查
+  - 在 scratchpad 試過：兩支檢查遇到空的摘要表都 PASS。
+- 跟上 Task 62.1
+  - [[Task 62.1]] 決定根目錄的 CLAUDE.md 直接指向規則檔，所以 InvestForge 不建資料夾裡的 CLAUDE.md；第 3 章跟著改。
+- 開始
+  - 開始：問了 10 個問題，見「已決定」。
+- 建 InvestForge 的 task
+  - 建好 InvestForge 的 `tasks/`、摘要表、Task 1 與 CLAUDE.md 的 Tasks 一節；兩份規則檔的 Links 一節寫進 `Task N @ <workspace>`。
+- 結案
+  - 使用者看過，同意 commit；本 task 完成。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份規則檔寫進 `Task N @ <workspace>`；使用者看過。

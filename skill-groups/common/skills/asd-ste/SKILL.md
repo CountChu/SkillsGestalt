@@ -1,30 +1,30 @@
 ---
 name: asd-ste
-description: Rewrites one English Markdown file in ASD-STE100 Simplified Technical English (STE, Issue 9) as a draft beside it, and puts the draft in the file's place once the user approves it. Headings, fenced blocks, inline code, link targets, placeholders and the source's own header quote stay unchanged, and every statement is kept; the prose follows the STE rules and dictionary, one sentence per line. A script checks the kept spans, the sentence limits and each word; the run offers to commit the draft and to have the chinese skill write its 繁體中文 twin, and builds an HTML review page that a local Node.js review server serves. On approval it replaces the source file and its twin, records the source file again in each document that declares it, and checks the result. Each step saves its outputs in a step file of the run, for run step N, and a run record keeps the model and the time of each step. It refuses a -tw.md twin, an STE file or a source that is not English. Triggers "rewrite in STE", "Simplified Technical English", "ASD-STE100".
+description: Rewrites one English Markdown file in ASD-STE100 Simplified Technical English (STE, Issue 9) as a draft beside it, and puts the draft in the file's place once the user approves it. Headings, fenced blocks, inline code, link targets, placeholders and the source's own header quote stay unchanged, and every statement is kept; the prose follows the STE rules and dictionary, one sentence per line. A script checks the kept spans, the sentence limits and each word; the run offers to commit the draft and to have the chinese skill write its 繁體中文 twin, and builds an HTML review page that a local Node.js review server serves. On approval it replaces the source file and its twin, records the source file again in each dependent that still holds, and checks the result. Each step saves its outputs in a step file of the run, for run step N, and a run record keeps each step's model and time. It refuses a -tw.md twin, an STE file or a non-English source. Triggers "rewrite in STE", "Simplified Technical English", "ASD-STE100".
 ---
 
-> [ste-rules.md](references/ste-rules.md)  `2026-10-30`  `8014dc37df5f`
+> [ste-rules.md](references/ste-rules.md)  `2026-11-15`  `ba5ca88464fe`
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
-- **`run step N`** — a trailing prompt selector naming one step.
-  It runs **only** that step, reading every earlier step's output back from its step file.
+- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of this skill's run on that date, starting at 1.
-- **Working Dir** — the directory of one run, holding all the working data of the run: its step files, the data files its steps write and its temporary files.
+  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
+- **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
   It is the Checkpoint Dir, and **CONFIGURATION** gives it.
   The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Every step writes its outputs there, and only its own, so a later step reads them back instead of recomputing them.
-- **Run record** — the file that records the model and the time of each step of one run, and how the run ended.
-  The analysis of a skill's efficiency uses it.
+  Each step writes its outputs there.
+  Thus, a subsequent step reads these outputs, and does not calculate them again.
+- **Run record** — the file that records the time and the model of each step of one run, and how the run ended.
+  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 
 - **source file** — the English Markdown file this run rewrites: a reference, a rule file, a template, a skill's `SKILL.md` — any `.md`.
 - **draft** — the file this run writes beside the source file, for the user to review, at the path the **draft tool** gives.
@@ -55,7 +55,7 @@ Terms specific to this skill's domain.
 - **header note** — the block quote under the header quote of the draft, three lines: a link to the source file, the statement that the source file is correct where the two do not agree, and `Technical words:` followed by every **technical word** the draft uses.
   Once the draft replaces the source file, the first line loses its link and the second line goes.
 - **STE check** — the comparison Step 3's `check_ste.py` makes: every kept span of the source file is in the draft, and the draft keeps every STE rule a program can measure.
-  A `[FAIL]` is a rule broken; a `[WARN]` is a word or a sentence that a reader has to decide about.
+  A `[FAIL]` is a rule broken; a `[WARN]` is a word or a sentence that the agent has to decide about.
   With `--ste` alone, `check_ste.py` checks an STE file by the rules a program can measure, with no source file to compare.
 - **Dependency Checker** — the shared `depends_on.py`: it reads a header quote, fingerprints the files it names, and records each date and fingerprint.
 - **dependent** — a document whose header quote records the source file, in any workspace that uses this one's skill group.
@@ -76,7 +76,8 @@ Terms specific to this skill's domain.
 - **review builder** — this skill's `make_review.py`: it builds the review page from the four files, the step files of the run and the review notes, and writes no page while a line reference names no line.
 - **review status** — the mark a reviewer sets on an item of the review notes: `[ ]` pending, `[v]` approved, `[?]` to be explained or `[x]` rejected, each click moving it on to the next.
   `[?]` says that the reviewer does not follow how the item is handled: the agent explains each such item in the conversation, and leaves the review notes as they are.
-  `[v]` says that the draft passes at that place as it stands, so a reviewer who agrees with a suggestion in an item marks it `[x]`, not `[v]`.
+  `[v]` says that the draft passes at that place as it stands, not that the source wording stays: an approval of the review replaces the whole source file with the draft, so no mark keeps the source wording.
+  `[x]` says that the draft must change at that place, so a reviewer who agrees with a suggestion in an item, wants another wording, or wants the source wording back marks it `[x]`, not `[v]`, and says the change in the conversation.
   On `[x]`, the agent changes the draft as the reviewer decides, then runs Steps 3 and 6 again.
   An item is known by its own text, so an item that changes between two builds of the review page is pending again.
   A new run of the same source file starts from the review statuses of the newest earlier run that has them.
@@ -85,7 +86,7 @@ Terms specific to this skill's domain.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -105,7 +106,7 @@ The inputs and tools, which the run reads or runs:
 - **review server** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`, at `http://127.0.0.1:8790/`, where the run `{yymmdd}.{N}` has its review page at `http://127.0.0.1:8790/{yymmdd}.{N}/`.
 - **parity check** — the `chinese` skill's `{skillGroups.common}\skills\chinese\scripts\check_parity.py`, with the keep-English list `{skillGroups.common}\references\tw-keep-english.md`.
 - **STE checker** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`.
-- **run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **Markdown style rules** — `{skillGroups.common}\rules\md-style.md`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 - **Node.js** — the `node` program, which runs the review server.
@@ -123,12 +124,13 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Run record** — `database\skill-runs\asd-ste\{yymmdd}.{N}.yaml`.
 - **draft** — the path the draft tool gives, in the source file's own directory.
 - **TW twin** — the source file's, beside it, and the draft's, beside the draft, at the paths the draft tool gives.
-- **Dependents** — each Markdown file whose header quote records the source file; Step 7 records the source again in it.
+- **Dependents** — the header quote of each **dependent** that still holds, in the file at the path that the draft tool's `dependents` prints.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
-- **Honour a `run step N` selector**: run Step N, then stop; never a later step.
+- Run the workflow one step at a time, and show the number of each step.
+- **Honor a `run step N` selector**: run Step N, and then stop.
+  Do not run a subsequent step.
   Step N runs in the newest run of the source file the prompt names, and adds itself to that run's run record; `run step 0` starts a new run.
   Find that run with the draft tool: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`, with a path, a file name or a name without `.md`, lists the runs whose `step_0.yaml` names a matching source file, newest first; when they name more than one source file, list them for the user to choose from.
   Read the paths Step 0 resolved, and every earlier step's output, from the step files of that run.
@@ -136,12 +138,12 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **This skill produces no MD report; it writes a run record.**
   The draft is its output, and the Working Dir records how each run made it and holds the review page Step 6 builds for the user.
   Its other writes are the commit Step 4 makes and the TW twin Step 5 has the `chinese` skill write, each only on the user's yes, and the replacement and the records Step 7 makes, only on the user's approval.
-- Follow [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
 - **Save each step's step file, and add the step to the run record, with the step saver, never by hand.**
   Read each step's begin time from the system clock as the step begins, with `date '+%Y-%m-%d %H:%M:%S'` on macOS/Linux or `Get-Date -Format "yyyy-MM-dd HH:mm:ss"` in PowerShell, and give it to the step saver as the step ends, with the model that operated the step: the step saver reads the end time and works out the time taken, so no time is estimated.
   A list copied into the YAML by hand loses entries without a word.
   Step 7, the last step, saves with `--last`, which writes `result: completed` into the run record.
-- **Every data file in the Working Dir has exactly one writer step.**
+- **Each file in the Working Dir has one writer step only.**
   Step 1 writes `step_1-inventory.txt` and `step_1-findings.json`, Step 3 writes `step_3-check.txt` and `step_3-findings.json`, and Step 6 writes `step_6-notes.html` and, through the review builder, `step_6-review.html`; the review server that Step 6 starts writes `step_6-status.json`; each step writes its own step file; no other step changes them.
   The one exception is `draft.py recheck`, which ste-custom.md says to run once a day: it checks a draft again as Step 3 does, and writes Step 3's files — `step_3-check.txt`, `step_3-findings.json` and `step_3.yaml` — in the newest run of the draft's source file, as Step 3 run again under `run step 3` would, and adds the step to the run record of that run.
   Each run has its own Working Dir, so a run never mixes its files with an earlier run's; the skill deletes none of them.
@@ -172,7 +174,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   Step 7 commits nothing: the replacement and the records span files that the user commits, in each workspace.
 - **Before the skill ends, display the draft path, the review page's link on the review server — or its path, when no review server runs — once Step 6 has built it, and the run record path** — after Step 7, the source file path in place of the draft's — the paths only, never their contents, rendered as clickable Markdown links and never as inline code or plain text.
   Link the run record with a workspace-relative, forward-slash target, such as `[{yymmdd}.{N}.yaml](database/skill-runs/asd-ste/{yymmdd}.{N}.yaml)`.
-  Do this for every run, including a partial one such as `run step 0`.
+  Do this for each run, and also for a run of only one step.
 
 # Prompt Examples
 
@@ -238,12 +240,14 @@ run step 7
   The Dependency Checker and the step saver import `PyYAML`, which `{skillGroups.common}\requirements.txt` lists; `check_ste.py` and the draft tool need only the Python standard library, but the draft tool's `runs` and `recheck` read step files with `PyYAML` as well.
   If the workspace has no `.venv`, stop, and tell the user to make one as step 3 of [forge-setup.md](skill-groups/common/references/forge-setup.md) tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root, when there is one, and resolve:
-  - **`skillGroups`**: the group name -> skills-root map — this skill's own directory is `{skillGroups.common}\skills\asd-ste\`.
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, if it is there, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills.
+    The directory of this skill is `{skillGroups.common}\skills\asd-ste\`.
   - Without a `config.yaml`, or without `skillGroups` in it, take `{skillGroups.common}` to be the directory two levels above this skill's own — the one that holds `skills\` — and look for the source file in the workspace folders only.
-  - Substitute the resolved value wherever `{skillGroups.common}` appears in the steps below, including in commands.
+  - Replace each `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
 
-- Check if the below scripts/files exist before running workflow.
+- Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\draft.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\save_step.py`
@@ -256,8 +260,8 @@ run step 7
   - `{skillGroups.common}\references\us-spelling.json`
   - `{skillGroups.common}\scripts\depends_on.py`
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
-  Parse it for:
+- The prompt agrees with one of the examples in **Prompt Examples**.
+  Parse it, and find these items:
   - **source file** (required): a path to a `.md` file, workspace-relative or absolute, as in Prompt 1; a file name, as in Prompt 2; or a name without `.md`, as in Prompt 3, which stands for that name with `.md` added.
   - **`run step N`** (optional): a trailing step selector.
 
@@ -274,7 +278,7 @@ run step 7
   It prints, as JSON, the source file's TW twin, its draft and the draft's TW twin, whether each file exists, and whether the source file is a TW twin (`twin`) or an STE file (`ste`).
   It exits `2` when the source file cannot be read.
 
-- Save the canonical skill invocation for reference in later steps.
+- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with the step saver: `{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --new-run --prompt "<canonical skill invocation>"`.
   It prints, as JSON, the Run Number, the Working Dir it made and the run record.
@@ -348,7 +352,7 @@ run step 7
 
 - Read the **STE rules digest** whole, the source file whole, and the Step 1 inventory — under `run step 2`, `step_1.yaml`, with `step_1-inventory.txt` and `step_1-findings.json` beside it.
 
-- Rules that apply to every instruction below:
+- These rules apply to each instruction that follows:
   - **Copy every kept span byte for byte**, as the inventory lists them.
   - **Keep every statement.**
     No rule, condition, number, example or reason is dropped, merged away or added.

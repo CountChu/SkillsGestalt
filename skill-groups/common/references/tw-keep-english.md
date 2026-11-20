@@ -1,11 +1,11 @@
 # Terms Kept in English in 繁體中文 Twins
 
-> Version: 261110
+> Version: 261116
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agency, agent, alias, app, argument, automated, baseline, bug, build, caller, canonical skill invocation, cell, character, checkpoint, class, clean mode, clock, cognitive, column, command, command line, commit, context, contract, data structure, delimiter, design document, diff, docstring, document, epoch, exit status, external input, feature, fence, fenced block, file, fingerprint, flag, folded block scalar, Forge, frontmatter, Gestalt, glossary, handler, handoff, hard break, hash, heading, here-string, hexagon, hook, hunk, idempotent-only mode, identifier, import, inline code, inline-code span, interactive, interpolation, introspection, line, line break, link, link target, list, match, math, MD report, metadata, no-op, non-breaking space, null, one-run data, operating system, pairing line, parse, path, pattern, pipe, pipeline, placeholder, plain scalar, prose, pull request, raw mode, record, regular expression, rendering, repository, scalar, schema, script, second, section, section partial, sentence, separator, server, session, shell, skill, span, spelling, stale, statement, step, string, string literal, style, table, template, term, test case, text, token, traceback, twin, verdict, version, wiki, wireframe, word, word character, work item, workflow, working data, workspace.
+> Technical words: agency, agent, alias, app, argument, automated, baseline, bug, build, caller, canonical skill invocation, cell, character, checkpoint, class, clean mode, clock, cognitive, column, command, command line, commit, context, contract, data structure, delimiter, design document, diagram, diff, docstring, document, dynamic, element, epoch, exit status, external input, feature, fence, fenced block, file, fingerprint, flag, folded block scalar, Forge, frontmatter, Gestalt, glossary, handler, handoff, hard break, hash, heading, here-string, hexagon, hook, hunk, idempotent-only mode, identifier, import, inline code, inline-code span, interactive, interpolation, introspection, line, line break, link, link target, list, match, math, MD report, metadata, model, no-op, non-breaking space, null, one-run data, operating system, pairing line, parse, path, pattern, pipe, pipeline, placeholder, plain scalar, prose, pull request, raw mode, record, regular expression, rendering, repository, scalar, schema, script, second, section, section partial, sentence, separator, server, session, shell, skill, span, spelling, stale, statement, step, string, string literal, style, table, template, term, test case, text, token, traceback, twin, user, verdict, version, wiki, wireframe, word, word character, work item, workflow, working data, workspace.
 
 Each `-tw` twin keeps the terms of the list that follows in English in its prose.
 Examples of a twin are the `SKILL-tw.md` of a skill, the `-RSDC-tw.md` of a design document and the `-tw.md` of a wireframe.
@@ -27,13 +27,13 @@ A term stays in English when **one** of these three conditions is correct, or wh
 
 - **Twins use more than one Chinese rendering for it.**
   A translator can select one of the renderings, and the translator of the next twin can select a different one.
-  Then a reader cannot know that the two words are the names of the same item.
+  Then the person or the agent that reads the document cannot know that the two words are the names of the same item.
 - **It is the name of a type, a state, an outcome or a role in the system.**
   A Chinese word for it does not agree with the identifier that the code, a schema or the English document uses.
-  Then a reader must translate the word into English again to find the item that it identifies.
+  Then the person or the agent that reads the document must translate the word into English again to find the item that it identifies.
 - **It is the name of a command.**
   A Chinese word for it does not agree with the name that you write to operate the command.
-  Then a reader must translate the word into English again to find the command.
+  Then the person or the agent that reads the document must translate the word into English again to find the command.
 
 Translate all the other words.
 This applies to a general word, and to a term that has one standard Chinese rendering, for example 指紋, 規格 or 檢查.
@@ -51,12 +51,12 @@ No rendering in this column is correct in the prose of a twin.
 The prose of a twin uses the English term.
 
 A tool examines the prose of a twin for each rendering in the **Flagged** column, and shows a warning when it finds one.
-These tools are `check_parity.py --keep` of the `chinese` skill and `check_rsdc.py` of the `gen-rsdc-skill` skill.
+These tools are `check_parity.py --keep` of the `chinese` skill and `check_rsdc.py`, which many skills use.
 
 Some renderings are also general words, or parts of general words.
 Examples are 自動 in 自動化, and 互動 as a general word.
 A tool also finds these renderings in correct sentences.
-When a reader gets warnings about correct text, the reader can start to ignore all the warnings.
+When the user or the agent gets warnings about correct text, that user or agent can start to ignore all the warnings.
 Thus, only the **Replaces** column shows these renderings.
 When the **Flagged** column shows "—", the term has no rendering that a tool can examine the prose for without false alarms.
 
@@ -80,6 +80,7 @@ Thus, a person reads each warning, and then makes a decision.
 | clean mode | 乾淨模式, 清理模式 | 乾淨模式, 清理模式 | It is the name of a mode of `reformat-md`, which `--mode clean` selects. |
 | cognitive | 認知型, 認知性 | 認知型, 認知性 | It is the name of a type of step, and twins use two renderings for it. |
 | commit | 提交, 送交 | 提交 | It is the name of a record of `git`, and twins use more than one rendering for it. |
+| container | 容器 | 容器 | It is the name of a type of element in a C4 model: a program or a data file of a system. |
 | context | 上下文, 前後文, 語境, 情境 | — | It is the name of the text that a pattern must find around a match, and twins use four renderings for it. All of them occur too frequently to flag. |
 | delimiter | 定界符, 分隔符號, 分隔符 | 定界符 | It is the name of a mark that opens or closes a span, for example a span of math, and twins use more than one rendering for it. 分隔符 occurs too frequently to flag, because it is also the name of a separator. |
 | deterministic | 確定性, 決定性 | 確定性, 決定性 | It is the name of a type of step, and twins use two renderings for it. |
@@ -95,7 +96,7 @@ Thus, a person reads each warning, and then makes a decision.
 | Forge | 工坊, 鍛造坊 | 工坊, 鍛造坊 | It is the name of a type of agency in the glossary, and it has no standard Chinese rendering. |
 | frontmatter | 前置資料, 頁首資訊, 前言 | 前置資料, 頁首資訊 | Twins use two renderings for it, and it is the name of a part of a file that the checks parse. |
 | Gestalt | 完形, 格式塔 | 格式塔 | It is the name of a type of agency in the glossary. Twins can use two renderings for it, and 完形 is correct in a sentence that gives the sense of the German word. |
-| glossary | 詞彙表, 術語表 | 詞彙表, 術語表 | Twins use three renderings for it: 詞彙表, 術語表, and the English word glossary. |
+| glossary | 詞彙表, 術語表, 字彙表 | 詞彙表, 術語表, 字彙表 | Twins use four renderings for it: 詞彙表, 術語表, 字彙表, and the English word glossary. |
 | handler | 處理器, 處理常式, 處理函式 | 處理器, 處理常式, 處理函式 | It is the name of the code that a program uses for one type of input or event, and twins use three renderings for it. |
 | handoff | 交棒 | 交棒 | It is the name of an outcome. |
 | hard break | 強制換行, 硬換行 | 強制換行, 硬換行 | It is the name of a line break that Markdown keeps at the end of a line, and twins use two renderings for it. |
@@ -146,6 +147,7 @@ Thus, a person reads each warning, and then makes a decision.
 | traceback | 回溯, 追蹤訊息 | — | It is the name of the output of a program when an error stops it, and it has no standard Chinese rendering. |
 | twin | 孿生檔, 雙胞胎 | 孿生檔, 雙胞胎 | Twins use three renderings for it: 孿生檔, 雙胞胎, and the English word twin. |
 | verdict | 判定結果, 裁決 | — | It is the name of an outcome. |
+| view | 視圖, 檢視 | 視圖 | It is the name of a diagram of a C4 model, for example a Component view or a dynamic view. 檢視 occurs too frequently to flag, because it is also the word for "examine". |
 | wiki | 維基 | — | It is the name of the location where a skill writes its MD report, as `wikiDir` sets it. 維基 occurs too frequently to flag, for example in 維基百科. |
 | wireframe | 線框圖, 線框稿 | 線框圖, 線框稿 | It is the name of a type of document in the system, and it has no standard Chinese rendering. |
 | word character | 文字字元, 單字字元 | 文字字元, 單字字元 | It is the name of a class of characters in a regular expression, and twins use two renderings for it. |

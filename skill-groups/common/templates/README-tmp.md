@@ -9,10 +9,10 @@
 > [README-tmp.md]({COMMON_PATH}/templates/README-tmp.md)
 > [chinese/SKILL.md]({COMMON_PATH}/skills/chinese/SKILL.md)
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: black, blue, box, content, cylinder, data file, diagram, document, dotted arrow, external input, file, flag, format, header quote, heading, hexagon, line, link, MD report, model, notation, one-run data, parallelogram, parse, path, run record, record, script, section, skill, step file, two-headed arrow, user, workflow, Working Dir.
+> Technical words: agent, black, blue, box, canonical skill invocation, content, cylinder, data file, diagram, document, dotted arrow, double-edged box, external input, file, flag, format, header, header quote, heading, hexagon, line, link, MD report, model, notation, one-run data, parallelogram, parse, path, record, run record, script, section, skill, step file, two-headed arrow, user, workflow, Working Dir, writer.
 
 This README.md tells about the parts of the {SKILL_NAME} skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -34,10 +34,11 @@ This section shows how a run changes its prompt into its outputs.
 It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md]({COMMON_PATH}/references/DFD.md).
 The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record that a subsequent step writes again, and data that has no source.
+Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
-The name of each step is the same as its heading, with its number, thus each reader knows which step a box identifies.
+The name of each step is the same as its heading, with its number.
+Thus, the person or the agent that reads the document knows which step a box identifies.
 The diagram shows only the data that a step reads or writes when it runs.
 It does not show a document that a step only refers to.
 
@@ -68,8 +69,9 @@ flowchart TB
     S2 --> MD2
     MD1 --> USER
     MD2 --> USER
+    CK0 --> S2
 
-    linkStyle 0,1,3,5,6,7,8,9,10,11 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,3,4,5,6,7,8,9,10,11 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -79,6 +81,8 @@ How to read the diagram:
   Each data file in the Working Dir is also a record.
   Each step also adds its time and model to the run record, and the diagram does not show this record.
   A rounded box is a step.
+- A double-edged box is a step that runs a program of an RSDC system.
+  The RSDC of that system gives the data that the program reads and writes.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the MD report.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes.
@@ -86,7 +90,15 @@ How to read the diagram:
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   Data that only controls how a step operates has a black arrow, although that step writes a record.
-  Examples are `config.yaml`, and the inputs that Step 0 gets when it parses the prompt.
+  An example is `config.yaml`.
+  The inputs that Step 0 gets when it parses the prompt have a blue arrow, because Step 0 writes them into its step file.
+- The arrows from the input into Step 1 and from the output of Step 1 into Step 2 are blue.
+  Each of these steps makes its records from that data.
+  An input that a step only reads, and does not make into a record, has a black arrow.
+- The step file of Step 0 gives the subsequent steps these inputs, the canonical skill invocation, the Run Number and the values of `config.yaml`.
+  Thus, each step that uses them has an arrow from that step file.
+  The arrow into Step 1 is blue.
+  Step 1 writes the canonical skill invocation and the path of the run record into the header of the MD report.
 
 ## Step Purposes
 
@@ -112,6 +124,7 @@ Step 0 - Warmup
   writes  the step file: step_0.yaml
 
 Step 1 - {STEP_1_TITLE}
+  reads   the step file: step_0.yaml
   runs    {SCRIPT_PATH_1}
           ├─ reads {AN_INPUT_THE_SKILL_READS}
           └─ writes {STEP_1_OUTPUT}
@@ -119,6 +132,7 @@ Step 1 - {STEP_1_TITLE}
   writes  the MD report: {STEP_1_SECTION}
 
 Step 2 - {STEP_2_TITLE}
+  reads   the step file: step_0.yaml
   reads   {STEP_1_OUTPUT}
   writes  the step file: step_2.yaml
   writes  the MD report: {STEP_2_SECTION}

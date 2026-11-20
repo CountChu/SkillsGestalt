@@ -1,8 +1,8 @@
 # {SYSTEM} - RSDC
 
-> Version: 261016
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> Version: 261116
+> [[RSDC-Standard]]  `2026-11-16`  `cfc7079a7135`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > **這是 template，不是一份文件。**
 > 每一個 `{PLACEHOLDER}` 都以 system 自己的程式與其執行資料填寫；一份填好的文件若還留著任何一個，就有一部分沒有人寫。
@@ -10,10 +10,11 @@
 > `RSDC-Skill-System-tmp-tw.md` 是英文版的 twin，逐行對應：它提供每一個共有句子在 RSDC twin 中的寫法；形狀只取自英文版這一份。
 > 填好的文件在檔頭引用區、連到標準的連結之下，連到這個檔案：`> [[RSDC-Skill-System-tmp]]`，並由 `depends_on.py` 記下它的指紋。文件的 twin 靠這一行找到每一個共有句子的寫法；這個檔案日後改了，也靠它看得出來。
 >
-> 這個形狀所遵循的標準是 `{skillGroups.common}/references/RSDC-Standard.md`，**版本** 261016：也就是這個形狀最後一次與它對齊的版本。
+> 這個形狀所遵循的標準是 `{skillGroups.common}/references/RSDC-Standard.md`，**版本** 261116：也就是這個形狀最後一次與它對齊的版本。
 > 上面連到標準的連結，各自在後面記下它對齊時的內容指紋。
 > 這裡不重述它的規則。
-> 2.3 是標準的 Dataflow，以 `{skillGroups.common}/references/DFD.md` 的記法繪製。
+> 2.3 是標準的 System Context，即 C4 模型的 view `SystemContext`；2.4 是標準的 Dataflow，即一張讀寫表。
+> 每一張圖都是本文件旁邊的 C4 模型 `c4/workspace.dsl` 的一個 view，照 `structurizr export -w c4/workspace.dsl -f mermaid` 寫出的樣子原封不動嵌入：手畫或手改的圖是模型的第二份副本，會和程式碼越差越遠。
 >
 > 文件寫好之後，刪掉這一整塊，以及其他每一行以 `>` 開頭的指示——只留上面連到標準的連結。
 
@@ -81,7 +82,7 @@
 
 **External input**
 
-> 只有當 Dataflow 把多份輸入畫成同一個節點時，才為它們命名一個群組；否則只列出各份輸入。
+> 只有當讀寫表把多份輸入寫成同一列時，才為它們命名一個群組；否則只列出各份輸入。
 >
 > 每份輸入位於何處，寫成 caller 指定的位置——絕不寫某一台機器的絕對路徑。
 >
@@ -101,7 +102,18 @@
 - **Request** —— caller 交給一次執行的東西：{WHAT_THE_REQUEST_HOLDS}。
 - **Outcome** —— 每支程式結束時交回給 caller 的東西：它的 exit status，以及它印出的各行。
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+誰使用 system，以及 system 連到它外部的哪些東西：`c4/workspace.dsl` 的 view `SystemContext`。
+
+> 照檔頭那一塊說的方式嵌入這個 view。
+> 它畫出的每個人與每個外部 system，都用 2.1 或 2.2 給它的名稱：模型給的名稱若不同，就在嵌入這個 view 之前和使用者一起決定，改在模型裡，或改在 2.1 或 2.2 裡。
+
+```mermaid
+{SYSTEM_CONTEXT_VIEW}
+```
+
+## 2.4 Dataflow
 
 資料如何在 {THE_SYSTEM} 的活動之間移動：有哪些 stage、每個 stage 讀取與寫入什麼、每一份資料由誰寫入、誰可以讀，以及資料本身強加了什麼順序。
 一次執行依序有以下各 stage：
@@ -109,51 +121,32 @@
 - **{STAGE_1}** {WHAT_IT_DOES}
 - **{STAGE_2}** {WHAT_IT_DOES}
 
-### DFD
+### Read/Write Table
 
-> 這張圖是唯一說出每個 stage 讀寫什麼的地方：每個 stage 都畫成圓角框，一次執行接觸的每一份資料都畫成它那一種的形狀。
-> 每個節點都以 2.1 或 2.2 定義的名稱逐字標示。
-> 只畫執行時真正讀寫的東西——文件之間的引用不搬動任何資料——而被抄進 record 的輸入，例如寫進 record 的 request 值，畫成藍色。
+每一列是一份資料；這張表是唯一說出每個 stage 讀寫什麼、每一份資料由誰寫入、由誰讀取，以及它屬於哪一種的地方；沒有任何圖再說一次。
 
-```mermaid
-flowchart TB
-    CALLER{{"caller"}}
-    REQ>"request"]
-    IN[/"{EXTERNAL_INPUT}"/]
-    S1(["{STAGE_1}"])
-    S2(["{STAGE_2}"])
-    REC[("{RECORD}")]
-    OUT>"outcome"]
-    CALLER --> REQ
-    REQ --> S1
-    IN --> S1
-    S1 --> REC
-    REC --> S2
-    S1 --> OUT
-    S2 --> OUT
-    OUT --> CALLER
-    REC --> CALLER
-    linkStyle 3 stroke:#2563eb,stroke-width:2.5px
-```
+> 一次執行接觸的每一份資料各一列，以 2.1 或 2.2 定義的名稱逐字寫出。
+> 只寫執行時真正讀寫的東西：文件之間的引用不搬動任何資料。
+> 表用資料與 stage 的名稱，C4 模型用程式碼的名稱；兩邊可以不同，check-rsdc 以檔案路徑對應它們。
 
-圖的讀法：
+- **Type** —— external input、one-run data 或 record，如 2.2 所定義。
+- **Written by** —— 寫入它的每個 stage 或 role；external input 沒有寫入者，以手動修改它的 role 寫在括號裡。
+- **Made from** —— 只用於 record：本身被寫進 record、或被轉成 record 內容的資料；它的寫入者會讀取這裡列出的每一份資料。
+  只決定寫入者怎麼做的資料，例如 {AN_EXAMPLE_FROM_THIS_TABLE}，不列在這裡。
+- **Read by** —— 讀取它的每個 stage 或 role；讀取一份 record 也寫入它的 stage 兩欄都有，表示它輪流修改這份 record。
 
-> 只為本圖用到的形狀或線保留條目，並在條目中指名本圖自己的例子。
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| {EXTERNAL_INPUT} | external input | — | — | {STAGE_1} |
+| request | one-run data | caller | — | {STAGE_1} |
+| {RECORD} | record | {STAGE_1} | request | {STAGE_2}, caller |
+| outcome | one-run data | {STAGE_1}, {STAGE_2} | — | caller |
 
-- **平行四邊形** —— external input：{THE_EXTERNAL_INPUTS_DRAWN}。
-- **旗形** —— one-run data：request 與 outcome。
-- **圓柱** —— record：{THE_RECORDS_DRAWN}。
-- **圓角框** —— stage。
-- **六角形** —— system 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
-- **雙向箭頭** —— 同一個 stage 既讀取、也寫入的資料。
-- **藍色實線** —— 本身被寫進 record、或被轉成 record 內容的資料：{THIS_DIAGRAMS_BLUE_ARROWS}。
-  只決定 stage 怎麼做的資料——{AN_EXAMPLE_FROM_THIS_DIAGRAM}——即使該 stage 會寫 record，也不是藍色。
-- **黑色實線** —— 其他資料：不會超出所到達之 stage 或 role 的資料。
-- **虛線** —— 不承載資料：表示順序，或從 system 外部做出的變更；{WHAT_IT_SHOWS_HERE}。
+system 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
 
 ### Data Read/Write Rules
 
-圖畫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
+表寫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
 
 - **external input** 不由任何 stage 寫入；讀取它們的每個 stage 都只讀不寫。
 - **request 與 outcome** 只存在於該次執行之中。
@@ -187,10 +180,10 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 - **中途停止** —— {WHEN_A_RUN_STOPS_PART_WAY_AND_WHAT_IT_LEAVES}
 - **從中途重新進入** —— {WHICH_STAGE_RUNS_ALONE_AND_WITH_WHAT_RESULT}
 
-> 這裡不展開任何 stage：stage 內部發生的事屬於 Design，畫在它的 Execution Flow 中。
+> 這裡不展開任何 stage：stage 內部發生的事屬於 Design，寫在它的 Execution Flow 中。
 > stage 內部的某個順序，或各部分之間傳遞的東西，若是某個驗證依賴的規則，就用文字寫出這條規則，寫成從 stage 外面看得到的行為，放在它所屬的規則之中——某條 Derivation Rule、某條 Invariant，或上面的某條 exception path。
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 {THE_SYSTEM} 寫出或讀取的資料如何命名與配置。
 
@@ -219,7 +212,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 
 {THE_PRECISION_OF_EVERY_NUMBER_WRITTEN}
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 > **Optional.** 只有當程式讀取設定檔時才寫——設定檔是 2.2 的一份 external input，這裡照 2.2 的名稱稱呼它。
 >
@@ -234,7 +227,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 |---|---|---|---|
 | `{FIELD}` | {WHAT_IT_MEANS} | {WHAT_IT_MAY_HOLD_AND_WHICH_FIELDS_IT_DEPENDS_ON} | {WHAT_A_CHANGE_TO_IT_CHANGES} |
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 > **Optional.** 只有當 {THE_SYSTEM} 使用並非直接觀察而來的值時才寫。
 >
@@ -251,7 +244,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 - {WHAT_MUST_NEVER_STAND_IN_FOR_IT}
 - {HOW_IT_IS_MARKED_WHEN_NO_SOURCE_ANSWERS}
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 {THE_SYSTEM} 呈現的是資料，不是報告：{ITS_RECORDS}，以及每支程式的 outcome。
 把它們轉成 {THE_USER} 讀的東西的人，決定其形式與文字；以下是資料本身必須講清楚的事，讓任何忠實的呈現都不會誤導。
@@ -284,7 +277,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 8. *輸出預設觸及到哪裡，範圍擴大時誰會知道？*
    {ANSWER}
 
-## 2.8 CLI
+## 2.9 CLI
 
 每支程式都是 Python script，由 caller 以 `python <program> <arguments>` 執行。
 命令列是 caller 接觸 system 的唯一途徑：它傳入參數，讀回 exit status、印出的各行與寫出的 record，絕不 import 程式來呼叫它的函式。
@@ -311,11 +304,11 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 > 只有當 system 之外有東西載入這個模組時，才保留模組那一條。
 > 只有程式載入的模組位於 system 內部，本節不指名它，由 Core Component Responsibilities 指名。
 
-## 2.9 Rule Constants
+## 2.10 Rule Constants
 
 > **Optional.** 只有當規則原本寫在給人讀的文件裡（例如交易計畫），而程式把它們抄成自己的常數或函式時才寫。
 
-2.2 的 {COPIES} 在 2.8 各程式中的樣子：具名的常數與函式，各自對應 {THE_SOURCE_DOCUMENTS} 的某一段。
+2.2 的 {COPIES} 在 2.9 各程式中的樣子：具名的常數與函式，各自對應 {THE_SOURCE_DOCUMENTS} 的某一段。
 每個名稱都是與 keeper 之間的契約：常數一旦改名，keeper 就再也找不到它，它所存的副本也就在沒人察覺的情況下過時。
 
 這些副本出自 {THE_SOURCE_DOCUMENTS} 的以下章節：
@@ -328,7 +321,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 
 {WHICH_CONSTANTS_ARE_KEPT_IN_TWO_PROGRAMS_AND_WHAT_IS_DELIBERATELY_NOT_A_COPY}
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 在每一個 stage 都成立、沒有例外的規則：
 
@@ -342,50 +335,82 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 | Goal | Carried by |
 |---|---|
 | {GOAL} | {THE_SECTIONS_AND_RULES_THAT_CARRY_IT} |
-| 不花 token | 2.8，每一個 stage 都由一支程式計算；上面的「完全不用 LLM」 |
+| 不花 token | 2.9，每一個 stage 都由一支程式計算；上面的「完全不用 LLM」 |
 
 # 3. Design — "How is the system structured?"
 
-本章描述執行 2.3 各 stage 的 component，以及各自如何完成工作。
+本章描述 system 的 container、執行 2.4 各 stage 的 component，以及每一個如何完成它的工作。
 本章沒有 Directory Structure：程式放在哪裡，由執行它們的一方決定，而且每一個位置都以參數傳給程式，所以這裡沒有任何東西依賴它。
-本章也沒有 Presentation Form：沒有人使用 system 自己的控制項——命令列與它交回的東西已由 2.8 固定——而讀者看到的形式，如 2.7 所說，由呈現資料的一方決定。
+本章也沒有 Presentation Form：沒有人使用 system 自己的控制項——命令列與它交回的東西已由 2.9 固定——而讀者看到的形式，如 2.8 所說，由呈現資料的一方決定。
 
 > 沒有任何一節寫 agent 或 LLM 的 step：system 只有它的程式。
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-每個 component 一條——2.8 指名的每一個，以及 system 之外沒有任何東西呼叫的每一個——寫出它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
-2.3 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+system 的程式與資料檔，以及誰使用它們：`c4/workspace.dsl` 的 view `Containers`。
 
-- **{COMPONENT_1}** —— 2.8 中執行 {STAGE_1} 的程式。
+> 照檔頭那一塊說的方式嵌入這個 view。
+
+```mermaid
+{CONTAINERS_VIEW}
+```
+
+## 3.2 Components
+
+每個有 component 的 container 的 component；沒有 component 的 container，例如資料檔，在這裡沒有 view。
+
+> 每個有 component 的 container 一個小節，以 container 命名，照檔頭那一塊說的方式嵌入它的 Component view。
+> 大到讀不了的 view，在 `c4/workspace.dsl` 裡拆成幾個 view，每一個都嵌入；它的 component 一個也不拿掉。
+
+### {CONTAINER}
+
+view `{COMPONENT_VIEW}`。
+
+```mermaid
+{COMPONENT_VIEW_EXPORTED}
+```
+
+## 3.3 Core Component Responsibilities
+
+每個 component 一條——2.9 指名的每一個，以及 system 之外沒有任何東西呼叫的每一個——寫出它的檔案、畫它的 3.2 view、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
+2.4 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+
+- **{COMPONENT_1}**，檔案 `{FILE_1}` —— 2.9 中執行 {STAGE_1} 的程式，畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
-- **{COMPONENT_2}** —— 2.8 中執行 {STAGE_2} 的程式。
+- **{COMPONENT_2}**，檔案 `{FILE_2}` —— 2.9 中執行 {STAGE_2} 的程式，畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
-- **{SHARED_MODULE}** —— 2.8 中的模組，由 {WHICH_PROGRAMS_LOAD_IT} 載入，system 之外也有程序載入它。
+- **{SHARED_MODULE}**，檔案 `{SHARED_MODULE_FILE}` —— 2.9 中的模組，由 {WHICH_PROGRAMS_LOAD_IT} 載入，system 之外也有程序載入它，畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
-- **{MODULE}**，模組 `{MODULE_FILE}` —— 由 {WHICH_PROGRAMS_LOAD_IT} 載入，system 之外沒有任何東西載入它，所以它的函式可以重新安排，而不必更動 2.8。
+- **{MODULE}**，模組 `{MODULE_FILE}` —— 由 {WHICH_PROGRAMS_LOAD_IT} 載入，system 之外沒有任何東西載入它，所以它的函式可以重新安排，而不必更動 2.9；畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
 
-> 2.8 指名了共用模組時，保留它那一條；只有程式載入的每一個模組，各寫一條像最後一條那樣的。
+> 給每個 component 寫出 C4 model 以 `source` 給它的檔案，每個都放在反引號裡，寫在破折號之前：RSDC 與 model 靠它們對應。
+> 只做一個 stage 一部分的程式要寫明，例如 `the first part of {STAGE}`：它不必符合那個 stage 的讀寫，因為 stage 的其餘部分在 system 之外完成。
+> 2.9 指名了共用模組時，保留它那一條；只有程式載入的每一個模組，各寫一條像最後一條那樣的。
 > system 沒有的種類就刪除。
 
 它們如何互動：{WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 
-> 說出它們之間傳遞什麼——一支程式寫出、另一支讀取的 2.3 record，或它們載入的模組——沒有任何程式呼叫另一支時，也要明說。
+> 說出它們之間傳遞什麼——一支程式寫出、另一支讀取的 2.4 record，或它們載入的模組——沒有任何程式呼叫另一支時，也要明說。
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-3.1 的每一支程式在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括程式自己選擇、而非資料強制的分支、重試、平行處理與順序。
-需要畫圖時，以 DFD 的記法繪製。
+3.3 的每一支程式在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括程式自己選擇、而非資料強制的分支、重試、平行處理與順序。
+2.9 每一個命令的呼叫順序，是 `c4/workspace.dsl` 的一個 dynamic view。
 這裡引用第 2 章的規則，絕不重述。
+
+> 2.9 的每一個命令各一列。
+
+| Command of 2.9 | Dynamic view |
+|---|---|
+| {COMMAND} | `{DYNAMIC_VIEW}` |
 
 > 每支程式一個小節。
 > 模組在運行時沒有自己的工作：它做的事，寫在載入它的程式的 step 之中。
-> 程式工作的各個部分，以及每一部分讀取什麼、傳下什麼，值得畫出來時，就在它的小節下把程式展開：一張 DFD，它的 process 是程式的 step，用程式碼裡的名稱。
 
 ### {COMPONENT_1}
 
@@ -438,7 +463,7 @@ stage 讀取的每一份資料，都必須是 external input、由 system 外部
 
 ## 4.5 Verification Obligations
 
-本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.1 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
+本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.3 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
 規則要在其行為被觀察到之後才算證明成立，而不是在讀過負責產生它的程式碼之後。
 
 | Claim | Rule | Proven by | Performed by |

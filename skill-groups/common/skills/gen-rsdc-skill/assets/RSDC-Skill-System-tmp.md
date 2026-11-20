@@ -1,8 +1,8 @@
 # {SYSTEM} - RSDC
 
-> Version: 261016
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> Version: 261116
+> [[RSDC-Standard]]  `2026-11-16`  `cfc7079a7135`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > **This is the template, not a document.**
 > Every `{PLACEHOLDER}` is filled from the system's own programs and the data of their runs; a filled document still holding one has a part nobody wrote.
@@ -10,10 +10,11 @@
 > `RSDC-Skill-System-tmp-tw.md` is this file's twin, line for line: it words every shared sentence for the RSDC twin, and the shape comes from this file alone.
 > A filled document links this file in its header quote, under the links to the standard: `> [[RSDC-Skill-System-tmp]]`, its fingerprint recorded by `depends_on.py`. That line is how the document's twin finds the wording of every shared sentence, and how a later change to this file shows.
 >
-> The standard this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261016: the version this shape was last brought in line with.
+> The standard this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261116: the version this shape was last brought in line with.
 > The links to the standard above record, after each, the fingerprint of the content it was brought in line with.
 > Its rules are not restated here.
-> Its 2.3 is the standard's Dataflow, drawn in the notation of `{skillGroups.common}/references/DFD.md`.
+> Its 2.3 is the standard's System Context, the view `SystemContext` of the C4 model, and its 2.4 is the standard's Dataflow, a read/write table.
+> Every diagram is a view of `c4/workspace.dsl`, the C4 model beside this document, embedded as `structurizr export -w c4/workspace.dsl -f mermaid` writes it, unchanged: a diagram drawn or edited by hand is a second copy of the model, and it drifts from the code.
 >
 > Delete this block when the document is written, and with it every other line that opens with `>` — all but the links to the standard above.
 
@@ -81,7 +82,7 @@ Its data is of three kinds: **external inputs**, which come from outside the sys
 
 **External inputs**
 
-> Name a group only when the Dataflow draws several inputs as one node; otherwise list the inputs alone.
+> Name a group only when the read/write table shows several inputs as one row; otherwise list the inputs alone.
 >
 > Give where each input lies as a location the caller names — never one machine's absolute path.
 >
@@ -101,7 +102,18 @@ They lie under {THE_LOCATIONS_THE_CALLER_NAMES}.
 - **The request** — what the caller gives a run: {WHAT_THE_REQUEST_HOLDS}.
 - **The outcome** — what each program hands back when it ends: its exit status, and the lines it prints.
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+Who uses the system, and what it reaches outside the system: the view `SystemContext` of `c4/workspace.dsl`.
+
+> Embed the view as the header block says.
+> Every person and every external system it shows is named as 2.1 or 2.2 names it: a name the model gives otherwise is settled with the user, in the model or in 2.1 or 2.2, before the view is embedded.
+
+```mermaid
+{SYSTEM_CONTEXT_VIEW}
+```
+
+## 2.4 Dataflow
 
 How data moves between {THE_SYSTEM}'s activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
 A run has these stages, in this order:
@@ -109,51 +121,32 @@ A run has these stages, in this order:
 - **{STAGE_1}** {WHAT_IT_DOES}
 - **{STAGE_2}** {WHAT_IT_DOES}
 
-### DFD
+### Read/Write Table
 
-> This diagram is the one place that says what each stage reads and writes: draw every stage as a rounded box, and every piece of data a run touches in the shape of its kind.
-> Label every node with a name 2.1 or 2.2 defines, verbatim.
-> Draw only what is read or written at run time — a citation between documents moves no data — and draw blue an input echoed into a record, such as the request's values written into a record.
+Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
 
-```mermaid
-flowchart TB
-    CALLER{{"caller"}}
-    REQ>"request"]
-    IN[/"{EXTERNAL_INPUT}"/]
-    S1(["{STAGE_1}"])
-    S2(["{STAGE_2}"])
-    REC[("{RECORD}")]
-    OUT>"outcome"]
-    CALLER --> REQ
-    REQ --> S1
-    IN --> S1
-    S1 --> REC
-    REC --> S2
-    S1 --> OUT
-    S2 --> OUT
-    OUT --> CALLER
-    REC --> CALLER
-    linkStyle 3 stroke:#2563eb,stroke-width:2.5px
-```
+> One row for every piece of data a run touches, named as 2.1 or 2.2 defines it, verbatim.
+> Name only what is read or written at run time: a citation between documents moves no data.
+> The table uses the names of the data and the stages, and the C4 model the names of the code; the two may differ, and check-rsdc matches them by file path.
 
-How to read the diagram:
+- **Type** — an external input, one-run data or a record, as 2.2 defines them.
+- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
+- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
+  Data that only steers the writer, such as {AN_EXAMPLE_FROM_THIS_TABLE}, is not here.
+- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
 
-> Keep a bullet only for a shape or a line this diagram uses, and name this diagram's own examples in it.
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| {EXTERNAL_INPUT} | external input | — | — | {STAGE_1} |
+| request | one-run data | caller | — | {STAGE_1} |
+| {RECORD} | record | {STAGE_1} | request | {STAGE_2}, caller |
+| outcome | one-run data | {STAGE_1}, {STAGE_2} | — | caller |
 
-- **Parallelogram** — an external input: {THE_EXTERNAL_INPUTS_DRAWN}.
-- **Flag** — one-run data: the request and the outcome.
-- **Cylinder** — a record: {THE_RECORDS_DRAWN}.
-- **Rounded box** — a stage.
-- **Hexagon** — a role outside the system: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
-- **Two-headed arrow** — data the same stage both reads and writes.
-- **Blue solid arrow** — data that is itself written into a record, or turned into the content of one: {THIS_DIAGRAMS_BLUE_ARROWS}.
-  Data that only steers what a stage does — {AN_EXAMPLE_FROM_THIS_DIAGRAM} — is not blue, even when the stage writes a record.
-- **Black solid arrow** — any other data: data that goes no further than the stage or role it reaches.
-- **Dotted arrow** — no data: an order, or a change made from outside the system; {WHAT_IT_SHOWS_HERE}.
+The roles outside the system: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
 
 ### Data Read/Write Rules
 
-What the diagram cannot show about the data it draws — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
 
 - **External inputs** are written by no stage; every stage that reads one only reads it.
 - **The request and the outcome** last as long as the run.
@@ -187,10 +180,10 @@ Every piece of data a stage reads must be an external input, be supplied by a ro
 - **Stopping midway** — {WHEN_A_RUN_STOPS_PART_WAY_AND_WHAT_IT_LEAVES}
 - **Re-entering midway** — {WHICH_STAGE_RUNS_ALONE_AND_WITH_WHAT_RESULT}
 
-> No stage is drawn open here: what happens inside a stage is the Design's, drawn in its Execution Flow.
+> No stage is opened here: what happens inside a stage is the Design's, told in its Execution Flow.
 > Where an order inside a stage, or something passed between its parts, is a rule a verification depends on, say the rule in words, as behaviour seen from outside the stage, among the rules it belongs with — a Derivation Rule, an Invariant, an exception path above.
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 How the data {THE_SYSTEM} writes or reads is named and laid out.
 
@@ -219,7 +212,7 @@ The fields that hold code labels, with every code label each may hold:
 
 {THE_PRECISION_OF_EVERY_NUMBER_WRITTEN}
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 > **Optional.** Only when a program reads a configuration file — an external input of 2.2, named here as 2.2 names it.
 >
@@ -234,7 +227,7 @@ The fields every configuration file {THE_SYSTEM} reads must contain, and the con
 |---|---|---|---|
 | `{FIELD}` | {WHAT_IT_MEANS} | {WHAT_IT_MAY_HOLD_AND_WHICH_FIELDS_IT_DEPENDS_ON} | {WHAT_A_CHANGE_TO_IT_CHANGES} |
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 > **Optional.** Only when {THE_SYSTEM} uses a value it does not observe directly.
 >
@@ -251,7 +244,7 @@ How each value {THE_SYSTEM} does not observe directly is derived.
 - {WHAT_MUST_NEVER_STAND_IN_FOR_IT}
 - {HOW_IT_IS_MARKED_WHEN_NO_SOURCE_ANSWERS}
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 What {THE_SYSTEM} presents is data, not a report: {ITS_RECORDS}, and each program's outcome.
 Whoever turns them into something {THE_USER} reads decides its form and its words; what follows is what the data itself must make plain, so that no faithful presentation of it can mislead.
@@ -284,7 +277,7 @@ Whoever turns them into something {THE_USER} reads decides its form and its word
 8. *How far does the output reach by default, and who finds out when that widens?*
    {ANSWER}
 
-## 2.8 CLI
+## 2.9 CLI
 
 Every program is a Python script, run by its caller as `python <program> <arguments>`.
 The command line is the only way a caller reaches the system: it passes arguments in and reads back the exit status, the lines printed and the records written, and it never imports a program to call its functions.
@@ -311,11 +304,11 @@ A program that found its inputs from where it sits would stop working the moment
 > Keep the module's bullet only when something outside the system loads the module.
 > A module only the programs load lies inside the system, and this section does not name it: Core Component Responsibilities does.
 
-## 2.9 Rule Constants
+## 2.10 Rule Constants
 
 > **Optional.** Only when rules written for people to read, such as a plan, are copied into the programs as constants or functions.
 
-The {COPIES} of 2.2, as the programs of 2.8 hold them: named constants and functions, each mirroring one passage of {THE_SOURCE_DOCUMENTS}.
+The {COPIES} of 2.2, as the programs of 2.9 hold them: named constants and functions, each mirroring one passage of {THE_SOURCE_DOCUMENTS}.
 Each name is part of a contract with the keeper: a constant renamed is one the keeper can no longer find, and the copy it holds goes stale unseen.
 
 The copies come from these sections of {THE_SOURCE_DOCUMENTS}:
@@ -328,7 +321,7 @@ The copies come from these sections of {THE_SOURCE_DOCUMENTS}:
 
 {WHICH_CONSTANTS_ARE_KEPT_IN_TWO_PROGRAMS_AND_WHAT_IS_DELIBERATELY_NOT_A_COPY}
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 Rules that hold in every stage, without exception:
 
@@ -342,50 +335,82 @@ The goals of 1.4, and the rules that carry them:
 | Goal | Carried by |
 |---|---|
 | {GOAL} | {THE_SECTIONS_AND_RULES_THAT_CARRY_IT} |
-| No tokens | 2.8, where every stage is a program's computation; No LLM, anywhere, above |
+| No tokens | 2.9, where every stage is a program's computation; No LLM, anywhere, above |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes the components that perform the stages of 2.3, and how each one does its work.
+This chapter describes the containers of the system, the components that perform the stages of 2.4, and how each one does its work.
 It has no Directory Structure: where the programs are kept is for whoever runs them to say, and every location reaches a program as an argument, so nothing here depends on it.
-Nor does it have a Presentation Form: a person uses no control of the system's own — the command line and what it hands back are fixed in 2.8 — and the form a reader is shown is decided by whoever presents the data, as 2.7 says.
+Nor does it have a Presentation Form: a person uses no control of the system's own — the command line and what it hands back are fixed in 2.9 — and the form a reader is shown is decided by whoever presents the data, as 2.8 says.
 
 > No section holds a step of an agent or an LLM: the system is its programs alone.
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-One bullet per component — each one 2.8 names, and each one nothing outside the system calls — with its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.3 is performed by one of them; a stage none performs is an activity nobody implemented.
+The system's programs and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
 
-- **{COMPONENT_1}** — the program of 2.8 that performs {STAGE_1}.
+> Embed the view as the header block says.
+
+```mermaid
+{CONTAINERS_VIEW}
+```
+
+## 3.2 Components
+
+The components of each container that has any; a container with none, such as a data file, has no view here.
+
+> One subsection per container with components, named as the container, embedding its Component view as the header block says.
+> A view too large to read is split into several views in `c4/workspace.dsl`, and each one is embedded; none of its components is left out.
+
+### {CONTAINER}
+
+The view `{COMPONENT_VIEW}`.
+
+```mermaid
+{COMPONENT_VIEW_EXPORTED}
+```
+
+## 3.3 Core Component Responsibilities
+
+One bullet per component — each one 2.9 names, and each one nothing outside the system calls — with its file, the view of 3.2 that draws it, its one job and its boundary: a change that crosses the boundary is a change to two components.
+Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+
+- **{COMPONENT_1}**, the file `{FILE_1}` — the program of 2.9 that performs {STAGE_1}, drawn in the view `{COMPONENT_VIEW}`.
   Its one job: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
-- **{COMPONENT_2}** — the program of 2.8 that performs {STAGE_2}.
+- **{COMPONENT_2}**, the file `{FILE_2}` — the program of 2.9 that performs {STAGE_2}, drawn in the view `{COMPONENT_VIEW}`.
   Its one job: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
-- **{SHARED_MODULE}** — the module of 2.8, loaded by {WHICH_PROGRAMS_LOAD_IT} and from outside the system.
+- **{SHARED_MODULE}**, the file `{SHARED_MODULE_FILE}` — the module of 2.9, loaded by {WHICH_PROGRAMS_LOAD_IT} and from outside the system, drawn in the view `{COMPONENT_VIEW}`.
   Its one job: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
-- **{MODULE}**, the module `{MODULE_FILE}` — loaded by {WHICH_PROGRAMS_LOAD_IT} and by nothing outside the system, so its functions can be rearranged without changing 2.8.
+- **{MODULE}**, the module `{MODULE_FILE}` — loaded by {WHICH_PROGRAMS_LOAD_IT} and by nothing outside the system, so its functions can be rearranged without changing 2.9; drawn in the view `{COMPONENT_VIEW}`.
   Its one job: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
 
-> Keep the shared module's bullet when 2.8 names one, and write a bullet like the last for each module only the programs load.
+> Give each component the files the C4 model gives as its `source`, each in backticks, before the dash: the RSDC and the model are matched by them.
+> A program that performs only part of a stage says so, as `the first part of {STAGE}`: it is not held to the reads and writes of that stage, which the rest of the stage makes outside the system.
+> Keep the shared module's bullet when 2.9 names one, and write a bullet like the last for each module only the programs load.
 > Delete a kind the system does not have.
 
 How they interact: {WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 
-> Say what passes between them — a record of 2.3 one program writes and another reads, a module they load — and say so when no program calls another.
+> Say what passes between them — a record of 2.4 one program writes and another reads, a module they load — and say so when no program calls another.
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-For each program of 3.1, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the program chose rather than the data forced.
-Where a drawing helps, it is drawn in the notation of the DFD.
+For each program of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the program chose rather than the data forced.
+The order of the calls of each command of 2.9 is a dynamic view of `c4/workspace.dsl`.
 Chapter 2's rules are cited here, never restated.
+
+> One row per command of 2.9.
+
+| Command of 2.9 | Dynamic view |
+|---|---|
+| {COMMAND} | `{DYNAMIC_VIEW}` |
 
 > One subsection per program.
 > A module does no work of its own at run time: what it does is told among the steps of the programs that load it.
-> Where the parts of a program's work, and what each reads and passes on, are worth seeing, draw the program open under its subsection: a DFD, its processes the program's steps, named as the code names them.
 
 ### {COMPONENT_1}
 
@@ -438,7 +463,7 @@ Only cases that have actually produced a plausible but wrong result:
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.1 is named in at least one row, since a component no row proves cannot be shown to work.
+Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
 A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
 
 | Claim | Rule | Proven by | Performed by |

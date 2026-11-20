@@ -3,7 +3,8 @@
  * Observe a hub against its design, Home-RSDC: the checks that its 4.5 Verification Obligations
  * name, made on a running hub rather than read in its code.
  *
- * The hub is the seed's own server/ unless a hub directory is given. Only its server.js and its
+ * The hub is the seed's own server/ unless a hub directory is given; a relative hub directory is
+ * read from the workspace root, not from the current directory. Only its server.js and its
  * public/ are copied, into a work directory beside the small apps the checks mount; the
  * configuration is the script's own, so the hub's real app.config.json is never read or written.
  *
@@ -80,8 +81,8 @@ function workspaceRoot(explicit) {
   }
 }
 
-// The apps the checks mount: each answers, fails or is absent in one of the ways design 2.9 and
-// 2.10 name. They are written fresh for every run, so no app of the repository is loaded.
+// The apps the checks mount: each answers, fails or is absent in one of the ways design 2.10 and
+// 2.11 name. They are written fresh for every run, so no app of the repository is loaded.
 const APPS = {
   ok: "exports.createApp = async ({ mountedAt }) => (req, res) => {\n"
       + "  res.writeHead(200, { 'content-type': 'application/json' });\n"
@@ -180,7 +181,7 @@ async function checks(hubDir, appsDir) {
   });
   const without = (port, ...keys) => { const c = complete(port); for (const k of keys) delete c[k]; return c; };
 
-  // Design 2.5: a file that breaks the schema stops the hub before it listens, with exit 2
+  // Design 2.6: a file that breaks the schema stops the hub before it listens, with exit 2
   const refusals = [
     ['no port', (p) => without(p, 'port'), [], /port is missing/],
     ['no port, with --port', (p) => without(p, 'port'), ['--port', '0'], /port is missing/],
@@ -210,7 +211,7 @@ async function checks(hubDir, appsDir) {
     note('starts on a complete configuration', hub.out.includes(`http://127.0.0.1:${port}/`),
          `exit ${hub.exitCode}, stdout ${JSON.stringify(hub.out)}, stderr ${JSON.stringify(hub.err)}`);
 
-    // Design 2.7: the page
+    // Design 2.8: the page
     let r = await get(port, '/');
     const anchors = [...r.body.matchAll(/<a href="([^"]*)">\s*<span class="label">([^<]*)<\/span>/g)]
       .map((m) => [m[1], m[2]]);
@@ -230,7 +231,7 @@ async function checks(hubDir, appsDir) {
     note('the dead count is in /healthz, not on the page', health.dead === 1 && !/dead|cannot navigate/i.test(r.body),
          `/healthz dead ${health.dead}`);
 
-    // Design 2.3 and 2.7: the page reads the file again at each request
+    // Design 2.4 and 2.8: the page reads the file again at each request
     const edited = complete(port);
     edited.title = 'Edited Title';
     edited.links = [...edited.links, { label: 'Added', href: 'http://127.0.0.1:2/' }];
@@ -253,7 +254,7 @@ async function checks(hubDir, appsDir) {
     r = await get(port, '/');
     note('the page answers again once the file is whole', r.status === 200, `status ${r.status}`);
 
-    // Design 2.8 and 2.9: mounts
+    // Design 2.9 and 2.10: mounts
     r = await get(port, '/ok/');
     note('a mounted app answers under its prefix',
          r.status === 200 && JSON.parse(r.body).mountedAt === '/ok', `status ${r.status}, ${r.body}`);
@@ -269,7 +270,7 @@ async function checks(hubDir, appsDir) {
          r.status === 503 && /not mounted/.test(r.body) && /owner-skill/.test(r.body) && okAfterNone.status === 200,
          `/none/ ${r.status}, /ok/ ${okAfterNone.status}`);
 
-    // Design 2.10: a mounted app's failure stays inside its mount
+    // Design 2.11: a mounted app's failure stays inside its mount
     r = await get(port, '/throw/');
     note("a mounted app's throw stays in its mount",
          r.status === 502 && (await get(port, '/healthz')).status === 200 && (await get(port, '/ok/')).status === 200,
@@ -293,7 +294,7 @@ async function checks(hubDir, appsDir) {
     await stop(hub);
   }
 
-  // Design 2.10: two hubs are the same code reading two files
+  // Design 2.11: two hubs are the same code reading two files
   const port2 = await freePort();
   writeConf({ title: 'Another Hub', port: port2, assembledAt: '2026-11-02 11:00:00',
               links: [{ label: 'Only', href: 'http://127.0.0.1:3/' }] });
@@ -332,8 +333,7 @@ function parseArgs(argv) {
 
 // The work directory: test-hub/ in the Working Dir of the run, kept; or, outside a run, a new
 // temp/test-hub-* that main removes.
-function workDir(run, workspace) {
-  const root = workspaceRoot(workspace);
+function workDir(run, root) {
   const tempDir = path.join(root, 'temp');
   if (run) {
     const work = path.join(root, 'checkpoints', 'imp-home', run, 'test-hub');
@@ -354,7 +354,15 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const source = path.resolve(args.hub || SEED);
+  let root;
+  try {
+    root = workspaceRoot(args.workspace);
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 2;
+    return;
+  }
+  const source = args.hub ? path.resolve(root, args.hub) : SEED;
   if (!fs.existsSync(path.join(source, 'server.js'))) {
     console.error(`no server.js in ${source}`);
     process.exitCode = 2;
@@ -362,7 +370,7 @@ async function main() {
   }
   let work;
   try {
-    work = workDir(args.run, args.workspace);
+    work = workDir(args.run, root);
   } catch (err) {
     console.error(err.message);
     process.exitCode = 2;

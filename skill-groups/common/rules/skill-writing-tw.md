@@ -1,10 +1,10 @@
 # Skill Writing Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：action、criterion、Dataflow、definition、file、glossary、line、link、natural language、noun、question、script、section、sentence、skill、summary、term、text、twin。
+> 技術用字：action、criterion、Dataflow、definition、file、glossary、line、link、LLM、natural language、noun、question、script、section、sentence、skill、summary、term、text、token、twin。
 
 這些規則說明怎麼寫 skill 的 `SKILL.md` 與 `README.md`。
 你在寫 skill 時使用這些規則，而不是在執行 skill 時。
@@ -42,6 +42,9 @@
   如果大多數 step 底下都有同樣的一行，那一行不帶任何資訊。
   而且 step 的 Purpose 通常也會給出同樣的原因。
   `README.md` 的「Files Each Step Uses」一節寫出這項資訊。
+- **skill 執行的程式不使用 LLM。**
+  如果一個 step 需要 LLM，就由 agent 依 `SKILL.md` 的指示做這個 step。
+  因此，程式對同樣的輸入一定給出同樣的輸出，程式的執行也不花任何 token。
 - **每個 step 都有一條 Purpose**：一句話，說明為什麼要有這個 step。
   也就是說，它說明把這個 step 與相鄰的 step 合在一起時，skill 會怎樣變差。
   Purpose 不是這個 step 做了什麼的摘要，因為 step 的指示就給出了這項資訊。

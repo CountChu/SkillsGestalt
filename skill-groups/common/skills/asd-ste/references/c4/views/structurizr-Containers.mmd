@@ -1,0 +1,49 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: ReviewPage"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reviewer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>The person who opens a review<br />page and marks its items.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The agent that builds a<br />review page and starts the<br />server.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>The four files</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The source file, the STE<br />draft and their two TW twins,<br />which a build sets side by<br />side.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Run checkpoint</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The step files of the draft's<br />run, with the STE check's<br />verdict.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Review notes</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The points the reviewer is<br />asked to judge, as an HTML<br />fragment.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Workspace root</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 7 ["ReviewPage"]
+      style 7 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      10("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that lists the<br />review pages, serves them and<br />keeps their statuses.</div>")
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      12("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML and JavaScript in a browser]</div><div style='font-size: 80%; margin-top:10px'>A review page in the browser,<br />with the script that marks<br />its items.</div>")
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13[("<div style='font-weight: bold'>Review page</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML file]</div><div style='font-size: 80%; margin-top:10px'>The page one build writes<br />into the run directory.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      14[("<div style='font-weight: bold'>Review statuses</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The mark of each item that is<br />not pending, with the time of<br />the last save.</div>")]
+      style 14 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The script that builds the<br />review page.</div>")
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    2-. "<div>Runs it to build a review<br />page</div><div style='font-size: 70%'>[Command line]</div>" .->8
+    2-. "<div>Starts it, or asks whether it<br />is up</div><div style='font-size: 70%'>[Command line]</div>" .->10
+    8-. "<div>Reads the four files</div><div style='font-size: 70%'>[File read]</div>" .->3
+    8-. "<div>Reads the STE check's verdict</div><div style='font-size: 70%'>[File read]</div>" .->4
+    8-. "<div>Reads the review notes</div><div style='font-size: 70%'>[File read]</div>" .->5
+    8-. "<div>Finds the workspace root</div><div style='font-size: 70%'>[File read]</div>" .->6
+    8-. "<div>Reads the marks saved last</div><div style='font-size: 70%'>[File read]</div>" .->14
+    8-. "<div>Writes the review page</div><div style='font-size: 70%'>[File write]</div>" .->13
+    1-. "<div>Opens a review page and marks<br />its items</div><div style='font-size: 70%'></div>" .->12
+    12-. "<div>Asks for the index, a page<br />and its statuses, and sends<br />the marks</div><div style='font-size: 70%'>[HTTP]</div>" .->10
+    10-. "<div>Reads the page to serve and<br />its item keys</div><div style='font-size: 70%'>[File read]</div>" .->13
+    10-. "<div>Reads and writes the review<br />statuses</div><div style='font-size: 70%'>[File read and write]</div>" .->14
+    10-. "<div>Finds the review root</div><div style='font-size: 70%'>[File read]</div>" .->6
+
+  end

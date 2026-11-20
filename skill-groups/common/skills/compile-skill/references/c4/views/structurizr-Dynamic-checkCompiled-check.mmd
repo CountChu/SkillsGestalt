@@ -1,0 +1,25 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: SkillCompiler"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 5 ["SkillCompiler"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      6("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The two programs that the<br />skill's steps run.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    1-. "<div>1. Runs check_compiled.py<br />--source --script</div><div style='font-size: 70%'>[Command line]</div>" .->6
+    6-. "<div>2. Judges the SKILL.md and<br />compares its fingerprint</div><div style='font-size: 70%'>[File read]</div>" .->2
+    6-. "<div>3. Runs skill.py as a caller<br />does</div><div style='font-size: 70%'>[Command line]</div>" .->3
+
+  end

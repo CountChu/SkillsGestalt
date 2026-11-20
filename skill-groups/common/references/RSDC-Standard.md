@@ -1,11 +1,12 @@
 # ArtifactFlowAgent: The Responsibilities of the Four RSDC Chapters
 
-> Version: 261016
+> Version: 261116
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: address, answer, app, architecture, argument, authorization, boundary, branch, button, call, caller, chapter, checklist, code label, column, command, configuration, constraining rule, content, contract, cost, coverage, Dataflow, day, decimal, default, defect, derived value, description, development, diagram, directory, document, endpoint, environment, exception path, field, file, file-locking mechanism, flag, flowchart, git, goal, granting rule, guideline, heading, hint, history, import, kernel, key, label, layout, legend, library, line, link, list, logic, mapping, mermaid, metadata, module, network, node, notation, noun, operating system, orphan, parallelogram, parameter, parse, path, pathlib, platform, project, proof, query, question, record, refactor, researcher, response, retries, retrieval, rounding, schema, scope, screen, section, separator, server, skill, specification, spelling, standard, status, style, subsection, syntax, table, task runner, template, term, terminology, text, title, topic, twin, user, verdict, verification, version, viewer, vocabularies, word, writer.
+> Technical words: address, agent, answer, app, architecture, argument, authorization, boundary, branch, button, call, caller, chapter, checklist, code label, column, command, configuration, constraining rule, container, content, contract, cost, coverage, Dataflow, day, decimal, default, defect, derived value, description, development, diagram, directory, document, dynamic, endpoint, environment, exception path, field, file, file-locking mechanism, flag, flowchart, git, goal, granting rule, guideline, heading, hint, history, import, kernel, key, label, layout, legend, library, line, link, list, logic, mapping, mermaid, metadata, model, module, network, noun, operating system, orphan, parallelogram, parameter, parse, path, pathlib, platform, project, proof, query, question, record, refactor, researcher, response, retries, retrieval, rounding, runtime, schema, scope, screen, script, section, separator, server, skill, specification, spelling, standard, status, style, subsection, syntax, table, task runner, template, term, terminology, text, title, topic, twin, user, verdict, verification, version, viewer, vocabularies, word, writer.
 
 RSDC is the short name for **Requirements**, **Specification**, **Design** and **Coding**.
 An RSDC has four **chapters**, one for each of these four items.
@@ -19,7 +20,7 @@ Parts below a section do not have a number.
 RSDC-Standard.md uses the RSDC of the ArtifactFlowAgent project as its example.
 It gives the standard that applies to all RSDCs that you write after this time.
 
-This version replaces 261010.
+This version replaces 261016.
 The git history keeps the previous versions.
 The section "Changes in This Version" at the end of RSDC-Standard.md gives the changes and their causes.
 The section "Versioning", also at the end, gives the rules for a new version.
@@ -50,7 +51,7 @@ They also keep the logic of each layer isolated from the other layers.
   For all changes to the screen, the user must continue to know the difference between the two conditions.
 - **No Forward Reference**: A section must not refer to a chapter or a section that has a higher number.
   A text, for example "refer to the section below", looks safe.
-  But the reader then cannot read the section without the other section.
+  But the person or the agent that reads the document then cannot read the section without the other section.
   If section A is not complete without the content of section B, put that content in section A.
   Or, put section A after section B.
 
@@ -107,14 +108,26 @@ Such a change goes in the Design or the Coding.
 - **Artifact Types**: The types of data object (for example, Sequence, Dataset, Archive).
   For each type, tell the information that it holds, its purpose and the limits on its content.
   The Dataflow tells who writes the data and who reads it.
+  Each data item is of one of the three types that [data-types.md](data-types.md) gives: a record, an external input or one-run data.
+- **System Context**: The C4 System Context diagram of the system.
+  It shows the persons and the external systems that use the system, and the external systems that the system uses.
+  The C4 model of the system is a file that a tool writes from the code, for example the `workspace.dsl` that the c4 skill writes.
+  A tool also makes the diagram from the C4 model.
+  Do not make the diagram manually, and do not change it.
+  A diagram that a person makes is a second copy of the C4 model, and it becomes different from the code.
+  - **Naming**: Each person and each external system in the diagram has the name that Terminology or Artifact Types gives to it.
+    If the C4 model uses a different name, the user selects one of the two names.
+    Then change the C4 model, Terminology or Artifact Types to use the selected name.
+    If an item has two names, the person or the agent that reads the document cannot know that they identify the same item.
+  - **Placement**: Put this topic after Artifact Types, because the diagram uses the names that Terminology and Artifact Types tell about.
+    Put it before the Dataflow, because the read/write table uses the external roles that the diagram shows.
 - **Dataflow**: How data moves between the activities of the system.
   Give the **stages** and the data that each stage reads and writes.
   Tell who writes each **record** and who can read it.
   Tell the sequence that comes from the data.
 
-  Show the Dataflow as a DFD.
-  [DFD.md](DFD.md) gives the types of data, the shapes and the lines of a DFD.
-  It also gives the defects to look for in each DFD.
+  Show the Dataflow as a read/write table.
+  [data-types.md](data-types.md) gives the types of data and the defects to look for.
   The limits between this topic and the topics near it are as follows:
   - "Hierarchy" tells which units there are and which unit contains which unit.
     A unit comes into this topic only as data that a stage reads (for example, its configuration), and not as a stage.
@@ -125,12 +138,31 @@ Such a change goes in the Design or the Coding.
     In chapter 3, a mapping between the two vocabularies connects the two topics.
 
   - **Required content**:
-    1. **DFD**: The diagram of the stages, with all roles that are external to the system.
-       Only the DFD tells the data that each stage reads and writes.
-       Only the DFD tells who writes and who reads each data item, and the type of each data item.
-       Do not write a table that gives this information again.
-       A second copy becomes different from the diagram, and no person sees the difference.
-    2. **Data Read/Write Rules**: The rules about the data that the diagram cannot show.
+    1. **Read/write table**: One row for each data item, with the columns Data, Type, Written by, Made from and Read by.
+       Only this table tells the data that each stage reads and writes.
+       Only this table tells who writes and who reads each data item, and the type of each data item.
+       Do not make a diagram that gives this information again.
+       A second copy becomes different from the table, and no person sees the difference.
+       - **Type**: An external input, one-run data or a record, as data-types.md tells.
+       - **Written by**: Each stage or external role that writes the data item.
+         An external input has no writer.
+         Put a role that changes an external input manually between the signs "(" and ")".
+       - **Made from**: Only for a record.
+         The data items that go into the record.
+         Data that only controls the writer is not in this column.
+         The writer of the record must read each data item in this column.
+         If it does not read it, the record has a source that the table does not show.
+       - **Read by**: Each stage or external role that reads the data item.
+         A stage that reads a record and also writes it is in the two columns.
+         This stage changes the record in turn.
+       - **Defects**: The table shows the defects of data-types.md as follows.
+         - **A record with more than one writer**: The column Written by of a record gives two or more stages.
+           A stage after the first one is not also in the column Read by.
+           When each stage after the first writer is also in the column Read by, the stages change the record in turn.
+           This record is not a defect.
+           The Exception Paths tell the procedure for the condition when the first writer operates again.
+         - **Data with no source**: A stage reads a data item that is not an external input, and that has no writer in the column Written by.
+    2. **Data Read/Write Rules**: The rules about the data that the table cannot show.
        Tell where each rule applies.
        Tell if a stage writes a data item as one full item.
        Tell if a data item stays read-only after a stage writes it.
@@ -162,23 +194,28 @@ Such a change goes in the Design or the Coding.
     Do not use the name of the module that writes the record.
     With that name, the Specification makes a decision of the Design before the Design.
 
-    The diagram also uses other names.
-    Examples are the name of an external role, of a data item, and of a group of inputs that the diagram shows as one node.
+    The table also uses other names.
+    Examples are the name of an external role, of a data item, and of a group of inputs that the table shows as one row.
     Terminology or Artifact Types must tell about each of these names before the Dataflow.
-    If the Dataflow uses a name and no section tells about it, the reader cannot know the item that the name refers to.
+    The Dataflow can use a name that no section tells about.
+    Then the person or the agent that reads the document cannot know the item that the name refers to.
+
+    The containers and the components of the C4 model have names that come from the code.
+    These names can be different from the names of the table.
+    A tool that compares the table with the C4 model uses the file paths, not the names.
   - **Placement**: This topic gives the names of the stages and the records that the subsequent sections use.
     Because of "No Forward Reference", put this topic before all sections that use these names.
     Do not give it a section number that is always the same.
 - **Naming and Data Structures**: The standard rules for names (for example, the use of # as a separator), and the rules to parse metadata.
   - **A code label is a contract**: A code label is a text that does not change.
-    A program writes it, and a reader compares it accurately.
+    A program writes it, and the program that reads it compares it accurately.
     Examples are a status, a type and a verdict.
     A code label is not the text on a control on the screen.
     For each field that holds code labels, give all the code labels that the field can hold.
-    If a code label has a different spelling, no reader knows the value, and no part of the system tells about the difference.
+    If a code label has a different spelling, no program that reads it knows the value, and the system does not show the difference.
   - **Every number states its precision**: Tell how many positions after the decimal point the number keeps, and its rounding.
-    If two readers use different rounding for the same value, they do not agree about the value.
-    Then, when the two readers compare the value with a limit, they can get different results.
+    If two programs that read the same value use different rounding, they do not agree about the value.
+    Then, when the two programs compare the value with a limit, they can get different results.
 - **Config Schemas**: The fields that each configuration file that the system reads must contain, and the logic limits on these fields.
   Give all these fields fully (for example, the I/O contract and the fields that tell an AI about it).
   If the system has a Hierarchy, each level has a different schema (for example, the config.yaml of a Lambda, of a Flow and of an Agent).
@@ -270,8 +307,18 @@ Such a change goes in the Design or the Coding.
 This chapter gives the structure and the components of the system.
 It also tells the methods that the system uses to obey the Specification before it.
 
+- **Containers**: The C4 Container diagram of the system.
+  It shows the runtime environments and the data files of the system, and the persons and the external systems that use them.
+  A tool makes the diagram from the C4 model, as for the System Context diagram of chapter 2.
+- **Components**: For each container that has components, its C4 Component diagram.
+  A container that has no components, for example a data file, has no diagram.
+  A tool makes each diagram from the C4 model.
+  If a diagram is too large, divide its view in the C4 model into two or more views.
+  Then show each of these views.
+  Do not remove a component from a diagram to make it smaller.
 - **Core Component Responsibilities**: The components that chapter 2 identifies, each divided into its modules.
   Also, the components that no external system calls (for example, ArtifactManager, File Table, Runtime), and how all the components operate together.
+  For each component, give the name of the Component view that shows it.
   Each component has **one type of work** and a **boundary**.
   The boundary tells the items that a change across it can break.
 
@@ -281,13 +328,16 @@ It also tells the methods that the system uses to obey the Specification before 
 - **Execution Flow**: How each component does its work at run time.
   For example, how the system reads its configuration, and how it makes its network of tasks at run time (for example, the tasks that a dodo.py gives).
   Also, the remaining logic of the system at run time.
-  If a diagram helps, use a DFD with the notation of [DFD.md](DFD.md).
-  This DFD has two differences from the Dataflow:
-  - Its processes are the steps of the components.
-    Use the names that the code uses for the steps.
-  - It can show items that a Dataflow does not show.
-    These items are the inner part of a stage, branches, retries and parallel work.
-    They also include sequences that the code selected and that the data did not cause.
+
+  Write the steps of each component as a list.
+  Use the names that the code uses for the steps.
+  The list can show items that a Dataflow does not show.
+  These items are the inner part of a stage, branches, retries and parallel work.
+  They also include sequences that the code selected and that the data did not cause.
+
+  The Presentation Contract of chapter 2 gives the flows that the user can start.
+  For each of these flows, a dynamic view of the C4 model shows the sequence of the calls.
+  Give a table that connects each flow to its dynamic view.
 
   For each rule, refer to chapter 2.
   Do not write the rule again.
@@ -323,7 +373,7 @@ It also tells the methods that the system uses to obey the Specification before 
     **It is correct that the table does not include it.**
     This is the test at the start of chapter 2.
     Only a change that can make a satisfactory verification unsatisfactory is a rule.
-    If you do not write this, subsequent readers think that these controls are orphans, and they "fix" them.
+    Without this text, the persons and the agents that read the document subsequently think that these controls are orphans, and "fix" them.
   - **Names and nothing more**: A name that the user sees can occur only in the related column of the table.
     Do not use it to tell how the system operates, or to give the layout, the position or the style.
     These items stay in the Coding.
@@ -333,7 +383,7 @@ It also tells the methods that the system uses to obey the Specification before 
   The two vocabularies tell about one system.
   The Design must clearly give the mapping between them (which component does which activity).
 
-  If it does not, the reader cannot know the mapping.
+  If it does not, the person or the agent that reads the document cannot know the mapping.
   Then the two chapters look as if they tell about two different systems.
   For each stage of the Dataflow, there must be a component that does it.
   That component is in the Interfaces of chapter 2 when an external system calls it, or in this chapter.
@@ -373,16 +423,17 @@ These keep the quality of the code high, and let the code operate on different p
     Identify it as **"not verified"**, and give the information that you found for it until this time.
   - At the end of this topic, tell how to make the proof of each "not verified" item automatic.
 
-  If an item is not in the list, each subsequent reader thinks that it has proof.
-  If an item has the mark "not verified", all readers can see that it has no proof, and supply the proof.
+  If an item is not in the list, each person or agent that reads the document subsequently thinks that it has proof.
+  If an item has the mark "not verified", all persons and agents that read the document can see that it has no proof.
+  Then they can supply the proof.
 - **Defects**: Each location where the code does not obey a rule of chapter 2.
   For each defect, give the location where you saw it, and its cost.
   The rules stay in chapter 2.
   This topic records only where the code does not obey them.
 
   This prevents a change to the Specification that shows a defect as if it is the rule.
-  A subsequent reader can close a defect that this topic records.
-  If this topic does not record a defect, a subsequent reader must find it again.
+  A person or an agent that reads the document subsequently can close a defect that this topic records.
+  If this topic does not record a defect, a person or an agent that reads the document subsequently must find it again.
 
 # Versioning
 
@@ -400,6 +451,36 @@ When you change only the words or the layout of RSDC-Standard.md, do not change 
 Tell about the change in the subsection of that version.
 
 # Changes in This Version
+
+## 261116
+
+The Dataflow of chapter 2 has no DFD now.
+A read/write table replaces it.
+Chapter 2 has a new topic before the Dataflow: System Context, which shows the C4 System Context diagram.
+Chapter 3 has two new topics before Core Component Responsibilities: Containers and Components.
+The Execution Flow has no DFD now: a dynamic view of the C4 model shows the sequence of the calls of each flow.
+
+The cause is that a DFD frequently had too many lines.
+We used the DFD to find the architecture of a system, but the DFD did not show it clearly.
+The C4 diagrams show the architecture, and a tool makes them from the code.
+
+The read/write table gives the information about the data that the DFD gave.
+Its column Made from replaces the lines of the DFD that go into a record.
+A test on the RSDC of the InvFinSight app showed that a script finds the defects of DFD.md in the table.
+The script also found a source of a record that the DFD did not show.
+
+System Context is a topic of its own, and not a part of the Dataflow.
+Its diagram shows the persons and the external systems that use the system, and not the movement of the data.
+It comes after Artifact Types, because it uses the names that Terminology and Artifact Types tell about.
+Each person and each external system in it has the name that these topics give to it.
+In the two RSDC templates, System Context is section 2.3.
+The Dataflow and each subsequent section of chapter 2 have the next number.
+
+A new document, data-types.md, gives the three types of data and the defects to look for.
+Before this version, DFD.md gave them, for a DFD only.
+Now the Dataflow and DFD.md refer to data-types.md, and each tells only how it shows them.
+The Dataflow does not refer to DFD.md, and DFD.md does not refer to this standard.
+Thus, this standard and DFD.md do not depend on each other.
 
 ## 261016
 
@@ -441,9 +522,9 @@ In this version, the diagram of the Dataflow has the name of its diagram type.
   In this version, this table is a part of the Invariants, and chapter 1 refers to it.
 - **Code labels and precision.**
   The topic Naming and Data Structures gave the rules for names.
-  It did not give the rules for the values that a program writes and a reader compares.
+  It did not give the rules for a value that a program writes and the program that reads it compares.
   A code label can have two spellings, or a number can have two types of rounding.
-  Then the writer and the reader do not agree, and no error shows.
+  Then the program that writes the value and the program that reads it do not agree, and no error shows.
 
   In this version, each field that holds code labels gives its code labels.
   Each number tells its precision.
@@ -487,7 +568,7 @@ In this version, the diagram of the Dataflow has the name of its diagram type.
 - **An item that has no proof stays in the table.**
   Verification Obligations told the writer to record the operation that a person saw.
   It did not tell about the items that no person saw at that time.
-  If the table did not include these items, readers thought that they had proof.
+  If the table did not include these items, the persons and the agents that read the document thought that these items had proof.
   In this version, these items stay in the table with the mark "not verified".
   For each item, the table tells how to make its proof automatic.
 - **No default for an input.**
@@ -538,7 +619,7 @@ In this version, the diagram of the Dataflow has the name of its diagram type.
   This diagram shows where the data goes.
 
   Some RSDCs are about flowcharts, for example the RSDC of a mermaid viewer.
-  In such an RSDC, the reader did not know which diagram the name referred to.
+  In such an RSDC, the person or the agent that reads the document did not know which diagram the name referred to.
   In this version, the name of this part is DFD, the same name that DFD.md uses.
 - **A record that steps change in turn does not have a second writer.**
   DFD.md told that each record with more than one writer is a defect.
@@ -599,7 +680,7 @@ But two documents put them in chapter 2: the rules for the RSDC of a skill syste
 ## 261008
 
 We wrote the standard again in English, and then we read it line by line.
-We found words that let a reader think that one rule is a different rule.
+We found words that let the person or the agent that reads the document think that one rule is a different rule.
 We also found one rule with words that applied to less than its cause.
 
 - **One standard in English and in 繁體中文.**
@@ -607,10 +688,10 @@ We also found one rule with words that applied to less than its cause.
   The twin keeps the headings, the topic names and the terms of the Dataflow in English.
   Thus, the two files use the same words as each RSDC and its twin.
   The Chinese version used Chinese words for these terms.
-  Thus, before each check, it was necessary for a reader to change 階段 back to stage.
+  Thus, before each check, it was necessary for the person or the agent that reads the document to change 階段 back to stage.
 - **The standard tells which part is a chapter and which part is a section.**
   The word "章節" was the name of the two parts.
-  Thus, a reader could think that a rule about one is a rule about the other.
+  Thus, the person or the agent that reads the document could think that a rule about one is a rule about the other.
   In this version, a chapter is one of the four permanent parts (Requirements, Specification, Design, Coding), with the numbers 1 to 4.
   A section is a part of a chapter, with a number N.M.
 - **We made the two One-way rules different.**
@@ -624,7 +705,7 @@ We also found one rule with words that applied to less than its cause.
 - **No Forward Reference includes chapters.**
   The rule told only "section".
   Thus, the text "see chapter 3" obeyed the words of the rule.
-  But the reader then could not read that section without the other section.
+  But the person or the agent that reads the document then could not read that section without the other section.
 - **The limit of the Specification is in chapter 2.**
   The rule "May govern what, never what it looks like" was with the rules for all chapters.
   But it applies only to chapter 2.
@@ -634,7 +715,7 @@ We also found one rule with words that applied to less than its cause.
   They do not write it again.
 - **The words of "Every rule says what breaks when it is broken" are clear.**
   The phrases "an example that complies" and "a named failure" were not clear.
-  Before a reader could use them, the reader had to get more information about them.
+  Before the person or the agent that reads the document could use them, that person or agent had to get more information about them.
   In this version, one example goes from the rule to the test that it gives.
 - **A different document tells about the diagram.**
   The Dataflow of chapter 2, the Execution Flow of chapter 3 and the Dataflow of a skill use the same type of diagram.
@@ -653,7 +734,7 @@ We also found one rule with words that applied to less than its cause.
   The document has one example in mermaid.
   The legend of the example gives the names of the parts of that example.
 - **The topic Hierarchy tells when it applies, and where it stops.**
-  A reader read Hierarchy together with Dataflow.
+  The person or the agent that reads the document read Hierarchy together with Dataflow.
   Then Hierarchy looked as if it was a part that Dataflow includes.
   But it is not.
   The Hierarchy tells which units the users put together to make the system, and which unit contains which unit.
@@ -684,7 +765,7 @@ We also found one rule with words that applied to less than its cause.
   Some RSDCs that we wrote before this version have a section with the name Artifact Types and Flow.
   Change the name of that section when you next make the RSDC agree with the standard.
 - **The Dataflow shows the inner part of a stage only if that part is a rule.**
-  The words "Where needed" let the reader select.
+  The words "Where needed" let the person or the agent that reads the document select.
   Thus, the procedure of a component can go into the Specification.
   In this version, chapter 2 shows the inner part of a stage only in one condition.
   A sequence in the stage, or data that moves between its parts, must be necessary for a verification.

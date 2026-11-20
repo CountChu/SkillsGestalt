@@ -1,8 +1,8 @@
 # {APP} - RSDC
 
-> Version: 261016
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
+> Version: 261116
+> [[RSDC-Standard]]  `2026-11-16`  `cfc7079a7135`
+> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
 
 > **這是 template，不是一份文件。**
 > 每一個 `{PLACEHOLDER}` 都以 app 自己的原始碼與它執行的結果填寫；一份填好的文件若還留著任何一個，就有一部分沒有人寫。
@@ -10,10 +10,11 @@
 > `RSDC-App-tmp-tw.md` 是英文版的 twin，逐行對應：它提供每一個共有句子在 RSDC twin 中的寫法；形狀只取自英文版這一份。
 > 填好的文件在檔頭引用區、連到標準的連結之下，連到這個檔案：`> [[RSDC-App-tmp]]`，並由 `depends_on.py` 記下它的指紋。文件的 twin 靠這一行找到每一個共有句子的寫法；這個檔案日後改了，也靠它看得出來。
 >
-> 這個形狀所遵循的標準是 `{skillGroups.common}/references/RSDC-Standard.md`，**版本** 261016：也就是這個形狀最後一次與它對齊的版本。
+> 這個形狀所遵循的標準是 `{skillGroups.common}/references/RSDC-Standard.md`，**版本** 261116：也就是這個形狀最後一次與它對齊的版本。
 > 上面連到標準的連結，各自在後面記下它對齊時的內容指紋。
 > 這裡不重述它的規則。
-> 2.3 是標準的 Dataflow，以 `{skillGroups.common}/references/DFD.md` 的記法繪製。
+> 2.3 是標準的 System Context，即 C4 模型的 view `SystemContext`；2.4 是標準的 Dataflow，即一張讀寫表。
+> 每一張圖都是本文件旁邊的 C4 模型 `c4/workspace.dsl` 的一個 view，照 `structurizr export -w c4/workspace.dsl -f mermaid` 寫出的樣子原封不動嵌入：手畫或手改的圖是模型的第二份副本，會和程式碼越差越遠。
 >
 > 文件寫好之後，刪掉這一整塊，以及其他每一行以 `>` 開頭的指示——只留上面連到標準的連結。
 
@@ -24,7 +25,7 @@
 # 1. Requirements — "What problem does this solve?"
 
 本章定義這個 app 的目標與它要解決的痛點，以使用者自己的說法來寫，絕不觸及它如何建構：
-不寫 component、函式庫、路由或取自 app 原始碼的識別碼，也不寫從某一次執行中量到的數字。
+不寫 component、函式庫、路由或取自 app 原始碼的 identifier，也不寫從某一次執行中量到的數字。
 指名這個 app 接管的是什麼（即使那是一支程式），以及舊做法讓使用者付出什麼代價，描述的是使用者面對的問題，所以寫在這一章。
 
 ## 1.1 Target Users
@@ -78,7 +79,7 @@ app 處理的每一種資料：它是什麼、用來做什麼，以及它的內�
 
 **External input**
 
-> 只有當 Dataflow 把多份輸入畫成同一個節點時，才為它們命名一個群組；否則只列出各份輸入。
+> 只有當讀寫表把多份輸入寫成同一列時，才為它們命名一個群組；否則只列出各份輸入。
 >
 > 每份輸入位於何處，寫成 app 的設定所指定的位置——絕不寫某一台機器的絕對路徑。
 
@@ -96,7 +97,18 @@ app 處理的每一種資料：它是什麼、用來做什麼，以及它的內�
 - **Request** —— caller 在一次呼叫中送來的東西：{WHAT_THE_REQUEST_HOLDS}。
 - **Outcome** —— app 對那次呼叫的回答：{WHAT_THE_OUTCOME_HOLDS}。
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+誰使用 app，以及 app 連到它外部的哪些東西：`c4/workspace.dsl` 的 view `SystemContext`。
+
+> 照檔頭那一塊說的方式嵌入這個 view。
+> 它畫出的每個人與每個外部 system，都用 2.1 或 2.2 給它的名稱：模型給的名稱若不同，就在嵌入這個 view 之前和使用者一起決定，改在模型裡，或改在 2.1 或 2.2 裡。
+
+```mermaid
+{SYSTEM_CONTEXT_VIEW}
+```
+
+## 2.4 Dataflow
 
 資料如何在 app 的活動之間移動：有哪些 stage、每個 stage 讀取與寫入什麼、每一份資料由誰寫入、誰可以讀，以及資料本身強加了什麼順序。
 一次呼叫依序有以下各 stage：
@@ -104,49 +116,32 @@ app 處理的每一種資料：它是什麼、用來做什麼，以及它的內�
 - **{STAGE_1}** {WHAT_IT_DOES}
 - **{STAGE_2}** {WHAT_IT_DOES}
 
-### DFD
+### Read/Write Table
 
-> 這張圖是唯一說出每個 stage 讀寫什麼的地方：每個 stage 都畫成圓角框，一次呼叫接觸的每一份資料都畫成它那一種的形狀。
-> 每個節點都以 2.1 或 2.2 定義的名稱逐字標示。
-> 只畫執行時真正讀寫的東西——文件之間的引用不搬動任何資料——而被抄進 record 的輸入，例如寫進 record 的 request 值，畫成藍色。
+每一列是一份資料；這張表是唯一說出每個 stage 讀寫什麼、每一份資料由誰寫入、由誰讀取，以及它屬於哪一種的地方；沒有任何圖再說一次。
 
-```mermaid
-flowchart TB
-    CALLER{{"caller"}}
-    REQ>"request"]
-    IN[/"{EXTERNAL_INPUT}"/]
-    S1(["{STAGE_1}"])
-    S2(["{STAGE_2}"])
-    REC[("{RECORD}")]
-    OUT>"outcome"]
-    CALLER --> REQ
-    REQ --> S1
-    IN --> S1
-    S1 --> REC
-    REC --> S2
-    S2 --> OUT
-    OUT --> CALLER
-    linkStyle 3 stroke:#2563eb,stroke-width:2.5px
-```
+> 一次呼叫接觸的每一份資料各一列，以 2.1 或 2.2 定義的名稱逐字寫出。
+> 只寫執行時真正讀寫的東西：文件之間的引用不搬動任何資料。
+> 表用資料與 stage 的名稱，C4 模型用程式碼的名稱；兩邊可以不同，check-rsdc 以檔案路徑對應它們。
 
-圖的讀法：
+- **Type** —— external input、one-run data 或 record，如 2.2 所定義。
+- **Written by** —— 寫入它的每個 stage 或 role；external input 沒有寫入者，以手動修改它的 role 寫在括號裡。
+- **Made from** —— 只用於 record：本身被寫進 record、或被轉成 record 內容的資料；它的寫入者會讀取這裡列出的每一份資料。
+  只決定寫入者怎麼做的資料，例如 {AN_EXAMPLE_FROM_THIS_TABLE}，不列在這裡。
+- **Read by** —— 讀取它的每個 stage 或 role；讀取一份 record 也寫入它的 stage 兩欄都有，表示它輪流修改這份 record。
 
-> 只為本圖用到的形狀或線保留條目，並在條目中指名本圖自己的例子。
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| {EXTERNAL_INPUT} | external input | — | — | {STAGE_1} |
+| request | one-run data | caller | — | {STAGE_1} |
+| {RECORD} | record | {STAGE_1} | request | {STAGE_2} |
+| outcome | one-run data | {STAGE_2} | — | caller |
 
-- **平行四邊形** —— external input：{THE_EXTERNAL_INPUTS_DRAWN}。
-- **旗形** —— one-run data：request 與 outcome。
-- **圓柱** —— record：{THE_RECORDS_DRAWN}。
-- **圓角框** —— stage。
-- **六角形** —— app 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
-- **雙向箭頭** —— 同一個 stage 既讀取、也寫入的資料。
-- **藍色實線** —— 本身被寫進 record、或被轉成 record 內容的資料：{THIS_DIAGRAMS_BLUE_ARROWS}。
-  只決定 stage 怎麼做的資料——{AN_EXAMPLE_FROM_THIS_DIAGRAM}——即使該 stage 會寫 record，也不是藍色。
-- **黑色實線** —— 其他資料：不會超出所到達之 stage 或 role 的資料。
-- **虛線** —— 不承載資料：表示順序，或從 app 外部做出的變更；{WHAT_IT_SHOWS_HERE}。
+app 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
 
 ### Data Read/Write Rules
 
-圖畫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
+表寫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
 
 - **external input** 不由任何 stage 寫入；讀取它們的每個 stage 都只讀不寫。
 - **request 與 outcome** 只存在於該次呼叫之中。
@@ -180,10 +175,10 @@ stage 讀取的每一份資料，都必須是 external input、由 app 外部的
 - **中途停止** —— {WHEN_A_CALL_STOPS_PART_WAY_AND_WHAT_IT_LEAVES}
 - **從中途重新進入** —— {WHICH_STAGE_RUNS_ALONE_AND_WITH_WHAT_RESULT}
 
-> 這裡不展開任何 stage：stage 內部發生的事屬於 Design，畫在它的 Execution Flow 中。
+> 這裡不展開任何 stage：stage 內部發生的事屬於 Design，寫在它的 Execution Flow 中。
 > stage 內部的某個順序，或各部分之間傳遞的東西，若是某個驗證依賴的規則，就用文字寫出這條規則，寫成從 stage 外面看得到的行為，放在它所屬的規則之中——某條 Derivation Rule、某條 Invariant，或上面的某條 exception path。
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 app 寫出或讀取的資料如何命名與配置。
 
@@ -211,7 +206,7 @@ app 寫出或讀取的資料如何命名與配置。
 
 {THE_PRECISION_OF_EVERY_NUMBER_WRITTEN}
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 > 沒有 Default 欄：設定檔缺少的欄位要回報為缺少，絕不由程式碼補上——預設值是被用上時從不說一聲的替代值。
 
@@ -225,7 +220,7 @@ app 只讀它自己的 `app.config.json`，不讀其他設定檔。
 |---|---|---|---|
 | `{FIELD}` | {WHAT_IT_MEANS} | {WHAT_IT_MAY_HOLD_AND_WHICH_FIELDS_IT_DEPENDS_ON} | {WHAT_A_CHANGE_TO_IT_CHANGES} |
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 > **Optional.** 只有當 app 使用並非直接觀察而來的值時才寫。
 >
@@ -239,7 +234,7 @@ app 並非直接觀察而來的每個值如何推導。
 - {WHAT_MUST_NEVER_STAND_IN_FOR_IT}
 - {HOW_IT_IS_MARKED_WHEN_NO_SOURCE_ANSWERS}
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 什麼可以被顯示、顯示給誰、使用者必須能夠啟動哪些動作，以及所見與所為是否一致。
 
@@ -271,9 +266,9 @@ app 並非直接觀察而來的每個值如何推導。
 8. *它預設暴露到什麼程度，暴露範圍放寬時又有誰會知道？*
    {ANSWER}
 
-## 2.8 HTTP API
+## 2.9 HTTP API
 
-caller 可以透過 HTTP 呼叫的每一條路由——頁面、AI agent、script——以及每次呼叫執行 2.3 的哪些 stage。
+caller 可以透過 HTTP 呼叫的每一條路由——頁面、AI agent、script——以及每次呼叫執行 2.4 的哪些 stage。
 
 caller 只透過這些路由、或 hub 所掛載的 handler 接觸 app，絕不 import 它的其他模組，也不讀它內部的檔案。
 
@@ -293,18 +288,18 @@ caller 只透過這些路由、或 hub 所掛載的 handler 接觸 app，絕不 
 
 - **{GUARD}** —— {WHAT_IT_ALLOWS_WHAT_IT_REFUSES_WITH_WHAT_ANSWER_AND_WHICH_ROUTES}
 
-## 2.9 Mountable Handler
+## 2.10 Mountable Handler
 
 一個 hub 如何提供這個 app：它 require `app.js`，並在啟動時呼叫 `createApp(options)` 一次。
 
 - `mountedAt` —— app 所在的路徑前綴；請求到達 handler 時，這個前綴已經被去掉。
 - `{ANY_FURTHER_OPTION}` —— {WHAT_IT_DOES}
 
-它回傳 `(req, res)` handler——或一個最終給出 handler 的 promise——像 app 自己的 server 一樣，提供 2.8 的路由，guard 也包括在內。
+它回傳 `(req, res)` handler——或一個最終給出 handler 的 promise——像 app 自己的 server 一樣，提供 2.9 的路由，guard 也包括在內。
 載入 `app.js` 不會啟動任何東西。
 {WHAT_HAPPENS_WHEN_IT_CANNOT_PREPARE}
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 在每一個 stage、每一條路由都成立、沒有例外的規則：
 
@@ -315,24 +310,49 @@ caller 只透過這些路由、或 hub 所掛載的 handler 接觸 app，絕不 
 | Goal | Carried by |
 |---|---|
 | {GOAL} | {THE_SECTIONS_AND_RULES_THAT_CARRY_IT} |
-| 可從 hub 開啟，也能獨自執行 | 2.9 Mountable Handler |
+| 可從 hub 開啟，也能獨自執行 | 2.10 Mountable Handler |
 
 # 3. Design — "How is the system structured?"
 
-本章描述 app 如何被建構出來以遵守第 2 章：它的 component、每個 component 如何完成工作、檔案放在哪裡，以及每項 capability 呈現給使用者的形式。
+本章描述 app 如何被建構出來以遵守第 2 章：它的 container 與 component、每個 component 如何完成工作、檔案放在哪裡，以及每項 capability 呈現給使用者的形式。
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-每個 component 一條，寫出它的檔案、它執行 2.3 的哪些 stage、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
-2.3 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+app 的執行環境與資料檔，以及誰使用它們：`c4/workspace.dsl` 的 view `Containers`。
 
-- **{COMPONENT}**，檔案 `{FILE}` —— 執行 2.3 的 {ITS_STAGES}。
+> 照檔頭那一塊說的方式嵌入這個 view。
+
+```mermaid
+{CONTAINERS_VIEW}
+```
+
+## 3.2 Components
+
+每個有 component 的 container 的 component；沒有 component 的 container，例如資料檔，在這裡沒有 view。
+
+> 每個有 component 的 container 一個小節，以 container 命名，照檔頭那一塊說的方式嵌入它的 Component view。
+> 大到讀不了的 view，在 `c4/workspace.dsl` 裡拆成幾個 view，每一個都嵌入；它的 component 一個也不拿掉。
+
+### {CONTAINER}
+
+view `{COMPONENT_VIEW}`。
+
+```mermaid
+{COMPONENT_VIEW_EXPORTED}
+```
+
+## 3.3 Core Component Responsibilities
+
+每個 component 一條，寫出它的檔案、它執行 2.4 的哪些 stage、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
+2.4 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+
+- **{COMPONENT}**，檔案 `{FILE}` —— 執行 2.4 的 {ITS_STAGES}，畫在 3.2 的 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
 
 它們如何互動：{WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 
-> 說出它們之間傳遞什麼——路由收到的 request 與它的回答、子行程的 stdin 與 stdout，或一方寫出、另一方讀取的 2.3 record。
+> 說出它們之間傳遞什麼——路由收到的 request 與它的回答、子行程的 stdin 與 stdout，或一方寫出、另一方讀取的 2.4 record。
 
 **Node serves and spawns; Python decides。**
 
@@ -341,41 +361,47 @@ caller 只透過這些路由、或 hub 所掛載的 handler 接觸 app，絕不 
 {WHERE_THE_LINE_SITS_FOR_THIS_APP}
 server 完全不解析 domain，所以換掉 kernel，就換掉了這個 app。
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-3.1 的每一個 component 在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括實作自己選擇、而非資料強制的分支、重試、平行處理與順序。
-需要畫圖時，以 DFD 的記法繪製。
+3.3 的每一個 component 在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括實作自己選擇、而非資料強制的分支、重試、平行處理與順序。
+使用者能啟動的每一個流程，它的呼叫順序是 `c4/workspace.dsl` 的一個 dynamic view。
 這裡引用第 2 章的規則，絕不重述。
 
+> 2.8 第 2 題裡使用者自己能啟動的每一個流程各一列。
+> 留在頁面上、不呼叫任何路由的流程沒有 dynamic view：它那一格寫 `—`。
+
+| Flow the user can start | Dynamic view |
+|---|---|
+| {FLOW} | `{DYNAMIC_VIEW}` |
+
 > 每個 component 一個小節。
-> component 工作的各個部分，以及每一部分讀取什麼、傳下什麼，值得畫出來時，就在它的小節下把它展開：一張 DFD，它的 process 是 component 的 step，用程式碼裡的名稱。
 
 ### {COMPONENT}
 
 1. {ITS_STEPS_IN_ORDER}
 
-## 3.3 Directory Structure
+## 3.5 Directory Structure
 
 app 的檔案實際放在哪裡，以及它們分層的邏輯。
 {HOW_THE_FILES_ARE_LAYERED_AND_WHY}
 
 > 每個檔案一條：讀者才分得出一個檔案是缺了，還是改了名。
-> 3.1 已指名的檔案，只寫它是哪一個 component；它的工作寫在 3.1。
+> 3.3 已指名的檔案，只寫它是哪一個 component；它的工作寫在 3.3。
 
 - `{FILE}` —— {WHAT_IT_IS_FOR}
 
 **什麼可以搬動，搬動的代價是什麼。**
-{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES} 這個資料夾可以整個複製到別處、不經修改就照常執行，因為 app 只讀 2.5 的 `app.config.json`，並以自己的目錄為基準解析每一個路徑。
+{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES} 這個資料夾可以整個複製到別處、不經修改就照常執行，因為 app 只讀 2.6 的 `app.config.json`，並以自己的目錄為基準解析每一個路徑。
 
-## 3.4 Presentation Form
+## 3.6 Presentation Form
 
-2.7 裡的每一條「使用者必須能夠……」：提供它的 component、它呈現給人的形式——控制項、頁面、捷徑，以及有幾個——還有使用者實際認得它的名稱。
+2.8 裡的每一條「使用者必須能夠……」：提供它的 component、它呈現給人的形式——控制項、頁面、捷徑，以及有幾個——還有使用者實際認得它的名稱。
 
-> 每一列對應 2.7 第 2 題裡使用者自己能啟動的一個流程；對不上任何一個流程的列，是沒有人同意過的 capability：補上規則，或拿掉它。
+> 每一列對應 2.8 第 2 題裡使用者自己能啟動的一個流程；對不上任何一個流程的列，是沒有人同意過的 capability：補上規則，或拿掉它。
 > 第 2 題裡不能啟動的流程，以及只規定不得呈現什麼、不得對誰開放的規則，本來就沒有入口，不列入。
 > 只改變揭露程度或顯示狀態、拿掉也不會讓任何驗證失效的控制項，例如全部展開、全部收合，不是 capability，不列入；app 有這類控制項時，在表下寫明，免得後人把它當成 orphan 去「修」。
 > 使用者看到的名稱只寫在 Name the user sees 那一欄，不拿來描述行為、版面、位置或樣式：那些屬於第 4 章。
-> Component 那一欄寫 3.1 的 component 名稱。
+> Component 那一欄寫 3.3 的 component 名稱。
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
@@ -397,9 +423,9 @@ app 的檔案實際放在哪裡，以及它們分層的邏輯。
 > 守住第 2 章某條規則的 guideline，例如每一個位置都由 app 的設定指定，要引用那條規則，並說明程式碼如何守住它，而不是再陳述一次。
 
 - **`server.js` 把 `listen` 放在 `require.main === module` 的判斷之後，`app.js` 匯出 `createApp(options)`。**
-  否則像 2.9 的 hub 那樣載入 app 時，就會在 hub 旁邊另外啟動一個 server。
+  否則像 2.10 的 hub 那樣載入 app 時，就會在 hub 旁邊另外啟動一個 server。
 - **頁面發出的每一個位址都相對於頁面：`./api/x`，絕不是 `/api/x`。**
-  否則在 2.9 的前綴之下，頁面會去問 hub 的根目錄，而不是這個 app。
+  否則在 2.10 的前綴之下，頁面會去問 hub 的根目錄，而不是這個 app。
 - **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
@@ -417,7 +443,7 @@ app 的檔案實際放在哪裡，以及它們分層的邏輯。
 
 - **命令列上不放任何機密。**
   行程清單是其他每一個行程都讀得到的，所以密碼只能經由 `stdin` 抵達 Python，否則就完全不送。
-- **2.8 的 guard 在 Python kernel 內部再強制執行一次。**
+- **2.9 的 guard 在 Python kernel 內部再強制執行一次。**
   否則只要有一條路由漏了檢查，server 就成了通往後方網路的中繼站。
 - **每一個抵達頁面的值都要經過跳脫，兩種引號都包括在內。**
   否則來自 request 或檔案的值，會在頁面上被當成 markup 執行。
@@ -435,7 +461,7 @@ app 的檔案實際放在哪裡，以及它們分層的邏輯。
 
 ## 4.5 Verification Obligations
 
-本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.1 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
+本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.3 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
 規則要在其行為被觀察到之後才算證明成立，而不是在讀過負責產生它的程式碼之後。
 
 | Claim | Rule | Proven by | Performed by |

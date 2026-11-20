@@ -1,8 +1,8 @@
 # Skill Compiler - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
-> [[RSDC-Skill-System-tmp]]  `2026-10-20`  `50af8a37a22e`
+> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
+> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
+> [[RSDC-Skill-System-tmp]]  `2026-11-18`  `27204a60ce67`
 
 - **System**: SkillCompiler — the skill compiler: it compiles the workflow of a skill into a headless Python script, so that the steps a program can do run without an LLM, and it checks the script it writes.
 - **Run as**: `python <program> <arguments>`
@@ -99,6 +99,7 @@ They lie under the working directory the caller runs the script from, and in its
 - **Compiled Script** — an executable artifact converted from a Skill Source, written as a file named `skill.py` in the Skill Source's own directory — the place every caller looks for it, and from which it finds the Skill Source it must check itself against.
   It is **headless**: it never stops during a run to ask for input, and it exposes its capabilities through explicit input and output contracts.
   It must also carry a fingerprint of the exact Skill Source content it was compiled from, together with the time it was compiled, readable without running it.
+  Its parts are these: the **Action Logic Builders**, one function for each Step Action, each calling the program the skill's step runs, doing the work a person judged a chore, or handing a Cognitive step off, never calling another step's builder and keeping nothing in memory for a later invocation; the **Schema Exporter**, which prints the introspection metadata and runs no Step Action; and the **Source Fingerprint**, the two values it records — the fingerprint and the compile time — with the check that compares that fingerprint with the Skill Source beside the script at the start of every invocation, and never rewrites them.
 - **Step outputs** — the skill's own files and persisted state, as a Deterministic step writes them when it runs.
 
 **One-run data**
@@ -113,7 +114,37 @@ They lie under the working directory the caller runs the script from, and in its
 - **The decisions** — what the person compiling answers during one compile: for each Deterministic Step Action whose work runs no program, whether that work is core work or a chore.
 - **The findings** — what one compile reports: why a Skill Source is not processed, which steps are core work with no program, each contract the Compiled Script breaks, and each step whose result differs from what its Skill Source says, with whether the difference lies in the script or in the source.
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+Who uses the system, and what it reaches outside the system: the view `SystemContext` of `c4/workspace.dsl`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: SkillCompiler"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>SkillCompiler</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Judges a skill's SKILL.md<br />before it is compiled, and<br />checks the skill.py compiled<br />from it against its<br />contracts.</div>")
+    style 5 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->5
+    5-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    5-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    5-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+
+  end
+```
+
+## 2.4 Dataflow
 
 How data moves between the skill compiler's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
 A run belongs to one of two phases: the **compile phase** turns a Skill Source into a Compiled Script that can be relied on, and the **call phase** uses that script, as often as callers ask.
@@ -132,84 +163,41 @@ Each phase runs its own stages, in this order:
 | compile | Compile, Verify | an AI automation agent | once for each version of a skill | spent: classifying the steps, writing the script and judging what it produced all need an LLM |
 | call | Check freshness, Introspect, Run a step | a caller; the Compiled Script performs Check freshness on itself | every time a caller asks | none: a Cognitive step is handed off, not run |
 
-### DFD
+### Read/Write Table
 
-```mermaid
-flowchart TB
-    PERSON{{"person revising the skill"}}
-    COMPILING{{"person compiling"}}
-    CALLER{{"caller"}}
-    SRC[/"Skill Source"/]
-    ENV[/"workspace configuration and credentials"/]
-    DEC>"decisions"]
-    FIND>"findings"]
-    REQ>"request"]
-    META>"introspection metadata"]
-    RES>"outcome"]
-    CS[("Compiled Script")]
-    OUT[("step outputs")]
-    COMPILE(["Compile"])
-    VERIFY(["Verify"])
-    FRESH(["Check freshness"])
-    INTRO(["Introspect"])
-    RUN(["Run a step"])
-    PERSON -.->|by hand| SRC
-    COMPILING --> DEC
-    SRC --> COMPILE
-    DEC --> COMPILE
-    COMPILE <--> CS
-    COMPILE --> FIND
-    SRC --> VERIFY
-    CS --> VERIFY
-    VERIFY -.->|fails| COMPILE
-    VERIFY --> FIND
-    FIND --> COMPILING
-    FIND --> PERSON
-    CALLER --> REQ
-    VERIFY --> REQ
-    SRC --> FRESH
-    CS --> FRESH
-    FRESH -.->|before| INTRO
-    FRESH -.->|before| RUN
-    FRESH -->|stale| RES
-    REQ --> INTRO
-    CS --> INTRO
-    INTRO --> META
-    REQ --> RUN
-    CS --> RUN
-    ENV --> RUN
-    RUN <--> OUT
-    RUN --> RES
-    META --> CALLER
-    RES --> CALLER
-    OUT --> CALLER
-    META --> VERIFY
-    RES --> VERIFY
-    OUT --> VERIFY
-    linkStyle 2,3,4,25 stroke:#2563eb,stroke-width:2.5px
-```
+Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
 
-How to read the diagram:
+- **Type** — an external input, one-run data or a record, as 2.2 defines them.
+- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
+- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
+  Data that only steers the writer, such as an input variable or the workspace configuration, is not here.
+- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
 
-- **Parallelogram** — an external input: the Skill Source, and the workspace configuration and credentials.
-- **Flag** — one-run data: the request and the outcome, the introspection metadata, the decisions and the findings.
-- **Cylinder** — a record: the Compiled Script and the step outputs.
-- **Rounded box** — a stage.
-- **Hexagon** — a role outside the system: the person revising the skill, who changes the Skill Source by hand and reads the findings that lie in it; the person compiling, who supplies the decisions and reads the findings of a compile; and the caller, who supplies the request and reads the introspection metadata, the outcome and the step outputs.
-- **Two-headed arrow** — data the same stage both reads and writes: the Compiled Script, whose recorded decisions a recompile offers again, and the step outputs, in which a step finds what earlier steps left.
-- **Blue solid arrow** — data that is itself written into a record, or turned into the content of one: the Skill Source and the decisions, which Compile turns into the Compiled Script, and the step outputs Run a step writes.
-  Data that only steers what a stage does — an input variable, the workspace configuration — is not blue, even when the stage writes a record; a credential is never blue, since it is never written anywhere.
-- **Black solid arrow** — any other data: data that goes no further than the stage or role it reaches.
-- **Dotted arrow** — no data: an order, or a change made from outside the system; here *by hand* is the change the person revising the skill makes to the Skill Source, *before* the check of freshness that opens every invocation, and *fails* a script that Verify sends back to Compile.
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| Skill Source | external input | (person revising the skill) | — | Compile, Verify, Check freshness |
+| Workspace configuration | external input | — | — | Compile, Verify, Run a step |
+| Credentials | external input | — | — | Run a step |
+| decisions | one-run data | person compiling | — | Compile |
+| findings | one-run data | Compile, Verify | — | person compiling, person revising the skill |
+| request | one-run data | caller, Verify | — | Introspect, Run a step |
+| Introspection metadata | one-run data | Introspect | — | caller, Verify |
+| outcome | one-run data | Check freshness, Run a step | — | caller, Verify |
+| Compiled Script | record | Compile | Skill Source, decisions | Compile, Verify, Check freshness, Introspect, Run a step |
+| Step outputs | record | Run a step | Step outputs | Run a step, Verify, caller |
+
+The roles outside the system: the person revising the skill, who changes the Skill Source by hand and reads the findings that lie in it; the person compiling, who supplies the decisions and reads the findings of a compile; and the caller, who supplies the request and reads the introspection metadata, the outcome and the step outputs.
+The Compiled Script is read by both phases, and recompiled whole: Compile reads the decisions it recorded, to offer each again; Run a step reads the step outputs earlier steps left, and adds its own.
 
 ### Data Read/Write Rules
 
-What the diagram cannot show about the data it draws — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
 
 - **External inputs** are written by no stage; every stage that reads one only reads it.
 - **The Skill Source** changes only when the person revising the skill revises it, and a change reaches the Compiled Script only through Compile: nothing in the flow carries a change from the script back to the source.
 - **Workspace configuration and credentials** are read in the call phase, from the environment the script runs in, never derived from where the script is stored, and a credential is never taken from a command line or asked for.
   A script that locates its workspace from its own location breaks as soon as one skill is shared by several workspaces, and a credential on a command line is readable by every other process on the machine.
+  In the compile phase, the Source Scanner and the Contract Checker read the workspace configuration only to find the root of the workspace, from which they read a relative location they are given.
 - **The request and the outcome** last as long as the run.
   Neither is written into a record: the outcome of each run goes back to whoever asked for the run — the caller, or Verify — and is written nowhere.
   Nothing else keeps them, so nothing deletes them.
@@ -242,6 +230,10 @@ What the diagram cannot show about the data it draws — where it applies, wheth
   Introspect needs nothing but the Compiled Script, and runs whenever a caller asks.
 - **Run a step in the Skill Source's order** — steps that depend on each other run in the Skill Source's order, because a step finds what earlier steps produced only in what they persisted or in the files they read — the way the skill's own single-step run finds it.
   A step that relied on memory left by an earlier invocation would work only when every step ran in sequence in one process, which a user interface or a scheduler calling one step at a time never does.
+- **Inside Compile, Validate before Classify, and Classify before Write** — nothing is classified or written for a source that is not processed, and the script's structure follows from the types; the fingerprint Write records is the one Validate took from the content it read.
+  A Deterministic step whose work runs no program is put to a person between Classify and Write, and core work with no program stops compilation there: once Write has run, a script holding behavior the skill never ran would already exist.
+- **Inside Verify, Check contracts before Prove the steps** — Check contracts runs nothing for real: a script that breaks a contract may do anything once it runs in the workspace — wait for an answer that never comes, or write where nothing should — so it is proved only after it keeps them.
+  Prove the steps runs each step as a separate invocation, the way a caller does, so a step that relies on memory left by another fails here rather than in use.
 - No stage reads what a later stage writes.
   Each run Verify asks for is a call of its own, and Verify reads what that call hands back only once it has ended.
 
@@ -266,7 +258,7 @@ What the diagram cannot show about the data it draws — where it applies, wheth
   It starts when Check freshness finds the script stale, when Verify finds a gap in the source, or when the script's results deviate too far from what was expected: the skill is revised and run as a skill until it is stable, then compiled again, and Compile writes the Compiled Script whole, as the first time.
   In the call phase, Run a step runs any one Step Action alone, as an invocation of its own: it finds what earlier steps left only in their step outputs, and ends in one of the outcomes above.
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 How the data the skill compiler writes or reads is named and laid out.
 
@@ -371,7 +363,7 @@ The fields that hold code labels, with every code label each may hold:
 
 `SOURCE_SHA256` holds 64 lowercase hexadecimal digits, and `COMPILED_AT` an ISO 8601 date-time with its UTC offset.
 
-## 2.5 Derivation Rules
+## 2.6 Derivation Rules
 
 How each value the skill compiler does not observe directly is derived.
 
@@ -422,7 +414,7 @@ Each Step Action is placed in the matrix by these criteria:
 - A Compiled Script whose fingerprint is missing, or differs from that of the current Skill Source, is **stale**, and is recompiled.
   The Compiled Script checks this itself before it does anything: a stale script refuses every invocation, so no caller can run it by mistake.
 
-## 2.6 Presentation Contract
+## 2.7 Presentation Contract
 
 What the skill compiler presents is data, not a report: the Compiled Script, through its introspection metadata, and each program's outcome.
 Whoever turns them into something its users read decides its form and its words; what follows is what the data itself must make plain, so that no faithful presentation of it can mislead.
@@ -463,7 +455,7 @@ Whoever turns them into something its users read decides its form and its words;
    The Contract Checker runs the script only in an empty place outside the workspace, where no workspace configuration can be found; only the runs Verify asks for from the workspace observe the reads a Deterministic step makes there, and only for the steps it runs.
    A step it does not run is reported as not run.
 4. *If the data is also reachable outside the system, can the system hand over that address?*
-   Yes for the Compiled Script, whose place 2.4 fixes beside its Skill Source, and whose path a compile ends by naming.
+   Yes for the Compiled Script, whose place 2.5 fixes beside its Skill Source, and whose path a compile ends by naming.
    The step outputs are the skill's own files, at the places its steps write them; the system hands over no address of its own for them.
 5. *After the scope is narrowed, do the counts in the record match the scope of the next action?*
    There is no count to narrow: a call runs one Step Action, and the introspection metadata always lists every Step Action, whatever a caller asks.
@@ -481,7 +473,7 @@ Whoever turns them into something its users read decides its form and its words;
    The Source Scanner and the Contract Checker write nothing that outlasts them, and the Contract Checker runs the script only in temporary places outside the workspace.
    Nothing widens the reach but a change to the Skill Source, which makes the script stale until it is compiled again.
 
-## 2.7 CLI
+## 2.8 CLI
 
 Every program is a Python script, run by its caller as `python <program> <arguments>`.
 The command line is the only way a caller reaches the system: it passes arguments in and reads back the exit status, the lines printed and the records written, and it never imports a program to call its functions.
@@ -500,7 +492,7 @@ Two rules hold for all three:
 - **Each exit status names one finding**, so whoever runs a program can act on the status alone.
   Were a malformed command to share the code of an invalid source, a mistyped path would be reported as a defect in the skill; were a stale script to share the code of a failed check, it would be corrected by hand instead of compiled again.
 
-A caller uses the Compiled Script in one of two ways: it runs a step, or it first asks what there is to run — Run a step and Introspect (2.3).
+A caller uses the Compiled Script in one of two ways: it runs a step, or it first asks what there is to run — Run a step and Introspect (2.4).
 A user interface builds its step list and input forms from introspection, a scheduler or Agent learns from it which steps can run unattended and which must be handed off, and a person at a terminal can read it, or the script's own help, before choosing a step.
 
 Two judgments in the compile phase are exact tests, and each is made by a program rather than by a reading: whether a Skill Source is processed at all, and whether a Compiled Script keeps its contracts.
@@ -508,24 +500,24 @@ A reading lets a near miss through — a step heading one character off, or a sc
 Each is run from a command line, writes nothing that outlasts it, and never changes the skill's directory: a check that changed what it checks would vouch for something that no longer exists.
 
 - **Compiled Script**, the program `skill.py` — the computation of Check freshness, Introspect and Run a step: it runs one Step Action at a time, or describes them all.
-  - **Invocation** — `python skill.py --step <id> [--<name> <value> ...]` runs the one Step Action whose identifier is `<id>` (2.5), each of its input variables given as an option named after it; `python skill.py --export-schema` is introspection, and runs no business logic.
+  - **Invocation** — `python skill.py --step <id> [--<name> <value> ...]` runs the one Step Action whose identifier is `<id>` (2.6), each of its input variables given as an option named after it; `python skill.py --export-schema` is introspection, and runs no business logic.
     The introspection option is a dedicated one, hidden from the script's help: the help is plain text written for people, and changes with them.
-  - **Standard output** — for introspection, the introspection metadata as one JSON document and nothing else (2.4): one log line before it breaks every caller's JSON parser.
+  - **Standard output** — for introspection, the introspection metadata as one JSON document and nothing else (2.5): one log line before it breaks every caller's JSON parser.
     For a handoff, the message `This step is a cognitive task and cannot be processed by this system. Please have the user or Agent invoke the corresponding Skill separately.`
-  - **Exit status** — `0` success; `2` refusal, before any work is done, naming what was wrong — a required input missing, a value of the wrong kind, or an identifier that names no step; `3` handoff, from a Cognitive step, after it prints the handoff message; `4` stale (2.5), ended by Check freshness (2.3) in any invocation, introspection included, with nothing on standard output.
+  - **Exit status** — `0` success; `2` refusal, before any work is done, naming what was wrong — a required input missing, a value of the wrong kind, or an identifier that names no step; `3` handoff, from a Cognitive step, after it prints the handoff message; `4` stale (2.6), ended by Check freshness (2.4) in any invocation, introspection included, with nothing on standard output.
   - **Refuses** — every invocation of a stale script, with `4`; a required input missing, a value of the wrong kind, and an identifier that names no Step Action, each with `2`.
-- **Source Scanner**, the program `scan_source.py` — the first part of Compile's computation: it decides whether a Skill Source is processed at all (2.3, 2.4), and lists what compiling works from.
+- **Source Scanner**, the program `scan_source.py` — the first part of Compile's computation: it decides whether a Skill Source is processed at all (2.4, 2.5), and lists what compiling works from.
   - **Invocation** — `python scan_source.py --file <path>`, where `--file` names the `SKILL.md` to judge; required.
-  - **Standard output** — whether the path has the shape 2.4 accepts; the skill's name; the fingerprint of its content (2.5); the **step inventory** — each Step Action's identifier, title and line span, and the programs it runs, each marked as in the skill's directory or not; warnings that leave the source valid; and the verdict, `valid` or `INVALID`, with every reason for an invalid one.
+  - **Standard output** — whether the path has the shape 2.5 accepts; the skill's name; the fingerprint of its content (2.6); the **step inventory** — each Step Action's identifier, title and line span, and the programs it runs, each marked as in the skill's directory or not; warnings that leave the source valid; and the verdict, `valid` or `INVALID`, with every reason for an invalid one.
   - **Exit status** — `0` valid; `2` INVALID — nothing may be compiled from this source; `64` no verdict — the command was malformed, or the file is missing or cannot be read.
   - **Refuses** — a malformed command, and a file that is missing or cannot be read, each with `64`.
 - **Contract Checker**, the program `check_compiled.py` — the first part of Verify's computation: it checks a Compiled Script against the contracts this document sets for it, using it only as a caller does, and reading its text.
   - **Invocation** — `python check_compiled.py --source <path> --script <path> [--timeout <seconds>]`, where `--source` names the Skill Source and `--script` the Compiled Script compiled from it, both required, and `--timeout` how long one run of the script may take before it is taken to be waiting for an answer, optional, 60 by default.
   - **Standard output** — one line for each check, marked passed or failed, with what it found; the Step Actions the script's introspection declares; and how many checks failed.
-  - **Exit status** — `0` every check passed; `1` at least one check failed; `2` the Skill Source is INVALID, and nothing else was checked; `4` the Compiled Script is stale (2.5), and nothing else was checked; `64` no verdict — the command was malformed, or a file it names is missing or cannot be read.
+  - **Exit status** — `0` every check passed; `1` at least one check failed; `2` the Skill Source is INVALID, and nothing else was checked; `4` the Compiled Script is stale (2.6), and nothing else was checked; `64` no verdict — the command was malformed, or a file it names is missing or cannot be read.
   - **Refuses** — a malformed command, and a file it names that is missing or cannot be read, each with `64`.
 
-## 2.8 Invariants
+## 2.9 Invariants
 
 Rules that hold in every stage, without exception:
 
@@ -546,144 +538,134 @@ The goals of 1.4, and the rules that carry them:
 
 | Goal | Carried by |
 |---|---|
-| Behavioral equivalence | 2.3, where Run a step writes the step outputs exactly as the skill's step writes them and Verify proves each Deterministic step against its source; 2.5 Action Type, where a program the step runs is called, never rewritten |
-| Double-boundary recognition | 2.1, the two dimensions; 2.5 Action Type, which places every Step Action in one of the four Action types |
-| Execution apart from interaction | 2.5 Action Type, where every value a step takes from a person is one of its input variables; No program waits for a person, above |
-| Self-describing steps | 2.4, the introspection metadata's fields; 2.6, what the metadata makes plain |
-| Traceable freshness | 2.5 Source Fingerprint; 2.3, where Check freshness comes first in every invocation |
-| Stable before compiling | 2.3, where a recompile is the only way back into the compile phase, and passes through the person revising the skill |
-| No tokens | 2.7, where every stage of the call phase is the Compiled Script's computation; No LLM in a program, above |
+| Behavioral equivalence | 2.4, where Run a step writes the step outputs exactly as the skill's step writes them and Verify proves each Deterministic step against its source; 2.6 Action Type, where a program the step runs is called, never rewritten |
+| Double-boundary recognition | 2.1, the two dimensions; 2.6 Action Type, which places every Step Action in one of the four Action types |
+| Execution apart from interaction | 2.6 Action Type, where every value a step takes from a person is one of its input variables; No program waits for a person, above |
+| Self-describing steps | 2.5, the introspection metadata's fields; 2.7, what the metadata makes plain |
+| Traceable freshness | 2.6 Source Fingerprint; 2.4, where Check freshness comes first in every invocation |
+| Stable before compiling | 2.4, where a recompile is the only way back into the compile phase, and passes through the person revising the skill |
+| No tokens | 2.8, where every stage of the call phase is the Compiled Script's computation; No LLM in a program, above |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes the components that perform the stages of 2.3, and how each one does its work.
-It has no Directory Structure: where the Source Scanner and the Contract Checker are kept is for whoever runs them to say, and every location reaches them as an argument; the one placement that matters, a Compiled Script beside its Skill Source, is a contract, fixed in 2.4.
-Nor does it have a Presentation Form: a person uses no control of the system's own — the command line and what it hands back are fixed in 2.7 — and the form a reader is shown is decided by whoever presents the data, as 2.6 says.
+This chapter describes the containers of the system, the components that perform the stages of 2.4, and how each one does its work.
+It has no Directory Structure: where the Source Scanner and the Contract Checker are kept is for whoever runs them to say, and every location reaches them as an argument; the one placement that matters, a Compiled Script beside its Skill Source, is a contract, fixed in 2.5.
+Nor does it have a Presentation Form: a person uses no control of the system's own — the command line and what it hands back are fixed in 2.8 — and the form a reader is shown is decided by whoever presents the data, as 2.7 says.
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-One bullet per component — each one 2.7 names, and each one nothing outside the system calls — with its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.3 is performed by one of them; a stage none performs is an activity nobody implemented.
+The system's programs and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
 
-- **Compiler** — the AI automation agent of 1.1 that compiles, and this document is all it needs to do so: whatever procedure it follows, it builds the Compiled Script, and the programs below, from the rules stated here.
-  In the Dataflow, it performs Compile, and the part of Verify that needs judgment: choosing inputs that are safe to run, and reading what came back.
-  Its one job: turning a Skill Source into a Compiled Script that keeps every rule of chapter 2, and judging what the script's runs produced.
-  Its boundary: it never edits a Skill Source, never decides alone whether work is core work or a chore, and leaves what a program can decide — whether a source is processed, and whether a script keeps its contracts — to the Source Scanner and the Contract Checker.
-- **Source Scanner** — the program of 2.7 that judges a Skill Source.
-  It performs Validate, the first part of Compile.
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: SkillCompiler"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 5 ["SkillCompiler"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      6("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>The two programs that the<br />skill's steps run.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->6
+    6-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    6-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    6-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+
+  end
+```
+
+## 3.2 Components
+
+The components of each container that has any; a container with none, such as a data file, has no view here.
+
+### Python scripts
+
+The view `Components-scripts`.
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: SkillCompiler - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Caller</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Whoever runs the two programs<br />from a command line, a person<br />or an agent that follows the<br />skill's steps.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    2("<div style='font-weight: bold'>Skill Source</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The SKILL.md of the skill<br />that is judged, under a<br />skills directory of the<br />workspace.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Compiled Script</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The skill.py compiled from<br />the Skill Source, which the<br />checker runs only as a caller<br />does.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Workspace configuration</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The config.yaml with<br />skillGroups that marks the<br />root of the workspace.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 5 ["SkillCompiler"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 6 ["Python scripts"]
+        style 6 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        7("<div style='font-weight: bold'>Source Scanner</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Validates a SKILL.md and<br />prints its step inventory and<br />fingerprint.</div>")
+        style 7 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+        8("<div style='font-weight: bold'>Contract Checker</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Checks a compiled skill.py<br />against its contracts by<br />running it as a caller does.</div>")
+        style 8 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+    end
+
+    1-. "<div>Runs it with a SKILL.md and<br />its skill.py</div><div style='font-size: 70%'>[Command line]</div>" .->8
+    7-. "<div>Reads and judges it</div><div style='font-size: 70%'>[File read]</div>" .->2
+    7-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    8-. "<div>Loads it to judge the Skill<br />Source</div><div style='font-size: 70%'>[Python import]</div>" .->7
+    8-. "<div>Runs it in an empty temporary<br />directory</div><div style='font-size: 70%'>[Command line]</div>" .->3
+    8-. "<div>Judges it by the Source<br />Scanner's procedure</div><div style='font-size: 70%'>[File read]</div>" .->2
+    8-. "<div>Finds the root of the<br />workspace</div><div style='font-size: 70%'>[File read]</div>" .->4
+    1-. "<div>Runs it with the path of a<br />SKILL.md</div><div style='font-size: 70%'>[Command line]</div>" .->7
+
+  end
+```
+
+## 3.3 Core Component Responsibilities
+
+One bullet per component — each one 2.8 names, and each one nothing outside the system calls — with its file, the view of 3.2 that draws it, its one job and its boundary: a change that crosses the boundary is a change to two components.
+Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+
+- **Source Scanner**, the file `scripts/scan_source.py` — the program of 2.8 that performs Validate, the first part of Compile, drawn in the view `Components-scripts`.
   Its one job: deciding whether a Skill Source is processed at all, and listing the Step Actions, the programs each one runs and the fingerprint that compiling works from.
   Its boundary: it changes nothing, and how a step is classified is the Compiler's.
-- **Contract Checker** — the program of 2.7 that checks a Compiled Script.
-  It performs Check contracts, the first part of Verify.
+- **Contract Checker**, the file `scripts/check_compiled.py` — the program of 2.8 that performs Check contracts, the first part of Verify, drawn in the view `Components-scripts`.
   Its one job: every check of a Compiled Script that a program can make, by running the script only as a caller does and by reading its text.
   Its boundary: it runs no Deterministic step's real work — proving the steps is the Compiler's — and changes neither the skill's directory nor the workspace.
-- **Compiled Script** — the program of 2.7, one for each compiled skill, written by the Compiler; its parts are these:
-  - **Action Logic Builders** — the functions inside `skill.py`, one for each Step Action.
-    In the Dataflow, they perform Run a step.
-    Their one job: one Step Action each — calling the program the skill's step runs, doing the work a person judged a chore, or handing a Cognitive step off.
-    Their boundary: a builder never calls another step's builder, and keeps nothing in memory for a later invocation.
-  - **Schema Exporter** — the part of `skill.py` that answers introspection with the schema JSON.
-    In the Dataflow, it performs Introspect.
-    Its one job: printing the introspection metadata.
-    Its boundary: it runs no Step Action.
-  - **Source Fingerprint** — the two values `skill.py` records about the Skill Source it was compiled from — its fingerprint and the compile time — and the check that compares that fingerprint with the Skill Source beside the script at the start of every invocation.
-    In the Dataflow, that check is Check freshness.
-    Its one job: refusing every invocation of a stale script.
-    Its boundary: it never rewrites the values it holds, which only Compile writes.
 
-How they interact: the Compiler runs the Source Scanner and the Contract Checker from a command line and reads what they print, and runs the Compiled Script only as a caller does; the Contract Checker judges a Skill Source by the Source Scanner's own procedure, which it loads, so the two can never disagree about a source or its fingerprint; and inside `skill.py`, the Source Fingerprint runs first in every invocation, before the Schema Exporter or an Action Logic Builder.
+How they interact: the Contract Checker judges a Skill Source by the Source Scanner's own procedure, which it loads, so the two can never disagree about a source or its fingerprint; neither calls the other from a command line.
+The rest of each stage is performed outside the system, by the two roles 2.4 names:
+- The **Compiler**, the AI automation agent of 1.1 that compiles, performs the rest of Compile — Classify and Write — and of Verify — Prove the steps — following the compile SOP; whatever procedure it follows, it builds the Compiled Script from the rules stated here, leaves what a program can decide to the Source Scanner and the Contract Checker, never edits a Skill Source, and never decides alone whether work is core work or a chore.
+- The **Compiled Script** of 2.2 performs Check freshness, Introspect and Run a step, at every invocation, as 2.8 and 2.6 Source Fingerprint fix its contract; the Compiler runs it only as a caller does.
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-For each component of 3.1, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the component chose rather than the data forced.
-Where a drawing helps, it is drawn in the notation of the DFD.
+For each program of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the program chose rather than the data forced.
+The order of the calls of each command of 2.8 is a dynamic view of `c4/workspace.dsl`.
 Chapter 2's rules are cited here, never restated.
+
+| Command of 2.8 | Dynamic view |
+|---|---|
+| `python scan_source.py --file <path>` | `Dynamic-scanSource-file` |
+| `python check_compiled.py --source <path> --script <path>` | `Dynamic-checkCompiled-check` |
 The Source Scanner and the Contract Checker ask nothing while they run, and each decides its exit status only from what it found.
-
-### Compiler
-
-The Compiler performs Compile, then Verify, each drawn open below, its steps named as this section names them.
-
-#### Inside Compile
-
-Compile drawn open: what it does, in order.
-
-```mermaid
-flowchart TB
-    SRC[/"Skill Source"/]
-    STOP>"nothing written"]
-    subgraph COMPILE["Compile"]
-        VAL([Validate]) --> CLS([Classify])
-        CLS --> WRITE([Write])
-        VAL -->|"Step Actions found, fingerprint"| WRITE
-    end
-    CS[("Compiled Script")]
-    PERSON{{"person compiling"}}
-    SRC --> VAL
-    VAL -->|not processed| STOP
-    WRITE --> CS
-    CLS -->|"core work with no program"| STOP
-    CLS <-->|"chore or core work?"| PERSON
-    linkStyle 0,1,2,3,5 stroke:#2563eb,stroke-width:2.5px
-```
-
-| Inside Compile | Reads | Passes on |
-|---|---|---|
-| Validate | the Skill Source: where it sits, its `Workflow` section and its `Step N` headings | the Step Actions found, the programs each one runs and whether each is in the skill's directory, and the fingerprint of the content read — or the finding that stops compilation |
-| Classify | each Step Action's instructions, by the criteria of 2.5; the programs each one runs; the person's decision on each Deterministic step that runs none | each step identifier, with its Action type, its input variables and the programs it calls — and, for a Deterministic step whose work runs no program, the person's decision: chore or core work |
-| Write | what Validate and Classify passed on | the Compiled Script, whole |
-
-**The order inside Compile.**
-Validate comes first, so nothing is classified or written for a source that is not processed.
-Classify comes before Write, because the script's structure follows from the types.
-The fingerprint Write records is the one Validate took from the content it read, as 2.5 requires.
-A Deterministic step whose work runs no program is put to a person between Classify and Write, and core work with no program stops compilation there: once Write has run, a script holding behavior the skill never ran would already exist.
-
-#### Inside Verify
-
-Verify drawn open: what it does, in order.
-
-```mermaid
-flowchart TB
-    SRC[/"Skill Source"/]
-    CS[("Compiled Script")]
-    META>"introspection metadata"]
-    RES>"outcome: success, refusal or handoff"]
-    OUT[("step outputs")]
-    subgraph VERIFY["Verify"]
-        CON([Check contracts]) -->|kept| PROVE([Prove the steps])
-    end
-    OK>"a script that can be relied on"]
-    BACK>"back to Compile"]
-    PERSON{{"person revising the skill"}}
-    SRC --> CON
-    CS --> CON
-    META --> CON
-    RES --> CON
-    SRC --> PROVE
-    META --> PROVE
-    RES --> PROVE
-    OUT --> PROVE
-    PROVE -->|passed| OK
-    CON -->|broken| BACK
-    PROVE -->|"differs: the script"| BACK
-    PROVE -->|"differs: the source"| PERSON
-```
-
-How to read the diagram:
-
-- **Hexagon** — the person revising the skill, outside the system.
-- **Arrow into the hexagon** — a finding that lies in the source goes there, and not back to Compile.
-
-| Inside Verify | Reads | Passes on |
-|---|---|---|
-| Check contracts | the Compiled Script's own text, read without running it; its introspection metadata, against the Skill Source's Step Actions; the outcome of the script run alone — in an empty place outside the workspace, with nothing given as input — for each Cognitive step, each Interactive step without its inputs, and an identifier that names no step; and the outcome of a copy of the script whose Skill Source has been changed | each contract the script breaks, or none |
-| Prove the steps | each Deterministic step, run once in source order from the workspace, as a separate invocation, on an input that changes nothing shared; its outcome and what it produced; what its Skill Source step says it produces | for each step: passed, not run and why, or a difference — and whether the difference lies in the script or in the source |
-
-**The order inside Verify.**
-Check contracts comes first and runs nothing for real: a script that breaks a contract may do anything once it runs in the workspace — wait for an answer that never comes, or write where nothing should — so it is proved only after it keeps them.
-Prove the steps runs each step as a separate invocation, the way a caller does, so a step that relies on memory left by another fails here rather than in use.
-A step that would change shared state is not run, as 2.3 says.
 
 ### Source Scanner
 
@@ -706,23 +688,14 @@ A step that would change shared state is not run, as 2.3 says.
 2. It reads the Compiled Script's text without running it.
    The recorded fingerprint comes first: missing, or different from the Skill Source's, it ends the check as stale.
    Then the recorded compile time, and every rule of how the script is written that its text, or the interpreter it runs under, can show.
-3. It runs the script the way Check contracts does, above, each run under the time limit: its help and its introspection, then — with the introspection metadata in hand — each Cognitive step alone, each Interactive step without its required inputs, and an identifier that names no step.
+3. It runs the script only as a caller does, each run under the time limit: its help and its introspection, then — with the introspection metadata in hand — each Cognitive step alone, each Interactive step without its required inputs, and an identifier that names no step.
    The metadata is compared with the step inventory: every source step present, whole or split but never both, no step the source lacks, in source order.
    Each program a Deterministic step runs that is in the skill's directory must be named in the script's text; a name with no file in the skill's directory is too often one merely mentioned, and is not checked.
    After the runs, the place they ran in must still be empty.
 4. It copies the skill's directory to a second temporary place, changes the copy's `SKILL.md`, and runs the copied script twice — its introspection and its first step — each of which must end as stale, with nothing on standard output.
+   The two runs happen in an empty place of their own, which must still be empty after them, and the copy's directory must be unchanged but for its `SKILL.md`.
    The skill's own directory is never touched.
 5. It compares the skill's directory with its state before the first run: it must be unchanged.
-
-### Compiled Script
-
-1. At the start of every invocation, `--export-schema` included, it takes the fingerprint of the `SKILL.md` in its own directory by the rule of 2.5, and compares it with `SOURCE_SHA256`.
-   The Skill Source is the one file the script finds from its own location, because it is compiled beside it.
-   When the two differ, or the `SKILL.md` is missing, it writes to standard error that the script is stale and must be recompiled, and exits with the stale status.
-2. `click` reads the command line: a missing required option, or a value its parameter type rejects, ends the invocation with the refusal status before any work is done.
-3. With `--export-schema`, the Schema Exporter prints the introspection metadata and exits `0`.
-4. With `--step <id>`, it runs the Action Logic Builder of that step; an identifier that names no step ends with the refusal status.
-   A Cognitive step's builder prints the handoff message and exits `3`; a Deterministic step's builder does the step's work and exits `0`.
 
 # 4. Coding — "How should the code be written?"
 
@@ -730,7 +703,7 @@ This chapter keeps the code's quality up and the programs working alike on every
 
 ## 4.1 Key Development Guidelines
 
-- **Strictly Headless** — in `skill.py`, never call `input()`, `click.prompt()` or anything else that waits for a person, so that no program waits for a person (2.8).
+- **Strictly Headless** — in `skill.py`, never call `input()`, `click.prompt()` or anything else that waits for a person, so that no program waits for a person (2.9).
   Every input variable arrives as a command-line option; a credential is the one exception, read from the environment variable or key store the Skill Source reads it from.
 
 ## 4.2 Implementation Guidelines and Tools
@@ -741,47 +714,47 @@ This chapter keeps the code's quality up and the programs working alike on every
 - Every file is read as UTF-8, with any byte-order mark removed.
 - For the Compiled Script, `skill.py`:
   - Give each input variable's option the `click` parameter type that matches its declared `type` — `click.Path` for `path`, and `str`, `int`, `float` and `bool` for the others — so a value of the wrong kind is refused before any work is done.
-  - Declare `--export-schema` with `hidden=True`; when it is given, print the metadata (2.4) with Python's built-in `json.dumps()`, then call `sys.exit(0)`.
-  - Write `SOURCE_SHA256`, `COMPILED_AT` and the module docstring as 2.4 lays them out.
+  - Declare `--export-schema` with `hidden=True`; when it is given, print the metadata (2.5) with Python's built-in `json.dumps()`, then call `sys.exit(0)`.
+  - Write `SOURCE_SHA256`, `COMPILED_AT` and the module docstring as 2.5 lays them out.
   - Resolve the workspace from the current working directory, where the workspace configuration file sits, never from the script's own file location.
 
 ## 4.3 Safety and Robustness
 
-- **Refusals come from `click`** — a missing required option, a value its parameter type rejects, and an identifier that names no step — raised as `click.BadParameter` — each exit with `click`'s usage-error status, 2, the refusal status of 2.7, before any work is done.
+- **Refusals come from `click`** — a missing required option, a value its parameter type rejects, and an identifier that names no step — raised as `click.BadParameter` — each exit with `click`'s usage-error status, 2, the refusal status of 2.8, before any work is done.
 
 ## 4.4 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.1 is named in at least one row, since a component no row proves cannot be shown to work.
+Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
 A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
 This table is where the rules of the earlier chapters end up: a rule with no row here, or with a row marked *not verified*, holds only for as long as nobody breaks it, which is no more than a rule that was never written down.
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| A source that is not processed gets no script | 2.3, 2.7 | the format verdict, reached before anything is classified; an invalid verdict stops the run | Source Scanner |
-| Each Step Action has one identifier, taken from its `Step N` heading | 2.5 | a number used twice is an invalid verdict | Source Scanner |
-| A stale script is recompiled, never relied on | 2.5, 2.7 | the recorded fingerprint against the current Skill Source, before any other check | Contract Checker |
-| A stale script refuses every invocation | 2.5, 2.7, 3.2 | the script, run from a copy of its directory whose `SKILL.md` has been changed, ends with code 4 and prints nothing to standard output, for introspection and for a run alike | Contract Checker |
-| Nothing waits for a person | 2.8, 4.1 | the script's text holds no call that waits for input, and every run gets nothing as input and a time limit | Contract Checker |
+| A source that is not processed gets no script | 2.4, 2.8 | the format verdict, reached before anything is classified; an invalid verdict stops the run | Source Scanner |
+| Each Step Action has one identifier, taken from its `Step N` heading | 2.6 | a number used twice is an invalid verdict | Source Scanner |
+| A stale script is recompiled, never relied on | 2.6, 2.8 | the recorded fingerprint against the current Skill Source, before any other check | Contract Checker |
+| A stale script refuses every invocation | 2.6, 2.8, 3.4 | the script, run from a copy of its directory whose `SKILL.md` has been changed, ends with code 4 and prints nothing to standard output, for introspection and for a run alike | Contract Checker |
+| Nothing waits for a person | 2.9, 4.1 | the script's text holds no call that waits for input, and every run gets nothing as input and a time limit | Contract Checker |
 | Python 3.10+, `click` and type hints | 4.2 | the interpreter, and the script's text | Contract Checker |
-| Introspection is hidden and prints one JSON document in the schema format | 2.4, 2.7 | `--help` lists `--step` but not the flag; the flag's output parses as one document with every required key, Action type and argument `type` | Contract Checker |
-| The metadata lists every Step Action, in source order, and no other | 2.4 | its identifiers against the Skill Source's | Contract Checker |
-| Inputs fit the Action type | 2.5 | no Deterministic Automated step requires an input; every Deterministic Interactive step declares one | Contract Checker |
-| A Cognitive step hands off | 2.7, 2.8 | each one, run alone, prints the handoff message and ends with the handoff code | Contract Checker |
-| A missing input is refused before any work | 2.7, 4.3 | each Interactive step, run without its required inputs, names the missing one and ends with the refusal status | Contract Checker |
-| An identifier that names no step is refused | 2.7, 2.8 | a run with such an identifier ends with the refusal status | Contract Checker |
-| Introspection and refusals write nothing | 2.3, 2.7 | every run happens in an empty place outside the workspace, found still empty after every run but the two stale ones, and the skill's directory is unchanged | Contract Checker |
-| A Deterministic step writes what the skill's step writes | 1.4, 2.3 | the step, run once from the workspace on an input that changes nothing shared, compared with what its source step says it produces | Compiler — observed, then judged |
-| A step run alone finds earlier work in what was persisted | 2.3 | every step of that run is a separate invocation | Compiler |
-| A Deterministic step that runs a program calls it rather than rewriting it | 2.5 | every program in the skill's directory that a Deterministic step of the Skill Source runs is named in the Compiled Script's text; a program kept elsewhere is not checked | Contract Checker |
-| Core work with no program stops compilation | 2.5 | each Deterministic step whose work runs no program is put to a person before anything is written, and the decision is recorded in the Compiled Script | Compiler — decided by a person |
-| The Source Scanner and the Contract Checker keep their command-line contracts | 2.7 | — | *not verified* |
-| Each step's Action type is right | 2.5 | the classification is shown to a person before any code is written; no check proves it | *not verified* |
-| A Cognitive step contains no LLM call | 2.8 | — | *not verified* |
-| A credential is never taken from the command line | 2.3, 4.1 | — | *not verified* |
-| The workspace is resolved from the working directory | 2.3, 4.2 | — | *not verified*: a script that finds its workspace from its own location passes every check whenever the two coincide |
+| Introspection is hidden and prints one JSON document in the schema format | 2.5, 2.8 | `--help` lists `--step` but not the flag; the flag's output parses as one document with every required key, Action type and argument `type` | Contract Checker |
+| The metadata lists every Step Action, in source order, and no other | 2.5 | its identifiers against the Skill Source's | Contract Checker |
+| Inputs fit the Action type | 2.6 | no Deterministic Automated step requires an input; every Deterministic Interactive step declares one | Contract Checker |
+| A Cognitive step hands off | 2.8, 2.9 | each one, run alone, prints the handoff message and ends with the handoff code | Contract Checker |
+| A missing input is refused before any work | 2.8, 4.3 | each Interactive step, run without its required inputs, names the missing one and ends with the refusal status | Contract Checker |
+| An identifier that names no step is refused | 2.8, 2.9 | a run with such an identifier ends with the refusal status | Contract Checker |
+| Introspection and refusals write nothing | 2.4, 2.8 | every run happens in an empty place outside the workspace, found still empty after every run, and the skill's directory is unchanged, as is the stale copy's but for its `SKILL.md` | Contract Checker |
+| A Deterministic step writes what the skill's step writes | 1.4, 2.4 | the step, run once from the workspace on an input that changes nothing shared, compared with what its source step says it produces | Compiler — observed, then judged |
+| A step run alone finds earlier work in what was persisted | 2.4 | every step of that run is a separate invocation | Compiler |
+| A Deterministic step that runs a program calls it rather than rewriting it | 2.6 | every program in the skill's directory that a Deterministic step of the Skill Source runs is named in the Compiled Script's text; a program kept elsewhere is not checked | Contract Checker |
+| Core work with no program stops compilation | 2.6 | each Deterministic step whose work runs no program is put to a person before anything is written, and the decision is recorded in the Compiled Script | Compiler — decided by a person |
+| The Source Scanner and the Contract Checker keep their command-line contracts | 2.8 | — | *not verified* |
+| Each step's Action type is right | 2.6 | the classification is shown to a person before any code is written; no check proves it | *not verified* |
+| A Cognitive step contains no LLM call | 2.9 | — | *not verified* |
+| A credential is never taken from the command line | 2.4, 4.1 | — | *not verified* |
+| The workspace is resolved from the working directory | 2.4, 4.2 | — | *not verified*: a script that finds its workspace from its own location passes every check whenever the two coincide |
 | Each input's `click` type matches its declared `type` | 4.2 | — | *not verified* |
-| The module docstring opens with the description and lists every Step Action | 2.4 | — | *not verified* |
-| The Compiled Script is never edited by hand | 2.3 | — | *not verified*: the fingerprint covers the Skill Source, not the script |
+| The module docstring opens with the description and lists every Step Action | 2.5 | — | *not verified* |
+| The Compiled Script is never edited by hand | 2.4 | — | *not verified*: the fingerprint covers the Skill Source, not the script |
 
 **The rows not verified** are the checks still to be written.
 All but one could be made mechanical — reading the script's text for an LLM client, an option that takes a credential, a path built from the script's own location, an option type that differs from the declared one, or a docstring that does not open with the description, running the Source Scanner and the Contract Checker on sources and scripts of every kind, and recording a fingerprint of the script itself.
@@ -791,12 +764,4 @@ The classification is the exception: it is a judgment, and stays one; it is show
 
 Every place where the programs do what chapter 2 says they should not, each where it was observed and what it costs:
 
-- **The Source Scanner reads a Skill Source twice.**
-  `scan_source.py` reads the text it judges, then reads the file again for the fingerprint, so a change made between the two reads gives the fingerprint of a source other than the one judged, against 2.5.
-  Observed by reading the code, not in a run; it would let a Compiled Script vouch for a source nobody compiled.
-- **The Contract Checker does not look at what the stale runs write.**
-  `check_compiled.py` confirms that the place its runs happen in is still empty, and only then runs the stale copy of the script twice from that same place, so a stale script that wrote there on its way to refusing would pass, although 2.3 has a refusal write nothing.
-  Observed by reading the code, not in a run.
-- **A stale script that does not parse is reported as a failed check.**
-  `check_compiled.py` parses the script before it reads the recorded fingerprint, and ends with `1` when the script does not parse, so a stale script with a syntax error is reported as one to correct, not one to recompile, against 2.7.
-  Observed by reading the code, not in a run.
+None known.

@@ -1,13 +1,13 @@
 # compile-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-02`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
 > [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-02`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-07`  `cb4e585a6fbc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-06`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-06`  `549f2d3ba535`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-12`  `a731ad143960`
-> [[SkillCompiler-RSDC]]  `cited`  `2026-11-12`  `b54ae4462f11`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
+> [[SkillCompiler-RSDC]]  `cited`  `2026-11-18`  `b72916ec6407`
 
 This README.md tells about the parts of the compile-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time the skill runs, it reads all of its SKILL.md, and its compile SOP, [SKILL-Compile.md](references/SKILL-Compile.md).
@@ -29,10 +29,11 @@ This section shows how a run changes its prompt into its outputs.
 It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
 The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record that a subsequent step writes again, and data that has no source.
+Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
-The name of each step is the same as its heading, with its number, thus each reader knows which step a box identifies.
+The name of each step is the same as its heading, with its number.
+Thus, the person or the agent that reads the document knows which step a box identifies.
 The diagram shows only the data that a step reads or writes when it runs.
 It does not show a document that a step only refers to.
 
@@ -68,7 +69,7 @@ flowchart TB
     ANSWERS --> S2
     S2 <--> CS
     S2 --> TABLE
-    PATHS --> S3[["Step 3 - Check the Script Contracts"]]
+    PATHS --> S3[["Step 3 - Check the Compiled Script Contracts"]]
     SRC --> S3
     GUIDE --> S3
     S3 <--> CS
@@ -86,6 +87,7 @@ flowchart TB
     CONFIG --> S3
     ANSWERS --> S0
     CONFIG --> S2
+    CS --> S0
 
     linkStyle 1,7,8,10,11,13,14,19,24,25 stroke:#2563eb,stroke-width:2.5px
 ```
@@ -96,12 +98,13 @@ How to read the diagram:
   The external inputs are `config.yaml`, the Skill Source and the compile SOP, which no step writes.
   The records are the Compiled Script and the target skill's outputs that Step 4's runs write.
   Each step also adds its time and model to the run record, and the diagram does not show this record; the skill writes no step file.
-  A rounded box is a step; a double-edged box is a step that runs a program of the SkillCompiler system — Step 1 the Source Scanner, Step 3 the Contract Checker — whose work SkillCompiler-RSDC §2.3 *Dataflow* draws.
+  A rounded box is a step; a double-edged box is a step that runs a program of the SkillCompiler system — Step 1 the Source Scanner, Step 3 the Contract Checker — whose work the read/write table of SkillCompiler-RSDC §2.4 *Dataflow* gives.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the Answers, and reads the Classification table, the check results and the Result table.
-  The Answers are the user's replies in Step 0 — which skill a name means when it matches under more than one root, the target skill when the prompt names none, and whether to compile one still being revised — and in Step 2: chore, core work or cognitive for each Deterministic step that runs no program, and whether to overwrite an existing Compiled Script.
+  The Answers are the user's replies in Step 0 — which skill a name means when it matches under more than one root, and the target skill when the prompt names none — and in Step 2: chore, core work or cognitive for each Deterministic step that runs no program, and whether to overwrite an existing Compiled Script.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes: Step 2 reads an existing Compiled Script for the decisions its docstring records, and writes the script again; Step 4's runs find the target skill's earlier outputs and write new ones.
   Step 3 and Step 4 also run the Compiled Script, and write it again, whole, when compile SOP Step 3 corrects it.
+  Step 0 reads only whether the Compiled Script is there: a `run step 3` or `run step 4` stops without it.
   A dotted arrow moves no data: it is a sequence, or a change that a person makes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   The Skill Source — whole in Step 2, and in Step 1 through the step inventory and the source fingerprint it yields — and the Answers become the content of the Compiled Script, which Step 3 and Step 4 write again when it is corrected, and Step 4's runs write the target skill's outputs.
@@ -119,7 +122,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
   Decide whether **that** file is one this skill can compile at all — folded into Step 2, the verdict would come from a reading rather than from the Source Scanner.
 - Step 2 - Classify and Compile the Step Actions
   Keep the reading that classifies the steps and writes the script apart from the Source Scanner before it and the Contract Checker after it — merged with Step 1 or Step 3, one step would both run a program and judge by reading, and the program's verdict would no longer stand apart from that reading.
-- Step 3 - Check the Script Contracts
+- Step 3 - Check the Compiled Script Contracts
   Keep the contract checks, which a program makes, apart from Step 4's proof, which needs judgment, and ahead of it: a script that breaks a contract may do anything once it runs in the workspace.
 - Step 4 - Prove the Deterministic Step Actions
   Show that the compiled steps do what the source says — a script can keep every interface contract and still write the wrong report, and only running it against what the source documents shows that.
@@ -138,6 +141,7 @@ Step 0 - Warmup
           compile-skill/scripts/check_compiled.py
           compile-skill/references/SKILL-Compile.md
   checks  that <target>/SKILL.md exists
+  checks  whether <target>/skill.py exists: a run step 3 or 4 stops without it
 
 Step 1 - Validate the Skill Source
   runs    compile-skill/scripts/scan_source.py
@@ -152,7 +156,7 @@ Step 2 - Classify and Compile the Step Actions
   asks    the user, with a menu, about each Deterministic step that runs no program
   writes  <target>/skill.py
 
-Step 3 - Check the Script Contracts
+Step 3 - Check the Compiled Script Contracts
   runs    compile-skill/scripts/check_compiled.py
           ├─ reads config.yaml, from the working directory up, when a path is relative: the workspace root it is read from
           ├─ reads <target>/SKILL.md and <target>/skill.py
@@ -201,8 +205,8 @@ compile-skill/references/SKILL-Compile.md (the compile SOP)
 compile-skill/references/SkillCompiler-RSDC.md (the design document)
  ├─⇄ compile-skill/references/SkillCompiler-RSDC-tw.md: line for line, through the chinese skill
  ├─⇄ compile-skill/scripts/scan_source.py and check_compiled.py: the code keeps what the document says
- ├─▶ common/references/RSDC-Standard.md, DFD.md and the RSDC template of gen-rsdc-skill (its header quote)
- └─ checked by gen-rsdc-skill's check_rsdc.py, alone and with its twin
+ ├─▶ common/references/RSDC-Standard.md, data-types.md and the RSDC template of gen-rsdc-skill (its header quote)
+ └─ checked by the shared common/scripts/check_rsdc.py, alone and with its twin
 
 compile-skill/README.md
  ├─⇄ compile-skill/README-tw.md: line for line, through the chinese skill
@@ -219,8 +223,8 @@ outputs already written
        does not make it stale, so compile it again when the change touches what a Compiled Script must be
 ```
 
-The compile SOP is written from these sections of the design document: §1.4 *System Goals*, §2.1 *Terminology*, §2.2 *Artifact Types*, §2.3 *Dataflow*, §2.4 *Naming and Data Structures*, §2.5 *Derivation Rules*, §2.7 *CLI*, §2.8 *Invariants*, §3.1 *Core Component Responsibilities*, §3.2 *Execution Flow*, §4.1 *Key Development Guidelines*, §4.2 *Implementation Guidelines and Tools*, §4.3 *Safety and Robustness* and §4.4 *Verification Obligations*.
-Its Step 1 to Step 4 are the Compiler's part of §3.2 *Execution Flow*: Classify, Write, the correction that Check contracts or Prove the steps calls for, and the judgment in Prove the steps.
+The compile SOP is written from these sections of the design document: §1.4 *System Goals*, §2.1 *Terminology*, §2.2 *Artifact Types*, §2.4 *Dataflow*, §2.5 *Naming and Data Structures*, §2.6 *Derivation Rules*, §2.8 *CLI*, §2.9 *Invariants*, §3.3 *Core Component Responsibilities*, §3.4 *Execution Flow*, §4.1 *Key Development Guidelines*, §4.2 *Implementation Guidelines and Tools*, §4.3 *Safety and Robustness* and §4.4 *Verification Obligations*.
+Its Step 1 to Step 4 are the Compiler's part of Compile and Verify, which §3.3 *Core Component Responsibilities* gives to the Compiler outside the system: Classify, Write, the correction that Check contracts or Prove the steps calls for, and the judgment in Prove the steps.
 Validate and Check contracts are the Source Scanner's and the Contract Checker's: SKILL.md runs them, as it runs the Compiled Script.
 The header quote of this README.md records the fingerprint of these sections alone, so a change to the rest of the design document, such as its Defects, does not ask for the compile SOP to be read again.
 

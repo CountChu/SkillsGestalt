@@ -1,8 +1,8 @@
 # Home - RSDC
 
-> [[RSDC-Standard]]  `2026-11-02`  `71f2a43590d2`
-> [[DFD]]  `2026-11-02`  `4030d6783acf`
-> [[RSDC-App-tmp]]  `2026-10-18`  `fe18ef9acd6f`
+> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
+> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
+> [[RSDC-App-tmp]]  `2026-11-18`  `4299e32fad27`
 
 - **App**: Home —— 一頁按鈕，reader 可能想用的每一個 app 各一顆；它還能在自己的位址之下，親自提供其中一些 app。
 - **Started with**: `node server.js`
@@ -11,7 +11,7 @@
 # 1. Requirements — "What problem does this solve?"
 
 本章定義這個 app 的目標與它要解決的痛點，以使用者自己的說法來寫，絕不觸及它如何建構：
-不寫 component、函式庫、路由或取自 app 原始碼的識別碼，也不寫從某一次執行中量到的數字。
+不寫 component、函式庫、路由或取自 app 原始碼的 identifier，也不寫從某一次執行中量到的數字。
 指名這個 app 接管的是什麼（即使那是一支程式），以及舊做法讓使用者付出什麼代價，描述的是使用者面對的問題，所以寫在這一章。
 
 ## 1.1 Target Users
@@ -105,7 +105,34 @@ hub 不寫任何 record：它產生的東西，沒有一樣在產生它的那次
 - **Mount failure page** —— 在無法準備好的 mount 的 mount prefix 上回答的頁面：缺的是哪個 app、從哪個目錄缺席、由誰組裝它。
 - **Refusal** —— 對 hub 不願或不能回答的 request 的回答：一個狀態碼，以及用文字寫出的理由。
 
-## 2.3 Dataflow
+## 2.3 System Context
+
+誰使用 app，以及 app 連到它外部的哪些東西：`c4/workspace.dsl` 的 view `SystemContext`。
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: Home"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reader</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Home</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Serves one page of buttons,<br />one for each app, and serves<br />some of those apps under its<br />own address.</div>")
+    style 4 fill:#1168bd,stroke:#0b4884,color:#ffffff
+
+    1-. "<div>Opens the page and chooses an<br />app</div><div style='font-size: 70%'></div>" .->4
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->4
+    4-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end
+```
+
+## 2.4 Dataflow
 
 資料如何在 app 的活動之間移動：有哪些 stage、每個 stage 讀取與寫入什麼、每一份資料由誰寫入、誰可以讀，以及資料本身強加了什麼順序。
 hub 有以下各 stage：
@@ -117,64 +144,35 @@ hub 有以下各 stage：
 
 Prepare the mounts 在 hub 回答任何東西之前執行一次；之後每個 request 最多執行其他三個中的一個，也就是它的路徑所選中的那一個，而沒有任何一個接手的 request 會被拒絕。
 
-### DFD
+### Read/Write Table
 
-```mermaid
-flowchart TB
-    READER{{"reader"}}
-    CLIENT{{"client"}}
-    ASSEMBLER{{"assembler"}}
-    MOUNTED{{"mounted app"}}
-    CONF[/"App config"/]
-    MODULE[/"Mount module"/]
-    REQ>"request"]
-    PREP>"Prepared mounts"]
-    FWD>"Delegated request"]
-    ANSWER>"Mounted answer"]
-    FAIL>"Mount failure page"]
-    PAGE>"Hub page"]
-    HEALTH>"Health answer"]
-    S1(["Prepare the mounts"])
-    S2(["Delegate to a mount"])
-    S3(["Render the page"])
-    S4(["Report health"])
-    ASSEMBLER -.-> CONF
-    CONF --> S1
-    MODULE --> S1
-    S1 --> PREP
-    READER --> REQ
-    CLIENT --> REQ
-    REQ --> S2
-    PREP --> S2
-    S2 --> FWD
-    FWD --> MOUNTED
-    MOUNTED --> ANSWER
-    ANSWER --> READER
-    S2 --> FAIL
-    FAIL --> READER
-    REQ --> S3
-    CONF --> S3
-    S3 --> PAGE
-    PAGE --> READER
-    REQ --> S4
-    CONF --> S4
-    PREP --> S4
-    S4 --> HEALTH
-    HEALTH --> CLIENT
-```
+每一列是一份資料；這張表是唯一說出每個 stage 讀寫什麼、每一份資料由誰寫入、由誰讀取，以及它屬於哪一種的地方；沒有任何圖再說一次。
 
-圖的讀法：
+- **Type** —— external input、one-run data 或 record，如 2.2 所定義。
+- **Written by** —— 寫入它的每個 stage 或 role；external input 沒有寫入者，以手動修改它的 role 寫在括號裡。
+- **Made from** —— 只用於 record：本身被寫進 record、或被轉成 record 內容的資料；它的寫入者會讀取這裡列出的每一份資料。
+  只決定寫入者怎麼做的資料，例如 App config，不列在這裡。
+- **Read by** —— 讀取它的每個 stage 或 role；讀取一份 record 也寫入它的 stage 兩欄都有，表示它輪流修改這份 record。
 
-- **平行四邊形** —— external input：App config 與 Mount module。
-- **旗形** —— one-run data：request 與 outcome，在這裡是 Hub page、Health answer、Mounted answer 與 Mount failure page；以及在 stage 與 role 之間傳遞的東西：Prepared mounts 與 Delegated request。
-- **圓角框** —— stage。
-- **六角形** —— app 外部的 role：reader，提供 request 並讀取 Hub page、Mounted answer 或 Mount failure page；client，提供 request 並讀取 Health answer；assembler，寫入 App config；以及 mounted app，讀取 Delegated request 並提供 Mounted answer。
-- **黑色實線** —— 不會超出所到達之 stage 或 role 的資料：在這裡是每一份資料，因為沒有東西被寫進 record，所以圖上沒有圓柱，也沒有藍色箭頭。
-- **虛線** —— 不承載資料：表示順序，或從 app 外部做出的變更；在這裡是 assembler 對 App config 的寫入。
+| Data | Type | Written by | Made from | Read by |
+|---|---|---|---|---|
+| App config | external input | (assembler) | — | Prepare the mounts, Render the page, Report health |
+| Mount module | external input | — | — | Prepare the mounts |
+| request | one-run data | reader, client | — | Delegate to a mount, Render the page, Report health |
+| Prepared mounts | one-run data | Prepare the mounts | — | Delegate to a mount, Report health |
+| Delegated request | one-run data | Delegate to a mount | — | mounted app |
+| Mounted answer | one-run data | mounted app | — | reader |
+| Mount failure page | one-run data | Delegate to a mount | — | reader |
+| Hub page | one-run data | Render the page | — | reader |
+| Health answer | one-run data | Report health | — | client |
+| Refusal | one-run data | Delegate to a mount, Render the page | — | reader, client |
+
+app 外部的 role：reader，提供 request 並讀取 Hub page、Mounted answer、Mount failure page 或 Refusal；client，提供 request 並讀取 Health answer 或 Refusal；assembler，手動寫入 App config；以及 mounted app，讀取 Delegated request 並提供 Mounted answer。
+hub 不寫任何 record，所以沒有一列是 record。
 
 ### Data Read/Write Rules
 
-圖畫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
+表寫不出來的資料性質——凡適用者，是否整份寫入、寫入後是否唯讀、由誰刪除：
 
 - **external input** 不由任何 stage 寫入；讀取它們的每個 stage 都只讀不寫。
 - **App config** 在 Render the page 回答的每一個 request 都會被它讀取，因此對 link list 的修改，在下一個 request 就會反映到 Hub page。
@@ -208,7 +206,7 @@ flowchart TB
   hub 從未被交到手上的失敗——之後某個 tick 上的 throw，或 handler 啟動了卻從未回傳的 promise——會被記錄並撐過去，絕不歸咎於任何 mount，因為它所屬的 request 早已回答完畢。
 - **Re-entering midway** —— 沒有任何東西會從中途重新進入：每個 request 都從它的路徑開始，而 Prepared mounts 只在 hub 再次啟動時才會改變。
 
-## 2.4 Naming and Data Structures
+## 2.5 Naming and Data Structures
 
 app 寫出或讀取的資料如何命名與配置。
 
@@ -239,7 +237,7 @@ Health answer 的欄位：
 | `mounts` | 每個 mount 一個物件：`prefix`、`label`、`ok`——是否已準備好——以及 `error`，沒有準備好時的原因 |
 | `assembledAt` | App config 的 `assembledAt` |
 
-## 2.5 Config Schemas
+## 2.6 Config Schemas
 
 app 的設定檔必須包含的欄位，以及欄位之間的限制。
 app 只讀它自己的 `app.config.json`，不讀其他設定檔。
@@ -273,7 +271,7 @@ assembler 依一份經過審查的登錄表寫入 mount 的 `appDir` 與 `skill`
 沒有 mount 的 hub 可以整個搬走；有 mount 的 hub，只能連同它所掛載的那些目錄一起搬。
 改把每個 mounted app 複製進 hub，會產生靜默變成 stale 的副本，而一份 stale 的副本，遠比一個解析不了的路徑難看出來。
 
-## 2.6 Derivation Rules
+## 2.7 Derivation Rules
 
 app 並非直接觀察而來的每個值如何推導。
 
@@ -289,7 +287,7 @@ app 並非直接觀察而來的每個值如何推導。
 - 絕不是去探測某個連結是否有回應：hub 無法知道 reader 是怎麼來到這一頁的，而同一份 link list 也可能直接從檔案打開，在那裡這樣的連結是可以用的。
 - 它由 Health answer 回報，也在搭建 hub 時回報，絕不出現在 Hub page 上。
 
-## 2.7 Presentation Contract
+## 2.8 Presentation Contract
 
 什麼可以被顯示、顯示給誰、使用者必須能夠啟動哪些動作，以及所見與所為是否一致。
 抵達 hub 的每一個人都看得到它的全部：它不問任何人是誰，除了它的設定之外什麼都不顯示。
@@ -344,9 +342,9 @@ app 並非直接觀察而來的每個值如何推導。
    `--host` 會放寬它，而啟動時印出的幾行，會告訴讀那個主控台的人：hub 可以從其他機器抵達。
    mount 會繼承它：放寬 hub，就等於放寬掛在它上面的一切。
 
-## 2.8 HTTP API
+## 2.9 HTTP API
 
-caller 可以透過 HTTP 呼叫的每一條路由——頁面、AI agent、script——以及每次呼叫執行 2.3 的哪些 stage。
+caller 可以透過 HTTP 呼叫的每一條路由——頁面、AI agent、script——以及每次呼叫執行 2.4 的哪些 stage。
 
 caller 只透過這些路由接觸 hub，絕不 import 它的模組，也不讀它的檔案。
 
@@ -381,7 +379,7 @@ caller 只透過這些路由接觸 hub，絕不 import 它的模組，也不讀�
 - **一個前綴、一個 mount** —— 已經被較早的 mount 佔用的 mount prefix，會對較晚的那一個拒絕，並把它回報為未準備好。
 - **request 裡的路徑碰不到檔案系統** —— 樣式表依固定的名稱讀取，而 mount prefix 是與已設定的清單比對，絕不從 request 拼出來。
 
-## 2.9 Mountable Handler
+## 2.10 Mountable Handler
 
 一個 hub 如何提供這個 app：它 require `app.js`，並在啟動時呼叫 `createApp(options)` 一次。
 這個 hub 就是提供者，沒有任何東西掛載它，所以本節從 hub 這一側陳述這份契約：hub 對它所掛載的每一個 app 有什麼要求。
@@ -410,7 +408,7 @@ hub 不會掩飾第二項：它要靠觀察 mounted app 的頁面來證明，絕
 
 hub 無法準備一個 mount 時——目錄裡沒有 `app.js`、沒有匯出 `createApp`、handler 不是函式，或準備時發生 throw 或 reject——那個 mount 就不會被準備好：它的前綴以 Mount failure page 回答，Health answer 給出原因，而 hub 與其他每一個 mount 照常回應。
 
-## 2.10 Invariants
+## 2.11 Invariants
 
 在每一個 stage、每一條路由都成立、沒有例外的規則：
 
@@ -442,31 +440,110 @@ hub 無法準備一個 mount 時——目錄裡沒有 `app.js`、沒有匯出 `c
 
 | Goal | Carried by |
 |---|---|
-| 一頁、一個位址 | 2.7 一個頁面；2.8 Hub page |
-| 連結是設定，絕不是程式碼 | 2.5 `links`；2.7 按鈕恰恰就是 link list 的各筆 |
-| hub 本身也是設定 | 2.5；Invariants，App config 是區分這個 hub 與那個 hub 的唯一東西 |
-| 按鈕不能用時，絕不宣稱它能用 | 2.6 The dead count；2.7 每個連結的呈現都一模一樣、一個 app 不在的 mount |
+| 一頁、一個位址 | 2.8 一個頁面；2.9 Hub page |
+| 連結是設定，絕不是程式碼 | 2.6 `links`；2.8 按鈕恰恰就是 link list 的各筆 |
+| hub 本身也是設定 | 2.6；Invariants，App config 是區分這個 hub 與那個 hub 的唯一東西 |
+| 按鈕不能用時，絕不宣稱它能用 | 2.7 The dead count；2.8 每個連結的呈現都一模一樣、一個 app 不在的 mount |
 | 什麼都不必安裝 | Invariants，hub 除了自己的設定之外什麼都不讀 |
-| 預設最小暴露 | 2.7 問題 8；Invariants，預設最小暴露 |
-| app 可以由 hub 親自提供 | 2.3 Delegate to a mount；2.8 Guards；2.9 Mountable Handler；Invariants，mounted app 的失敗留在它自己的 mount 之內、掛載在兩個方向上都是加法 |
+| 預設最小暴露 | 2.8 問題 8；Invariants，預設最小暴露 |
+| app 可以由 hub 親自提供 | 2.4 Delegate to a mount；2.9 Guards；2.10 Mountable Handler；Invariants，mounted app 的失敗留在它自己的 mount 之內、掛載在兩個方向上都是加法 |
 
 # 3. Design — "How is the system structured?"
 
-本章描述 app 如何被建構出來以遵守第 2 章：它的 component、每個 component 如何完成工作、檔案放在哪裡，以及每項 capability 呈現給使用者的形式。
+本章描述 app 如何被建構出來以遵守第 2 章：它的 container 與 component、每個 component 如何完成工作、檔案放在哪裡，以及每項 capability 呈現給使用者的形式。
 
-## 3.1 Core Component Responsibilities
+## 3.1 Containers
 
-每個 component 一條，寫出它的檔案、它執行 2.3 的哪些 stage、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
-2.3 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+app 的執行環境與資料檔，以及誰使用它們：`c4/workspace.dsl` 的 view `Containers`。
 
-- **Hub server**，檔案 `server.js` —— 執行 2.3 的 Prepare the mounts、Delegate to a mount、Render the page 與 Report health。
-  它唯一的工作：從 App config 與 Prepared mounts 回答 2.8 的每一條路由，並擁有位址——綁定它，並說明它暴露到什麼程度。
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: Home"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Reader</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page of buttons in the<br />browser, with its style<br />sheet.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The server that renders the<br />page, answers the health<br />check and delegates to the<br />mounts.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port and the<br />link list of the hub.</div>")]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Asks for the page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->6
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->6
+    6-. "<div>Reads the title, the port and<br />the link list</div><div style='font-size: 70%'>[File read]</div>" .->8
+    6-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+    1-. "<div>Opens the page and chooses an<br />app</div><div style='font-size: 70%'></div>" .->5
+
+  end
+```
+
+## 3.2 Components
+
+每個有 component 的 container 的 component；沒有 component 的 container，例如資料檔，在這裡沒有 view。
+
+### Node server
+
+view `Components-node`。
+
+```mermaid
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: Home - Node server"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Client</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A script or an agent that<br />asks the hub whether it is<br />up.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Another app whose app.js the<br />hub requires and hands every<br />request under its prefix.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["Home"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 6 ["Node server"]
+        style 6 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        7("<div style='font-weight: bold'>Hub server</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Renders the page from the<br />link list, answers /healthz<br />and hands a mount prefix to<br />its app.</div>")
+        style 7 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page of buttons in the<br />browser, with its style<br />sheet.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      8[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port and the<br />link list of the hub.</div>")]
+      style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Asks for the page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    2-. "<div>Asks whether the hub is up</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    7-. "<div>Reads the title, the port and<br />the link list</div><div style='font-size: 70%'>[File read]</div>" .->8
+    7-. "<div>Requires its app.js and hands<br />it each request under its<br />prefix</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end
+```
+
+## 3.3 Core Component Responsibilities
+
+每個 component 一條，寫出它的檔案、它執行 2.4 的哪些 stage、它唯一的工作與它的邊界：跨越邊界的一次修改，就是對兩個 component 的修改。
+2.4 的每一個 stage 都由其中一個執行；沒有任何 component 執行的 stage，是沒有人實作的活動。
+
+- **Hub server**，檔案 `server.js` —— 執行 2.4 的 Prepare the mounts、Delegate to a mount、Render the page 與 Report health，畫在 3.2 的 view `Components-node` 中。
+  它唯一的工作：從 App config 與 Prepared mounts 回答 2.9 的每一條路由，並擁有位址——綁定它，並說明它暴露到什麼程度。
   它的邊界：在這裡做出的、關於頁面外觀的決定，就是第二個得去改的地方；而讀取 request 所指名檔案的路由，等於把檔案系統開放給網路。
-- **Stylesheet**，檔案 `public/app.css` —— 不執行 2.3 的任何 stage。
-  它唯一的工作：Hub page 看起來的樣子。
-  它的邊界：寫在這裡、說明頁面做什麼而不是看起來怎樣的規則，是 Hub server 不會遵守的規則。
-
-它們如何互動：Hub server 渲染 Hub page，頁面以相對於自己的位址載入 Stylesheet，而瀏覽器要求時，Hub server 提供 Stylesheet。
+它們如何互動：Hub server 渲染 Hub page，頁面以相對於自己的位址載入 Stylesheet，也就是檔案 `public/app.css`，而瀏覽器要求時，Hub server 提供 Stylesheet。
+Stylesheet 不是 component：它不執行任何 stage，只決定 Hub page 看起來的樣子；寫在那裡、說明頁面做什麼而不是看起來怎樣的規則，是 Hub server 不會遵守的規則。
 頁面不是第三個 component：它沒有自己的行為，是 Hub server 的輸出。
 被掛載的 app 也不是這個 system 的元件：它是另一個 system，只是透過這一個抵達。
 
@@ -475,37 +552,38 @@ hub 無法準備一個 mount 時——目錄裡沒有 `app.js`、沒有匯出 `c
 Hub server 處理路由、渲染 link list、提供 Stylesheet、給出 Health answer，並載入與委派給 mounted app；它不啟動任何 process，也不對任何 app 的領域做任何決定。
 換掉一個 mounted app，改變的是透過 hub 抵達的東西，絕不是 hub 本身。
 
-## 3.2 Execution Flow
+## 3.4 Execution Flow
 
-3.1 的每一個 component 在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括實作自己選擇、而非資料強制的分支、重試、平行處理與順序。
-需要畫圖時，以 DFD 的記法繪製。
+3.3 的每一個 component 在運行時如何完成工作：它的 step 依序寫出，用程式碼裡的名稱，包括實作自己選擇、而非資料強制的分支、重試、平行處理與順序。
+使用者能啟動的每一個流程，它的呼叫順序是 `c4/workspace.dsl` 的一個 dynamic view。
 這裡引用第 2 章的規則，絕不重述。
+
+| Flow the user can start | Dynamic view |
+|---|---|
+| 開啟 link list 上的一個 app，包括掛載的 app | `Dynamic-server-mount` |
+| 從 Mount failure page 回到 hub | `Dynamic-server-load` |
 
 ### Hub server
 
-1. 只要 `server.js` 被啟動，`main` 就會執行；沒有任何東西 require 這個 hub，因為沒有任何東西掛載它（2.9）。
-2. `resolveOptions` 透過 `parseArgs` 取得 `--port`、`--host` 與 `--title`，再由 `readAppConfig` 讀取 `server.js` 旁邊的 `app.config.json`，並檢查 2.5 的每一個欄位。
-   違反 schema 的檔案會被逐項回報，`main` 什麼都不啟動：process 以 2 結束（2.5）。
-   否則 port 與標題用參數的，沒有參數才用檔案的；host 用參數的，否則是 loopback（2.10）。
-3. `prepareMounts` 執行 Prepare the mounts：對每一筆帶有 `mount` 的 link entry，`mountPrefix` 從它的 `href` 取出 mount prefix（2.6）；缺少前綴、是 hub 自己的路由之一，或已被佔用的，都會被拒絕（2.8，Guards）；接著 require 目錄裡的 `app.js`，以 `mountedAt` 呼叫 `createApp` 並等待它（2.9）。
+1. 只要 `server.js` 被啟動，`main` 就會執行；沒有任何東西 require 這個 hub，因為沒有任何東西掛載它（2.10）。
+2. `resolveOptions` 透過 `parseArgs` 取得 `--port`、`--host` 與 `--title`，再由 `readAppConfig` 讀取 `server.js` 旁邊的 `app.config.json`，並檢查 2.6 的每一個欄位。
+   違反 schema 的檔案會被逐項回報，`main` 什麼都不啟動：process 以 2 結束（2.6）。
+   否則 port 與標題用參數的，沒有參數才用檔案的；host 用參數的，否則是 loopback（2.11）。
+3. `prepareMounts` 執行 Prepare the mounts：對每一筆帶有 `mount` 的 link entry，`mountPrefix` 從它的 `href` 取出 mount prefix（2.7）；缺少前綴、是 hub 自己的路由之一，或已被佔用的，都會被拒絕（2.9，Guards）；接著 require 目錄裡的 `app.js`，以 `mountedAt` 呼叫 `createApp` 並等待它（2.10）。
    被拒絕或失敗時保留原因，那個 mount 維持未準備好。
 4. Prepared mounts 依前綴由長到短排序。
-5. 對每一個 request，`matchMount` 找出路徑落在其 mount prefix 之下的那個 mount，先於 hub 自己的路由考慮（2.3，Order Imposed by the Data）。
+5. 對每一個 request，`matchMount` 找出路徑落在其 mount prefix 之下的那個 mount，先於 hub 自己的路由考慮（2.4，Order Imposed by the Data）。
 6. `delegate` 對沒有 handler 的 mount，以 `renderMountFailure` 產生的 Mount failure page 回答；對少了結尾斜線的前綴，以 308 回答；否則剝掉前綴、保留 query，並呼叫 handler。
-   一次 throw，或 handler 回傳的 promise 被 reject，會交給 `mountFailed`，它以 502 回答，或在回答已經開始時關閉連線（2.3，Exception Paths）。
-7. `/` 與 `/index.html` 會再執行一次 `readAppConfig`，並以 `renderPage` 依剛讀到的標題與 link list 回答，或以 500 回答 `describeProblems` 指名的問題（2.3，Exception Paths）。
+   一次 throw，或 handler 回傳的 promise 被 reject，會交給 `mountFailed`，它以 502 回答，或在回答已經開始時關閉連線（2.4，Exception Paths）。
+7. `/` 與 `/index.html` 會再執行一次 `readAppConfig`，並以 `renderPage` 依剛讀到的標題與 link list 回答，或以 500 回答 `describeProblems` 指名的問題（2.4，Exception Paths）。
    按鈕由 `renderButtons` 產生，每一個值都經過 `esc`。
-8. `/app.css` 依固定名稱從 `public/` 讀取；`/healthz` 依解析出的選項與 Prepared mounts 回答，`dead` 以 `schemeOf` 計數（2.6）；其餘一律 404。
-9. port 已被佔用時會回報，process 以 3 結束（2.10）。
-10. 開始 listen 之後，它安裝 handler，記錄未被接住的例外與未被處理的 rejection，並讓 hub 繼續回應（2.10）。
+8. `/app.css` 依固定名稱從 `public/` 讀取；`/healthz` 依解析出的選項與 Prepared mounts 回答，`dead` 以 `schemeOf` 計數（2.7）；其餘一律 404。
+9. port 已被佔用時會回報，process 以 3 結束（2.11）。
+10. 開始 listen 之後，它安裝 handler，記錄未被接住的例外與未被處理的 rejection，並讓 hub 繼續回應（2.11）。
     開始 listen 之前，失敗仍然大聲：那時還沒有東西需要保持存活。
-11. 接著它印出標題、每一個連結與 dead link 的數量、每一個 mount 及其是否已準備好、所提供的位址，以及它暴露到什麼程度（2.7，問題 8）。
+11. 接著它印出標題、每一個連結與 dead link 的數量、每一個 mount 及其是否已準備好、所提供的位址，以及它暴露到什麼程度（2.8，問題 8）。
 
-### Stylesheet
-
-1. 每次有對 `/app.css` 的 request，就從 `public/app.css` 整份讀出，它沒有自己的 step。
-
-## 3.3 Directory Structure
+## 3.5 Directory Structure
 
 app 的檔案實際放在哪裡，以及它們分層的邏輯。
 hub 的檔案放在它的根目錄，以及 `public/` 與 `docs/` 之下：Hub server 與它的設定在根目錄，瀏覽器載入的東西在 `public/` 之下，而設計文件在 `docs/` 之下，hub 從不讀它們。
@@ -517,26 +595,27 @@ hub 的檔案放在它的根目錄，以及 `public/` 與 `docs/` 之下：Hub s
 - `start.cmd` —— 一行的啟動程式，在 Windows 上啟動 Hub server。
 - `README.txt` —— hub 需要什麼，以及如何執行它。
 - `docs/` —— 本設計文件與頁面的元素清單，各附它的 twin。
+- `docs/c4/` —— 本文件所嵌入之 view 的 C4 model：`workspace.dsl` 與 `views/`。
 
 這個目錄也放著搭建它的 skill 對 hub 生命週期的紀錄；hub 從不讀它。
 mount 不在這裡增加任何檔案：mounted app 留在它被組裝的地方、並從那裡被載入，所以不論 hub 提供幾個 app，這個配置都成立。
 每一個 hub 都是同一個配置；兩個 hub 的差別，在於它們的 `app.config.json`，以及它們各自的 `docs/` 此後分歧成什麼樣子。
 
 **什麼可以搬動，搬動的代價是什麼。**
-有 mount 的 hub，只能連同它所掛載的那些目錄一起搬，因為每一個 `appDir` 都是絕對路徑（2.5）。
+有 mount 的 hub，只能連同它所掛載的那些目錄一起搬，因為每一個 `appDir` 都是絕對路徑（2.6）。
 搬動一個 mounted app 的代價是它的 mount：在它的 `appDir` 重新寫入之前，hub 會把它回報為未準備好。
-沒有 mount 時，這個資料夾可以整個複製到別處、不經修改就能執行，因為 app 只讀 2.5 的 `app.config.json`，並把每一條路徑都相對於它自己的目錄解析。
+沒有 mount 時，這個資料夾可以整個複製到別處、不經修改就能執行，因為 app 只讀 2.6 的 `app.config.json`，並把每一條路徑都相對於它自己的目錄解析。
 
-## 3.4 Presentation Form
+## 3.6 Presentation Form
 
-2.7 裡的每一條「使用者必須能夠……」：提供它的 component、它呈現給人的形式——控制項、頁面、捷徑，以及有幾個——還有使用者實際認得它的名稱。
+2.8 裡的每一條「使用者必須能夠……」：提供它的 component、它呈現給人的形式——控制項、頁面、捷徑，以及有幾個——還有使用者實際認得它的名稱。
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
 | 打開 link list 上的一個 app，mounted app 也包括在內 | Hub server | link list 的每一筆各一顆按鈕，依它的順序 | 那一筆的標籤 |
 | 從一個不在的 mount 回到 hub | Hub server | Mount failure page 上的一個連結 | Back to，後面接著 hub 的標題 |
 
-每一列都是 2.7 問題 2 的一個流程，而 reader 能啟動的每一個流程都有一列。
+每一列都是 2.8 問題 2 的一個流程，而 reader 能啟動的每一個流程都有一列。
 Health answer 是給 client 用的，在頁面上沒有入口；新增或掛載一個 app 是 assembler 的事，也沒有入口。
 
 # 4. Coding — "How should the code be written?"
@@ -546,15 +625,15 @@ Health answer 是給 client 用的，在頁面上沒有入口；新增或掛載�
 ## 4.1 Key Development Guidelines
 
 - **由設定驅動：Hub server 或 Stylesheet 裡不寫任何 host、port、標題或位址，也不寫任何 hub 的名字。**
-  程式碼分不出它正在提供哪一個 hub，而這正是重點（2.10）。
+  程式碼分不出它正在提供哪一個 hub，而這正是重點（2.11）。
 - **輸入值沒有預設值：App config 缺少的欄位會被回報為缺少，絕不會被補上。**
-  否則缺少 port 的 hub，會在一個沒有人選的 port 上回應，而沒有任何東西說明用了替代值（2.5）。
+  否則缺少 port 的 hub，會在一個沒有人選的 port 上回應，而沒有任何東西說明用了替代值（2.6）。
 - **mount 是被載入，不是被啟動。**
-  hub require mounted app 的 `app.js` 並呼叫它的 factory；它絕不另外產生第二個 process，也絕不啟動那個 app 自己的伺服器，所以 hub 始終是一個 process、一個 port、一樣要停的東西（2.9）。
+  hub require mounted app 的 `app.js` 並呼叫它的 factory；它絕不另外產生第二個 process，也絕不啟動那個 app 自己的伺服器，所以 hub 始終是一個 process、一個 port、一樣要停的東西（2.10）。
 - **Hub page 發出的每一個位址都相對於頁面：`./app.css`，絕不是 `/app.css`。**
   Mount failure page 是例外：它在前綴之下的任何深度都會回答，所以它以 `/` 連回 hub，並把樣式寫在頁面裡，因為沒有任何一個指向 Stylesheet 的相對位址，在每一個深度都正確。
 - **啟動時大聲失敗，之後就地失敗。**
-  格式錯誤的 App config 會讓 hub 停下，並以訊息指明哪裡錯了；port 被佔用也會讓它停下（2.5、2.10）。
+  格式錯誤的 App config 會讓 hub 停下，並以訊息指明哪裡錯了；port 被佔用也會讓它停下（2.6、2.11）。
   hub 開始 listen 之後，無法準備好的 mount 只會讓它自己停下，並在它自己的前綴上說明，因為一個沒有被組裝的 app，不是扣住其他按鈕的理由。
 - **兩份設計文件互不指名，兩個方向都是。**
   本文件與頁面的元素清單各自說明自己的範圍，所以哪一份都可以先讀，而且另一份重新編號時，這一份也不會變成 stale。
@@ -576,11 +655,11 @@ Health answer 是給 client 用的，在頁面上沒有入口；新增或掛載�
 - **每一個抵達頁面的值都要經過跳脫，兩種引號都包括在內。**
   `&`、`<`、`>`、`"` 與 `'` 在一個值成為 markup 的地方跳脫一次，而不是因為它是設定就被信任：一個值除了落在文字裡，也會落在屬性裡，沒跳脫，它就會從自己所在的屬性裡逃出來。
 - **Stylesheet 依它固定的名稱讀取，絕不從 request 的路徑拼接任何東西。**
-  否則一個刻意構造的路徑，就能抵達 App config 或文件（2.10）。
+  否則一個刻意構造的路徑，就能抵達 App config 或文件（2.11）。
 - **mount prefix 是與已設定的清單比對，絕不從 request 拼出來。**
-  否則一個 request 就能選擇一個目錄（2.10）。
+  否則一個 request 就能選擇一個目錄（2.11）。
 - **mounted app 的 throw、rejection 與未被接住的失敗，都由 hub 接住。**
-  否則一個 app 的失敗會結束 process，連同其他每一個 mount（2.10）。
+  否則一個 app 的失敗會結束 process，連同其他每一個 mount（2.11）。
 - **綁定到 loopback 以外時，hub 啟動時會宣告。**
   啟動它的人會知道，每一個 mounted app 都隨之暴露出去。
 
@@ -590,32 +669,32 @@ Health answer 是給 client 用的，在頁面上沒有入口；新增或掛載�
 
 - **瀏覽器在以 `http` 提供的頁面上擋下 `file://` 連結，而且什麼都不說。**
   在一份以 `http` 提供的靜態連結清單上遇過：它的 `file://` 按鈕點了沒有反應，看起來卻跟能用的那些一模一樣。
-  hub 把這樣的連結呈現得跟其他每一個一樣，並在 Health answer 裡計數（2.7），而不是在一個標示到了別處就成為謊言的頁面上標示它。
+  hub 把這樣的連結呈現得跟其他每一個一樣，並在 Health answer 裡計數（2.8），而不是在一個標示到了別處就成為謊言的頁面上標示它。
 
 ## 4.5 Verification Obligations
 
-本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.1 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
+本文件陳述的每一條規則、如何證明它成立，以及由誰證明；3.3 的每一個 component 都至少在一列中被指名，因為沒有任何一列證明的 component，無從證明它能運作。
 規則要在其行為被觀察到之後才算證明成立，而不是在讀過負責產生它的程式碼之後。
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| App config 缺少或壞掉時，hub 在 listen 之前就停下，指名每一個問題，並以 2 結束；參數不代替檔案缺少的欄位 | 2.5 | 2026-11-02，複本以七個檔案啟動——沒有 `port`；沒有 `port`，但有 `--port`；沒有 `title`，但有 `--title`；沒有 `links` 也沒有 `assembledAt`；`port` 是文字而 `links` 不是清單；不是 JSON 的檔案；以及沒有檔案——每一次都以 2 結束、指名每一個問題，而且從未 listen；每一項在補上欄位的舊程式上都會失敗 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| 對 App config 的修改在下一個 request 就會反映到頁面，而 hub 執行中壞掉的檔案只讓頁面被拒絕 | 2.3；2.7 | 2026-11-02，在執行中的複本的檔案裡新增一個標題與一顆按鈕，下一個 request 頁面上就有；接著檔案壞掉、再缺少 `title`，頁面都以 500 回答並指名問題，而 `/healthz` 照常回答；在只讀一次檔案的舊程式上會失敗 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| 按鈕與 App config 相符 | 2.7 | 2026-11-02，頁面的 8 個錨點依序與 App config 的標籤與 href 比對 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| App config 缺少或壞掉時，hub 在 listen 之前就停下，指名每一個問題，並以 2 結束；參數不代替檔案缺少的欄位 | 2.6 | 2026-11-02，複本以七個檔案啟動——沒有 `port`；沒有 `port`，但有 `--port`；沒有 `title`，但有 `--title`；沒有 `links` 也沒有 `assembledAt`；`port` 是文字而 `links` 不是清單；不是 JSON 的檔案；以及沒有檔案——每一次都以 2 結束、指名每一個問題，而且從未 listen；每一項在補上欄位的舊程式上都會失敗 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| 對 App config 的修改在下一個 request 就會反映到頁面，而 hub 執行中壞掉的檔案只讓頁面被拒絕 | 2.4；2.8 | 2026-11-02，在執行中的複本的檔案裡新增一個標題與一顆按鈕，下一個 request 頁面上就有；接著檔案壞掉、再缺少 `title`，頁面都以 500 回答並指名問題，而 `/healthz` 照常回答；在只讀一次檔案的舊程式上會失敗 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| 按鈕與 App config 相符 | 2.8 | 2026-11-02，頁面的 8 個錨點依序與 App config 的標籤與 href 比對 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
 | 設定文字不會變成 markup | 4.3 | 2026-11-02，帶有 `<script>` 的標籤、帶有雙引號的 href，以及帶有 `</a>` 與 `'` 的 note：頁面恰好有 8 個錨點、沒有 script，每一個值都經過跳脫 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| Hub page 自給自足，除了 Stylesheet 之外什麼都不載入 | 2.7；4.1 | 2026-11-02，頁面除了按鈕之外唯一的參照是 `./app.css`，而且不含 script | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| dead link 的數量在 Health answer 裡，不在頁面上 | 2.6；2.7 | 2026-11-02，`/healthz` 對那唯一一筆 `file://` 給出 `dead` 1，而頁面沒有標示它 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| hub 從它自己的目錄執行 | 3.3 | 2026-11-02，複本從它自己的目錄啟動並回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| Hub server 沒有被特化成某一個 hub 專用 | 2.10；4.1 | 2026-11-02，同一份原始碼提供第二份 App config，有它自己的標題與它唯一的按鈕 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 在它的前綴之下回答 | 2.8；2.9 | 2026-11-02，掛在 `/ok` 的 app 回答了 `/ok/`，收到的 `mountedAt` 是 `/ok` | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| 前綴在 app 看到之前就被剝掉 | 2.8 | 2026-11-02，`/ok/a/b?q=1` 以 `/a/b?q=1` 抵達 app | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| 少了結尾斜線的前綴抵達的是 mount，而不是它的上一層 | 2.8 Guards | 2026-11-02，`/ok?q=1` 以 308 轉址到 `/ok/?q=1` | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| 缺席的 mount 不會弄壞 hub | 2.9；2.10 | 2026-11-02，指向沒有 `app.js` 的目錄的 mount 以 503 回答並指名它的 owner skill，之後另一個 mount 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 的 throw 留在它的 mount 之內 | 2.3；2.10 | 2026-11-02，會 throw 的 handler 以 502 回答，之後 `/healthz` 與另一個 mount 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 被 reject 的 promise 留在它的 mount 之內 | 2.3；2.10 | 2026-11-02，回傳被 reject 的 promise 的 handler 以 502 回答，之後 `/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 的 floating throw 不會致命 | 2.10 | 2026-11-02，一個回答後又在之後的 tick 上 throw 的 handler，process 仍然活著，`/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 被遺忘的 rejection 不會致命 | 2.10 | 2026-11-02，一個回答後留下一個從未回傳、被 reject 的 promise 的 handler，process 仍然活著，`/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
-| mounted app 不發出任何絕對位址 | 2.9 | — | *not verified*：hub 無法強制這一項，也還沒有讀過任何 mounted app 的頁面來找它 |
+| Hub page 自給自足，除了 Stylesheet 之外什麼都不載入 | 2.8；4.1 | 2026-11-02，頁面除了按鈕之外唯一的參照是 `./app.css`，而且不含 script | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| dead link 的數量在 Health answer 裡，不在頁面上 | 2.7；2.8 | 2026-11-02，`/healthz` 對那唯一一筆 `file://` 給出 `dead` 1，而頁面沒有標示它 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| hub 從它自己的目錄執行 | 3.5 | 2026-11-02，複本從它自己的目錄啟動並回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| Hub server 沒有被特化成某一個 hub 專用 | 2.11；4.1 | 2026-11-02，同一份原始碼提供第二份 App config，有它自己的標題與它唯一的按鈕 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 在它的前綴之下回答 | 2.9；2.10 | 2026-11-02，掛在 `/ok` 的 app 回答了 `/ok/`，收到的 `mountedAt` 是 `/ok` | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| 前綴在 app 看到之前就被剝掉 | 2.9 | 2026-11-02，`/ok/a/b?q=1` 以 `/a/b?q=1` 抵達 app | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| 少了結尾斜線的前綴抵達的是 mount，而不是它的上一層 | 2.9 Guards | 2026-11-02，`/ok?q=1` 以 308 轉址到 `/ok/?q=1` | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| 缺席的 mount 不會弄壞 hub | 2.10；2.11 | 2026-11-02，指向沒有 `app.js` 的目錄的 mount 以 503 回答並指名它的 owner skill，之後另一個 mount 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 的 throw 留在它的 mount 之內 | 2.4；2.11 | 2026-11-02，會 throw 的 handler 以 502 回答，之後 `/healthz` 與另一個 mount 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 被 reject 的 promise 留在它的 mount 之內 | 2.4；2.11 | 2026-11-02，回傳被 reject 的 promise 的 handler 以 502 回答，之後 `/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 的 floating throw 不會致命 | 2.11 | 2026-11-02，一個回答後又在之後的 tick 上 throw 的 handler，process 仍然活著，`/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 被遺忘的 rejection 不會致命 | 2.11 | 2026-11-02，一個回答後留下一個從未回傳、被 reject 的 promise 的 handler，process 仍然活著，`/healthz` 照常回答 | `test_hub.js`，以 `node` 執行，在暫存目錄裡的一份 hub 複本上 |
+| mounted app 不發出任何絕對位址 | 2.10 | — | *not verified*：hub 無法強制這一項，也還沒有讀過任何 mounted app 的頁面來找它 |
 
 **標為 not verified 的列**，是尚待撰寫的檢查。
 絕對位址可以機械化地找出來：讀取 mounted app 提供出去的頁面，找以 `/` 開頭的 `src`、`href` 與 fetch 路徑；hub 無法強制這一項，所以在這裡檢查，而不是假設。

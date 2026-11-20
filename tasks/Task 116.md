@@ -1,8 +1,28 @@
 # Task 116 - 修正 check-skill 重新檢查時找到的 10 個 checker 缺陷
 
-**Status**：完成——10 個 checker 缺陷修好了，表 5 的 5 個 item 照 Step 6 修好了，表 6 另開 [[Task 117]]；使用者決定不再重新檢查就結案。
-**Raised**：2026-11-13，[[Task 114]] 第二次重新檢查時找到；使用者決定另開 task，讓 Task 114 修完它的 item 就能結案。
-**Depends on**：—
+**Status**：
+- 完成——10 個 checker 缺陷修好了，表 5 的 5 個 item 照 Step 6 修好了，表 6 另開 [[Task 117]]；使用者決定不再重新檢查就結案。
+
+**Goal**：
+- 修好 check-skill run 261113.1 與 261113.2 找到、記在第 3 章表 1 與表 2 的 10 個 checker 缺陷。
+  - 改之前與改之後的 facts 比對，只有預期的變化。
+  - check-skill README 列的檢查都通過：`check_parity.py` 沒有 `[FAIL]`，`depends_on.py check` 都是 UNCHANGED。
+- 再跑一次 `/check-skill`，報告沒有再列出這些缺陷；它找到的 item 照 Step 6 處理。
+
+**Raised**：
+- 2026-11-13，[[Task 114]] 第二次重新檢查時找到；使用者決定另開 task，讓 Task 114 修完它的 item 就能結案。
+
+**Depends on**：
+- —
+
+**Related**：
+
+| Task | Reason |
+| --- | --- |
+| [[Task 114]] - 處理 check-skill 兩次檢查剩下的 finding 與 checker 缺陷，並重新檢查 | 在它的第二次與最後一次重新檢查找到這些缺陷；它修過的兩批 checker 缺陷記在它的表 5 與表 8。 |
+| [[Task 115]] - 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | 最後一次重新檢查的另 1 個 checker 缺陷，gen-skill 的 placeholder 掃描，記在它的表 2。 |
+| [[Task 117]] - 修正 check-skill run 261113.3 找到的 3 個 checker 缺陷 | 表 6 的 3 個 checker 缺陷記在那裡；它修好之後的檢查，清掉本 task 的 Step 6 留下的 needs check。 |
+| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
 
 ## 1. 背景
 
@@ -21,9 +41,17 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 - 使用者決定不再重新檢查就結案：Skills Dashboard 上 check-skill、compile-skill 與 gen-skill 又標著 needs check，留給 [[Task 117]] 修好 checker 之後的那次檢查。
 - 留下的問題：check_parity.py 對三份 twin 的舊行提出 keep-English 警告，屬於已經該做的 keep-english chore，見第 3 章。
 
-## 3. 過程
+## 3. 規劃
 
-### 2026-11-13 提出時的狀態
+先收集足夠的資料，然後對使用者問問題，直到清楚要做的事；清楚之後，「要做的」才照它寫。
+
+### 要收集的資料
+
+—
+
+### 收集的資料
+
+#### 提出時的狀態
 
 **表 1：run 261113.1 找到、還沒改的 checker 缺陷**
 
@@ -36,7 +64,7 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 | 5 | `scan_skill.py:47` 與 `:855` | `UNC_PATH` 接受兩個開頭的反斜線，所以 Python 字串裡跳脫的 Windows 分隔符號被當成 UNC 路徑；而且只在 Markdown 檔裡找 code span，所以這些 fact 的 `backticked` 都是 false | `scan_skill.py:170` 的 `\\common\\templates`、`update_dashboard.py:266` 的 `\\dashboard\\skills.md`；兩者都在註解裡，那次沒有影響 |
 | 6 | `scan_skill.py:345` | 把加了反引號的大寫 `{PLACEHOLDER}` 算成 term placeholder 的變體；準則 4 從不判 code identifier，glossary 自己也提到那個 token | gen-skill SKILL.md:227 與 :275 |
 
-### 2026-11-13 Task 114 最後一次檢查又找到的
+#### Task 114 最後一次檢查又找到的
 
 **表 2：run 261113.2 找到、還沒改的 checker 缺陷**
 
@@ -47,7 +75,7 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 | 3 | `scan_skill.py` 的 terminology 比對 | 把指涉不同東西的同一個詞算成 term 的使用，可能藏起一個沒用到的 term | gen-skill SKILL.md:115 的 "the `common` skill group" 被算成 **Skill group** 的使用 |
 | 4 | `checking-criteria.md:74`，準則 1.12 | 只看有沒有粗體的答案、樹有沒有列出每個 step，不看答案和樹是否一致 | compile-skill README 說 Step 0、2、4 不跑 script，樹上的 Step 4 卻跑 skill.py，`run step 2` 時 Step 2 也會再跑 `scan_source.py` |
 
-### 2026-11-13 掃描器的修正
+#### 掃描器的修正
 
 **表 3：`scan_skill.py` 的修法**
 
@@ -58,12 +86,12 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 | 表 1 第 3 項 | `terminology` 多了 `undefined_names`：檔案用了、卻沒有任何 `- **Name** —` 定義的名稱，包括兩個字以上的大寫名稱，與 SKILL-tmp.md 的 `# TERMINOLOGY` 給每個 skill 的 term；不找 frontmatter、Prompt Examples 與 heading 的字 |
 | 表 2 第 4 項 | `files_each_step_uses` 多了 `scripted_rule`，即粗體句的文字，與每個 step 的 `runs` 行 |
 
-- 以 HEAD 的掃描器與新的掃描器掃描 22 個 common skill（沙盒的 run 991231.43 與 991231.42），差別只有這些：假的 UNC 路徑都不見了，check-skill 的 `scan_skill.py` 與 `update_dashboard.py` 各一個，imp-app 的 `resolve_session.py` 兩個；check-skill 一個 docstring 裡的路徑變成 `backticked`；code 裡的 15 個大小寫變體不見了，都是 mermaid 圖與 CLI 參數裡的步驟名稱、data key 與 `{PLACEHOLDER}`；以及新的兩個 fact。
+- 以 HEAD 的掃描器與新的掃描器掃描 22 個 common skill（沙盒的 run 991231.43 與 991231.42），差別只有這些：假的 UNC 路徑都不見了，check-skill 的 `scan_skill.py` 與 `update_dashboard.py` 各一個，imp-app 的 `resolve_session.py` 兩個；check-skill 一個 docstring 裡的路徑變成 `backticked`；code 裡的 15 個大小寫變體不見了，都是 mermaid 圖與 CLI 參數裡的 step 名稱、data key 與 `{PLACEHOLDER}`；以及新的兩個 fact。
 - `undefined_names` 在 22 個 skill 共列出 55 個名稱，包括表 1 第 3 項的兩個例子；其他的多半真的沒有定義，例如 check-wiki-doc 的 Run Number，少數是語言或專有名稱。
 - 表 2 第 3 項的指涉，掃描器分辨不出來，所以改在準則 4。
 - 表 1 第 3 項寫的是準則 1.3，`checking-criteria.md:46` 其實在準則 1.2 裡。
 
-### 2026-11-13 準則與 SKILL.md 的修正
+#### 準則與 SKILL.md 的修正
 
 - 使用者確認了 9 處措辭，全部照提案改。
 
@@ -83,9 +111,9 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 - 三份 twin 經 chinese run 261113.22 到 261113.24 更新，parity 與 verify 都是 0 failure；新寫的行照 keep-English list 用 glossary 與 script。
 - CHANGES.md 加了一筆。
 - 檢查：md-style 沒有改動，README 的 header quote 8 個都是 UNCHANGED，`scan_skill.py` 可以編譯。
-- README 範本的樹本來就讓有 `runs` 行的 step 對上粗體句，所以 gen-skill 不必跟著改。
+- README template 的樹本來就讓有 `runs` 行的 step 對上粗體句，所以 gen-skill 不必跟著改。
 
-### 2026-11-13 重新檢查
+#### 重新檢查
 
 - 以 `/check-skill check-skill, compile-skill, gen-skill` 6 個 check 全做（run 261113.3，subagent 跑 Steps 0 到 5）。
   check-skill ❌ 1 個 issue、0 個 recommendation，compile-skill ❌ 1、1，gen-skill ❌ 1、1；三列的 needs check 都清掉了。
@@ -112,7 +140,7 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 
 - 表 6 的 3 項另開 [[Task 117]]。
 
-### 2026-11-13 Step 6
+#### Step 6
 
 - 使用者照建議決定：表 5 全修，compile-skill 4.1 選 (a)；先 commit checker 的修正（`0db8a03`），Step 6 修完並 commit 後結案，不再重新檢查。
 - 照 check-skill 的 Step 6 一項一項改，改法照報告。
@@ -135,6 +163,14 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
   chore 摘要表已記著 tw-keep-english.md 換成 261110 之後，[keep-english](../chores/keep-english.md) 該做了；這些行屬於那個 chore。
 - 三個 skill 在 Skills Dashboard 上標了 needs check；run 261113.3 的 run record 加了 Step 6。
 
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
+
+—
+
 ## 4. 要做的
 
 —
@@ -148,28 +184,32 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
   `check_reformat.py --twin` 對兩份 SKILL-tw.md 報 frontmatter 下方的 pairing line 對不上，HEAD 就是這樣，不是這次造成的。
 - 沒有跑 `/check-skill`：使用者決定留給 [[Task 117]]；也沒有跑 gen-skill 的沙盒測試，因為這次的修改不影響 gen-skill 寫出的 skill。
 
-## 6. 與其他 task 的關係
-
-- [[Task 114]]：在它的第二次與最後一次重新檢查找到這些缺陷；它修過的兩批 checker 缺陷記在它的表 5 與表 8。
-- [[Task 115]]：最後一次重新檢查的另 1 個 checker 缺陷，gen-skill 的 placeholder 掃描，記在它的表 2。
-- [[Task 117]]：表 6 的 3 個 checker 缺陷記在那裡；它修好之後的檢查，清掉本 task 的 Step 6 留下的 needs check。
-- [[Task 54]]：定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。
-
-## 7. 知識
+## 6. 知識
 
 —
 
-## 8. 日誌
+## 7. 日誌
 
 ### 2026-11-13
 
-- 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 106 改成 Task 116；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
-  在這之前的 commit 以 `task 106:` 開頭。
-- 結案：照 Step 6 修好表 5 的 5 個 item，見表 7；表 6 另開 [[Task 117]]；Skills Dashboard 上三個 skill 標著 needs check。
-- 使用者照建議決定：表 5 全修，compile-skill 4.1 選 (a)；表 6 另開新 task；先 commit checker 的修正，Step 6 修完並 commit 後結案；commit 掃描器、準則、SKILL.md、README、三份 twin 與 CHANGES.md。
-- 重新檢查（run 261113.3）：10 個缺陷都沒有再出現；item 記在表 5，新的 checker 缺陷記在表 6。
-- 使用者確認 9 處措辭，全部照提案改；改好準則、SKILL.md、README 與三份 twin，開始重新檢查，還沒 commit；見第 3 章。
-- 改好掃描器的 4 處並比對 facts，見第 3 章；準則與 SKILL.md 的措辭列給使用者確認。
-- 開始：使用者要接著做本 task；改之前的 facts 留在沙盒的 run 991231.40，掃描 check-skill、compile-skill、gen-skill 與 asd-ste。
-- 提出：[[Task 114]] 第二次重新檢查時找到，使用者決定另開 task。
-- 加入表 2：[[Task 114]] 最後一次重新檢查（run 261113.2）又找到 4 個，使用者同意記在這裡；標題由 6 個缺陷改為 10 個。
+#### 當天摘要
+
+- 提出
+  - 提出：[[Task 114]] 第二次重新檢查時找到，使用者決定另開 task。
+  - 加入表 2：[[Task 114]] 最後一次重新檢查（run 261113.2）又找到 4 個，使用者同意記在這裡；標題由 6 個缺陷改為 10 個。
+- 改掃描器
+  - 開始：使用者要接著做本 task；改之前的 facts 留在沙盒的 run 991231.40，掃描 check-skill、compile-skill、gen-skill 與 asd-ste。
+  - 改好掃描器的 4 處並比對 facts，見第 3 章；準則與 SKILL.md 的措辭列給使用者確認。
+- 改措辭
+  - 使用者確認 9 處措辭，全部照提案改；改好準則、SKILL.md、README 與三份 twin，開始重新檢查，還沒 commit；見第 3 章。
+- 重新檢查
+  - 重新檢查（run 261113.3）：10 個缺陷都沒有再出現；item 記在表 5，新的 checker 缺陷記在表 6。
+- 結案
+  - 使用者照建議決定：表 5 全修，compile-skill 4.1 選 (a)；表 6 另開新 task；先 commit checker 的修正，Step 6 修完並 commit 後結案；commit 掃描器、準則、SKILL.md、README、三份 twin 與 CHANGES.md。
+  - 結案：照 Step 6 修好表 5 的 5 個 item，見表 7；表 6 另開 [[Task 117]]；Skills Dashboard 上三個 skill 標著 needs check。
+- 改名
+  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 106 改成 Task 116；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。在這之前的 commit 以 `task 106:` 開頭。
+
+#### 當天成果
+
+- 狀態：完成——10 個 checker 缺陷修好了，表 5 的 5 個 item 照 Step 6 修好了，表 6 另開 [[Task 117]]；使用者決定不再重新檢查就結案。

@@ -1,7 +1,7 @@
 # Forge Setup
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-31`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：agency、cell、chore、command、commit、day、directory、document、environment、file、Forge、Gestalt、git、introduction、InvestForge、line、link、placeholder、print、quote、repository、root、rule、script、section、sentence、setup、skill group、status、summary、table、task、template、term、text、twin、vault、workspace。
@@ -19,15 +19,17 @@ InvestForge 就是照這些 step 建立的 Forge。
 1. **在 SkillsGestalt 的根目錄旁邊建立 workspace 的根目錄，並把它做成 git repository。**
    例如 `~/Library/CloudStorage/Dropbox/2-Areas-I/BookForge`。
    兩個根目錄並排時，script 在第 5 步寫出的連結比較短。
+   不並排時，連結會很長，但仍然正確。
    檢查：在根目錄執行 `git status`，看得到它是一個 repository。
 2. **把 [config-forge-tmp.yaml](../templates/config-forge-tmp.yaml) 複製成根目錄的 `config.shared.yaml`，並在它旁邊寫 `config.local.yaml`。**
    在 `config.shared.yaml` 裡，把 `{WORK_BRANCH}` 換成這個 clone 的 work branch，例如 `m1`。
    `config.local.yaml` 寫這台電腦的值，一行一個，例如 `workBranch: m1`。
-   它寫 `gestaltRoot`（SkillsGestalt 的根目錄）與 `workBranch`。
-   它也寫 `wikiDir`（這個 Forge 的 vault）與 `wikiRootDir`（裝著所有 agency 的 vault 的目錄）。
-   檢查：`config.shared.yaml` 裡沒有 `{WORK_BRANCH}`，`config.local.yaml` 有這四個值。
+   它寫 `gestaltRoot`（SkillsGestalt 的根目錄）、`workBranch`，以及 `wikiDir`（這個 Forge 的 vault）。
+   檢查：`config.shared.yaml` 中 `workBranches` 的那一項是這個 clone 的 work branch，而不是 `{WORK_BRANCH}`。
+   `config.local.yaml` 有這三個值。
 
    在 `.gitignore` 加 `/config.yaml` 與 `/config.local.yaml` 兩行，因為每台電腦的值都不同。
+   也加上 `checkpoints/`、`temp/`、`database/` 與 `handoff/` 四行：skill 執行時把資料寫在那裡，[run-data-rules.md](../rules/run-data-rules.md) 有說明。
    每個 clone 各有一個 work branch，不能是 `main`。
    這個 Forge 在另一台電腦的 clone，寫它自己的 `config.local.yaml`，並把它的 work branch 加進 `config.shared.yaml` 的 `workBranches`。
 3. **在根目錄建立 Python environment `.venv`，並安裝 `common` skill group 需要的套件。**
@@ -83,9 +85,20 @@ InvestForge 就是照這些 step 建立的 Forge。
 ```
 # Task 1 - 接上 SkillsGestalt
 
-**Status**：進行中——照 forge-setup.md 接上 SkillsGestalt。
-**Raised**：2026-10-31，建立本 agency，使用 SkillsGestalt 的 common skill group。
-**Depends on**：—
+**Status**：
+- 進行中——照 forge-setup.md 接上 SkillsGestalt。
+
+**Goal**：
+- 本 agency 用 SkillsGestalt 的 common skill group，forge-setup.md 每一步的檢查都通過。
+
+**Raised**：
+- 2026-10-31，建立本 agency，使用 SkillsGestalt 的 common skill group。
+
+**Depends on**：
+- —
+
+**Related**：
+- —
 
 ## 1. 背景
 
@@ -95,7 +108,21 @@ InvestForge 就是照這些 step 建立的 Forge。
 
 —
 
-## 3. 過程
+## 3. 規劃
+
+### 要收集的資料
+
+—
+
+### 收集的資料
+
+—
+
+### 要問使用者的問題
+
+—
+
+### 使用者的回答
 
 —
 
@@ -107,17 +134,25 @@ InvestForge 就是照這些 step 建立的 Forge。
 
 —
 
-## 6. 與其他 task 的關係
+## 6. 知識
+
+### 適合寫成新 topic
 
 —
 
-## 7. 知識
+### 適合併進現有 topic
 
 —
 
-## 8. 日誌
+### 不算知識
+
+—
+
+## 7. 日誌
 
 ### 2026-10-31
+
+#### 建立 task
 
 - 建立 task。
 ```
@@ -130,9 +165,31 @@ InvestForge 就是照這些 step 建立的 Forge。
 跨 session 的待辦工作。
 每個 task 是 `tasks/Task N.md` 一個檔案。
 
+## 1. 正在進行的
+
+**表 1：正在進行的 task**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 1]] | 接上 SkillsGestalt | 🔄 | — |
+
+## 2. 尚未完成的
+
+**表 2.1：接上 SkillsGestalt**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 1]] | 接上 SkillsGestalt | 🔄 | — |
+
+## 3. 所有 Task
+
+**表 3：所有 task**
+
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
 | [[Task 1]] | 2026-10-31 | 接上 SkillsGestalt | 🔄 | — |
+
+## 4. 圖例
 
 Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。
 ```

@@ -1,7 +1,7 @@
 # Markdown style
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: abbreviation, app, backslash, block, block quote, body, bold, bracket, bullet, cell, character, chat export, citation, clause, closing bracket, colon, column, command, comma, configuration, context, decode, definition, delimiter, description, design document, diagram, digit, directory, directory tree, document, dollar sign, dynamic token, ellipsis, escape, export, extractor, fence, fenced block, fenced code block, field, file, formula, frontmatter, git, guard, handler, hard break, heading, history, idempotent-only mode, identifier, indent, inline code, inline math, key, LaTeX, line, list, marker, math, module, no-op, non-breaking space, note, page, paragraph, paste, path, pattern, prefix, preformatted block, proper name, prose, punctuation, quotation, quote, raw mode, raw paste, reformat, renderer, repository, script, section, semicolon, sentence, skill, span, spelling, string, style, subscript, table, text, thousands separator, title, token, transform, twin, unescape, unordered list, version, whitespace, word, word character, writer, year.

@@ -1,7 +1,7 @@
 # Glossary
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-30`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: agency, AI assistant, chore, directory, document, domain, file, Forge, Gestalt, glossary, investment, note, Obsidian, path, report, repository, root, rule, script, session, setting, skill, skill group, SkillsGestalt, subject, summary, table, target, template, term, vault, wiki, wikilink, workspace.
@@ -36,7 +36,6 @@ Each term has the same sense in each document of each agency.
   The `wikiDir` setting of `config.yaml` gives its path.
   Each agency has its own wiki, for example SkillsLlmWiki and InvLlmWiki.
 - **knowledge-base root** — the directory that contains the wikis of all the agencies.
-  The `wikiRootDir` setting of `config.yaml` gives its path.
   A wikilink can go to a note in each wiki in this root.
   Thus, to find the target of a wikilink, a check must examine all of the root.
 - **skill group** — a set of skills that has one root directory.

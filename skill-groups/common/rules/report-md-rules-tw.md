@@ -1,7 +1,7 @@
 # Create MD report file
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-02`  `c612bdfa1ea7`
+> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：argument、backtick、byte、cache、canonical skill invocation、clock、command、content、disk、double-quoted string、editor、escape character、escaping、fence、field、file、file-editing tool、filename、frontmatter、hard-code、header、here-string、interpolation、line、orchestration、parse、path、pipe、placeholder、root、section、shell、single-quoted here-string、skill、string、table、template、text、title、wiki、workflow、workspace、wrapper。

@@ -1,18 +1,22 @@
 # asd-ste
 
-> [DFD.md](../../references/DFD.md)  `2026-11-02`  `4030d6783acf`
+> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
 > [us-spelling.json](../../references/us-spelling.json)  `2026-10-13`  `8871984ff0d8`
 > [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-02`  `4884a31a0b2c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-09`  `cb4e585a6fbc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-06`  `0a1b73b86b05`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-06`  `549f2d3ba535`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-10-16`  `53b1d3e60eca`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-12`  `a731ad143960`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-15`  `55b7607994bd`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
 
-asd-ste skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行都會載入整份 SKILL.md，所以執行時用不到的部分放在這裡：SKILL.md 不連到本檔，也沒有任何一次執行會載入它。
-修改本 skill 之前先讀這份：做完 When the Skill Is Changed 列出的每一項修改，再跑那裡列出的檢查。
+這份 README.md 說明 asd-ste skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
+skill 每次執行時，都會讀取整份 SKILL.md。
+因此，執行時不需要的部分都放在這份 README.md。
+SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
+
+修改本 skill 之前，先讀這份 README.md。
+做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
 skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`asd-ste/` 指 `skill-groups/common/skills/asd-ste/`，`common/` 指 `skill-groups/common/`，`external/` 位於 workspace 根目錄。
@@ -24,10 +28,17 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writin
 
 ## Dataflow
 
-一次執行如何把它的 prompt 變成它留下的東西：[SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料，以 [DFD.md](../../references/DFD.md) 的畫法畫成 DFD。
-SKILL.md 的各個 step 寫明自己讀寫什麼；這張圖把它畫出來，讓被較後 step 覆寫的 record、沒有來源的資料，或讀取較後 step 所寫之物的 step，一眼就看得出來。
-step 的名稱與它的標題完全相同、連編號一起，讀者就不必猜是哪一個 step。
-只畫 step 在執行時讀寫的東西；step 只引用的文件不畫。
+本節說明一次執行如何把它的 prompt 變成它的輸出。
+它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
+它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
+SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
+因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
+讀取後續 step 所寫資料的 step，也一樣看得出來。
+
+每個 step 的名稱都和它的標題相同，連編號一起。
+因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
+圖中只畫出 step 在執行時讀寫的資料。
+step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -160,8 +171,10 @@ flowchart TB
   圓柱是 record：source file 與它的 TW twin，只有 Step 7 會寫入；draft 與它的 TW twin；每個 step 的 step file；Step 1、Step 3 與 Step 6 寫在 Working Dir 的七個檔案；git history；以及 dependent 的 header quote。
   圓角方框是 step。
 - 六角形是 skill 之外的 role：使用者，提供 prompt、Answers 與 review status，並閱讀檢查結果、draft、review page 與取代結果。
-- 實線箭頭沿著資料移動的方向搬移資料；雙頭箭頭表示某個 step 對同一份資料既讀又寫。
-- 藍色箭頭承載的資料，本身會被寫進某個 record，或被轉成某個 record 的內容；其餘箭頭一律是黑色。
+- 實線箭頭沿著資料移動的方向搬移資料。
+  雙頭箭頭是某個 step 既讀又寫的資料。
+- 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
+  其餘箭頭一律是黑色。
   prompt 寫進 run record，Answers 寫進 step file；source file 的骨架、字典的替換詞、檔案用到的 project-approved word，以及每一個英式拼法的美式拼法寫進 findings file；所以它們的箭頭是藍色。
   source file 經由 Step 2 進入 draft，Step 2 用 STE 把它重新說一遍；STE specification 經由 Step 3 進入 draft，Step 3 把它的指紋記錄在 header quote 中——Step 3 也同樣記錄 ste-custom.md 的指紋。
   Step 6 以 source file、draft、兩者的 TW twin、`step_2.yaml` 中保留原文措辭的陳述、`step_3.yaml` 中留下的警告，以及它自己寫的 review notes 產生 review page，所以這些箭頭都是藍色。
@@ -185,12 +198,12 @@ flowchart TB
 
 ## Step Purposes
 
-每個 step 都以它在 SKILL.md 中的標題命名，並附上它的 Purpose：它為何要獨立存在。
+每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   在寫入任何東西之前，先確定要改寫的是哪個檔案、它的 draft 要放在哪裡——憑猜測進行的一次執行會改寫錯的 `DFD.md`，而 workflow 後面沒有任何東西會察覺。
 - Step 1 - Inventory the Source
-  從整份檔案一次決定哪些東西必須原樣進入 draft、散文又在哪裡違反 STE——若在改寫時逐句決定，同一個標題會在一節裡被改了措辭，同一個識別碼會在下一節被「簡化」。
+  從整份檔案一次決定哪些東西必須原樣進入 draft、散文又在哪裡違反 STE——若在改寫時逐句決定，同一個標題會在一節裡被改了措辭，同一個 identifier 會在下一節被「簡化」。
   這也是最後一個時間點，能在只能照抄它們的改寫開始之前，拒絕不是英文的來源檔，或 kept span 違反 STE 的來源檔。
 - Step 2 - Rewrite in STE
   產出改寫——這是本 workflow 中唯一屬於意義判斷、而不是文字比對的部分，也是本 skill 存在的理由。
@@ -207,9 +220,9 @@ flowchart TB
 
 ## Files Each Step Uses
 
-skill-writing.md 中「哪些 step 執行腳本」那條規則，本 skill 的回答只寫這一次：
-**Step 1、Step 3、Step 6 與 Step 7 以腳本完成自己的工作，Step 0 以腳本取得它的路徑，Step 2、Step 4 與 Step 5 不用**，因為清冊與檢查都是精確的比對，程式做得更快，也不會漏掉任何一處，review page 每次都以同樣的方式排出四份檔案、為每一個 line reference 加上連結，取代也每次都以同樣的方式刪減 header note、把 TW twin 的 pairing line 改為連回 source file、找出 dependent；而 Step 0 必須判斷使用者指的是哪個檔案，Step 2 是改寫本身——一種關於意義、沒有任何程式做得到的判斷——Step 4 與 Step 5 則取決於使用者的回答。
-Step 6 自己寫 review notes，因為審核者該對照什麼，是對改寫的一種解讀；版面與每一個 line reference 的檢查，則交給它的腳本。
+這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
+**Step 1、Step 3、Step 6 與 Step 7 以 script 完成自己的工作，Step 0 以 script 取得它的路徑，Step 2、Step 4 與 Step 5 不用**，因為清冊與檢查都是精確的比對，程式做得更快，也不會漏掉任何一處，review page 每次都以同樣的方式排出四份檔案、為每一個 line reference 加上連結，取代也每次都以同樣的方式刪減 header note、把 TW twin 的 pairing line 改為連回 source file、找出 dependent；而 Step 0 必須判斷使用者指的是哪個檔案，Step 2 是改寫本身——一種關於意義、沒有任何程式做得到的判斷——Step 4 與 Step 5 則取決於使用者的回答。
+Step 6 自己寫 review notes，因為審核者該對照什麼，是對改寫的一種解讀；版面與每一個 line reference 的檢查，則交給它的 script。
 Step 7 自己閱讀每一個 dependent，因為修改之後它是否仍然成立，是一種閱讀判斷；取代與搜尋則交給 draft tool。
 每個 step 也都執行 step saver `save_step.py`，寫出自己的 step file，並把自己加進 run record：把一長串清單抄進 YAML，是程式做起來不會漏掉任何一筆的工作。
 在 `run step N` 底下，draft tool 的 `runs` 讀取每一次執行的 `step_0.yaml`，以找到 source file 最新的那一次執行。
@@ -337,8 +350,8 @@ SKILL.md 雖然引用 md-style.md，但那只是給寫作者看的。
 
 # When the Skill Is Changed
 
-`⇄`：兩邊一起改。
-`─▶`：依賴另一方的規定或格式。
+`⇄`：兩份檔案一起改。
+`─▶`：一份檔案依賴另一份的規定或格式。
 
 ```
 asd-ste/SKILL.md
@@ -415,7 +428,9 @@ asd-ste/references/ReviewPage-RSDC.md (the design of the review page and the rev
  │     a change made on purpose to either script changes the RSDC and its twin in the same run;
  │     a script that disagrees with the RSDC otherwise is a defect, and the script is what changes
  ├─▶ common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md (header quote): the shape it follows
- └─ checked by common/skills/gen-rsdc-skill/scripts/check_rsdc.py, with --tw for the twin
+ ├─⇄ asd-ste/references/c4/: the C4 model of the two scripts, which the c4 skill draws from asd-ste/scripts;
+ │     its views are embedded in the RSDC, and a change to the two scripts draws it again
+ └─ checked by common/scripts/check_rsdc.py, with --tw for the twin and --c4 for the C4 model
 
 asd-ste/scripts/check_ste.py
  ├─▶ the structure of asd-ste/references/ste-dictionary.json (spec, approved, forms, unapproved)
@@ -457,7 +472,7 @@ outputs already written (after a rule, the dictionary, or the project-approved w
     no step reads them, and the user removes them when they want
 ```
 
-改動之後，執行涵蓋它的檢查：
+改動之後，做適用於它的檢查：
 
 - 以 `git show` 把 commit `1710643` 時的 DFD.md 與它的 draft——Step 7 取代之前的 DFD.md，與使用者核准的 draft——寫到 repository 以外的目錄，加上 `--custom` 與 `--spelling` 執行 `check_ste.py`：單獨對 DFD.md 做清冊，再對兩者做檢查，兩者都要通過。
 - 以同樣方式寫出 commit `ed0076e` 時的 DFD.md 與它的 draft，加上 `--spelling` 執行 `check_ste.py`：檢查在圖裡的 `Catalogue` 失敗，並說明要先改 source file；那份 DFD.md 的清冊以 `3` 結束，verdict 為 `SOURCE-FIRST`，不問標題裡的 *Kinds*。
@@ -468,19 +483,20 @@ outputs already written (after a rule, the dictionary, or the project-approved w
 - `save_step.py`：同一天執行兩次 `--new-run`，得到 `{yymmdd}.{N}` 與 `{yymmdd}.{N+1}`，各有自己的 run record 與 Working Dir；存 Step 0 與 Step 1（加上 `--summary`），寫出只有各自輸出的 `step_0.yaml` 與 `step_1.yaml`——findings file 的檔名與 verdict，不含它的發現——並在 run record 加上兩項，每一項都有 `title`、`model` 與 `time`；`--stopped` 寫入 `result: stopped` 與 `stopped_at`，`--last` 寫入 `result: completed`；存到沒有 run record 的 Run Number 時以 `2` 結束。
   以完整名稱刪除這項檢查建立的每一個檔案與目錄。
 - `draft.py runs`，分別給路徑與單純的名稱：它由新到舊列出 `step_0.yaml` 指名這份 source file 的各次執行，以及各自的 `step_6-status.json`。
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md、ste-custom.md 與 ste-custom-tw.md 各執行一次 `check_parity.py`：都沒有失敗。
-- 對 SKILL.md 與本檔執行 `depends_on.py check`：每一個宣告的檔案都是 UNCHANGED，或已經讀過並重新記錄。
-- `/check-skill asd-ste`：每一項檢查都通過，或每一個 finding 都已處理。
+- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md、ste-custom.md 與 ste-custom-tw.md 各執行一次 `check_parity.py`：三次檢查都沒有 `[FAIL]` 行。
+- 對 SKILL.md 與這份 README.md 執行 `depends_on.py check`：兩份 header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `/check-skill asd-ste`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - 以 `git show` 把 commit `1710643` 時的 DFD.md 連同它的 TW twin 與兩份 draft，寫到 workspace 以外、名為 `test` 的目錄——workspace 底下多一份 DFD.md，`[[DFD]]` 就會指到兩份檔案，`depends_on.py` 拒絕記錄——再從 workspace 根目錄對它執行 Step 0、1、3、4 與 6：它的 Working Dir `checkpoints/asd-ste/{yymmdd}.{N}/` 有 `step_0.yaml`、`step_1.yaml`、`step_3.yaml`、`step_4.yaml` 與 `step_6.yaml`，它的 run record 有這五個 step，每個都有 `title`、`model` 與 `time`，而且 `step_6-review.html` 打開時先是 review notes，每一個 line reference 都是連結。
 - 以指到 draft 最後一行之後的 review notes 執行 `make_review.py`：它以 `1` 結束，不寫出頁面。
 - 在空著的 port 上，從 workspace 根目錄之下的目錄，以那次執行的頁面執行 `review_server.js`：`--probe` 在那裡以 `0` 結束，在沒有任何程式使用的 port 上以 `1` 結束；`/` 列出那次執行 `{yymmdd}.{N}` 與它的 source file；以頁面上一個 key 送出的 `PUT /{yymmdd}.{N}/status` 會寫進 `step_6-status.json` 並能讀回，用頁面上沒有的 key 送出的則以 `400` 拒絕；以較早一次執行的 `step_6-status.json` 建出的頁面，在它自己的執行還沒有這個檔案時提供，會保留那些 review status。
-- `check_rsdc.py --rsdc references/ReviewPage-RSDC.md --tw references/ReviewPage-RSDC-tw.md`：沒有 failure。
+- `check_rsdc.py --rsdc references/ReviewPage-RSDC.md --tw references/ReviewPage-RSDC-tw.md --c4 references/c4/workspace.dsl`：沒有 failure。
 
 # Tracked Dependencies
 
-header quote 宣告一個檔案依賴哪些檔案，`depends_on.py check` 則指出其中哪些檔案在宣告記錄之後改過。
+header quote 列出一個檔案所依賴的檔案。
+`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
 SKILL.md 只宣告 ste-rules.md，Step 2 依它寫作。
-本檔宣告 SKILL.md 在 skill 之外的其餘依賴，讓 SKILL.md 保持精簡。
+為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的其他檔案。
 
 ```
 asd-ste/SKILL.md
@@ -508,4 +524,5 @@ asd-ste/references/ste-custom.md
   ◀─ the TW twin of each, whose header quote the chinese skill copies
 ```
 
-其中任何一個被回報為 CHANGED 時，先讀它改了什麼，讓 SKILL.md 與本檔跟著一致，再以 `depends_on.py record` 重新記錄。
+如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
+讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。

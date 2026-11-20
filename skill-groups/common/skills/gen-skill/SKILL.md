@@ -1,43 +1,47 @@
 ---
 name: gen-skill
-description: Creates a new skill from the SKILL and README templates, step by step - it parses the skill name and description from the prompt, asks which outputs the new skill produces, which Working Dir it uses and whether it gets 繁體中文 twins, copies the SKILL template into the chosen skillGroups root and generates the workflow it infers from the conversation above the prompt by replacing every placeholder, and creates a stub for any script or reference file that workflow needs. It then writes the skill's README.md from the README template - the Dataflow, the Purpose of each step, the files each step uses, what changes together, and the files its header quote declares, whose fingerprints depends_on.py records. An existing skill of the same name is overwritten only once the user confirms. When the user asked for twins, the chinese skill writes SKILL-tw.md and README-tw.md, may add a term to the shared keep-English list, and commits the twins on the user's yes. Every run writes its run record.
+description: Creates a new skill from the SKILL and README templates - it parses the skill name and description from the prompt, asks which outputs the skill produces, which Working Dir it uses and whether it gets 繁體中文 twins, copies the SKILL template into the skillGroups root the user confirms and replaces every placeholder with the workflow it infers from the conversation above the prompt, and creates a stub for each script or reference that workflow names. It then writes the skill's README.md from the README template - its Dataflow, each step's Purpose, the files each step uses, what changes together, and the files its header quote declares, whose fingerprints depends_on.py records. A skill of the same name is overwritten only on the user's yes. When the user asked for twins, the chinese skill writes SKILL-tw.md and README-tw.md, may add a term to the keep-English list, and commits the twins on the user's yes. Last, gen_config.py adds the skill to the skill table of AGENTS.md. Every run writes its run record.
 ---
 
 # TERMINOLOGY
 
-Terms that mean the same thing in every skill.
+Each skill uses these terms with the same definition.
 
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Working Dir** — the per-run directory that holds all the working data of a run: its step files, its data files and its temporary files.
+- **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
   It is the Temp Dir or the Checkpoint Dir, and the CONFIGURATION of a skill gives which one.
 - **Temp Dir** — a Working Dir at `temp\<skill-name>\{yymmdd}.{N}\`, under the workspace root.
 - **Checkpoint Dir** — a Working Dir at `checkpoints\<skill-name>\{yymmdd}.{N}\`, under the workspace root.
-- **Step file** — the `step_{N}.yaml` inside the Working Dir.
-  Every step writes its outputs to its own step file, so a later step reads them back instead of recomputing them.
-- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`, the time and the model of each step of one run; every skill writes one.
-- **MD report** — the Markdown report a skill writes into the wiki vault, in a folder named after that skill, carrying the standard header (Skill, Run record, Created, Updated, Prompt) above its result sections.
+- **Step file** — the `step_{N}.yaml` in the Working Dir.
+  Each step writes its outputs there.
+  Thus, a subsequent step reads these outputs, and does not calculate them again.
+- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`, the time and the model of each step of one run.
+- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
 
-Terms specific to this skill's domain.
+The terms that only this skill uses.
 
 - **SKILL template** — the template file Step 2 copies into the new skill's `SKILL.md`.
   Its placeholders are what Step 3 replaces, so its shape is the shape every generated `SKILL.md` starts from.
 - **README template** — the template file Step 5 copies into the new skill's `README.md`: the part of a skill that a run does not need, and a change does.
   Its placeholders are what Step 5 replaces.
-- **placeholder** — a `{PLACEHOLDER}` token in either template standing where a real value goes: capital letters, digits and underscores between braces.
-  A run is not finished while one survives, inside backticks or not; the name `{PLACEHOLDER}` itself only ever talks about placeholders and is never one, and lowercase braces such as `{skillGroups.common}` are values resolved at run time.
+- **placeholder** — a `{PLACEHOLDER}` token in either template standing where a real value goes: a capital letter and one or more capital letters, digits and underscores, between braces.
+  The name `{PLACEHOLDER}` itself only ever talks about placeholders and is never one, and lowercase braces such as `{skillGroups.common}` are values resolved at run time; `{N}`, as in `{yymmdd}.{N}` and `step_{N}.yaml`, is part of a value a template keeps.
 - **Skill group** — the `skillGroups` key whose root the new skill is written under.
 - **new skill directory** — the directory this skill creates and fills: the new skill's `SKILL.md`, its `README.md`, and any supporting file beside them.
-  It is this skill's only output.
 - **TW twins** — the `SKILL-tw.md` and `README-tw.md` that Step 6 has the `chinese` skill write beside the generated `SKILL.md` and `README.md`.
-  They are optional: Step 1 asks for them, and most skills do without.
 - **Dependency Checker** — the shared `depends_on.py`: it reads the header quote of a file, fingerprints the files it declares, and records each date and fingerprint.
+- **Config generator** — the shared `gen_config.py`: it makes `config.yaml` again from `config.shared.yaml` and `config.local.yaml`, and then `AGENTS.md`, whose table of skills names each skill under the `skillGroups` roots.
+- **stub** — the file Step 4 writes for a script or a reference that a step of the new skill names, so that the file is there before anyone writes it.
+  A script stub opens with a comment that names the step that runs it and what that step says it does, and then stops with an error that says the script is not written yet.
+  A reference stub has a heading and one line that names the step that reads it and what that step reads from it.
 
 # CONFIGURATION
 
-Concrete values this skill runs with.
+The values that this skill uses in a run.
 
 The inputs and tools, which the run reads or runs:
 
@@ -45,9 +49,11 @@ The inputs and tools, which the run reads or runs:
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`.
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`.
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`.
+- **Config generator** — `{skillGroups.common}\scripts\gen_config.py`.
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`.
+- **Types of data** — `{skillGroups.common}\references\data-types.md`.
 - **skill-writing rules** — `{skillGroups.common}\rules\skill-writing.md`.
-- **run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
+- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
@@ -55,20 +61,27 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`.
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`, where `<group>` is the **Skill group** chosen in Step 0.
 - **TW twins** — `SKILL-tw.md` and `README-tw.md`, in the **new skill directory**.
+- **Workspace instructions** — the [AGENTS.md](AGENTS.md) at the root of the workspace.
 
 # MUST FOLLOW
 
-- Must run workflow step by step, and display each step number.
+- Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector — every run is a whole run.**
   Every step feeds the next and none of them is expensive, so there is nothing worth resuming into.
   Never invent a step selector for it.
 - **This skill produces neither an MD report nor step files.**
-  Its output is the **new skill directory**: the `SKILL.md` Step 2 copies and Step 3 fills in, any `scripts\` or `references\` stub file Step 4 creates, the `README.md` Step 5 writes, and the **TW twins** when the user asked for them in Step 1.
-  Beside it, every run writes its own **Run record**.
-- Obey [run-data-rules.md](skill-groups/common/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
-  A run that stops before its last step writes `result: stopped` and `stopped_at` in the run record, as it tells.
-- **Before the skill ends, display the path of the run record** — the path only, never its contents, rendered as a clickable Markdown link and never as inline code or plain text.
-  Use a link target that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/gen-skill/{yymmdd}.{N}.yaml)`.
+  Its output is the **new skill directory**: the `SKILL.md` Step 2 copies and Step 3 fills in, any **stub** Step 4 creates in `scripts\` or `references\`, the `README.md` Step 5 writes, and the **TW twins** when the user asked for them in Step 1.
+  Beside it, every run writes its own **Run record**, and the **Config generator** writes the **Workspace instructions** again.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
+  A run that stops after Step 0 has written the run record writes `result: stopped` and `stopped_at` in it, as it tells; a run that stops before that writes nothing, and only tells the user where it stopped.
+- **Before the skill stops, show the path of the run record.**
+  Show only the path, and do not show its contents.
+  Write the path as a Markdown link that opens with a click.
+  Do not write it as inline code or as plain text.
+  - Use a link target that starts at the workspace.
+    Use the forward slash as the separator in it.
+    For example: `[{yymmdd}.{N}.yaml](database/skill-runs/gen-skill/{yymmdd}.{N}.yaml)`.
+  - Do this for each run, and also for a run that stops early.
 - **The generated `SKILL.md` never links to its `README.md`.**
   A skill loads its whole `SKILL.md` each time it runs, and a link would lead a run into a file that holds nothing a run needs.
 - **The new skill's `SKILL.md` and `README.md` carry none of a template's STE marks.**
@@ -109,25 +122,28 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
-  Run each script of the steps that follow with `{python}`: the **Dependency Checker** needs `PyYAML`.
+  Run each script of the steps that follow with `{python}`: the **Dependency Checker** and the **Config generator** need `PyYAML`.
   Each command runs in a new shell, and a new shell does not use the `.venv` that a different command started.
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read the workspace config [config.yaml](config.yaml) at the workspace root and resolve:
-  - **`skillGroups`**: the group name -> skills-root path map (e.g. `common` / `dedi` / `external`).
+- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find this value:
+  - **`skillGroups`**: the map from the name of a group to the root of its skills, for example `common`, `dedi` or `external`.
     Every skills root used below is `{skillGroups[<group>]}\skills\`, and both templates are under `{skillGroups.common}\templates\`.
     Never hardcode `skill-groups\...`.
-  - **`wikiDir`**: the wiki root used for the new skill's MD report directory (Step 1).
-- If `config.yaml` is missing or a needed key is absent, stop and ask the user.
+  - Replace each `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+    Do this also in the commands and in each link target.
+  - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
 
-- Check if the below files exist before running workflow, and stop, naming the missing one, if one does not.
+- Before you run the workflow, make sure that the files that follow are there.
+  If one is missing, stop, and give its name.
   - the **SKILL template** and the **README template**.
   - `{skillGroups.common}\references\DFD.md` — the notation Step 5 draws the Dataflow in.
+  - `{skillGroups.common}\references\data-types.md` — the types of data that Step 5 gives the items of the Dataflow.
   - `{skillGroups.common}\rules\skill-writing.md` — the rules Steps 3 and 5 write by.
-  - the **Dependency Checker**.
+  - the **Dependency Checker** and the **Config generator**.
 
-- The prompt takes one of the forms shown in **Prompt Examples** above.
+- The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it as:
   - **Prompt 1**:
     - **Skill name** = line 2 (e.g. `compare-builds`).
@@ -141,11 +157,12 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   Ignore any other prompt shape.
 
 - These are not parsed from the prompt:
-  - **Skill group**: one of the `skillGroups` keys, chosen by what the skill is.
-    A skill that is generic and project-agnostic goes to `common`; a skill that only makes sense inside one project goes to that project's group.
-    Never choose `external` — that root is reserved for imported third-party skills.
-    - No registration step is needed: every `skillGroups` root is already listed under `chat.agentSkillsLocations` in the workspace file.
-      VS Code scans each root only one level deep (`<root>/<dir>/SKILL.md`), so a newly introduced group folder must be added there as its own entry (relative path, forward slashes, no globs) — and to `skillGroups` in `config.yaml` — before any of its skills are discovered.
+  - **Skill group**: if the prompt or the conversation above it names the group, propose that group.
+    Otherwise, propose one by what the skill is: a skill that is generic and project-agnostic goes to `common`; a skill that only makes sense inside one project goes to that project's group.
+    When `{skillGroups.common}` is outside the workspace, as it is in a Forge, propose a group whose root is inside the workspace instead, and use `common` only when the user names it: its root is then in another repository.
+    Never propose `external` — that root is reserved for imported third-party skills.
+    Ask the user to confirm the group, or to name a different key.
+    If the group is not a key of `skillGroups`, stop: tell the user to add it to `config.shared.yaml`, for every computer, or to `config.local.yaml`, for only this one, and to run the **Config generator**, which makes `config.yaml` from them.
   - **Workflow steps**: infer them from the conversation context above the prompt.
 
 - Check if a skill with the same name already exists under any `skillGroups` root (`{skillGroups[<group>]}\skills\<skill-name>\`).
@@ -165,6 +182,8 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   Every skill writes a **run record**, so it is not asked.
 
 - If an MD report is produced, ask for its filename pattern (e.g. `run-pr-{prId}-{yymmdd}`).
+  The pattern needs a value that differs between runs on different inputs, as `{prId}` does: a run that finds its report file there clears what the file held, so two runs on one day without such a value keep only the second report.
+  If the pattern has no such value, say so and ask again; keep the pattern when the user confirms it.
 
 - Ask which **Working Dir** the new skill uses, and accept `temp`, `checkpoints`, or `none`:
   - `temp` → the **Temp Dir**, `temp\<skill-name>\{yymmdd}.{N}\`.
@@ -182,14 +201,14 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 ## Step 2 - Copy the SKILL template
 
-- Copy the **SKILL template** to the **new skill directory**'s `SKILL.md`, and display the destination path.
+- Copy the **SKILL template** to the **new skill directory**'s `SKILL.md`, drop from the copy the STE marks that MUST FOLLOW names, and display the destination path.
 
 - Add this step to the run record.
 
 
 ## Step 3 - Build SKILL.md
 
-- Write by [skill-writing.md](skill-groups/common/rules/skill-writing.md): each step self-contained, a step a program can do deterministically running a script, and nothing in `SKILL.md` that a run does not need — no Dataflow and no Purpose, which go into the `README.md` in Step 5, and no link to that `README.md`.
+- Write by [skill-writing.md]({skillGroups.common}/rules/skill-writing.md): each step self-contained, a step a program can do deterministically running a script, and nothing in `SKILL.md` that a run does not need — no Dataflow and no Purpose, which go into the `README.md` in Step 5, and no link to that `README.md`.
 
 - Replace every **placeholder** throughout the copied file:
   - `{SKILL_NAME}` → the skill name parsed in Step 0.
@@ -197,44 +216,73 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{SKILL_GROUP}` → the **Skill group** chosen in Step 0.
   - `{NATURAL_LANGUAGE_PROMPT}` → a realistic natural-language example prompt.
   - `{REPORT_FILENAME}` → the MD report filename pattern from Step 1.
-  - `{WORKING_DIR}` → the Working Dir Step 1 chose, with the new skill's name and without the last backslash: `temp\<skill-name>\{yymmdd}.{N}` or `checkpoints\<skill-name>\{yymmdd}.{N}`.
-    With `none`, the step that uses it is written without it.
 
-- Edit the MUST FOLLOW section according to the Step 1 answer:
-  - No MD report → remove the report-md-rules and MD report lines.
-  - In CONFIGURATION, list under "The inputs and tools" each file the skill reads, each script it runs and each other program it uses, such as a template, a reference or another skill; nothing the skill writes goes there.
-  - In CONFIGURATION, remove the Handoff file line if no other skill reads its output.
-  - In CONFIGURATION, keep only the Working Dir line of the Step 1 answer, the Temp Dir line or the Checkpoint Dir line, and remove the other; with `none`, remove both.
-    Add after the kept path what the skill puts in it; a step that runs a script which writes temporary files gives the script the Run Number.
-  - In TERMINOLOGY, keep the Working Dir term and the term of the one kind Step 1 chose, and remove the other kind.
+- Remove the template's notes to the writer of a skill, which a run of the new skill does not need:
+  - In TERMINOLOGY, the two sentences after "Each skill uses these terms with the same definition."
+  - In CONFIGURATION, the two sentences after "The values that this skill uses in a run."
+  - In Step 0, the sentence "Write only the files that the development of the skill added to the directory of the skill."
+
+- Edit TERMINOLOGY according to the Step 1 answers:
+  - Keep the Working Dir term and the term of the one kind Step 1 chose, and remove the other kind.
     In the Working Dir term, change "It is the Temp Dir or the Checkpoint Dir, and **CONFIGURATION** gives which one." to name the chosen kind, for example "In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it."
     With `none`, remove all three and the Step file term.
-  - After CONFIGURATION, call the directory the Working Dir, never the Temp Dir or the Checkpoint Dir, and name a file in it as `step_3.yaml` in the Working Dir rather than by its full path.
+  - Remove the MD report term when Step 1 said no MD report, and the `run step N` term when the skill produces no step files.
+  - Remove each other term that the new skill does not use.
+
+- Edit DEDICATED TERMINOLOGY: in place of the `{TERM_1}` and `{TERM_2}` lines, define each noun of the new skill's own domain that its steps use, such as an input that the prompt names, one line for each; remove the section when the skill has no term of its own.
+
+- Edit CONFIGURATION according to the Step 1 answers:
+  - List under "The inputs and tools" each file at a fixed path that the skill reads, each script it runs and each other program it uses, such as a template, a reference or another skill.
+    Nothing the skill writes goes there, and neither does an input that the prompt names: the glossary defines that input, and Step 0 parses it.
+  - Keep only the Working Dir line of the Step 1 answer, the Temp Dir line or the Checkpoint Dir line, and remove the other; with `none`, remove both.
+  - In the Scripts line, replace `{SCRIPT_PATH_1}` with each script of the skill, one line for each, or remove the line when no step runs a script.
+  - Remove the Handoff file line if no other skill reads its output, and the MD report line and the Report rules line when Step 1 said no MD report.
+
+- Edit MUST FOLLOW according to the Step 1 answers:
+  - Keep the `run step N` item only when the skill produces step files: a `run step N` reads the outputs of the earlier steps from them.
+    Without step files, write in its place that the skill has no `run step N` selector.
+  - Remove the report-md-rules line when Step 1 said no MD report, and show only the run record in the display-the-paths line.
+  - Name each data file of a run in the data-file line, or remove the line when the skill writes no data file.
   - No Working Dir → remove the one-writer-per-file item with the item after it, which gives its reason — without a Working Dir they govern nothing.
-  - Keep the run-data-rules line and the display-the-paths line in every skill, because every skill writes a run record; without an MD report, the paths line shows only the run record.
+  - Keep the run-data-rules line and the display-the-paths line in every skill, because every skill writes a run record.
+
+- After CONFIGURATION, call the directory the Working Dir, never the Temp Dir or the Checkpoint Dir, and name a file in it as `step_3.yaml` in the Working Dir rather than by its full path.
+
+- Edit the Prompt Examples:
+  - In Prompt 1, give after the slash command each input that Step 0 parses, one on each line, with an example value.
+  - Keep Prompt 2, with `run step 0` after the same inputs, only when the skill keeps `run step N`.
 
 - Edit Step 0 - Warmup:
   - Remove the `{python}` bullet if no step of the skill runs a script.
-  - In the `config.yaml` bullet, keep only the keys the skill actually needs (drop `wikiDir` when Step 1 said no MD report).
+  - In the `config.yaml` bullet, keep only the keys the skill actually needs (drop `wikiDir` and `vaultName` when Step 1 said no MD report).
   - Remove the `ADO_PAT` resolution and validation bullets if the skill does not call Azure DevOps.
   - Remove the scripts/files check section, or list the skill's scripts in place of `{SCRIPT_PATH_1}`.
-  - Replace `{INPUT_1}` / `{INPUT_2}` with the inputs the skill parses from its prompt.
+  - Replace `{INPUT_1}` / `{INPUT_2}` with the inputs the skill parses from its prompt, and add the `run step N` selector to them when the skill keeps it.
+    For each input, say where it is in each Prompt Example, the natural-language Prompt 3 among them.
+  - For each value of the MD report filename pattern other than `{yymmdd}`, such as `{prId}`, add an item that finds it from the inputs, and name the value in the `step_0.yaml` item, which saves it.
+    Only the new item says what the value is; every other place, such as the MD report line of CONFIGURATION, uses only its name.
   - Remove the `step_0.yaml` line if Step 1 said no step files; keep the Run Number and run record lines.
 
 - Replace the `{STEP_N_TITLE}` placeholder sections — and every placeholder inside them, including the ones not named `{STEP_N_*}` (e.g. `{SCRIPT_1_ACTION_1}`, `{ROW_1}`, `{COLUMN_1}`) — with the workflow steps inferred in Step 0.
-  Add or remove step sections as needed, and drop each section's `Save step_N.yaml` / `Save MD report file` line for any output the skill does not produce; keep each `Add this step to the run record` line.
+  Add or remove step sections as needed, starting each from the template's Step 1 when it runs a script and from its Step 2 when it needs a judgement.
+  Keep a fixed sentence of those sections only where it holds for the new step, and change it where it does not.
+  Keep a step's `Save step_N.yaml` line only when the skill produces step files, and its `Save the MD report file` line only when the step adds a section to the MD report; when a script of the step writes the step file itself, say so in place of the line.
+  The first step that keeps its `Save the MD report file` line creates the MD report with its header, as report-md-rules.md tells; say so in that step.
+  Keep each `Add this step to the run record` line.
 
-- Leave no **placeholder** behind — before finishing, scan the file for a capital letter right after `{`; only `{PLACEHOLDER}` may remain.
+- Leave no **placeholder** behind — before finishing, scan the file for each **placeholder**, inside backticks or not.
+  Replace each one that the template left.
+  Keep only a token that a step of the new skill shows on purpose, in an inline-code span or a fenced block, such as the `{SKILL_NAME}` of a skill that also writes a file from a template.
 
-- Display the generated SKILL.md content.
+- Display the generated SKILL.md content, and list each token that the scan kept, with its line number.
 
 - Add this step to the run record.
 
 
-## Step 4 - Create supporting files
+## Step 4 - Create the stubs
 
-- If any step written in Step 3 runs a script, create a stub script file for it under the **new skill directory**'s `scripts\`.
-- If any step written in Step 3 needs a reference template, create a stub file for it under the **new skill directory**'s `references\`.
+- If any step written in Step 3 runs a script, create a **stub** for it under the **new skill directory**'s `scripts\`.
+- If any step written in Step 3 needs a reference file, create a **stub** for it under the **new skill directory**'s `references\`.
 - Display the list of created files.
 
 - Add this step to the run record.
@@ -242,7 +290,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 ## Step 5 - Build README.md
 
-- Copy the **README template** to the **new skill directory**'s `README.md`, and fill it from the `SKILL.md` Step 3 wrote, the files Step 4 created and the Step 1 answers, by [skill-writing.md](skill-groups/common/rules/skill-writing.md).
+- Copy the **README template** to the **new skill directory**'s `README.md`, drop from the copy the STE marks that MUST FOLLOW names, and fill it from the `SKILL.md` Step 3 wrote, the files Step 4 created and the Step 1 answers, by [skill-writing.md]({skillGroups.common}/rules/skill-writing.md).
   Every step it names is named exactly as its heading in `SKILL.md`, number included.
 
 - Replace the placeholders of the head:
@@ -250,15 +298,22 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{SKILL_DIR}` → the **new skill directory**, workspace-relative, with forward slashes.
   - `{COMMON_DIR}` → `{skillGroups.common}`, workspace-relative, with forward slashes.
   - `{COMMON_PATH}` → the path from the **new skill directory** to `{skillGroups.common}`, relative, with forward slashes — `../..` for a skill in the `common` group.
+  - When `{skillGroups.common}` is outside the workspace, write `{skillGroups.common}` itself for both, the name and not its value: a relative path from the workspace to a directory outside it holds only on this computer.
   - `{MORE_PATH_ABBREVIATIONS}` → one line for each further short name the diagrams use, such as the file a run works on or the Working Dir, or nothing when there is none.
 
 - Keep the header quote lines that apply to the new skill, and remove the rest:
   - Always: `DFD.md`, `md-style.md`, `skill-writing.md`, `run-data-rules.md`, `SKILL-tmp.md` and `README-tmp.md`.
   - `report-md-rules.md` when it writes an MD report.
   - `chinese/SKILL.md` when Step 1's answer asked for **TW twins**.
-  - Add a line for every other file outside the **new skill directory** that a step reads or runs, such as a shared script — a path link relative to the `README.md`, as the template's lines are.
+  - Add a line for every other shared file outside the **new skill directory** that a step follows, reads or runs, such as a shared script or another skill — a path link written as the template's lines are.
+    `config.yaml`, an input that the prompt names and the Python of the `.venv` get no line: a change in them is no change that the skill must follow.
 
-- **Dataflow**: redraw the template's diagram so that it draws this skill rather than the template's example, in the notation of [DFD.md](skill-groups/common/references/DFD.md): every step a rounded box named exactly as its heading, and every input a step reads and every record it writes — the prompt, `config.yaml`, each document read, each data file in the Working Dir, and each step's own step file and section of the MD report.
+- Without **TW twins**, remove each mention of a twin from the copy: the twin lines of the fenced trees, the `--twin` note of the md-style line, the `check_parity.py` check, and each other name of `SKILL-tw.md` or `README-tw.md`.
+
+- **Dataflow**: redraw the template's diagram so that it draws the new skill rather than the template's example, in the notation of [DFD.md]({skillGroups.common}/references/DFD.md), with the type of each data item that [data-types.md]({skillGroups.common}/references/data-types.md) gives: every step a rounded box named exactly as its heading, and every input a step reads and every record it writes — the prompt, `config.yaml`, each document read, each data file in the Working Dir, and each step's own step file and section of the MD report.
+  Draw also each input that a step only checks for, such as a file that the prompt names, when the step stops or goes on differently without it; the skill's own scripts and references that Step 0 checks are not such an input.
+  Draw an arrow from `step_0.yaml` into each step that uses a value Step 0 saved in it, such as the Run Number.
+  It is blue into a step that writes such a value into a record, as the step that writes the header of the MD report does with the canonical skill invocation, and black into each other step.
   Drop what Step 1 said the skill does not produce, number the blue arrows in `linkStyle` anew, and bring the legend beneath it in line with what the diagram now draws.
 
 - **Step Purposes**: one item for each step, its heading on the first line and its Purpose indented beneath — one sentence saying why the step exists as a step, what the skill would lose by folding it into its neighbour, and never a summary of what the step does.
@@ -266,16 +321,19 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - **Files Each Step Uses**: answer the scripted-versus-not rule once, in the bold sentence, saying which steps run a script, which do not, and why.
   Then, in the fenced tree, list under each step what it reads, checks, runs — with what that script reads and writes beneath it — and writes.
 
-- **When the Skill Is Changed**: list in the fenced tree the files that change together with `SKILL.md` (`⇄`) and the rules it follows (`─▶`): its scripts and references, with what each step says of them; the twin lines only when Step 1's answer asked for **TW twins**; the rule lines that match the header quote kept above.
+- **When the Skill Is Changed**: list in the fenced tree the files that change together with `SKILL.md` (`⇄`) and the rules it follows (`─▶`): its scripts and references, with what each step says of them; the rule lines that match the header quote kept above.
   Under `outputs already written`, name what earlier runs leave behind that a change to the skill can leave in an old shape, or remove that branch when there is none.
   Replace `{SKILL_REGRESSION_CHECK}` with a run that proves the skill still works after a change, or remove that line.
 
 - **Tracked Dependencies**: list in the fenced tree every file the header quote declares, in the same order.
 
-- Leave no **placeholder** behind — before finishing, scan the file for a capital letter right after `{`; only `{PLACEHOLDER}` may remain.
+- Leave no **placeholder** behind — before finishing, scan the file for each **placeholder**, inside backticks or not.
+  Replace each one that the template left.
+  Keep only a token that the new skill shows on purpose, in an inline-code span or a fenced block, and list each one with its line number when you display the path below.
 
 - Record the header quote with the **Dependency Checker**, which writes the date and the fingerprint after each line:
   - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "<new skill directory>/README.md"`, with the **new skill directory** as an absolute path: the script reads a relative path from the current directory, not from the workspace root.
+  - When the header quote names `{skillGroups.common}`, add `--config "<workspace root>/config.yaml"`, also as an absolute path, from which the script reads its value.
   - It exits `2` when a line names no file: correct that link, and record again.
 
 - Display the `README.md` path as a clickable Markdown link.
@@ -285,7 +343,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 ## Step 6 - Create the TW twins
 
-- If Step 1's answer was `no`, say that no twin was written, and go on to the last two items of this step.
+- If Step 1's answer was `no`, say that no twin was written, and go on to the last item of this step.
 
 - If it was `yes`, run the `chinese` skill against the **new skill directory**'s `SKILL.md`, then against its `README.md`, handing it each path — e.g. `/chinese {skillGroups[<group>]}/skills/<skill-name>/SKILL.md`.
   Each run writes one of the **TW twins** beside its source, keeps every heading, inline-code span, link target and placeholder token in English — the `README.md`'s header quote among them — and ends with its own parity check, then offers to commit the twin with its source, which it does only on the user's yes, and it may add a term to the keep-English list; the run on `SKILL.md` also adds the pairing line under the twin's frontmatter.
@@ -293,6 +351,17 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Do not translate either file here, and do not edit the generated `SKILL.md` or `README.md` while doing it — the `chinese` skill treats its source as read-only.
 
 - Display the paths of the **TW twins** as clickable Markdown links.
+
+- Add this step to the run record.
+
+
+## Step 7 - Register the new skill
+
+- Run the **Config generator** from the root of the workspace, so that the table of skills in the **Workspace instructions** names the new skill: an agent finds a skill of the workspace in that table.
+  - Example: `{python} {skillGroups.common}/scripts/gen_config.py`
+  - If it exits with an error, display its output, and stop: the **new skill directory** is complete, and only the table does not name the new skill yet.
+
+- Display the row of that table for the **Skill group**, which now names the new skill.
 
 - Add this step to the run record, and write `result: completed`, because it is the last step.
 

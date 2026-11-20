@@ -31,6 +31,8 @@ The template is read as written, but for:
   {taskSummary!q}     the two are set apart: the tasks and the summary can each be anywhere, such as in the vault
   {choreSummary}      choreSummary in config.yaml, or dashboard/chore-summary.md when it is not set
   {choreSummary!q}    the same, in double quotes when the value holds a space - for a command
+  {vaultDir}          vaultDir in config.yaml, or . when it is not set: the Obsidian vault that the wikilinks of
+  {vaultDir!q}        the tasks and the chores resolve in, which check_tasks.py and check_chores.py require
   {skillGroupRoots}   a line of its own, replaced by a table of each skill group of skillGroups in config.yaml,
                       in its order, with its root as written there and the names of its skills - each
                       directory of <root>/skills with a SKILL.md - as a table: | `common` | `skill-groups/common` | `asd-ste`,
@@ -115,8 +117,8 @@ CHORE = '{keepEnglishChore}'
 ROOTS_SLOT = '{skillGroupRoots}'
 WORDS = '> Technical words: '
 LITERAL = re.compile(r'\{\{([^{}]+)\}\}')
-TASK_PATHS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md', 'choreSummary': 'dashboard/chore-summary.md'}
-TASK_PATH = re.compile(r'\{(tasksDir|taskSummary|choreSummary)(!q)?\}')
+TASK_PATHS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md', 'choreSummary': 'dashboard/chore-summary.md', 'vaultDir': '.'}
+TASK_PATH = re.compile(r'\{(tasksDir|taskSummary|choreSummary|vaultDir)(!q)?\}')
 GROUP = re.compile(r'\{skillGroups\.(\w+)\}')
 LINK_GROUP = re.compile(r'\]\(\{skillGroups\.(\w+)\}')
 SHARED_CONFIG = 'config.shared.yaml'

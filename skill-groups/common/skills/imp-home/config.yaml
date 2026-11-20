@@ -49,19 +49,19 @@ homes:
       - label: BIOS Log Downloads
         href: /bios-logs/
         mount:
-          appDir: artifacts\bios-logs
+          appDir: artifacts/bios-logs
           skill: imp-bios-logs
         note: the locally built dashboard, served by this hub instead of its own port
       - label: BIOS Log Search
         href: /bios-logs-search/
         mount:
-          appDir: artifacts\bios-logs-search-app
+          appDir: artifacts/bios-logs-search-app
           skill: imp-bios-logs-search
         note: the locally built search page, served by this hub instead of its own port
       - label: Boot Times
         href: /boot-times/
         mount:
-          appDir: artifacts\boot-times-app
+          appDir: artifacts/boot-times-app
           skill: imp-boot-times
         note: the locally built boot-time charts, served by this hub instead of its own port
 
@@ -109,21 +109,21 @@ apps:
 
   imp-bios-logs:
     skill: imp-bios-logs
-    appDir: artifacts\bios-logs
+    appDir: artifacts/bios-logs
     label: BIOS Log Downloads
     href: /bios-logs/
     note: the locally built dashboard, served by this hub instead of its own port
 
   imp-bios-logs-search:
     skill: imp-bios-logs-search
-    appDir: artifacts\bios-logs-search-app
+    appDir: artifacts/bios-logs-search-app
     label: BIOS Log Search
     href: /bios-logs-search/
     note: the locally built search page, served by this hub instead of its own port
 
   imp-boot-times:
     skill: imp-boot-times
-    appDir: artifacts\boot-times-app
+    appDir: artifacts/boot-times-app
     label: Boot Times
     href: /boot-times/
     note: the locally built boot-time charts, served by this hub instead of its own port

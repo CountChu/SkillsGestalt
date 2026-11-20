@@ -7,7 +7,6 @@
 # The terms agency, Gestalt, Forge, wiki and skill group are in {skillGroups.common}/references/glossary.md.
 
 wikiDir: "{wikiDir}"              # the Obsidian vault of this agency, where its skills write notes and reports
-wikiRootDir: "{wikiRootDir}"      # the folder that holds the vaults of all the agencies; a check of a wikilink looks in all of it
 skillGroups:
   common: "{gestaltRoot}/skill-groups/common"    # the common skill group of SkillsGestalt: skills, rules, templates and scripts
   dedi: .claude                             # the skills of this agency only, in .claude/skills/
@@ -17,6 +16,7 @@ agencies:
 # tasksDir: "{wikiDir}/tasks"                         # set only if the tasks are not in tasks/ at the root, for example in the vault
 # taskSummary: "{wikiDir}/dashboard/task-summary.md"  # set only if the summary table is not dashboard/task-summary.md at the root; it does not have to be beside tasksDir
 # choreSummary: "{wikiDir}/dashboard/chore-summary.md" # set only if the chore summary table is not dashboard/chore-summary.md at the root
+# vaultDir: "{wikiDir}"                               # set only if the tasks or the chores are in a vault whose root is not the root of the workspace
 workBranches:                             # the work branch of each clone of this agency; a new clone adds its own, never a computer name
   - "{WORK_BRANCH}"
 workBranch: "{workBranch}"                # the work branch of this clone, from config.local.yaml; gen_agents_md.py stops without it
