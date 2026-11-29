@@ -108,7 +108,8 @@
 - ✅ Step 5 - **已寫好的文件**（下次對齊時改）：StopPriceChecker-RSDC 與 tw 第 161 行、MermaidView-RSDC 與 tw 第 125 行的 `#### **Flowchart**`。
   MermaidView-RSDC 第 312 行的 "The Graph of a Flowchart" 與其他提到 flowchart 之處，說的是它處理的 mermaid 圖，不改。
   其他寫好的 RSDC（Home、SkillCompiler、EvernoteCli、InvestForge 的十幾份）都沒有這個部分名稱。
-- ⊘ Step 6 - **可順手改**：check-skill 的 `checking-criteria.md` 第 108 行 "drawn as a mermaid flowchart" 指的是 mermaid 的圖種，不算錯，可改成 "drawn in mermaid as a DFD"。（不算錯，留給 check-skill 自己的修改）
+- ⊘ Step 6 - **可順手改**：check-skill 的 `checking-criteria.md` 第 108 行 "drawn as a mermaid flowchart" 指的是 mermaid 的圖種，不算錯，可改成 "drawn in mermaid as a DFD"。
+  （不算錯，留給 check-skill 自己的修改）
 - **不屬於本項**：check-stop-price 的 `SKILL.md` 與 tw 的 `## Flowchart`，是 skill 自己舊格式、分成幾部分的 Dataflow；SKILL template 現在只要一張圖，gen-rsdc-skill 的 Step 9 重新產生它時就會消失。
 
 ### 建議的做法

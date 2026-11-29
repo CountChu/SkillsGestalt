@@ -17,8 +17,9 @@ Each skill uses these terms with the same definition.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`, the time and the model of each step of one run.
-- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`, the prompt, the AI model, the time and the result of one run.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
   It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
@@ -33,14 +34,14 @@ The terms that only this skill uses.
 - **checking criteria** — the rubric the six checks apply: the rules every check follows, and the numbered criteria of each one.
 - **facts file** — the YAML the scan writes in the **Working Dir** of the run: one YAML document per checked skill, holding facts only and never verdicts.
   It is an input of every check: Step 3 gives each check the fact groups or the facts it reads.
+- **lint file** — the text that the **Skill Linter** writes in the **Working Dir** of the run: for each checked skill, one line `[PASS]` for each rule, or one `[FAIL]` or `[WARN]` line for each problem, with the file and the line.
+  It is an input of checks 1, 2 and 5: the **checking criteria** say which criteria take their findings from it.
 - **fact group** — one top-level key of a checked skill's facts-file document: `template_shape`, `config_shape`, `dir_config_shape`, `leftovers`, `readme_shape`, `terminology`, `dataflow`.
 - **region** — the part of a `SKILL.md` a fact was found in: `frontmatter`, `prompt_examples` or `body`.
   A fact from anywhere else in the **skill directory** has none, and the `readme_shape` and `dataflow` facts are of the skill's `README.md`.
 - **finding** — one defect pinned to a file and a line, with the offending text quoted.
-  A defect that cannot be pinned to a line is not a finding.
 - **issue** — a finding that breaks a contract: the checked skill does not do what its template, its `config.yaml`, its own description or its own glossary commits it to, or it exceeds a limit of the skill loader that has to accept it.
 - **recommendation** — a finding that works as written but drifts from the reference.
-  Never blocking; the author may decline it.
 - **verdict** — one check's result for one checked skill: ✅ no finding, ⚠️ recommendations only, ❌ at least one issue, ➖ not applicable (check 4 on a skill with no glossary, check 6 on one with no Dataflow in a `README.md`).
 - **entry** — one numbered part of the report, `<check>.<n>`, carrying one finding and the change that settles it; it is either a **direct fix** or a **decision entry**.
   The user names entries on the **review page** or by number in the chat.
@@ -49,7 +50,7 @@ The terms that only this skill uses.
 - **decision entry** — an entry whose settlement is the user's choice: its Original lines, then its Problem, then its lettered options.
 - **option** — one lettered way to settle a decision entry, `(a)`, `(b)` and so on, named together with its entry when applied (`1.3(a)`).
 - **checker defect** — a false positive or blind spot in `scan_skill.py` or in a check's own instructions, rather than in the checked skill.
-- **Skills Dashboard** — the unstamped `skills.md` in the wiki vault's `dashboard\` folder: one section per skill group, one row per checked skill in it, one cell per check holding that check's newest verdict and counts, the date it was last checked, as `yyyy-mm-dd`, and whether it was edited since.
+- **Skills Dashboard** — the unstamped `skills.md` in the workspace's `dashboard\` folder: one section per skill group, one row per checked skill in it, one cell per check holding that check's newest verdict and counts, the date it was last checked, as `yyyy-mm-dd`, and whether it was edited since.
   It is a current view, never a history.
 - **needs check** — the dashboard mark Step 6 sets on a skill it edited: that row's cells describe the skill as it was before the edit.
 - **entries file** — the report of Step 4 as data, in the **Working Dir**, from which the **Review Builder** makes the **review page**.
@@ -74,6 +75,7 @@ The inputs and tools, which the run reads or runs:
 - **Workspace instructions** — the [AGENTS.md](AGENTS.md) at the root of the workspace.
 - **checking criteria** — [checking-criteria.md]({skillGroups.common}/skills/check-skill/references/checking-criteria.md), under `{skillGroups.common}\skills\check-skill\references\`.
 - **Skill Scanner** — `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`.
+- **Skill Linter** — `{skillGroups.common}\skills\check-skill\scripts\lint_skill.py`.
 - **Dashboard Updater** — `{skillGroups.common}\skills\check-skill\scripts\update_dashboard.py`.
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`.
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`.
@@ -86,9 +88,10 @@ The inputs and tools, which the run reads or runs:
 
 The working data of a run, which no person and no skill reads after the run:
 
-- **Working Dir** — the Checkpoint Dir, `checkpoints\check-skill\{yymmdd}.{N}\`, which holds the **facts file**, the **entries file**, the **review page** and the **status file**.
+- **Working Dir** — the Checkpoint Dir, `checkpoints\check-skill\{yymmdd}.{N}\`, which holds the **facts file**, the **lint file**, the **entries file**, the **review page** and the **status file**.
   The **status file** has to last until Step 6, which can come in a later session than Step 4.
 - **facts file** — `facts.yaml` in the **Working Dir**.
+- **lint file** — `lint.txt` in the **Working Dir**.
 - **entries file** — `entries.json` in the **Working Dir**.
 - **review page** — `review.html` in the **Working Dir**.
 - **status file** — `review-status.json` in the **Working Dir**.
@@ -96,9 +99,7 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`, under the workspace root.
-- **Skills Dashboard** — `{wikiDir}\dashboard\skills.md`.
-  `wikiDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 finds its value.
-  Do not hard-code the root of the wiki.
+- **Skills Dashboard** — `dashboard\skills.md`, under the workspace root.
 - **Checked skill** — the **skill directory** of each **checked skill**, `{skillGroups[<group>]}\skills\<skill-name>\`.
 
 # MUST FOLLOW
@@ -114,16 +115,16 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   An obvious fix is still an entry for the user to choose, never one to apply unasked.
 - **This skill produces neither an MD report nor step files.**
   It reports in the chat and on the **review page**, and the files it keeps are the **Skills Dashboard** and the **Run record** of each run.
-  The **facts file**, the **entries file**, the **review page** and the **status file** are in the **Working Dir** of the run, which the skill does not remove.
-  Each has one writer: Step 2 the **facts file**, Step 4 the **entries file** and the **review page**, and the **Review Server**, never a step, the **status file**.
+  The **facts file**, the **lint file**, the **entries file**, the **review page** and the **status file** are in the **Working Dir** of the run.
+  Each has one writer: Step 2 the **facts file** and the **lint file**, Step 4 the **entries file** and the **review page**, and the **Review Server**, never a step, the **status file**.
   Every other file it opens — every text file in each checked **skill directory**, the SKILL and README templates, the files that the header quotes of a checked skill declare, the references outside a checked skill that it follows, the `SKILL.md` of a skill that a step hands its work to among them, `DFD.md`, `data-types.md`, `config.yaml`, `AGENTS.md` — is read and never written, except the files Step 6 edits for the named entries.
 - **The Skills Dashboard is merged into, never rewritten from one run.**
   `update_dashboard.py` owns its shape: a skill this run did not check keeps its row as it was, and a check this run did not apply keeps its cell, marked with the date of the run that last applied it.
   Never edit the dashboard by hand — a row the script did not write is one the next run cannot read.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
-  A run that stops before Step 5 ends writes `result: stopped` and `stopped_at` in its run record.
+- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill ends, display the paths of the Skills Dashboard and of the run record** — the paths only, never their contents, as clickable Markdown links, never as inline code or plain text.
-  - The vault lives outside this workspace, so link the dashboard with an `obsidian://open?vault={vaultName}&file=dashboard/skills.md` URI (e.g. `[skills.md](obsidian://open?vault={vaultName}&file=dashboard/skills.md)`).
+  - Link the dashboard with the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py dashboard/skills.md --md` prints, which opens it in Obsidian because the root of the workspace is an Obsidian vault, and show any warning the script writes; if the script exits 1, stop, and tell the user to make the root of the workspace an Obsidian vault, as step 8 of forge-setup.md in the `common` skill group tells.
   - Link the run record with a target that starts at the workspace, with forward slashes (e.g. `[{yymmdd}.{N}.yaml](database/skill-runs/check-skill/{yymmdd}.{N}.yaml)`).
   - Do this for every run, including one that stopped early because no skill resolved or no check was selected — and say then that the dashboard was not updated.
 - **Every file and line the report cites must be a clickable link.**
@@ -178,11 +179,9 @@ report-pipeline
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     Each skill that this skill can check is at `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`, and the directory of this skill is `{skillGroups.common}\skills\check-skill\`.
-  - **`wikiDir`**: the root of the wiki, and the **Skills Dashboard** is in `{wikiDir}\dashboard\`.
-    It is also the value the config-conformance check compares against, so it can tell a skill that correctly resolves `wikiDir` from one that hardcodes a wiki path.
-  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
-    It is the name of the Obsidian vault, and the dashboard's `obsidian://` link uses it.
-  - Replace each `{python}`, `{skillGroups.common}`, `{wikiDir}` and `{vaultName}` in this `SKILL.md` with the value that you found.
+  - **`reportDir`** and **`llmWikiDir`**: the root of the MD reports and the root of the LLM wiki.
+    They are the values the config-conformance check compares against, so it can tell a skill that correctly resolves them from one that hardcodes a report or wiki path.
+  - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
@@ -191,6 +190,7 @@ report-pipeline
 
 - Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`
+  - `{skillGroups.common}\skills\check-skill\scripts\lint_skill.py`
   - `{skillGroups.common}\skills\check-skill\scripts\update_dashboard.py`
   - `{skillGroups.common}\skills\check-skill\scripts\make_review.py`
   - `{skillGroups.common}\skills\check-skill\scripts\review_server.js`
@@ -216,11 +216,11 @@ report-pipeline
 
 - Read the clock **once** here and keep the `{yymmdd-hh}` stamp for the whole run.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
-- Display the resolved `wikiDir`, the parsed skill names and check numbers, the `{yymmdd-hh}` stamp and the **Run Number**.
+- Display the resolved `reportDir` and `llmWikiDir`, the parsed skill names and check numbers, the `{yymmdd-hh}` stamp and the **Run Number**.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Resolve Skills and Select Checks
@@ -249,7 +249,7 @@ report-pipeline
   - **Skills table** with columns **Skill**, **Group**, **Path**.
   - **Notes**: every name that was dropped; every check that was **not** selected, named explicitly, since an unrun check is not a clean bill of health; and every criterion left out of a narrowed check, for the same reason.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - Scan the Checked Skills
@@ -264,13 +264,12 @@ report-pipeline
   - `--depends-on`: `{skillGroups.common}\scripts\depends_on.py`, which the script loads to read each `README.md`'s header quote as `depends_on.py check` reads it.
   - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/scan_skill.py --skill report-pipeline --skill triage-test-case --run-number {yymmdd}.{N} --template "{skillGroups.common}/templates/SKILL-tmp.md" --readme-template "{skillGroups.common}/templates/README-tmp.md" --depends-on "{skillGroups.common}/scripts/depends_on.py"`
   - The script takes a relative path from the workspace root, never from the current directory, and reads `\` and `/` as separators alike.
-    It does not remove the **Working Dir**.
 
 - The script collects **facts only, never verdicts** — it records what each file contains and leaves every judgement to the checks:
   1. Resolves each skill under the `skillGroups` roots and reads its `SKILL.md`.
   2. Records the **template-shape** facts: whether the YAML frontmatter parses and carries `name` / `description`, whether `name` equals the directory name, the lengths of `name` and `description` in characters (`name_chars`, `description_chars`) and whether `name` holds only lowercase letters, digits and hyphens (`name_charset_ok`), the top-level headings the SKILL template itself defines (`required_headings`, read from the `--template` file so a change to the template changes the reference), which of them the skill has, which are absent (`missing_headings`), whether the present ones keep the template's relative order, the `## Step N` headings found, whether they run contiguously from 0, whether Step 0 is titled `Warmup`, every step reference that points forward — a `Step N` right after a bold name or a code span, such as `**compile SOP** Step 2`, is a step of that document and goes on a list of its own (`other_document_steps`) — and the **Working Dir** facts (`working_dir`): each Working Dir, Temp Dir or Checkpoint Dir line of `# CONFIGURATION` with the kind its path gives and the lines indented under it (`configuration_lines`, `kinds`, `continuation`), and each `Temp Dir` or `Checkpoint Dir` name and each `temp\` or `checkpoints\` path that the body has after it (`names_after_configuration`, `paths_after_configuration`), and each script of the skill whose text names a `Step N`, with each such line and the steps whose section names the script (`script_step_references`).
-  3. Records the **config-shape** facts of that `SKILL.md`: every literal `wiki\` / `wiki/` path, every `{wikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder and whether Step 0 resolves it, every machine-specific absolute path — a drive letter, a home or volume directory such as `/Users/<name>` or `/home/<name>`, or a `../` path that climbs into one — every UNC share path, every `skill-groups\...` path written literally instead of through `skillGroups`, and, on a list of its own (`literal_group_links`), each Markdown link that writes the root of a skill group literally.
-  4. Records the **dir-config-shape** facts: the same hardcoded-path facts for **every other text file in the skill directory** — its scripts, its references, its 繁體中文 twin, its own `config.yaml` — each carrying the file, that file's `kind` (`script`, `reference`, `template`, `twin`, `skill config`, `doc`, `other`), the line, whether the line is a comment or a Python docstring (`commented`), and whether the skill has a `config.yaml` of its own (`has_own_config`).
+  3. Records the **config-shape** facts of that `SKILL.md`: every literal `wiki\` / `wiki/` and `report\` / `report/` path, every `{reportDir}` / `{llmWikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder and whether Step 0 resolves it, every machine-specific absolute path — a drive letter, a home or volume directory such as `/Users/<name>` or `/home/<name>`, or a `../` path that climbs into one — every UNC share path, every `skill-groups\...` path written literally instead of through `skillGroups`, and, on a list of its own (`literal_group_links`), each Markdown link that writes the root of a skill group literally.
+  4. Records the **dir-config-shape** facts: the same hardcoded-path facts for **every other text file in the skill directory** — its scripts, its references, its 繁體中文 twin, its own `config.yaml` — each carrying the file, that file's `kind` (`script`, `reference`, `template`, `twin`, `skill config`, `doc`, `other`), the line, whether the line is a comment or a Python docstring (`commented`), and whether the skill has a `config.yaml` of its own, at its root or in its `assets\` (`has_own_config`).
      It also lists the files it skipped with the reason — a binary, one over the scan's size limit, or a directory it does not enter (`__pycache__`, `.git`, `.venv`, `node_modules`, `temp`) — so a file nobody checked is never mistaken for a clean one.
   5. Records the **leftovers**: any `{PLACEHOLDER}` token, any placeholder in a retired form on a list of its own (`old_placeholder_tokens`), any `skill-groups` or `{skillGroups.…}` link that does not resolve on disk — the second once its value from the workspace `config.yaml` replaces the name —, any `*.py` the SKILL.md names that is neither a script of the skill — under its `scripts\` or directly in its **skill directory** — nor one in the `scripts\` of a skill group, any script of the skill that the SKILL.md never names, and any script of the skill that is still a stub, whose text says that it is not written yet.
   6. Tags every fact with the region it was found in, whether it sits inside an inline-code span (`backticked`) or a fenced block (`fenced`), and the whole line it came from (`line_text`) — a literal path is expected in `frontmatter` and `prompt_examples` and suspect only in `body`, a token that is quoted or fenced is being *shown* rather than left behind, and the line is what a finding quotes.
@@ -288,21 +287,24 @@ report-pipeline
   7. Records the **terminology** facts: whether the skill has a glossary section (any `#` heading whose name contains `TERMINOLOGY`), each term it defines, every line outside the glossary where that term is used — as written, in the plural, with its first letter in the other case, or in a heading's title case — every line where a case- or form-variant of it appears instead, every line where the filename that opens its definition is used raw, every term defined under a `CONFIGURATION` heading rather than in the glossary (`terms_defined_in_configuration`), each term of `# TERMINOLOGY` with the definition the SKILL template gives it, if it gives one (`shared_terms`), and each name the file uses that no `- **Name** —` line of it defines — a name of two or more capitalised words, or a term the SKILL template defines for every skill — with every line that uses it (`undefined_names`).
      Each use carries the `backticked`, `fenced` and `line_text` of item 6, a term whose label is in backticks, such as `run step N`, is matched only inside inline code or a fenced block, and the words of any other term in another case inside code are a code identifier, never a variant; nor is the title case of a term in quotation marks, which is a heading of another document.
      A skill with no glossary yields `has_glossary: false`, and its `CONFIGURATION` definitions are still recorded.
-  8. Records the **readme-shape** facts of the skill's `README.md`: whether it has one (`has_readme`), and whether it and `SKILL.md` have 繁體中文 twins; its title, and the `#` and `##` headings the README template defines (`required_headings`, read from the `--readme-template` file), which are absent (`missing_headings`) and whether the present ones keep the template's order; every dependency its header quote declares, with the status `depends_on.py check` gives it — `UNCHANGED`, `CHANGED`, `NO_RECORD`, `NOTHING_CITED` or `MISSING` — and the same for the header quote of each other Markdown file of the skill (`other_header_quotes`); against the Workflow, every step its Step Purposes leaves out, misnames or gives no Purpose, and every step the tree of its Files Each Step Uses leaves out or misnames, with the programs each step of the tree itself runs (`runs`), and the bold sentence by which that section answers the scripted-versus-not rule (`scripted_rule`); every `{PLACEHOLDER}` token in it, and every placeholder in a retired form on a list of its own (`old_placeholder_tokens`); and every line of `SKILL.md` that holds what belongs in `README.md` — a `# Dataflow` or `# Steps at a Glance` heading, a `- **Purpose**:` line, the paragraph that introduces the Purposes, a bold sentence that answers the scripted-versus-not rule — or links to it.
+  8. Records the **readme-shape** facts of the skill's `README.md`: whether it has one (`has_readme`), and whether it and `SKILL.md` have 繁體中文 twins; its title, and the `#` and `##` headings the README template defines (`required_headings`, read from the `--readme-template` file), which are absent (`missing_headings`) and whether the present ones keep the template's order; every dependency its header quote declares, with the status `depends_on.py check` gives it — `UNCHANGED`, `CHANGED`, `NO_RECORD`, `NOTHING_CITED` or `MISSING` — and the same for the header quote of each other Markdown file of the skill (`other_header_quotes`); against the Workflow, every step that the table of its `# Overview` leaves out or misnames, and whether the table keeps the order of the steps, with each file that the list of its Overview names and that is not on disk, and each file of `scripts/`, `references/` and `assets/` that the list leaves out (`overview`); every step its Step Purposes leaves out, misnames or gives no Purpose, and every step the tree of its Files Each Step Uses leaves out or misnames, with the programs each step of the tree itself runs (`runs`), and the bold sentence by which that section answers the scripted-versus-not rule (`scripted_rule`); every `{PLACEHOLDER}` token in it, and every placeholder in a retired form on a list of its own (`old_placeholder_tokens`); and every line of `SKILL.md` that holds what belongs in `README.md` — a `# Dataflow` or `# Steps at a Glance` heading, a `- **Purpose**:` line, the paragraph that introduces the Purposes, a bold sentence that answers the scripted-versus-not rule — or links to it.
   9. Records the **dataflow** facts of the `## Dataflow` in the skill's `README.md`, every line number a line of that file: whether it has one (`has_dataflow`) and how many mermaid diagrams it holds; every node of its first diagram with the shape it is drawn in, every arrow with whether it is dotted, two-headed or blue, and how many lines of legend follow the diagram; against the Workflow, every step the diagram leaves out or misnames; and every record a later step overwrites, every record several steps edit in turn, every piece of data nothing supplies, every solid arrow between two pieces of data, every read of something a later step writes, and every record that steps before its first writer read as it was found.
   10. Writes the facts file in the **Working Dir** of the `--run-number` run — one YAML document per skill — and prints to **stdout** its absolute path plus one summary row per skill.
 
 - Read the **facts file** in the **Working Dir**, at the path the script printed.
   Every fact carries a line number, so quote that line when reporting a finding against it.
 
+- Run the **Skill Linter** once for the whole selection, with the name of every **checked skill**, and save what it prints as the **lint file**.
+  - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/lint_skill.py report-pipeline triage-test-case > "checkpoints/check-skill/{yymmdd}.{N}/lint.txt"`
+  - It exits `1` when it finds a `[FAIL]`: that is a finding about a **checked skill**, not a failure of the run, so go on.
+  - It gives a verdict only for the rules that a program can decide, and each `[FAIL]` or `[WARN]` line names the rule, the file and the line.
+
 - Display one line per skill: its group, its line and step count, its missing headings, whether it has a `README.md` and the headings missing from it, and how many files in its **skill directory** the scan read and skipped — naming every skipped file with its reason, since an unread file is not a conformant one.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 3 - Apply the Selected Checks
-
-- **No script for this step** — deciding whether a deviation is a genuine defect or a deliberate, well-founded exception is reading and judgement a program cannot do, so follow the instructions below yourself.
 
 - Work through the checks Step 1 put in scope in ascending number order.
   For each one: read its input, judge, record, then move to the next.
@@ -313,12 +315,14 @@ report-pipeline
 
   | # | Check | Input |
   |---|-------|-------|
-  | 1 | Template alignment | the templates at `{skillGroups.common}\templates\SKILL-tmp.md` and `{skillGroups.common}\templates\README-tmp.md`, plus the `template_shape`, `readme_shape`, `terminology` and `leftovers` fact groups, and, for criterion 1.8, the rule for a leftover placeholder that the steps of a skill writing from a template give, and, for criteria 1.4, 1.15 and 1.18, each **checked skill**'s **whole** `SKILL.md`, and, for criteria 1.15 and 1.18, every script that a step runs, and, for criterion 1.4, each reference that the steps or `# MUST FOLLOW` have the agent follow |
+  | 1 | Template alignment | the templates at `{skillGroups.common}\templates\SKILL-tmp.md` and `{skillGroups.common}\templates\README-tmp.md`, plus the `template_shape`, `readme_shape`, `terminology` and `leftovers` fact groups, and, for criterion 1.8, the rule for a leftover placeholder that the steps of a skill writing from a template give, and, for criteria 1.4, 1.15, 1.18, 1.20 and 1.21, each **checked skill**'s **whole** `SKILL.md`, and, for criteria 1.15, 1.18, 1.20 and 1.21, every script that a step runs, and, for criteria 1.4 and 1.21, each reference that the steps or `# MUST FOLLOW` have the agent follow |
   | 2 | Config conformance | the workspace [config.yaml](config.yaml), plus the `config_shape` and `dir_config_shape` fact groups, and the checked skill's own `config.yaml` when it has one, and, for criterion 2.9, each **checked skill**'s **whole** `SKILL.md` and each reference in its **skill directory** that a step has the agent follow |
   | 3 | Description accuracy | each **checked skill**'s **whole** `SKILL.md` — its `description` field, its `# MUST FOLLOW` contract and every step section — each reference or script that a step leaves a claim of the description to, and `template_shape.frontmatter.description_chars` |
   | 4 | Terminology usage | the `terminology` fact group, each **checked skill**'s **whole** `SKILL.md` — for criteria 4.4, 4.6 and 4.7, since a restated definition, a rule that the glossary restates, another name for the thing, a table header or a section name without the term, and a bold name with a word in lowercase are in no fact — and each reference that a step has the agent follow, in its **skill directory** or outside it, each file that an Obey line of `# MUST FOLLOW` names, and the `SKILL.md` of each skill that a step hands its work to, for criterion 4.4. A skill whose facts say `has_glossary: false` is out of scope — its verdict is ➖ `no glossary — not applicable` and it finds nothing, rather than inventing terms it never claimed; whether its missing glossary is an issue is criterion 1.2's to judge |
   | 5 | Cross-platform compatibility | each **checked skill**'s **whole** `SKILL.md`, each reference in its **skill directory** that gives the agent a command to run, and every script that a step runs: each script under its `scripts\`, each one directly in its **skill directory**, and each one in the `scripts\` of a skill group, which several skills can share — the commands a step tells the agent to run, every tool a step names, each script's subprocess and platform-specific calls, and the paths it reads and writes — the workspace [AGENTS.md](AGENTS.md), for criterion 5.6, and `template_shape.working_dir`, for criterion 5.7 |
   | 6 | Dataflow | the `dataflow` fact group, [DFD.md]({skillGroups.common}/references/DFD.md), [data-types.md]({skillGroups.common}/references/data-types.md), and each **checked skill**'s **whole** `SKILL.md` and `README.md` — every step's section, to compare what it reads and writes with what the Dataflow in `README.md` draws — and, for criterion 6.5, every script that writes data a step uses. A skill whose facts say `has_dataflow: false` is out of scope — its verdict is ➖ `no Dataflow — not applicable`; whether its missing `README.md` or Dataflow is an issue is criterion 1.2's to judge |
+
+- Read the **lint file** too, for checks 1, 2 and 5: where the **checking criteria** say that `lint_skill.py` decides a criterion, take the finding from its line, and quote the line of the file that it names.
 
 - Judge each **checked skill** against the **checking criteria** — its `Rules that apply to every check` section, then the section of the check being applied, restricted to the criteria Step 1 put in scope.
   Read both before judging; never work from a remembered rubric.
@@ -326,25 +330,22 @@ report-pipeline
 - **Record every finding for the report**, per check and per skill: its severity — **issue** or **recommendation** — the criterion it breaks (`<check>.<criterion>`), its file and line, the offending line whole from `line_text`, why it breaks the contract or drifts, and how it is settled.
   - A finding with one obvious change becomes a **direct fix**; record that change, with the replacement text when it is a wording change.
   - A finding with more than one reasonable settlement — typically two places that contradict each other, where the user must say which one wins — becomes a **decision entry**; record every line it touches and each **option**, with the lines and files that option would change and what it costs.
-  - A check-3 finding records both the description's claim and the step that contradicts or omits it, since the workflow is authoritative and the claim is what changes.
+  - A check-3 finding records what the check 3 section of the **checking criteria** has it quote.
 
 - **Record what each check found clean, too**, for the report's notes — each one on the record rather than silently passed:
   - Check 1 — the criteria that passed, and every template section a skill omits that the check judged legitimate.
   - Check 2 — the criteria that passed; every literal path judged intentional, named with its region, or with its file and kind when it came from outside `SKILL.md`, so a deliberate literal is not mistaken for an unreviewed one; and every file the scan skipped, since an unread file is not a conformant one.
   - Check 3 — the criteria that passed, and every claim recorded as `unknown`, since a claim the workflow can neither confirm nor refute is not a passing one.
   - Check 4 — how many terms were looked at and how many are used, and every skill skipped for having no glossary, named explicitly, since a skipped skill is not a consistent one.
-  - Check 5 — the criteria that passed, every command judged shown rather than invoked, and every platform the skill declares, since a declared platform is not a defect.
+  - Check 5 — the criteria that passed, every command judged shown rather than invoked, and every platform the skill declares, which the check 5 section of the **checking criteria** does not count as a defect.
   - Check 6 — the criteria that passed, how many steps, pieces of data and arrows were compared, and every skill skipped for having no Dataflow, named explicitly, since a skipped skill is not a conforming one.
 
 - Record, apart from every finding, each **checker defect** the judging exposed, with the line that misled it.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 4 - Report the Findings
-
-- **The report and the entries file are written by you, not by a script** — laying out an argument so a reader can act on it is writing, not computation.
-  The **Review Builder** only checks the **entries file** and lays it out as the **review page**.
 
 - **Report in the chat**, then write the same report as the **entries file** and build the **review page** from it.
 
@@ -470,7 +471,7 @@ report-pipeline
 - Display the link of the **review page**, `http://127.0.0.1:8792/{yymmdd}.{N}/`, as a clickable Markdown link, or its path when no **Review Server** runs.
   When the agent has a browser panel, open the link there as well.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 5 - Update the Skills Dashboard
@@ -485,7 +486,7 @@ report-pipeline
   - `--skill`, `--group`, `--path`: the skill, its group and its absolute `SKILL.md` path, as Step 1 resolved them.
     The group names the section the row is filed under.
   - `--result`: once per check that ran, as `<check>:<issues>:<recommendations>` from Step 3's counts; as `<check>:<issues>:<recommendations>:<criteria>` for a check narrowed to some criteria, joined by `+` (e.g. `1:0:1:1.3+1.5`); and as `4:na` for a skill with no glossary, or `6:na` for one with no Dataflow.
-  - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard "{wikiDir}/dashboard/skills.md" --run {yymmdd-hh} --skill report-pipeline --group dedi-triage-pipeline --path "<absolute SKILL.md path>" --result 1:1:5 --result 2:0:0 --result 3:0:2 --result 4:na`
+  - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard dashboard/skills.md --run {yymmdd-hh} --skill report-pipeline --group dedi-triage-pipeline --path "<absolute SKILL.md path>" --result 1:1:5 --result 2:0:0 --result 3:0:2 --result 4:na`
 
 - The script:
   1. Creates the dashboard with its header when it does not exist yet, and otherwise reads its table back.
@@ -498,7 +499,7 @@ report-pipeline
 - Display, per skill, the cells its call changed as `old -> new`, so the user sees that the dashboard moved and how.
   Say a finding is gone only where its cell fell from what an earlier run left there — that fall is the evidence, and this run alone is not.
 
-- Add this step to the run record, and write `result: completed` in it.
+- Update the run record with the **step saver**, with `--last` in it.
 
 
 ## Step 6 - Apply the Named Entries
@@ -506,8 +507,7 @@ report-pipeline
 - **Runs only when the user answers the report** — by writing `apply` after setting choices on the **review page**, or by naming entries.
   A run whose report the user does not answer is complete at Step 5.
 
-- **No script does the work of this step** — settling a finding means rewriting prose so that it keeps its meaning, which is judgement.
-  The **Review Builder** only reads the choices back, and the **Dashboard Updater** only marks the skill.
+- **When this session did not run Steps 0-5 of that run**, take its **Run Number** from the answer of the user — the link of the **review page** carries it — or else ask the user for it, and find `{python}` and `{skillGroups.common}` as Step 0 does: `{python}` in the `.venv`, and `{skillGroups.common}` in [config.yaml](config.yaml).
 
 - **On `apply`, read the choices of the status file**: `{python} {skillGroups.common}/skills/check-skill/scripts/make_review.py selections --dir "checkpoints/check-skill/{yymmdd}.{N}"`.
   - It prints each entry that has a **choice** or a **comment**, the selection line in the form below (e.g. `fix 1.1, 4.3(a)`), the entries marked `?`, and how many are pending.
@@ -535,9 +535,9 @@ report-pipeline
     A **checker defect** is fixed in check-skill itself only when the user asks for it separately.
 
 - **After the last entry, set the skill's needs check mark on the dashboard**, so its row is not mistaken for a check of the edited skill:
-  - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard "{wikiDir}/dashboard/skills.md" --skill imp-app --mark-modified`
+  - Example: `{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard dashboard/skills.md --skill imp-app --mark-modified`
 
-- Add this step to the run record of the run whose report the user answered.
+- Update the run record of the run whose report the user answered, with the **step saver**.
   Its `result` stays `completed`.
 
 - Close by listing the entries applied, any skipped and why, and that re-running `/check-skill` on the skill is what confirms them.

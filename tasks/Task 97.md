@@ -20,7 +20,7 @@
 | Task | Reason |
 | --- | --- |
 | [[Task 93]] - 縮短超過 1024 字元的 skill description，並寫出 asd-ste 的 Step 6 會啟動審核伺服器 | 把超過 1024 字元的 description 縮短，Copilot 才載入得了這些 skill。 |
-| [[Task 88]] - 讓別的 agency 能自己接上 SkillsGestalt | 寫了 forge-setup.md；skill 位置或規則檔改了，它要跟著改。 |
+| [[Task 88]] - 讓別的 agency 能自己接上 SkillsGestalt | 寫了 forge-setup.md；skill 位置或 rule doc 改了，它要跟著改。 |
 | [[Task 62]] - 讓每個 workspace 有自己的 task 與 chore | common 是上游；InvestForge 的改動只經 CHANGES.md，不在本 task 改。 |
 
 ## 1. 背景
@@ -64,7 +64,7 @@
 
 1. **範圍**：Copilot 與 Claude Code 都要能找到 skill、讀到規則；包括只有一邊有的工具。
 2. **skill 的位置**：先在 VS Code 實測 `chat.agentSkillsLocations` 是否還有效，再決定做法。
-3. **規則檔**：改成 AGENTS.md，CLAUDE.md 只引用它。
+3. **rule doc**：改成 AGENTS.md，CLAUDE.md 只引用它。
 4. **只有一邊有的工具**：寫成動作，不寫工具名稱，並在 skill-writing.md 加一條規則。
 5. **拆成三個 sub task**，可以分開做。
 6. **InvestForge**：每個 sub task 做完，在 [CHANGES.md](../skill-groups/common/CHANGES.md) 加一筆，由 InvestForge 的 follow-gestalt 接手。
@@ -171,7 +171,7 @@
 | 權限 | Manual、Assisted、Allow all；Autopilot 是另一個模式 | 沒有 Assisted；Autopilot 是一個權限等級 |
 | 沙箱與 policy | 可以把終端機放進沙箱 | 不強制執行期的沙箱與權限規則，也不載入 SDK Policy Hooks |
 | Computer Use | 有 | 沒有 |
-| 規則檔與 skill 的位置 | 見表 1 | 見表 1；AGENTS.md 只讀 workspace 根目錄的，子目錄的是實驗功能 |
+| rule doc 與 skill 的位置 | 見表 1 | 見表 1；AGENTS.md 只讀 workspace 根目錄的，子目錄的是實驗功能 |
 | `/skills` 與 `/create-skill` | 沒有 | 有 |
 | 照 AGENTS.md 找 skill（實測，[[Task 97.1]]） | 先查自己的 skill 清單、讀 chore 表，再以 glob 或文字搜尋；AGENTS.md 寫明「不要搜尋」也一樣 | 照 Skills 一節直接讀 SKILL.md |
 | 官方的定位 | 建議平常用 | 像是轉換期保留的選項；要留在選單裡，打開實驗設定 `chat.editor.localAgent.enabled` |
@@ -212,6 +212,17 @@
   - 「知識」裡兩個 harness 的差別改寫成表 2，表放不下的留成條列。
   - 表 1 從「現況」搬到「知識」，兩個 topic 候選合併成「VS Code 的 Copilot 與 Local harness」；「現況」只留一句指向它。
   - 表 1 加上 Claude Code 一欄：Claude Code 不讀 `.agents/` 下的任何檔；沒有 CLAUDE.md 時直接讀 AGENTS.md。
+
+#### 當天成果
+
+- 狀態：完成——七個 sub task：97.1、97.2、97.3 與 97.7 完成，97.4 到 97.6 的 plugin 做法已取消；Claude Code 與 VS Code Local 照 AGENTS.md 找到 skill，Copilot harness 不照，是已知限制。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，3 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

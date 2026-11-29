@@ -4,7 +4,7 @@
 - 完成——SKILL-tmp、README-tmp、gen-skill 與 check-skill 照 run-data-rules 改好；check-skill 多了 5.7 與 5.8。
 
 **Goal**：
-- SKILL-tmp.md、README-tmp.md 與中文版照 run-data-rules.md 改：Checkpoint Dir、step 檔、process record 與 handoff 的新做法，連到新的規則檔。
+- SKILL-tmp.md、README-tmp.md 與中文版照 run-data-rules.md 改：Checkpoint Dir、step 檔、process record 與 handoff 的新做法，連到新的 rule doc。
 - gen-skill 與 check-skill 照新的 template 寫、照它檢查，SKILL.md、README.md、checking-criteria.md 與中文版跟著改。
 - template 與兩個 skill 的 STE 檢查與 parity check 通過。
 
@@ -25,8 +25,8 @@
 
 ## 1. 背景
 
-- [SKILL-tmp.md](../skill-groups/common/templates/SKILL-tmp.md) 的 Glossary 定義 Checkpoint Dir 與 YAML checkpoint，CONFIGURATION 給 `checkpoints\{SKILL_NAME}\{CHECKPOINT_DIR_NAME}\`，MUST FOLLOW 要每一步從 YAML checkpoint 讀前一步的輸出，並連到兩個舊的規則檔。
-- [README-tmp.md](../skill-groups/common/templates/README-tmp.md) 也連到舊的規則檔。
+- [SKILL-tmp.md](../skill-groups/common/templates/SKILL-tmp.md) 的 Glossary 定義 Checkpoint Dir 與 YAML checkpoint，CONFIGURATION 給 `checkpoints\{SKILL_NAME}\{CHECKPOINT_DIR_NAME}\`，MUST FOLLOW 要每一步從 YAML checkpoint 讀前一步的輸出，並連到兩個舊的 rule doc。
+- [README-tmp.md](../skill-groups/common/templates/README-tmp.md) 也連到舊的 rule doc。
 - gen-skill 照 template 寫 skill；check-skill 照 template 與 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 檢查 skill。
 
 ## 2. 結論
@@ -93,8 +93,8 @@
   - Glossary：Checkpoint Dir 是 `checkpoints\{SKILL_NAME}\{yymmdd}.{N}\`，每一步寫 step_N.yaml；加上 process.yaml（`database\skill-runs\`）與 handoff 的定義。
   - CONFIGURATION：Checkpoint Dir、process.yaml 與 handoff 的路徑。
   - MUST FOLLOW：每一步從前一步的 step_N.yaml 讀資料；連到 run-data-rules.md。
-- ✅ Step 2 - 改 README-tmp.md 與中文版裡連到舊規則檔的地方。
-- ✅ Step 3 - 改 [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md) 與 [check-skill](../skill-groups/common/skills/check-skill/SKILL.md) 的 SKILL.md、README.md 與 checking-criteria.md 裡引用舊規則檔或舊做法的地方，中文版也是。
+- ✅ Step 2 - 改 README-tmp.md 與中文版裡連到舊 rule doc 的地方。
+- ✅ Step 3 - 改 [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md) 與 [check-skill](../skill-groups/common/skills/check-skill/SKILL.md) 的 SKILL.md、README.md 與 checking-criteria.md 裡引用舊 rule doc 或舊做法的地方，中文版也是。
 - ✅ Step 4 - 照每個 skill 的 README 的「When the Skill Is Changed」做，重記引用 template 的檔的指紋。
 - ✅ Step 5 - 在 CHANGES.md 加一筆。
 
@@ -118,6 +118,17 @@
   - 提出。
 - 照 run-data-rules 改
   - 做完：範本、gen-skill 與 check-skill 照 run-data-rules 改，check-skill 加上 5.7 與 5.8。
+
+#### 當天成果
+
+- 狀態：完成——SKILL-tmp、README-tmp、gen-skill 與 check-skill 照 run-data-rules 改好；check-skill 多了 5.7 與 5.8。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，5 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

@@ -16,6 +16,11 @@ config.yaml at the root has a section "publish:", which a Forge writes to publis
     scans: [email, token]          # some of email, privateIP, ado, home, token, keyword
     keywords: publish-keywords.local.txt        # the keyword file, for the scan keyword
     emailAllowed: [example.org]    # more domains whose email addresses are not a finding
+    singleBranch: false            # install-forge: clone only remoteBranch, for a remote with very many branches
+    bundle: ../MyForge.bundle      # publish-forge and pull-forge: back up the repository to this file; none without it
+
+The script does not use singleBranch and bundle: it checks their form, and check prints them, so that the
+chores install-forge, publish-forge and pull-forge of SkillsGestalt read them there.
 
 A key that is not there keeps the value of SkillsGestalt. The root is --workspace, or the nearest
 directory at or above the current directory whose config.yaml has skillGroups; the script runs there.
@@ -52,7 +57,7 @@ the last release, to write the summary from.
 
 The scan looks at the text of every file of the tree for each kind of SCANS, by default all of them:
 
-  - email: an email address, except the made-up and no-reply ones (EMAIL_ALLOWED) and the one of the
+  - email: an email address, except the made-up and no-reply ones (EMAIL_ALLOWED, NOREPLY) and the one of the
     snapshot's identity, which every snapshot carries anyway (without "publish:", also the one of IDENTITY)
   - privateIP: a private IP address (10.x.x.x, 172.16-31.x.x, 192.168.x.x)
   - ado: an Azure DevOps organization: a host under visualstudio.com, or a path under dev.azure.com,
@@ -107,6 +112,8 @@ PRIVATE_PATH = re.compile(r'^(checkpoints/|handoff/|external/|skill-groups/exter
 BRANCH = 'main'
 REMOTE, REMOTE_BRANCH = 'origin', 'main'
 KEYWORDS = 'publish-keywords.local.txt'
+SINGLE_BRANCH = 'false'   # install-forge clones only REMOTE_BRANCH when it is 'true'
+BUNDLE = None   # the file that publish-forge and pull-forge back up the repository to; no backup when None
 SCANS = ['email', 'privateIP', 'ado', 'home', 'token', 'keyword']   # all the kinds of scan; "scans:" chooses some
 IDENTITY = ('CountChu', 'visualge@gmail.com')   # the author and committer of every snapshot
 CONFIG = 'config.yaml'
@@ -117,12 +124,14 @@ RESTART = re.compile(r'^chore (?:publish-gestalt|publish-github): \S+ starts aga
 # Each key of "publish:", and the global that it sets. A list key takes [a, b] or one "- item" on each line below it.
 PUBLISH_KEYS = {'name': 'NAME', 'chore': 'CHORE', 'branch': 'BRANCH', 'remote': 'REMOTE', 'remoteBranch': 'REMOTE_BRANCH',
                 'excluded': 'EXCLUDED', 'privatePaths': 'PRIVATE_PATH', 'scans': 'SCANS', 'keywords': 'KEYWORDS',
-                'emailAllowed': 'EMAIL_ALLOWED'}
+                'emailAllowed': 'EMAIL_ALLOWED', 'singleBranch': 'SINGLE_BRANCH', 'bundle': 'BUNDLE'}
 LIST_KEYS = {'excluded', 'privatePaths', 'scans', 'emailAllowed'}
 
 # The last label of the domain is letters, so a package version such as mermaid@11.4.1 is not taken for one.
 EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})(?![A-Za-z0-9.-])')
 EMAIL_ALLOWED = re.compile(r'^(example\.(com|org|net)|users\.noreply\.github\.com|github\.com)$', re.I)
+# A no-reply address of any domain, for example the one of a Co-Authored-By line, is not private.
+NOREPLY = re.compile(r'^no-?reply@', re.I)
 PRIVATE_IP = re.compile(r'(?<![\d.])(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})(?![\d.])')
 ADO = re.compile(r'([A-Za-z0-9-]+\.visualstudio\.com|dev\.azure\.com/[A-Za-z0-9_.-]+)', re.I)
 ADO_ALLOWED = re.compile(r'^(code\.visualstudio\.com|dev\.azure\.com/contoso)$', re.I)
@@ -226,6 +235,9 @@ def configure(config: Path) -> None:
             value = re.compile('|'.join(f'(?:{p})' for p in value), re.I) if value else re.compile(r'(?!)')
         elif key == 'emailAllowed':
             value = re.compile(EMAIL_ALLOWED.pattern[:-2] + ''.join(f'|{re.escape(d)}' for d in value) + ')$', re.I)
+        elif key == 'singleBranch' and value not in ('true', 'false'):
+            print(f'{config}: publish.singleBranch must be true or false', file=sys.stderr)
+            sys.exit(2)
         elif key == 'scans' and set(value) - set(SCANS):
             print(f'{config}: publish.scans: {", ".join(sorted(set(value) - set(SCANS)))} is not a scan; '
                   f'the scans are {", ".join(SCANS)}', file=sys.stderr)
@@ -301,7 +313,8 @@ def scan(tree: str, keywords: list[str]) -> list[str]:
             hits = []
             if 'email' in on:
                 hits += [('email', m.group(0)) for m in EMAIL.finditer(line)
-                         if not EMAIL_ALLOWED.match(m.group(1)) and m.group(0) not in own_emails()]
+                         if not EMAIL_ALLOWED.match(m.group(1)) and not NOREPLY.match(m.group(0))
+                         and m.group(0) not in own_emails()]
             if 'privateIP' in on:
                 hits += [('private IP', m.group(0)) for m in PRIVATE_IP.finditer(line)]
             if 'ado' in on:
@@ -492,6 +505,7 @@ def report(work: str, source: str, tree: str, keywords: list[str], orphan: bool 
     if CONFIGURED:
         print(f'config: publish: of {CONFIG} - {NAME}, {BRANCH} -> {REMOTE}/{REMOTE_BRANCH}')
         print(f'scans: {", ".join(SCANS)}')
+        print(f'singleBranch: {SINGLE_BRANCH}; bundle: {BUNDLE or "none"}')
     if 'keyword' in SCANS:
         print(f'keywords: {len(keywords)} from {KEYWORDS}')
     print(f'identity: {ACTIVE[0]} <{ACTIVE[1]}> from {ACTIVE_FROM}, the author and committer of the snapshot')

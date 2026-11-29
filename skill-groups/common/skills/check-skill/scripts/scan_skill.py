@@ -36,6 +36,7 @@ STEP_REF = re.compile(r"\bSteps?\s+(\d+)\s*(?:-|to|and)\s*(\d+)|\bSteps?\s+(\d+)
 # A Step N right after a bold name or a code span, and a space, is a step of that document: **compile SOP** Step 2.
 OTHER_DOCUMENT_STEP = re.compile(r"(?:\*\*|`)\s+$")
 WIKI_PATH = re.compile(r"(?<![\w/\\{-])wiki[\\/][\w.*-]*")
+REPORT_PATH = re.compile(r"(?<![\w/\\{-])report[\\/][\w.*-]+")
 # A machine-specific absolute path: a drive letter - the lookbehind keeps a URL scheme out, since
 # `http://host` would otherwise read as drive `p` - or a home or volume directory of macOS and Linux,
 # also when a relative path climbs into one, as `../../Users/<name>/...` does.
@@ -97,6 +98,10 @@ NAME_DETERMINERS = {"In", "On", "At", "For", "From", "To", "With", "Without", "B
                     "If", "When", "Then", "And", "Or", "But", "Also", "Only",
                     "The", "A", "An", "Each", "Every", "This", "That", "These", "Those", "Its", "Their",
                     "Any", "No", "Both", "All", "Some", "One"}
+# A number word that opens a sentence counts a thing and names none: "Two Chinese characters ..." names
+# no Two Chinese. Inside a sentence it can be part of a name, so only a sentence's first word is dropped.
+NUMBER_WORDS = {"Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"}
+SENTENCE_START = re.compile(r"(?:^\s*(?:[-*+]|\d+\.)?\s*(?:\*\*)?|[.!?:;]\s+(?:\*\*)?)$")
 # A file name that opens a definition; a placeholder in it, such as {N}, is part of the name: step_{N}.yaml.
 FILE_LITERAL = re.compile(r"^(?:[\w.-]|\{\w+\})+\.\w+$")
 COMMENT_LEAD = re.compile(r"^\s*(#|//|/\*|\*|<!--|REM\b|::)")
@@ -165,6 +170,7 @@ def mermaid_text(label):
 
 PATH_FACTS = (
     ("literal_wiki_path", WIKI_PATH),
+    ("literal_report_path", REPORT_PATH),
     ("absolute_path", ABS_PATH),
     ("unc_path", UNC_PATH),
     ("literal_github_path", GITHUB_PATH),
@@ -173,6 +179,8 @@ TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".json", ".js", ".css", ".html",
 SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules", "temp"}
 MAX_SCAN_BYTES = 512 * 1024
 DIR_KINDS = {"scripts": "script", "references": "reference", "templates": "template"}
+# A skill's own config: at the root of the skill, or in its assets/ beside the templates it fills.
+OWN_CONFIGS = ("config.yaml", "config.yml", "assets/config.yaml", "assets/config.yml")
 
 
 def workspace_config(d: Path):
@@ -267,6 +275,15 @@ def heading_texts(path: Path) -> set:
     lines = path.read_text(encoding="utf-8").split("\n")
     in_fence = fenced(lines)
     return {m.group(2) for i, ln in enumerate(lines) if not in_fence[i] and (m := SECTION_HEAD.match(ln))}
+
+
+def own_template_headings(skill_dir: Path) -> set:
+    """The headings of the templates a skill fills, its assets/*-tmp.md: a name they hold, as a
+    section of the design template that gen-rsdc-app writes, names a section and not a thing."""
+    names = set()
+    for p in sorted((skill_dir / "assets").glob("*-tmp.md")):
+        names |= heading_texts(p)
+    return names
 
 
 def regions(lines):
@@ -523,6 +540,8 @@ def undefined_names(lines, secs, in_fence, region, template_terms, heading_names
                 continue
             words = m.group(1).split()
             while words and words[0] in NAME_DETERMINERS:
+                words.pop(0)
+            if words and words[0] in NUMBER_WORDS and SENTENCE_START.search(ln[:m.start()]):
                 words.pop(0)
             if words and words[-1] in ("Step", "Steps", "Prompt", "Prompts") and re.match(r"\s*\d", ln[m.end():]):
                 words.pop()
@@ -872,6 +891,55 @@ def step_purposes(lines, in_fence, headings) -> dict:
     }
 
 
+OVERVIEW_ROW = re.compile(r"^\|\s*(Step\s+\d+\s+-\s+.+?)\s*\|")
+OVERVIEW_FILE = re.compile(r"^-\s+`([^`]+)`\s+—")
+OVERVIEW_DIRS = ("scripts", "references", "assets")
+
+
+def overview_candidates(skill_dir: Path) -> list:
+    """The files directly in scripts/, references/ and assets/ that an Overview's file list is expected to
+    name: not a twin (-tw.md), not a test (test_*), and not the rule doc of a script (scripts/X.md beside X.py)."""
+    out = []
+    for d in OVERVIEW_DIRS:
+        for f in sorted((skill_dir / d).glob("*")):
+            if not f.is_file() or f.name.endswith("-tw.md") or f.name.startswith("test_"):
+                continue
+            if d == "scripts" and f.suffix == ".md" and any(f.with_suffix(x).is_file() for x in (".py", ".js")):
+                continue
+            out.append(f"{d}/{f.name}")
+    return out
+
+
+def overview(lines, in_fence, headings, skill_dir: Path) -> dict:
+    """README.md's # Overview: the steps that its table names, against the step headings of SKILL.md, and
+    the files that its list names, against the files of the skill directory."""
+    span = section(lines, in_fence, "Overview", 1)
+    if span is None:
+        return {"present": False}
+    start, end = span
+    rows, files = [], []
+    for i in range(start + 1, end):
+        if in_fence[i]:
+            continue
+        if m := OVERVIEW_ROW.match(lines[i]):
+            rows.append({"step": m.group(1), "line": i + 1})
+        elif m := OVERVIEW_FILE.match(lines[i]):
+            files.append({"file": m.group(1), "line": i + 1})
+    listed = [r["step"] for r in rows]
+    named = [f["file"].rstrip("/") for f in files]
+    return {
+        "present": True,
+        "line": start + 1,
+        "rows": rows,
+        "steps_missing": [h for h in headings if h not in listed],
+        "items_not_steps": [s for s in listed if s not in headings],
+        "order_ok": [s for s in listed if s in headings] == [h for h in headings if h in listed],
+        "files": files,
+        "files_not_on_disk": [f for f in files if not (skill_dir / f["file"].rstrip("/")).exists()],
+        "files_not_listed": [c for c in overview_candidates(skill_dir) if c not in named],
+    }
+
+
 def files_each_step_uses(lines, in_fence, headings) -> dict:
     """The steps the tree of README.md's Files Each Step Uses names, with the programs each one runs,
     and the bold sentence of its prose that answers the scripted-versus-not rule."""
@@ -997,6 +1065,7 @@ def readme(skill_dir: Path, name: str, steps, required: list, dep, dep_config):
         "missing_headings": [h for h in required if h not in heads],
         "heading_order_ok": present == [h for h in required if h in heads],
         "header_quote": header_quote(path, dep, dep_config),
+        "overview": overview(lines, in_fence, headings, skill_dir),
         "step_purposes": step_purposes(lines, in_fence, headings),
         "files_each_step_uses": files_each_step_uses(lines, in_fence, headings),
         "placeholder_tokens": tokens(PLACEHOLDER),
@@ -1026,6 +1095,8 @@ def commented(lines, suffix):
 
 def file_kind(rel: Path) -> str:
     """What the file is to the skill - a path in its own config.yaml is placed, one in a script is baked."""
+    if rel.parts in (("assets", "config.yaml"), ("assets", "config.yml")):
+        return "skill config"  # a skill such as imp-app keeps its own config beside its assets
     if len(rel.parts) == 1:
         if rel.name in ("config.yaml", "config.yml"):
             return "skill config"
@@ -1094,7 +1165,7 @@ def scan_dir(skill_dir: Path) -> dict:
     # A directory the scan does not enter is listed once, so an unread file is never taken for a clean one.
     skipped.extend({"file": d + "/", "reason": "a directory the scan does not enter"} for d in sorted(skipped_dirs))
     return {
-        "has_own_config": (skill_dir / "config.yaml").is_file(),
+        "has_own_config": any((skill_dir / p).is_file() for p in OWN_CONFIGS),
         "files_scanned": files,
         "skipped": skipped,
         "hardcoded_paths": hardcoded,
@@ -1267,15 +1338,19 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
         "config_shape": {
             "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if "config.yaml" in ln],
             "literal_wiki_paths": collect(WIKI_PATH),
+            "literal_report_paths": collect(REPORT_PATH),
             "absolute_paths": collect(ABS_PATH),
             "unc_paths": collect(UNC_PATH),
             "literal_github_paths": collect(GITHUB_PATH),
             "literal_group_links": literal_links,
             "placeholders": {
                 key: [i for i, ln in enumerate(lines, 1) if key in ln]
-                for key in ("{wikiDir}", "{vaultName}", "{skillGroups")
+                for key in ("{reportDir}", "{llmWikiDir}", "{wikiDir}", "{vaultName}", "{skillGroups")
             },
-            "resolves_wikidir": "wikiDir`**:" in text,
+            # A Step 0 bullet resolves a key as **`key`**: - or, for two keys in one bullet, **`a`** and **`b`**:.
+            "resolves_reportdir": bool(re.search(r"\*\*`reportDir`\*\*(?::| and \*\*`\w+`\*\*:)", text)),
+            "resolves_llmwikidir": bool(re.search(r"(?:\*\*`\w+`\*\* and )?\*\*`llmWikiDir`\*\*:", text)),
+            "resolves_wikidir": "**`wikiDir`**:" in text,
             "resolves_vaultname": "vaultName`**:" in text,
         },
         "dir_config_shape": scan_dir(path.parent),
@@ -1289,7 +1364,8 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             "scripts_that_are_stubs": stubs,
         },
         "readme_shape": readme_facts,
-        "terminology": terminology(lines, secs, in_fence, region, template_terms, heading_names),
+        "terminology": terminology(lines, secs, in_fence, region, template_terms,
+                                   heading_names | own_template_headings(path.parent)),
         "dataflow": dataflow(readme_lines, readme_fence, steps, path.parent / "README.md"),
     }
 
@@ -1323,6 +1399,8 @@ def summarize(doc: dict) -> dict:
             e["status"] != "UNCHANGED" for e in readme_facts.get("header_quote", {}).get("entries", [])
         ),
         "readme_content_in_skill_md": len(readme_facts["readme_content_in_skill_md"]["found"]),
+        "overview_steps_not_matched": len(readme_facts.get("overview", {}).get("steps_missing", []))
+        + len(readme_facts.get("overview", {}).get("items_not_steps", [])),
         "has_dataflow": doc["dataflow"]["has_dataflow"],
     }
 

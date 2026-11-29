@@ -22,6 +22,7 @@
 | --- | --- |
 | [[Task 137]] - check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | 找到這次的撞名，決定把 check-rsdc 的 standard 改為 **RSDC Standard**、line reference 不改名；它把 check_ste.py 不分詞性留給之後的 task，就是這個 task。 |
 | [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 建立 Chore 3，定期對每個 skill 跑 check-skill；這個 task 完成後，定期的 run 就會包含撞名檢查。兩者互不阻擋。 |
+| [[Task 165]] - wikiDir 拆成 reportDir 與 llmWikiDir，每個 workspace 都是 vault | 它改 check-skill 與 SKILL-tmp 的共用 term；兩邊改同一個 SKILL pair 時錯開。 |
 
 ## 1. 背景
 
@@ -32,7 +33,8 @@
   - [scan_skill.py](../skill-groups/common/skills/check-skill/scripts/scan_skill.py) 的 `glossary_entries` 只讀被檢查的 skill 的 `TERMINOLOGY`，和 SKILL-tmp.md 的 glossary 比。
   - [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 的 check 4 有 7 項，都在一個 skill 之內比 glossary 與 prose；沒有一項比別的 skill。
 - 別的 skill 已經有同一個 term、定義不同的例子：**RSDC standard** 在 gen-imp-app、gen-rsdc-app、gen-rsdc-skill、imp-home、imp-app 的 glossary 都有，定義有兩三種寫法。
-- check_ste.py 只比對字、不分詞性：STE 字典只核可 standard 為形容詞，當名詞用時也 PASS；list 當動詞時才被標出，也是同一個比對方式的結果。影響每個 STE 檔。
+- check_ste.py 只比對字、不分詞性：STE 字典只核可 standard 為形容詞，當名詞用時也 PASS；list 當動詞時才被標出，也是同一個比對方式的結果。
+  影響每個 STE 檔。
 
 ## 2. 結論
 
@@ -58,7 +60,8 @@
 
 ### 使用者的回答
 
-- 撞名值不值得做 chore：做成 task。task 讓 check-skill 會找撞名，之後每次 `/check-skill` 都會檢查；定期對每個 skill 跑 check-skill 是 [[Task 54]] 的 chore。
+- 撞名值不值得做 chore：做成 task。
+  task 讓 check-skill 會找撞名，之後每次 `/check-skill` 都會檢查；定期對每個 skill 跑 check-skill 是 [[Task 54]] 的 chore。
 - 範圍：跨 skill 的撞名檢查，加上記錄並處理 check_ste.py 不分詞性的問題；run 261117.11 的 5.1（check_rsdc.py 的 `--work-dir`）不在範圍內。
 - 撞名的規則：兩個 skill 的 glossary 有同一個 term（不分大小寫），定義不同才報；定義相同不報。
 - 嚴重度：recommendation，skill 照樣能跑，但讀者會把兩個意思混在一起；修法通常是改名，或確認意思相同後寫成一樣的定義。

@@ -23,7 +23,7 @@
 
 ## 1. 背景
 
-讓 [MermaidView-RSDC.md](../mods/mermaid-view/MermaidView-RSDC.md)，也就是 mermaid-view 的 design of record，跟上 App template。
+讓 `MermaidView-RSDC.md`，也就是 mermaid-view 的 design of record，跟上 App template。
 共用的規則與決定，見 [[Task 18]]。
 
 ## 2. 結論
@@ -198,3 +198,15 @@
 #### 當天成果
 
 - 狀態：完成——照 App 範本對齊，單獨、中英對照與指紋三種檢查都 PASS。
+
+### 2026-11-28
+
+#### 當天摘要
+
+- 連結改成文字
+  - [[Task 141]] 刪掉了 MermaidView-RSDC，指向它的連結改成檔名的文字；意思不變。
+
+#### 當天成果
+
+- 狀態：完成——照 App template 對齊，單獨、中英對照與指紋三種檢查都 PASS。
+- 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。

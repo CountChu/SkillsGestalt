@@ -110,7 +110,7 @@
 - 在這裡跑 `scan_skill.py` 與 `depends_on.py check`，`--config` 給這裡的 `config.yaml`，不用到 InvestForge 的任何檔。
 - `{wikiDir}/dashboard/` 存在，`update_dashboard.py` 可以寫到 `{wikiDir}/dashboard/skills.md`。
 
-### 結果（2026-10-20）
+### 結果
 
 - `scan_skill.py --config config.yaml`：asd-ste 找到在 common，eli5 找到在 external。
 - `depends_on.py check --config config.yaml` 對 imp-home 的 Home-RSDC.md：經由 skillGroups 找到 `[[RSDC-App-tmp]]` 等 3 筆紀錄，都是 UNCHANGED。
@@ -158,6 +158,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-20 根目錄有了 config.yaml，wikiDir 是新的 vault SkillsLlmWiki，使用者在 Obsidian 把它打開成 vault；使用者看過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉一個 topic 標題裡的日期，日期已在 day section 的標題裡（[[Task 158.4]]）。
 
 #### 當天成果
 

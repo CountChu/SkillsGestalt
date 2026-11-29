@@ -1,15 +1,17 @@
 # Create MD report file
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：argument、backtick、byte、cache、canonical skill invocation、clock、command、content、disk、double-quoted string、editor、escape character、escaping、fence、field、file、file-editing tool、filename、frontmatter、hard-code、header、here-string、interpolation、line、orchestration、parse、path、pipe、placeholder、root、section、shell、single-quoted here-string、skill、string、table、template、text、title、wiki、workflow、workspace、wrapper。
+> 技術用字：byte、cache、disk、double-quoted string、editor、escape character、escaping、file-editing tool、filename、hard-code、here-string、interpolation、orchestration、pipe、single-quoted here-string、wrapper。
 
 - 每個 skill 都在自己的 MUST FOLLOW 一節中寫出它的報告檔名（例如 `run-pr-{prId}-{yymmdd}`）。
-- 在 `{wikiDir}\{skill_name}\{REPORT_FILENAME}.md` 建立 MD report 檔案。
-  從 workspace 的 [config.yaml](config.yaml)（位於 workspace 根目錄）讀取 `wikiDir`。
-  不要把 wiki 的根目錄寫死。
+- 在 `{reportDir}\{skill_name}\{REPORT_FILENAME}.md` 建立 MD report 檔案。
+  從 workspace 的 [config.yaml](config.yaml)（位於 workspace 根目錄）讀取 `reportDir`。
+  不要把 report 目錄寫死。
+  Git 保留 MD report，所以報告中的每個連結都寫成從 MD report 所在目錄起算的路徑。
+  不要寫絕對路徑或 `file://` 連結，因為它包含使用者的名稱。
   - 如果檔案已經存在，依照下面的規則更新它的檔頭欄位。
     然後刪除檔頭之後的所有內容。
 - 用這份 template 寫出 MD report 檔案，並把 placeholder 換成它們的值：

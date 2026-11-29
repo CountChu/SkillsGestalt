@@ -49,13 +49,13 @@
 
 #### 審核時決定的
 
-- **report-md-rules 的標題**（2026-10-14）：三個標題照舊，原文不改。
+- **report-md-rules 的標題**：三個標題照舊，原文不改。
   Create 是字典不核准的動詞，使用者決定收進 ste-custom.md，只核准「建立新的檔案或資料」這個意思；草稿內文第 11、64 行原本寫 make，改回 create，中文版本來就寫「建立」。
   Update 字典裡沒有，清冊也沒問；判定為電腦作業的技術動詞，列進兩份草稿的 Technical words，但 `check_ste.py` 只在內文找技術用字，Step 3 因此留下一則「listed but never used」的 WARN。
   三個標題的 file 是名詞，當技術名詞保留，本來就在 Technical words。
   清冊不問字典沒收錄的字、技術用字不算標題，以及 SKILL.md Step 1 拿「create 當動詞」當例子，這三項記進 [[Task 41]]，之後再改。
 - **report-md-rules 送審前不先改**：比對時發現第 39 行的 a previous value 與第 83 行的 Replace the values 可能改了句意，照使用者的決定只列進審核重點，由審核決定。
-- **update 收進專案核准詞**（2026-10-18）：對照頁的 Update 一項標 `[?]`，解釋之後使用者提議把 update 收進 ste-custom.md，因為它的受詞通常是 file。
+- **update 收進專案核准詞**：對照頁的 Update 一項標 `[?]`，解釋之後使用者提議把 update 收進 ste-custom.md，因為它的受詞通常是 file。
   另開 [[Task 51]] 做：只核准動詞，意思以 file 為主、也涵蓋檔案裡的資料；草稿不再把它列為技術用字，第 52 行的 Set the **Updated** field 改回 Update，和原文、標題一致。
 
 #### 進度
@@ -67,7 +67,7 @@
   ste-custom 中英兩份 `check_parity.py` 0 failure；asd-ste 的 SKILL.md 與 README.md 的 `depends_on.py check` 都是 UNCHANGED；check-skill 的 `scan_skill.py` 只多了 ste-custom 兩份的行數，description 仍是 1259 字元。
   審核重點英文 5 項、中文 3 項，共 21 個審核狀態、55 個行號：檔頭、標題用字、四處句意、名稱與結構。
   tw-keep-english 與 md-style 的對照頁是重記之前建的，草稿檔頭顯示的仍是舊的 `[[ste-custom]]` 指紋，下次 `run step 6` 時就會更新。
-  第二輪（2026-10-16）：第 39 行改成「Do not use an estimate or a time that you saw before.」，第 14 行改成「If the file is there, use the rules that follow to update the fields of its header.」，第 44 行改成「Record this canonical skill invocation.」。
+  第二輪：第 39 行改成「Do not use an estimate or a time that you saw before.」，第 14 行改成「If the file is there, use the rules that follow to update the fields of its header.」，第 44 行改成「Record this canonical skill invocation.」。
   Step 3 PASS，沒有任何警告：第 14 行用了 update，「listed but never used: update」那則 WARN 消失，[[Task 41]] 第 2 項補記了這件事；`[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]` 重記，指紋不變，日期改成 2026-10-16。
   草稿中文版照 chinese skill 只改 change set 的 5 行（檔頭兩行與第 14、39、44 行），`check_parity.py` 0 failure，`diff_md.py --verify` PASS。
   2026-10-18 對照頁以原本的註記重建：[[Task 44]] 與 [[Task 50]] 改了草稿的檔頭（`[[ste-custom]]` 的指紋，Technical words 拿掉 rule），內文沒動。
@@ -166,6 +166,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 對照頁 21 項全部通過，同日由 Step 7 取代原檔。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

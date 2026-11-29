@@ -12,6 +12,9 @@ The verdict is UNCHANGED (nothing to translate), INCREMENTAL (translate only the
 been updated, it checks instead that every line or section outside the change set is still byte for
 byte what the baseline twin holds, and exits 1 when one is not.
 
+A relative path is read from the workspace root: the nearest directory, from the current directory up,
+whose config.yaml has skillGroups. A \\ and a / are both read as a separator.
+
 It needs git on the PATH, and it writes nothing.
 """
 
@@ -23,7 +26,7 @@ import subprocess
 import sys
 
 from check_parity import TW_SUFFIX, line_kind
-from scan_md import HEADING_RE, fence_spans, split_frontmatter
+from scan_md import HEADING_RE, fence_spans, from_root, split_frontmatter
 
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -324,7 +327,7 @@ def main():
     print(f"source: {args.en}")
     print(f"twin: {args.tw}")
     try:
-        run = Run(args.en, args.tw, allow_dirty=args.verify)
+        run = Run(from_root(args.en), from_root(args.tw), allow_dirty=args.verify)
     except NoBaseline as why:
         if args.verify:
             print(f"[SKIP] nothing to verify - {why}")

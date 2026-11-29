@@ -67,7 +67,8 @@ asd-ste 的 Step 6 已經有審核頁：`make_review.py` 產生 `step_6-review.h
 #### 設計與實作
 
 - 讀了 asd-ste 的 Step 6、`make_review.py`、`review_server.js` 與 ReviewPage-RSDC.md，check-rsdc 的 SKILL.md 與 README.md，skill-writing.md 與 run-data-rules.md。
-- 衝突：check-rsdc 原本的 MUST FOLLOW 說它不寫 step 檔、報告只在對話、用 Temp Dir。改成：仍不寫 step 檔與 MD report，報告在對話與審核頁，Working Dir 改 Checkpoint Dir；狀態檔只由 review server 寫，不屬於任何 step。
+- 衝突：check-rsdc 原本的 MUST FOLLOW 說它不寫 step 檔、報告只在對話、用 Temp Dir。
+  改成：仍不寫 step 檔與 MD report，報告在對話與審核頁，Working Dir 改 Checkpoint Dir；狀態檔只由 review server 寫，不屬於任何 step。
 - item 的 key 是 `<RSDC 編號>:<item 編號>:<內容 hash 前 8 碼>`，所以 item 內容改了，舊的選擇不會跑到新 item 上。
 - Original 行由 builder 從檔案讀出整行，agent 不必抄，也不會抄錯。
 - 以 scratchpad 的假 workspace 與 InvFinSight-RSDC.md 測試：建頁、點行號捲到 RSDC 與 twin 的同一行、點選後存進 `review-status.json`、重建後保留選擇、`selections` 印出 `2.1, 2.2(a)`；錯的行號、錯的 item 編號、不存在的推薦 option 都得到 `[FAIL]` 而不寫頁；伺服器拒絕不存在的 key 與選項。
@@ -100,7 +101,8 @@ asd-ste 的 Step 6 已經有審核頁：`make_review.py` 產生 `step_6-review.h
 
 ## 4. 要做的
 
-- ✅ Step 1 - 以真的 `/check-rsdc` 跑一次（run 261115.5）。README 說 check 2 應找到約 20 處 forward reference，已過時，已改成七項 check 都執行、審核頁顯示每個 item、Step 5 套用頁面上選的 item。
+- ✅ Step 1 - 以真的 `/check-rsdc` 跑一次（run 261115.5）。
+  README 說 check 2 應找到約 20 處 forward reference，已過時，已改成七項 check 都執行、審核頁顯示每個 item、Step 5 套用頁面上選的 item。
 - ✅ Step 2 - 跑 `/check-skill check-rsdc`，處理它的 finding（run 261115.5、261115.6、261115.11）。
 - ✅ Step 3 - commit 本 task 的檔案。
 
@@ -124,11 +126,14 @@ asd-ste 的 Step 6 已經有審核頁：`make_review.py` 產生 `step_6-review.h
 - 第一次真的用審核頁
   - check-rsdc run 261115.5 第一次真的使用審核頁：`make_review.py` 在 `.venv` 的 Python 3.10 上因 f-string 運算式含反斜線而無法執行（先前用系統 python3 測試沒發現），已改成先算好 `init_json`；之後建頁、伺服器、存檔與 `selections` 都正常。
 - check-skill 的 finding
-  - check-skill run 261115.5 檢查 check-rsdc：本 task 把 description 加長到 1126 字元，超過 loader 上限 1024，也沒提到常駐的 review server；另有 4 個 recommendation。全部在同一天套用，description 改成 1010 字元；check-skill 的審核頁另開 [[Task 127]]。
+  - check-skill run 261115.5 檢查 check-rsdc：本 task 把 description 加長到 1126 字元，超過 loader 上限 1024，也沒提到常駐的 review server；另有 4 個 recommendation。
+    全部在同一天套用，description 改成 1010 字元；check-skill 的審核頁另開 [[Task 127]]。
 - 改用 Run Number 261115.11
-  - 重新檢查時先用了 Run Number 261115.10，但另一個 session 已經用它跑 `/check-skill asd-ste`（只做到 Step 1）；掃描器把 check-rsdc 的 facts file 寫進了它的 `checkpoints/check-skill/261115.10/`。那個目錄是我的掃描器建的、只有我的檔，已移除，改用 261115.11，並先寫 run record 占住號碼再掃描。
+  - 重新檢查時先用了 Run Number 261115.10，但另一個 session 已經用它跑 `/check-skill asd-ste`（只做到 Step 1）；掃描器把 check-rsdc 的 facts file 寫進了它的 `checkpoints/check-skill/261115.10/`。
+    那個目錄是我的掃描器建的、只有我的檔，已移除，改用 261115.11，並先寫 run record 占住號碼再掃描。
 - 結案
-  - check-skill run 261115.6 的 4.1、6.1 補做 Step 6 套用；run 261115.11 重新檢查 check-rsdc，六項全 ✅；README 改掉過時的檢查說明（約 20 處 forward reference）。task 完成。
+  - check-skill run 261115.6 的 4.1、6.1 補做 Step 6 套用；run 261115.11 重新檢查 check-rsdc，六項全 ✅；README 改掉過時的檢查說明（約 20 處 forward reference）。
+    task 完成。
 
 #### 當天成果
 

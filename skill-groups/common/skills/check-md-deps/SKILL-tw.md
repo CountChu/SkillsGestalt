@@ -13,7 +13,7 @@ description: >-
 
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
   `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
-- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
@@ -61,6 +61,7 @@ description: >-
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\check-md-deps\{yymmdd}.{N}.yaml`。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **Target files** — prompt 給的路徑，以及各自旁邊的 `<name>-tw.md`。
 
 # MUST FOLLOW
@@ -70,11 +71,12 @@ description: >-
   它不保留 step 檔讓 step 讀回，而一次完整的執行只花一次掃描。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它的產出是對話中的報告；除了它的 **run record**，它唯一會改動的檔案是 target file，而且只在 Step 3——TW twin 則只透過 `chinese` skill 改動，Step 3 在使用者指名 twin 的 suggestion 時執行它。
+  `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
 - **在使用者指名要套用的 suggestion 之前，除了 run record，不改動任何檔案。**
   報告才是一次執行的目的；沒被要求就做的修正，會把它所修正的發現藏起來。
 - **絕不建議本次執行還沒資格提出的 record。**
   只有在讀過一個 dependency 的文件改動之處、並確認 target file 仍然成立之後，才建議對它 `record`；為了讓 verdict 安靜下來而做的 record，是在替一份沒人檢查過的檔案背書。
-- 一次執行的 Run Number 與 run record，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - **在 skill 停止之前，顯示 run record 的路徑**——在 Step 2 結尾，以及 Step 3 有執行時，在它的結尾再顯示一次。
   只顯示路徑，寫成連結目標從 workspace 起算、以正斜線分隔的 Markdown 連結——不寫成 inline code 或純文字：`[{yymmdd}.{N}.yaml](database/skill-runs/check-md-deps/{yymmdd}.{N}.yaml)`。
 
@@ -119,7 +121,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     本 skill 的目錄是 `{skillGroups.common}\skills\check-md-deps\`，**Dependency Checker** 在 `{skillGroups.common}\scripts\` 中。
   - 把本 `SKILL.md` 中的每一個 `{python}` 與 `{skillGroups.common}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
-  - 沒有 `config.yaml` 時，把 `{skillGroups.common}` 當成本 skill 自己的目錄往上兩層——放著 `skills\` 的那一層——並且不帶 `--config` 執行：連結中用到 `config.yaml` 某個值（例如 `{wikiDir}`）的 dependency，就會顯示為 `UNRESOLVED`；連到 target file 所在 vault 之外的 `[[Name]]`——例如寫在其他 workspace 的文件連到 RSDC standard——則顯示為 `MISSING`；報告也會說明原因。
+  - 沒有 `config.yaml` 時，把 `{skillGroups.common}` 當成本 skill 自己的目錄往上兩層——放著 `skills\` 的那一層——並且不帶 `--config` 執行：連結中用到 `config.yaml` 某個值（例如 `{llmWikiDir}`）的 dependency，就會顯示為 `UNRESOLVED`；連到 target file 所在 vault 之外的 `[[Name]]`——例如寫在其他 workspace 的文件連到 RSDC standard——則顯示為 `MISSING`；報告也會說明原因。
 
 - 執行 workflow 前，先確認 **Dependency Scanner** 與 **Dependency Checker** 存在。
   沒有 **Twin Differ** 時，每一份 TW twin 都會顯示為 `UNCHECKED`。
@@ -132,8 +134,8 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 顯示 target file 的路徑。
 
-- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record，以 canonical skill invocation 作為它的 `prompt`。
-  把這個 step 加進 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-md-deps --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+  以 **step saver** 更新 run record。
 
 
 ## Step 1 - Scan the Dependencies
@@ -155,7 +157,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 為每一份 target file 顯示它的各個 dependency 及其 verdict、它的 format problem 數量，以及它有 TW twin 時的 twin verdict。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Write the Suggestions
@@ -180,7 +182,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 報告結尾要說明還沒有改動任何檔案，並請使用者以編號指名要套用的 suggestion。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`：報告才是一次執行的目的，而使用者沒有指名任何 suggestion 的執行，就在這裡結束。
+- 以 **step saver** 更新 run record，加上 `--last`：報告才是一次執行的目的，而使用者沒有指名任何 suggestion 的執行，就在這裡結束。
 
 
 ## Step 3 - Apply the Named Suggestions
@@ -202,4 +204,4 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 回報每一項被指名的 suggestion 已完成，附上掃描現在給出的 verdict，並說明哪些 suggestion 還沒套用。
 
-- 把這個 step 加進 run record，並再次寫出 `result: completed`，因為它是最後一個 step。
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。

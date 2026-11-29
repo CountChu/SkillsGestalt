@@ -98,7 +98,7 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
 | 1 | `scan_skill.py:356` 的 term 比對與 :275，準則 4.3 | 標題裡的大寫被當成 term 的變體：只容許字首的大小寫與複數 | check-skill SKILL.md:230 的 "## Step 2 - Scan the Checked Skills" 被記成 **checked skill** 的變體 |
 | 2 | 準則 4.7（本 task 加的那行） | 沒說引入粗體名稱並說明內容的那一行算不算定義；反過來讀，check-skill 的 Skill names、Check numbers 與 gen-skill 的 Skill name、Skill description、Workflow steps 都會是 issue | compile-skill SKILL.md:214 的 **Classification table**，照 SKILL-tmp.md:227 的 `**{STEP_2_TABLE} table** with columns` 引入 |
 | 3 | 準則 4.4 | 沒說縮短的 term 算不算另一個名稱 | check-skill SKILL.md:104 的 "the dashboard"、compile-skill SKILL.md:240 的 "the script" 與 :180 的 "the source" |
-| 4 | 準則 6.2 與 DFD.md:48 到 50 | step 把設定值或規則檔的文字寫進 record 時，6.2 要藍色、DFD.md 要黑色 | gen-skill README.md:55 與 check-skill README.md:52 的 `config.yaml` 箭頭、compile-skill README.md:67 的 compile SOP 箭頭 |
+| 4 | 準則 6.2 與 DFD.md:48 到 50 | step 把設定值或 rule doc 的文字寫進 record 時，6.2 要藍色、DFD.md 要黑色 | gen-skill README.md:55 與 check-skill README.md:52 的 `config.yaml` 箭頭、compile-skill README.md:67 的 compile SOP 箭頭 |
 | 5 | check-skill README.md:213 | 沒有準則讀 README 的 When the Skill Is Changed；check-skill 自己的那一節列出 skill-writing.md 管的準則時，漏了 4.7 | README.md:213 只列 1.4、1.7、1.10 到 1.14 與 5.6 |
 
 - 報告的判斷：縮短的 term 只要在那一段只指一個東西就接受，所以只判出 compile-skill 4.1；三個 `config.yaml` 與 compile SOP 的箭頭維持黑色。
@@ -154,6 +154,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
   - 重新檢查（run 261114.1）：表 1 的缺陷都沒有再出現；item 記在表 3，新的 checker 缺陷記在表 4；使用者決定修 compile-skill 4.1，表 4 第 2 項在本 task 補準則 4.7 一行，其餘另開新 task；commit 掃描器、準則、SKILL.md、兩份 twin 與 CHANGES.md；見第 3 章。
 - 結案
   - 結案：照 Step 6 修好 compile-skill 4.1；表 4 第 1、3、4、5 項另開 [[Task 120]]；Skills Dashboard 上 check-skill 與 compile-skill 標著 needs check。
+
+#### 當天成果
+
+- 狀態：完成——2 個 checker 缺陷修好了，compile-skill 4.1 照 Step 6 修好了，表 4 其餘 4 項另開 [[Task 120]]；使用者決定不再重新檢查就結案。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

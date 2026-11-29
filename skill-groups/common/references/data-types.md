@@ -1,10 +1,10 @@
 # Types of Data
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-16`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-16`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: caller, defect, document, file, reader, role, writer.
+> Technical words: reader.
 
 This document gives the three types of data, and the defects to look for when data moves through a system.
 Each document that shows how data moves refers to this document, and tells only how it shows these items.

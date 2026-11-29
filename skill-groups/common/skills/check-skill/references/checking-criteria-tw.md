@@ -1,7 +1,7 @@
 # Checking Criteria
 
-> [[README-tmp]]  `2026-11-15`  `a9e949a29a5f`
-> [[skill-writing]]  `2026-11-15`  `6481aa909f83`
+> [[README-tmp]]  `2026-11-28`  `d286787c0562`
+> [[skill-writing]]  `2026-11-29`  `3896781eec79`
 
 `check-skill` 這個 skill 所套用的判準。
 **判準歸本檔案所有**——每一項 check 要找什麼，以及 issue 與 recommendation 的分界落在哪裡。
@@ -47,6 +47,7 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
    對任何會寫出 MD report 或 step 檔的 skill 而言，缺少 `# CONFIGURATION` 是 issue，因為它們的路徑沒有別的地方可放。
    **沒有 `README.md` 的 skill（`readme_shape.has_readme: false`）在這裡只算一項 issue，而不是缺幾節就算幾項**：它的 Dataflow、Step Purposes 與哪些檔案要隨它一起改，都沒有別的地方可放，check 6 也沒有東西可判定。
    對每一個 skill 而言，`README.md` 缺少 `## Dataflow` 都是 issue，理由見 check 6。
+   `README.md` 缺少 `# Overview` 在這裡是 issue；這一章的內容由判準 23 判斷。
 3. **Glossary placement** — `terms_defined_in_configuration` 是否指出某個由 `# CONFIGURATION` 加以定義、而非僅僅給出路徑的 term？
    `# CONFIGURATION` 承載具體值；glossary 擁有定義。
    `- **X** — <path>` 這樣的行放在那裡是正確的；`- **X** — <what X means>` 這樣的行則屬於 `# TERMINOLOGY` 或 `# DEDICATED TERMINOLOGY`。
@@ -62,6 +63,7 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
 5. **Step 0 - Warmup** — 它是否存在、是否命名為 `Warmup`，以及是否解析了後續 step 實際會用到的所有東西？
 6. **Step numbering** — `## Step N` 標題是否從 0 開始連續，沒有重複或跳號？
 7. **Forward references** — 是否有任何 step **依賴**排在它之後的 step？
+   **lint file** 把每一個都列成 `lint_skill.py` rule 9 的 `[WARN]`；照這條 criterion 判斷每一個。
    依照該參照的用途逐一判斷 `forward_references` 中的每一筆：為了控制流程而指名後方 step（`skip ahead when Step N found nothing`）是允許的，借用後方 step 的輸出則是 issue。
 8. **Leftover placeholders** — `SKILL.md` 中，或從 `readme_shape.placeholder_tokens` 讀到的 `README.md` 中，是否還留著任何 `{PLACEHOLDER}` token，或從 `leftovers` 與 `readme_shape` 的 `old_placeholder_tokens` 讀到任何已停用寫法的 placeholder？
    從 template 遺留下來的 token 一律是 issue；該 step 只是在*展示*而非使用的 token 則不是——請讀 `backticked` 與 `fenced`，它們說明它是否位於 inline code 區段或 fenced 區塊之內。
@@ -73,11 +75,13 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
     漏掉或名稱不符的 step，或沒有 Purpose 的 step，都是 issue：Purpose 是 step 為何存在的唯一紀錄，而 [skill-writing.md](skill-groups/common/rules/skill-writing.md) 把它放在那裡，不放在別處。
     也要判斷它寫了什麼：一條只是在重述該 step 的指示、而沒有說明該 step 為何要*獨立存在*的 Purpose 是 recommendation，因為 skill-writing.md 說那是終將偏離的第二份副本。
 11. **執行時用不到的內容不留在 `SKILL.md`** — `SKILL.md` 是否還留著 `# Dataflow` 或 `# Steps at a Glance` 一節、`- **Purpose**:` 行、介紹 Purpose 的那一段，或回答「哪些 step 執行 script」那條規則的粗體句，又是否連到 `README.md`？
+    連到 `README.md` 的連結由 `lint_skill.py` rule 8 判定：**lint file** 裡 rule 8 提到連結的每一行 `[FAIL]` 都是 issue。
     請讀 `readme_shape.readme_content_in_skill_md`：`found` 與 `links_to_readme`。
     種類是 `scripted rule` 的 `found` 項，是含有 script 這個字的粗體片段，例如 **No script for this step**；請確認它說的是哪些 step 執行 script 與原因，因為 [skill-writing.md](skill-groups/common/rules/skill-writing.md) 只在 Files Each Step Uses 給一次這個回答；告訴 step 做什麼的粗體句，例如給 step 寫出的 skill 的指示，就不是。
     每一項都是 issue：每次執行都會載入整份 `SKILL.md`，而與 `README.md` 中那一份並存的第二份副本會與它偏離，一個連結則會把執行引進一份不含任何執行所需內容的檔案。
     修正方式是把內容移進 `README.md`，或在 `README.md` 已經有它時直接刪除。
 12. **Files Each Step Uses** — `README.md` 的 `## Files Each Step Uses` 是否以一句與它的樹一致的粗體句回答「哪些 step 執行 script」那條規則一次，並在它的樹中以每個 step 的標題指名每一個 step？
+    step 存或寫了 tree 沒有給的檔時，`lint_skill.py` rule 13 給出 `[WARN]`；判斷每一個，tree 用別的名稱給出的檔不算 finding。
     請讀 `readme_shape.files_each_step_uses`：`answers_scripted_rule`、`scripted_rule`、`steps_missing`、`items_not_steps`，以及它的 `steps` 中每一項的 `runs`——step 自己執行的程式，而不是它執行的 script 再啟動的程式。
     漏掉或名稱不符的 step 是 issue：拿這棵樹去對照 Workflow 的讀者，不是找不到那個 step，就是找到另一個。
     粗體句說某個 step 不執行 script，它的 `runs` 行卻指名了一支，是 issue，反過來也是：讀者被告知了關於該 step 執行什麼的不實說法。
@@ -92,8 +96,9 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
     只有 `README.md` 必須有 header quote；其他檔沒有 header quote 不是 finding。
     絕不以肉眼判斷指紋；狀態由 script 決定。
 14. **README 的 twin** — 當 `SKILL.md` 有繁體中文 twin 時（`readme_shape.skill_has_twin`），`README.md` 是否也有一份（`readme_shape.has_twin`）？
-    缺少 `README-tw.md` 是 recommendation：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 要求它，但少了它，skill 照樣能執行。
+    缺少 `README-tw.md` 是 issue：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 要求它，而且 `lint_skill.py` rule 8 在 **lint file** 對它給出 `[FAIL]`。
 15. **One Working Dir** — `# CONFIGURATION` 是否最多只給一個 Working Dir，而 skill 在 `# CONFIGURATION` 之後是否把它稱為 Working Dir？
+    兩行 Working Dir 由 `lint_skill.py` rule 2 判定：**lint file** 裡 rule 2 的每一行 `[FAIL]` 都是 issue。
     請讀 `template_shape.working_dir`：`configuration_lines`、`kinds` 與 `names_after_configuration`。
     兩行 Working Dir，或兩種——一個 Temp Dir 加一個 Checkpoint Dir——是 issue：[run-data-rules.md](../../../rules/run-data-rules.md) 給一次執行一個 Working Dir，由 skill 的作者從兩者中選一個。
     以 `Temp Dir` 或 `Checkpoint Dir` 而非 `Working Dir` 命名的行是 recommendation；修正方式是 ``- **Working Dir** — the Temp Dir, `temp\<skill>\{yymmdd}.{N}\` `` 或 ``- **Working Dir** — the Checkpoint Dir, `checkpoints\<skill>\{yymmdd}.{N}\` ``，後面接該行原本就說的、這個目錄存放什麼。
@@ -116,6 +121,7 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
     用不同的字說同一個意思不是 finding；以 skill 自己的名稱或自己的值取代 template 的 placeholder 也不是。
     template 沒有定義的 term 應放在 `# DEDICATED TERMINOLOGY`，這是 recommendation。
 18. **Programs that use an LLM** — step 執行的 script 或 step 執行的命令，是否使用 LLM？
+    script import LLM client 由 `lint_skill.py` rule 10 判定：**lint file** 裡 rule 10 的每一行 `[FAIL]` 都是 issue，agent 只判斷其他的方式。
     請讀每個 step 執行的 script，以及各個 step 的命令。
     程式 import 一個 LLM client（例如 `anthropic` 或 `openai`）、送 request 給某個 LLM 的 API，或啟動一個 agent（例如 `claude -p`），就是使用 LLM。
     每一個都是 issue：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 規定 skill 執行的每一支程式都不使用 LLM，需要 LLM 的工作，是 agent 依 `SKILL.md` 的指示做的 step。
@@ -125,12 +131,31 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
     script 說哪個 step 執行它，或某個 step 拿它的輸出做什麼時，它指的是 `SKILL.md` 的 step：拿這個編號對照 `run_by_steps` 與 step 的標題，並略過 Step 0，Step 0 寫出每支 script 只為了找到它。
     編號不指任何這樣的 step，或指的不是它所指的那個 step，是 recommendation，例如 c4 的 `open_viewer.py`，docstring 說它是給 Step 5 用的，執行它的卻是 Step 6：script 照樣執行，但讀者會到錯的 step 找它，而這個編號是 step 重新編號時留下的。
     另一份文件的 `Step N`，例如 script 寫出或檢查的 skill 的 step，不是 finding。
+20. **Steps and the scripts they run** — step 對它執行的 script 所說的，是否與 script 實際做的相符？
+    請讀每個執行 script 的 step——本 skill 的 script，或某個 skill group 的 `scripts\` 中的 script——以及 script 本身：step 給出的每一個 `[PASS]`、`[FAIL]` 或 `[WARN]` 的條件、step 說 script 印出的每一項輸出、它的 exit status，以及 step 說 script 寫出的每一個檔。
+    step 說 script 會做、script 卻不做，或只在 step 所說的部分情況下才做的檢查，是 issue：執行信任了一項不會發生的檢查，例如 chinese 的 Step 3 曾說缺了 `。` 的 `> 技術用字：` 行會失敗，`check_parity.py` 卻讓沒有 `。` 的行通過。
+    script 給出、step 卻沒有寫出或寫得不同的檢查、輸出、exit status 或檔案，是 recommendation：執行照樣進行，但 agent 不知道該拿那個結果做什麼。
+    step 以「例如」或破折號列出的例子，只寫出 script 給出的一部分時，若 step 對每一個結果都做同一件事，就不是 finding。
+    script 怎麼做它的工作——它的函式、它的 pattern、它檢查的順序——不是 finding。
+21. **Formats that a later check requires** — 寫出某個檔的 step，是否告訴 agent 後面 step 或同一個 step 的 script 對那個檔要求的每一種格式？
+    請讀 step 為了檢查前面 step 或同一個 step 寫出的檔而執行的每一支 script，以及寫出那個檔的 step 的指示。
+    script 會讓它失敗或發出警告的格式——一定要找到的一行、分隔符號、結尾的符號、數量——寫檔的 step 與它要 agent 遵守的 reference 都沒有給出時，是 recommendation：agent 要到檢查失敗才知道這條規則，例如 chinese 的 Step 2 曾沒有說 Step 3 的 `check_parity.py` 比對的 `> 技術用字：` 行怎麼寫——字與字之間用 `、`，結尾用 `。`。
+    寫檔的 step 以自己的話、以 glossary 的 term，或以它遵守的 reference 給出的格式，不是 finding。
+22. **A gate before a commit** — 每個執行 `git commit` 的 step 都先問使用者嗎？
+    由 `lint_skill.py` rule 12 判定：**lint file** 裡 rule 12 的每一行 `[FAIL]` 都是 issue，因為沒有使用者同意的 commit 可能把使用者還沒做完的工作放進 history。
+23. **Overview** — `README.md` 的 `# Overview` 之表，是否以 `SKILL.md` 每一個 `## Step N` 的標題、依它們的順序列出每一個 step，它的清單是否列出 skill directory 的檔？
+    請讀 `readme_shape.overview`：`steps_missing`、`items_not_steps`、`order_ok`、`files_not_on_disk` 與 `files_not_listed`。
+    表漏掉或名稱不符的 step，或表沒有保持 step 的順序，是 issue：從 Overview 開始讀的讀者，看到的 Workflow 與實際執行的不同。
+    清單指名而不在磁碟上的檔，或清單漏掉的 `scripts/`、`references/` 或 `assets/` 的檔，是 recommendation：清單只是索引，step 仍會指名它使用的每個檔。
+    清單另外列出 step 使用的、skill directory 中的其他檔，例如 skill 的 `config.yaml`，不是 finding。
+    也要判斷表的內容：Reads 或 Writes 一格與 Files Each Step Uses 對那個 step 給的明顯不一致，是 recommendation；簡短的名稱，例如以 `the step file` 代表 `step_3.yaml`，不是 finding。
+    沒有 `# Overview` 的 `README.md` 由判準 2 回報，不由本判準回報。
 
 ## 2. Config conformance
 
 **Why it exists** — 讓 workspace 的唯一事實來源真的可以被執行：一個本應來自 `config.yaml` 的路徑，在行文中讀起來一點問題也沒有，只有在有人刻意去找它時才會現形。
 
-`config.yaml` 是 `wikiDir` 與 `skillGroups` 的唯一事實來源。
+`config.yaml` 是 `reportDir`、`llmWikiDir` 與 `skillGroups` 的唯一事實來源。
 需要其中任一者的 skill 必須在 Step 0 解析它，而不是寫死。
 **並非每一個字面路徑都是缺陷**——`checkpoints\`、`temp\`、`database\` 與 `packages\` 位於 workspace 內，以字面書寫是正確的；而像 `](skill-groups/common/rules/report-md-rules.md)` 這樣的 Markdown 連結目標，或 SKILL-tmp.md 寫的 `]({skillGroups.common}/rules/report-md-rules.md)`，是判準 1.16 會在磁碟上解析的連結，所以永遠不是路徑類判準的 finding；判準 4 只判這種連結是否把它的群組根目錄寫死。
 
@@ -139,10 +164,11 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
 判準 9 讀整份 `SKILL.md`，以及 step 要 agent 遵循的每一份 reference，因為沒有任何 fact 記錄「叫 agent 改某個檔案」這種指示。
 寫死在 script 裡的路徑，壞法與寫死在某個 step 裡的一模一樣，而一次執行中再也沒有別的環節會打開那些檔案。
 
-1. **`wikiDir` resolution** — 若該 skill 會讀寫 wiki vault 中的任何東西，Step 0 是否有從 `config.yaml` 解析 `wikiDir`？
-2. **Hardcoded wiki paths** — 是否有任何 body step 使用字面的 `wiki\<skill>\` 路徑而非 `{wikiDir}\<skill>\`？
-   這是 issue：vault 根目錄是可設定的，且位於 workspace 之外，因此字面路徑會寫到錯誤的位置。
-3. **Unresolved placeholders** — 該 skill 是否在任何地方使用了 `{wikiDir}`、`{vaultName}` 或 `{skillGroups.<group>}`，卻沒有在 Step 0 解析它？
+1. **`reportDir` and `llmWikiDir` resolution** — 若該 skill 會寫 MD report，Step 0 是否有從 `config.yaml` 解析 `reportDir`；若它會讀寫 LLM wiki 中的任何東西，Step 0 是否有解析 `llmWikiDir`？
+2. **Hardcoded wiki paths** — 是否有任何 body step 使用字面的 `wiki\<skill>\` 或 `report\<skill>\` 路徑而非 `{llmWikiDir}\<skill>\` 或 `{reportDir}\<skill>\`？
+   寫死的 `report\` 路徑由 `lint_skill.py` rule 6 判定：**lint file** 裡 rule 6 的每一行 `[FAIL]` 都是 issue。
+   這是 issue：這兩個根目錄是可設定的，且 LLM wiki 位於 workspace 之外，因此字面路徑會寫到錯誤的位置。
+3. **Unresolved placeholders** — 該 skill 是否在任何地方使用了 `{reportDir}`、`{llmWikiDir}`、`{vaultName}` 或 `{skillGroups.<group>}`，卻沒有在 Step 0 解析它？
    從未被解析的 placeholder 是 issue。
 4. **`skillGroups` resolution** — 該 skill 是透過 `{skillGroups.<group>}` 而非字面的 `skill-groups\...` 去取得自己的目錄或另一個 skill 的目錄嗎？
    寫死的 `skill-groups\` 路徑在 skill 在群組之間搬動時就會壞掉。
@@ -155,7 +181,7 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
    請讀 `dir_config_shape.hardcoded_paths`；每一筆事實都帶有 `file`、`kind` 與 `line`。
    該檔案真的**使用**的路徑——預設值、常數、fallback——是 issue：它從 `SKILL.md` 看不見，所以沒有別的判準能觸及它。
    只是被**展示**的路徑不是 finding，而這由 `commented`、`fenced` 與 `backticked` 定誰——模組 docstring、`--help` 字串或 fenced 區塊中的用法範例是文件，而佔位用的主機名（`\\host\share`）即使這些旗標都是 false 也依然是文件。
-8. **Site-specific values belong in the skill's own `config.yaml`** — 當 `dir_config_shape.has_own_config` 為 true 時，分享根目錄、主機、vault 路徑或實驗室專屬的目錄放在*那裡*是正確的，放在別處則是缺陷。
+8. **Site-specific values belong in the skill's own `config.yaml`** — 它的 `config.yaml` 在它的根目錄或它的 `assets\` 裡；當 `dir_config_shape.has_own_config` 為 true 時，分享根目錄、主機、vault 路徑或實驗室專屬的目錄放在*那裡*是正確的，放在別處則是缺陷。
    一個自己指名這類路徑、而不是從該 config 讀取或以 CLI 參數接手的 script，即使目前值是對的也是 issue：下一台機器需要改程式碼而不是改 config。
    若該 skill 沒有自己的 `config.yaml`，該值屬於 workspace 的 `config.yaml` 或屬於一個參數；請讀每個檔案的 `reads_config_yaml` 行號，來分辨哪些檔案是從 config 解析路徑、哪些是把路徑寫死的。
 9. **Generated configuration** — workspace 以 `gen_config.py` 產生 `config.yaml` 時，是否有某個 step，或某個 step 要 agent 遵循的 reference，叫 agent 直接改 workspace 的 `config.yaml`？
@@ -264,22 +290,25 @@ skill 本身，以及它的 step、reference 與 Python script 所叫用的工�
 4. **Platform-specific Python APIs** — script 是否呼叫 `os.startfile`、`win32com`、`ctypes.windll`、AppleScript 或類似 API，卻沒有依平台分支、也未聲明平台需求？
 5. **External tools assumed present** — skill 或其 script 是否假定某個並非三平台皆標準配備的工具存在（`powershell`、`pbcopy`、`xdg-open`、僅 GNU 版才有的 `sed`/`date` 旗標），卻未指明該需求，也未在存在時給出可攜的替代方案？
 6. **Agent-specific tools and assumptions** — 某個 step 是否寫了只有某個 agent 才有的工具，例如 Copilot 的 `vscode_askQuestions` 或 Claude Code 的 `AskUserQuestion`，而它應該寫的是動作，例如問使用者一題多選題？
+   名單上的名稱由 `lint_skill.py` rule 11 判定：**lint file** 裡 rule 11 的每一行 `[FAIL]` 都是 issue，agent 只判斷不在名單上的名稱。
    這是 issue：其他 agent 都找不到這個工具，因此這個 step 會失敗或被略過。
    被當作「不要這麼做」的範例而引用的工具名稱不算 finding；只是前綴相同的函式或 URL scheme 也不算，例如 script 的 `vscode_url`。
    因為某個 agent 或編輯器會自己做某個動作，step 就省略這個動作，這也是 issue：在其他每個 agent 上，都沒有東西會做這個動作。
-   例如一個 step 說不必登記，因為 VS Code 經由 `chat.agentSkillsLocations` 找到每個 skill；工作區的 `AGENTS.md` 卻要求新增 skill 之後跑 `gen_config.py`，因為 agent 只在 `gen_config.py` 產生的那張 skill 表裡找 skill。
+   例如一個 step 說不必登記，因為 VS Code 經由 `chat.agentSkillsLocations` 找到每個 skill；工作區的 `AGENTS.md` 卻要 agent 只用 `locate.py` 找 skill，而 `locate.py` 讀的是 `config.yaml` 的 `skillGroups`。
    請讀整份 `SKILL.md` 與工作區的 `AGENTS.md`：對某個 agent 的假設不寫工具名稱，所以沒有任何 fact 會顯示它。
 7. **Working data outside the Working Dir** — step 或 skill 所寫明的 script，是否把暫存檔、step 檔或資料檔寫在 `# CONFIGURATION` 所給、本次執行唯一的 Working Dir 之外，而 [run-data-rules.md](../../../rules/run-data-rules.md) 規定一次執行的所有 working data 都放在那裡？
+   系統暫存目錄、沒刪掉的暫存目錄與 scratchpad 由 `lint_skill.py` 的 rule 3、5 與 7 判定：**lint file** 裡這些 rule 的每一行 `[FAIL]` 都是 issue。
    寫在另一種 Working Dir 中的檔案——Working Dir 是 Checkpoint Dir 的 skill 寫在 `temp\` 的暫存檔，或 Working Dir 是 Temp Dir 的 skill 寫在 `checkpoints\` 的 step 檔——是 issue：一次執行只用一個 Working Dir。
    請讀 `template_shape.working_dir`：`kinds` 與 `paths_after_configuration`，再看各 script 寫入的路徑。
    透過 `tempfile`、`os.tmpdir()`、`mkdtemp` 或 `/tmp` 寫出的檔案是 issue：另一次執行、另一個 agent 與使用者都找不到這些檔案，失敗時也沒有人看得出這次執行做了多少工作。
    recommendation 是：放在 `temp\` 或 `checkpoints\` 但不在一次執行之 Working Dir 中的暫存檔，例如 `temp\{skill}-{what}.py`；執行會寫暫存檔的 script、卻沒有把 Run Number 傳給它的 step；以及移除 Working Dir 或其中檔案的 step 或 script，因為使用者會手動移除它。
    唯一的例外是不可找到 workspace 檔案（例如它的 `config.yaml`）的測試，且它在停止時移除自己的目錄，出錯後也一樣：這不是 finding。
 8. **Paths that follow the current directory or the script's location** — skill 說某個路徑相對於 workspace 根目錄時，step 執行的 script 是否以目前的目錄為準取得它——workspace 根目錄本身、Working Dir，或某個選項給的任何路徑，不論是輸入還是輸出，例如 `--out`、`--report`、`--checkpoint` 或 `--app-dir`——或從它自己的位置找出 workspace 根目錄？
+   從 `__file__` 或 `__dirname` 往上找 `config.yaml` 由 `lint_skill.py` rule 4 判定：**lint file** 裡 rule 4 的每一行 `[FAIL]` 都是 issue。
    它應該使用 skill 執行時所在 workspace 的根目錄：指令的某個選項指定的目錄，否則是從目前的目錄往上，最近一個 `config.yaml` 含有 `skillGroups` 的目錄。
    從另一個目錄執行時，若資料寫到錯的地方，例如在目前的目錄旁邊多出一個 `checkpoints\`，或沒有任何提示就讀到不是 skill 要的檔案，這是 issue。
    script 在讀寫任何東西之前就報錯停下時，例如 `no SKILL.md at ...`，這是 recommendation：沒有東西寫到錯的地方，但從其他任何目錄執行，這個 step 都會失敗。
-   script 從它自己的檔案往上——Python 的 `__file__`、Node 的 `__dirname`——走到某個 `config.yaml` 來找根目錄時，也是 issue：這時，從另一個 workspace 就地讀取 skill group 的 workspace，會讀到另一個 workspace 的 `skillGroups` 與 `wikiDir`，並把它的 run record 與 Working Dir 寫到那裡。
+   script 從它自己的檔案往上——Python 的 `__file__`、Node 的 `__dirname`——走到某個 `config.yaml` 來找根目錄時，也是 issue：這時，從另一個 workspace 就地讀取 skill group 的 workspace，會讀到另一個 workspace 的 `skillGroups` 與 `reportDir`，並把它的 run record 與 Working Dir 寫到那裡。
    script 從它自己的位置找到的 skill 或其 skill group 的檔案，例如 skill 自己的設定檔，不是 finding：它屬於 skill group，不屬於 workspace。
 
 ## 6. Dataflow

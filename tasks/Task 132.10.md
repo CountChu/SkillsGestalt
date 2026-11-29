@@ -30,10 +30,13 @@
 ## 2. 結論
 
 - [check_rsdc.py](../skill-groups/common/scripts/check_rsdc.py) 的 `--c4` 多了兩項檢查：
-  - 嵌入的圖：System Context、Containers 與每個 Components 小節嵌入的圖，要和 `structurizr export -format mermaid` 現在輸出的 view 一樣；不同時 FAIL，並列出第一行不同的地方。找不到 structurizr 時給 WARN。
-  - 讀寫表與 relationship：讀寫表的每個讀與寫，要是 component 與該 store 或外部 system 之間的 relationship；反過來，component 與 external input 或 record 之間的每條 relationship，也要是讀寫表的讀或寫。兩個方向都 FAIL。
+  - 嵌入的圖：System Context、Containers 與每個 Components 小節嵌入的圖，要和 `structurizr export -format mermaid` 現在輸出的 view 一樣；不同時 FAIL，並列出第一行不同的地方。
+    找不到 structurizr 時給 WARN。
+  - 讀寫表與 relationship：讀寫表的每個讀與寫，要是 component 與該 store 或外部 system 之間的 relationship；反過來，component 與 external input 或 record 之間的每條 relationship，也要是讀寫表的讀或寫。
+    兩個方向都 FAIL。
 - 讀寫表的 stage 以 Core Component Responsibilities 對到 component；資料以名稱對到 element，所以 gen-rsdc-app 與 gen-rsdc-skill 對名稱時也包含 view `Containers` 裡的 store。
-- 只做一個 stage 一部分的程式寫成 `the first part of {STAGE}`：從表到 model 的方向不要求它，從 model 到表的方向仍算它做這個 stage。[RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 3.3 多了這一行指示。
+- 只做一個 stage 一部分的程式寫成 `the first part of {STAGE}`：從表到 model 的方向不要求它，從 model 到表的方向仍算它做這個 stage。
+  [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 3.3 多了這一行指示。
 - 新的檢查在 SkillCompiler 找到兩個真的差異，已修正：model 補上 Contract Checker 讀 Skill Source 與讀 workspace configuration 的兩條 relationship，讀寫表的 Workspace configuration 加上 Compile 與 Verify，並在 2.5 寫明 compile 階段只用它找 workspace 的根目錄。
 
 ## 3. 規劃
@@ -47,6 +50,8 @@
 ### 收集的資料
 
 #### 使用者的決定
+
+**表 1：使用者的決定**
 
 | # | 問題 | 決定 |
 | --- | --- | --- |
@@ -97,7 +102,8 @@
 
 - 對一份新格式的 RSDC 與它的 `c4/workspace.dsl`，比對結果是 0 個差異，或每個差異都是真的。
 - 結果（2026-11-18）：
-  - Home-RSDC：PASS，47 項通過、0 FAIL、2 WARN；ReviewPage-RSDC：PASS，48、0、1；SkillCompiler-RSDC：PASS，50、0、2。三份的 `--tw` 都是 PASS 13/0，依賴都是 UNCHANGED；`--standard` 是 PASS 8/0。
+  - Home-RSDC：PASS，47 項通過、0 FAIL、2 WARN；ReviewPage-RSDC：PASS，48、0、1；SkillCompiler-RSDC：PASS，50、0、2。
+    三份的 `--tw` 都是 PASS 13/0，依賴都是 UNCHANGED；`--standard` 是 PASS 8/0。
   - 留下的 WARN 都已接受：Home 的 Mount module 對不到；SkillCompiler 的 Credentials 與 Step outputs 屬於外部的 Compiled Script，CLI 寫的 Compiled Script 不在 3.3 拆開。
   - check-rsdc 的 SKILL.md 以 check_ste 檢查，WARN 與 FAIL 和 HEAD 相同；五組 twin 的 check_parity 與 `--verify` 都是 0 failure，chinese run 261118.43–261118.47；md-style 沒有改動。
 
@@ -134,6 +140,17 @@
 
 - 結案
   - 完成：`--c4` 比對嵌入的圖與讀寫表的 relationship；SkillCompiler 的 model 與 RSDC 補上找到的兩個差異。
+
+#### 當天成果
+
+- 狀態：完成——check_rsdc.py 的 `--c4` 比對嵌入的圖與現在的 export，也雙向比對讀寫表與 `workspace.dsl` 的 relationship；三份新格式的 RSDC 都是 0 個 FAIL。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

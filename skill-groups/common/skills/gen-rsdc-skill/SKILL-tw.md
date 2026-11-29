@@ -21,9 +21,9 @@ description: >-
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記錄一次執行中每個 step 所用時間與 model 的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時會用到它。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
+- **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
   它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
@@ -38,7 +38,7 @@ description: >-
 - **system** — target skill 為完成工作而執行的程式——Python script，以 deterministic 的方式執行、不用 LLM——由 Step 4 確定。
 - **system name** — Step 4 給 system 的 PascalCase 名稱，例如 `StopPriceChecker`。
   RSDC pair 以它命名。
-- **delimitation** — Step 4 的決定，經使用者確認：system、它的名稱、它的 stage、它各組件的 role 名稱、它各類的資料，以及哪些留在 target skill。
+- **delimitation** — Step 4 的決定，經使用者確認：system、它的名稱、它的 stage、它各 component 的 role 名稱、它各類的資料，以及哪些留在 target skill。
   Step 4 把它存在 `step_4.yaml`，Step 7 從那裡讀回。
 - **Answers** — 使用者在一次執行中，對各個 step 提問的回答：一個選擇、一個確認，或一處修正。
   它們是 one-run data：提問的 step 把回答所決定的事存進自己的 step file，而不存回答本身；重新執行那個 step 時會再問一次。
@@ -50,6 +50,7 @@ description: >-
 - **upper document** — Skill Source，它引用 RSDC。
   RSDC 是 lower document，絕不提到 target skill（MUST FOLLOW）。
 - **RSDC standard** — `RSDC-Standard.md`：每一份 RSDC 都必須包含的內容。
+- **STE rules** — asd-ste skill 據以寫作的 ASD-STE100 Simplified Technical English 第 9 版摘要，不是這個 skill 自己的：RSDC 依循的用字、句子與段落規則，如 RSDC standard 所要求。
 - **RSDC template** — 本 skill 的 `RSDC-Skill-System-tmp.md`，及其 twin `RSDC-Skill-System-tmp-tw.md`：每一份 RSDC 的形狀——依序排列的各章與各節標題、system 可以省略的節，以及每一份這類 RSDC 共有的表格與句子——而 twin 提供這些句子在 RSDC twin 中的寫法，`chinese` skill 透過 RSDC 在檔頭引用區連到 template 的那一行找到它：`> [[RSDC-Skill-System-tmp]]`。
   step 指向它，絕不重述節的清單。
 - **stage** — dataflow 的一個活動，取 RSDC standard 中的意義。
@@ -58,12 +59,14 @@ description: >-
   Step 3 把它存在 `step_3.yaml`。
 - **target scripts and data** — target skill 的 script——step inventory 中的每一支程式，以及它們從 workspace 載入的每一個模組——以及它們的資料：程式讀取的輸入，和 target skill 最近幾次執行的輸出。
   RSDC 的事實從這裡讀出（Step 4 與 Step 7）；本 skill 從不寫它們。
+- **Gate** — 本 skill 的 `gate.py`，照它的 rule doc `gate.md`，在 Step 0 記下 RSDC standard、RSDC template、Source Scanner 與 RSDC Checker 的 fingerprint，並在 Step 12 比對它們。
 - **Source Scanner** — compile-skill 的 `scan_source.py`，驗證一份 `SKILL.md` 並印出它的 step inventory。
   本 skill 執行它，絕不編輯它。
 - **RSDC Checker** — 共用的 `check_rsdc.py`，gen-rsdc-app 與 check-rsdc 也執行它：程式對照 RSDC standard 對 RSDC template、對 RSDC 本身、對 RSDC pair，以及對 Skill Source 引用 RSDC 之處所能做的檢查；它所檢查的形狀讀自 RSDC 的檔頭引用區所指名的 template。
   沒有任何檢查失敗時以 `0` 結束，有檢查失敗時以 `1` 結束，命令格式錯誤或檔案無法讀取時以 `2` 結束。
 - **Dependency Checker** — 共用的 `depends_on.py`：在一份文件的檔頭引用區——開頭的 `>` 行，每一行連到它所依賴的一份文件，例如 `> [[StopPriceChecker-RSDC]]`——它在每個連結後面記下那份文件的指紋，記的是最後一次確認兩者一致時的樣子，之後說出哪些已經改過。
   Step 7 用它在 RSDC 裡記下 RSDC template，Step 11 用它在 Skill Source 裡記下 RSDC。
+- **View Embedder** — 共用的 `embed_views.py`，gen-rsdc-app 也執行它：它把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 原樣換成 view 檔 `views/structurizr-<key>.mmd`，某個 placeholder 沒有 view 檔時就什麼都不寫。
 - **SKILL twin** — target skill 的 `SKILL-tw.md`，若有的話。
   它由 `chinese` skill 撰寫。
 - **Skill README** — target skill 的 `README.md`，在 Skill Source 旁邊：skill 中執行時不需要的部分，Dataflow 也在其中。
@@ -84,10 +87,13 @@ description: >-
 
 - **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **RSDC standard** — `{skillGroups.common}/references/RSDC-Standard.md`。
+- **STE rules** — `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`。
 - **RSDC template** — [RSDC-Skill-System-tmp.md](assets/RSDC-Skill-System-tmp.md) 及其 twin [RSDC-Skill-System-tmp-tw.md](assets/RSDC-Skill-System-tmp-tw.md)，位於 `{skillGroups.common}/skills/gen-rsdc-skill/assets/`。
 - **Source Scanner** — `{skillGroups.common}/skills/compile-skill/scripts/scan_source.py`。
 - **RSDC Checker** — `{skillGroups.common}/scripts/check_rsdc.py`。
+- **Gate** — `{skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py`。
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`。
+- **View Embedder** — `{skillGroups.common}/scripts/embed_views.py`。
 - **c4 skill** — `{skillGroups.common}/skills/c4/SKILL.md`。
 - **structurizr** — `structurizr` 指令，c4 skill 也執行它；Step 6 執行它來重新 export 各個 view。
 - **README template** — `{skillGroups.common}/templates/README-tmp.md`。
@@ -96,12 +102,13 @@ description: >-
 
 一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
 
-- **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`，每個 step 在其中各有一份 step file，Step 9 的 **RSDC Checker** 也把 **C4 model** 的 export 存在其中的 `c4-export\`；`run step N` 使用 Step 0 為它找到的那次執行的 Working Dir。
+- **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`，每個 step 在其中各有一份 step file，Step 9 的 **RSDC Checker** 也把 **C4 model** 的 export 存在其中的 `c4-export\`，並把它的 STE 檢查對 RSDC 印出的內容存在 `ste\`；`run step N` 使用 Step 0 為它找到的那次執行的 Working Dir。
 
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\gen-rsdc-skill\{yymmdd}.{N}.yaml`，與 Working Dir 帶有相同的 Run Number。
-- **MD report** — `{wikiDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md`，只由 Step 12 寫入，其中 `{target}` 是 target skill 的目錄名稱，`{yymmdd}.{N}` 是 Run Number，而 `wikiDir` 來自 workspace 的 [config.yaml](config.yaml)（於 Step 0 解析）——絕不寫死 wiki 根目錄。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **MD report** — `{reportDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md`，只由 Step 12 寫入，其中 `{target}` 是 target skill 的目錄名稱，`{yymmdd}.{N}` 是 Run Number，而 `reportDir` 來自 workspace 的 [config.yaml](config.yaml)（於 Step 0 解析）——絕不寫死 report 目錄。
 - **Skill Source** — `{skillGroups[<group>]}/skills/<skill-name>/SKILL.md`，於 Step 1 解析。
 - **Skill README** — Skill Source 旁邊的 `README.md`，於 Step 1 解析。
 - **RSDC** — Skill Source 的 `references/` 中的 `<system name>-RSDC.md`。
@@ -111,14 +118,16 @@ description: >-
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：先執行 Step 0、Step 1 與 Step 2——每次執行都需要 Step 0 設定好的執行、Step 1 找到的檔案與 Step 2 所做的檢查——若 Step N 在它們之後，再執行 Step N，然後執行寫出 MD report 的 Step 12，再停止；絕不執行其他 step。
-  Step N 從 Step 0 找到的那次執行的 Working Dir 中，讀回每一個較早 step 的 step file 裡的輸出；執行經過的每一個 step 改寫自己的 `step_{N}.yaml`，並把自己加進那次執行的 run record，其他 step 的 step file 保持原樣，而 Step 12 只更新執行過的那些 step 的節。
+  Step N 從 Step 0 找到的那次執行的 Working Dir 中，讀回每一個較早 step 的 step file 裡的輸出；執行經過的每一個 step 改寫自己的 `step_{N}.yaml`，並更新那次執行的 run record，其他 step 的 step file 保持原樣，而 Step 12 只更新執行過的那些 step 的節。
 - **除了它的 step file、run record 與 MD report，本 skill 只寫 RSDC、Skill Source 與 Skill README，以及 C4 model 裡 Step 6 改的東西**——此外什麼都不寫，也不寫任何繁體中文。
   它所執行的 c4 skill 寫出 C4 Dir，並在上面打開 Structurizr local，它一直跑到使用者停掉它為止；這是本 skill 唯一留下在跑的東西。
   RSDC twin、SKILL twin 與 README twin 由 `chinese` skill 撰寫，絕不由本 skill 撰寫；改動了 RSDC、Skill Source 或 Skill README 的執行，會讓旁邊的 twin 過時，而 MD report 會說明這點。
+  commit 時，一份改了的 twin 若在它上次 commit 之後沒有任何 `chinese` skill 的 run 寫過它，hook 的規則 13 就擋下它。
 - **每一個 view 都照它的 view file 原樣嵌入。**
   手畫或手改的圖是 C4 model 的第二份副本，會和程式碼漸行漸遠；名稱要在 C4 model 裡改，再重新 export 各個 view。
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
-- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **`step_{N}.yaml` 恰好只有一個寫入者：Step N。**
   其他 step 絕不在其中新增、修改或刪除任何東西，即使是為了取代它也不行；後續得出結論的 step，把結論寫進自己的檔案。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
@@ -129,7 +138,10 @@ description: >-
 - **RSDC 是什麼，由 RSDC standard 與 RSDC template 決定；怎麼寫，由本文件決定。**
   每一次撰寫或審閱 RSDC 的執行，都要完整讀過 standard 與 template，絕不憑前一次執行的記憶。
   step 指名它所依循的 standard 部分，而不重述內容——複製進本文件的規則是第二份副本，兩者終將偏離。
-- **執行期間絕不編輯 RSDC standard、RSDC template、Source Scanner 或 RSDC Checker**，更絕不為了讓檢查通過而改。
+- **RSDC 用 STE 寫，如 RSDC standard 所要求。**
+  這個 skill 加進 RSDC 或在其中改動的每一句都依 **STE rules** 寫；原樣照抄自 RSDC template 的一行會通過 STE 檢查，照 template 的寫法保留，連同它給出的用字警告。
+  填入了 placeholder 的一行，是這個 skill 寫的一行。
+- **執行期間絕不編輯 RSDC standard、RSDC template、Source Scanner 或 RSDC Checker**，更絕不為了讓檢查通過而改：照 `gate.md`，Step 12 執行 **Gate**。
   看似有誤的檢查回報給使用者，在另一項獨立的變更中解決。
 - **絕不改變 target skill 或其程式的行為。**
   本 skill 寫的是文件。
@@ -138,9 +150,9 @@ description: >-
   Skill Source 是 upper document：它引用 RSDC，而 RSDC 絕不提到 target skill——不提它的名稱、它的 step、它的 `SKILL.md`、它的目錄、它的 MD report、它的 step file、它的 agent。
   只拿到 RSDC 的 agent，必須仍然能執行 system；提到自己 caller 的設計，就不再能獨立成立，而 skill 的某個 step 一改名，它就無聲地失真。
 - **RSDC 在第 2 章定義 skill 所依賴的每一個名稱**：它執行的程式及其參數（CLI）、它給的 request、它讀回的 record，以及它讓其保持一致的常數（Rule Constants）。
-  skill 需要、RSDC 卻沒有定義的名稱，是 skill 自己發明的，沒有任何東西讓兩邊的拼法保持一致。
+  Step 11 以 `--skill` 執行 **RSDC Checker**：第 2 章沒有給出的每個程式與 flag，`check_rsdc.md` 的規則 3 給出 WARN。
 - **skill 只引用 RSDC 的第 1、2 章。**
-  Design 與 Coding 是 system 的內部：保留每一項契約的重構，可以改寫它們或重新編號，而引用它們的地方會在沒有任何錯誤的情況下落空。
+  Step 11 時，`check_rsdc.md` 的規則 15 擋下對第 3 或第 4 章的引用。
   當某個 step 需要第 3 或第 4 章裡的東西，那東西就是一項契約——它要移到第 2 章，step 改在那裡引用它。
   這適用於執行自己 system 的 skill；工作是撰寫那些程式本身的 skill，要讀它們的 Design，那不是本 skill 處理的對象。
 - **命令列是 skill 與 system 之間唯一的介面。**
@@ -152,9 +164,11 @@ description: >-
   只顯示這些路徑，不要顯示它們的內容。
   把這些路徑寫成點一下就能開啟的 Markdown 連結。
   不要寫成 inline code 或純文字。
-  - **MD report** 要用帶有 `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI 的連結。
-    vault 不在本 workspace 中，因此從 workspace 起算的連結目標找不到它。
-    例如：`[gen-rsdc-skill-check-stop-price-261009.1.md](obsidian://open?vault={vaultName}&file=gen-rsdc-skill/gen-rsdc-skill-check-stop-price-261009.1.md)`。
+  - **MD report** 要顯示 `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md --md` 印出的 Markdown 連結。
+    這個連結在 Obsidian 中開啟報告，因為 workspace 的根目錄是一個 Obsidian vault。
+    如果 script 寫出警告，把警告顯示給使用者。
+    如果 script 以 1 結束，停下來，告訴使用者把 workspace 的根目錄做成 Obsidian vault。
+    `common` skill group 的 forge-setup.md 的 step 8 說明怎麼做。
   - **run record** 要用從 workspace 起算的連結目標。
     以正斜線作為其中的分隔符號。
     例如：`[261009.1.yaml](database/skill-runs/gen-rsdc-skill/261009.1.yaml)`。
@@ -198,14 +212,12 @@ run step 11
   請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
-  - **`wikiDir`**：MD report 的根目錄。
-    本 skill 的報告放進 `{wikiDir}/gen-rsdc-skill/`。
-  - **`vaultName`**：`wikiDir` 路徑的最後一段。
-    它是 Obsidian vault 的名稱，`obsidian://` 連結會用到它。
+  - **`reportDir`**：MD report 的根目錄，從 workspace 的根目錄起算。
+    本 skill 的報告放進 `{reportDir}/gen-rsdc-skill/`。
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
     沒有路徑的 skill 名稱是 `{skillGroups[<group>]}/skills/<skill-name>/SKILL.md`，本 skill 的目錄是 `{skillGroups.common}/skills/gen-rsdc-skill/`。
     以 `~` 開頭的根目錄位於家目錄之下。
-  - 把本 `SKILL.md` 中的每一個 `{python}`、`{wikiDir}`、`{vaultName}`、`{skillGroups.common}` 與 `{skillGroups[<group>]}`，換成你找到的值。
+  - 把本 `SKILL.md` 中的每一個 `{python}`、`{reportDir}`、`{skillGroups.common}` 與 `{skillGroups[<group>]}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
 
@@ -215,6 +227,7 @@ run step 11
 - 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}/references/RSDC-Standard.md`
   - `{skillGroups.common}/references/data-types.md`
+  - `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`
   - `{skillGroups.common}/templates/README-tmp.md`
   - `{skillGroups.common}/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md`
   - `{skillGroups.common}/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp-tw.md`
@@ -229,15 +242,18 @@ run step 11
 
 - 若缺少 target skill，請使用者輸入它的名稱或路徑，並等待回答。
 
-- 保存 canonical skill invocation，讓 run record 把它當作 `prompt` 記下。
+- 保存 canonical skill invocation，讓 run record 的 `prompts` 記下它。
 
 - 找出這次執行、它的 Working Dir 與它的 MD report：
-  - **完整執行**依 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+  - **完整執行**以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
     它的 Working Dir 是 `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`，它的 MD report 的路徑帶著 target skill 與同一個 Run Number；這個檔案由 Step 12 寫出。
   - **`run step N`** 不取得自己的 Run Number：它取用 `checkpoints\gen-rsdc-skill\` 中 `step_0.yaml` 指名同一個 target skill、Run Number 最大的那次執行，並使用那次執行的 Working Dir 與 MD report。
-    它依 run-data-rules.md，把它執行的 step 加進那次執行的 run record，並保留該 record 的 `prompt`：開始那次執行的叫用方式。
+    它依 run-data-rules.md 以 **step saver** 更新那次執行的 run record，它的第一次存檔給出 `--prompt` 與 `--model`。
   - 若 `run step N` 找不到這樣的執行，說明這點並停止：Step N 要讀回較早的執行所保存的東西，而還沒有任何執行保存過。
     停止之前，它照完整執行的做法取得 Run Number 並寫出 run record，讓 Step 12 能說明這次執行為什麼停止。
+
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --record`。
+  留下它印出的 JSON，給 `fingerprints` 用。
 
 - 保存 `step_0.yaml`，內容為：
   - `runNumber`
@@ -245,8 +261,9 @@ run step 11
   - `runStep`：N；完整執行時為 `null`。
   - `checkpointDir`
   - `mdReport`
+  - `fingerprints`：**Gate** 的 JSON。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - `step_0.yaml` 記的是它那次執行最近一次的叫用：`run step N` 會再寫一次。
 
@@ -279,7 +296,7 @@ run step 11
   - `readmeTwin`：是否存在。
   - `rsdcTwin`：是否存在。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - `step_1.yaml` 和 `step_0.yaml` 一樣，記的是它那次執行最近一次的叫用：`run step N` 會再寫一次。
 
@@ -309,7 +326,7 @@ run step 11
   - `pins`：template 所連到的每一個 standard 檔案，template 與它的 twin 記下的指紋，以及該檔案現在的指紋
   - `exitStatus`
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示三個版本與每個檔案的指紋（記下的與現在的），以及它們是否一致。
 
@@ -317,7 +334,7 @@ run step 11
 ## Step 3 - Scan the Skill Source
 
 - 對 Skill Source 執行 **Source Scanner**。
-  - 範例：`{python} {skillGroups.common}/skills/compile-skill/scripts/scan_source.py --file "{skillGroups.dedi}/skills/check-stop-price/SKILL.md"`
+  - 範例：`{python} {skillGroups.common}/skills/compile-skill/scripts/scan_source.py --file "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md"`
 
 - 依它的 exit status 處理：
   - `0`：繼續。
@@ -332,7 +349,7 @@ run step 11
   - `exitStatus`
   - `stepInventory`：每個 step 的編號與標題，以及它執行的程式，並標明每支程式是否位於 target skill 的目錄內。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 以一張欄位為 **Step**、**Title** 與 **Programs** 的表格顯示 step inventory，並標明每支程式是否位於 target skill 的目錄內。
 
@@ -358,7 +375,8 @@ run step 11
     讓副本保持一致是 skill 的事：散文改變時它才讀散文，其他時候都不讀。
   - **命名。**
     system name 是 PascalCase 的名詞片語，說出 system 做什麼，例如 `StopPriceChecker`；skill 稱 RSDC pair 為 `<system name>-RSDC`，因為「design document」這種泛稱，一旦 skill 引用兩份，就說不出指的是哪一份。
-    stage 以它的活動命名——Judge、Back-solve——組件以它的 role 命名——Holding Judge——絕不以 stage 的程式為它命名。
+    stage 以它的活動命名——Judge、Back-solve——絕不以它的程式命名。
+    component 是 C4 model 畫出的一支程式或一個 module，一個 component 可以執行不只一個 stage；只有 system 有不只一支程式時，它才有 role 名稱，例如 Holding Judge。
     讀寫表寫成同一列的多份輸入，要給一個群組名稱，例如 holding data。
     來源文件自己的 term 維持它的寫法，例如 `SP 下限`；為它取的英文名稱，在括號中帶一次原詞。
   - **skill 與它的程式可能不一致。**
@@ -367,7 +385,7 @@ run step 11
 - 決定 **delimitation**：
   1. 構成 system 的程式與模組，以及留在 target skill 的那些，各附理由；以及 system 的每一個模組，是否有 system 之外的東西載入它——這決定由 2.9 指名它，還是只由 3.1 指名。
   2. system name，以及隨之而定的 RSDC pair 檔名。
-  3. 各個 stage，依序排列，各以其活動命名，並附上執行它的組件及該組件的 role 名稱。
+  3. 各個 stage，依序排列，各以其活動命名，並附上執行它的 component——C4 model 的一支程式或一個 module——以及 system 有不只一支程式時該 component 的 role 名稱。
   4. 輸入——依 Dataflow 將會畫出的方式分組；record；request 與 outcome；system 外部的 role。
   5. 若程式以副本形式攜帶某些散文文件的規則，列出那些文件，以及存放副本的常數。
   6. 留在 target skill 的部分：它的閱讀與判斷、它的 MD report 及該報告的契約、它的 step file，以及它把檔案放在哪裡。
@@ -382,7 +400,7 @@ run step 11
   - `corrections`：使用者在確認前做的更正。
   - `disagreements`
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 5 - Have c4 Draw the C4 Model
@@ -393,7 +411,7 @@ run step 11
 
   ```
   /c4
-  {skillGroups.dedi}/skills/check-stop-price
+  {skillGroups[<group>]}/skills/check-stop-price
   ```
 
   - 它在 C4 Dir 裡寫出 C4 model 與 view files，並顯示 Structurizr local 的 URL 與它的伺服器的 PID；伺服器一直跑到使用者停掉它為止。
@@ -409,7 +427,7 @@ run step 11
   - `deployment`：deployment 從哪裡來。
   - `structurizr`：Structurizr local 的 URL 與它的伺服器的 PID，或它沒有打開這件事。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示 C4 model 的路徑、view 的數量，以及 Structurizr local 的 URL 與 PID。
 
@@ -420,7 +438,7 @@ run step 11
 
 - 讀 C4 model：view `SystemContext` 畫出的每一個人與每一個外部 system，以及 view `Containers` 畫出的每一個 store，連同它的 id、名稱與 `source`；以及每一個 component，連同它的 `source`。
 
-- 如果 `step_1.yaml` 給出的 RSDC 已經存在，讀它的 Terminology 與 Artifact Types 給每一個人與每一個外部 system 的名稱。
+- 如果 `step_1.yaml` 給出的 RSDC 已經存在，讀它的 Terminology 與 Artifact Types 給每一個人、每一個外部 system 與每一個 store 的名稱。
   只讀這些名稱：RSDC 其餘的部分由 Step 7 重新寫出。
 
 - 顯示一張 **Names table**，每一個人、每一個外部 system 與每一個 store 一列：它的 id、它在 C4 model 裡的名稱、它在 delimitation 裡的名稱——system 之外的 role 或一份輸入——或 `—`、它在 RSDC 裡的名稱或 `—`，以及它的 `source`。
@@ -434,6 +452,8 @@ run step 11
   - 給 software system 取 delimitation 的 system name，以及一段不指名 target skill 的 description。
     c4 skill 以 skill 的目錄為 software system 命名，而每一個 view 都嵌入這個名稱，所以嵌入它們的 RSDC 會指名 target skill（MUST FOLLOW）。
     不要問使用者：system name 已在 Step 4 確認。
+  - 也把 `workspace` 與每一個 view 的標題改成 system name，取代 target skill 的名稱。
+    保留每一個 id 與每一個 view key：每一個 view 的版面與 c4 skill 的下一次 run 都靠它們找到元素。
   - 使用者改的每一個名稱，只改那個元素的名稱：保留它的 id、description 與 `source`。
     c4 skill 更新 model 時保留每個元素的名稱，所以下一次執行也保留這個名稱。
   - 使用者確認的每一個 component，移除它與提到它的每一條關係。
@@ -444,12 +464,12 @@ run step 11
   - software system 已經是 system name，而且使用者沒有改任何名稱、也沒有移除任何 component 時，不寫任何東西進 C4 Dir。
 
 - 存下 `step_6.yaml`，內容為：
-  - `contextNames`：每一個人與外部 system，連同它的 id、Step 5 留下的 C4 model 名稱、它在 delimitation 與 RSDC 裡的名稱或 `null`、使用者定下的名稱，以及它有沒有改。
+  - `contextNames`：每一個人、外部 system 與 store，連同它的 id、Step 5 留下的 C4 model 名稱、它在 delimitation 與 RSDC 裡的名稱或 `null`、使用者定下的名稱，以及它有沒有改。
   - `systemName`：software system 原本的名稱與給它的 system name，或它本來就是這個名稱。
   - `removed`：移除的每一個 component，連同它的 id 與 `source`。
   - `exported`：各個 view 重新 export 時為 true。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示定下的名稱、移除的 components，以及各個 view 有沒有重新 export。
 
@@ -458,20 +478,24 @@ run step 11
 
 - 從 `step_4.yaml` 讀回 delimitation，從 `step_5.yaml` 讀回 C4 model 與 view files，從 `step_6.yaml` 讀回 context names。
 
-- 完整讀過 RSDC standard 與 RSDC template。
+- 完整讀過 RSDC standard、RSDC template 與 **STE rules**。
 
 - 若 RSDC 已存在，顯示它的路徑與行數，並在 Delimitation table 就在眼前時詢問是否改寫——讓使用者回答時知道取代它的會是什麼。
   拒絕就結束這次執行，不寫出 RSDC。
   改寫會取代整個檔案。
 
 - 在 Skill Source 的 `references/` 中寫出 RSDC，從 RSDC template 開始：
-  - 形狀是 template 的：複製它、填滿每一個 `{PLACEHOLDER}`、刪除 template 區塊及其他每一行以 `>` 開頭的指示（連到標準的連結除外，並在它們之下加上連到 RSDC template 本身的連結 `> [[RSDC-Skill-System-tmp]]`）、system 有幾個 stage、record 或程式就把對應的區塊重複幾次，並且只省略標為 **Optional** 的節，其後各節的編號依序遞補。
+  - 形狀是 template 的：複製它、填滿每一個 `{PLACEHOLDER}`、照 template 所說刪除 template 區塊及其他以 `>` 開頭的行（並緊接在 `> [[data-types]]` 之下加上連到 RSDC template 本身的連結 `> [[RSDC-Skill-System-tmp]]`）、system 有幾個 stage、record 或程式就把對應的區塊重複幾次，並且只省略標為 **Optional** 的節，其後各節的編號依序遞補。
     template 有的每一節都要寫、依它的順序，它沒有的節一節都不寫：在一份 RSDC 中自創的節，下一份不會有；被略過的節，讀者會去找。
   - 每一節寫什麼，由 RSDC standard 決定，並參考 template 在各節底下的指示。
   - 每一個名稱都逐字取自 delimitation，而每一個人與每一個外部 system 都照 Step 6 定下的名稱命名，在 Terminology 與 Artifact Types 裡：view `SystemContext` 顯示的就是這些名稱。
   - 每一個 view 都從 view files 裡它的檔案原樣嵌入，放在 template 給它的 mermaid block 裡：view `SystemContext` 放在 System Context，view `Containers` 放在 Containers，Components 裡每一個有 components 的 container 一個小節，嵌入它的每一個 Component view。
-    抄 `views/structurizr-<key>.mmd` 的內容；不要畫圖，也不要改圖。
+    每一個 mermaid block 只寫 `{VIEW:<key>}` 這一行，代表 view `views/structurizr-<key>.mmd`；檔案寫好之後，由 **View Embedder** 放進 view 檔。
+    不要畫圖，也不要改圖。
   - Core Component Responsibilities 裡，給每一個 component 它在 C4 model 的 `source` 所寫的檔案，以及畫出它的 Component view；Execution Flow 裡，給 CLI 的每一個 command 它在 C4 model 的 dynamic view 的 key。
+  - 不是取自 template 的每一句都依 **STE rules** 寫，並照 template 所說填寫 header note。
+    你填入 placeholder 的一行也依 **STE rules** 寫，一行一句。
+    `Technical words:` 行只列 RSDC 用到的技術用語，取代 template 自己的那些。
   - 每一項事實都來自 target scripts and data：所陳述的每個行為都是在程式碼中讀到的，而每一條標為已觀察的 Verification Obligation，都指名它在哪幾次執行、多少筆資料上被觀察到——在此刻依 Step 4 讀過的輸出實際計數。
 
 - 適用於本 step 所寫一切內容的規則：
@@ -482,9 +506,14 @@ run step 11
 
 - 以 UTF-8、不帶 byte-order mark 的格式，用建立檔案的工具寫出檔案。
 
+- 用 **View Embedder**，從 C4 Dir 的 view files 把每一個 view 放進 RSDC：
+  - 範例：`{python} {skillGroups.common}/scripts/embed_views.py --doc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --views "{skillGroups[<group>]}/skills/check-stop-price/references/c4/views"`
+  - 它以 1 結束時，什麼都沒寫：修正它在 RSDC 中指出的每一個 placeholder，再執行一次。
+
 - 用 **Dependency Checker** 在 RSDC 的檔頭引用區、RSDC template 那一行記下它，並傳入 workspace 的 `config.yaml`：放在另一個 workspace 的 RSDC 要靠它才找得到 template。
   `chinese` skill 透過那一行，把 RSDC 與 template 共有的每一個句子從 template 的 twin 照抄過來；之後的檢查也能看出 template 是否改過。
-  - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups.dedi}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --target "[[RSDC-Skill-System-tmp]]" --config config.yaml`
+  用同樣的方式記下 `[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]`，每個連結一條指令，因為 `--target` 只收一個連結。
+  - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --target "[[RSDC-Skill-System-tmp]]" --config config.yaml`
 
 - 保存 `step_7.yaml`，內容為：
   - `rsdc`：它的路徑。
@@ -493,7 +522,7 @@ run step 11
   - `templateRecorded`：記在 RSDC template 連結後面的指紋與日期——使用者保留既有的 RSDC 時沒有這一項。
   - `views`：嵌入的每個 view 的 key，連同它的那一節——使用者保留既有的 RSDC 時沒有這一項。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示 RSDC 的路徑與行數、它是新寫的、改寫的還是保留原樣，以及記下的 template 指紋。
 
@@ -520,7 +549,7 @@ run step 11
   - `applied`：使用者選定的項目，以及每一處矛盾。
   - `lines`
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示做了幾處修改，以及新的行數。
 
@@ -531,7 +560,7 @@ run step 11
   加上 `--c4` 時，它也拿 C4 model 比對各個 component 的檔案與 view，以及 Execution Flow 的 dynamic view。
   加上 `--work-dir` 時，它比對的 C4 model 的 export 留在 Working Dir 的 `c4-export/`。
   它從 RSDC 的檔頭引用區所指名的 template 讀取形狀——也就是 Step 7 記下的那個連結。
-  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{skillGroups.dedi}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --skill-name check-stop-price --c4 "{skillGroups.dedi}/skills/check-stop-price/references/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-skill/{yymmdd}.{N}"`
+  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --skill-name check-stop-price --c4 "{skillGroups[<group>]}/skills/check-stop-price/references/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-skill/{yymmdd}.{N}"`
 
 - 它為每一項檢查印出一行——`[PASS]`、`[FAIL]` 或 `[WARN]`——最後印出 verdict。
 
@@ -542,14 +571,24 @@ run step 11
 
 - 讀過每一個 `[WARN]`：真正的缺陷就修正；誤報就保留，並說明保留的理由。
 
+- **把 RSDC 改成 STE**，依據 **RSDC Checker** 的 STE 檢查印在 Working Dir 的 `ste/<system name>-RSDC.txt` 裡的內容：
+  - 為那個檔裡的每一個 `[FAIL]` 修正 RSDC。
+  - 把每一個未核准的字換成那個檔給的核准字；那個字不合用時，就把句子重寫。
+  - 只照 **STE rules** 允許的方式把字放進 `Technical words:` 行。
+  - 原樣照抄自 RSDC template 的每一行保持原樣，連同它的用字警告。
+  - 再執行一次這個 step，直到 STE 檢查通過：STE 檢查的 `[FAIL]` 會讓 **RSDC Checker** 失敗，所以一個都不留。
+    只有用字警告可以留下，並附上原因：例如一個沒有同義核准字的字。
+
 - 保存 `step_9.yaml`，內容為：
   - `verdict`
-  - `runs`：checker 在通過之前執行了幾次。
+  - `runs`：checker 執行了幾次，直到 RSDC 的檢查通過為止，STE 檢查也在其中。
   - `warningsLeft`：每一個都附上保留的理由。
+  - `ste`：STE 檢查的 verdict。
+  - `steLeft`：這個 skill 寫的一行裡留下的每一個用字警告，連同它的行號與原因。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
-- 顯示 verdict 那一行，以及每一個保留下來的警告與保留的理由。
+- 顯示 verdict 那一行、每一個保留下來的警告與保留的理由，以及 STE 的 verdict 與留下的每一個 STE 用字警告。
 
 
 ## Step 10 - Make the Skill Cite the RSDC
@@ -576,7 +615,7 @@ run step 11
 - target skill 沒有 Skill README 時，照 README template 寫出它：它的 Dataflow、Step Purposes、Files Each Step Uses、When the Skill Is Changed 與 Tracked Dependencies。
   把 Skill Source 中執行時不需要的每一部分搬進去——`# Dataflow` 或 `# Steps at a Glance` 一節、step 的 Purpose、介紹 Purpose 的那一段，以及回答 scripted-versus-not 規則的粗體句——並從 Skill Source 刪掉。
   然後以 **Dependency Checker** 記錄它的檔頭引用區。
-  - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups.dedi}/skills/check-stop-price/README.md"`
+  - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/README.md"`
 
 - Skill README 已存在時，只改它的 `## Dataflow`。
 
@@ -594,7 +633,7 @@ run step 11
   - `findings`：重複內容的發現。
   - `applied`：已套用的發現。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示 Skill Source 與 Skill README 的路徑，並逐部分列出改了什麼。
 
@@ -607,11 +646,11 @@ run step 11
 
 - 對 RSDC 與 Skill Source 執行 **RSDC Checker**。
   它從 Skill Source 旁邊的 Skill README 讀 skill 的 Dataflow，Skill Source 若還有 `# Dataflow` 就判為失敗。
-  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{skillGroups.dedi}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --skill "{skillGroups.dedi}/skills/check-stop-price/SKILL.md"`
+  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --skill "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md"`
 
 - 依它的 exit status 處理：
   - `0`：用 **Dependency Checker** 在 Skill Source 檔頭引用區裡 RSDC 的那一行記下 RSDC——記的是 skill 所引用的那幾節現在的樣子——讓之後的檢查分辨得出其中哪一節改過；然後繼續。
-    - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups.dedi}/skills/check-stop-price/SKILL.md" --target "[[StopPriceChecker-RSDC]]" --cited`
+    - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md" --target "[[StopPriceChecker-RSDC]]" --cited`
   - `1`：針對每一個 `[FAIL]` 修正 Skill Source 或 Skill README，再執行一次本 step，直到通過為止。
     若 skill 需要的名稱 RSDC 沒有定義，就是 RSDC 缺了一項契約：把它加進 RSDC 的第 2 章，並也再執行一次 Step 9 的 script。
   - `2`：修正命令或路徑，再執行一次。
@@ -624,7 +663,7 @@ run step 11
   - `contractsAdded`：加進 RSDC 第 2 章的名稱（若有）。
   - `dependencyRecorded`：記進 Skill Source 的指紋，以及日期。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示兩個 verdict、記下的指紋，以及加進去的契約（若有）。
 
@@ -633,14 +672,17 @@ run step 11
 
 - 每一次執行都以這個 step 結束，`run step N` 與被某個 step 停止的執行也一樣（MUST FOLLOW），前提是 Step 0 已經找到這次執行。
 
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
+  它以 `2` 結束時，把每一行 `[FAIL]` 寫進 MD report 的 **Run** 一節，並顯示給使用者。
+
 - **完整執行**讀取 Working Dir 中的每一份 `step_{N}.yaml`，並整份寫出 MD report。
 
 - **`run step N`** 讀取這次叫用所執行之 step 的 step file——Step 0、1、2 與 N——以及那次執行的 MD report。
   它只更新那些 step 的節與 **Twins** 一節，其他每一節以及表頭的 Created 與 Prompt 都保持原樣。
-  run record 說明每個 step 是由哪一次叫用執行的。
+  run record 的 `prompts` 說明這次執行有哪幾次叫用。
   若 MD report 不存在，就照完整執行的做法整份寫出。
 
-- MD report 依 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) 寫出，標題為 `RSDC for <target skill>`：表頭以 run record 的路徑作為它的 Checkpoint、以 run record 的 `prompt` 作為它的 Prompt；其後依 step 的順序，每一份 step file 一節，每一節只依據那一份檔案寫出，最後一節講 twin：
+- MD report 依 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) 寫出，標題為 `RSDC for <target skill>`：表頭以 run record 的路徑作為它的 Checkpoint、以 run record 的 `prompts` 第一項的 `prompt` 作為它的 Prompt；其後依 step 的順序，每一份 step file 一節，每一節只依據那一份檔案寫出，最後一節講 twin：
   - **Run**（`step_0.yaml`）：target skill、這次是完整執行還是 `run step N`、Run Number，以及 Working Dir。
   - **Target Skill**（`step_1.yaml`）：Skill Source 路徑、RSDC 路徑（或說明尚無），以及 SKILL twin、Skill README、README twin 與 RSDC twin 是否存在。
   - **Template and Standard**（`step_2.yaml`）：三個版本與每個檔案的指紋（記下的與現在的），以及它們是否一致。
@@ -650,7 +692,7 @@ run step 11
   - **Context Names**（`step_6.yaml`）：定下的 Names table、給 software system 的名稱、移除的 components，以及各個 view 有沒有重新 export。
   - **RSDC**（`step_7.yaml`）：它的路徑與行數、它是新寫的、改寫的，還是保留原樣，以及嵌入的 view。
   - **Review**（`step_8.yaml`）：每一類各一份編號清單列出發現，每一項標明是否已套用，以及新的行數。
-  - **RSDC Check**（`step_9.yaml`）：verdict 那一行，以及每一個保留下來的警告與保留的理由。
+  - **RSDC Check**（`step_9.yaml`）：verdict 那一行、每一個保留下來的警告與保留的理由，以及 STE 的 verdict 與留下的每一個 STE 用字警告、它的行號與原因。
   - **Skill Source**（`step_10.yaml`）：它的路徑與 Skill README 的路徑、Skill README 是否整份寫出、逐部分改了什麼，以及重複內容的發現，每一項標明是否已套用。
   - **Citation Check**（`step_11.yaml`）：兩個 verdict、記下的指紋，以及加進去的契約（若有）。
   - **Twins**：`step_1.yaml` 找到的每一份 twin，以及本次執行是否改動了它所翻譯的文件——RSDC twin 對應 RSDC，SKILL twin 對應 Skill Source，README twin 對應 Skill README——改動了就讓它過時，由 `chinese` skill 更新。
@@ -661,6 +703,6 @@ run step 11
   - `mdReport`：它的路徑。
   - `sections`：寫出或更新的各節。
 
-- 把這個 step 加進 run record，並依 run-data-rules.md 寫入它的 `result`：`completed`，或 `stopped`，並以 `stopped_at` 指名讓本 skill 停止的那個 step。
+- 以 **step saver** 更新 run record，加上 `--last`；有 step 讓本 skill 停止時，改加 `--stopped "<why>"`。
 
 - 以 MD report、run record、RSDC、Skill Source 與 Skill README 的路徑作為可點擊的 Markdown 連結作結（MUST FOLLOW），指名本次執行讓哪些 twin 過時了，並給出留下在跑的 Structurizr local 的 URL 與 PID。

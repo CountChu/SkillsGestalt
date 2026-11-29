@@ -19,7 +19,7 @@
 | Task | Reason |
 | --- | --- |
 | [[Task 84]] - 由 CLAUDE-tmp.md 與 CLAUDE-local.md 產生 CLAUDE.md | 取代本 task 的做法。 |
-| [[Task 82]] - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份規則檔 | 建立 agency-rules.md 與 CLAUDE.md 的 `@` import；本 task 確保它的路徑對。 |
+| [[Task 82]] - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份 rule doc | 建立 agency-rules.md 與 CLAUDE.md 的 `@` import；本 task 確保它的路徑對。 |
 
 ## 1. 背景
 
@@ -160,6 +160,17 @@
 - 改連結
   - 連結的目標從 `CLAUDE-local.md`、`CLAUDE-tmp.md`、`gen_claude_md.py` 改成改名後的 `AGENTS-local.md`、`AGENTS-tmp.md`、`gen_agents_md.py`，字句沒有改（[[Task 97.2]]）。
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 先寫了 `check_claude_md.py`，後來被 [[Task 84]] 取代；重新打開之後，[gen_claude_md.py](../skill-groups/common/scripts/gen_agents_md.py) 加上開頭的插入點，連到 common 的連結改成相對路徑。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

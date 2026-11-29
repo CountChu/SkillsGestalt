@@ -36,6 +36,12 @@ is written with LF. Exit status: 0 the files are written, or are already what it
 --check, one is not; 2 a file is missing or unreadable, config.local.yaml is not a mapping of names to
 values, config.shared.yaml uses a name that config.local.yaml does not have, or the result is not valid YAML.
 gen_agents_md.py stops with 2 also when config.yaml has no workBranch, or no workBranches that lists it.
+
+Last, the script makes git use the hooks of the common skill group: core.hooksPath of the git repository at the
+root names the hooks directory beside this script's directory, so each clone and each Forge that runs this
+script gets the same hooks. Without --check it sets core.hooksPath when it is not that directory, and says so;
+with --check a core.hooksPath that is not that directory is a FAIL. A root that is not a git repository has no
+hooks to set, and is only told. hooks/hooks.md gives the rules that the hooks examine.
 """
 from __future__ import annotations
 
@@ -165,8 +171,29 @@ def main() -> None:
     code = subprocess.run(command).returncode
     if code == 2:
         sys.exit(2)
+    if not hooks_path(root, a.check):
+        failed = True
     if failed or code:
         sys.exit(1)
+
+
+def hooks_path(root: Path, check: bool) -> bool:
+    """Make core.hooksPath name the hooks of the common skill group; False when --check finds it is not."""
+    hooks = (Path(__file__).resolve().parent.parent / 'hooks').as_posix()
+    if subprocess.run(['git', '-C', str(root), 'rev-parse', '--git-dir'], capture_output=True).returncode:
+        print(f'core.hooksPath: {root} is not a git repository, so it has no hooks to set')
+        return True
+    now = subprocess.run(['git', '-C', str(root), 'config', '--local', '--get', 'core.hooksPath'],
+                         capture_output=True, text=True).stdout.strip()
+    if now == hooks:
+        print(f'core.hooksPath: {"PASS - " if check else ""}unchanged, {hooks}')
+        return True
+    if check:
+        print(f'core.hooksPath: FAIL - it is {now or "not set"}, not {hooks}: run gen_config.py without --check')
+        return False
+    subprocess.run(['git', '-C', str(root), 'config', '--local', 'core.hooksPath', hooks], check=True)
+    print(f'core.hooksPath: set to {hooks} (it was {now or "not set"}); hooks/hooks.md gives the rules of the hooks')
+    return True
 
 
 if __name__ == '__main__':

@@ -23,7 +23,8 @@
 ## 1. 背景
 
 - 2026-11-13 的快照 `4235a83` 有 `Co-Authored-By`，換成了 `7f62c8a`；[[Task 106]] 拿掉 [[publish-gestalt]] 第 4 步的 `--co-author`。
-- Claude Code 預設會在 commit 訊息加這一行。這台的 Claude Code 記憶記下了「不加」，但記憶只在這台的 `~/.claude/`，別台電腦與別的 agent 讀不到。
+- Claude Code 預設會在 commit 訊息加這一行。
+  這台的 Claude Code 記憶記下了「不加」，但記憶只在這台的 `~/.claude/`，別台電腦與別的 agent 讀不到。
 
 ## 2. 結論
 
@@ -57,7 +58,8 @@
 #### 3.2 .claude/settings.json
 
 - repo 原本沒有 `.claude/`，這台也沒有 `~/.claude/settings.json`。
-- 新建 `.claude/settings.json`，只有 `attribution`：`{"commit": "", "pr": "", "sessionUrl": false}`。用物件的寫法，不寫 `"attribution": false`，因為舊版的 Claude Code 會因此略過整個設定檔。
+- 新建 `.claude/settings.json`，只有 `attribution`：`{"commit": "", "pr": "", "sessionUrl": false}`。
+  用物件的寫法，不寫 `"attribution": false`，因為舊版的 Claude Code 會因此略過整個設定檔。
 - 存檔之後，這個 session 收到的系統提示就改成「不加 attribution」。
 
 ### 要問使用者的問題
@@ -91,7 +93,8 @@
 #### 當天摘要
 
 - 提出並做兩處改動
-  - 建立 task：使用者要求兩個做法都做：`AGENTS-local.md` 加 `## Commits`，重新產生 `AGENTS.md`，寫成 `3.1`；建 `.claude/settings.json`，寫成 `3.2`。Status 是完成。
+  - 建立 task：使用者要求兩個做法都做：`AGENTS-local.md` 加 `## Commits`，重新產生 `AGENTS.md`，寫成 `3.1`；建 `.claude/settings.json`，寫成 `3.2`。
+    Status 是完成。
 
 #### 當天成果
 

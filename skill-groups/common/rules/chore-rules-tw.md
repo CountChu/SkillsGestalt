@@ -1,10 +1,10 @@
 # Chore Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agency、blob、cell、chapter、chore、column、command、commit、content、day、digit、directory、document、file、format、hunk、hyphen、icon、index、legend、letter、line、link、lowercase、paragraph、path、prefix、private、repository、root、section、session、shell、skill、stage、status、subject、summary、table、term、text、title、twin、vault、wikilink、word、workspace。
+> 技術用字：digit、hook、hyphen、icon、letter、lowercase、private。
 
 這些規則說明怎麼寫一個 workspace 的 chore、怎麼做 chore，以及怎麼維護它們的摘要表。
 chore 是每次它的條件成立就要做的工作。
@@ -35,13 +35,18 @@ chore 是每次它的條件成立就要做的工作。
   [tw-keep-english.md](../references/tw-keep-english.md) 列出的每個 term 都留英文，和 TW twin 一樣。
   chore 檔沒有 TW twin。
   章名與 Status 行的狀態字是中文，`check_chores.py` 照原樣讀它們。
+  [check_chores.md](../scripts/check_chores.md) 的規則 19 與 20 檢查這些用字與檔名。
+  `<!-- keep-english: off -->` 與 `<!-- keep-english: ok -->` 的用法，照 [task-rules.md](task-rules.md) 對 task 檔的說法。
 
 ## Names
 
 - **chore 的名稱由小寫字母、數字與連字號組成，以字母開頭。**
   例如 `keep-english`。
-- **所有 agency 裡沒有兩個 chore 同名，和 skill 一樣。**
-  所以一個名稱只指一個 chore，在別的 agency 也一樣。
+- **一個 workspace 看得到的 chore 之中，沒有兩個同名。**
+  一個 workspace 看得到自己的 chore，以及它 `config.yaml` 的 `agencies` 裡每個 agency 的 chore。
+  所以在一個 workspace 裡，一個名稱只指一個 chore。
+  兩個 Forge 可以各有一個同名的 chore，因為一個 Forge 看不到另一個 Forge 的 chore。
+  例如每個 Forge 都可以有自己的 `publish-forge`。
 - **chore 可以改名。**
   做這件事的 task 同時改每個連到這個 chore 的連結與它的執行紀錄。
 - **停用的 chore，檔案留在 `chores/`，它的名稱不再用。**
@@ -137,38 +142,22 @@ chore 檔的格式如下：
 
 ## Commits
 
-- **chore 每次執行的 commit，主旨以 `chore <name>: ` 開頭，後面接摘要。**
-  例如 `chore rerecord-ste-custom: ste-custom.md is recorded again in the 22 STE files`。
+- **用 [commit_own.py](../scripts/commit_own.py) commit。**
+  它只 commit 你的改動，別的 session 同時改同一些檔案時也一樣。
+  [commit_own.md](../scripts/commit_own.md) 寫出它的規則。
+- **`pre-commit` 與 `commit-msg` 這兩個 git hook 檢查每個 commit。**
+  它們執行 `hooks.py`。
+  例如，chore 每次執行的 commit，主旨以 `chore <name>: ` 開頭。
+  hook 擋下 commit 時，它的訊息寫出怎麼改。
 - **建立、修改或停用 chore 的 commit 屬於一個 task，主旨以 `task N: ` 開頭。**
-- **只 commit 你改的 hunk。**
-  別的 session 會同時改同一些檔案。
-  commit 之前，先看 `git status` 與 HEAD。
-  別的 session 也在改你改過的檔案時，等它 commit。
-  或是 stage 一個 blob：HEAD 的那份檔案只加上你的行，用 `git hash-object -w`，再用 `git update-index --cacheinfo`。
-- **`dashboard/chore-summary.md` 一律 stage 這樣的 blob。**
-  不要 `git add` 整個檔案。
-  別的 session 可能在你檢查之後、`git add` 之前，在檔案裡加了一列。
-  這樣，你的 commit 就會帶進別的 session 加的那一列。
-- **檢查 HEAD 與它後面的每個 step 放在同一個 shell 指令裡，step 之間用 `&&` 串起來。**
-  這些 step 是 stage blob 的指令、`git add` 與 `git commit`。
-  檢查單獨放在一行時，擋不住後面幾行的指令。
-- **`git commit` 之前，確認 index 裡只有你的路徑。**
-  別的 session 可能 stage 了它的檔案，你的 commit 就會帶進它們。
 
 ## Check
 
-每次改完，都從 workspace 的根目錄執行這個指令：
+commit 改到 chore 檔或摘要時，`pre-commit` hook 會執行 `check_chores.py`，如 hook 的規則 11 所說。
+[check_chores.md](../scripts/check_chores.md) 寫出 `check_chores.py` 的規則，每個問題的訊息都說明怎麼改。
+要在 commit 之前檢查，就從 workspace 的根目錄執行這個指令。
+`AGENTS.md` 寫出代換好 workspace 路徑的指令。
 
 ```bash
 python {skillGroups.common}/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores --vault .
 ```
-
-- `{skillGroups.common}` 是這個 workspace 的 skill group `common` 的根目錄。
-  workspace 根目錄的 `AGENTS.md` 寫出代換好這個路徑的指令。
-- `--vault` 一定要給：它給出 vault 的根目錄，wikilink 在那裡找檔。
-  指令不找 vault，因為那樣可能搜尋太多目錄。
-- 這個指令比對摘要表與每個 chore 檔。
-  它比對名稱、順序、連結、標題、Started 日期與何時要做。
-  它也比對上次執行、狀態圖示、執行紀錄與章的編號。
-  有不一致時，它以 exit code `1` 結束。
-- 這個指令以 UTF-8 輸出，在 Windows 主控台也一樣。

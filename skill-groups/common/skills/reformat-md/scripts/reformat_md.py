@@ -627,6 +627,9 @@ def ends_sentence(text: str) -> bool:
     return bool(s) and s[-1] in CJK_END + ASCII_END + ":："
 
 
+LABEL_RE = re.compile(r"^\*\*[^*]+\*\*\s*[:：]")   # a field line, as **When**: - it starts a statement of its own
+
+
 def runs_on(line: str) -> bool:
     """A line that ends no sentence and was wrapped, so it continues on the next."""
     s = line.rstrip()
@@ -697,7 +700,7 @@ def sentence_lines(lines: List[str]) -> List[str]:
         logical: List[list] = []          # [text, the line it came from - None once joined]
         for k, phys in enumerate(block):
             text = phys[indent:].rstrip() if k == 0 else phys.strip()
-            if logical and runs_on(block[k - 1]):
+            if logical and runs_on(block[k - 1]) and not LABEL_RE.match(text):
                 logical[-1] = [join_text(logical[-1][0], text), None]
                 _lines_joined += 1
             else:

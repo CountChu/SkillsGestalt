@@ -1,12 +1,12 @@
 # c4
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-15`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
 
 這份 README.md 說明 c4 skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。
@@ -20,6 +20,34 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writin
 圖中的路徑都用簡寫：`c4/` 指 `skill-groups/common/skills/c4/`，`common/` 指 `skill-groups/common/`。
 Working Dir 是 `checkpoints/c4/{yymmdd}.{N}/`，C4 Dir 是 prompt 在 app 之後指名的目錄；否則在 app 中是 `docs/c4/`，在 skill 中是 `references/c4/`。
 本 skill 只能在 macOS 與 Linux 上執行：`open_viewer.py` 使用 `ps`、`lsof`，並為伺服器開一個 POSIX session。
+
+# Overview
+
+c4 skill 依 app 的原始碼畫出它的 C4 model，絕不依它的 RSDC。
+app 或 skill 需要新的或改過的 `workspace.dsl` 時，使用它。
+它以 Structurizr DSL 寫出 model、匯出它的 view，並在 Structurizr local 中打開。
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | 找出 app 與 workspace 檔 | config.yaml、workspace 檔 | previous.dsl、step_0.yaml |
+| Step 1 - Read the source into a model | 把 app 的原始碼讀成一個 model | c4-modeling-rules.md、app 的原始碼 | model.yaml、step_1.yaml |
+| Step 2 - Write the workspace file | 把 model 寫成 Structurizr DSL | model.yaml、c4-modeling-rules.md、workspace 檔 | workspace.dsl、step_2.yaml |
+| Step 3 - Get the deployment | 沒有來源提供 deployment 時詢問它 | step_1.yaml、workspace 檔 | workspace.dsl、step_3.yaml |
+| Step 4 - Check the workspace file | 依 model 檢查 workspace 檔 | model.yaml、workspace.dsl | workspace.dsl、step_4.yaml |
+| Step 5 - Export the views | 把每個 view 匯出成 mermaid | workspace.dsl | view、step_5.yaml |
+| Step 6 - Open the diagrams | 在 Structurizr local 中打開圖 | step file | step_6.yaml |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `scripts/check_dsl.py` —— workspace 檔的檢查
+- `scripts/open_viewer.py` —— 啟動 Structurizr local 並打開圖
+- `scripts/gate.py` —— 在 macOS 與 Linux 以外的 platform 上讓 run 停下
+- `references/c4-modeling-rules.md` —— 把原始碼變成 C4 model 的規則
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -115,7 +143,7 @@ flowchart TB
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   這些 record 是每個 step 的 step 檔、model file、previous workspace file、workspace file、view files，以及 Working Dir 中的其他資料檔。
-  每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record。
+  每個 step 也更新 run record，圖中不畫這個 record。
   圓角方框是 step。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與部署的回答，並看圖；Structurizr local，它顯示 workspace file；以及把 view files 嵌進 RSDC 的 skill。
 - 實線箭頭沿著資料移動的方向搬移資料。
@@ -154,7 +182,9 @@ flowchart TB
 ## Files Each Step Uses
 
 這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
-**Step 4 與 Step 6 執行 script，Step 5 執行 structurizr 指令，Steps 0 到 3 不執行**，因為把原始碼讀成 model、寫 DSL 與詢問部署需要判斷，而檢查 DSL、匯出各個 view 與啟動伺服器不需要。
+**Step 0、Step 4 與 Step 6 執行 script，Step 5 執行 structurizr 指令，Steps 1 到 3 不執行**，因為把原始碼讀成 model、寫 DSL 與詢問部署需要判斷，而檢查 platform、檢查 DSL、匯出各個 view 與啟動伺服器不需要。
+每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+這是程式就能做的固定寫入。
 
 ```
 Step 0 - Warmup
@@ -162,8 +192,10 @@ Step 0 - Warmup
   checks  that these exist:
           c4/scripts/check_dsl.py
           c4/scripts/open_viewer.py
+          c4/scripts/gate.py
           c4/references/c4-modeling-rules.md
-          the operating system, lsof, the structurizr command and the app
+          lsof, the structurizr command and the app
+  runs    gate.py: the platform, as gate.md gives it
   reads   whether the app holds a SKILL.md, and the workspace file when it is there
   writes  the previous workspace file: previous.dsl, a copy of the workspace file
   writes  the step file: step_0.yaml
@@ -239,10 +271,13 @@ c4/SKILL.md
  ├─⇄ c4/scripts/check_dsl.py
  │     what Step 4 says the script does, its arguments, its exit codes and the keys of check.json,
  │     with no_source and diff
+ ├─⇄ c4/scripts/gate.py, gate.md and gate-tw.md
+ │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     └─⇄ c4/scripts/test_gate.py: the cases that examine the script
  ├─⇄ c4/scripts/open_viewer.py
  │     what Step 6 says the script does, its arguments, its port range and the keys of viewer.json
- ├─⇄ the model file
- │     the keys of model.yaml in DEDICATED TERMINOLOGY, which Steps 1 to 4 use
+ ├─ the model file, model.yaml in the Working Dir of a run: its keys are in DEDICATED TERMINOLOGY,
+ │     and Steps 1 to 4 use them, so a key renamed changes those steps
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record and the Working Dir of a run
  └─▶ common/rules/md-style.md: one sentence on each line
@@ -271,8 +306,7 @@ the skills that read the outputs
 
 改動之後，做適用於它的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md、c4-modeling-rules.md 與它的 twin 各執行一次 `check_parity.py`：三次檢查都沒有 `[FAIL]` 行。
-- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `run_skill_checks.py c4`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill c4`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - 對 InvestForge 的 `InvFinSight` 跑 `/c4`：Step 4 給出 `validate: OK`，而且沒有 `no_source`，Step 5 為每個 view 寫出一個檔案，Step 6 給出一個顯示各個 view 的 URL。
   第二次執行沒有任何 changes。

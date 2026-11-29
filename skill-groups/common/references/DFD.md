@@ -1,11 +1,11 @@
 # DFD
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-13`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
-> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[data-types]]  `2026-11-26`  `8517344bb56a`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agent, black, blue, box, caller, catalog, cylinder, defect, diagram, document, dotted arrow, dotted line, double-edged box, flag, hexagon, legend, line, mermaid, operating system, parallelogram, parameter, query, section, setting, skill, table, two-headed arrow, user, writer.
+> Technical words: black, blue, box, catalog, cylinder, dotted arrow, dotted line, double-edged box, flag, hexagon, mermaid, parallelogram, parameter, setting, two-headed arrow.
 
 A DFD (data flow diagram) shows how data moves through the processes of a flow.
 This document gives the items that are the same in all DFDs.

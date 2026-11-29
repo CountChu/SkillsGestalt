@@ -1,13 +1,13 @@
 # chinese
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-19`  `60699073ee87`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-19`  `55b7607994bd`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 
 這份 README.md 說明 chinese skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。
@@ -19,6 +19,31 @@ SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行
 skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`chinese/` 指 `skill-groups/common/skills/chinese/`，`common/` 指 `skill-groups/common/`。
+
+# Overview
+
+chinese skill 把一份英文 Markdown 檔翻譯成繁體中文，寫成放在它旁邊的 twin。
+每次有 twin 的英文檔改變時，以及要新的 twin 時，使用它。
+它只翻譯 twin 上一次 commit 之後改變的文字，接著比對兩份檔。
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | 找出原檔與它的 twin | config.yaml、prompt | run record |
+| Step 1 - Inventory the Kept-English Spans and the Changes | 列出保留英文的片段，以及改變的文字 | 原檔、twin、keep-English 清單 | 清冊、變更集 |
+| Step 2 - Translate into the TW Twin | 翻譯變更集，或整份檔 | 原檔、清冊、變更集、keep-English 清單 | TW twin |
+| Step 3 - Parity Check | 比對 twin 與原檔 | 原檔、TW twin | TW twin 的修正 |
+| Step 4 - Offer to Commit | 使用者同意時 commit twin | TW twin | 一個 commit |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `scripts/scan_md.py` —— 保留英文之片段的清冊
+- `scripts/diff_md.py` —— 從 git 得出 twin 的變更集
+- `scripts/check_parity.py` —— twin 的對照檢查
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -91,7 +116,7 @@ flowchart TB
     TMPL --> S1
     TMPL --> S3
 
-    linkStyle 16,18,19,20,25,30,31,32,33,36 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 13,16,18,19,20,22,25,30,31,32,33,36,37 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
@@ -100,14 +125,14 @@ flowchart TB
   external input 是 `config.yaml`、source file，以及 source file 的 header quote 所指名的 template，連同 template 的 twin：沒有任何 step 寫它們。
   one-run data 是 prompt 與使用者的回答、Step 0 解析出的路徑、Step 1 印出的清冊與 change set，以及 Step 3 印出的 parity 結果。
   record 是 TW twin、keep-English list 與 git history。
-  每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record。
+  每個 step 也更新 run record，圖中不畫這個 record。
   圓角方框是 step。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與回答，並閱讀 parity 結果與 TW twin。
 - 實線箭頭沿著資料移動的方向搬移資料。
   雙頭箭頭是某個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-  template 的 twin 經由清冊進入 TW twin：Step 1 印出 template 的 twin 對每一行 shared line 的寫法，再由 Step 2 照抄，所以那兩個箭頭是藍色；Step 3 只拿它來比對。
+  template 的 twin 經由清冊進入 TW twin：Step 1 印出 template 的 twin 對每一行 shared line 的寫法，再由 Step 2 照抄，所以從 template 到 Step 1、從 Step 1 到清冊、從清冊到 Step 2 的三個箭頭是藍色；Step 3 修正 TW twin 時，也照抄 template 的 twin 的寫法與 source file 的 kept-English span，所以從 template 與 source file 到 Step 3 的兩個箭頭也是藍色。
   只決定某個 step 如何運作的資料，箭頭是黑色，即使那個 step 會寫 record。
   例如 `config.yaml`、Step 0 解析出的路徑、change set，以及 Step 1 與 Step 3 從 git history 讀到的 baseline。
 - 各個 step 依序改動這三個 record，而每個 writer 也讀它所改動的 record。
@@ -136,6 +161,8 @@ flowchart TB
 
 這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 1 與 Step 3 執行 script，Step 0、Step 2 與 Step 4 不執行**，因為清冊、change set 與各項檢查都是精確的比對，程式做得更快而且不會漏，而 Step 0 判斷使用者的意思，Step 2 就是翻譯本身，是程式做不到的語意判斷，Step 4 則取決於使用者的回答，它的 commit 只是一個 `git` 指令。
+每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+這是程式就能做的固定寫入。
 
 ```
 Step 0 - Warmup
@@ -192,6 +219,7 @@ chinese/SKILL.md
  ├─⇄ chinese/scripts/scan_md.py, diff_md.py and check_parity.py
  │     what Step 1 and Step 3 say each script does, its arguments, its output and its exit status;
  │     check-md-deps runs diff_md.py too
+ │     └─⇄ chinese/scripts/test_check_parity.py: the cases that examine check_parity.py and diff_md.py
  ├─▶ common/references/tw-keep-english.md: the terms that stay English, and the rule for a new term
  ├─▶ common/scripts/depends_on.py: the header quote that scan_md.py and check_parity.py read
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -219,10 +247,9 @@ outputs already written
 
 改動之後，做適用於它的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md 各執行一次 `check_parity.py`：兩次檢查都沒有 `[FAIL]` 行。
-- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `run_skill_checks.py chinese`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill chinese`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
-- 在系統的暫存目錄，對一份小的英文檔案與它的 twin 的副本執行本 skill，一次在沒有 twin 時，一次在 source 改了一行之後：確認 Step 1 先給出 `FULL`、再給出 `INCREMENTAL`，而且 Step 3 沒有 `[FAIL]` 行。
+- `run_skill_checks.py chinese` 也會執行 `test_check_parity.py`：`diff_md.py` 先給出 `FULL`、再給出 `INCREMENTAL`，而且 `check_parity.py` 的每一項檢查都讓正確的例子通過、擋下錯誤的例子。
 
 # Tracked Dependencies
 

@@ -83,7 +83,7 @@ asd-ste 的 [ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-
 
 - Rules 適用於每一份 STE 檔，但只有用到專案核准詞的檔案才宣告 `[[ste-custom]]`：report-yaml-rules 的草稿沒有宣告，之後改了 Rules，`depends_on.py check` 不會把它報為 CHANGED。
 - 要不要讓每一份 STE 檔都宣告 `[[ste-custom]]`（House Rule 5、11 與 `check_ste.py`「宣告了卻沒用到」的警告要跟著改），等使用者決定。
-- 2026-10-18 使用者決定每一份都宣告，不另開 task，由本 task 重新打開處理，見「已決定（2026-10-18）」。
+- 2026-10-18 使用者決定每一份都宣告，不另開 task，由本 task 重新打開處理，見「已決定」。
 
 #### 已決定
 
@@ -163,7 +163,8 @@ asd-ste 的 [ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-
 - 建立
   - 建立：決定 ste-custom.md 分成 Words 與 Rules，第一條規則是不用雙重否定，由 `check_ste.py` 報警告。
 - 做完
-  - 做完：ste-custom、SKILL、README、tools 草稿四對中英對照 `check_parity.py` 0 failure、警告和改之前相同，`diff_md.py --verify` 都 PASS；重記的 22 份 `depends_on.py check` 都是 UNCHANGED。記下一個待決定的問題：沒有宣告 `[[ste-custom]]` 的 STE 檔，改 Rules 時不會被報出。
+  - 做完：ste-custom、SKILL、README、tools 草稿四對中英對照 `check_parity.py` 0 failure、警告和改之前相同，`diff_md.py --verify` 都 PASS；重記的 22 份 `depends_on.py check` 都是 UNCHANGED。
+    記下一個待決定的問題：沒有宣告 `[[ste-custom]]` 的 STE 檔，改 Rules 時不會被報出。
 
 #### 當天成果
 
@@ -188,6 +189,17 @@ asd-ste 的 [ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-17 做完 Words 與 Rules 與雙重否定的 `[WARN]`；2026-10-18 重新打開並做完：每份 STE 檔都宣告 `[[ste-custom]]`，沒宣告是 `[FAIL]`，改了 Rules 時 `depends_on.py check` 會報出每一份。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

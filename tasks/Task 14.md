@@ -37,7 +37,7 @@
   6. 在 lifecycle record 追加 `reverse`（第一次 reverse 關閉 vibe）。
   7. YAML checkpoint `step_2`；MD report 的 Documents 一節（components 表、findings 表）。
 
-**還有第二份 reverse**：[gen-imp-app](../skill-groups/common/skills/gen-imp-app/SKILL.md) 的 Step 3「Reverse-engineer the app into imp-{app}」做的是同一件事——讀整份原始碼、劃 components、寫 design pair 與 wireframe pair，只是寫進 owner skill 的 `references\`。
+**還有第二份 reverse**：[gen-imp-app](../skill-groups/archived/skills/gen-imp-app/SKILL.md) 的 Step 3「Reverse-engineer the app into imp-{app}」做的是同一件事——讀整份原始碼、劃 components、寫 design pair 與 wireframe pair，只是寫進 owner skill 的 `references\`。
 兩份已經分岔：gen-imp-app 不用 `RSDC-App-tmp.md`，四章的內容寫在 step 裡；掃描到的缺陷寫進 Specification，而 imp-app 與標準都放在第 4 章的 Defects。
 抽成一個 skill，兩邊都可以呼叫它，分岔就不會再擴大。
 
@@ -328,6 +328,17 @@ InvCov 已經 `update` 過，所以不經 imp-app，直接照 gen-rsdc-app 的 S
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 第 1、2、3 期與 twin 交給 `chinese` 都已完成；4 個 owner skill 的 design pair 的對齊移到 Task 30，另兩件要等時機的事記在下方「結案時沒做的」。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改連結
+  - gen-imp-app 的連結改指 `skill-groups/archived/skills/gen-imp-app/`，字句沒有改（[[Task 163]]）。
 
 #### 當天成果
 

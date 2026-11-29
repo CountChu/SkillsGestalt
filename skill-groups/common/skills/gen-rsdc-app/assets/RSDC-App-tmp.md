@@ -1,37 +1,75 @@
 # {APP} - RSDC
 
-> Version: 261116
-> [[RSDC-Standard]]  `2026-11-16`  `cfc7079a7135`
-> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
+> Version: 261121
+> [[RSDC-Standard]]  `2026-11-28`  `ff9f1b920853`
+> [[data-types]]  `2026-11-26`  `8517344bb56a`
+> [[ASD-STE100_ISSUE9.pdf]]  `2026-11-26`  `d1f4ea9e7cd6`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+
+> This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
+> Technical words: child process, header note, kernel, model, package, password, secret, stdin, stdout, subsection, technical word, timeout.
 
 > **This is the template, not a document.**
-> Every `{PLACEHOLDER}` is filled from the app's own source and what its runs show; a filled document still holding one has a part nobody wrote.
-> A block that shows one stage, kind of data, route or component is repeated for each one the app has, and a section marked **Optional** that the app has nothing for is left out, the sections after it numbered on.
-> `RSDC-App-tmp-tw.md` is this file's twin, line for line: it words every shared sentence for the RSDC twin, and the shape comes from this file alone.
-> A filled document links this file in its header quote, under the links to the standard: `> [[RSDC-App-tmp]]`, its fingerprint recorded by `depends_on.py`. That line is how the document's twin finds the wording of every shared sentence, and how a later change to this file shows.
->
-> The standard this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261116: the version this shape was last brought in line with.
-> The links to the standard above record, after each, the fingerprint of the content it was brought in line with.
-> Its rules are not restated here.
-> Its 2.3 is the standard's System Context, the view `SystemContext` of the C4 model, and its 2.4 is the standard's Dataflow, a read/write table.
-> Every diagram is a view of `c4/workspace.dsl`, the C4 model beside this document, embedded as `structurizr export -w c4/workspace.dsl -f mermaid` writes it, unchanged: a diagram drawn or edited by hand is a second copy of the model, and it drifts from the code.
->
-> Delete this block when the document is written, and with it every other line that opens with `>` — all but the links to the standard above.
+> Fill each `{PLACEHOLDER}` from the app's own source and from the results of its runs.
+> If a filled document has a placeholder, it has a part that no person and no agent wrote.
+
+> Some blocks show one stage, one type of data, one route or one component.
+> Write one such block for each item of that type that the app has.
+> If the app has no content for an **Optional** section, keep its heading.
+> Below the heading, write only the line `The app has none.`
+> Thus, the numbers of the subsequent sections do not change.
+
+> `RSDC-App-tmp-tw.md` is the twin of this file, line for line.
+> For each sentence that an RSDC gets from this file, the twin gives the text that the RSDC twin uses.
+> The shape comes only from this file.
+
+> A filled document gives a link to this file in its header quote, directly below `> [[data-types]]` and above the two STE links: `> [[RSDC-App-tmp]]`.
+> `depends_on.py` records the fingerprint of this file after that link.
+> With that line, the twin of the document finds the text of these sentences.
+> Also, with that line, each subsequent change to this file shows.
+
+> The standard that this shape follows is `{skillGroups.common}/references/RSDC-Standard.md`, at **Version** 261121.
+> That is the last version that this shape agrees with.
+> After each link to the standard above, the header quote records the fingerprint of the content that this shape agrees with.
+> This template does not give the rules of the standard again.
+> Its 2.3 is the System Context of the standard, the view `SystemContext` of the C4 model.
+> Its 2.4 is the Dataflow of the standard, a read/write table.
+
+> Each diagram is a view of `c4/workspace.dsl`, the C4 model adjacent to this document.
+> Embed each view as `structurizr export -w c4/workspace.dsl -f mermaid` writes it, and do not change it.
+> If a person makes or edits a diagram manually, the diagram is a second copy of the C4 model.
+> Then that diagram becomes different from the code.
+
+> The document is in STE, as the standard tells.
+> Keep the two links in the header quote, to the STE specification and to the STE rules of this repository.
+> Also keep the STE header note.
+> In the `Technical words:` line, give each technical word that the document uses.
+
+> When you complete the document, remove the blocks from the line "This is the template, not a document." to this line.
+> Also remove each other line that starts with `>`.
+> Also remove the `> Version:` line.
+> Do not remove the links in the header quote or the STE header note.
 
 - **App**: {APP} — {THE_APP_IN_PLAIN_WORDS}
 - **Started with**: `node server.js`
-- **Authority**: any implementation disagreeing with this document is what changes.
+- **Authority**: if the code of the app does not agree with this document, change the code.
 
 # 1. Requirements — "What problem does this solve?"
 
-This chapter defines the app's goals and the pain points it answers, in the user's own terms, and never touches on how it is built:
-no component, library, route or identifier out of the app's own source, and no figure measured from a run.
-Naming what the app takes over from — even a program — and what the old way costs the user describes the user's problem, so it belongs here.
+This chapter gives the goals of the app and the problems of the user that the app is a solution to.
+It uses the user's own terms.
+It does not give the design of the app.
+Thus it names no component, library, route or identifier from the app's own source.
+Also, it gives no value that a run measures.
+
+The chapter can name the procedure that the app replaces, also when that procedure is a program.
+It can also name the problems that that procedure causes for the user.
+These are problems of the user, thus they are in this chapter.
 
 ## 1.1 Target Users
 
 - **{THE_USER}** — {WHO_USES_THE_APP_HOW_OFTEN_AND_WHAT_THEY_NEED}
-- **Callers** — whatever calls the app for {THE_USER}: the page a person works in, an AI agent, or a script.
+- **Callers** — each program or page that calls the app for {THE_USER}: the page that a person uses, an AI agent, or a script.
 
 ## 1.2 Core Vision
 
@@ -42,49 +80,69 @@ Naming what the app takes over from — even a program — and what the old way 
 {HOW_IT_IS_DONE_TODAY_AND_WHAT_THE_APP_TAKES_OVER_FROM_IT}
 {WHAT_OF_IT_IS_DELIBERATELY_NOT_CARRIED_OVER}
 
-> State each obstacle as a problem the user meets, never as a missing feature: that already assumes the solution.
+> Write each item below as a problem that the user has.
+> Do not write it as a missing function, because a missing function gives the solution before the problem.
 
 - **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}** {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
 
 ## 1.4 System Goals
 
-> Keep each goal's name short and distinct: the goals table cites it by name.
+> Give each goal a short name that is different from the names of the other goals.
+> The table of the goals refers to each goal by its name.
 
 - **{GOAL}** — {A_PROPERTY_THE_APP_MUST_HAVE_THAT_SOMEONE_ELSE_COULD_CHECK}
-- **Opens from the hub, runs alone** — the hub is the one place a user opens their apps from.
-  A user opens the app from the hub without starting it first, and the app still runs alone, unchanged.
+- **Opens from the hub, runs alone** — the hub is the one location where a user opens the apps.
+  A user opens the app from the hub, and does not start the app first.
+  Also, the app runs independently, with no change.
 
 # 2. Specification — "What are the system rules?"
 
-This chapter defines the app's externally observable behaviour: what a caller can see, ask for and be refused.
-This is the part a reader checks the app against, so every statement here is one that could be falsified by using the app.
-It names the routes a caller calls, and the handler a hub mounts, because their names are contracts; it names no other part of the design.
+This chapter gives the external operation of the app, which a caller can see.
+It tells the data that a caller can see, the requests that a caller can send, and the requests that the app rejects.
+The person or the agent that reads the document examines the app against this chapter.
+Thus, if a sentence of this chapter is incorrect, a person who uses the app can find the error.
+The chapter names the routes that a caller calls, and the handler that a hub mounts, because their names are contracts.
+It names no other part of the design.
 
 ## 2.1 Terminology
 
-Every noun the later sections rely on and none of them defines, each defined here once.
+Each noun that the subsequent sections use, if no subsequent section gives its definition.
+This section gives the definition of each of these nouns one time.
 
-> Define each noun once: a term restated elsewhere is a second definition, and it drifts.
+> Give the definition of each noun one time.
+> If a different section gives the definition of a term again, the term has a second definition, and the two definitions become different.
 >
-> Name no data in a definition: the data is defined after this section, in Artifact Types.
+> Name no data in a definition.
+> The section Artifact Types, after this section, gives the definitions of the data.
 
-- **Caller** — a caller of 1.1, in the role this chapter gives it: whoever calls a route of the app.
-- **Hub** — the hub of 1.4, in the role this chapter gives it: a program other than the app's own server that serves the app, under a path prefix it chooses.
+- **Caller** — a caller of 1.1, in the role that this chapter gives it.
+  It is a program or a page that calls a route of the app.
+- **Hub** — the hub of 1.4, in the role that this chapter gives it.
+  It is a program that serves the app, below a path prefix that it selects.
+  It is not the app's own server.
+- **{PERSON}** — {A_PERSON_OF_1_1}, in the role that this chapter gives it.
 - **{TERM}** — {ITS_ONE_DEFINITION}
 
 ## 2.2 Artifact Types
 
-Every kind of data the app handles: what it is, what it is for, and what its content must be.
-Its data is of three kinds: **external inputs**, which come from outside the app and outlast any call; **records**, which the app writes and keeps after the call that wrote them; and **one-run data**, which lives for one run only — for the app, a run is one call — wherever it comes from.
+Each type of data that the app uses: its definition, its purpose, and the content that it must have.
+The data is of three types:
+
+- **external inputs**, which come from a source external to the app, and stay after each call.
+- **records**, which the app writes and keeps after the call that wrote them.
+- **one-run data**, which stays only for one run, and which can come from all sources.
+  For the app, a run is one call.
 
 **External inputs**
 
-> Name a group only when the read/write table shows several inputs as one row; otherwise list the inputs alone.
+> Name a group only when the read/write table shows some inputs in one row.
+> If not, give each input as one item.
 >
-> Give where each input lies as a location the app's configuration names — never one machine's absolute path.
+> Give the location of each input as a location that the configuration of the app gives.
+> Do not give it as an absolute path on one computer.
 
-*{INPUT_GROUP}* — the inputs below, named together as **{INPUT_GROUP}**: {WHAT_THE_GROUP_IS}.
-They lie under {THE_LOCATIONS_THE_CONFIGURATION_NAMES}.
+*{INPUT_GROUP}* — the inputs below, with the name **{INPUT_GROUP}** for all of them: {WHAT_THE_GROUP_IS}.
+They are below {THE_LOCATIONS_THE_CONFIGURATION_NAMES}.
 
 - **{EXTERNAL_INPUT}** — {WHAT_IT_IS_WHERE_IT_LIES_WHAT_IT_IS_FOR_AND_WHAT_ITS_CONTENT_MUST_BE}
 
@@ -94,15 +152,17 @@ They lie under {THE_LOCATIONS_THE_CONFIGURATION_NAMES}.
 
 **One-run data**
 
-- **The request** — what a caller sends in one call: {WHAT_THE_REQUEST_HOLDS}.
-- **The outcome** — the app's answer to that call: {WHAT_THE_OUTCOME_HOLDS}.
+- **The request** — the data that a caller sends in one call: {WHAT_THE_REQUEST_HOLDS}.
+- **The outcome** — the answer of the app to that call: {WHAT_THE_OUTCOME_HOLDS}.
 
 ## 2.3 System Context
 
-Who uses the app, and what it reaches outside the app: the view `SystemContext` of `c4/workspace.dsl`.
+The persons and programs that use the app, and the external systems that the app connects to: the view `SystemContext` of `c4/workspace.dsl`.
 
-> Embed the view as the header block says.
-> Every person and every external system it shows is named as 2.1 or 2.2 names it: a name the model gives otherwise is settled with the user, in the model or in 2.1 or 2.2, before the view is embedded.
+> Embed the view as the first block of this template tells.
+> Give each person and each external system of the view the name that 2.1 or 2.2 gives it.
+> If the C4 model gives a different name, agree on one name with the user.
+> Then change the C4 model, 2.1 or 2.2 to that name, before you embed the view.
 
 ```mermaid
 {SYSTEM_CONTEXT_VIEW}
@@ -110,25 +170,38 @@ Who uses the app, and what it reaches outside the app: the view `SystemContext` 
 
 ## 2.4 Dataflow
 
-How data moves between the app's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
-A call has these stages, in this order:
+How data moves between the activities of the app.
+This section gives the stages, and the data that each stage reads and writes.
+It also gives the writer of each piece of data, and the stages and roles that can read it.
+It also gives the sequence that the data causes.
+A call has these stages, in this sequence:
 
 - **{STAGE_1}** {WHAT_IT_DOES}
 - **{STAGE_2}** {WHAT_IT_DOES}
 
 ### Read/Write Table
 
-Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
+Each row is one piece of data.
+This table is the one location that gives the data that each stage reads and writes.
+For each piece of data, it is also the one location that gives the type, the writer, and each stage or role that reads it.
+No diagram gives this information again.
 
-> One row for every piece of data a call touches, named as 2.1 or 2.2 defines it, verbatim.
-> Name only what is read or written at run time: a citation between documents moves no data.
-> The table uses the names of the data and the stages, and the C4 model the names of the code; the two may differ, and check-rsdc matches them by file path.
+> Write one row for each piece of data that a call uses.
+> Use the name that 2.1 or 2.2 gives the data, with no change.
+> Name only the data that a run reads or writes.
+> When a document refers to a different document, no data moves.
+> The table uses the names of the data and of the stages, and the C4 model uses the names of the code.
+> The two names can be different, and `check-rsdc` finds the pairs by their file paths.
 
-- **Type** — an external input, one-run data or a record, as 2.2 defines them.
-- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
-- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
-  Data that only steers the writer, such as {AN_EXAMPLE_FROM_THIS_TABLE}, is not here.
-- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
+- **Type** — an external input, one-run data or a record, as 2.2 gives their definitions.
+- **Written by** — each stage or role that writes it.
+  An external input has no writer.
+  A role that changes an external input manually is in brackets.
+- **Made from** — for a record only: the data that the writer puts into the record, or uses to make its content.
+  The writer reads each piece of data that this column names.
+  Data that only controls the writer (for example, {AN_EXAMPLE_FROM_THIS_TABLE}) is not in this column.
+- **Read by** — each stage or role that reads it.
+  A stage that reads a record and also writes it is in the two columns: it edits the record in turn.
 
 | Data | Type | Written by | Made from | Read by |
 |---|---|---|---|---|
@@ -137,29 +210,41 @@ Each row is one piece of data, and this table is the one place that says what ea
 | {RECORD} | record | {STAGE_1} | request | {STAGE_2} |
 | outcome | one-run data | {STAGE_2} | — | caller |
 
-The roles outside the app: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
+The roles external to the app: {EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}.
 
 ### Data Read/Write Rules
 
-What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+This section gives the information about the data of the table that the table cannot show.
+For each piece of data, it tells where the data applies, and if the writer writes the data fully.
+It also tells if the data stays the same after the writer writes it, and which stage or role removes it:
 
-- **External inputs** are written by no stage; every stage that reads one only reads it.
-- **The request and the outcome** last as long as the call.
+- **External inputs** have no stage as their writer, and each stage that reads one only reads it.
+- **The request and the outcome** stay only during the call.
   {WHAT_OF_THEM_A_RECORD_KEEPS}
-  Nothing else keeps them, so nothing deletes them.
+  No other item keeps them, thus no item removes them.
 - **{RECORD}** {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
 
-> When a record the app writes has a second writer that does not read it first, keep the paragraph below and name the record; otherwise delete it.
-> A record every later writer also reads is edited in turn and is no defect: leave the paragraph out.
+> A record that the app writes can have a second writer that does not read the record first.
+> In that condition, keep the paragraph below and name the record.
+> If not, remove the paragraph.
+> If each subsequent writer of a record also reads the record, the writers edit it in turn.
+> This is not a defect, thus do not write the paragraph.
 
 **A defect by the one-writer rule.**
-Every record the app writes must have one writer, unless each later writer also reads it and edits what the one before left; otherwise a rerun of one stage silently erases another stage's result.
+Each record that the app writes must have one writer.
+More than one writer is correct only if each subsequent writer also reads the record.
+Then each subsequent writer edits the data that the previous writer wrote.
+If not, when one stage runs again, it erases the result of a different stage, and no message tells you.
 {THE_RECORD_WITH_TWO_WRITERS_WHAT_IT_COSTS_AND_WHAT_WOULD_REMOVE_IT}
 
-> When a stage reads data that has no source — not an external input, not supplied by a role outside the app, not written by any stage — keep the paragraph below and name the data; otherwise delete it.
+> If a stage reads data that has no source, keep the paragraph below and name the data.
+> Data has no source when it is not an external input, no external role supplies it, and no stage writes it.
+> If no data is of this type, remove the paragraph.
 
 **A defect by the has-a-source rule.**
-Every piece of data a stage reads must be an external input, be supplied by a role outside the app, or be written by some stage; otherwise nothing is responsible for producing it, and it is found only the first time it is missing.
+Data that a stage reads must be an external input, or an external role must supply it, or a stage must write it.
+If not, no part of the app makes the data.
+Then you find the problem only when the data is missing for the first time.
 {THE_DATA_WITH_NO_SOURCE_WHAT_IT_COSTS_AND_WHAT_WOULD_SUPPLY_IT}
 
 ### Order Imposed by the Data
@@ -169,22 +254,28 @@ Every piece of data a stage reads must be an external input, be supplied by a ro
 
 ### Exception Paths
 
-> Say for each what the call's outcome is too: an empty answer, an error code or a timeout is still an outcome the caller gets.
+> For each path, also give the outcome of the call.
+> An empty answer, an error code or a timeout is also an outcome that the caller gets.
 
 - **Ending with nothing written** — {WHEN_A_CALL_WRITES_NOTHING_AND_WHAT_IT_LEAVES}
 - **Stopping midway** — {WHEN_A_CALL_STOPS_PART_WAY_AND_WHAT_IT_LEAVES}
 - **Re-entering midway** — {WHICH_STAGE_RUNS_ALONE_AND_WITH_WHAT_RESULT}
 
-> No stage is opened here: what happens inside a stage is the Design's, told in its Execution Flow.
-> Where an order inside a stage, or something passed between its parts, is a rule a verification depends on, say the rule in words, as behaviour seen from outside the stage, among the rules it belongs with — a Derivation Rule, an Invariant, an exception path above.
+> This section does not show the work in a stage.
+> The Design gives the work in a stage, in its Execution Flow.
+> A sequence in a stage, or data that its parts give to each other, can be a rule that a check depends on.
+> Then write that rule as a sentence, as a person sees it from a position external to the stage.
+> Put it with the rules of its type: a Derivation Rule, an Invariant, or an exception path above.
 
 ## 2.5 Naming and Data Structures
 
-How the data the app writes or reads is named and laid out.
+How the app gives names to the data that it writes or reads, and the structure of that data.
 
 - **{DATA}** — {ITS_NAME_AND_ENCODING}
 
-> Keep the line below only when a name follows a convention a reader relies on, such as a separator or a date format, or the app reads a value out of a name or a header.
+> Keep the line below only in one of these conditions:
+> - A name follows a rule that the program or the person that reads it depends on, for example a separator or a date format.
+> - The app reads a value from a name or from a header.
 
 {EACH_NAMING_OR_PARSING_RULE_AND_WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 
@@ -196,9 +287,12 @@ How the data the app writes or reads is named and laid out.
 |---|---|---|
 | `{FIELD}` | {WHAT_IT_HOLDS} | {THE_STAGE_THAT_WRITES_IT} |
 
-> A code label is a contract: list each one exactly as it is written, since every reader matches it exactly and one spelled any other way is a value nobody recognizes.
+> A code label is a contract.
+> Write each code label accurately, as the source of the app writes it.
+> Each program or person that reads a code label compares it accurately with the values that it knows.
+> Thus, if one character of a code label is different, no program and no person knows the value.
 
-The fields that hold code labels, with every code label each may hold:
+The fields that hold code labels, with all the code labels that each field can hold:
 
 | Field | Values |
 |---|---|
@@ -208,13 +302,18 @@ The fields that hold code labels, with every code label each may hold:
 
 ## 2.6 Config Schemas
 
-> There is no Default column: a field the file lacks is reported missing, never filled in by the code — a default is a substitute that never says it was used.
+> The table has no Default column.
+> A default value replaces the missing value, and no message tells you that the app used it.
+> If the code supplies a default value, do not add a Default column.
+> Give the default value in 2.7, and give it as a defect in 4.6.
 
-The fields the app's configuration file must contain, and the constraints between them.
+The fields that the configuration file of the app must have, and the constraints between them.
 The app reads its own `app.config.json` and no other configuration file.
+If the file does not have a field, the app gives a message that the field is missing.
+The app does not supply a value for the field.
 {WHAT_THE_APP_DOES_WITH_A_FILE_THAT_BREAKS_ITS_SCHEMA}
 
-`app.config.json`'s fields:
+The fields of `app.config.json`:
 
 | Field | Meaning | Allowed values | What changing it costs |
 |---|---|---|---|
@@ -222,11 +321,13 @@ The app reads its own `app.config.json` and no other configuration file.
 
 ## 2.7 Derivation Rules
 
-> **Optional.** Only when the app uses a value it does not observe directly.
+> **Optional.**
+> Only when the app uses a value that it does not see directly.
 >
-> In an example, use hypothetical values: a number taken from today's documents goes stale when they change.
+> In an example, use values that are not from the current documents.
+> A number from the current documents becomes incorrect when the documents change.
 
-How each value the app does not observe directly is derived.
+How the app gets each value that it does not see directly.
 
 ### {DERIVED_VALUE}
 
@@ -236,7 +337,9 @@ How each value the app does not observe directly is derived.
 
 ## 2.8 Presentation Contract
 
-What may be shown, to whom, which actions the user must be able to start, and whether what is seen is what is done.
+This section tells the data that the app can show, and the persons who can see it.
+It also tells which procedures it must be possible for the user to start.
+Last, it tells if the data that the user sees agrees with the operation that the app does.
 
 **What the app's output makes plain**
 
@@ -244,68 +347,81 @@ What may be shown, to whom, which actions the user must be able to start, and wh
 
 **The questions every presentation answers**
 
-> Answer every question; "there is none" is a legitimate answer, but no question may go unasked.
+> Give an answer to each question.
+> "There is none" is a correct answer, but you must give an answer to each question.
 
-1. *What does the user see when there is no result?
-   Where is the skipped count reported?*
+1. *Which data does the user see when there is no result?
+   Where does the app show the number of the items that it did not use?*
    {ANSWER}
-2. *Which flows can the user start themselves?
-   For those they cannot, why not?*
+2. *Which flows can the user start?
+   For the flows that the user cannot start, which is the cause?*
    {ANSWER}
-3. *Has every retrieval been observed to succeed in the user's own environment?*
+3. *Did a person see that each retrieval operates correctly in the user's own environment?*
    {ANSWER}
-4. *If the material is also reachable outside this app, does the app hand over that address?*
+4. *If a person can also get the material from a location that is not this app, does the app give that address?*
    {ANSWER}
-5. *After the view is narrowed, does the count on screen match the scope of the next action?*
+5. *After the user makes the view smaller, does the number on the screen agree with the items of the next step?*
    {ANSWER}
-6. *What is the ceiling on a bulk action?
-   How is an excess refused, and can it leave a half-done result?*
+6. *Which limit does the app put on the number of items for one step?
+   How does the app reject a larger number, and can the step stop before it does all the items?*
    {ANSWER}
-7. *What should a refused user do next?*
+7. *Which step must a user do after the app rejects a request of the user?*
    {ANSWER}
-8. *How far is it exposed by default, and who finds out when that widens?*
+8. *Which persons can get access to the app with its default configuration?
+   Who knows when that access becomes larger?*
    {ANSWER}
 
 ## 2.9 HTTP API
 
-Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.4 each call runs.
+Each route that a caller — the page, an AI agent, a script — can call over HTTP.
+It also gives the stages of 2.4 that each call runs.
 
-A caller reaches the app only through these routes, or the handler a hub mounts, and never by importing another of its modules or reading its internal files.
+A caller gets access to the app only through these routes, or through the handler that a hub mounts.
+A caller does not import a different module of the app, and does not read its internal files.
 
 - `{METHOD} {ROUTE}` — runs {THE_STAGES_IT_RUNS}.
   - **Takes** — {WHAT_ITS_REQUEST_HOLDS}
   - **Answers** — {WHAT_ITS_OUTCOME_HOLDS}
   - **Refuses** — {WHAT_IT_REFUSES_AND_WITH_WHAT}
 - `GET /healthz` — runs no stage.
-  - **Takes** — nothing
-  - **Answers** — what the app resolved at startup
-  - **Refuses** — nothing; it carries no secret
+  - **Takes** — no data
+  - **Answers** — the values that the app found when it started
+  - **Refuses** — no request: the answer has no secret
 
 **Guards**
 
-> Every allow-list and every limit is a guard: say what it allows, what it refuses, what happens to a value exactly at the edge, with what answer it refuses, and which routes it guards; the Refuses item of each route it guards names it.
-> A guard whose refusal is not written down is one a later change will widen without noticing.
+> Each list of permitted values and each limit is a guard.
+> For each guard, tell the values that it accepts and the values that it rejects.
+> Also tell the result for a value that is accurately at the limit.
+> Also tell the answer that the guard gives when it rejects a value, and the routes that the guard controls.
+> The Refuses item of each route that the guard controls names the guard.
+> If the document does not tell which values a guard rejects, a subsequent change can let more values through it, and no person sees that.
 
 - **{GUARD}** — {WHAT_IT_ALLOWS_WHAT_IT_REFUSES_WITH_WHAT_ANSWER_AND_WHICH_ROUTES}
 
 ## 2.10 Mountable Handler
 
-How a hub serves the app: it requires `app.js` and calls `createApp(options)` once, when it starts.
+How a hub serves the app: when the hub starts, it requires `app.js` and calls `createApp(options)` one time.
 
-- `mountedAt` — the path prefix the app answers under; requests reach the handler with it already stripped.
+- `mountedAt` — the path prefix below which the app gets requests.
+  The hub removes this prefix from each request before the request gets to the handler.
 - `{ANY_FURTHER_OPTION}` — {WHAT_IT_DOES}
 
-It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.9, guards included, as the app's own server would.
-Loading `app.js` starts nothing.
+> The hub always gives `mountedAt`, thus keep its item.
+> If the handler does not read `mountedAt`, also tell how the handler answers the requests below each path prefix.
+
+It gives the `(req, res)` handler, or a promise of that handler.
+That handler serves the routes of 2.9, with their guards, as the app's own server does.
+If a program loads `app.js`, no part of the app starts.
 {WHAT_HAPPENS_WHEN_IT_CANNOT_PREPARE}
 
 ## 2.11 Invariants
 
-Rules that hold in every stage and every route, without exception:
+Rules that apply in each stage and each route, with no exception:
 
 - **{A_RULE}** {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 
-The goals of 1.4, and the rules that carry them:
+The goals of 1.4, and the rules that keep them:
 
 | Goal | Carried by |
 |---|---|
@@ -314,13 +430,15 @@ The goals of 1.4, and the rules that carry them:
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes how the app is built to keep chapter 2: its containers and components, how each component does its work, where the files live, and the form each capability takes for the user.
+This chapter gives the design that lets the app obey chapter 2.
+It gives the containers and the components, and how each component does its work.
+It also gives the locations of the files, and the shape that each capability has for the user.
 
 ## 3.1 Containers
 
-The app's runtimes and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
+The runtimes and the data files of the app, and the persons and programs that use them: the view `Containers` of `c4/workspace.dsl`.
 
-> Embed the view as the header block says.
+> Embed the view as the first block of this template tells.
 
 ```mermaid
 {CONTAINERS_VIEW}
@@ -328,10 +446,13 @@ The app's runtimes and its data files, and who uses them: the view `Containers` 
 
 ## 3.2 Components
 
-The components of each container that has any; a container with none, such as a data file, has no view here.
+The components of each container that has components.
+A container with no components has no view here, for example a data file.
 
-> One subsection per container with components, named as the container, embedding its Component view as the header block says.
-> A view too large to read is split into several views in `c4/workspace.dsl`, and each one is embedded; none of its components is left out.
+> Write one subsection for each container with components, and give it the name of the container.
+> In it, embed the Component view of the container, as the first block of this template tells.
+> If a view is too large to read, divide it into some views in `c4/workspace.dsl`, and embed each of them.
+> Each component of the large view must be in one of the new views.
 
 ### {CONTAINER}
 
@@ -343,38 +464,53 @@ The view `{COMPONENT_VIEW}`.
 
 ## 3.3 Core Component Responsibilities
 
-One bullet per component, with its file, the stages of 2.4 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+One list item for each component, with its file, the stages of 2.4 that it does, its one task and its boundary.
+A change that goes across the boundary is a change to two components.
+One of the components does each stage of 2.4.
+If no component does a stage, no person wrote the code for that activity.
 
-- **{COMPONENT}**, the file `{FILE}` — performs {ITS_STAGES} of 2.4, and is drawn in the view `{COMPONENT_VIEW}` of 3.2.
-  Its one job: {ITS_ONE_JOB}.
+- **{COMPONENT}**, the file `{FILE}` — does {ITS_STAGES} of 2.4, and is in the view `{COMPONENT_VIEW}` of 3.2.
+  Its one task: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
 
-How they interact: {WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
+> If a component has more than one file, write "the files", and put each file between its own backticks.
+> An example is: the files `public/index.html` and `public/page.js`.
 
-> Say what passes between them — the request a route receives and its answer, a child process's stdin and stdout, or a record of 2.4 one writes and another reads.
+How the components interact: {WHAT_PASSES_BETWEEN_THE_COMPONENTS_AND_THROUGH_WHAT}
 
-**Node serves and spawns; Python decides.**
+> Tell the data that goes between the components, and how it goes.
+> It can be one of these:
+> - the request that a route receives, and its answer
+> - the stdin and the stdout of a child process
+> - a record of 2.4 that one component writes and a different component reads.
 
-> Say which decisions the server is allowed to make (routing, serving, spawning, relaying) and which belong to the Python kernel (all of the domain).
+**Node serves and spawns, and Python decides.**
+
+> Tell which decisions the server can make, and which decisions are for the Python kernel.
+> The server can select the route of a request, serve the answer, spawn each child process and send data to the kernel.
+> The Python kernel makes all the decisions of the app's own logic.
 
 {WHERE_THE_LINE_SITS_FOR_THIS_APP}
-The server parses none of the domain, so swapping the kernel changes the app.
+The server parses no part of the logic of the app, thus, if you replace the kernel, you change the app.
 
 ## 3.4 Execution Flow
 
-For each component of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
-The order of the calls of each flow the user can start is a dynamic view of `c4/workspace.dsl`.
-Chapter 2's rules are cited here, never restated.
+For each component of 3.3, how it does its work at run time.
+Give its steps in their sequence, with the names that the code gives them.
+Also give each branch, each retry and the parallel work.
+Also give each sequence that the code selects, and that the data does not cause.
+The sequence of the calls of each flow that the user can start is a dynamic view of `c4/workspace.dsl`.
+This section refers to the rules of chapter 2, and does not give them again.
 
-> One row per flow of question 2 of 2.8 that the user can start themselves.
-> A flow that stays on its page and calls no route has no dynamic view: write `—` in its cell.
+> Write one row for each flow of question 2 of 2.8 that the user can start.
+> A flow that stays on its page and calls no route has no dynamic view.
+> For that flow, write `—` in its cell.
 
 | Flow the user can start | Dynamic view |
 |---|---|
 | {FLOW} | `{DYNAMIC_VIEW}` |
 
-> One subsection per component.
+> Write one subsection for each component.
 
 ### {COMPONENT}
 
@@ -382,26 +518,46 @@ Chapter 2's rules are cited here, never restated.
 
 ## 3.5 Directory Structure
 
-Where the app's files physically live, and the logic of their layering.
+Where the files of the app are in the file system, and the rules that put them in layers.
 {HOW_THE_FILES_ARE_LAYERED_AND_WHY}
 
-> One bullet per file: only then can a reader tell a missing file from a renamed one.
-> A file 3.3 already names says only which component it is; its job is written in 3.3.
+> Write one list item for each file.
+> Only then can a person or an agent find the difference between a missing file and a file with a new name.
+> For a file that 3.3 gives, give only its component.
+> The task of that file is in 3.3.
 
 - `{FILE}` — {WHAT_IT_IS_FOR}
 
 **What is relocatable, and what that costs.**
-{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES} The folder can be copied elsewhere whole and run unchanged, because the app reads only the `app.config.json` of 2.6 and resolves every path against its own directory.
+{WHAT_MAY_MOVE_AND_WHAT_BREAKS_WHEN_IT_DOES}
+You can copy the full directory to a different location, and run it there with no change.
+This is possible because the app reads only the `app.config.json` of 2.6.
+It calculates each path from its own directory.
 
 ## 3.6 Presentation Form
 
-Every "the user must be able to…" of 2.8: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
+This section gives each "the user must be able to…" of 2.8, with the component that supplies it.
+It also gives the shape that it has for a person (a control, a page or a shortcut), and how many there are.
+It also gives the name that the user knows it by.
 
-> Each row is one flow of question 2 of 2.8 that the user can start themselves; a row that matches none of those flows is a capability nobody agreed to: write the rule, or remove it.
-> The flows of question 2 the user cannot start, and the rules that only say what may not be shown or to whom it may not be open, have no entrance by their nature, and are left out.
-> A control that only changes how much is revealed or how something is displayed, and whose removal would falsify no verification, such as expand all or collapse all, is not a capability and is left out; when the app has such controls, say so under the table, so that no later reader "fixes" them as orphans.
-> A name the user sees goes only in the Name the user sees column, and never describes behaviour, layout, position or styling: those belong to chapter 4.
-> The Component column holds the names of the components of 3.3.
+> Each row is one flow of question 2 of 2.8 that the user can start.
+> If a row agrees with none of these flows, it is a capability that no person agreed to.
+> Write the rule for it, or remove the row.
+
+> A flow of question 2 that the user cannot start can have no entrance, thus it is not in the table.
+> A rule that only tells which data the app must not show, or to which persons, also can have no entrance.
+> Thus such a rule is also not in the table.
+
+> Some controls only change how much the page shows, or how the page shows it, for example "expand all" or "collapse all".
+> Such a control is not a capability if each check stays correct when you remove the control.
+> Such a control is not in the table.
+> If the app has such controls, tell this below the table.
+> Then a subsequent person or agent that reads the document does not "repair" them as controls that are missing from the table.
+
+> A name that the user sees is only in the Name the user sees column.
+> The name does not tell the operation, the layout, the position or the style of the control.
+> Chapter 4 gives them.
+> The Component column has the names of the components of 3.3.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
@@ -409,75 +565,96 @@ Every "the user must be able to…" of 2.8: the component that provides it, the 
 
 # 4. Coding — "How should the code be written?"
 
-This chapter keeps the code's quality up and the app working alike on every platform: the rules the code follows, the tools it may use, how it stays safe, the traps already met, how each claim is proved, and where it still falls short.
+This chapter keeps the quality of the code high, and keeps the operation of the app the same on each platform.
+It gives these items:
+
+- the rules that the code obeys
+- the tools that the code can use
+- how the code stays safe
+- the problems that occurred before
+- how a person shows that the app obeys each rule
+- the problems that stay.
 
 ## 4.1 Key Development Guidelines
 
-> Among them, where they apply:
+> These are some of them, where they apply:
 >
-> - **Config-driven** — the app's logic follows its `app.config.json` instead of being written into the code.
-> - **AI-First** — every outcome says what it found and where, so that the calling agent can act on it without reading the code.
+> - **Config-driven** — the `app.config.json` of the app controls its logic, and the code does not.
+> - **AI-First** — each outcome tells the items that the app found, and where it found them.
+>   Thus the agent that sends the request can do the next step, and need not read the code.
 > - **No default for an input value**
 > - **No prompt at run time**
->
-> A guideline that keeps a rule of chapter 2, such as every location coming from the app's configuration, cites that rule and says how the code keeps it, rather than stating it again.
+
+> A guideline can keep a rule of chapter 2, for example the rule that each location comes from the configuration.
+> That guideline refers to the rule, and tells how the code keeps it.
+> It does not give the rule again.
 
 - **`server.js` keeps its `listen` behind `require.main === module`, and `app.js` exports `createApp(options)`.**
-  Otherwise loading the app, as the hub of 2.10 does, starts a server of its own beside the hub's.
+  If not, when the hub of 2.10 loads the app, the app starts a second server adjacent to the server of the hub.
 - **Every address the page emits is relative to the page: `./api/x`, never `/api/x`.**
-  Otherwise, served under the prefix of 2.10, the page asks the hub's root instead of the app.
+  If not, a problem occurs when the hub serves the app below the prefix of 2.10.
+  Then the page sends requests to the root of the hub, not to the app.
 - **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
 
-- Node {NODE_VERSION} or later, Python {PYTHON_VERSION} or later.
+- Node {NODE_VERSION} or a subsequent version, Python {PYTHON_VERSION} or a subsequent version.
 - **Node and Python use their standard libraries only.**
-  No `npm install`, no `pip install`, no CDN, no font fetched at load.
-  The app must run on a machine with nothing installed.
+  No `npm install`, no `pip install`, no CDN, and no font that the page downloads when it opens.
+  The app must run on a computer that has no installed packages.
 - {THE_PROGRAMMING_STYLE_SUCH_AS_TYPE_HINTS}
 - {THE_ENCODING_OF_WHAT_IS_WRITTEN}
 
 ## 4.3 Safety and Robustness
 
-> Among them, where they apply: what happens when two calls write the same record at once, and what stops it; how each input is checked against its contract before anything is written.
+> These are some of them, where they apply:
+> - the result if two calls write the same record at the same time, and the part that prevents this result
+> - how the app examines each input against its contract before it writes data.
 
 - **No secret on a command line.**
-  A process list is readable by every other process, so a password reaches Python on `stdin` or not at all.
+  Each other process can read a list of the processes, thus a password gets to Python only on `stdin`.
 - **The guards of 2.9 are enforced again inside the Python kernel.**
-  Otherwise one route that forgets a check turns the server into a relay into the network behind it.
+  If not, when one route does not do a check, the server sends requests to the network behind it.
 - **Every value that reaches the page is escaped, both quote forms included.**
-  Otherwise a value from a request or a file runs as markup in the page.
+  If not, a value from a request or from a file runs as markup in the page.
 - **{A_SAFEGUARD}** {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.4 Platform Traps
 
-> **Optional.** Leave it out until a case has actually happened.
+> **Optional.**
+> Do not write this section before such a problem occurs.
 >
-> Give each the failure that taught it — a rule with its reason attached survives the next rewrite, and one without it is deleted by the first person who finds it inconvenient.
+> For each problem, give the incorrect result that showed it.
+> A rule that gives its cause stays when a person writes the section again.
+> If a rule does not give its cause, the first person who finds it not easy removes it.
 
-Only cases that have actually produced a plausible but wrong result:
+Only the problems that gave a result that a person thought was correct, but that was incorrect:
 
 - **{THE_TRAP}** {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
-A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
+Each rule that this document gives, how a person shows that the rule is correct, and who shows it.
+Each component of 3.3 is in one row or more.
+This is necessary because no person can show that a component operates correctly if no row shows it.
+To show that a rule is correct, a person must see the app do the operation that the rule tells.
+It is not sufficient to read the code that must do that operation.
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
 | {A_CLAIM} | {ITS_SECTION} | {THE_OBSERVATION_AND_THE_DATA_IT_WAS_MADE_ON} | {WHO_SHOWS_IT} |
 | {A_CLAIM_NOT_YET_PROVEN} | {ITS_SECTION} | — | *not verified*: {WHAT_HAS_BEEN_READ_SO_FAR} |
 
-> Delete the paragraph below when every row is verified.
+> When the table has no row that is "not verified", remove the paragraph below.
 
-**The rows not verified** are the checks still to be written.
+**The rows not verified** are the checks that a person or an agent must write.
 {HOW_EACH_COULD_BE_MADE_MECHANICAL}
 
 ## 4.6 Defects
 
-Every place where the app does what chapter 2 says it should not, each where it was observed and what it costs:
+Each location where the app does an operation that chapter 2 tells it not to do.
+Give each one with the location where a person saw it, and the problems that it causes:
 
 - **{A_DEFECT}** {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
 
-> When there is none, replace the list with one line: None known.
+> If there is no defect, replace the list with one line: None known.

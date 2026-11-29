@@ -7,7 +7,7 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 
 - **Run Number**——一次執行的編號 `{yymmdd}.{N}`。
   `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
-- **Run record**——記下一次執行每個步驟的時間與模型的檔案。
+- **Run record**——記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
@@ -28,8 +28,9 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record**——`database\skill-runs\check-wiki-doc\{yymmdd}.{N}.yaml`。
+- **Step saver**——`{skillGroups.common}\scripts\save_step.py`。
 - **HTML 依賴圖**——`{架構文件名}-文件依賴圖.html`，在架構文件同目錄。
-- **架構文件與待查文件**——在 `{wikiDir}\` 底下，由 prompt 指名。
+- **架構文件與待查文件**——在 `{llmWikiDir}\` 底下，由 prompt 指名。
 
 # MUST FOLLOW
 
@@ -38,7 +39,6 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 - **此 skill 不寫 MD report，也不寫 step file。**
   它改的是架構文件、待查文件與 HTML 依賴圖，並寫出每次執行的 run record。
 - 一次執行的 Run Number、run record 與暫存檔，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
-- 在步驟 4 之前停下的執行，在 run record 寫 `result: stopped` 與 `stopped_at`（沒有完成的那個步驟，例如 `step_2`）。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示路徑，不要顯示內容；寫成點一下就能開啟的 Markdown 連結，不要寫成 inline code 或純文字。
   連結目標從 workspace 起算，以正斜線作為分隔符號，例如：`[{yymmdd}.{N}.yaml](database/skill-runs/check-wiki-doc/{yymmdd}.{N}.yaml)`。
@@ -78,9 +78,9 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 先確定兩個範圍。
 這兩個範圍不同，混用會產生假陽性或漏檢：
 
-- **文件庫**＝workspace 根目錄 `config.yaml` 的 **`wikiDir`**。
-  架構文件**一定在它底下**的某個資料夾裡（例如 `{wikiDir}/InvLlmWiki/config/`），但**那個資料夾不是邊界**——巢狀知識庫很常見，`A/` 與 `A/B/` 可能各自都是一個庫，中間那層看起來像邊界，其實不是。
-  第 1 條的「連結目標是否存在」要掃**整個 `wikiDir`**——只掃架構文件所在的那一層，會把明明存在的筆記報成失效連結。
+- **文件庫**＝workspace 根目錄 `config.yaml` 的 **`llmWikiDir`**。
+  架構文件**一定在它底下**的某個資料夾裡（例如 `{llmWikiDir}/InvLlmWiki/config/`），但**那個資料夾不是邊界**——巢狀知識庫很常見，`A/` 與 `A/B/` 可能各自都是一個庫，中間那層看起來像邊界，其實不是。
+  第 1 條的「連結目標是否存在」要掃**整個 `llmWikiDir`**——只掃架構文件所在的那一層，會把明明存在的筆記報成失效連結。
 - **納管文件**＝架構文件〈文件依賴關係表〉**〈名稱〉欄**列出的那幾份，通常集中在同一個目錄（例如 `plan/`）。
   第 3 條的術語索引、撞名檢查、第 1 節／第 2 節的形式要求，**一律只及於納管文件**，不擴及文件庫裡的其他筆記。
   〈依賴〉欄可以指向未納管的外部概念（如 `DBR`），那些不在此列。
@@ -94,16 +94,17 @@ workspace 沒有 `.venv` 時，停下來。
 
 讀 workspace 根目錄的設定檔 [config.yaml](config.yaml)，找出這些值：
 
-- **`wikiDir`**：文件庫的根目錄。
+- **`llmWikiDir`**：文件庫的根目錄，也就是許多 workspace 共用的 LLM wiki；它包含每個 workspace 的文件。
 - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
   本 skill 的目錄是 `{skillGroups.common}\skills\check-wiki-doc\`。
-- 把本 `SKILL.md` 中的每一個 `{python}`、`{wikiDir}` 與 `{skillGroups.common}`，換成你找到的值。
+- 把本 `SKILL.md` 中的每一個 `{python}`、`{llmWikiDir}` 與 `{skillGroups.common}`，換成你找到的值。
   指令與每一個連結目標也一樣。
 - `config.yaml` 不存在，或缺少必要的鍵時，停下來，請使用者提供。
+- `config.yaml` 沒有 `llmWikiDir` 時，停下來，什麼都不寫；告訴使用者本 skill 讀寫共用的 LLM wiki，要先在 `config.local.yaml` 把 `llmWikiDir` 設成那個 vault，再跑 `gen_config.py`。
 
-保存標準化的 skill 叫用方式，作為 run record 的 `prompt` 欄。
-照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
-把這個步驟加進 run record。
+保存標準化的 skill 叫用方式，放進 run record 的 `prompts`。
+以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-wiki-doc --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+以 **step saver** 更新 run record。
 
 
 ## Step 1 - Read the Architecture Document
@@ -112,7 +113,7 @@ workspace 沒有 `.venv` 時，停下來。
 
 1. 依第一行的名稱找出檔案。
    架構文件常獨立存放，不一定和待查文件同目錄，依序找：待查文件所在目錄 → 其上層目錄 → 上層目錄底下的設定／索引類子目錄（如 `config/`、`meta/`、`_index/`）。
-   仍找不到就在整個 `wikiDir` 底下依檔名搜尋，而不是放棄——架構文件一定在裡面。
+   仍找不到就在整個 `llmWikiDir` 底下依檔名搜尋，而不是放棄——架構文件一定在裡面。
 2. 名稱即檔名，不帶版號。
 3. 取出四樣東西，**以表格為主**：
    - **文件依賴關係表**：一列一份納管文件。
@@ -134,13 +135,13 @@ workspace 沒有 `.venv` 時，停下來。
      - **架構文件的檔頭**依〈名稱〉欄的順序逐一列出每份納管文件，記的是那份文件**上次檢查時自己**的指紋。
        它是本 skill 的檢查紀錄，不是依賴宣告。
      - **納管文件的檔頭**一行是一條邊，記的是第 6 條上次比對這個下層時**下層**的指紋。
-   - 執行 check-md-deps 的掃描器：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "<架構文件>" <每份納管文件> --root "{wikiDir}"`。
-     它只讀不寫，重算每個連結目標現在的指紋，逐行給出判定：`UNCHANGED` 是記錄之後沒改過；`CHANGED` 是改過；`NO_RECORD` 是還沒記錄過（新納管的文件，或採用紀錄之前就檢查過的），無從判斷；`MISSING`／`UNRESOLVED` 是連結找不到檔案，或名稱在 `wikiDir` 底下不只一份。
+   - 執行 check-md-deps 的掃描器：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "<架構文件>" <每份納管文件> --root "{llmWikiDir}"`。
+     它只讀不寫，重算每個連結目標現在的指紋，逐行給出判定：`UNCHANGED` 是記錄之後沒改過；`CHANGED` 是改過；`NO_RECORD` 是還沒記錄過（新納管的文件，或採用紀錄之前就檢查過的），無從判斷；`MISSING`／`UNRESOLVED` 是連結找不到檔案，或名稱在 `llmWikiDir` 底下不只一份。
    - 除了 `UNCHANGED`，其餘判定都表示那份文件的檢查結果不可採信，步驟 4 會在它的 `待檢查` 打 `✓`：
      - 架構文件裡它那一行不是 `UNCHANGED`：它自己在上次檢查之後改過，或還沒檢查過。
      - 它自己的某條邊不是 `UNCHANGED`：它的下層改過。
    - 判為 `CHANGED` 的檔案在 git 裡時，掃描器附上記錄日期之後的 commit 與差異：架構文件那一行附的，是那份文件自上次檢查以來改了什麼；邊附的，第 6 條可以先讀改過的地方。
-   - `--root` 一定給 `wikiDir`，理由同步驟 0：沒給時只在最近的 `.obsidian` 底下找，連到巢狀庫以外的筆記會被報成 `MISSING`。
+   - `--root` 一定給 `llmWikiDir`，理由同步驟 0：沒給時只在最近的 `.obsidian` 底下找，連到巢狀庫以外的筆記會被報成 `MISSING`。
    - 〈依賴〉欄空白的文件（依賴鏈最底端）沒有自己的檔頭引用區，它的改動由架構文件那一行判出。
    - 架構文件的檔頭與〈名稱〉欄對不上時（缺了一份，或列了已不納管的），由步驟 4 補上或刪掉。
    - 掃描器對納管文件報出的格式問題（`malformed`、`misplaced`、`duplicate`）屬於第 1 條；對架構文件報出的，步驟 4 一併改正。
@@ -148,7 +149,7 @@ workspace 沒有 `.venv` 時，停下來。
 架構文件裡不該有規範條文。
 若看到某一份仍留著規範那一節，以 `references/checking-criteria.md` 為準，並提醒使用者那一節是殘留、該刪掉。
 
-把這個步驟加進 run record。
+以 **step saver** 更新 run record。
 
 
 ## Step 2 - Locate the Document to Check
@@ -160,7 +161,7 @@ workspace 沒有 `.venv` 時，停下來。
   - **上層／依賴方**：誰依賴此文件（含間接依賴）。
 - 只查第 2 條或第 5 條時可跳過這一步——那兩條純看待查文件本身。
   第 3 條只需要**下層**清單（比對術語一致性），第 1、4、6 條上下層都要。
-- 把這個步驟加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Check Each Criterion
@@ -171,7 +172,7 @@ workspace 沒有 `.venv` 時，停下來。
 只執行使用者指定的那幾條，其餘不主動查（可在最後一句附帶提醒）。
 要新增或修改規範，改 `references/checking-criteria.md`，不是改架構文件。
 
-把這個步驟加進 run record。
+以 **step saver** 更新 run record。
 
 
 ## Step 4 - Report the Results
@@ -206,11 +207,11 @@ workspace 沒有 `.venv` 時，停下來。
 回報完，把結果寫回架構文件的〈文件狀態〉與〈文件依賴狀態表〉、在架構文件與待查文件的檔頭寫下紀錄，並重新產生依賴圖（mermaid 與 HTML 兩種）——**這一步不必等使用者同意**，它記錄的是「檢查跑過了、數到了什麼」，不是對文件內容的修改：
 
 - 先讓架構文件的檔頭與〈名稱〉欄一致：缺的依欄的順序補一行 `> [[名稱]]`，不帶紀錄；已不納管的那一行刪掉。
-- 在架構文件的檔頭記下待查文件這一版：`{python} {skillGroups.common}/scripts/depends_on.py record "<架構文件>" --target "[[<待查文件>]]" --root "{wikiDir}"`。
+- 在架構文件的檔頭記下待查文件這一版：`{python} {skillGroups.common}/scripts/depends_on.py record "<架構文件>" --target "[[<待查文件>]]" --root "{llmWikiDir}"`。
 	- 不論查了哪幾條都記：紀錄說的是「這一版查過了」，查了哪幾條寫在總評。
 	- 之後這份文件一改——不論是在 Obsidian 裡、步驟 5 還是別的對話——步驟 1 的依賴掃描都會判為 `CHANGED`。
 	- 待查文件未納管時，架構文件沒有它那一行，不記。
-- 查了第 6 條時，再在待查文件的檔頭記下比對過的下層：對每個比對過的下層執行 `{python} {skillGroups.common}/scripts/depends_on.py record "<待查文件>" --target "[[<下層>]]" --root "{wikiDir}"`，它把下層現在的指紋與今天的日期寫在那一行的連結後面：
+- 查了第 6 條時，再在待查文件的檔頭記下比對過的下層：對每個比對過的下層執行 `{python} {skillGroups.common}/scripts/depends_on.py record "<待查文件>" --target "[[<下層>]]" --root "{llmWikiDir}"`，它把下層現在的指紋與今天的日期寫在那一行的連結後面：
 	- 下層全部比對過、且檔頭與〈依賴〉欄一致時，省略 `--target`，一次記完。
 	- 比對出矛盾也照記。
    紀錄說的是「這份文件的檢查結果是對著這一版的下層做的」，矛盾本身寫在 `檢查結果`；之後下層一改，步驟 1 的依賴掃描就判為 `CHANGED`。
@@ -235,7 +236,7 @@ workspace 沒有 `.venv` 時，停下來。
   指令、資料來源與版面見 `references/dependency-graph.md` 第 6 節；腳本印出的警告要列進回報。
   〈文件依賴圖〉的圖旁說明沒有連到這個 HTML、或連結路徑不對時，照腳本印出的 `link:` 補上。
 - 除了架構文件與待查文件檔頭的紀錄，其餘內容（關係表、各文件本文）這一步都不動。
-- 把這個步驟加進 run record，並寫出 `result: completed`，因為它是這次執行的最後一個步驟。
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是這次執行的最後一個步驟。
 
 
 ## Step 5 - Change the Documents
@@ -258,4 +259,4 @@ workspace 沒有 `.venv` 時，停下來。
 - 修改時若引入或改寫了術語，同步更新第 1 節〈術語 (Terminology)〉；若用到的是**下層**已定義的術語，改為登記在第 2 節〈使用術語〉並註明出處，不要在第 1 節重寫定義。
   兩種情況都要確保該術語在全文以反引號標識，否則第 3 條會立刻失敗。
 - 若修改後某個第一層條列項目後面接了兩句以上，順手拆成第二層子項目；帶子項目的項目以 `：` 收尾、不必加粗，否則第 2 條會立刻失敗。
-- 做完後，把這個步驟加進同一次執行的 run record；`result` 維持 `completed`。
+- 做完後，以 **step saver** 更新同一次執行的 run record，加上 `--last`。

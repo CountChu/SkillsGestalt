@@ -13,9 +13,11 @@ The layout is the one run-data-rules.md gives:
 A run belongs to an app when the `step_0.yaml` of its Checkpoint Dir carries `app: <name>`.
 A Checkpoint Dir in the older `{app}-{yymmdd-hhmm}` form is not a run and is not reopened.
 
-A new Run Number is the largest `{N}` of today in `database\\skill-runs\\imp-app\\`, plus 1. The
-run record is written at once, with `skill` and `run`, so that a different run cannot take the
-same number. Step 0 adds the prompt and its own step to it.
+A new run gets its Run Number and its run record from the shared step saver of common/scripts,
+`save_step.py`, with --prompt and --model as the first item of `prompts`: the largest `{N}` of today
+in `database\\skill-runs\\imp-app\\` and in the Checkpoint Dir, plus 1, written at once so that a
+different run cannot take the same number. A command that reopens a run adds its own item with the
+first save of its Step 0, `save_step.py --prompt --model`.
 
 The workspace root is the root of the workspace the skill runs in: the directory `--workspace`
 names, or else the nearest directory, from the current directory up, whose `config.yaml` has
@@ -23,8 +25,8 @@ names, or else the nearest directory, from the current directory up, whose `conf
 
 It is never found from this file. A workspace can read a skill group in place from a different
 workspace, and then the `config.yaml` above this file is that other workspace's, with its own
-`wikiDir`: the Run Number, the Checkpoint Dir, the run record and the MD report would all land in
-the wrong workspace. The walk goes up, so a run from a directory below the root still finds the
+`checkpoints`: the Run Number, the Checkpoint Dir and the run record would all land in the wrong
+workspace. The walk goes up, so a run from a directory below the root still finds the
 root and makes no `checkpoints` there; the `skillGroups` key passes over the `config.yaml` of an
 app dir or of a skill, which a workspace can hold below its root.
 
@@ -42,6 +44,9 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))  # the step saver of common/scripts
+import save_step  # noqa: E402
 
 SKILL = "imp-app"
 COMMANDS = ("vibe", "reverse", "update", "doc", "test", "start", "deploy")
@@ -110,19 +115,6 @@ def app_runs(skill_ckpt: Path, app: str) -> list[str]:
     return runs
 
 
-def next_run(records_dir: Path, skill_ckpt: Path, today: str) -> str:
-    """Today's largest N in the run records, plus 1 - also past a Checkpoint Dir already there."""
-    largest = 0
-    for base, suffix in ((records_dir, ".yaml"), (skill_ckpt, "")):
-        if not base.is_dir():
-            continue
-        for p in base.iterdir():
-            name = p.name[: -len(suffix)] if suffix and p.name.endswith(suffix) else p.name
-            m = RUN_RE.match(name)
-            if m and m.group("date") == today:
-                largest = max(largest, int(m.group("n")))
-    return f"{today}.{largest + 1}"
-
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Resolve the imp-app session of one app.")
@@ -130,8 +122,9 @@ def main() -> None:
     ap.add_argument("--command", required=True, choices=COMMANDS, help="the command being run")
     ap.add_argument("--run", help="reopen this run, {yymmdd}.{N}, instead of the newest run of the app")
     ap.add_argument("--new", action="store_true", help="get a new Run Number even though the app has a run")
+    ap.add_argument("--prompt", help="the canonical skill invocation, for the run record of a new run")
+    ap.add_argument("--model", help="the AI model that operates the command, for the run record of a new run")
     ap.add_argument("--workspace", help=WORKSPACE_HELP)
-    ap.add_argument("--wiki-dir", help="override wikiDir instead of reading config.yaml")
     ap.add_argument("--dry-run", action="store_true",
                     help="print what would be resolved; create no directory and write no run record")
     args = ap.parse_args()
@@ -155,20 +148,20 @@ def main() -> None:
     elif runs and not args.new:
         run, opened = runs[-1], "reopened"
     else:
-        run, opened = next_run(records_dir, skill_ckpt, datetime.now().strftime("%y%m%d")), "created"
+        today = datetime.now().strftime("%y%m%d")
+        run, opened = f"{today}.{save_step.next_number(root, SKILL, today, 'checkpoints')}", "created"
 
     ckpt_dir = skill_ckpt / run
     record = records_dir / f"{run}.yaml"
 
     if opened == "created" and not args.dry_run:
-        ckpt_dir.mkdir(parents=True)
-        records_dir.mkdir(parents=True, exist_ok=True)
-        # Written at once, so that a different run cannot take the same number.
-        with open(record, "x", encoding="utf-8") as fh:
-            yaml.safe_dump({"skill": SKILL, "run": run, "result": "stopped", "stopped_at": "step_0", "steps": []}, fh, sort_keys=False, allow_unicode=True)
-
-    wiki_dir = args.wiki_dir or (workspace_config(root) or {}).get("wikiDir")
-    md_report = os.path.join(wiki_dir, SKILL, f"{SKILL}-{args.app}-{run}.md") if wiki_dir else None
+        if not args.prompt or not args.model:
+            sys.exit("a new run needs --prompt, the canonical skill invocation, and --model, for its run record")
+        try:
+            run = save_step.new_run(root, SKILL, args.prompt, args.model)["run"]
+        except save_step.SaveError as e:
+            sys.exit(f"[FAIL] {e}")
+        ckpt_dir, record = skill_ckpt / run, records_dir / f"{run}.yaml"
 
     print(json.dumps({
         "workspace": root.as_posix(),
@@ -177,7 +170,6 @@ def main() -> None:
         "run": run,
         "checkpointDir": ckpt_dir.relative_to(root).as_posix(),
         "runRecord": record.relative_to(root).as_posix(),
-        "mdReport": md_report,
         "opened": opened,
         "runs": runs,
         "dryRun": args.dry_run,

@@ -1,13 +1,13 @@
 # check-wiki-doc
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 > [scan_md_deps.py](../check-md-deps/scripts/scan_md_deps.py)  `2026-11-18`  `b90193939912`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-18`  `55b7607994bd`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 
 This README.md tells about the parts of the check-wiki-doc skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -19,7 +19,34 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `check-wiki-doc/` is `skill-groups/common/skills/check-wiki-doc/`, and `common/` is `skill-groups/common/`.
-`wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives, and `arch` is the name of the architecture document.
+`wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives, and `arch` is the name of the architecture document.
+
+# Overview
+
+The check-wiki-doc skill checks one document of the wiki against the criteria that the user names.
+An architecture document gives the documents that it manages and their dependencies.
+Use it when the user gives the architecture document, the document to check and the numbers of the criteria.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the architecture document, the document to check and the criteria | config.yaml, the prompt | the names of the three inputs |
+| Step 1 - Read the Architecture Document | reads the dependencies of the managed documents | the architecture document | the dependency table |
+| Step 2 - Locate the Document to Check | finds the document, and its lower and upper documents | the dependency table | the documents to read |
+| Step 3 - Check Each Criterion | checks the document against each criterion | checking-criteria.md, the document, its lower and upper documents | the result of each criterion |
+| Step 4 - Report the Results | writes the results, and makes the dependency graph again | dependency-graph.md, the results | the architecture document, the headers, the dependency graph |
+| Step 5 - Change the Documents | makes the changes that the user approves | the results | the architecture document, the managed documents |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/build_dependency_graph.py` — makes the HTML dependency graph
+- `references/checking-criteria.md` — the criteria
+- `references/dependency-graph.md` — how to make the dependency graph
+- `assets/dependency-graph.html` — the template of the dependency graph
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -93,7 +120,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the architecture document, the managed documents with the document to check, and the HTML graph.
   The documents are there before the run, and the skill changes them.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt, reads the report, and approves the changes of Step 5 by their numbers.
 - A solid arrow moves data, in the direction in which the data moves.
@@ -132,10 +159,12 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1, Step 4 and Step 5 run a script, and Step 0, Step 2 and Step 3 do not**, because the fingerprints, the header records and the HTML graph are deterministic, while finding the documents, judging them against the criteria and writing the report are readings of meaning.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups
   reads   the prompt: the architecture document, the document to check and the criteria numbers
 
 Step 1 - Read the Architecture Document
@@ -182,7 +211,7 @@ check-wiki-doc/SKILL.md
  │     which Step 0 parses and Step 3 applies, and the old number 3.2 that Step 0 explains
  ├─⇄ check-wiki-doc/references/dependency-graph.md: the rules of the mermaid and the HTML graph,
  │     which Step 4 and Step 5 follow
- ├─⇄ check-wiki-doc/scripts/build_dependency_graph.py and assets/dependency-graph.html:
+ ├─⇄ check-wiki-doc/scripts/build_dependency_graph.py and check-wiki-doc/assets/dependency-graph.html:
  │     the tables of the architecture document that the script reads, and its --arch, --root and --out
  ├─▶ common/skills/check-md-deps/scripts/scan_md_deps.py: its verdicts, which Step 1 and Step 4 use
  ├─▶ common/scripts/depends_on.py: record with --target and --root, which Step 4 runs
@@ -206,7 +235,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py check-wiki-doc`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill check-wiki-doc`: each check shows no problem, or you make a decision about each result.
 - Copy an architecture document and its managed documents into the temporary directory of the system, and run the skill on the copy for one criterion.
   Make sure that the scan of Step 1 gives `UNCHANGED` for the checked document after Step 4, that the status table has the result, and that the HTML graph has each edge of the dependency status table.

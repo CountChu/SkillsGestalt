@@ -35,13 +35,13 @@
 
 - `check_rsdc.py` 多了 `--work-dir`：檢查英文 RSDC 時，C4 model 的 export 寫進 `<work-dir>/c4-export/<RSDC 檔名>/`，跑完留著；沒有 `--work-dir` 時寫進 workspace 根目錄的 `temp/check_rsdc-<pid>/`，結束時刪掉；不再用 `tempfile`。
 - 檢查的結果沒有變：三份有 C4 model 的 RSDC，改前改後的輸出逐字相同。
-- 4 道會 export 的呼叫都傳入自己的 Working Dir，見表 2；另外 3 道帶 `--tw` 或 `--skill` 的不比對 C4 model，不用改。
+- 4 道會 export 的呼叫都傳入自己的 Working Dir，見表 1；另外 3 道帶 `--tw` 或 `--skill` 的不比對 C4 model，不用改。
 - check-skill run 261119.2 只跑 criterion 5.7，四個 skill 都通過。
 - CHANGES.md 在今天記了一筆，告訴 Forge 可以加 `--work-dir`、要重記 `check_rsdc.py`。
 - 使用者決定不跑 check-rsdc README 列的完整 `/check-skill check-rsdc`，與對 InvestForge 的 `InvFinSight-RSDC.md` 跑的 `/check-rsdc`。
-- 表 2 的 commit 都只在本機的 m1，不在 server 上。
+- 表 1 的 commit 都只在本機的 m1，不在 server 上。
 
-**表 2：每個 step 的改動**
+**表 1：每個 step 的改動**
 
 | Step | 改的檔 | chinese run | commit |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@
 - `check_rsdc.py` 只有檢查英文 RSDC 時，也就是不帶 `--tw` 也不帶 `--skill`，才比對 C4 model（`--c4` 或 RSDC 旁的 `c4/workspace.dsl`），所以只有這種呼叫會 export。
 - 每個 caller 的 Working Dir 都是 Checkpoint Dir `checkpoints\<skill>\{yymmdd}.{N}\`。
 
-**表 1：呼叫 `check_rsdc.py` 的地方**
+**表 2：呼叫 `check_rsdc.py` 的地方**
 
 | Skill | Step | 行 | 指令 | 會 export |
 | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@
 - 建立 task
   - 從 check-skill run 261118.16 的 5.5 (a) 建立；兩次報告與四個 caller 寫進「1. 背景」。
 - 收集資料與問使用者
-  - 找出 7 道呼叫，其中 4 道會 export（表 1）。
+  - 找出 7 道呼叫，其中 4 道會 export（表 2）。
   - 使用者回答 6 個問題，「要做的」寫成 Step 1–6，狀態改成進行中。
 - Step 1：`check_rsdc.py` 加 `--work-dir`
   - export 改寫進 `<work-dir>/c4-export/<RSDC 檔名>/` 的 `mermaid/` 與 `json/`，不再用系統的 temp 目錄。
@@ -171,3 +171,14 @@
 - check-rsdc、gen-rsdc-app、gen-rsdc-skill 與 imp-app 都傳入自己的 Working Dir，SKILL-tw.md 都跟著改。
 - 沒跑的：check-rsdc README 列的完整 `/check-skill check-rsdc` 與 InvestForge 的 `/check-rsdc`。
 - commit `44594f7` 到 `bac1041`，只在本地。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——check_rsdc.py 的 C4 export 寫進 caller 的 Working Dir，4 個 caller 都傳入；README 列的兩個檢查使用者決定不跑

@@ -1,10 +1,10 @@
 # Run Data Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-06`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agent, analysis, app, canonical skill invocation, checkpoint, clock, command, commit, data file, definition, design document, directory, efficiency, epoch, field, file, folder, format, git, handoff, handoff file, handoff files, heading, language, list, metadata, minute, model, noise, path, root, rounding, run, scratchpad, script, second, section, session, skill, temp dir, timestamp, title, untracked file, user, vault, wiki, wildcard, working data, working dir, workspace.
+> Technical words: checkpoint, folder, handoff, handoff file, handoff files, model, scratchpad, temp dir, untracked file, wildcard, step saver.
 
 These rules tell where a run of a skill writes its data, and when to remove this data.
 A run writes two types of data:
@@ -16,13 +16,8 @@ A run writes two types of data:
 
 ## The Number of a Run
 
-- **Each run has a number, `{yymmdd}.{N}`.**
-  `{yymmdd}` is the date when the run starts.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Step 0 gets the number.**
-  It finds the largest `{N}` of the date in `database\skill-runs\{skill}\`, and adds 1.
-  Then, it writes the run record of the run immediately, thus a different run cannot get the same number.
-  This first run record has `result: stopped` and `stopped_at: step_0`.
+- **Each run has a number, the Run Number, which Step 0 gets with the step saver, `save_step.py --new-run` in `{skillGroups.common}/scripts/`.**
+  The section "The Shape of the Run Data" of [save_step.md](../scripts/save_step.md) gives its format.
 - **The Working Dir, the run record and the handoff file of a run use the same number.**
   Thus, you can find the data of one run in each directory, and the files do not refer to each other.
 
@@ -38,20 +33,15 @@ A run writes two types of data:
   Each directory is always the same.
   You cannot set it in `config.yaml`.
   The two directories are in `.gitignore`, thus no file in them goes into a commit.
-- **The person who writes a skill selects one of the two directories.**
-  The CONFIGURATION section of the skill gives it.
-  A run of the skill does not use the other directory.
+- **The person who writes a skill selects one of the two directories in the CONFIGURATION section of the skill, as rule 2 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) tells.**
   After its CONFIGURATION section, the skill uses the name Working Dir.
-- **If the Working Dir is not there, create it.**
 
 ### Step Files
 
-- **Each step writes its outputs in its step file, `step_{N}.yaml`, in the Working Dir**, for example `step_0.yaml` and `step_1.yaml`.
+- **Each step writes its outputs in its step file in the Working Dir, with the step saver.**
   A subsequent step reads these outputs from the step file, and does not calculate them again.
   Also, `run step N` reads them when it starts a run again from step N.
-- **A step file contains only the outputs of its step.**
-  It does not contain the title of the step or the time.
-  The run record contains them.
+  The section "The Shape of the Run Data" of [save_step.md](../scripts/save_step.md) gives the name and the content of a step file.
 - **The data files of a run are also in its Working Dir.**
   Each skill gives the name of each data file in its MUST FOLLOW section.
 
@@ -61,21 +51,24 @@ A run writes two types of data:
   A temporary file is each item that a run writes, other than a step file, a data file or an output of its skill.
   Examples are a temporary script that does a test or a check, and the output of a command that the run keeps.
   Other examples are a JSON file that the run uses before it writes its outputs, and a temporary copy of a directory for a test.
+- **A skill that has no Working Dir can operate in a run of a different skill.**
+  Then it puts each file that it keeps in the Working Dir of that run.
+  Thus, the files stay with the run that uses them.
 - **The name of a file in the Working Dir tells the function of the file**, as in `facts.yaml`.
   The name does not start with the name of the skill, because the path of the Working Dir gives the skill and the run.
   Thus, two runs cannot use the same file.
 - **A script that a step runs also puts its temporary files in the Working Dir of the run.**
   The step gives the Run Number to the script, and the script makes the path of the Working Dir.
-  This rule applies to each language.
-  Do not use the temporary directory of the system, for example `tempfile` in Python or `os.tmpdir()` in Node.
+  The script does not use the temporary directory of the system.
+  Rule 3 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) gives the functions that it stops, and its exceptions.
 - **A script that a step runs uses the root of the workspace that the skill runs in.**
   If the command of the step gives the root, the script uses that root.
-  If not, the root is the nearest directory, from the current directory up, that has a `config.yaml` with `skillGroups`.
-  The script does not find the root from the location of its own file.
-  A workspace can use a skill group of a different workspace, and then the `config.yaml` above the script is the `config.yaml` of the different workspace.
+  If not, the script finds the root from the current directory, as rule 4 of lint_skill.md tells.
+  It does not find the root from the location of its own file.
 - **A script that does not operate in a run of a skill puts its temporary files in `temp\`.**
   The name of its directory starts with the name of the script, for example `temp\publish-gestalt-index-{pid}\`.
   The script removes this directory before it stops.
+  Rule 5 of lint_skill.md examines the removal in the scripts of a skill.
 
 ### The Removal of the Working Dir
 
@@ -91,46 +84,12 @@ A run writes two types of data:
 ### The Run Record in `database\skill-runs\`
 
 - **The run record of a run is `database\skill-runs\{skill}\{yymmdd}.{N}.yaml`.**
-  It records the time that each step of the run used, and the model that operated the step.
-  Thus, you can do an analysis of the efficiency of a skill after many runs.
+  It records the prompt of each command of the run, the AI model, when the run started and stopped, and its result.
   Do not remove it.
-- **The run record does not refer to the step files.**
-  It has the same number as the Working Dir.
-- **The run record has these fields:**
-  - `skill`: the name of the skill.
-  - `run`: the number of the run, `{yymmdd}.{N}`.
-  - `prompt`: the canonical skill invocation, which is `{USER_PROMPT}` in [report-md-rules.md](report-md-rules.md).
-  - `result`: `completed` when the run completes its last step, or `stopped` before that.
-  - `stopped_at`: only when `result` is `stopped`, the step that did not complete, for example `step_3`.
-- **When a step adds its item to the run record, it also writes `stopped_at` again.**
-  If the step completes and it is not the last step, `stopped_at` is the next step.
-  If the run stops in the step, `stopped_at` is this step.
-  The last step writes `result: completed` and removes `stopped_at`.
-  Thus, if a run stops before its last step and does not write its result, its run record tells the step where it stopped.
-  - `steps`: a list, with one item for each step that started.
-- **Each item of `steps` has these fields:**
-  - `step`: the number of the step.
-  - `title`: the heading of the step in the skill definition, for example `Warmup`.
-  - `model`: the AI model that operated the step.
-  - `time`: `begin` and `end`, in the format `yyyy-MM-dd HH:mm:ss`, and `taken`, in the format `Xm Ys`.
-- **Read the value of `time.begin` from the local system clock when each step starts.**
-  Read the value of `time.end` from the same clock when the step stops.
-  In PowerShell, use `Get-Date -Format "yyyy-MM-dd HH:mm:ss"`.
-  On macOS/Linux, use `date '+%Y-%m-%d %H:%M:%S'`.
-- **Do not use estimates or approximate timestamps for `time.begin` and `time.end`.**
-  Also, do not get these timestamps from the metadata of a file after the step.
-  A time that you get again from other data is false, because you did not measure it.
-- **Calculate the value of `time.taken` as `end - begin`.**
-  For example:
-  - In PowerShell, use `$ts = (Get-Date $end) - (Get-Date $begin); "{0}m {1}s" -f [math]::Floor($ts.TotalMinutes), $ts.Seconds`.
-  - On macOS/Linux, calculate the difference between the two times in epoch seconds.
-    Then write the difference in the format of `taken`.
-- **For `time.taken`, count only the full minutes.**
-  Do not use rounding, because rounding can make the number of minutes too large.
-  Do not hard-code the value of `time.taken`.
-  Do not use an estimate of this value.
-- **When `run step N` starts a run again, add the steps that it does to the list of `steps`.**
-  Then, write the new `result`.
+- **Update the run record with the step saver at the end of each step.**
+  At the end of the last step, add `--last`.
+  Thus, if a run stops before its last step, its run record tells the step where it stopped.
+  The section "The Shape of the Run Data" of [save_step.md](../scripts/save_step.md) gives the fields of the run record.
 
 ### Handoff Files in `handoff\`
 
@@ -158,23 +117,37 @@ A run writes two types of data:
 - **Do not remove the data in `database\`.**
   The directory is in `.gitignore`.
 
-### MD Reports in the Vault
+### MD Reports in the Report Directory
 
-- **The MD report of a run is in the wiki vault, in the folder of its skill.**
-  A person reads it.
+- **The MD report of a run is in the report directory, in the folder of its skill.**
+  The `reportDir` of `config.yaml` gives the report directory, and its default is `report\`, at the root of the workspace.
+  Git keeps the report directory.
+  A person reads the MD report.
   [report-md-rules.md](report-md-rules.md) tells how to write it.
+  Rule 6 of lint_skill.md stops a `SKILL.md` that writes the path `report\` and not `{reportDir}`.
 - **The `Run record` field of the MD report gives the path of the run record of the run.**
+
+## The Vault and the Obsidian Links
+
+- **The root of each workspace is an Obsidian vault.**
+  The root contains the `.obsidian` directory.
+  The name of the vault is the name of the root directory.
+- **Git keeps the `.obsidian` directory, but not `.obsidian\workspace.json`.**
+  Each time that Obsidian opens the vault, it changes `workspace.json`.
+- **Get the `obsidian://` link of a file from [obsidian_link.py](../scripts/obsidian_link.py).**
+  Give the path of the file to the script, and add `--md` for a Markdown link.
+  The script finds the vault of the file: the nearest directory above the file that contains a `.obsidian` directory.
+  For a file in the workspace, this vault is the root of the workspace.
+- **If the script writes a warning that the vault is not in the vault list of Obsidian, tell the user.**
+  The link opens only after the user opens the vault in Obsidian one time.
 
 ## Locations That You Must Not Use
 
 - **Do not use the scratchpad of the agent.**
   For example, each session of Claude Code has its own scratchpad.
-  A different session, a different agent and a script cannot find it.
-- **Do not use the temporary directory of the system.**
-  Use the Working Dir.
-  There is one exception: a test that must not find the files of the workspace, for example its `config.yaml`.
-  Such a test runs in the temporary directory of the system, because that directory is not in the workspace.
-  The script removes the directory when the test stops, also after an error.
+  Rule 7 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) stops a `SKILL.md` that uses a scratchpad.
+- **Do not use the temporary directory of the system: use the Working Dir.**
+  Rule 3 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) gives the exceptions, for example a test that must not find the files of the workspace.
 - **Do not put the data of a run in the root of the workspace.**
   A file that a run writes there is an untracked file, *but git does not ignore it*.
   Thus, it shows as noise in `git status`.

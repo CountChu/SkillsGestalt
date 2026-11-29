@@ -21,7 +21,7 @@ in inline code of its own:
 
   > [[RSDC-Standard]]  `2026-10-10`  `a6b1c2712472`
   > [[SkillCompiler-RSDC]]  `cited`  `2026-10-10`  `bd7932a83cd3`
-  > [股票停損價](<{wikiDir}/plan/股票停損價.md>)  `2026-10-07`  `7e1d491bf28e`
+  > [股票停損價](<{llmWikiDir}/plan/股票停損價.md>)  `2026-10-07`  `7e1d491bf28e`
 
 An RSDC and a wiki note already declare what they depend on there - `> [[RSDC-Standard]]` - so one
 form serves every kind of document. The link and `cited` are written by whoever declares the
@@ -29,14 +29,14 @@ dependency; the date and the fingerprint are this script's, and `record` fills t
 with no date and fingerprint declares a dependency not recorded yet.
 
   [[Name]]      a note in A's vault: the one Name.md under the nearest directory above A that holds
-                .obsidian, or failing that .git. When the vault has none, it is looked for under each
-                skillGroups root of config.yaml in turn, where a document written in one workspace
+                .obsidian, or failing that .git. When the vault has none, or no directory above A
+                holds either, it is looked for under each skillGroups root of config.yaml in turn, where a document written in one workspace
                 finds the RSDC standard kept in another. Name must be unique where it is found, as
                 Obsidian needs it. A Name that carries an extension of its own and names no note,
                 such as [[ASD-STE100_ISSUE9.pdf]], is the one file of exactly that name, found the
                 same way, as Obsidian links an attachment.
   [text](path)  a file by its path, relative to A's directory. It may name a value of config.yaml
-                in braces, such as {wikiDir}; a path with spaces is written in <...>.
+                in braces, such as {llmWikiDir}; a path with spaces is written in <...>.
   cited         narrows the fingerprint to the sections of B that A cites as §N.M *Heading*: each
                 section whose heading opens with the heading cited, matched by its words rather
                 than its number, so that renumbering B moves no citation off its section. A citation
@@ -350,13 +350,15 @@ def lookup(config: dict, key: str) -> str:
     return str(config_path(config, value))
 
 
-def vault_root(owner: Path) -> Path:
+def vault_root(owner: Path) -> Path | None:
+    """The nearest directory above owner that holds .obsidian, else .git - or None when there is none,
+    and then a [[Name]] link is looked for only under the skillGroups of config.yaml."""
     base = owner.resolve().parent
     for marker in ('.obsidian', '.git'):
         for d in [base, *base.parents]:
             if (d / marker).exists():
                 return d
-    raise Fault(f'{owner} is in no vault - no directory above it holds .obsidian or .git; give --root')
+    return None
 
 
 def find_note(name: str, root: Path) -> Path | None:
@@ -380,7 +382,8 @@ def find_note(name: str, root: Path) -> Path | None:
 
 def resolve(e: Entry, owner: Path, config: dict | None, root: Path | None) -> Path | None:
     if e.kind == 'note':
-        found = find_note(e.target, root or vault_root(owner))
+        base = root or vault_root(owner)
+        found = find_note(e.target, base) if base is not None else None
         groups = (config or {}).get('skillGroups') or {}
         for value in (groups.values() if found is None and root is None and isinstance(groups, dict) else []):
             base = config_path(config, value) if value else None
@@ -457,6 +460,10 @@ def record_cmd(owner: Path, target: str | None, cited: bool, date: str,
     done = []
     for e in chosen:
         path = resolve(e, owner, config, root)
+        if path is None and e.kind == 'note' and root is None and vault_root(owner) is None:
+            where = ('no skill group of --config holds ' + e.link + '; give --root') if config is not None \
+                else ('no --config names skill groups to look in; give --config or --root')
+            raise Fault(f'{owner} is in no vault - no directory above it holds .obsidian or .git - and {where}')
         if path is None:
             raise Fault(f'{owner}: {e.link} names no file')
         now = fingerprint(path, cites if e.cited else None)

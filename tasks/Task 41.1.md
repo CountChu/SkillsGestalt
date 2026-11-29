@@ -28,9 +28,9 @@ asd-ste 的 README 說，規則改了之後，每個已取代 source 的 STE 檔
 
 ## 2. 結論
 
-- 查了 SkillsGestalt 的 18 個英文 STE 檔，17 個有新的警告，見表 1；使用者回答 11 個問題之後照決定處理。
+- 查了 SkillsGestalt 的 18 個英文 STE 檔，17 個有新的警告，見表 2；使用者回答 11 個問題之後照決定處理。
 - 標題不歸 STE 管：`check_ste.py` 拿掉清冊的標題字 `[TODO]`、「標題裡字典沒收的字」的 `[WARN]` 與兩個 findings key；只在標題出現的名稱不列進 `Technical words:`。
-- activity、event、partial、process、request、route、stage、variable 8 個 term 收進 ste-custom.md，從 5 個檔的 `Technical words:` 拿掉；意思不同的 stage（git 動詞）與 process（作業系統的行程）照舊留著，見表 2。
+- activity、event、partial、process、request、route、stage、variable 8 個 term 收進 ste-custom.md，從 5 個檔的 `Technical words:` 拿掉；意思不同的 stage（git 動詞）與 process（作業系統的行程）照舊留著，見表 1。
 - DFD.md 與 RSDC-Standard.md 的指紋改了，引用它們的文件重記；`draft.py recheck` 重查並重記 32 個檔；CHANGES.md 加了一筆。
 - 驗證：18 個檔的判定都和處理之前相同（17 個 PASS，CLAUDE-local.md 原本就 FAIL）；DFD 的兩個測試照預期；`check_parity.py` 0 failure；`depends_on.py check` 只剩 check-md-deps 對 check-wiki-doc 的兩項 CHANGED，與本 task 無關。
 - 留下的：glossary.md 與 DFD.md 的 setting 當技術名詞留著，每次 `--ste` 仍報這一行 `[WARN]`，照決定保留；沒跑 `/check-skill asd-ste`。
@@ -51,9 +51,9 @@ asd-ste 的 README 說，規則改了之後，每個已取代 source 的 STE 檔
 - `check_ste.py` 不再查標題的字：拿掉清冊的標題字 `[TODO]`、檢查的「標題裡字典沒收的字」`[WARN]`，以及兩個 findings key `heading_words_to_decide` 與 `heading_words_not_in_dictionary`。
   只在標題用到的技術用字仍算用到；標題裡的英式拼法仍由 kept span 的拼字檢查查。
 - 18 個 STE 檔的判定都和處理之前相同：17 個 PASS，CLAUDE-local.md 原本就因 header quote 沒宣告 STE 規格與 ste-custom 而 FAIL。
-- 各個字怎麼處理，見表 2。
+- 各個字怎麼處理，見表 1。
 
-**表 2：每個字典不核准的技術用字的處理**
+**表 1：每個字典不核准的技術用字的處理**
 
 | 字 | 處理 | 用在哪些檔的 `Technical words:` |
 |---|---|---|
@@ -64,10 +64,10 @@ asd-ste 的 README 說，規則改了之後，每個已取代 source 的 STE 檔
 
 #### 查的結果
 
-以 `check_ste.py --ste`，加上 `--custom` 與 `--spelling`，查 SkillsGestalt 的 18 個英文 STE 檔；17 個有新的警告，見表 1。
+以 `check_ste.py --ste`，加上 `--custom` 與 `--spelling`，查 SkillsGestalt 的 18 個英文 STE 檔；17 個有新的警告，見表 2。
 括號是標題的行號。
 
-**表 1：每個 STE 檔多出的警告**
+**表 2：每個 STE 檔多出的警告**
 
 | 檔案 | 字典不核准的技術用字 | 標題裡字典沒收的字 |
 |---|---|---|
@@ -164,3 +164,14 @@ asd-ste 的 README 說，規則改了之後，每個已取代 source 的 STE 檔
 #### 當天成果
 
 - 狀態：完成——8 個術語收進 ste-custom.md，`check_ste.py` 不再查標題的字；17 個 STE 檔只剩 glossary.md 與 DFD.md 的 setting 一項警告，照決定保留。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——8 個 term 收進 ste-custom.md，`check_ste.py` 不再查標題的字；17 個 STE 檔只剩 glossary.md 與 DFD.md 的 setting 一項警告，照決定保留。

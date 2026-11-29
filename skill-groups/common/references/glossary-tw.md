@@ -1,10 +1,10 @@
 # Glossary
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-30`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agency、AI assistant、chore、directory、document、domain、file、Forge、Gestalt、glossary、investment、note、Obsidian、path、report、repository、root、rule、script、session、setting、skill、skill group、SkillsGestalt、subject、summary、table、target、template、term、vault、wiki、wikilink、workspace。
+> 技術用字：AI assistant、domain、investment、Obsidian、rule doc、rule script、setting、skill group、SkillsGestalt、target。
 
 本 glossary 列出說明 skill、agent 與 wiki 如何一起運作的 term。
 每個 term 在每個 agency 的每份文件裡都是同一個意思。
@@ -32,9 +32,9 @@
   文件說一個路徑「從 workspace 的根目錄」起算時，路徑從這個目錄開始。
   這個根目錄的 `config.yaml` 給出 agency 的設定。
   VS Code 的 workspace，也就是 `.code-workspace` 檔，是另一個東西。
-- **wiki**——agency 的 Obsidian vault，它的 skill 在這裡寫筆記與報告。
-  `config.yaml` 的 `wikiDir` 設定給出它的路徑。
-  每個 agency 有自己的 wiki，例如 SkillsLlmWiki 與 InvLlmWiki。
+- **wiki**——許多 agency 的 skill 在這裡寫筆記的 Obsidian vault。
+  `config.yaml` 的 `llmWikiDir` 設定給出它的路徑。
+  這些 agency 共用一個 wiki，例如 LlmWiki，其中每一節都寫出寫它的 agency。
 - **knowledge-base root**——裝著所有 agency 的 wiki 的目錄。
   一個 wikilink 可以連到這個根目錄裡任何一個 wiki 的筆記。
   因此，要找 wikilink 的目標，檢查必須掃過整個根目錄。
@@ -55,3 +55,10 @@
 - **chore**——每次某個條件發生時，agent 都必須再做一次的工作。
   agency 的 chore 在 `chores/`，摘要表是 `dashboard/chore-summary.md`。
   [chore-rules.md](../rules/chore-rules.md) 說明怎麼寫 chore。
+- **rule doc**——列出一組規則的 Markdown 檔。
+  每條規則有編號、原因、例外，以及寫對與寫錯的例子。
+  agent 只在改規則或 skill 時，才讀 rule doc。
+  [rules/](../rules/) 裡的每個檔都是 rule doc。
+- **rule script**——依照 rule doc 的規則檢查檔案，或產生遵守這些規則的檔案的 script。
+  檔案沒有遵守某條規則時，rule script 寫出那條規則的編號、那一行，以及怎麼改那一行。
+  rule script 沒有 rule doc 時，它的 rule doc 放在它旁邊，例如 `depends_on.py` 旁邊的 `depends_on.md`。

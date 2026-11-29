@@ -1,0 +1,27 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: UnitConv173 - Pages"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Converts a value on the page.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    subgraph 3 ["UnitConv173"]
+      style 3 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 4 ["Pages"]
+        style 4 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        5("<div style='font-weight: bold'>Index</div><div style='font-size: 70%; margin-top: 0px'>[Component: HTML, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Sends one conversion to the<br />server, swaps the two units,<br />and shows the result or the<br />message.</div>")
+        style 5 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request to the Python<br />kernel.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Converts a value</div><div style='font-size: 70%'></div>" .->5
+    5-. "<div>Requests the units and each<br />conversion</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->6
+
+  end

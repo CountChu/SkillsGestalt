@@ -26,7 +26,7 @@
    - Step 2 給使用者看可以清的項目，問要全部、部分或都不要；使用者沒說要的一律不動。
    - Step 3 只把使用者確認、而且當下仍可以清的項目送到資源回收筒；不直接刪除。
 3. 在執行的 agency 自己的摘要表，`## 執行紀錄` 的 `### clean-checkpoints` 下寫：清理前的大小、門檻、送到資源回收筒的項目數與大小、略過或失敗的項目，以及 skill 的 run record；摘要表的「上次執行」改成當天。
-4. `checkpoints\` 與 `temp\` 都不在 git，所以只提交執行的 agency 自己的摘要表，前綴是 `chore clean-checkpoints: `；再跑 `check_chores.py`。
+4. `checkpoints\` 與 `temp\` 都不在 git，所以只 commit 執行的 agency 自己的摘要表，前綴是 `chore clean-checkpoints: `；再跑 `check_chores.py`。
 
 ## 4. 驗證
 

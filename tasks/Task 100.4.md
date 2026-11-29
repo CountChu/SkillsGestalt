@@ -4,7 +4,7 @@
 - 完成——13 個 skill 照 run-data-rules 改好，scratch-rules 與 report-yaml-rules 刪掉；其餘 9 個 skill 的 process record 在 [[Task 100.6]]。
 
 **Goal**：
-- `common` 的各個 skill 照 run-data-rules.md 與新的 template 改：Checkpoint Dir、step 檔、process record、`temp\` 的暫存檔，以及引用兩個舊規則檔的地方，中文版也是。
+- `common` 的各個 skill 照 run-data-rules.md 與新的 template 改：Checkpoint Dir、step 檔、process record、`temp\` 的暫存檔，以及引用兩個舊 rule doc 的地方，中文版也是。
   - 一個 skill 一個 commit，改完以 check-skill 檢查。
   - 引用都改完之後，刪掉 scratch-rules.md、report-yaml-rules.md 與它們的中文版。
   - CHANGES.md 加一筆。
@@ -74,7 +74,7 @@
 | asd-ste | 每次 run 一個 Checkpoint Dir；`save_step.py` 寫 step 檔與 process record；findings JSON 不再複製進 YAML；`recheck` 在 `temp\` 跑，寫進它重檢的那次 run；review 的狀態從同一份原檔較早的那次 run 讀 | `02e6e68` |
 
 - **run-data-rules.md 加了一條例外**（`f9d338a`）：不可以找到 workspace 檔案的測試，可以用系統的暫存目錄，停下時移除。
-- **兩個舊規則檔刪掉**：剩下提到它們的只有 ste-custom 的 Meaning 與 Why 欄，以及 ReviewPage-RSDC 第 548 行的驗證紀錄；這些是說明與歷史，不是連結，改了會改到 ste-custom 的指紋。
+- **兩個舊 rule doc 刪掉**：剩下提到它們的只有 ste-custom 的 Meaning 與 Why 欄，以及 ReviewPage-RSDC 第 548 行的驗證紀錄；這些是說明與歷史，不是連結，改了會改到 ste-custom 的指紋。
 - **Home-RSDC 驗證表**寫著「在暫存目錄裡的 hub 複本」，那是 2026-11-02 驗證時的紀錄，不改。
 
 #### 留給使用者決定的
@@ -90,13 +90,13 @@
 
 #### 要改的 skill
 
-- **asd-ste**：Checkpoint Dir 從 `{parent}-{name}` 改成 `{yymmdd}.{N}`；process.yaml 分成 step_N.yaml 與 `database\skill-runs\`；改 `save_step.py`；`draft.py recheck` 的暫存檔改放 `temp\`；Checkpoint Dir 不再跟著目前目錄；另有 README.md、ReviewPage-RSDC.md 與 ste-custom.md 引用舊規則檔。
+- **asd-ste**：Checkpoint Dir 從 `{parent}-{name}` 改成 `{yymmdd}.{N}`；process.yaml 分成 step_N.yaml 與 `database\skill-runs\`；改 `save_step.py`；`draft.py recheck` 的暫存檔改放 `temp\`；Checkpoint Dir 不再跟著目前目錄；另有 README.md、ReviewPage-RSDC.md 與 ste-custom.md 引用舊 rule doc。
 - **gen-rsdc-skill**：已經每一步一個 `step-N.yaml`，改成 `step_N.yaml` 與新的目錄名稱；process.yaml 移到 `database\skill-runs\`。
 - **imp-app**：process.yaml 分開；`unit-tests.json` 與 `deploy-*.json` 放在 Checkpoint Dir；`resolve_session.py` 與 `--out` 不再跟著目前目錄。
 - **gen-imp-app**：process.yaml 分開；交給 gen-rsdc-app 的 `prompt-log.md` 改放 `handoff\gen-imp-app\`。
 - **imp-home**：process.yaml 分開；`test_hub.js` 的暫存檔改放 `temp\`。
-- **compile-skill**：`check_compiled.py` 的暫存檔改放 `temp\`；SKILL.md 與 README.md 引用舊規則檔。
-- **check-md-deps**：SKILL.md 引用舊規則檔。
+- **compile-skill**：`check_compiled.py` 的暫存檔改放 `temp\`；SKILL.md 與 README.md 引用舊 rule doc。
+- **check-md-deps**：SKILL.md 引用舊 rule doc。
 - **set-tag-status**、**write-topic**：照 report-md-rules 寫報告，卻沒有 Checkpoint 欄，也沒有 process.yaml。
 - **還沒決定的**：gen-rsdc-app 交回給 caller 的結果只在對話裡，是否改寫進 `handoff\`；reformat-md 的 `#v1` 副本寫在原檔旁邊。
 
@@ -112,7 +112,8 @@
 
 - ✅ Step 1 - 每個 skill 先讀它的 README.md 與 skill-writing.md，照「When the Skill Is Changed」改，中文版也是。
 - ✅ Step 2 - 照上面的清單，一個 skill 一個 commit；太大的再拆成 sub task。
-- ⊘ Step 3 - 改完的 skill 用 check-skill 檢查。（改由 [[Task 100.5]] 的 scan_skill.py 檢查）
+- ⊘ Step 3 - 改完的 skill 用 check-skill 檢查。
+  （改由 [[Task 100.5]] 的 scan_skill.py 檢查）
 - ✅ Step 4 - ✅ 引用都改完之後，刪掉 scratch-rules.md、report-yaml-rules.md 與它們的中文版；[[Task 100.5]] 檢查。
 - ✅ Step 5 - 在 CHANGES.md 加一筆。
 
@@ -137,7 +138,18 @@
 - 加刪舊檔的工作
   - [[Task 100.5]] 提出：刪兩個舊檔的工作加進「要做的」第 4 項。
 - 照 run-data-rules 改
-  - 做完：13 個 skill 照 run-data-rules 改，兩個舊規則檔刪掉；其餘 9 個開 [[Task 100.6]]。
+  - 做完：13 個 skill 照 run-data-rules 改，兩個舊 rule doc 刪掉；其餘 9 個開 [[Task 100.6]]。
+
+#### 當天成果
+
+- 狀態：完成——13 個 skill 照 run-data-rules 改好，scratch-rules 與 report-yaml-rules 刪掉；其餘 9 個 skill 的 process record 在 [[Task 100.6]]。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，6 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

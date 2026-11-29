@@ -17,7 +17,7 @@ description: >-
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
   `{N}` 是本 skill 在該日期的執行序號，從 1 開始。
 - **Step file** — 一次執行之 Working Dir 中的 `step_{N}.yaml`，step 把輸出寫在其中，讓後續 step 讀回而不必重算。
-- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   skill 效率的分析會用到它。
 
 # DEDICATED TERMINOLOGY
@@ -63,6 +63,7 @@ description: >-
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\compile-skill\{yymmdd}.{N}.yaml`。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **Compiled Script** — `skill.py`，位於 **Skill Source** 自己的目錄中（**compile SOP** 的 *Terms and Rules*）。
 
 # MUST FOLLOW
@@ -74,8 +75,8 @@ description: >-
   本 skill 不寫 step file，因此每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 **Skill Source** 與 **Compiled Script** 是任何 step 唯一需要的狀態。
 - **本 skill 既不產出 MD report，也不產出 step file。**
   除了這次執行的 run record，**Compiled Script** 是它唯一的輸出。
-- 一次執行的 Run Number 與 run record，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)；本 skill 不寫 working data，所以它的執行沒有 Working Dir。
-  在最後一個 step 之前就停止的執行，照它所說，在 run record 寫入 `result: stopped` 與 `stopped_at`。
+- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 本 skill 不寫 working data，所以它的執行沒有 Working Dir。
 - **每一支程式都由本文件執行；compile SOP 不執行任何程式，也不提任何程式或本 skill。**
   下方的 step 執行 **Source Scanner**、**Contract Checker** 或 **Compiled Script**，並把它們印出與寫出的內容，交給它所指名的 **compile SOP** step，作為該 step 的輸入。
   它是下層文件，本文件是上層：**compile SOP** 只寫一次編譯需要的判斷；提到程式或本 skill 的 **compile SOP**，就認識了它本該保持分開的 system。
@@ -165,9 +166,9 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - 若缺少 **target skill**，向使用者詢問。
 
-- 保留 canonical skill invocation，作為 run record 的 `prompt`。
+- 保留 canonical skill invocation，放進 run record 的 `prompts`。
 
-- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill compile-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 確認 **Skill Source** 存在。
   它是否為本 skill 接受的來源，由 Step 1 判定，而不由本 step 判定。
@@ -183,7 +184,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - 顯示解析後的 **Skill Source** 路徑與 **Compiled Script** 路徑。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 1 - Validate the Skill Source
@@ -198,7 +199,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - 顯示 **step inventory**——每個 step 的編號與標題——以及任何警告。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Classify and Compile the Step Actions
@@ -224,7 +225,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - 顯示 **Compiled Script** 的路徑與大小。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Check the Compiled Script Contracts
@@ -247,7 +248,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - 顯示結果：通過了幾項檢查，以及 **Contract Checker** 印出的 **Step Action** 清單。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 4 - Prove the Deterministic Step Actions
@@ -264,6 +265,6 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
   - 執行單一 **Step Action** 的指令：`{python} <Compiled Script> --step <id>`，再加上該 step 宣告的參數。
   - 一張 **Result table**，欄位為 **Step identifier**、**Step Action type** 與 **Result**——`passed` 並附上它產生的東西、`not run` 並附上原因，或對 **handoff step** 標 `handoff`，並指名使用者或 agent 必須在該處執行的來源 step。
 
-- 把這個 step 加進 run record，並寫入 `result: completed`，因為這是最後一個 step。
+- 以 **step saver** 更新 run record，加上 `--last`，因為這是最後一個 step。
 
 - 以可點擊的 Markdown 連結呈現 **Compiled Script** 與 run record 的路徑作結。

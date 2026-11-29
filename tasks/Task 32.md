@@ -63,7 +63,7 @@
 
 #### 審核時決定的
 
-**審核時決定的（2026-10-13）**
+**審核時決定的**
 
 - **防範**：asd-ste 的 Step 1 發現 kept span 裡有不符 STE 的字，就停下：先改原文，再重跑；和本 task 其他 asd-ste 的修改一起做。
   另外兩項——`check_ste.py` 的拼法檢查與 md-style.md 的美式拼法規則——連同它們與 reformat-md 的衝突，2026-10-13 移到 [[Task 38]]。
@@ -73,14 +73,14 @@
 - **House Rule 7**：ste-rules.md 的這一條只管原文自己的 twin 與 version，例子換成 tw-keep-english 的版本行。
   「This document」照舊，因為草稿說的是同樣的內容；工具要讀的 Version 行是例外，例如 `check_rsdc.py --standard` 讀的 RSDC-Standard.md，版本號緊接在「**Version**:」之後。
   House Rule 5 的檔頭註記範例也換成 DFD 草稿清單裡現有的字；ste-rules.md 改了，SKILL.md 與 SKILL-tw.md 的檔頭重記。
-- **轉換改錯的譯法**（2026-10-14）：2026-10-13 把中文版的「角色」「系統」改回 role、system 時，英文那一行本身就寫著這兩個中文詞的地方也被改了。
+- **轉換改錯的譯法**：2026-10-13 把中文版的「角色」「系統」改回 role、system 時，英文那一行本身就寫著這兩個中文詞的地方也被改了。
   改錯的是 tw-keep-english-tw.md 與草稿中文版表格的 role、system 兩列（Replaces、Flagged 與「系統太常見」），以及 MermaidView-RSDC-tw.md 第 621 行——英文版那一格寫的就是「追到外部角色（六角形）就停」。
   審 tw-keep-english 之前，三份都改回原來的中文；英文檔裡寫著這兩個中文詞、又有中文版的，只有這三份的英文版。
   `check_parity.py --keep` 因此在這三行各報一則「角色」的 WARN；那一行寫的就是譯法本身，照舊由人判斷。
 
 #### 改 asd-ste 時決定的
 
-**改 asd-ste 時決定的（2026-10-13）**
+**改 asd-ste 時決定的**
 
 原本的五項待決定都在這一天決定，並照它們改了 asd-ste：
 
@@ -293,3 +293,14 @@
 #### 當天成果
 
 - 狀態：完成——2026-10-19 11 份草稿都審核通過，並由 asd-ste 的 Step 7 取代原檔；範本的後續交給 [[Task 66]]（README）與 [[Task 70]]（SKILL.md）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-19 11 份草稿都審核通過，並由 asd-ste 的 Step 7 取代原檔；template 的後續交給 [[Task 66]]（README）與 [[Task 70]]（SKILL.md）。

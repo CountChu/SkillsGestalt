@@ -3,7 +3,8 @@
 **Status**：使用中——每次發佈先跑 `check`，使用者看過變動、同意之後才 `publish`。
 **Started**：2026-10-30，SkillsGestalt 公開到 GitHub 之後，發佈要重複做；做法由 [[Task 78]] 定下，也由它建立本 chore。
 **When**：使用者要求發佈到 GitHub 時
-**Private**：只有 SkillsGestalt 做——它發佈的是本 repo 的工作分支到它自己的 GitHub repo，第 5 步用 `gh` 讀這個 GitHub repo。`publish_snapshot.py` 的分支、remote、排除的路徑與掃描可以由根目錄 `config.yaml` 的 `publish:` 改，所以 Forge 用它寫自己的 chore；本 chore 不寫 `publish:`，用 script 裡 SkillsGestalt 的值。
+**Private**：只有 SkillsGestalt 做——它發佈的是本 repo 的工作分支到它自己的 GitHub repo，第 5 步用 `gh` 讀這個 GitHub repo。
+`publish_snapshot.py` 的分支、remote、排除的路徑與掃描可以由根目錄 `config.yaml` 的 `publish:` 改，所以 Forge 用它寫自己的 chore；本 chore 不寫 `publish:`，用 script 裡 SkillsGestalt 的值。
 
 ## 1. 目的
 

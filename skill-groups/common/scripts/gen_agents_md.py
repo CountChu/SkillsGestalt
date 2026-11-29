@@ -31,13 +31,10 @@ The template is read as written, but for:
   {taskSummary!q}     the two are set apart: the tasks and the summary can each be anywhere, such as in the vault
   {choreSummary}      choreSummary in config.yaml, or dashboard/chore-summary.md when it is not set
   {choreSummary!q}    the same, in double quotes when the value holds a space - for a command
+  {spikesDir}         spikesDir in config.yaml, or spikes when it is not set: the folder of the spikes
+  {spikesDir!q}       the same, in double quotes when the value holds a space - for a command
   {vaultDir}          vaultDir in config.yaml, or . when it is not set: the Obsidian vault that the wikilinks of
   {vaultDir!q}        the tasks and the chores resolve in, which check_tasks.py and check_chores.py require
-  {skillGroupRoots}   a line of its own, replaced by a table of each skill group of skillGroups in config.yaml,
-                      in its order, with its root as written there and the names of its skills - each
-                      directory of <root>/skills with a SKILL.md - as a table: | `common` | `skill-groups/common` | `asd-ste`,
-                      `chinese` |. So the agent finds a skill, or knows that there is none, with no read; and
-                      a skill that is added or removed needs this script again
   {{name}}            {name}, as it is: for a sentence that has to show a placeholder
   {AGENTS-shared-top} a line of its own, replaced by the top part of AGENTS.shared.md
   {AGENTS-shared}     a line of its own, replaced by the rest of AGENTS.shared.md
@@ -114,21 +111,14 @@ TOP_SLOT = '{AGENTS-shared-top}'
 OLD_SLOTS = ('{AGENTS-local}', '{CLAUDE-local}')
 CLAUDE_TEXT = '@AGENTS.md\n'
 CHORE = '{keepEnglishChore}'
-ROOTS_SLOT = '{skillGroupRoots}'
 WORDS = '> Technical words: '
 LITERAL = re.compile(r'\{\{([^{}]+)\}\}')
-TASK_PATHS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md', 'choreSummary': 'dashboard/chore-summary.md', 'vaultDir': '.'}
-TASK_PATH = re.compile(r'\{(tasksDir|taskSummary|choreSummary|vaultDir)(!q)?\}')
+TASK_PATHS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md', 'choreSummary': 'dashboard/chore-summary.md',
+              'spikesDir': 'spikes', 'vaultDir': '.'}
+TASK_PATH = re.compile(r'\{(tasksDir|taskSummary|choreSummary|spikesDir|vaultDir)(!q)?\}')
 GROUP = re.compile(r'\{skillGroups\.(\w+)\}')
 LINK_GROUP = re.compile(r'\]\(\{skillGroups\.(\w+)\}')
 SHARED_CONFIG = 'config.shared.yaml'
-
-
-def skill_names(value: str, root: Path) -> list[str]:
-    """The names of the skills of a skill group: each directory of <root of the group>/skills with a SKILL.md."""
-    base = Path(os.path.expanduser(value))
-    skills = (base if base.is_absolute() else root / base) / 'skills'
-    return sorted(p.name for p in skills.iterdir() if (p / 'SKILL.md').is_file()) if skills.is_dir() else []
 
 
 def drop_ste_header(text: str) -> str:
@@ -204,9 +194,6 @@ def render(root: Path) -> str:
         if lines.count(slot) != 1:
             fail(f'the template has {lines.count(slot)} line(s) {slot}, not 1')
     lines[lines.index(LOCAL_SLOT)] = bottom.strip('\n')
-    roots = '\n'.join(['| Skill group | Root | Skills |', '| --- | --- | --- |'] + [
-        f'| `{k}` | `{v}` | {", ".join(f"`{s}`" for s in skill_names(v, root)) or "—"} |' for k, v in groups.items()])
-    lines = [roots if l == ROOTS_SLOT else l for l in lines]
     i = lines.index(TOP_SLOT)
     if top.strip():
         lines[i] = top.strip('\n')

@@ -16,6 +16,12 @@ technical word the dictionary does not approve only as a verb, to use only as a 
 A technical word used only in a heading counts as used. Nothing is written but what --report and
 --findings ask for.
 
+An RSDC defines its own nouns: a file with the headings "## 2.1 Terminology" and "## 2.2 Artifact
+Types" has each bold term that opens a list item of the two sections taken as a technical word, in
+the inventory and in each check - a leading "The" dropped, so that **The request** is "request" - and
+an [INFO] line names them. They are not the header note's technical words: none of them is reported
+as listed but never used, or as unapproved under rule 1.5.
+
 With --ste alone, check a file already in STE - a draft that has replaced its source (Step 7), or
 such a file after a later edit - with no source to compare: its head, the rules a program measures,
 its words and the spelling of its kept spans, as the check above does them. A kept span that holds a
@@ -36,7 +42,7 @@ Either mode can also keep what it found, for the skill's Checkpoint Dir: --repor
 printed report to a file as well, and --findings writes every finding to a JSON file in full - every
 list the report shortens, such as the unapproved words with all their lines, is whole there. A relative
 --report or --findings is read from the workspace root, never from the current directory: the root of
-the workspace the skill runs in, which save_step.py's workspace_root finds - the directory --workspace
+the workspace the skill runs in, which the workspace_root of common/scripts/save_step.py finds - the directory --workspace
 names, or else the nearest directory, from the current directory up, whose config.yaml has
 skillGroups. A check run from a directory below the root thus writes into the Checkpoint Dir, and
 makes no checkpoints/ where it runs. An absolute path needs no root.
@@ -109,6 +115,9 @@ OLD_PLACEHOLDER_RE = re.compile(r'___[A-Z0-9_]+___')
 PLACEHOLDERS_PY = Path(__file__).resolve().parents[3] / 'scripts' / 'placeholders.py'
 MATH_RE = re.compile(r'\$[^$\n]+\$')
 LABEL_RE = re.compile(r'^\*\*[^*]+\*\*\s*(?::|\s[-%s%s]\s)\s*' % (chr(0x2014), chr(0x2013)))
+RSDC_SECTIONS = ('Terminology', 'Artifact Types')
+SECTION_RE = re.compile(r'^##\s+2\.[12]\s+(Terminology|Artifact Types)\s*$')
+TERM_ITEM_RE = re.compile(r'^\s*[-*]\s+\*\*([^*]+?)\*\*')
 TECH_RE = re.compile(r'^>\s*Technical words\b[^:]*:\s*(?P<words>.*?)\.?\s*$', re.I)
 CONTRACTION_RE = re.compile(r"\b\w+n['%s]t\b|\b(?:it|that|there|what|who|here|he|she|they|we|you|i|let)['%s](?:s|re|ve|ll|d|m)\b"
                             % (RSQ, RSQ), re.I)
@@ -222,6 +231,26 @@ def read_doc(path: Path) -> Doc:
             doc.header_note.append(j)
             j += 1
     return doc
+
+
+def rsdc_terms(doc: Doc) -> set[str]:
+    """The terms an RSDC defines: the bold term that opens each list item of its 2.1 Terminology and
+    2.2 Artifact Types, in lowercase and with a leading "the" dropped; none when the file has not both."""
+    found = {m.group(1) for i in doc.headings if (m := SECTION_RE.match(doc.lines[i].strip()))}
+    if found != set(RSDC_SECTIONS):
+        return set()
+    terms, inside = set(), False
+    for i, line in enumerate(doc.lines):
+        if i in doc.fenced:
+            continue
+        if i in doc.headings and line.startswith('## '):
+            inside = bool(SECTION_RE.match(line.strip()))
+            continue
+        if inside and (m := TERM_ITEM_RE.match(line)):
+            term = re.sub(r'^the\s+', '', m.group(1).strip().strip('`').lower())
+            if term and '{' not in term:
+                terms.add(term)
+    return terms
 
 
 def header_quote(lines: list[str], start: int) -> list[int]:
@@ -451,7 +480,8 @@ def word_count(text: str) -> int:
 
 
 class Vocabulary:
-    def __init__(self, data: dict, technical: set[str], custom: dict | None = None, spelling: dict | None = None):
+    def __init__(self, data: dict, technical: set[str], custom: dict | None = None, spelling: dict | None = None,
+                 terms: set[str] | None = None):
         # A project-approved word is approved as the dictionary's words are.
         self.custom = custom or {'approved': {}, 'forms': {}}
         self.spelling = (spelling or {}).get('forms', {})
@@ -462,6 +492,8 @@ class Vocabulary:
         self.phrases = sorted({w for w in [*self.approved, *self.forms] if ' ' in w}, key=len, reverse=True)
         self.bad_phrases = sorted((w for w in self.unapproved if ' ' in w), key=len, reverse=True)
         self.technical = {t.lower() for t in technical}
+        self.terms = {t.lower() for t in terms or ()} - self.technical   # an RSDC's own nouns
+        self.known_nouns = self.technical | self.terms
 
     def is_instruction(self, sentence: str) -> bool:
         words = re.findall(r"[A-Za-z][A-Za-z'\-]*", quotes_and_parens(mask(LABEL_RE.sub('', sentence.strip()))))
@@ -477,14 +509,14 @@ class Vocabulary:
 
     def known(self, word: str) -> bool:
         w = word.lower()
-        if w in self.approved or w in self.forms or w in NUMBER_WORDS or w in self.technical:
+        if w in self.approved or w in self.forms or w in NUMBER_WORDS or w in self.known_nouns:
             return True
         for stem in (w[:-1] if w.endswith('s') else None, w[:-2] if w.endswith('es') else None,
                      w[:-3] + 'y' if w.endswith('ies') else None):
-            if stem and ((stem in self.approved and 'n' in self.approved[stem]) or stem in self.technical):
+            if stem and ((stem in self.approved and 'n' in self.approved[stem]) or stem in self.known_nouns):
                 return True
         # the forms of a technical verb: parse, parses, parsed
-        return any(stem in self.technical for stem in (w[:-1], w[:-2]) if w.endswith(('d', 'ed')) and stem)
+        return any(stem in self.known_nouns for stem in (w[:-1], w[:-2]) if w.endswith(('d', 'ed')) and stem)
 
     def unapproved_technical(self) -> tuple[list[dict], list[str]]:
         """The technical words that the dictionary lists as unapproved and that no project-approved word
@@ -508,7 +540,7 @@ class Vocabulary:
         """The word in lowercase when the US spelling list names it and the header note does not keep it."""
         w = word.lower()
         hit = self.spelling.get(w)
-        if not hit or w in self.technical or hit[1] in self.technical:
+        if not hit or w in self.known_nouns or hit[1] in self.known_nouns:
             return None
         return w
 
@@ -532,6 +564,8 @@ class Vocabulary:
         text = unquote(mask(text))                   # the words in parentheses are checked too
         text = LATIN_RE.sub(' ', text)               # GR-6 reports these, not the dictionary
         text = re.sub(r'\b(?:CODE|LINK|MATH|QUOTE)\b', ' ', text)
+        for phrase in sorted((t for t in self.terms if ' ' in t), key=len, reverse=True):
+            text = re.sub(rf"\b{re.escape(phrase)}(?:['{RSQ}]s)?\b", ' ', text, flags=re.I)   # a term and its 's
         for phrase in [t for t in self.technical if ' ' in t] + self.phrases:
             text = re.sub(rf'\b{re.escape(phrase)}\b', ' ', text, flags=re.I)
         out = []
@@ -945,6 +979,8 @@ def inventory(src: Doc, vocab: Vocabulary, data: dict) -> int:
               f'which the STE file copies unchanged: {kept_list(kept)}')
     if custom_note(p, vocab):
         print(f'[INFO] {custom_note(p, vocab)}')
+    if vocab.terms:
+        print(f'[INFO] terms of the RSDC taken as technical words ({len(vocab.terms)}): {", ".join(sorted(vocab.terms))}')
     share = cjk_share(p)
     verdict = 'NOT-ENGLISH' if share > NOT_ENGLISH_SHARE else 'SOURCE-FIRST' if kept else 'rewritable'
     print(f'CJK share of the prose: {share:.1%} - verdict: {verdict}')
@@ -960,6 +996,7 @@ def inventory(src: Doc, vocab: Vocabulary, data: dict) -> int:
         'old_placeholders': [{'text': t, 'line': ln} for t, ln in old],
         'tables': [{'line': t[0] + 1, 'columns': max(table_columns(src, t))} for t in src.tables],
         'header_quote': [{'line': i + 1, 'text': src.lines[i]} for i in src.header_quote],
+        'rsdc_terms': sorted(vocab.terms),
         'findings': findings_data(p, vocab),
         'british_spelling_in_kept_spans': kept,
         'verdict': verdict,
@@ -1046,6 +1083,8 @@ def check(src: Doc | None, ste: Doc, vocab: Vocabulary, spec: dict, data: dict) 
         note('INFO', f'technical words the dictionary approves anyway: {", ".join(approved)}')
     if custom_note(p, vocab):
         note('INFO', custom_note(p, vocab))
+    if vocab.terms:
+        note('INFO', f'terms of the RSDC taken as technical words ({len(vocab.terms)}): {", ".join(sorted(vocab.terms))}')
     share = cjk_share(p)
     if share > NOT_ENGLISH_SHARE:
         result(False, 'language', f'CJK share of the prose is {share:.1%}')
@@ -1058,6 +1097,7 @@ def check(src: Doc | None, ste: Doc, vocab: Vocabulary, spec: dict, data: dict) 
         'checks': checks,
         'notes': notes,
         'technical_words': sorted(vocab.technical),
+        'rsdc_terms': sorted(vocab.terms),
         'technical_words_unused': unused,
         'technical_words_approved_anyway': approved,
         'technical_words_unapproved': tech_nouns,
@@ -1136,10 +1176,11 @@ class Tee:
 
 def from_workspace(path: Path | None, workspace: str | None) -> Path | None:
     """An output path as given when it is absolute; a relative one under the workspace root, which
-    save_step.py's workspace_root finds - looked up only here, because it reads config.yaml with PyYAML."""
+    the workspace_root of common/scripts/save_step.py finds - looked up only here, because it reads config.yaml with PyYAML."""
     if path is None or path.is_absolute():
         return path
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))  # the step saver of common/scripts
         import save_step
     except ImportError as e:
         raise Fault(f'{path} is relative, and finding the workspace root needs PyYAML ({e}): '
@@ -1185,13 +1226,13 @@ def main() -> None:
         spelling = read_spelling(a.spelling) if a.spelling else None
         src = read_doc(a.src) if a.src else None
         if a.ste is None:
-            status = inventory(src, Vocabulary(dictionary, set(), custom, spelling), data)
+            status = inventory(src, Vocabulary(dictionary, set(), custom, spelling, rsdc_terms(src)), data)
         else:
             ste = read_doc(a.ste)
             tech_line = next((ste.lines[i] for i in ste.header_note if TECH_RE.match(ste.lines[i])), '')
             words = TECH_RE.match(tech_line)['words'] if tech_line else ''
             technical = {w.strip().strip('`*') for w in words.split(',') if w.strip()}
-            status = check(src, ste, Vocabulary(dictionary, technical, custom, spelling),
+            status = check(src, ste, Vocabulary(dictionary, technical, custom, spelling, rsdc_terms(ste)),
                            dictionary.get('spec', {}), data)
         if a.findings:
             data['dictionary'] = dictionary.get('spec', {})

@@ -1,7 +1,7 @@
 # Task 145 - 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷
 
 **Status**：
-- 完成——7 個缺陷都照表 2 改好，run 261119.4 重新檢查都沒有再出現；重新檢查找到的漏改（表 4）與缺口（表 5）也已補好，run 261119.8 與 261119.11 確認
+- 完成——7 個缺陷都照表 5 改好，run 261119.4 重新檢查都沒有再出現；重新檢查找到的漏改（表 3）與缺口（表 4）也已補好，run 261119.8 與 261119.11 確認
 
 **Goal**：
 - check-skill 不再漏判或誤判表 1 的 7 種情形：
@@ -45,13 +45,13 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
 
 ## 2. 結論
 
-- 7 個缺陷都照表 2 改了，每個缺陷一個 commit（Step 1 到 7）；缺陷 1 到 6 各在 CHANGES.md 加一條，缺陷 3 只少了一個誤報，不加。
-- check-skill run 261119.4 重新檢查，7 個缺陷都沒有再出現（表 3）；三個 skill 的 entry 只報告，沒有套用。
-- 重新檢查找到本 task 漏改的 6 處（表 4），已在一個 commit 補好；run 261119.8 以 check 1、4、6 檢查 check-skill，確認 run 261119.4 的 6.1、6.2 不再出現。
-- run 261119.8 又找到本 task 留下的 3 個缺口（表 5），已補好；run 261119.11 只做 check 6，確認 run 261119.8 的 6.2 不再出現，新報的圖例漏了 check 3 也已補上。
+- 7 個缺陷都照表 5 改了，每個缺陷一個 commit（Step 1 到 7）；缺陷 1 到 6 各在 CHANGES.md 加一條，缺陷 3 只少了一個誤報，不加。
+- check-skill run 261119.4 重新檢查，7 個缺陷都沒有再出現（表 2）；三個 skill 的 entry 只報告，沒有套用。
+- 重新檢查找到本 task 漏改的 6 處（表 3），已在一個 commit 補好；run 261119.8 以 check 1、4、6 檢查 check-skill，確認 run 261119.4 的 6.1、6.2 不再出現。
+- run 261119.8 又找到本 task 留下的 3 個缺口（表 4），已補好；run 261119.11 只做 check 6，確認 run 261119.8 的 6.2 不再出現，新報的圖例漏了 check 3 也已補上。
 - check-skill 還有幾項在本 task 之前就有的 finding，使用者決定只記下（見「不算知識」），留給套用 check-skill 的 entry 時處理。
 
-**表 3：check-skill run 261119.4 重新檢查的結果**
+**表 2：check-skill run 261119.4 重新檢查的結果**
 
 | Skill | Verdict | 表 1 的 7 個缺陷 |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
 | check-skill | ❌ 6 個 issue、1 個 recommendation | 1、4、5、6、7 不再出現，有驗到；2 驗到 Obey 行指名的檔；3 以 c4 的 facts 驗到 |
 | gen-skill | ❌ 7 個 issue、1 個 recommendation | 1、2 不再出現，有驗到，包括交出工作的 chinese skill；3 到 7 沒有例子可驗 |
 
-**表 4：重新檢查找到本 task 漏改的地方**
+**表 3：重新檢查找到本 task 漏改的地方**
 
 | # | 在哪裡 | 漏改 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
 | 5 | 判準 1.4 的例子 | 寫 c4 的 Steps 1 and 2 遵循 modeling rules，實際是 Step 1 到 4 |
 | 6 | `working_dir.configuration_lines` | 只給 Working Dir 那一行，說內容的續行不在 fact 裡，判準 1.15 只看 fact 會漏 |
 
-**表 5：run 261119.8 找到本 task 留下的缺口**
+**表 4：run 261119.8 找到本 task 留下的缺口**
 
 | # | 在哪裡 | 缺口 |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
 
 ### 使用者的回答
 
-**表 2：7 個缺陷的修法**
+**表 5：7 個缺陷的修法**
 
 | 缺陷 | 決定 |
 | --- | --- |
@@ -171,7 +171,7 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
   - 每個缺陷一個問題與一個 step，最後一個 step 重新檢查。
 - 規劃
   - 收集「要收集的資料」的 4 項。
-  - 使用者在三輪提問定下 7 個缺陷的修法（表 2）；缺陷 1 由使用者提出改用 MUST FOLLOW 的 Obey 行。
+  - 使用者在三輪提問定下 7 個缺陷的修法（表 5）；缺陷 1 由使用者提出改用 MUST FOLLOW 的 Obey 行。
   - Status 改成進行中。
 - Step 1
   - 判準 1.4：規則適用於整次執行的 reference 要有 Obey 行；判準 4.4：`# MUST FOLLOW` 重述 reference 的規則也是副本。
@@ -203,16 +203,16 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
   - 判準 1.13 與 SKILL.md 的 Step 2 跟著改；twin 照 chinese run 261119.47 與 261119.48 改；CHANGES.md 加一條。
   - 寫 CHANGES.md 時發現它變成 0 byte，從 HEAD 還原後再加。
 - Step 8
-  - check-skill run 261119.4 以 6 個 check 重新檢查 c4、check-skill 與 gen-skill，共 30 個 entry（表 3）。
+  - check-skill run 261119.4 以 6 個 check 重新檢查 c4、check-skill 與 gen-skill，共 30 個 entry（表 2）。
   - 表 1 的 7 個缺陷都沒有再出現。
-  - 找到本 task 漏改的 6 處（表 4），以及新的 checker 缺陷。
+  - 找到本 task 漏改的 6 處（表 3），以及新的 checker 缺陷。
   - c4 的 subagent 指出判準 1.4 的例子不準，查過屬實。
 - 補改
-  - 照使用者兩輪的回答補表 4 的 6 處：Dataflow、Step 3 表、判準 1.4 的例子、`configuration_lines` 的 `continuation`。
+  - 照使用者兩輪的回答補表 3 的 6 處：Dataflow、Step 3 表、判準 1.4 的例子、`configuration_lines` 的 `continuation`。
   - 3 份 twin 照 chinese run 261119.61 到 261119.63 改。
-  - run 261119.8 只做 check 1、4、6：261119.4 的 6.1 與 6.2 不再出現；新報的問題中有 3 個缺口是本 task 留下的（表 5）。
+  - run 261119.8 只做 check 1、4、6：261119.4 的 6.1 與 6.2 不再出現；新報的問題中有 3 個缺口是本 task 留下的（表 4）。
 - 補缺口
-  - 照使用者兩輪的回答補表 5 的 3 個缺口：Dataflow 的 FOLLOWED 節點、Step 3 表的 check 4 與 check 1 列、Files Each Step Uses 拆成兩行。
+  - 照使用者兩輪的回答補表 4 的 3 個缺口：Dataflow 的 FOLLOWED 節點、Step 3 表的 check 4 與 check 1 列、Files Each Step Uses 拆成兩行。
   - 2 份 twin 照 chinese run 261119.68、261119.69 與 261119.72 改；CHANGES.md 不記。
   - run 261119.11 只做 check 6：261119.8 的 6.2 不再出現；新報的圖例漏了 check 3，已補上。
 - 結案
@@ -220,10 +220,21 @@ checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，�
 
 #### 當天成果
 
-- 狀態：完成——7 個缺陷都照表 2 改好，run 261119.4 重新檢查都沒有再出現；重新檢查找到的漏改（表 4）與缺口（表 5）也已補好，run 261119.8 與 261119.11 確認
-- 7 個 checker 缺陷都照表 2 修好，每個缺陷一個 commit（`cfc998a` 到 `9c44d86`）：
+- 狀態：完成——7 個缺陷都照表 5 改好，run 261119.4 重新檢查都沒有再出現；重新檢查找到的漏改（表 3）與缺口（表 4）也已補好，run 261119.8 與 261119.11 確認
+- 7 個 checker 缺陷都照表 5 修好，每個缺陷一個 commit（`cfc998a` 到 `9c44d86`）：
   - checking-criteria.md 的判準 1.4、4.4、4.3、1.19、1.15、1.11 與 1.13。
   - `scan_skill.py` 的 `QUOTED`、`script_step_references()`、`scripted rule`、`other_header_quotes()` 與 `configuration_lines` 的 `continuation`。
   - check-skill 的 SKILL.md、README 與它們的 twin 跟著改；CHANGES.md 除了缺陷 3 都有記錄。
-- 重新檢查找到的漏改（表 4，`35a175e`）與缺口（表 5，`f28d417`）都補好。
+- 重新檢查找到的漏改（表 3，`35a175e`）與缺口（表 4，`f28d417`）都補好。
 - check-skill run 261119.4、261119.8 與 261119.11 確認表 1 的缺陷不再出現；結案是 `8eaaccc`。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——7 個缺陷都照表 5 改好，run 261119.4 重新檢查都沒有再出現；重新檢查找到的漏改（表 3）與缺口（表 4）也已補好，run 261119.8 與 261119.11 確認

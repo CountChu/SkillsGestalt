@@ -122,7 +122,8 @@ check-skill 的 item 格式與 check-rsdc 相同（direct fix：Problem → Fix�
 - 第一次真的用審核頁
   - check-skill run 261115.8 以改過的 check-skill 檢查它自己，第一次真的用 8792 的審核頁：2 個 issue（3.1 description 寫成 every file、4.1 Temp Dir 沒有定義）與 2 個 recommendation（1.1 Review Builder 與 Review Server 的說明寫在 CONFIGURATION、4.2 Step 4 重述會繼續運作）；使用者在頁面上全部選套用，回 `apply` 後 Step 6 以 `selections` 讀到 `fix 1.1, 3.1, 4.1, 4.2` 並套用，Skills Dashboard 標 needs check。
 - 列出 twin 的行號
-  - 使用者要求審核頁每個行號旁也列出 twin 的對應行，例如 SKILL.md:15 (SKILL-tw.md:19)：check-skill 與 check-rsdc 的 `make_review.py` 都改成以「同一個標題下、相同距離」對應行號，twin 的 description（folded block）往下一行；點任一個連結時，兩欄各自標出自己的那一行。check-skill run 261115.8 與 check-rsdc run 261115.5 的頁面已重建，保留了既有的選擇。
+  - 使用者要求審核頁每個行號旁也列出 twin 的對應行，例如 SKILL.md:15 (SKILL-tw.md:19)：check-skill 與 check-rsdc 的 `make_review.py` 都改成以「同一個標題下、相同距離」對應行號，twin 的 description（folded block）往下一行；點任一個連結時，兩欄各自標出自己的那一行。
+    check-skill run 261115.8 與 check-rsdc run 261115.5 的頁面已重建，保留了既有的選擇。
 - 結案
   - check-skill run 261115.9 重新檢查 check-skill，六項全 ✅；task 完成。
 

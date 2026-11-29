@@ -1,7 +1,8 @@
 # Task 85 - 讓 Forge 像使用 skill 一樣使用本 agency 的 chore，以 {agencies.X} 定位
 
 **Status**：
-- 完成——2026-10-30 [chore-rules.md](../skill-groups/common/rules/chore-rules.md) 與中文版加上「使用檔」的規則與 `agencies` 設定；[[keep-english]] 不再綁定本 agency，報告搬到 `checkpoints/chores/keep-english/`；`check_chores.py` 與 `gen_claude_md.py` 不必改。各 Forge 改用 Chore 2，在它們自己的 tasks 做。
+- 完成——2026-10-30 [chore-rules.md](../skill-groups/common/rules/chore-rules.md) 與中文版加上「使用檔」的規則與 `agencies` 設定；[[keep-english]] 不再綁定本 agency，報告搬到 `checkpoints/chores/keep-english/`；`check_chores.py` 與 `gen_claude_md.py` 不必改。
+  各 Forge 改用 Chore 2，在它們自己的 tasks 做。
 
 **Goal**：
 - 讓 Forge 像使用 skill 一樣使用本 agency 的 chore：定義只有一份，在擁有它的 agency；執行狀態留在執行的 agency。
@@ -115,10 +116,13 @@
 ### 做法
 
 - ✅ Step 1 - [chore-rules.md](../skill-groups/common/rules/chore-rules.md) 與中文版：加上使用別的 agency 的 chore 的規則、`agencies` 設定、定義與執行狀態各放哪裡、摘要表那一列的寫法。
-- ⊘ Step 2 - `check_chores.py`：接受 `Chore N @ <agency>` 的列，以 `agencies` 找到那個檔。（改用使用檔，這一項取消）
-- ⊘ Step 3 - `gen_claude_md.py`：支援 `{agencies.X}`，並把 `keepEnglishChore: Chore N @ <agency>` 換成連到 `{agencies.<agency>}/chores/Chore%20N.md` 的相對連結；沒有 `@` 時照舊連到本 agency。（改用使用檔，這一項取消）
+- ⊘ Step 2 - `check_chores.py`：接受 `Chore N @ <agency>` 的列，以 `agencies` 找到那個檔。
+  （改用使用檔，這一項取消）
+- ⊘ Step 3 - `gen_claude_md.py`：支援 `{agencies.X}`，並把 `keepEnglishChore: Chore N @ <agency>` 換成連到 `{agencies.<agency>}/chores/Chore%20N.md` 的相對連結；沒有 `@` 時照舊連到本 agency。
+  （改用使用檔，這一項取消）
 - ✅ Step 4 - [[keep-english]]：路徑改寫 `{skillGroups.common}`，報告目錄改成中性的名稱，「3. 怎麼做」的 commit 做法改成不帶本 agency 的編號與 task；舊的報告搬到新的目錄或在執行紀錄註明。
-- ⊘ Step 5 - 重新產生本 agency 的 CLAUDE.md，跑 `--check`。（gen_claude_md.py 沒改，不必重新產生）
+- ⊘ Step 5 - 重新產生本 agency 的 CLAUDE.md，跑 `--check`。
+  （gen_claude_md.py 沒改，不必重新產生）
 
 ## 5. 驗證
 

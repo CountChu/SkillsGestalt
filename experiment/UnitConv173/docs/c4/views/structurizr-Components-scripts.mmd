@@ -1,0 +1,23 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: UnitConv173 - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 3 ["UnitConv173"]
+      style 3 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 9 ["Python scripts"]
+        style 9 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        10("<div style='font-weight: bold'>Convert</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Answers one units or convert<br />request from stdin with JSON<br />on stdout.</div>")
+        style 10 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request to the Python<br />kernel.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    6-. "<div>Starts the kernel for each<br />request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->10
+
+  end

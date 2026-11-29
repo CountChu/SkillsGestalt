@@ -64,7 +64,7 @@
 
 ## 4. 要做的
 
-### 開始做時決定的（2026-10-31）
+### 開始做時決定的
 
 - 通知的方式：一份變更紀錄 `CHANGES.md`，加上一個給 Forge 做的 chore；不在 commit 主旨加註，也不在各 Forge 開 task。
 - 「會影響 Forge」：Forge 必須做點什麼，或它的檢查會從 PASS 變成 FAIL；只改措辭的不記。
@@ -110,6 +110,17 @@
 - 改連結
   - 連結的目標從 `CLAUDE-local.md`、`CLAUDE-tmp.md`、`gen_claude_md.py` 改成改名後的 `AGENTS-local.md`、`AGENTS-tmp.md`、`gen_agents_md.py`，字句沒有改（[[Task 97.2]]）。
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-31 會影響 Forge 的改動記在 [CHANGES.md](../skill-groups/common/CHANGES.md)，Forge 以 chore [[follow-gestalt]] 處理；寫條目的規則在本 repo 的 CLAUDE-local.md；Task 82 到 88 的改動補記成第一批條目。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉一個 topic 標題裡的日期，日期已在 day section 的標題裡（[[Task 158.4]]）。
 
 #### 當天成果
 

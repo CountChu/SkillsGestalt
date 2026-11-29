@@ -208,7 +208,8 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
   - 使用者照建議決定：表 5 全修，compile-skill 4.1 選 (a)；表 6 另開新 task；先 commit checker 的修正，Step 6 修完並 commit 後結案；commit 掃描器、準則、SKILL.md、README、三份 twin 與 CHANGES.md。
   - 結案：照 Step 6 修好表 5 的 5 個 item，見表 7；表 6 另開 [[Task 117]]；Skills Dashboard 上三個 skill 標著 needs check。
 - 改名
-  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 106 改成 Task 116；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。在這之前的 commit 以 `task 106:` 開頭。
+  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 106 改成 Task 116；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
+    在這之前的 commit 以 `task 106:` 開頭。
 
 #### 當天成果
 

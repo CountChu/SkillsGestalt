@@ -127,6 +127,8 @@
 - run 261117.11 的 4.1 讓使用者問：`<check>.<n>` 還能叫什麼。
   下表是候選詞：中欄是這個詞在兩個 skill 裡已有的用法（skill 指 check-skill/SKILL.md，rsdc 指 check-rsdc/SKILL.md），右欄是拿它稱呼 item 時會寫出的句子。
 
+**表 1：稱呼 item 的候選詞**
+
 | 詞 | 已有的用法 | 拿來稱呼 item |
 | --- | --- | --- |
 | item（現名） | rsdc:57「one entry of the report with a number, `<check>.<n>`」 | rsdc:398 已把清單的一行也叫 item：「in short items, one on each line」；rsdc:400「an item that is below a different item」 |
@@ -164,6 +166,8 @@
   - check-rsdc 的 review page 照 check-skill 的樣式顯示 severity，標題不再帶括號。
   - 和 entry 改名一起做，CHANGES.md 只加一則；改完 Task 137 才完成。
 - 其他撞名先記下，還沒決定要不要改（skill 指 check-skill/SKILL.md，rsdc 指 check-rsdc/SKILL.md）：
+
+**表 2：其他撞名**
 
 | 詞 | term 的用法 | 另一種用法 |
 | --- | --- | --- |
@@ -291,7 +295,8 @@
 - ✅ Step 13 - 和 entry 改名一起做，照「使用者的 note 改為 comment」一節的決定：glossary 加 **comment**，status file 的 `note` 改為 `comment`，兩支 make_review.py 與 review_server.js 跟著改，placeholder 改為「Comment (optional)」，check-rsdc 的 Technical words 用 comment 取代 note 並跑 check_ste.py。
 - ✅ Step 14 - 和 entry 改名一起做，照「line reference 不改名，修 check-rsdc 的 builder」一節的決定：check-rsdc 的 make_review.py 對不是 `{{en:N}}` 或 `{{tw:N}}` 的 `{{…}}` 報 FAIL，說明、README 與 SKILL.md 的 Exit 1 跟著改，用複本驗證。
 - ✅ Step 15 - 和 entry 改名一起做，照「check-rsdc 的 standard 改為 RSDC Standard」一節的決定：check-rsdc 的 SKILL.md、twin、README 與 scripts 裡指 RSDC-Standard.md 的 standard 改為 **RSDC Standard**（rsdc:177 不改），Technical words 加上 RSDC Standard。
-- ⊘ Step 16 - 逐一決定「severity 與 type」一節表中其他撞名要不要改；不影響 Task 137 何時完成。（交給 [[Task 139]]）
+- ⊘ Step 16 - 逐一決定「severity 與 type」一節表中其他撞名要不要改；不影響 Task 137 何時完成。
+  （交給 [[Task 139]]）
 
 ## 5. 驗證
 
@@ -378,6 +383,17 @@
 
 - 跟上 Task 146
   - run 261117.11 的 5.1 (a) 留給之後的那一項，由 [[Task 146]] 做完：`check_rsdc.py` 加了 `--work-dir`，C4 model 的 export 寫進 caller 的 Working Dir，不再用 `tempfile`。
+
+#### 當天成果
+
+- 狀態：完成——兩個 skill 的報告以中文為主並寫成條列，兩次 `/check-skill` 的 run 都已套用；item 改名為 entry，嚴重度叫 severity、拿掉 `type`，Recommended 改為 Best option，使用者的 note 改為 comment，check-rsdc 的 builder 擋下錯誤的 line reference，standard 改為 RSDC Standard。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 2 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

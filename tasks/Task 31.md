@@ -62,9 +62,11 @@
 
 ### 收集的資料
 
-**檔案（2026-10-12）**
+**檔案**
 
 `.github/common` 底下、不含 `skills/` 的 11 份原檔；括號裡是行數，2026-10-12 第 2.1 步時重新量過。
+
+**表 1：11 份原檔與它們的版本**
 
 | 資料夾 | 原檔 | 中文版 | STE 草稿 | STE 草稿中文版 |
 |---|---|---|---|---|
@@ -80,7 +82,7 @@
 | templates | [README-tmp.md](../skill-groups/common/templates/README-tmp.md)（172） | [README-tmp-tw.md](../skill-groups/common/templates/README-tmp-tw.md)（172） | `README-tmp-ste.md`（196，2026-10-19 已取代原檔） | `README-tmp-ste-tw.md`（196，2026-10-19 已取代中文版） |
 | templates | [SKILL-tmp.md](../skill-groups/common/templates/SKILL-tmp.md)（161） | [SKILL-tmp-tw.md](../skill-groups/common/templates/SKILL-tmp-tw.md)（164） | `SKILL-tmp-ste.md`（202，2026-10-19 已取代原檔） | `SKILL-tmp-ste-tw.md`（205，2026-10-19 已取代中文版） |
 
-**已決定（2026-10-12）**
+**已決定**
 
 提出時問了 12 個問題，兩次改寫範圍時又問了 16 個，決定如下：
 
@@ -500,6 +502,18 @@ flag 原本也要加，但它在 DFD-ste、RSDC-Standard-ste 是 DFD 的旗形�
 
 - 改連結
   - [[Task 100.4]] 刪掉 scratch-rules.md 與 report-yaml-rules.md，本檔連到它們的連結改成純文字的檔名。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13：11 份原檔的 STE 草稿與草稿中文版都已產生，可以交給 [[Task 32]] 審核：DFD 與 RSDC-Standard 的草稿改好（`c508e40`），report-yaml-rules（`2828bd5`）、scratch-rules（`1ac3459`）、skill-writing（`85d6cd3`）、tools（`fcc9ff4`）、report-md-rules（`7f3614d`）、md-style（`15aae9d`）、tw-keep-english（`dd12730`）、SKILL-tmp（`cbf93d6`）與 README-tmp（`692b3ef`）的草稿與草稿中文版寫好；[[Task 33]] 已從原檔拿掉指向中文版的那一句（2026-10-12），原本沒有中文版的 4 份，[[Task 34]] 已寫出中文版（2026-10-12）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 2 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

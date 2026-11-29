@@ -5,9 +5,498 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-11-29
+
+- **新的 `locate.py` 以名稱找 skill 與 chore；AGENTS.md 拿掉 skill 表**（Task 181）：
+  [locate.py](scripts/locate.py) 與 rule doc [locate.md](scripts/locate.md) 及中文版：依 `skillGroups` 的順序找 `skills/<name>/SKILL.md`，再找本 workspace 的 `chores/<name>.md`，再找 `agencies` 裡不是私有、而且本 workspace 的 chore 摘要表有文字列的 chore；同名時 skill 優先；印一行或 `--json`，找不到時以 1 結束；`test_locate.py` 有 15 個 case。
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Skills 一節拿掉 skill 表，改成跑 `locate.py`，Chores 一節也指向它；開頭「加減 skill 後跑 `gen_config.py`」那一行拿掉；`gen_agents_md.py` 不再產生 `{skillGroupRoots}`。
+  hook 的規則 6 改名為 AGENTS.md Is Not Stale，加減 `SKILL.md` 不再觸發它。
+  [gen-skill](skills/gen-skill/SKILL.md) 的 Step 7 改成跑 `locate.py` 確認新 skill；imp-app 複製 playwright-cli 之後不必再跑 `gen_config.py`。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重新產生 AGENTS.md，它的 Skills 一節改成跑 `locate.py`。
+  - Forge 的 `AGENTS.shared.md` 若提到 skill 表，改成指向 `locate.py`。
+  - 加或刪 Forge 自己的 skill 時，不必再重產 AGENTS.md。
+  - 記錄 gen-skill 的 SKILL.md、hooks.md 或 checking-criteria.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **asd-ste 的 Step 7 只重記本 workspace 的依賴方**（Task 62.7）：
+  [asd-ste](skills/asd-ste/SKILL.md) 的 SKILL pair：Step 7 以 STE 版取代原檔之後，`draft.py dependents` 只給 `--root .` 與本 workspace 的 `skillGroups` 根目錄，不再問還有哪些 workspace 用這個 skill group。
+  原檔在 common 裡時，Step 7 叫人在 commit 加一筆 CHANGES.md，請每個 Forge 讀過改動，在自己的依賴方重記它。
+  SkillsGestalt 的 chore rerecord-ste-custom 的第 1 步也只給 `--root .`。
+  Forge 要做的：
+  - 跑 asd-ste 的 Step 7 時，只重記自己的依賴方；Gestalt 的檔被取代時，照這裡的條目，以 follow-gestalt 重記。
+  - 記錄 asd-ste 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **AGENTS-tmp 刪掉別處已說的行**（Task 180）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 刪掉開頭的三行（給 agent 的指示、script 做出這個檔、`CLAUDE.md` 只有 `@AGENTS.md`），template 的路徑移到「To change a rule for each agency」一句；刪掉「The command first makes the `config.yaml`…」與「Do not change the `config.yaml`…」兩行，它們已在 `config.yaml` 的第一行與 File Names 一節；刪掉 Skills 一節的「The `SKILL.md` of a skill does not refer to its `README.md`…」，它在 `skill-writing.md` 與 `lint_skill.py` 的 rule 8；「Do not run the checks of the hooks before a commit」改成點名 `hooks.py`。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，重寫 `AGENTS.md`；不跑時，hook 的規則 6 說 `AGENTS.md` 已經 stale。
+  - 記錄 AGENTS-tmp.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **`check_change_tree.py` 也認得帶括號說明的根**（Task 158.19）：
+  [check_change_tree.py](scripts/check_change_tree.py) 認根之前先去掉路徑後面的括號說明，與 ⇄ 那一行一樣；[check_change_tree.md](scripts/check_change_tree.md) 與中文版的規則 4 寫出這一點，`test_check_change_tree.py` 多兩個案例。
+  asd-ste 與 compile-skill 的 7 個這種根底下有 8 行 ⇄，以前不查，現在 commit 改到根而沒改它的 ⇄ 時會報 WARN。
+  Forge 要做的：
+  - Forge 自己的 skill 的 README 若有帶括號說明的根，commit 時開始會報 WARN；根的路徑不在 repository 裡時，規則 3 報 FAIL，照訊息改路徑。
+  - 記錄 check_change_tree.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **不在 commit 前試跑 hook 的檢查，一律用 `commit_own.py`；它不 commit 別的 session 在中途 stage 的檔**（Task 158.18）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的「Work Branch and Commits」加幾句：commit 前不跑 hook 的檢查，不用 `git add`、`git commit` 或自己的 script，被擋時 index 是空的、改完再跑 `commit_own.py`；AGENTS 給的檢查指令讀 working tree，可能報出別的 session 的改動，hook 只查 stage 的檔。
+  [commit_own.py](scripts/commit_own.py) 在 `git commit` 前再取一次 staged 的路徑，有不是自己的就停在規則 5；[commit_own.md](scripts/commit_own.md) 與中文版寫出這一點，`test_hooks.py` 多一個案例。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，讓 `AGENTS.md` 有這幾句。
+  - 記錄 AGENTS-tmp.md 或 commit_own.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **spike 的後續問題接在同一個 spike 後面**：
+  [spike-rules.md](rules/spike-rules.md) 與中文版的 Numbers 一節加三句：同一個主題的下一個問題，接在同一個 spike 的後面；先用一行粗體寫出問題，再寫答案；不同主題的問題，開一個新的 spike。
+  Forge 要做的：
+  - 寫 spike 時照這個做法。
+  - 記錄 spike-rules.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **script 已查的規則在 md 只留一行，指向它的檢查**（Task 158.17）：
+  盤點表表 12 的 34 列：[AGENTS-tmp.md](templates/AGENTS-tmp.md)、task-rules、chore-rules、run-data-rules、skill-writing 與中文版，以及 9 個 skill 的 SKILL pair，各加一行指向查它的 hook 規則或 rule doc 的規則，和 rule doc 重複的原因刪掉。
+  rule doc 沒有的原因搬進 Cause：[hooks.md](hooks/hooks.md) 規則 8、[check_rsdc.md](scripts/check_rsdc.md) 規則 1、3、7、15、[lint_skill.md](skills/check-skill/scripts/lint_skill.md) 規則 7，與 imp-app、imp-home 的 `gate.md` 規則 1；檢查本身沒有改。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，讓 `AGENTS.md` 有新的說法。
+  - 記錄這些檔的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **spike 也可以回答問題**：
+  [spike-rules.md](rules/spike-rules.md) 與中文版的開頭加一句：spike 也可以回答一個問題；Numbers 一節加一句：回答問題的 spike 先寫答案。
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Spikes 一節也加一句，形式改成「試作或問題需要的形式」。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，重寫 `AGENTS.md`；不跑時，hook 的規則 6 說 `AGENTS.md` 過期。
+  - 記錄 spike-rules.md 或 AGENTS-tmp.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **spike 拿掉四個欄位，`check_spikes.py` 與 hook 的規則 17 刪掉**（Task 179）：
+  `check_spikes.py`、`check_spikes.md` 與中文版、`test_check_spikes.py` 刪掉；[hooks.md](hooks/hooks.md) 與中文版、`hooks.py` 拿掉規則 17，規則 1 照舊認得 `spike {yymmdd}.{N}: ` 開頭的 commit。
+  [new_spike.py](scripts/new_spike.py) 只取號、寫標題，不寫四個欄位，也不再有 `--try`；`new_spike.md` 與中文版、`test_new_spike.py` 跟著改。
+  [spike-rules.md](rules/spike-rules.md) 與中文版拿掉「The Section of a Spike」與「Check」兩節：spike 寫在標題下面，形式由試作決定；[AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Spikes 一節只給 `new_spike.py` 的指令。
+  Forge 要做的：
+  - 呼叫 `check_spikes.py` 的地方拿掉；commit spike 檔時，hook 不再檢查它的內容。
+  - 呼叫 `new_spike.py --try` 的地方拿掉 `--try`；spike 的內容寫在標題下面。
+  - 跑 `gen_config.py`，重寫 `AGENTS.md`。
+
+- **AGENTS-tmp 與各 skill 改說法：檢查與 hook 先講，rule doc 改規則時才讀；Obey run-data-rules 拆成 step saver 一行**（Task 158 的 Step 7）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Markdown 一段改成一行一句、hook 的規則 14 查；task、chore、spike 三段先寫產生檔的 script、檢查與 hook 的規則，再 follow 那份 rules 給檢查沒查的規則；指名 `hooks.md` 的句子改成 `pre-commit` 與 `commit-msg` hook 跑 `hooks.py`，task-rules、chore-rules、spike-rules 與中文版也是。
+  18 個 skill 與 [SKILL-tmp.md](templates/SKILL-tmp.md) 的 MUST FOLLOW：「Obey run-data-rules.md for the Run Number, …」拆成「The **step saver** … as save_step.md tells」與「Obey run-data-rules.md for the Working Dir of a run」；沒有 Working Dir 的 skill 只留 step saver 那一行。
+  [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的規則 14 也看指名 `save_step.md` 的那一行，規則 15 改成看 CONFIGURATION 有沒有 **Run record**；`lint_skill.md` 與中文版跟著改。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，讓 `AGENTS.md` 有新的說法。
+  - Forge 自己的 skill，MUST FOLLOW 有「Obey run-data-rules.md for the Run Number …」時照上面拆開；`lint_skill.py` 的規則 15 現在看 CONFIGURATION 的 **Run record**，沒叫 `save_step.py` 的 skill 會 FAIL。
+  - 記錄 AGENTS-tmp.md、task-rules.md、chore-rules.md、spike-rules.md、lint_skill.md 或 SKILL-tmp.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **新增 spike：先試作、立刻看 feedback 的短動作，每天一個檔，編號 `{yymmdd}.{N}`**（Task 178）：
+  [spike-rules.md](rules/spike-rules.md) 與中文版：spike 不必屬於 task，可以用 skill，也可以不用；每天一個檔 `spikes/{yymmdd}.md`，每次一節 `## {yymmdd}.{N} - <標題>`，四個欄位「試什麼」、「結果」、「結論」、「用到」；在 scratchpad 或複本上試，結果對了才由 task 的 Step 改真的檔。
+  [new_spike.py](scripts/new_spike.py) 取號（先 fetch `origin`，取當天最大的號加 1，以 lock file 讓一次只有一個 session 寫）並加上那一節；[check_spikes.py](scripts/check_spikes.py) 查 6 條規則；兩支都有 rule doc、中文版與 test。
+  [hooks.md](hooks/hooks.md) 與中文版、`hooks.py`：規則 1 接受主旨 `spike {yymmdd}.{N}: `，那一節要在 staged 的檔裡，commit 只能含 `spikesDir` 的檔；新的規則 17 在 commit 改到 `spikesDir` 時跑 `check_spikes.py --index`。
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 加 Spikes 一節，Replies 的結尾清單也列 spike；`gen_agents_md.py` 認得 `{spikesDir}`，預設 `spikes`；[config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 加一行註解。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，讓 `AGENTS.md` 有 Spikes 一節；不跑時，hook 的規則 6 說 `AGENTS.md` 過期。
+  - 不必先建 `spikes/`：第一次跑 `new_spike.py` 時它會建。
+  - 想把 spike 放在別處時，在 `config.local.yaml` 或 `config.shared.yaml` 設 `spikesDir`。
+- **hook 的規則 16 跑改到的 common script 的 test；rule doc 的開頭一致；imp-app 的 test runner 改名**（Task 158.13）：
+  [hooks.py](hooks/hooks.py) 的 pre-commit 加規則 16：commit 改到 `scripts/X.py`、`X.md` 或 `X-tw.md` 時跑 `scripts/test_X.py`，改到 `hooks/` 或 `commit_own` 時跑 `hooks/test_hooks.py`，test 給出 FAIL 就擋；[hooks.md](hooks/hooks.md) 與中文版寫出它。
+  10 份 rule doc 與 [glossary.md](references/glossary.md) 拿掉「或執行 check-skill skill 時」才讀；`run_tests.md` 規則 3 的原因指名 hook 的規則 12；`scripts/replace_task_boxes.py` 刪掉。
+  imp-app 的 `scripts/run_tests.py` 改名成 [run_app_tests.py](skills/imp-app/scripts/run_app_tests.py)，SKILL pair 與 README pair 跟著改。
+  Forge 要做的：
+  - 不用改檔；hook 用的是 SkillsGestalt 的 `hooks.py`，規則 16 只在 `common` 在 repository 裡時跑。
+  - 記錄 glossary.md、hooks.md 或這 10 份 rule doc 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **step saver 有 `--append` 與 `--next-k`；imp-app 的 lifecycle record 由 `lifecycle.py` 寫**（Task 158.16）：
+  [save_step.py](scripts/save_step.py) 的 `--append key=value` 保留已有的 step file，把 JSON 值加在那個 key 的 list 最後，同一個 key 可給多次；`--next-k <pattern>` 與 `--run` 一起給、不給 `--step`，印出 Working Dir 裡下一個 `{K}`，不寫檔；[save_step.md](scripts/save_step.md) 與中文版加規則 9 與 10。
+  imp-app 新增 [lifecycle.py](skills/imp-app/scripts/lifecycle.py) 與 rule doc `lifecycle.md`：每個 command 以它在 `.imp-app.json` 加一筆並設定 phase；imp-app 的 SKILL pair 不再用 `--no-step-file`，會增長的 step file 用 `--append`，agent 自己數的 `{K}` 改用 `--next-k`；README pair 跟著改。
+  Forge 要做的：
+  - 不用改檔；Forge 用的是 SkillsGestalt 的 `common`，下一次跑 imp-app 就照新的 SKILL.md。
+  - 舊的 `.imp-app.json` 與 step file 照舊能讀：`lifecycle.py` 只在 `history` 後面加，不改其他 key。
+- **AGENTS-tmp.md 的 twins 一節指向 hook 的規則；chinese 的 MUST FOLLOW 指向 Step 3 的檢查**（Task 158.8）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的「繁體中文 twins」一節多兩句：hook 的規則 13 要 twin 有 chinese 的 run，規則 12 比對 skill 的 twin，規則 15 比對其他 twin，英文檔改了而 twin 沒改時給 warning。
+  [chinese](skills/chinese/SKILL.md) 的 SKILL pair：frontmatter、斷行、標點與空白四條規則縮短說明，寫出 Step 3 的 `check_parity.py` 擋下或報出哪些錯。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重新產生 AGENTS.md。
+  - 記錄 chinese 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **`check_tasks.py` 與 `check_chores.py` 也查中文 template 的 keep-English 譯法**（Task 158.8）：
+  `common` skill group 在 workspace 裡時，[check_tasks.py](scripts/check_tasks.py) 的規則 17 也查 `templates/Task-tmp.md`、`templates/forge/Task-1-tmp.md` 與 `templates/forge/task-summary-tmp.md`，[check_chores.py](scripts/check_chores.py) 的規則 19 也查 `templates/forge/chore-summary-tmp.md` 與 `templates/forge/chores/` 的三個 template；Flagged 的譯法是 FAIL，跟 task 檔與 chore 檔一樣。
+  這樣 template 裡的譯法在 SkillsGestalt 就會被擋下，不會等到 Forge 複製之後才擋，如 Task 176 的 `pull-forge-tmp.md`。
+  [check_tasks.md](scripts/check_tasks.md)、[check_chores.md](scripts/check_chores.md) 與中文版寫出這一點，`test_check_tasks.py` 多 3 個 case。
+  Forge 要做的：
+  - 不用做事；Forge 的 `common` 不在它的 workspace 裡，這兩條規則不查 template。
+  - 記錄 check_tasks.md 或 check_chores.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **commit-msg 的規則 15：skill 以外的英文檔與 twin 一起改；規則 12 的 parity 帶 `--keep`**（Task 158.8）：
+  [hooks.py](hooks/hooks.py) 的規則 15 只看不在 skill 目錄裡的 Markdown：暫存的 `X.md` 在 index 裡有 `X-tw.md`、而 twin 沒有暫存，是 WARN，commit message 的 `No twin change: <twin> - <cause>` 行豁免；暫存的 twin 跑 `check_parity.py --keep`，結束碼 1 是 FAIL；只改檔頭引用區的 twin 不檢查。
+  [hooks.md](hooks/hooks.md) 與中文版寫出規則 15，`test_hooks.py` 有 50 個 case。
+  [run_skill_checks.py](scripts/run_skill_checks.py) 的規則 2 對 skill 目錄裡的 twin 帶 `--keep`，`check_parity.py` 有 `[WARN]` 時給 WARN；[run_skill_checks.md](scripts/run_skill_checks.md) 與中文版寫出這一點。
+  Forge 要做的：
+  - 不用做事；hook 用的是 SkillsGestalt 的 `hooks.py`。
+  - commit 改到 skill 以外有 twin 的英文檔時，同一個 commit 經 chinese skill 改 twin；不必改 twin 時加 `No twin change:` 行。
+  - 規則 12 會開始報 keep-English 與沒加粗的 glossary term 的 WARN：讀過，需要時經 chinese skill 改。
+  - 記錄 hooks.md 或 run_skill_checks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **imp-app 不寫 MD report，每個 app 的歷史改成 `docs/History.md`**（Task 162）：
+  [imp-app](skills/imp-app/SKILL.md) 的 SKILL pair 拿掉 MD report 與 `reportDir`；**prompt log** 改成 `{appDir}\docs\History.md`，除了 `start` 之外每個 command 追加一筆，標題是 `## {n} {command} - run {yymmdd}.{N}, {yyyy-mm-dd}`。
+  `test` 與 `deploy` 也寫一筆；「test、start 與 deploy 不改 app dir」改成「不改 code file 與 app document」；第一筆之前的文字當文字讀；skill 不 commit 它，結尾提醒使用者。
+  [resolve_session.py](skills/imp-app/scripts/resolve_session.py) 不再印 `mdReport`，也沒有 `--report-dir`；README pair 的表、DFD 與相依樹跟著改；[gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 的例子路徑改成 `History.md`。
+  Forge 要做的：
+  - 每個 app 的 `docs/Prompts.md` 手動改名成 `docs/History.md`，在原本的內容之上加一行 `## Before History.md`，舊內容不轉換格式；imp-app 不自己搬。
+  - `report/imp-app/` 裡舊的 MD report 不再更新，可以留著，也可以刪掉。
+  - 傳 `--report-dir` 給 `resolve_session.py` 的地方，拿掉它。
+  - 記錄 imp-app 或 gen-rsdc-app 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **`check_rsdc.py` 的規則 9 對 inline code 也改成單向計數**（Task 158.8）：
+  [check_rsdc.py](scripts/check_rsdc.py) 的 `--tw`：twin 的一節少了英文那一節的某個 inline code，或多出英文沒有的 inline code，才是 FAIL；同一個 inline code 寫得比英文多次不再是 FAIL，跟 chinese 的 `check_parity.py` 一樣。
+  章節引用仍要兩邊相同。
+  [check_rsdc.md](scripts/check_rsdc.md) 與中文版的規則 9 寫出這個例外，`test_check_rsdc.py` 多兩個 case。
+  Forge 要做的：
+  - 不用做事；RSDC pair 只會少報 FAIL。
+  - 記錄 `check_rsdc.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **hook 的規則 14：commit 的 Markdown 檔要合 md-style**（Task 158.10）：
+  新的 [check_md_style.py](scripts/check_md_style.py) 與 `test_check_md_style.py`；[md-style.md](rules/md-style.md) 與中文版加「Checks of check_md_style.py」一節，7 條：clean mode 的 `reformat_md.py` 不改這份檔、`*` 清單、heading 的 `**` 與 `1\.`、匯出檔的 citation marker（FAIL），不必要的跳脫、不在 fenced block 的 directory tree（WARN），沒有 frontmatter 的 twin 句子一對一（FAIL）。
+  [hooks.md](hooks/hooks.md) 與中文版、`hooks.py` 的 pre-commit 加規則 14：commit 新增或修改 Markdown 檔時跑 `check_md_style.py --index`；`skill-groups/external/` 與 `archived/` 不查。
+  `reformat_md.py` 不再把 `**X**：` 開頭的欄位行接到上一行；`check_tasks.py` 的規則 21 接受「當天摘要」子項目的續行；SkillsGestalt 的 89 份 Markdown 已 reformat。
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 在「follow md-style.md」後加一句，說規則 14 查它。
+  Forge 要做的：
+  - 跑 `python <common>/scripts/gen_config.py`，讓 `AGENTS.md` 有這一句。
+  - 跑 `python <common>/scripts/check_md_style.py --all`；有 FAIL 的檔，以 `python <common>/skills/reformat-md/scripts/reformat_md.py --mode clean <檔>`（一對檔加 `--twin`）改好再 commit，不然改到它的 commit 被規則 14 擋下。
+  - 記錄 md-style.md、hooks.md、AGENTS-tmp.md、`check_tasks.md` 或 reformat-md 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **chinese 的 `check_parity.py` 多三項檢查，inline-code span 改成單向計數**（Task 158.8）：
+  [check_parity.py](skills/chinese/scripts/check_parity.py)：有 frontmatter 的 twin，`description` 不寫成 `description: >-` 就是 FAIL，template 的 placeholder 除外；表格列以外，半形的 `,`、`;`、`:`、`?`、`!` 緊貼中文字，以及同一段落在兩個中文字之間斷行，都是 WARN；inline-code span 改成單向計數：twin 次數少於來源檔，或來源檔沒有的 span 才是 FAIL，中文重複一個名稱不再算錯。
+  新的 `test_check_parity.py` 有 13 個 case，`run_skill_checks.py chinese` 會跑它；[chinese](skills/chinese/SKILL.md) 的 SKILL pair 寫出這幾項，README pair 以它取代手動測試。
+  Forge 要做的：
+  - Forge 自己的 twin 跑一次 `check_parity.py`：`description` 不是 `>-` 的 SKILL twin 會從 PASS 變成 FAIL，經 chinese skill 改成 folded block；新的 WARN 照 chinese 的 MUST FOLLOW 改。
+  - 記錄 chinese 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **task-rules.md 拿掉 `check_tasks.py` 已擋的格式規則，只留一行指向 rule doc**（Task 158.12）：
+  [task-rules.md](rules/task-rules.md) 與中文版：子 task 的檔名與標題、摘要檔的節與表的格式、七個章、`[ ]` 的寫法、當天摘要的格式、表的粗體行與 commit 主旨的格式，各改成一行指向 [check_tasks.md](scripts/check_tasks.md) 的規則編號；agent 要做的動作，例如維護三張表、換圖示、重寫過完的一天，各留一句。
+  從 317 行、約 5,621 token 縮到 274 行、約 4,690 token。
+  Forge 要做的：
+  - 記錄 task-rules.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **run data 的形狀搬進 save_step.md；run-data-rules.md 與 skill-writing.md 拿掉程式已擋的細節**（Task 158.12）：
+  [save_step.md](scripts/save_step.md) 與中文版加「The Shape of the Run Data」一節：Run Number 的格式、step file 的名稱與內容、run record 的路徑與欄位、時間格式、`stopped_at` 怎麼寫；八條規則改放在「The Rules」一節，編號不變。
+  [run-data-rules.md](rules/run-data-rules.md) 與中文版：這些形狀各改成一句指向 save_step.md；script 的暫存目錄與 root 改成一句指向 [lint_skill.md](skills/check-skill/scripts/lint_skill.md) 的規則 3、4；Working Dir 的選擇指向規則 2；「Working Dir 不在就建立」拿掉，step saver 會建立。
+  約 3,284 token 縮到約 2,626 token。
+  [skill-writing.md](rules/skill-writing.md) 與中文版：不用 LLM 與單一 agent 的工具名，各指向 lint_skill.md 的規則 10、11。
+  Forge 要做的：
+  - 記錄 run-data-rules.md、skill-writing.md 或 save_step.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記；引用 run record 欄位的地方，改指 save_step.md。
+
+### 2026-11-28
+
+- **hook 的規則 13：改到 twin 的 commit 要有 chinese 的 run**（Task 158.15）：
+  [hooks.md](hooks/hooks.md) 與中文版、`hooks.py` 的 commit-msg 加規則 13：commit 裡新增或修改的每份 `-tw.md`，要有一次 `completed` 的 chinese run 的 prompt 指名它的 source file，而且這次 run 不早於 twin 的最後一次 commit；commit message 的 `No chinese run: <twin 的路徑> - <原因>` 讓那份 twin 通過。
+  [gen-skill](skills/gen-skill/SKILL.md) 的「絕不手寫 TW twins」縮成一行，指向這條規則。
+  Forge 要做的：
+  - Forge 自己的 twin：以 chinese skill 改它，或在 commit message 為每份 twin 寫一行 `No chinese run: <路徑> - <原因>`，例如一次性 script 改了許多 twin 時；不然 commit 被擋下。
+  - chinese 的 run record 在 git 忽略的 `database/skill-runs/chinese/`，所以規則只認這台電腦上的 run。
+  - 記錄 hooks.md 或 gen-skill 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **共用的 step saver `save_step.py` 取號、寫 step file 與 run record，`lint_skill.py` 的 rule 15 要 skill 跑它**（Task 158.9）：
+  asd-ste 的 `save_step.py` 搬到 [scripts/save_step.py](scripts/save_step.py)，有 rule doc [save_step.md](scripts/save_step.md) 與中文版、`test_save_step.py`：`--skill` 指名 skill，`--new-run` 取號並寫出 run record，`--run --step` 存 step；Working Dir 照 skill 的 `SKILL.md` 決定，沒有 Working Dir 的 skill 只更新 run record；`--in-run` 給在別的 skill 的 run 裡執行的 skill 用；不合 8 條規則就 `[FAIL] rule N`，以 2 結束。
+  common 的 19 個 skill 的 Step 0 以它取號，每個 step 以它更新 run record；imp-app 的 `resolve_session.py` 以它取號，imp-app 以 `--no-step-file` 跑它。
+  [run-data-rules.md](rules/run-data-rules.md)、[SKILL-tmp.md](templates/SKILL-tmp.md) 與中文版寫明 step saver；[lint_skill.md](skills/check-skill/scripts/lint_skill.md) 加 rule 15：Obey run-data-rules.md 的 skill，`SKILL.md` 要指名 `save_step.py`。
+  Forge 要做的：
+  - Forge 自己的 skill：Step 0 以 `python <common>/scripts/save_step.py --skill <skill> --new-run --prompt ... --model ...` 取號，每個 step 以 `--run --step` 更新 run record；沒做時 `lint_skill.py` 的 rule 15 報 FAIL，hook 的規則 12 擋下改到它的 commit。
+  - 用過 asd-ste 的 `scripts/save_step.py` 的地方，改用 `common/scripts/save_step.py`，並加上 `--skill asd-ste`。
+  - 記錄 run-data-rules.md、SKILL-tmp.md、`lint_skill.md` 或改過的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **新的 `embed_views.py` 把 C4 的 view 原樣放進 RSDC；gen-rsdc-skill 與 gen-rsdc-app 用它**（Task 175）：
+  [embed_views.py](scripts/embed_views.py) 把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 換成 `views/structurizr-<key>.mmd` 的內容，不改一個字；某個 placeholder 沒有 view 檔或不在 mermaid block 裡時，什麼都不寫，以 1 結束；`test_embed_views.py` 有 7 個 case。
+  [gen-rsdc-skill](skills/gen-rsdc-skill/SKILL.md) 的 Step 7 與 [gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 的 Step 3 與中文版：寫 RSDC 時每個 mermaid block 只寫 `{VIEW:<key>}`，寫好之後跑 `embed_views.py`，不再手抄 view；兩個 skill 的 README pair 在相依樹、Files Each Step Uses 與檔頭引用區記下它。
+  Gen-rsdc-skill 的 Step 4 與 Step 6 也改了：component 取自 C4 model，一個可以執行幾個 stage；Step 6 也把 `workspace` 與 view 的標題改成 system name。
+  gen-rsdc-app 的 Step 2 多問 software system 的名稱，Step 4 寫 `englishFixes`。
+  Forge 要做的：
+  - 不用做事；下次跑這兩個 skill 時就用新的做法。
+  - 記錄這兩個 skill 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **兩份 RSDC template 補上試跑時不清楚的四處**（Task 175）：
+  [RSDC-Skill-System-tmp.md](skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與中文版：template 的連結緊接在 `> [[data-types]]` 之下、兩個 STE 連結之上，完成時也刪掉 `> Version:` 那一行，跟 app template 一樣；2.1 加 `{PERSON}` 一列；2.1 與 2.9 寫明程式用自己的位置時照實寫，並寫成 4.6 的 defect；2.6 寫明程式碼補上預設值時不加 Default 欄，預設值寫在 2.7，並寫成 4.6 的 defect。
+  [RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與中文版：2.1 加 `{PERSON}` 一列；2.6 加同樣的預設值說明。
+  Forge 要做的：
+  - 從這兩份 template 寫的 RSDC，`depends_on.py check` 會報 template 的 CHANGED：下一次跑 gen-rsdc-skill 或 gen-rsdc-app 時照新的 template 補上，再重記。
+- **clean-checkpoints 沒有 `tasksDir` 與 `taskSummary` 時用預設的位置**（Task 175）：
+  [clean_checkpoints.py](skills/clean-checkpoints/scripts/clean_checkpoints.py) 在 `config.yaml` 沒有這兩個 key 時，改用 `tasks` 與 `dashboard/task-summary.md`，跟 task-rules.md 與 `hooks.py` 一樣；以前它這時不看開著的 task，所以開著的 task 提到的 item 也會列成 clean item。
+  [clean-checkpoints](skills/clean-checkpoints/SKILL.md) 的 SKILL.md 寫明這兩個預設，也寫明檔案的 item 也比對不含副檔名的名稱，這是程式本來就做的。
+  Forge 要做的：
+  - 不用做事；沒設這兩個 key 的 Forge，下次跑 clean-checkpoints 時會保留開著的 task 提到的 item。
+  - 記錄 clean-checkpoints 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **hook 的規則 12 跳過沒有值的 skill group**（Task 158.5）：`skillGroups` 有一個沒有值的 skill group 時，例如照 [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 寫的空的 `external:`，[hooks.py](hooks/hooks.py) 的規則 12 以 `TypeError` 結束，每個 commit 都被擋下；現在跳過它。
+  [hooks.md](hooks/hooks.md) 與中文版的例外多一項，`test_hooks.py` 多一個 case。
+  Forge 要做的：被擋下的 commit 再 commit 一次；記錄 hooks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **`check_rsdc.py` 多了三條有編號的規則，gen-rsdc-app、imp-app、check-rsdc 與 imp-home 用上它們**（Task 158.7）：
+  [check_rsdc.py](scripts/check_rsdc.py) 與新的 rule doc [check_rsdc.md](scripts/check_rsdc.md) 及中文版：規則 1 `--forbid NAME`，可以給很多次，app 的 design pair 英文與 twin 有其中一個名稱就 FAIL，fence 與路徑裡的不算，別的 RSDC 只給 WARN；規則 2 `--record-hash` 與 `--verify-hash`，單獨執行，記下與比對 RSDC 和 twin 的 SHA-256；規則 3 有 `--skill` 時，SKILL.md 的程式檔名與 `--flag` 不在 RSDC 第 2 章就 WARN。
+  其他約 110 項檢查還沒有編號。
+  新的 `test_check_rsdc.py` 有 10 個例子。
+  [gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 與 [imp-app](skills/imp-app/SKILL.md) 的兩次呼叫加上 `--forbid` 名單；[check-rsdc](skills/check-rsdc/SKILL.md) 在 Step 1 記下 hash、Step 4 結束前比對；[imp-home](skills/imp-home/SKILL.md) 的 update 改完 target 的文件後，對 Home-RSDC pair 跑 `--tw --keep`，對 Wireframe pair 跑 `check_parity.py`；四個 skill 的 README 與中文版跟著改。
+  Forge 要做的：
+  - Forge 自己寫 app RSDC 的 skill，可以照樣給 `check_rsdc.py` 加 `--forbid` 名單：寫它的 skill、呼叫它的 skill 與工具；不要放 `c4`，「C4 model」是一般的詞。
+  - 記錄 check_rsdc.py、c4/SKILL.md 或 gen-rsdc-app/SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **run record 不再記每個 step 的時間，`prompt` 改成清單 `prompts`**（Task 169）：
+  [run-data-rules.md](rules/run-data-rules.md) 與中文版：run record 的欄位是 `skill`、`run`、`prompts`、`result`、`stopped_at` 與 `end`；`prompts` 每個 command 一項，有 `prompt`、`model` 與 `begin`，重新開始一次執行的 `run step N` 加一項；每個 step 結束時更新 run record，也就是重新寫出 `stopped_at`，最後一個 step 寫 `result: completed` 與 `end`；`steps` 清單與每個 step 的 `time` 拿掉，有 `prompt` 與 `steps` 的舊檔照原樣留著。
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 與中文版、common 的 19 個 skill 與 12 份中文版：「Add this step to the run record」改成「Update the run record」，Run record 的定義改成記下 prompt、AI model、時間與結果；README 與中文版跟著改。
+  asd-ste 的 `save_step.py` 不再收 `--title` 與 `--begin`，`--new-run` 要 `--model`，`--run` 帶 `--prompt` 與 `--model` 時加一項 `prompts`；imp-app 的 `resolve_session.py` 寫 `prompts: []`；`lint_skill.py` 的 rule 14 也擋 MUST FOLLOW 裡的 `` `prompts` `` 與 `time.begin`、`time.end`、`time.taken`。
+  Forge 要做的：
+  - Forge 自己的 skill：「Add this step to the run record」改成「Update the run record」，拿掉讀每個 step 時間的指示；寫 run record 的 script 照新的欄位寫。
+  - Forge 的 skill 的 MUST FOLLOW 若抄了每個 step 的時間或 `prompts`，`lint_skill.py` 的 rule 14 會報 FAIL：刪掉，只留 Obey 行。
+  - 舊的 run record 不用轉。
+  - 記錄 run-data-rules.md、SKILL-tmp.md、`lint_skill.md` 或改過的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **hook 的規則 1 接受 `agencies` 裡的 chore；pull-forge 的 template 改寫 step**（Task 176）：
+  [hooks.py](hooks/hooks.py) 的規則 1：`chore <name>: ` 的 `chores/<name>.md` 不在 index 裡時，如果 `config.yaml` 的 `agencies` 恰好有一個 agency 有這個檔、檔裡沒有 `**Private**：` 行，而且 index 裡的 chore 摘要表有一列以文字寫出 `<name>`，就放行；[hooks.md](hooks/hooks.md) 與中文版寫明這個例外，`test_hooks.py` 多了 4 個 case。
+  [pull-forge-tmp.md](templates/forge/chores/pull-forge-tmp.md) 第 27 與 42 行的「步驟」改成 step，`check_chores.py` 的規則 19 不再擋下從它複製的 chore。
+  Forge 要做的：
+  - 做 follow-gestalt、keep-english 等 SkillsGestalt 的 chore 之後，以 `chore <name>: ` commit；hook 用的是 SkillsGestalt 的 `hooks.py`，不用另外做事。
+  - 已從 template 複製 pull-forge 的 Forge，把自己 `chores/pull-forge.md` 的這兩處「步驟」改成 step，否則 `check_chores.py` 的規則 19 是 FAIL。
+  - 記錄 hooks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **README 開頭多一章 `# Overview`，check-skill 的判準 1.23 檢查它**（Task 157）：
+  [README-tmp.md](templates/README-tmp.md) 與中文版在三段說明之後、`# When the Skill Runs` 之前加 `# Overview`：一段短文說 skill 做什麼、何時用；一張 Step、Does、Reads、Writes 四欄的表，每個 step 一列，名稱與 SKILL.md 的標題相同；skill 目錄裡 step 使用的 script、reference 與 asset 的清單；最後一句指向 Step Purposes 與 Files Each Step Uses。
+  [gen-skill](skills/gen-skill/SKILL.md) 的 Step 5 與中文版照它寫新 skill 的 Overview；common 的 19 份 README 與 12 份 twin 都已補上。
+  [check-skill](skills/check-skill/SKILL.md) 的 `scan_skill.py` 多了 `readme_shape.overview` 這個 fact；[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版加了判準 1.23：表漏 step、名稱不符或順序錯是 issue，清單漏檔或列了不存在的檔是 recommendation；缺 `# Overview` 由判準 1.2 報 issue。
+  Forge 要做的：
+  - Forge 自己的每個 skill 的 README 與 twin 補上 `# Overview`，寫法照 README-tmp.md；沒有的話 check-skill 會報判準 1.2 的 issue。
+  - 記錄 README-tmp.md、gen-skill 的 SKILL.md 或 checking-criteria.md 的檔，`depends_on.py check` 會報 CHANGED：讀過、補好 Overview 後以 `depends_on.py record` 重記。
+- **check-skill 多了 `lint_skill.py`，`run_skill_checks.py` 加規則 7 跑它**（Task 158.2）：
+  新的 [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 與 rule doc [lint_skill.md](skills/check-skill/scripts/lint_skill.md) 及中文版，13 條規則：一個 Working Dir 或沒有、不用系統暫存目錄、不從自己的檔找 workspace root、刪掉自己的暫存目錄、`SKILL.md` 沒有寫死的 report 路徑與 scratchpad、有 README 與它的 twin、不用 LLM、不寫只有一個 agent 才有的 tool、commit 前先問使用者報 FAIL；往後引用與 README 沒寫到的寫檔報 WARN。
+  `--all` 不檢查 `external`。
+  [run_skill_checks.md](scripts/run_skill_checks.md) 與中文版加了規則 7：對每個 skill 跑 `lint_skill.py`，它的每個 FAIL 都是 FAIL，WARN 合成一行；所以 hook 的規則 12 在 commit 改到 skill 時也跑它。
+  check-skill 的 Step 2 把 `lint_skill.py` 的輸出存成 **lint file**，Step 3 照 [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 從它取得 finding；criteria 1.7、1.11、1.12、1.14、1.15、1.18、2.2、5.6、5.7 與 5.8 各加一行指向 lint，1.14 缺 README twin 從 recommendation 改成 issue，新的 1.22 是 commit 前要有 gate。
+  Forge 要做的：
+  - Forge 自己 repo 裡的 skill：`lint_skill.py` 報 FAIL 時，commit 會被擋下，照訊息的 `lint_skill.md rule N` 修好；先跑 `python <common>/skills/check-skill/scripts/lint_skill.py --all` 看有沒有要修的。
+  - 記錄 checking-criteria.md、run_skill_checks.md 或 hooks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **MUST FOLLOW 不再重述 run-data-rules.md，`lint_skill.py` 的規則 14 擋重述**（Task 158.2）：
+  asd-ste、ask-note、check-rsdc、check-wiki-doc、compile-skill、gen-skill、write-note 與 write-note-new-files 的 `SKILL.md` 與中文版，刪掉 Obey run-data-rules.md 那一行之後重述的 `result: stopped`、`stopped_at`、`result: completed` 與系統時鐘；skill 自己特有的規則留著。
+  [gen-skill](skills/gen-skill/SKILL.md) 與中文版寫明新 skill 不加這種條文；[lint_skill.md](skills/check-skill/scripts/lint_skill.md) 與中文版加了規則 14：`# MUST FOLLOW` 有 run-data-rules.md 的 Obey 行，又寫這些字就 FAIL，step 的內文不算。
+  Forge 要做的：
+  - Forge 自己的 skill 若在 MUST FOLLOW 重述這些規則，`lint_skill.py` 會報 FAIL，hook 的規則 12 也會擋下改到它的 commit：刪掉重述，只留 Obey 行。
+  - 記錄這 8 份 `SKILL.md` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **「改 skill 之前先讀 README」只留在 AGENTS-tmp.md，並指向兩個檢查**（Task 158.2）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Skills 一節寫明：`check_change_tree.py` 檢查一起要改的檔，hook 的規則 4 在每次 commit 執行它；改完跑 `run_skill_checks.py <skill>`，hook 的規則 12 在改到 skill 的 commit 也執行它；其他檢查，例如 `/check-skill`，自己做。
+  [skill-writing.md](rules/skill-writing.md) 與中文版刪掉同一條規則的第一條，做法沒變。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重新產生 AGENTS.md。
+  - 記錄 skill-writing.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **RSDC 不是 STE 時，`check_rsdc.py` 給 `[FAIL]`**（Task 141）：
+  [check_rsdc.py](scripts/check_rsdc.py) 的 `STE_FAILS` 改成 `True`：`--rsdc` 的 STE 檢查沒通過時，從 `[WARN]` 變成 `[FAIL]`，`check_rsdc.py` 以 1 結束。
+  [RSDC-Standard.md](references/RSDC-Standard.md) 與中文版的 261121 一節、[check-rsdc](skills/check-rsdc/SKILL.md) 的 SKILL.md 與中文版跟著改；SkillsGestalt 的 3 份 RSDC 已是 STE，MermaidView-RSDC 已刪掉。
+  [gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 與 [gen-rsdc-skill](skills/gen-rsdc-skill/SKILL.md) 的 STE 一步改成：STE 檢查必須通過，只有用字警告可以附原因留下；`steLeft` 只記用字警告。
+  [imp-app](skills/imp-app/SKILL.md) 的 doc 多一句：STE 檢查的 `[FAIL]` 也讓 RSDC Checker 失敗。
+  Forge 要做的：
+  - 自己的 RSDC 跑 check-rsdc 或 `check_rsdc.py --rsdc` 時，若它不是 STE，現在是 `[FAIL]`：以 asd-ste 把它改成 STE，或在 `check_rsdc.py` 把 `STE_FAILS` 暫時改回 `False`。
+  - 記錄 RSDC-Standard.md、兩份 template、`check_rsdc.py` 或 gen-rsdc-app 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED：讀過之後以 `depends_on.py record` 重記。
+
+- **hook 多了 pre-commit 的規則 12：commit 改到 skill 的檔，就跑那個 skill 的檢查**（Task 158.5）：
+  新的 [run_skill_checks.py](scripts/run_skill_checks.py) 與 rule doc [run_skill_checks.md](scripts/run_skill_checks.md) 及中文版，6 條規則：skill 在 skill group 裡、每個 `X-tw.md` 與 `X.md` 通過 `check_parity.py`、README 的 header quote 沒有改動、skill 的 test 通過、README 的 ` ```checks ` 區塊每個指令 exit 0、`check_change_tree.py` 沒有漏改的檔。
+  `--index` 檢查 commit 裡的檔，`--skip` 跳過指定的規則。
+  [hooks.md](hooks/hooks.md) 與中文版加了規則 12：commit 改到 repo 裡某個 skill group 的 skill 時，hook 執行 `run_skill_checks.py --index --skip 3,6`，FAIL 就擋下 commit；規則 3 與 6 由 hook 的規則 8 與 4 做。
+  新的 [run_tests.py](scripts/run_tests.py) 與 rule doc [run_tests.md](scripts/run_tests.md) 及中文版：跑 skill group 裡每個 `test_*.py` 與 `test_*.js`（用 `node`）。
+  rule doc 與 skill 的 script 有了 test script，放在被測的 script 旁邊；imp-home 的 `setup_target.py` 移到 `scripts/`。
+  [README-tmp.md](templates/README-tmp.md) 與中文版的「After a change」清單，`check_parity.py` 與 `depends_on.py check` 兩條縮成一行「`run_skill_checks.py {SKILL_NAME}`：沒有 `[FAIL]` 行，讀過每個 `[WARN]`」；common 的 19 份 README 與 twin 也照改，跑 test 的那幾條併進這一行，asd-ste 與 compile-skill 一行就能跑的指令搬進 ` ```checks ` 區塊。
+  Forge 要做的：
+  - Forge 自己的 skill group 若在它的 repo 裡，改到那裡的 skill 時，twin 沒過 `check_parity.py`、skill 的 test 失敗，或 checks 區塊的指令失敗，commit 會被擋下：照訊息的 `run_skill_checks.md rule N` 修好再 commit。
+  - 改完 skill 可以先跑 `python <common>/scripts/run_skill_checks.py <skill>`，不用等 commit。
+  - Forge 的 `common` 不在它的 repo 裡，規則 12 不檢查 `common` 的 skill。
+  - 記錄 README-tmp.md 的 README，`depends_on.py check` 會報 CHANGED：讀過之後，照樣把清單的標準幾條縮成那一行，再用 `depends_on.py record <README> --target <header quote 裡 README-tmp.md 那條連結的路徑>` 重記；只能由程式跑的指令可以寫進 checks 區塊。
+
+### 2026-11-27
+
+- **gen-rsdc-app、gen-rsdc-skill 與 imp-app 的 doc 用 STE 寫英文 RSDC**（Task 161.4）：
+  三個 skill 多一個 term **STE rules**，指 asd-ste 的 [ste-rules.md](skills/asd-ste/references/ste-rules.md)；MUST FOLLOW 規定英文 RSDC 用 STE 寫，原樣照抄 template 的行不動、連同它的用字警告，填了 placeholder 的行照 STE 寫、一行一句；`Technical words:` 行只列這份文件用到的字。
+  [gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 的 Step 3、[gen-rsdc-skill](skills/gen-rsdc-skill/SKILL.md) 的 Step 9 與 [imp-app](skills/imp-app/SKILL.md) 的 doc 讀 `check_rsdc.py` 的 STE 結果 `ste/<RSDC 名稱>.txt`：關掉 `[FAIL]`，未核准的字換成核准字或改寫句子，再跑到通過，留下的連同原因記成 `steLeft`；imp-app 的 doc 只修它寫的句子。
+  gen-rsdc-app 與 gen-rsdc-skill 也用 `depends_on.py record` 記下 `[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]`，每個連結一條指令；gen-rsdc-skill 的 Step 7 照 template 所說刪掉 `>` 的行，不再刪掉 STE 連結與 header note。
+  Forge 要做的：
+  - 記錄 gen-rsdc-app/SKILL.md、gen-rsdc-skill/SKILL.md、imp-app/SKILL.md 或 RSDC-Standard.md 的 README，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - 下一次 gen-rsdc-app、gen-rsdc-skill 或 imp-app 的 doc 寫出的英文 RSDC 是 STE；舊的 RSDC 在 `check_rsdc.py` 仍只是 STE 的 `[WARN]`，不擋 run。
+  - Forge 自己寫 RSDC 的 skill 可以照同樣的方式加上 STE rules。
+
+- **`check_tasks.py` 有了 rule doc，多了 7 條規則，keep-English 改成 FAIL**（Task 158.4）：
+  [check_tasks.md](scripts/check_tasks.md) 與中文版寫出 29 條規則，每條有原因、例外、對錯例子與訊息；[check_tasks.py](scripts/check_tasks.py) 每行輸出印 `rule N`。
+  新的規則：23 新 task 的號碼要大於 HEAD 與 `origin/main` 的最大號、24 `空號：` 行下面要有一句說明、25 不可留下 `Task-tmp.md` 的 placeholder、26 Status 的 `——` 之後要寫進度、27 `3. 規劃` 不可有括號裡的 date stamp，第 3 層以下的標題不可有日期、28 表格前要有 `**表 N：<name>**`，從 1 連號、不縮排、29 `6. 知識` 有 ✅ 的項目要有 link。
+  規則 17 的 keep-English 從 WARN 改成 FAIL；只有規則 18 還會報 WARN。
+  規則 25 認 `Task-tmp.md` 裡每一個 `{...}`，所以留下的 `{YYYY-MM-DD}` 與 `{尚未開始|進行中|完成|取消}` 也報 FAIL。
+  新的 [new_task.py](scripts/new_task.py) 與 rule doc [new_task.md](scripts/new_task.md)：先 fetch origin，取 `tasks/`、`origin/main` 與 `空號：` 行的最大號加 1（`--parent N` 取 N.M），從 `Task-tmp.md` 做出檔，填好號碼、標題、狀態、日期與 `--why` 的原因，路徑已經有檔就停下。
+  [check_chores.py](scripts/check_chores.py) 也有了 rule doc [check_chores.md](scripts/check_chores.md) 與中文版，20 條規則，每行輸出印 `rule N`；新的規則 19 對 chore 檔裡 keep-English 的 Flagged 譯法報 FAIL，規則 20 對 `-tw.md` 的 chore 檔報 FAIL。
+  [task-rules.md](rules/task-rules.md) 與 [chore-rules.md](rules/chore-rules.md) 及中文版寫明這兩種 FAIL。
+  [hooks.md](hooks/hooks.md) 與中文版加了 pre-commit 的規則 10 與 11：commit 改到 task 檔或 task 摘要時，hook 執行 `check_tasks.py --index`；改到 `chores/` 或 chore 摘要時，執行 `check_chores.py --index`，FAIL 就擋下 commit。
+  `--index` 讓兩支 script 從 git 的 index 讀檔，別的 session 沒 stage 的改動不算；路徑照 `config.yaml` 的 `tasksDir`、`taskSummary` 與 `choreSummary`。
+  Forge 要做的：跑一次 `check_tasks.py`，照每行的 `rule N` 與 rule doc 修好 `tasks/` 裡被擋下的檔，也跑一次 `check_chores.py`，把 chore 檔裡的譯法改回英文，例如補表格的名稱行、重編表號、拿掉 date stamp；改了別的 task 檔，就在那個檔的日誌記一筆。
+  - 記錄 task-rules.md 或 chore-rules.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - [task-rules.md](rules/task-rules.md) 的 Numbers、摘要表的格式、Template、表格、日期與 Check 一節，以及 [chore-rules.md](rules/chore-rules.md) 的 Check 一節縮短了，改成指向 `check_tasks.md`、`check_chores.md`、`new_task.py` 與 hook 的規則 10、11；做法沒變。
+    之後開新 task 用 `new_task.py`。
+
+- **imp-app、gen-rsdc-app、chinese 與 check-skill 補上 run 261127.1 記下的不清楚之處**（Task 174）：
+  [imp-app](skills/imp-app/SKILL.md) 的 vibe 在所有 requirement 做完後用 `run_tests.py` 跑一次 unit test，寫出 `unit-tests-{K}.json`，step file 記成 `unitTestsFile`；一個 test 都沒跑到也算沒做完。
+  app 的 `README.txt` 寫出 runner 的跑法：`python -m unittest discover -s tests -t .` 與逐檔的 `node --test tests/<檔>`，並說明 deploy 不送 `tests\`。
+  [code_hashes.py](skills/imp-app/scripts/code_hashes.py) 的 `--record` 只在每個 code file 都已 commit 時記下 commit，否則記 null 並寫 `commitNote`；這時 doc 的 `--diff` 不寫 diff，要整份讀每個改過的檔。
+  新的 `test_code_hashes.py` 有 7 個 case。
+  [gen-rsdc-app](skills/gen-rsdc-app/SKILL.md) 的 Step 4 在 chinese skill 結束後跑 `check_rsdc.py --tw --keep`，存成 `rsdc-check-tw.txt`；只有執行中的頁面能證明的 claim，除非 requirements record 引了有人在頁面上看到的內容，否則算 not verified。
+  gen-rsdc-app 與 imp-app 的 doc 都透過 chinese skill 關掉 twin 的 `[FAIL]`，不手改 twin：英文的錯改英文，翻譯的錯刪掉 twin 再跑一次。
+  [chinese](skills/chinese/SKILL.md) 的共用行照抄 template 的 twin，即使它翻掉了來源檔的 glossary term；這種用法的 `[WARN]` 不算不相符。
+  gen-rsdc-skill 的 SKILL-tw.md 有 3 行「組件」改回 component。
+  [check-skill](skills/check-skill/SKILL.md) 的 `scan_skill.py`：`assets/config.yaml` 也算 skill 自己的 config；受檢 skill 的 `assets/*-tmp.md` 標題算章名；句首的 Two 到 Ten 不算名稱的一部分。
+  Forge 要做的：
+  - 記錄 chinese/SKILL.md、gen-rsdc-app/SKILL.md 或 gen_config.py 的 README，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - imp-app 的 app：下一次 vibe 會多寫 `unit-tests-{K}.json`；`README.txt` 寫舊指令的，下一次 vibe 或 update 時改成新的跑法；reverse 或 doc 前先 commit 程式碼，lifecycle record 才記得下 commit。
+  - gen-rsdc-app 寫的 RSDC twin，下一次 run 會被 `--tw` 檢查，`[FAIL]` 照上面的方式關掉。
+  - 有 `assets/config.yaml` 或 `assets/*-tmp.md` 的 Forge skill，再跑一次 check-skill，原本的誤報會消失。
+
+- **git hook 檢查每個 commit，`commit_own.py` 只 commit 自己的改動**（Task 158.6）：
+  [hooks/](hooks/hooks.md) 有 `commit-msg` 與 `pre-commit` 兩個 hook，9 條規則寫在 [hooks.md](hooks/hooks.md) 與中文版：commit 的開頭要是 `task N: `、`task N.M: ` 或 `chore <name>: `，而且那個檔在 index 裡；不可有 `Co-Authored-By`；要在 `workBranch` 上、不在 `main`；加或刪 skill 之後 `AGENTS.md` 不可 stale；staged 的檔不可有看不見的字元（`U+3000` 除外）；這幾條擋下 commit。
+  改了 `common/` 而沒改本檔、header quote 是 CHANGED、行尾改了，只報 WARN；commit message 寫 `No Forge change: <cause>` 就不報第一種。
+  `commit-msg` 也執行 [check_change_tree.py](scripts/check_change_tree.py)（Task 158.1）。
+  [gen_config.py](scripts/gen_config.py) 最後把 `core.hooksPath` 設成 common 的 `hooks/`，`--check` 時沒設就 FAIL。
+  [commit_own.py](scripts/commit_own.py) 與它的 rule doc [commit_own.md](scripts/commit_own.md)：`--file` 給整個檔，`--edits` 給 HEAD 上的替換；index 不是空的、不在 `workBranch`、替換找不到一次就停下。
+  [scan_invisible.py](scripts/scan_invisible.py) 找看不見的字元。
+  [task-rules.md](rules/task-rules.md) 與 [chore-rules.md](rules/chore-rules.md) 及中文版的 Commits 一節縮成「用 `commit_own.py` commit」與「hook 檢查每個 commit」；[AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Co-Authored-By 兩行改成同樣的說法。
+  Forge 要做的：跑一次 `gen_config.py`，裝上 hook，並重新產生 `AGENTS.md`；之後 commit 的開頭都要寫 task 或 chore，Forge 的 `tasks/` 與 `chores/` 要有那個檔；workspace 根目錄要有含 PyYAML 的 `.venv`，否則 hook 擋下 commit；`AGENTS.shared.md` 可以照本 agency 加一句 `No Forge change:` 的說明。
+
+- **imp-app、c4、gen-rsdc-app、chinese 與 RSDC template 補上 run 261126.2 找到的 16 個不清楚之處**（Task 173）：
+  [imp-app](skills/imp-app/SKILL.md) 的 Prompts.md 一個 command 一筆，`step_1.yaml` 與 `step_3.yaml` 的 `requirement` 改成 `requirements` 清單；`history` 的 `at` 用 `date '+%Y-%m-%dT%H:%M:%S%z'` 的格式；ownership check 的 claim 是別的 skill 的 `config.yaml` 裡的 `appDir`。
+  imp-app 的 vibe 存 `vibe-{K}-probes.txt` 與 `vibe-{K}-server.log`，reverse 存 `reverse-{K}-{what}.yaml` 與 `reverse-{K}-server.log`，doc 的放進 `doc-{K}/`；拋棄式副本複製整個 app dir，只排除 `__pycache__\`；reverse 與 doc 提醒使用者把 pair 和 code 一起 commit。
+  [Wireframe-tmp.md](skills/imp-app/assets/Wireframe-tmp.md) 寫明瀏覽器自己發的 request（例如 `/favicon.ico`）不是頁面的缺陷，顯示錯的值以外的缺陷只留在 Wireframe。
+  [c4-modeling-rules.md](skills/c4/references/c4-modeling-rules.md) 的 action 多一個條件：server 呼叫或啟動另一個 container；[c4](skills/c4/SKILL.md) 在 C4 Dir 不存在時就建，併成同一個的 action 不寫進 `no_flow`。
+  [RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與中文版：Optional 的節沒有內容時保留標題、只寫 `The app has none.`，章號不往前補；2.6 的正文寫明缺 field 時給訊息、不補值；`> [[RSDC-App-tmp]]` 緊接在 `> [[data-types]]` 之下、兩個 STE 連結之上。
+  驗證 run 之後再補：imp-app 的 step file 寫出 reverse 與 doc 存的 snapshot 與 server log、一條 requirement 一項；[c4](skills/c4/SKILL.md) 的 `step_1.yaml` 加 `merged`；Wireframe 沒有缺陷時第 6 章只寫 `The page has no defect.`；RSDC twin 的 `The app has none.` 寫成「app 沒有這一項。」。
+  [chinese](skills/chinese/SKILL.md) 判 FULL 時只從 source 重建 twin；[run-data-rules.md](rules/run-data-rules.md) 加一條：沒有 Working Dir 的 skill 在別的 skill 的 run 中運作時，把要保留的檔放進那個 run 的 Working Dir。
+  Forge 要做的：
+  - 記錄 run-data-rules.md、chinese/SKILL.md、c4/SKILL.md 或 gen-rsdc-app/SKILL.md 的 README，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - 填好的 RSDC 記錄 `[[RSDC-App-tmp]]` 的會變成 CHANGED：下一次 doc 或 gen-rsdc-app 時，補回省略的 Optional 節並把章號改回 template 的，把 2.6 的兩句寫進正文，再重記。
+  - 已有的 C4 model，server 只啟動 kernel 的 action，下一次 `/c4` 會多出 dynamic view。
+  - imp-app 的 unit test 從 app config 讀 port，不寫死；Forge 的 app 裡寫死 port 的測試，在 update 的拋棄式副本上會失敗，下一次 update 時改掉。
+  - [tw-keep-english.md](references/tw-keep-english.md) 與中文版加上 component、guard 與 kernel（版本仍是 261127）；做 keep-english chore，中文版裡的「組件」「守衛」「內核」改回英文。
+
+- **gen-imp-app 搬到 `skill-groups/archived`**（Task 163）：gen-imp-app 不再是 `common` 的 skill，不能執行；`skill-groups/archived/` 不發佈。
+  它為每個 app 產生 owner skill 的做法，已由 [imp-app](skills/imp-app/SKILL.md) 涵蓋；兩個 workspace 都沒有它的 run record，而 `wikiDir` 改名之後，它在 Step 0 就停。
+  [gen-rsdc-app](skills/gen-rsdc-app/README.md) 的 README.md 與中文版不再把它列成使用 gen-rsdc-app 的 skill；Skills Dashboard 刪掉它的一列。
+  Forge 要做的：
+  - 執行 `gen_config.py` 更新 `AGENTS.md` 的 skill 表。
+  - 已產生的 owner skill（例如 InvestForge 的 `imp-inv-ctl`、`imp-inv-database`、`imp-inv-tech-rank`）照常可用：它們不用 gen-imp-app，也不用它的 `check_owner_skill.py`。
+  - 要為新的 app 寫程式，改用 imp-app；仍要用 gen-imp-app 的 Forge，把它的目錄從 `skill-groups/archived/skills/` 搬回自己的 skill group，先照 Task 165.2 改成 `{reportDir}` 與 `obsidian_link.py`，再以 check-skill 檢查。
+
+- **glossary 多兩個 term：rule doc 與 rule script；tw-keep-english.md 換成 261127 版**（Task 158）：[glossary.md](references/glossary.md) 與中文版在 chore 之後加上 **rule doc**（列出一組規則的 Markdown 檔，每條有編號、原因、例外與對錯例子；agent 只在改規則或 skill，或跑 check-skill 時讀）與 **rule script**（依 rule doc 的規則檢查或產生檔案的 script，錯誤訊息寫出規則編號、行號與修法）。
+  [tw-keep-english.md](references/tw-keep-english.md) 與中文版加上這兩列，Flagged 是「規則檔、規則文件」與「規則腳本、規則程式」；兩份的 Technical words 也加上這兩個 term。
+  這邊的稽核找到 4 份中文版、6 行用「規則檔」；`check_tasks.py` 在 25 份 task 檔找到 83 處。
+  Forge 要做的：做 keep-english chore；中文版與 task 檔裡指 rule doc 的「規則檔」，改成 rule doc；自己記錄 glossary.md 或 tw-keep-english.md 的檔會變成 CHANGED，讀過、確認仍成立後重記。
+
+- **知識庫的 skill 寫進共用的 LLM wiki：沒設 `llmWikiDir` 就拒跑，每一節寫 `Forge: <名稱>`，連結由 `obsidian_link.py` 算**（Task 165.3）：
+  `llmWikiDir` 是許多 Forge 共用的一個 Obsidian vault，例如 iCloud 的 `LlmWiki`；同一天的每日筆記、同一個標題的 topic 就合併，不分 Forge 的子目錄。
+  [write-note](skills/write-note/SKILL.md)、[write-note-new-files](skills/write-note-new-files/SKILL.md) 與 [write-topic](skills/write-topic/SKILL.md) 每一節的第一行寫 `Forge: <workspace 的資料夾名稱>`；write-note-new-files 每個 Forge 一天一個 New Notes 節；write-topic 請使用者把圖檔存成 `<Forge>-<名稱>`，同名不覆寫。
+  [ask-note](skills/ask-note/SKILL.md) 與 [check-wiki-doc](skills/check-wiki-doc/SKILL.md) 讀整個共用 vault；write-topic 與 ask-note 的連結改用 `obsidian_link.py`，common 不再有 `vaultName`；五個 skill 在沒有 `llmWikiDir` 時都拒跑。
+  [glossary.md](references/glossary.md) 的 wiki 改成多個 agency 共用的一個 vault。
+  Forge 要做的：
+  - `config.local.yaml` 的 `llmWikiDir` 設成共用的 vault；沒有這個 vault 的電腦，在 iCloud 的 Obsidian Documents 建 `LlmWiki/`，從 [templates/forge/obsidian/](templates/forge/obsidian/) 複製 `.obsidian/`，在 Obsidian 開一次；再跑 `gen_config.py`。
+  - 舊的知識庫資料（例如 InvLlmWiki 的 write-topic、plan、raw、config，LineForge 的 `wiki/`）要不要搬進共用 vault，由 Forge 自己決定；搬的話，同名的 topic 要合併，圖檔改名為 `<Forge>-<名稱>`。
+  - Forge 自己的 skill 寫知識庫的，也照這三條規則：寫進 `{llmWikiDir}`、每一節寫 `Forge: <名稱>`、連結用 `obsidian_link.py`。
+  - 記錄 SKILL-tmp.md 或 check-wiki-doc/SKILL.md 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+
+- **`wikiDir` 拆開：MD report 寫進 workspace 的 `reportDir`，`wikiDir` 改名為 `llmWikiDir`；Obsidian 連結由 `obsidian_link.py` 算**（Task 165.1、Task 165.2）：
+  新的 [obsidian_link.py](scripts/obsidian_link.py) 從檔往上找含有 `.obsidian` 的目錄當 vault，印出 `obsidian://` 連結；[run-data-rules.md](rules/run-data-rules.md) 寫明每個 workspace 的根目錄是 vault，git 保留 `.obsidian/`、只忽略 `workspace.json`。
+  `config.shared.yaml` 與 [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 多了 `reportDir: report`（從 workspace 根目錄起算，進 git），`wikiDir` 改名為 `llmWikiDir`。
+  [SKILL-tmp.md](templates/SKILL-tmp.md)、imp-app、imp-home、gen-rsdc-skill、gen-skill 與 [report-md-rules.md](rules/report-md-rules.md) 把 MD report 寫進 `{reportDir}\<skill>\`，連結改用 `obsidian_link.py`，不再有 `vaultName`；report 裡的連結只寫相對路徑。
+  check-skill 的 Skills Dashboard 改在 workspace 的 `dashboard/skills.md`，每列的連結改成從 `dashboard/` 起算的相對路徑；check 3 檢查 `reportDir` 與 `llmWikiDir`。
+  知識庫的 skill（ask-note、write-note、write-note-new-files、write-topic、check-wiki-doc）、`setup_forge.py`（`--wiki-dir` 改為 `--llm-wiki-dir`）、forge-setup.md 與 task-rules.md 只改名。
+  gen-imp-app 不改，由 Task 163 移到 archived。
+  Forge 要做的：
+  - `config.local.yaml` 的 `wikiDir:` 改成 `llmWikiDir:`；`config.shared.yaml` 照 config-forge-tmp.yaml 加 `reportDir: report`，`wikiDir: "{wikiDir}"` 改成 `llmWikiDir: "{llmWikiDir}"`，再跑 `gen_config.py`。
+  - common 的 skill（imp-app、imp-home、gen-imp-app、gen-rsdc-skill）留在 `wikiDir` 裡的舊 MD report，搬進 workspace 的 `report/<skill>/` 並 commit；裡面的 `file://` 與絕對路徑改成相對路徑。
+  - `wikiDir` 裡的 `dashboard/skills.md` 搬進 workspace 的 `dashboard/skills.md` 並 commit；每列的 `vscode://file/<絕對路徑>` 連結改成從 `dashboard/` 起算的相對路徑。
+  - Forge 自己的 skill 寫 MD report 的，改寫進 `{reportDir}\<skill>\`，連結用 `obsidian_link.py`；只讀寫知識庫的，`{wikiDir}` 改成 `{llmWikiDir}`。
+    InvestForge 的 12 個 skill（check-*、report-*、imp-inv-*、select-stocks）屬於這一項。
+  - 根目錄沒有 `.obsidian/` 或沒在 Obsidian 開過的，照 forge-setup.md 的 step 8 補上並開一次；`obsidian_link.py` 會對沒開過的 vault 給警告。
+  - 記錄 SKILL-tmp.md、run-data-rules.md、report-md-rules.md、`depends_on.py`、task-rules.md 或 tw-keep-english.md 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+
+### 2026-11-26
+
+- **imp-app run 261126.1 的不清楚之處寫清楚：imp-app、RSDC-App-tmp、Wireframe-tmp、c4 與 chinese**（Task 167）：
+  [imp-app](skills/imp-app/SKILL.md) 的 reverse 只寫 `Wireframe.md`，再以 chinese skill 寫 `Wireframe-tw.md`，parity 輸出存 `reverse-{K}-parity-wireframe.txt`；掃描頁面前以 `playwright-cli resize 1280 720` 固定視窗再讀回；update 照每一項 verification obligation 的 *Proven by* 重新證明，副本只改 app config 的 `port`；`history` 的欄位、`step_1.yaml` 的 `agreed` 寫明；[code_hashes.py](skills/imp-app/scripts/code_hashes.py) 在 git 一個改過的 code file 都沒有追蹤時不寫空的 `code-diff-{K}.txt`，`diffNote` 說明原因。
+  [RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與中文版多三處寫完就刪的 `>` 說明：`> Version:` 行也刪、一個 component 有多個檔時怎麼寫、handler 不讀 `mountedAt` 時怎麼寫；[Wireframe-tmp.md](skills/imp-app/assets/Wireframe-tmp.md) 說頁面沒有表格時第 2 章怎麼寫。
+  [c4](skills/c4/SKILL.md) 的 Step 5 以 `find` 刪舊的 `.mmd`，[c4-modeling-rules.md](skills/c4/references/c4-modeling-rules.md) 說兩個 control 併成一張 dynamic view 時怎麼命名；[chinese](skills/chinese/SKILL.md) 的 Step 4 在 git 忽略 source file 時也跳過 commit。
+  Forge 要做的：
+  - 記錄 chinese/SKILL.md、c4/SKILL.md 或 RSDC-App-tmp.md 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+  - 自己的 RSDC 若記錄了 RSDC-App-tmp.md，會報 CHANGED；template 只多了寫完就刪的說明，讀過之後重記。
+
+- **check-skill 的 check 1 多兩條 criterion：1.20 Steps and the scripts they run、1.21 Formats that a later check requires**（Task 171）：[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 比對 step 說 script 檢查、印出、exit 與寫出的，跟 script 實際做的；以及後面 step 的 script 要求的格式，寫檔的 step 有沒有交代。
+  [chinese](skills/chinese/SKILL.md) 照新條修了兩處：Step 3 的 shared line 只在 source 沒有 frontmatter 時檢查；Step 2 說章節引用也逐字照搬。
+  Forge 要做的：
+  - 對自己的 skill 重跑 `/check-skill`，1.20 或 1.21 報出的 entry 照選擇修。
+  - 記錄 chinese/SKILL.md 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+
+- **chinese 的三個 script 以 workspace root 解讀相對路徑；`# MUST FOLLOW` 改以一行 Obey 遵守 keep-English list**（Task 170）：[scan_md.py](skills/chinese/scripts/scan_md.py)、[check_parity.py](skills/chinese/scripts/check_parity.py) 與 [diff_md.py](skills/chinese/scripts/diff_md.py) 的相對路徑，改成相對於從目前目錄往上第一個有含 `skillGroups` 的 `config.yaml` 的目錄，如 [run-data-rules.md](rules/run-data-rules.md) 所說；絕對路徑照舊；在 macOS 與 Linux 上，路徑裡的 `\` 也當作分隔符號。
+  [chinese](skills/chinese/SKILL.md) 的 `# MUST FOLLOW` 不再自己寫一份清單的規則，改成一行 Obey [tw-keep-english.md](references/tw-keep-english.md)；**TW twin** 的定義加上「單獨的 twin 一律指 TW twin」；Step 2 改指向清單的「Adding a term」一節；重述 run-data-rules.md 的 `result: stopped` 那一行拿掉；README 的 Dataflow 多三個藍色箭頭。
+  Forge 要做的：
+  - 從 workspace root 執行這三個 script 的，結果不變，不必改；從別的目錄以相對路徑執行的，路徑改成相對於 workspace root。
+  - 記錄 chinese/SKILL.md 或 `diff_md.py` 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+
+- **`check_parity.py` 比對中文版的 `技術用字：` 行與英文版的 `Technical words:` 行**（Task 168）：[check_parity.py](skills/chinese/scripts/check_parity.py) 新增一項 FAIL：兩邊 fence 外的第一行，字、順序與大小寫都要相同，中文版以 `、` 分隔、以 `。` 結尾；只有一邊有這一行也是 FAIL。
+  [chinese](skills/chinese/SKILL.md) 的 Step 2 加上「照抄技術用字」，Step 3 的清單加上第 12 項；記錄 chinese/SKILL.md 的 README 會報 CHANGED。
+  Forge 要做的：
+  - 對每一份有 `技術用字：` 行的中文版跑 `check_parity.py`；FAIL 的，照英文版的 `Technical words:` 行改中文版那一行。
+  - 記錄 chinese/SKILL.md 的 README，`depends_on.py check` 會報 CHANGED，讀過之後重記。
+
+- **ste-custom.md 多 66 個專案核准字，各 STE 檔的 Technical words 拿掉已核准的字，不再單獨寫 model**（Task 161.6）：[ste-custom.md](skills/asd-ste/references/ste-custom.md) 與中文版收了 3 份以上 STE 檔列為 technical word 的 63 個字，例如 skill、template、commit、session、repository、chore、Forge、git，以及 C4 model 與 AI model；standard 也核准為名詞，fence 有 fenced 這個形式。
+  單獨的 model 一律寫成 C4 model 或 AI model：[README-tmp.md](templates/README-tmp.md) 與 [SKILL-tmp.md](templates/SKILL-tmp.md) 的 Run record 定義與 Dataflow 那一句改成「the time and the AI model of each step」「adds its time and its AI model」，common 的 skill 照抄的句子與中文版跟著改。
+  21 份 STE 檔的 `Technical words:` 行拿掉字典或 ste-custom.md 已核准的字與沒用到的字，中文版的 `技術用字：` 行跟著改；[task-rules.md](rules/task-rules.md) 一句 21 個字的指示句拆成兩句。
+  Forge 要做的：
+  - 記錄 ste-custom.md 的 STE 檔會報 CHANGED；照 ste-custom.md 的說明以 `draft.py recheck` 重新檢查並重記。
+    `Technical words:` 行列了這些新核准字的，可以拿掉；`check_ste.py` 以「approves anyway」的 INFO 列出它們。
+  - 記錄 RSDC-Standard.md、data-types.md、DFD.md、md-style.md、run-data-rules.md、skill-writing.md、task-rules.md、兩份 RSDC template 或 README-tmp.md、SKILL-tmp.md 的檔，`depends_on.py check` 會報 CHANGED；這些檔只改了 `Technical words:` 行、model 的寫法與 task-rules.md 那一句，讀過之後重記。
+  - 自己的 skill 若照抄了 Run record 的定義，可以把 model 改成 AI model；STE 檔若單獨寫 model，又沒有把 model 列為 technical word，`check_ste.py` 會報它不在字典裡。
+
+- **兩份 RSDC template 改成 STE，ste-custom.md 多 99 個專案核准字**（Task 161.3）：[RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與中文版由 asd-ste run 261121.1 的 STE 版取代，[RSDC-Skill-System-tmp.md](skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與中文版由 run 261126.1 的取代；header quote 宣告 `[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]`，header note 有 STE 的說明與 `Technical words:` 行，填好的 RSDC 保留這兩行；3.3 的粗體標題改成 `**Node serves and spawns, and Python decides.**`。
+  [ste-custom.md](skills/asd-ste/references/ste-custom.md) 多了 RSDC 常用的 99 個字，例如 app、file、path、table、user、command、token、workspace，以及 call、load、mount、print、serve 等動詞。
+  [check_rsdc.py](scripts/check_rsdc.py) 不把 template 的 STE header note 當作要刪的說明，也不要求 RSDC 保留兩個 STE 連結。
+  Forge 要做的：
+  - 自己的 RSDC 若記錄了兩份 template 之一，`depends_on.py check` 會報 CHANGED；RSDC 改成 STE 之後再重記。
+    在那之前，`check_rsdc.py` 對它的中文版會多一個共用句子的 `[WARN]`。
+  - 記錄 ste-custom.md 的 STE 檔會報 CHANGED；照 ste-custom.md 的說明以 `draft.py recheck` 重新檢查並重記。
+    `Technical words:` 行列了這些新核准字的，可以拿掉。
+
+- **`depends_on.py` 找不到 vault 時，改以 `--config` 的 skillGroups 找 `[[Name]]`**（Task 159）：以前一份文件往上都沒有 `.obsidian` 或 `.git` 時，[depends_on.py](scripts/depends_on.py) 的 `check` 與 `record` 直接報錯要求 `--root`，給了 `--config` 也不用。
+  現在它跳過 vault，到 `--config` 的每一個 skillGroups 根目錄找；兩邊都找不到時，`record` 報錯並說明要給 `--config` 或 `--root`，`check` 把那一項記成 MISSING 後繼續；給了 `--root` 時照舊只在那裡找。
+  在 vault 或 git 裡的文件結果不變：本 repo 91 份有記錄的 md 改前改後的 `check` 相同，只有記錄 `depends_on.py` 本身的 15 份 README 報 CHANGED，已重記。
+  Forge 要做的：記錄 `depends_on.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過改動後重記；原本要加 `--root` 才能記的情形，現在給 `--config` 就夠。
+
+- **imp-app 的 doc 看正在跑的頁面、用 chinese skill 寫兩個 twin，update 用 test runner 對副本跑 unit test**（Task 159）：[imp-app](skills/imp-app/SKILL.md) 有三處改了做法。
+  doc 的改動落在 wireframe pair 時，Step 7 照 Step 2 的掃描啟動 app、用 playwright-cli 看頁面，看完停掉 server；所以 Step 0 在 macOS 與 Linux 上的 doc 也檢查 playwright-cli，缺了就停下。
+  doc 改過的 design pair 與 wireframe pair 的繁體中文半邊，都由 chinese skill 翻譯並以 parity check 證明；imp-app 婉拒它提議的 commit，所以 twin 沒 commit 之前，下一次 doc 會整份重翻。
+  update 的 Step 3 以 `run_tests.py --app-dir <副本>` 對拋棄式副本跑全部的 unit test，不再只跑改過的檔的；探測的請求與回答存成 `update-{K}-probes.txt`，副本的伺服器輸出存成 `update-{K}-server.log`，`step_3.yaml` 多了 `unitTests` 與 `probeFiles`。
+  Forge 要做的：沒有要改的檔；跑 doc 的電腦要裝好 playwright-cli，否則 doc 會在 Step 0 停下。
+
+### 2026-11-25
+
+- **有 remote 的 Forge 以自己的 install-forge、publish-forge、pull-forge 發佈快照**（Task 166）：[setup_forge.py](scripts/setup_forge.py) 加 `--remote` 與 `--remote-branch`，新 Forge 有 remote 時，它加 remote `origin`、設 `branch.<work>.pushRemote no_push`、在 `config.shared.yaml` 寫 `publish:`、寫出 `publish-keywords.local.txt`，並把 [templates/forge/chores/](templates/forge/chores/) 的三份 template 複製成 Forge 自己的 private chore。
+  [publish_snapshot.py](scripts/publish_snapshot.py) 的 `publish:` 多兩個值：`singleBranch`（install-forge 只 clone 遠端分支）與 `bundle`（publish-forge、pull-forge 之後備份 repository 的檔）；`check` 印出它們。
+  [chore-rules.md](rules/chore-rules.md) 改成只要求一個 workspace 看得到的 chore 不同名，所以每個 Forge 都可以有自己的 `publish-forge`。
+  SkillsGestalt 的 clone-gestalt 改名為 install-gestalt。
+  新的 Forge 的 `AGENTS.md` 與 `CLAUDE.md` 不進 git，[forge-setup.md](references/forge-setup.md) 第 9 步不再 commit 它們。
+  Forge 要做的，只限有 remote 的 Forge：
+  - 照 [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 最後的註解，在 `config.shared.yaml` 寫 `publish:` 與 `identity:`；根目錄寫 `publish-keywords.local.txt`，`.gitignore` 加上它。
+  - `git config branch.<work>.pushRemote no_push`。
+  - 把三份 template 複製成 `chores/install-forge.md`、`publish-forge.md` 與 `pull-forge.md`，換掉 `{FORGE}` 與 `{DATE}`，在 chore 摘要表各加一列；已經有自己同名 chore 的 Forge，留著自己的，只對照 template 補上缺的 step。
+  - `AGENTS.md` 與 `CLAUDE.md` 不進 git：它們有這台電腦的路徑，例如 `gestaltRoot` 是絕對路徑時的家目錄，publish-forge 的 home 掃描會擋下。
+    照新的 `gitignore-tmp` 在 `.gitignore` 加 `/AGENTS.md` 與 `/CLAUDE.md`，再 `git rm --cached AGENTS.md CLAUDE.md` 並 commit；檔案留在磁碟上，每台由 `gen_config.py` 產生。
+  - 遠端已有 work branch 的歷史時，第一次發佈照 publish-forge 的「第一次發佈」加 `--orphan`；force push 之前先給使用者看要換掉的歷史。
+  - 自己的檔若記錄了 chore-rules.md 或 forge-setup.md，`depends_on.py check` 會報出 CHANGED，讀過改動後以 `depends_on.py record` 重記。
+
+### 2026-11-24
+
+- **每則回覆的結尾寫「對應 task」，從 SkillsGestalt 的規則搬進共用模板**：[AGENTS-tmp.md](templates/AGENTS-tmp.md) 多了一節「Replies」，緊接在 `{AGENTS-shared-top}` 之後：在 chat 裡的每則回覆與 subagent 的報告結尾，先畫一條水平線，再寫 `> 📌 **對應 task**：` 與每個 task 一行 `> - Task N - <title>（<work>）`；只提到、沒動的寫「只提到，未動」，放在最後；與 task 無關時寫 `> 📌 **對應 task**：無`；這條規則不用在 commit message 與檔案。
+  這一節原本只在 SkillsGestalt 的 `AGENTS.shared.md`，現在從那裡拿掉；模板的 Technical words 多了 chat、horizontal rule、reply、report、subagent、task、title、word。
+  Forge 要做的：在 Forge 的根目錄跑 `gen_config.py`，重新產生 `AGENTS.md`；之後每則回覆的結尾照這一節寫。
+
+### 2026-11-22
+
+- **用 `setup_forge.py` 建立 Forge，Forge 的根目錄是 Obsidian vault**（Task 164）：新的 [setup_forge.py](scripts/setup_forge.py) 做 [forge-setup.md](references/forge-setup.md) 裡不需要判斷的 step：建目錄與 `git init`、`config.shared.yaml` 與 `config.local.yaml`、`.gitignore` 的行、`.venv` 與套件、`.claude/settings.json`、`gen_config.py`、Task 1 與兩張摘要表、`.obsidian/`、`.vscode/settings.json` 與 `<Forge>.code-workspace`。
+  它不覆蓋已有的檔，最後跑每一步的檢查，列出還要人做的第 4 步（`AGENTS.shared.md`）與第 9 步（commit）；`--check` 什麼都不寫，只列出缺什麼。
+  它用的檔在新的 [templates/forge/](templates/forge/)：`obsidian/` 有 InvestForge 的設定、GitHub Theme（MIT）與 Unhide（AGPL-3.0），各附授權；Task 1、task-summary 與 chore-summary 三段文字從 forge-setup.md 搬到這裡，forge-setup.md 改成連過去。
+  forge-setup.md 與中文版改成先跑 script；多了第 8 步「把根目錄做成 Obsidian vault，並寫 VS Code 的檔」，commit 改成第 9 步，`.gitignore` 的行改成照 `gitignore-tmp`。
+  Forge 要做的：在 SkillsGestalt 的根目錄跑 `python skill-groups/common/scripts/setup_forge.py <Forge 的根目錄> --check`，看缺什麼；要補時去掉 `--check` 再跑，它只補缺的檔與 `.gitignore` 的行，不改已有的；`.obsidian/` 依新的做法進 git，只排除 `.obsidian/workspace.json`，已經在 `.gitignore` 排除整個 `.obsidian/` 的 Forge，自己決定要不要改。
+
+### 2026-11-21
+
+- **RSDC Standard 261121：英文的 RSDC 以 STE 寫**（Task 161.2）：[RSDC-Standard.md](references/RSDC-Standard.md) 的 Core Writing Principle 多一條「Write the RSDC in STE」：英文的 RSDC 以 STE 寫，header quote 宣告 STE 規格與 `[[ste-custom]]`，header note 有一行 `Technical words:`；Terminology 與 Artifact Types 的 term 不必列進那一行；TW twin 不是 STE。
+  [check_rsdc.py](scripts/check_rsdc.py) 的 `--rsdc` 對 RSDC 執行 asd-ste 的 `check_ste.py --ste`，帶出它的 verdict、`[FAIL]` 行與字的警告數，給 `--work-dir` 時完整輸出寫進 `ste/<RSDC name>.txt`；目前 RSDC 不是 STE 只是 `[WARN]`，之後會改成 `[FAIL]`。
+  [check_ste.py](skills/asd-ste/scripts/check_ste.py) 把 RSDC 在 2.1 Terminology 與 2.2 Artifact Types 定義的粗體 term 當作 technical word（Task 161.1）。
+  check-rsdc 多了第 8 項 check「STE」，`make_review.py` 與 `review_server.js` 接受 8 項；兩份 RSDC template 記錄標準的版本 261121。
+  Forge 要做的：
+  - 記錄 RSDC-Standard.md 或兩份 template 的檔，`depends_on.py check` 會報 CHANGED；讀過改動後重記，自己的 RSDC 要改成 STE 才算符合新規則。
+  - 自己的 RSDC 跑 check-rsdc 或 `check_rsdc.py --rsdc` 時，會多一個 STE 的 `[WARN]`；把 RSDC 改成 STE，之後這一項改成 `[FAIL]` 時才不會擋下。
+  - 以 check-rsdc 的舊 run 重建 review page 時，`entries.json` 要有 8 項 check。
+
 ### 2026-11-20
 
-- **表 2 保留完成或取消的 task 兩天**（Task 155）：[task-rules.md](rules/task-rules.md) 規定，task 完成或取消時，從表 1 拿掉它的列，在表 2 把它的列移到它的子表最後；它的日誌最後一天與下一天過了之後，改摘要表時拿掉這一列。那個主題的子表不在時重新建；尚未完成的 task 的 sub task 仍然放在那個 task 的正下方。
+- **imp-app 的 update 在落點會改變 C4 model 結構時，先在 Working Dir 擬一份 dsl 草稿**（Task 136）：[imp-app](skills/imp-app/SKILL.md) 的 Step 3 決定落點之後，若需求會新增、拿掉或拆開一個 component，或把 relationship 搬到另一個 component，就把 `docs/c4/workspace.dsl` 複製成 Working Dir 的 `dsl-draft-{K}/workspace.dsl`，只改這一輪會改的部分，再改程式碼。
+  草稿只是文字，不畫 view、不啟動任何東西，在 Windows 上也寫；它不取代 `docs/c4/workspace.dsl`，也不進 `--c4` 比對，C4 model 仍由 doc 從程式碼重畫；`step_3.yaml` 的每一筆 update 多了 `dslDraft`，MD report 的 Update 摘要寫出草稿與它改了什麼，update 不停下來等使用者。
+  [README.md](skills/imp-app/README.md) 的 Dataflow 加上 `C4 --> S3` 與 `S3 --> DRAFT`，Files Each Step Uses 的 Step 3 多兩行。
+  check-skill run 261120.21 之後又改了：草稿的 `{K}` 自己編號，比已有的最大 `dsl-draft-{K}` 多 1，不再借用拋棄式副本的；`step_0.yaml` 多存解析出來的 `{python}`，接續的 `run step N` 執行 script 時讀得到它。
+  Forge 要做的：沒有要改的檔；Forge 的 app 在結構改變的 update 之後，Working Dir 會多一個 `dsl-draft-{K}/`。
+
+- **表 2 保留完成或取消的 task 兩天**（Task 155）：[task-rules.md](rules/task-rules.md) 規定，task 完成或取消時，從表 1 拿掉它的列，在表 2 把它的列移到它的子表最後；它的日誌最後一天與下一天過了之後，改摘要表時拿掉這一列。
+  那個主題的子表不在時重新建；尚未完成的 task 的 sub task 仍然放在那個 task 的正下方。
   [check_tasks.py](scripts/check_tasks.py) 的第 18 項接受子表最後的 ✅ 與 ⊘ 列，順序照表 3；超過兩天的列只給 WARN，不給 FAIL。
   Forge 要做的：沒有要改的檔，現在的摘要表照樣 PASS；之後完成或取消一個 task 時，照新的規則把它的列留在表 2 兩天；自己的檔若記錄了 task-rules.md，`depends_on.py check` 會報出 CHANGED，讀過改動後以 `depends_on.py record` 重記。
 
@@ -19,7 +508,8 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   新的 [replace_task_boxes.py](scripts/replace_task_boxes.py) 把清單開頭的 `[x]` 換成 ✅、`[ ]` 換成 ⬜，其餘不動，最後列出完成或取消的 task 裡剩下的 ⬜。
   Forge 要做的：跑 `replace_task_boxes.py --tasks-dir <自己的 tasks>`，換掉自己 task 檔的方框，否則 `check_tasks.py` 會 FAIL；它列出的 ⬜，不會再做的改成 ⊘ 並寫原因；不是清單方框、只是寫法相同的項目（例如 asd-ste 的 review status `[ ]` 待審），先改成 inline code 再跑；自己的檔若記錄了 task-rules.md 或 Task-tmp.md，`depends_on.py check` 會報出 CHANGED，讀過改動後以 `depends_on.py record` 重記。
 
-- **`check_tasks.py` 與 `check_chores.py` 一定要給 `--vault`**（Task 147）：兩支 script 不再自己找 vault（往上找 `.obsidian`，找不到就取摘要檔與資料夾的共同上層）；共同上層可能是 `/`，就會掃整個硬碟。沒給 `--vault` 時以 exit 2 結束，給的不是資料夾時也一樣。
+- **`check_tasks.py` 與 `check_chores.py` 一定要給 `--vault`**（Task 147）：兩支 script 不再自己找 vault（往上找 `.obsidian`，找不到就取摘要檔與資料夾的共同上層）；共同上層可能是 `/`，就會掃整個硬碟。
+  沒給 `--vault` 時以 exit 2 結束，給的不是資料夾時也一樣。
   [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的兩條指令加上 `--vault {vaultDir!q}`；[gen_agents_md.py](scripts/gen_agents_md.py) 從 `config.yaml` 的 `vaultDir` 填入，沒設時是 `.`；[config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 多一行註解的 `vaultDir`。
   [task-rules.md](rules/task-rules.md) 與 [chore-rules.md](rules/chore-rules.md) 的指令加上 `--vault .`，並說明為什麼要給；中文版跟著改。
   Forge 要做的：跑 `gen_config.py` 重新產生 `AGENTS.md`；task 或 chore 放在根目錄不是 workspace 根目錄的 vault 時，在 `config.shared.yaml` 設 `vaultDir`；自己寫的、執行這兩支 script 的指令都加上 `--vault`，否則會以 exit 2 結束。
@@ -30,6 +520,7 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   check-skill run 261119.23 之後又改了：在 Windows 上，`gen` 與 `update` 都不跑 c4 skill 與 checker，target model 保持原樣並在報告裡說它落後於程式碼；skill config 的 `appDir` 改用 `/`，`setup_target.py` 接路徑前也把 `\` 換成 `/`，在 macOS 與 Linux 上 mount 才找得到 app；`test_hub.js` 的相對 hub 目錄改從 workspace 根目錄讀；`run step N` 照 template 接續上一次執行。
   check-skill run 261119.24 之後再改：`setup_target.py` 多了可重複的 `--mount <registry name>`，setup 把 prompt 的 `mounts:` 也寫進 app config；lifecycle record 多了 `modelLags`，Windows 上或 c4 skill 停下時（例如沒有 `structurizr`）設為 `true`，之後的 update 就重畫 model；checker 以 `[WARN]` 略過比對時不算通過；Step 0 先確認 setup tool、`test_hub.js` 與 seed 檔都在。
   check-skill run 261119.25 之後再改：沒有 lifecycle record 的目錄，update、test 與 run 都被閘門拒絕，要先跑 setup，而 setup 會重寫那個目錄的 app config、`start.cmd` 與 `README.txt`；`gen` 沒有把 `modelLags` 設為 `true` 時，把它寫成 `false`。
+  2026-11-20 再改：`modelLags` 是 `true` 時，只改文字、按鈕或值的 update 也會重畫 target model，不再保持原樣。
   Forge 要做的：沒有要改的檔；Forge 的 hub 在結構改變的 update 之後，`docs/c4/` 會被重新畫出；Forge 自己的 imp-home `config.yaml` 若有以 `\` 分隔的 `appDir`，在 macOS 與 Linux 上重跑一次 setup 或 update 才會寫出正確的 mount 路徑。
 
 - **write-note 與 write-note-new-files 不再處理 tag**（Task 149）：[write-note](skills/write-note/SKILL.md) 與 [write-note-new-files](skills/write-note-new-files/SKILL.md) 不再讀 `database/tags.yaml`，也不再寫 `Tags:` 行與 `- **Tags**:` 欄位；prompt 有 `tags:` 行時，Step 0 告訴使用者不支援 tag，其餘照常寫。
@@ -191,7 +682,8 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 - **gen-imp-app 寫出的 owner skill 有了照範本的 README pair，checker 也檢查它**（Task 24）：[gen-imp-app](skills/gen-imp-app/SKILL.md) 的 Step 3 不再把 `# Dataflow` 與每個 step 的 step purpose 寫進 owner skill 的 SKILL.md，改成照 README-tmp.md 寫 `README.md` 與 `README-tw.md`（Dataflow、Step Purposes、Files Each Step Uses、When the Skill Is Changed、Tracked Dependencies，最後是 `# Prompts`），並以 `depends_on.py record` 記錄 header quote。
   owner skill 每個 step 的開頭從四項變成三項（component、contract、verification obligations）；`step_3.yaml` 的 `readme` 改成 `readmePair`。
   `check_owner_skill.py` 多了 README pair 的檢查，並把 SKILL.md 裡的 `# Dataflow`、`# Steps at a Glance` 與 `- **Purpose**:` 報成 FAIL；找剩下的 placeholder 時也認得 `{SKILL_NAME}` 形式，以前只認舊的三個底線形式，所以找不到。
-  Forge 要做的：已經產生的 owner skill 不必改，但對它重跑 `check_owner_skill.py` 會因為沒有 README pair 或 SKILL.md 有 `# Dataflow` 而 FAIL；要改時用 check-skill 檢查那個 owner skill，照 finding 把這些內容搬到 README pair。之後由 gen-imp-app 產生的 owner skill 都是新格式。
+  Forge 要做的：已經產生的 owner skill 不必改，但對它重跑 `check_owner_skill.py` 會因為沒有 README pair 或 SKILL.md 有 `# Dataflow` 而 FAIL；要改時用 check-skill 檢查那個 owner skill，照 finding 把這些內容搬到 README pair。
+  之後由 gen-imp-app 產生的 owner skill 都是新格式。
 
 - **gen-imp-app 有了 README.md**（Task 24）：新的 [README.md](skills/gen-imp-app/README.md) 照 README-tmp.md 寫，header quote 記錄 gen-rsdc-app 的 SKILL.md 與 RSDC-Standard.md。
   [SKILL.md](skills/gen-imp-app/SKILL.md) 刪掉三個 step 底下的「No script for this step」（scripted-versus-not 現在只寫在 README 一次）、MUST FOLLOW 重寫 skill-writing.md 的兩條規則與 term no forward-reference；step 的做法沒有改。
@@ -401,15 +893,19 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 - **check-skill 多了審核頁，Working Dir 從 `temp/` 搬到 `checkpoints/`**（Task 127）：Step 4 除了在對話中回報，也把報告寫成 `items.json`，以 [make_review.py](skills/check-skill/scripts/make_review.py) 產生 `review.html`：每個受檢 skill 一個分頁、每個 item 一張卡片，下方可切換被引用的檔案，英文檔與 `-tw` 並排；line reference 是 `{{SKILL.md:44}}` 這種帶檔名的寫法。
   [review_server.js](skills/check-skill/scripts/review_server.js)（port 8792；asd-ste 是 8790、check-rsdc 是 8791）把卡片上的選擇寫進 `review-status.json`；Step 6 在使用者回 `apply` 後以 `make_review.py selections` 讀它，對話中直接打 `fix 1.1` 仍可用，且以打的為準。
   `scan_skill.py` 的 facts file 改寫到 `checkpoints/check-skill/{yymmdd}.{N}/facts.yaml`。
-  Forge 要做的：用審核頁需要 Node.js；沒有 Node.js 時 Step 4 給頁面路徑，照舊在對話打編號。自己的文件或腳本讀 `temp/check-skill/` 的，改成 `checkpoints/check-skill/`。
+  Forge 要做的：用審核頁需要 Node.js；沒有 Node.js 時 Step 4 給頁面路徑，照舊在對話打編號。
+  自己的文件或腳本讀 `temp/check-skill/` 的，改成 `checkpoints/check-skill/`。
 
 - **新增 c4 skill：讀 RSDC 畫出 C4 model，用 Structurizr local 看圖**（Task 126）：[c4](skills/c4/SKILL.md) 把一份 RSDC 與它的 twin 讀成 model，在 RSDC 旁邊寫出 `c4/workspace.dsl`（System Context、Container、Component、Dynamic 與 Deployment view），以本機的 `structurizr validate`、`inspect` 與 `export -format json` 檢查，再在背景開 `structurizr local` 給使用者看圖；DSL 不送到遠端的 MCP。
-  Forge 要做的：用 c4 前先 `brew install structurizr`（需要 Java）；跑 `gen_config.py`，讓 `AGENTS.md` 的 skill 表列出 c4。`structurizr local` 會在 `c4/` 寫 `workspace.json`（使用者調的版面，可以 commit）與 `.structurizr/`（伺服器的索引，可以放進 `.gitignore`）。
+  Forge 要做的：用 c4 前先 `brew install structurizr`（需要 Java）；跑 `gen_config.py`，讓 `AGENTS.md` 的 skill 表列出 c4。
+  `structurizr local` 會在 `c4/` 寫 `workspace.json`（使用者調的版面，可以 commit）與 `.structurizr/`（伺服器的索引，可以放進 `.gitignore`）。
 
 - **check-rsdc 多了審核頁，Working Dir 從 `temp/` 搬到 `checkpoints/`**（Task 125）：Step 4 除了在對話中呈現報告，也把報告寫成 `items.json`，以 [make_review.py](skills/check-rsdc/scripts/make_review.py) 產生 `review.html`：每個 item 一張卡片，RSDC 與 twin 並排，點行號就捲到那一行；卡片上選 套用／略過／待解釋 或 option 字母，另可寫備註。
   [review_server.js](skills/check-rsdc/scripts/review_server.js)（port 8791，與 asd-ste 的 8790 分開）服務頁面，把選擇寫進 `review-status.json`；Step 5 在使用者回 `apply` 後以 `make_review.py selections` 讀它，對話中直接打編號仍可用，且以打的為準。
   Working Dir 改成 Checkpoint Dir `checkpoints/check-rsdc/{yymmdd}.{N}/`，因為狀態檔要留到 Step 5，而 Step 5 可能在另一個 session。
-  Forge 要做的：用審核頁需要 Node.js；沒有 Node.js 時 Step 4 給頁面路徑，照舊在對話打編號。`checkpoints/` 要在 `.gitignore`（run-data-rules.md 本來就要求）。自己的文件寫了 `temp/check-rsdc/` 的，改成 `checkpoints/check-rsdc/`。
+  Forge 要做的：用審核頁需要 Node.js；沒有 Node.js 時 Step 4 給頁面路徑，照舊在對話打編號。
+  `checkpoints/` 要在 `.gitignore`（run-data-rules.md 本來就要求）。
+  自己的文件寫了 `temp/check-rsdc/` 的，改成 `checkpoints/check-rsdc/`。
 
 - **check-skill 判只對某個 agent 成立的假設與字彙表重述的規則，準則 6.3 寫明存在檢查算不算讀取**：準則 5.6 改名為 Agent-specific tools and assumptions，也判因為某個 agent 或編輯器會自己做、step 就省略的動作，例如以 VS Code 的 `chat.agentSkillsLocations` 為由不登記新的 skill，而 `AGENTS.md` 要求跑 `gen_config.py`；check 5 為此讀工作區的 `AGENTS.md`。
   準則 4.4 也判字彙表的條目重述 `# MUST FOLLOW`、某個 step 或 step 遵循的 reference 的規則；check 4 為此也讀那些 reference。
@@ -438,43 +934,58 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   準則 4.4 與 4.6 讀整份 `SKILL.md`，判換了說法重述的定義、同一個東西的另一個名稱，與沒用 term 的表格標頭和章節名稱。
   Forge 要做的：下次以 check-skill 檢查 skill 時，4.1、4.4 與 4.6 可能多出 finding，例如 MUST FOLLOW 寫 `step_{N}.yaml` 而不是 step file；照 finding 修。
 - **`AGENTS.md` 的指令能直接跑，載入的 token 變少**（Task 113）：
-  - [gen_config.py](scripts/gen_config.py)、[gen_agents_md.py](scripts/gen_agents_md.py) 與 [depends_on.py](scripts/depends_on.py)：用的 python 沒有 PyYAML 時，改用根目錄 `.venv` 的 python 重跑自己；沒有這個 `.venv` 就以 `2` 結束。`scripts/` 裡每個 script 都以 UTF-8 輸出，不必再設 `PYTHONIOENCODING`。
-  - [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Skills 一節：`{skillGroupRoots}` 換成一張表，列出每個 skill group、它的根目錄與它的 skill 名稱；agent 查表找 skill，表裡沒有就看 `chores/<name>.md`，不再一個 group 一個 group 去讀。所以新增或刪除 skill 之後要再跑 `gen_config.py`，不然 `--check` 是 FAIL。
+  - [gen_config.py](scripts/gen_config.py)、[gen_agents_md.py](scripts/gen_agents_md.py) 與 [depends_on.py](scripts/depends_on.py)：用的 python 沒有 PyYAML 時，改用根目錄 `.venv` 的 python 重跑自己；沒有這個 `.venv` 就以 `2` 結束。
+    `scripts/` 裡每個 script 都以 UTF-8 輸出，不必再設 `PYTHONIOENCODING`。
+  - [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Skills 一節：`{skillGroupRoots}` 換成一張表，列出每個 skill group、它的根目錄與它的 skill 名稱；agent 查表找 skill，表裡沒有就看 `chores/<name>.md`，不再一個 group 一個 group 去讀。
+    所以新增或刪除 skill 之後要再跑 `gen_config.py`，不然 `--check` 是 FAIL。
   - 產生的 `AGENTS.md` 不再有標題下面的 STE 紀錄與 Technical words；`gen_agents_md.py --ste FILE`（`gen_config.py` 也有這個參數）把含這些行的全文寫到 FILE，給 `check_ste.py` 檢查。
-  - 每個 agency 都要有 `config.shared.yaml` 與 `workBranches`：`gen_config.py` 與 `gen_agents_md.py` 在根目錄沒有 `config.shared.yaml` 時以 `2` 結束；`gen_agents_md.py` 在 `config.yaml` 沒有 `workBranches`、或它沒列出 `workBranch` 時也以 `2` 結束。所以模板不再寫「If the root has a `config.shared.yaml`」與「If the `config.yaml` has `workBranches`」。
-  - [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 改成 `config.shared.yaml` 的範本：只有 `{WORK_BRANCH}` 要手動換；`{gestaltRoot}`、`{wikiDir}`、`{wikiRootDir}`、`{workBranch}` 留著，由 `config.local.yaml` 給值。[forge-setup.md](references/forge-setup.md) 與中文版的第 2、5、8 步、「Change an Older Workspace」與「After a Change」跟著改；[follow-gestalt](../../chores/follow-gestalt.md) 改跑 `gen_config.py`。
+  - 每個 agency 都要有 `config.shared.yaml` 與 `workBranches`：`gen_config.py` 與 `gen_agents_md.py` 在根目錄沒有 `config.shared.yaml` 時以 `2` 結束；`gen_agents_md.py` 在 `config.yaml` 沒有 `workBranches`、或它沒列出 `workBranch` 時也以 `2` 結束。
+    所以模板不再寫「If the root has a `config.shared.yaml`」與「If the `config.yaml` has `workBranches`」。
+  - [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 改成 `config.shared.yaml` 的範本：只有 `{WORK_BRANCH}` 要手動換；`{gestaltRoot}`、`{wikiDir}`、`{wikiRootDir}`、`{workBranch}` 留著，由 `config.local.yaml` 給值。
+    [forge-setup.md](references/forge-setup.md) 與中文版的第 2、5、8 步、「Change an Older Workspace」與「After a Change」跟著改；[follow-gestalt](../../chores/follow-gestalt.md) 改跑 `gen_config.py`。
   - Forge 要做：
     - 還沒有 `config.shared.yaml` 的：`git mv config.yaml config.shared.yaml`；每台電腦不同的值（路徑與 `workBranch`）改成 `{wikiDir}` 這樣的 placeholder，值寫進每台的 `config.local.yaml`；`.gitignore` 加 `/config.yaml` 與 `/config.local.yaml`。
     - `config.shared.yaml` 要有 `workBranches`，列出每個 clone 的 work branch。
     - 跑 `gen_config.py`，commit `config.shared.yaml`、`.gitignore` 與 `AGENTS.md`。
-    - 原本對 `AGENTS.md` 跑 `check_ste.py` 的，改成對 `--ste` 寫出的檔跑。自己的 chore 或文件裡要求設 `PYTHONIOENCODING` 的地方可以拿掉。
+    - 原本對 `AGENTS.md` 跑 `check_ste.py` 的，改成對 `--ste` 寫出的檔跑。
+      自己的 chore 或文件裡要求設 `PYTHONIOENCODING` 的地方可以拿掉。
 - **每個 agency 都要有 `workBranch`；[AGENTS-tmp.md](templates/AGENTS-tmp.md) 加一節 Work Branch and Commits：在 `workBranch` 上工作，commit 訊息不加 `Co-Authored-By`，根目錄的 `.claude/settings.json` 讓 Claude Code 不加**（Task 112）：
   - 這些規則原本只在 SkillsGestalt 的 `AGENTS.shared.md`，現在每個 agency 的 `AGENTS.md` 都有。
-  - [gen_agents_md.py](scripts/gen_agents_md.py)：`config.yaml` 沒有 `workBranch`，或有 `workBranches` 卻沒列出 `workBranch` 時，以 `2` 結束。所以沒有 `workBranch` 的 Forge，`gen_agents_md.py --check` 會從 PASS 變成結束碼 `2`。
-  - [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 多了 `workBranches` 與 `workBranch: "{WORK_BRANCH}"`。[forge-setup.md](references/forge-setup.md) 與中文版：第 2 步換掉 `{WORK_BRANCH}`；第 4 步多寫 `.claude/settings.json`，第 8 步一起 commit。
+  - [gen_agents_md.py](scripts/gen_agents_md.py)：`config.yaml` 沒有 `workBranch`，或有 `workBranches` 卻沒列出 `workBranch` 時，以 `2` 結束。
+    所以沒有 `workBranch` 的 Forge，`gen_agents_md.py --check` 會從 PASS 變成結束碼 `2`。
+  - [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 多了 `workBranches` 與 `workBranch: "{WORK_BRANCH}"`。
+    [forge-setup.md](references/forge-setup.md) 與中文版：第 2 步換掉 `{WORK_BRANCH}`；第 4 步多寫 `.claude/settings.json`，第 8 步一起 commit。
   - Forge 要做：
-    - 在每台電腦定義這個 clone 的 work branch。有 `config.shared.yaml` 的，在它寫 `workBranches`（列出每個 clone 的分支）與 `workBranch: "{workBranch}"`，在每台的 `config.local.yaml` 寫 `workBranch`；`config.yaml` 還在 git 的，先在 `config.yaml` 寫 `workBranch` 與 `workBranches`，之後照 2026-11-13 `gen_config.py` 那一筆改成每台自己的 `config.local.yaml`。
+    - 在每台電腦定義這個 clone 的 work branch。
+      有 `config.shared.yaml` 的，在它寫 `workBranches`（列出每個 clone 的分支）與 `workBranch: "{workBranch}"`，在每台的 `config.local.yaml` 寫 `workBranch`；`config.yaml` 還在 git 的，先在 `config.yaml` 寫 `workBranch` 與 `workBranches`，之後照 2026-11-13 `gen_config.py` 那一筆改成每台自己的 `config.local.yaml`。
     - 在根目錄寫 `.claude/settings.json`，內容是 `{"attribution": {"commit": "", "pr": "", "sessionUrl": false}}`；已經有這個檔的話，把 `attribution` 併進去，不要蓋掉別的設定。
     - 跑 `gen_config.py`，commit `.claude/settings.json` 與 `AGENTS.md`；`AGENTS.shared.md` 裡同樣的規則可以拿掉。
 - **[publish_snapshot.py](scripts/publish_snapshot.py) 讀 `config.yaml` 頂層的 `workBranch` 與 `workBranches`**（Task 111）：
   - `workBranch` 是這個 clone 的 work branch，`check` 與 `publish` 沒有 `--work` 時用它；`workBranches` 列出每個 clone 的 work branch。
   - 有 `workBranch` 時，`--work` 和它不同、它不在 `workBranches` 裡（有這份清單時），或 git 沒有 `branch.<workBranch>.pushRemote no_push`，都以 `2` 結束。
   - 沒有 `workBranch` 時和以前一樣，用目前 checkout 的分支。
-  - Forge 要做：不必做。在多台電腦上發佈的 Forge 可以在 `config.shared.yaml` 寫 `workBranches` 與 `workBranch: "{workBranch}"`，在每台的 `config.local.yaml` 寫 `workBranch`，`AGENTS.shared.md` 說 work branch 是 `config.yaml` 的 `workBranch`。
+  - Forge 要做：不必做。
+    在多台電腦上發佈的 Forge 可以在 `config.shared.yaml` 寫 `workBranches` 與 `workBranch: "{workBranch}"`，在每台的 `config.local.yaml` 寫 `workBranch`，`AGENTS.shared.md` 說 work branch 是 `config.yaml` 的 `workBranch`。
 - **`AGENTS-local.md` 改名為 `AGENTS.shared.md`，兩個 slot 改名為 `{AGENTS-shared}` 與 `{AGENTS-shared-top}`；`AGENTS-tmp.md` 加一節 File Names**（Task 110）：
-  - 檔名的規則：`-tmp` 是 `common/templates/` 裡給許多 agency 用的模板，進 git；`.shared.` 只屬於這個 agency、各台電腦共用，進 git；`.local.` 只屬於這台電腦，不進 git，例如 `config.local.yaml`。`AGENTS-local.md` 的內容進 git，和 `.local.` 的意思衝突，所以改名。
+  - 檔名的規則：`-tmp` 是 `common/templates/` 裡給許多 agency 用的模板，進 git；`.shared.` 只屬於這個 agency、各台電腦共用，進 git；`.local.` 只屬於這台電腦，不進 git，例如 `config.local.yaml`。
+    `AGENTS-local.md` 的內容進 git，和 `.local.` 的意思衝突，所以改名。
   - [gen_agents_md.py](scripts/gen_agents_md.py) 讀 `AGENTS.shared.md`；只有 `AGENTS-local.md` 或 `CLAUDE-local.md` 時以 `2` 結束，印出 `git mv` 的指令；`AGENTS.shared.md` 裡還有一行 `{AGENTS-local}` 或 `{CLAUDE-local}` 時也以 `2` 結束。
   - [forge-setup.md](references/forge-setup.md) 與中文版的第 4、5 步改用新名稱。
   - Forge 要做：`git mv AGENTS-local.md AGENTS.shared.md`；裡面有一行 `{AGENTS-local}` 的話，改成 `{AGENTS-shared}`；跑 `gen_config.py`，commit `AGENTS.shared.md` 與 `AGENTS.md`；自己的 chore 與文件裡的 `AGENTS-local.md` 也跟著改。
 - **`gen_config.py` 讀的共用設定檔從 `config-tmp.yaml` 改名為 `config.shared.yaml`**（Task 110）：下面那一筆已改用新名稱；快照 `8e9e9d1` 發佈時的名稱是 `config-tmp.yaml`。
-  - Forge 要做：已經寫了 `config-tmp.yaml` 的 Forge，`git mv config-tmp.yaml config.shared.yaml`，再跑 `gen_config.py`；自己的 chore 與文件裡的 `config-tmp.yaml` 也跟著改。還沒寫的照下面那一筆做。
+  - Forge 要做：已經寫了 `config-tmp.yaml` 的 Forge，`git mv config-tmp.yaml config.shared.yaml`，再跑 `gen_config.py`；自己的 chore 與文件裡的 `config-tmp.yaml` 也跟著改。
+    還沒寫的照下面那一筆做。
 - **新的 [gen_config.py](scripts/gen_config.py)：用 `config.shared.yaml` 與 `config.local.yaml` 產生 `config.yaml`，再跑 `gen_agents_md.py`；`gen_agents_md.py` 不再受 CRLF 影響**（Task 108）：
   - `config.shared.yaml` 進 git，放共用的設定，這台的值寫成 `{name}`，例如 `wikiDir: "{home}/MyVault"`；`config.local.yaml` 不進 git，只放 `name: value`，例如 `home: D:/Work`。
-  - script 把 `config.shared.yaml` 當文字代換，註解與順序原樣留在 `config.yaml`，第一行多一行註解說它是產生的；`{{name}}` 寫成 `{name}`；`#` 開頭的註解行不代換。[config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 不用改就能當 `config.shared.yaml`，`config.local.yaml` 寫 `WIKI_DIR`、`WIKI_ROOT_DIR` 與 `GESTALT_ROOT`。`config.local.yaml` 沒有的名稱、結果不是正確的 YAML，都以 `2` 結束；沒用到的名稱只印出來。
-  - `--check` 比對 `config.yaml`、`AGENTS.md` 與 `CLAUDE.md`，什麼都不寫。沒有 `config.shared.yaml` 的 workspace，`config.yaml` 不動，只跑 `gen_agents_md.py`。
+  - script 把 `config.shared.yaml` 當文字代換，註解與順序原樣留在 `config.yaml`，第一行多一行註解說它是產生的；`{{name}}` 寫成 `{name}`；`#` 開頭的註解行不代換。
+    [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 不用改就能當 `config.shared.yaml`，`config.local.yaml` 寫 `WIKI_DIR`、`WIKI_ROOT_DIR` 與 `GESTALT_ROOT`。
+    `config.local.yaml` 沒有的名稱、結果不是正確的 YAML，都以 `2` 結束；沒用到的名稱只印出來。
+  - `--check` 比對 `config.yaml`、`AGENTS.md` 與 `CLAUDE.md`，什麼都不寫。
+    沒有 `config.shared.yaml` 的 workspace，`config.yaml` 不動，只跑 `gen_agents_md.py`。
   - [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的指令改成 `gen_config.py`，也說有 `config.shared.yaml` 時不改 `config.yaml`。
   - `gen_agents_md.py` 讀檔時把 CRLF 換成 LF，`core.autocrlf=true` 的 clone 不再印出 `the template has 0 line(s) {AGENTS-local}, not 1`；只有換行不同的 `AGENTS.md`、`CLAUDE.md` 算 PASS。
-  - Forge 要做：跑 `python {skillGroups.common}/scripts/gen_config.py`，commit 改了的 `AGENTS.md`。在多台電腦上、路徑不同的 Forge，可以把 `config.yaml` 改寫成 `config.shared.yaml`，寫這台的 `config.local.yaml`，確認產生的 `config.yaml` 除了第一行都和原本的一樣，再把 `config.yaml`、`config.local.yaml` 與 `AGENTS.md` 移出 git，並改自己的 clone、pull、publish chore。
+  - Forge 要做：跑 `python {skillGroups.common}/scripts/gen_config.py`，commit 改了的 `AGENTS.md`。
+    在多台電腦上、路徑不同的 Forge，可以把 `config.yaml` 改寫成 `config.shared.yaml`，寫這台的 `config.local.yaml`，確認產生的 `config.yaml` 除了第一行都和原本的一樣，再把 `config.yaml`、`config.local.yaml` 與 `AGENTS.md` 移出 git，並改自己的 clone、pull、publish chore。
 - **check-skill 又修了 10 個缺陷，check 4 多了準則 4.7，準則 1.12 也比對粗體句與樹**：準則 4.7 判 `SKILL.md` 用了、卻沒有任何一行定義的名稱，包括兩個以上大寫開頭的字組成的名稱，與 [SKILL-tmp.md](templates/SKILL-tmp.md) 的 `# TERMINOLOGY` 給每個 skill 的 term；step 用到時是 issue，只有定義或 MUST FOLLOW 用到時是 recommendation。
   準則 1.12 要 README 的粗體句與 Files Each Step Uses 的樹一致；check 3 也拿 step 交給 reference 或 script 去做的主張與那個檔案比，3.2 比對每個 step 寫的東西，修法以 `description_chars` 為準；準則 4 的 term 使用要指所定義的東西；check 6 把 step 交給另一個 skill 的讀寫算成那個 step 的，6.3 把 Step 0 給、之後的 step 用到的值算成讀取。
   `scan_skill.py` 不再把 Python 字串裡跳脫過的反斜線當成 UNC 路徑，script 的註解裡也找 code span，code 裡的大小寫變體不再算成 term 的變體。
@@ -513,15 +1024,19 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 ### 2026-11-10
 
 - **`publish_snapshot.py` 可以由根目錄 `config.yaml` 的 `publish:` 設定，Forge 也能照 publish-gestalt、pull-gestalt 的做法發佈快照**（`3bd738f`）：
-  - `publish:` 可以改的值有：快照標題的第一個字 `name`、restart commit 寫的 chore 名稱 `chore`、本機的快照分支 `branch`、`remote`、`remoteBranch`、快照拿掉的路徑 `excluded`、不該在 tree 裡的路徑 `privatePaths`（regular expression）、要做的掃描 `scans`（`email`、`privateIP`、`ado`、`home`、`token`、`keyword` 選幾個）、關鍵字檔 `keywords`，以及多允許的 email 網域 `emailAllowed`。範例在 [config.shared.yaml](../../config.shared.yaml)。
-  - 沒寫的 key 用 SkillsGestalt 的值；沒有 `publish:` 時，`check` 與 `incoming` 的輸出和改之前一樣。不認得的 key、值的形式不對、同一個 key 寫兩次，都以 `2` 結束。
-  - `scans` 沒有 `keyword` 時，不需要關鍵字檔。有 `publish:` 時，email 掃描只放過快照自己的 `identity`，不放過 SkillsGestalt 的 `IDENTITY`。
+  - `publish:` 可以改的值有：快照標題的第一個字 `name`、restart commit 寫的 chore 名稱 `chore`、本機的快照分支 `branch`、`remote`、`remoteBranch`、快照拿掉的路徑 `excluded`、不該在 tree 裡的路徑 `privatePaths`（regular expression）、要做的掃描 `scans`（`email`、`privateIP`、`ado`、`home`、`token`、`keyword` 選幾個）、關鍵字檔 `keywords`，以及多允許的 email 網域 `emailAllowed`。
+    範例在 [config.shared.yaml](../../config.shared.yaml)。
+  - 沒寫的 key 用 SkillsGestalt 的值；沒有 `publish:` 時，`check` 與 `incoming` 的輸出和改之前一樣。
+    不認得的 key、值的形式不對、同一個 key 寫兩次，都以 `2` 結束。
+  - `scans` 沒有 `keyword` 時，不需要關鍵字檔。
+    有 `publish:` 時，email 掃描只放過快照自己的 `identity`，不放過 SkillsGestalt 的 `IDENTITY`。
   - 根目錄是 `--workspace`，或從目前的目錄往上、最近一個 `config.yaml` 有 `skillGroups` 的目錄，不再從 script 自己的位置找（2026-11-09 那一筆的例外沒有了）。
   - `check` 與 `publish` 多了 `--orphan`：遠端分支已有自己的歷史（不是一串快照）時，第一次發佈用它，快照沒有 parent，push 用 `--force-with-lease` 換掉那段歷史；遠端在上次 fetch 之後變了，push 會被拒絕。
   - push 失敗時，本機的快照分支移回原位，工作分支不變，以 `2` 結束；以前快照分支會留在沒推出去的快照上。
   - token 掃描的 `sk-` 只算在字的開頭，`task-note-description` 不再是 finding。
   - publish-gestalt、pull-gestalt 仍是 Private：它們發佈到 SkillsGestalt 自己的 GitHub repo，並用 `gh` 確認。
-  Forge 要做的：要像 SkillsGestalt 一樣發佈快照的 Forge，在根目錄的 `config.yaml` 寫 `publish:` 與 `identity:`，照 publish-gestalt、pull-gestalt 寫自己的 chore（確認的步驟用自己的 remote，不用 `gh`）；遠端分支已有歷史時，第一次發佈加 `--orphan`。不發佈快照的 Forge 不必做。
+  Forge 要做的：要像 SkillsGestalt 一樣發佈快照的 Forge，在根目錄的 `config.yaml` 寫 `publish:` 與 `identity:`，照 publish-gestalt、pull-gestalt 寫自己的 chore（確認的步驟用自己的 remote，不用 `gh`）；遠端分支已有歷史時，第一次發佈加 `--orphan`。
+  不發佈快照的 Forge 不必做。
 
 ### 2026-11-09
 
@@ -556,9 +1071,14 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 
 ### 2026-11-06
 
-- **Working Dir**（Task 100.12）：[run-data-rules.md](rules/run-data-rules.md) 把 Temp Dir 與 Checkpoint Dir 定為兩種 Working Dir；一次執行所有的 working data（step 檔、資料檔、暫存檔）都放在它唯一的 Working Dir，由寫 skill 的人二選一。[SKILL-tmp.md](templates/SKILL-tmp.md) 的 CONFIGURATION 列兩行 Working Dir、只留一行，CONFIGURATION 之後都寫 Working Dir，新增 `{WORKING_DIR}` placeholder；gen-skill 問要用哪一種；check-skill 的準則 1.15 要求只有一個 Working Dir，準則 5.7 檢查 working data 都在 Working Dir 裡。imp-home 的 `test_hub.js --run` 改寫到 `checkpoints\imp-home\{yymmdd}.{N}\test-hub\`。
+- **Working Dir**（Task 100.12）：[run-data-rules.md](rules/run-data-rules.md) 把 Temp Dir 與 Checkpoint Dir 定為兩種 Working Dir；一次執行所有的 working data（step 檔、資料檔、暫存檔）都放在它唯一的 Working Dir，由寫 skill 的人二選一。
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 的 CONFIGURATION 列兩行 Working Dir、只留一行，CONFIGURATION 之後都寫 Working Dir，新增 `{WORKING_DIR}` placeholder；gen-skill 問要用哪一種；check-skill 的準則 1.15 要求只有一個 Working Dir，準則 5.7 檢查 working data 都在 Working Dir 裡。
+  imp-home 的 `test_hub.js --run` 改寫到 `checkpoints\imp-home\{yymmdd}.{N}\test-hub\`。
   Forge 要做的：自己的 skill 若同時有 Temp Dir 與 Checkpoint Dir，併成一個；CONFIGURATION 那行改成 `- **Working Dir** — the Checkpoint Dir, ...`（或 the Temp Dir），之後的 Checkpoint Dir／Temp Dir 改成 Working Dir；check-skill 會對兩個 Working Dir 報 issue，對其餘舊寫法報 recommendation。
-- **Scratch files 改成 Temp Dir**（Task 100.11）：[run-data-rules.md](rules/run-data-rules.md) 把一次執行的暫存檔放進 Temp Dir `temp\{skill}\{yymmdd}.{N}\`，結構和 Checkpoint Dir 一樣，檔名不必以 skill 名開頭，skill 不移除它；step 執行的 script 由 step 傳入 Run Number。[SKILL-tmp.md](templates/SKILL-tmp.md) 的 Glossary 與 CONFIGURATION 把 Scratch file(s) 換成 Temp Dir。check-skill 的 `scan_skill.py` 改用 `--run-number`，不再有 `--out`，facts file 是 Temp Dir 裡的 `facts.yaml`；準則 5.7 檢查 Temp Dir 的規則。imp-home 的 `test_hub.js` 加上 `--run`。
+- **Scratch files 改成 Temp Dir**（Task 100.11）：[run-data-rules.md](rules/run-data-rules.md) 把一次執行的暫存檔放進 Temp Dir `temp\{skill}\{yymmdd}.{N}\`，結構和 Checkpoint Dir 一樣，檔名不必以 skill 名開頭，skill 不移除它；step 執行的 script 由 step 傳入 Run Number。
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 的 Glossary 與 CONFIGURATION 把 Scratch file(s) 換成 Temp Dir。
+  check-skill 的 `scan_skill.py` 改用 `--run-number`，不再有 `--out`，facts file 是 Temp Dir 裡的 `facts.yaml`；準則 5.7 檢查 Temp Dir 的規則。
+  imp-home 的 `test_hub.js` 加上 `--run`。
   [tw-keep-english.md](references/tw-keep-english.md) 換成 261106 版，加上 working data，中文版不再寫「執行時的工作資料」。
   Forge 要做的：自己的 skill 把 `temp\{skill}-*` 的暫存檔改放進 Temp Dir，拿掉以完整名稱移除暫存檔的步驟；中文版的「工作資料」改成 working data；做 keep-english chore；check-skill 可能對還在舊位置的暫存檔報 recommendation。
 - **CONFIGURATION 先列輸入與工具**（Task 100.8）：[SKILL-tmp.md](templates/SKILL-tmp.md) 的 CONFIGURATION 依序是「The inputs and tools」、「The working data of a run」、「The last outputs」；gen-skill 照它寫，check-skill 的準則 1.3 檢查組的順序。
@@ -619,8 +1139,10 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 
 ### 2026-10-31
 
-- **task 多了「取消」狀態與 `6. 知識` 章**（`00e333e`）：Status 可以是 `取消`，圖示 ⊘；task 檔固定七章，`5. 與其他 task 的關係` 之後是 `6. 知識`，日誌改為 `7. 日誌`。`check_tasks.py` 對只有六章的 task 報 FAIL。
-  Forge 要做：每個 task 檔在 `## 6. 日誌` 前插入 `## 6. 知識`（內容 `—`），並把 `## 6. 日誌` 改成 `## 7. 日誌`；摘要表的圖例加上 `⊘ 取消`。SkillsGestalt 自己的 108 個 task 已改好。
+- **task 多了「取消」狀態與 `6. 知識` 章**（`00e333e`）：Status 可以是 `取消`，圖示 ⊘；task 檔固定七章，`5. 與其他 task 的關係` 之後是 `6. 知識`，日誌改為 `7. 日誌`。
+  `check_tasks.py` 對只有六章的 task 報 FAIL。
+  Forge 要做：每個 task 檔在 `## 6. 日誌` 前插入 `## 6. 知識`（內容 `—`），並把 `## 6. 日誌` 改成 `## 7. 日誌`；摘要表的圖例加上 `⊘ 取消`。
+  SkillsGestalt 自己的 108 個 task 已改好。
 - **新的 chore follow-gestalt**（Task 88.3）：Forge 以它處理本檔的條目。
   Forge 要做：在 `dashboard/chore-summary.md` 加一列文字的 `follow-gestalt`，Title 與何時要做照 SkillsGestalt 的 `chores/follow-gestalt.md`；`config.yaml` 要有 `agencies.SkillsGestalt`。
 

@@ -44,7 +44,7 @@ The draft of DFD.md is DFD-ste.md beside it, and the draft's TW twin DFD-ste-tw.
 one part of the skill that knows the names. The Checkpoint Dir of a run is checkpoints/asd-ste/{yymmdd}.{N}
 under the workspace root, or, for a draft in another workspace, under the root of that workspace: the
 nearest directory above the draft with a .git. The workspace root is the root of the workspace the
-skill runs in, which save_step.py's workspace_root finds: the directory --workspace names, or else the
+skill runs in, which the workspace_root of common/scripts/save_step.py finds: the directory --workspace names, or else the
 nearest directory, from the current directory up, whose config.yaml has skillGroups. It is never
 found from this file, which can be in a different workspace: a workspace can read a skill group in
 place from another one.
@@ -141,6 +141,7 @@ def workspace_root(explicit: str | None = None) -> Path:
     """The root of the workspace the skill runs in, as the step saver finds it: --workspace, or else the
     nearest directory, from the current directory up, whose config.yaml has skillGroups - never found
     from this file. Read only when a command needs it, as the step saver needs PyYAML."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))  # the step saver of common/scripts
     import save_step
     try:
         return save_step.workspace_root(explicit)
@@ -370,15 +371,15 @@ def kind_of(path: Path) -> tuple[str, Path | None]:
 
 def recheck_draft(draft: Path, source: Path, current: str, today: str) -> tuple[bool, list[str]]:
     """Check a draft again as Step 3 does, and on a pass record ste-custom.md and save Step 3 again in the
-    newest run of its source file: its two files, its step_3.yaml and an item in its run record."""
+    newest run of its source file: its two files, its step_3.yaml, and an item in the prompts of its run record."""
     import yaml
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))  # the step saver of common/scripts
     import save_step
     root = workspace(draft)
     newest = runs(source, root)
     folder = root / newest[0]['checkpoint_dir'] if newest else None
     report = folder / 'step_3-check.txt' if folder else None
     before = warnings_in(report.read_text(encoding='utf-8').splitlines()) if report and report.is_file() else []
-    begin = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     # The recheck/ in the Checkpoint Dir of the run that the check is saved in; recheck does not remove it.
     recheck_dir = folder / 'recheck' if folder else None
     new_report = recheck_dir / 'step_3-check.txt' if recheck_dir else None
@@ -395,7 +396,7 @@ def recheck_draft(draft: Path, source: Path, current: str, today: str) -> tuple[
     notes += [f'[NEW WARN] {w}' for w in new]
     if folder is None:
         return True, notes + [f'no run of {source.name} under {root}: no step_3 is saved']
-    if not save_step.run_record(root, folder.name).is_file():
+    if not save_step.run_record(root, 'asd-ste', folder.name).is_file():
         return True, notes + [f'no run record of run {folder.name}: no step_3 is saved']
     shutil.move(str(new_report), report)
     shutil.move(str(new_findings), folder / 'step_3-findings.json')
@@ -415,7 +416,7 @@ def recheck_draft(draft: Path, source: Path, current: str, today: str) -> tuple[
         else:
             outputs['fingerprint_not_recorded'] = 'the header quote holds no record of the STE specification'
         outputs['rechecked_by'] = f'draft.py recheck on {today}'
-        save_step.save(root, folder.name, 3, 'STE Check', RECHECK_MODEL, begin, outputs)
+        save_step.save(root, 'asd-ste', folder.name, 3, outputs, prompt=f'draft.py recheck {draft.name}', model=RECHECK_MODEL)
     except save_step.SaveError as e:
         return True, notes + [f'step_3 not saved: {e}']
     return True, notes + [f'step_3 saved again in run {folder.name}']

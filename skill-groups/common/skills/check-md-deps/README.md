@@ -1,15 +1,15 @@
 # check-md-deps
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-11-19`  `d01c98eb9f2f`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-19`  `55b7607994bd`
-> [diff_md.py](../chinese/scripts/diff_md.py)  `2026-11-19`  `6350407929c8`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-11-28`  `887ed407e5cf`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [diff_md.py](../chinese/scripts/diff_md.py)  `2026-11-26`  `2d1c7e386b6f`
 
 This README.md tells about the parts of the check-md-deps skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -21,6 +21,28 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `check-md-deps/` is `skill-groups/common/skills/check-md-deps/`, and `common/` is `skill-groups/common/`.
+
+# Overview
+
+The check-md-deps skill checks the dependencies that a Markdown file gives in its header quote, and if its TW twin agrees with it.
+Use it on a SKILL.md, an RSDC, a template or a wiki note, or on a directory of them.
+It changes no file until the user names the suggestions to apply.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the target files | config.yaml, the prompt | step_0.yaml |
+| Step 1 - Scan the Dependencies | finds each dependency that changed or that has an error | the target files | the JSON of the scan |
+| Step 2 - Write the Suggestions | writes one numbered suggestion for each finding | the JSON of Step 1, the diff of each changed dependency | the suggestions |
+| Step 3 - Apply the Named Suggestions | applies the suggestions that the user names | the target files | the target files, their header quotes |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/scan_md_deps.py` — the scan of the header quotes and the TW twins
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -81,7 +103,7 @@ How to read the diagram:
   The external inputs are `config.yaml` and the documents that the target files depend on.
   The one-run data is the prompt, the target paths that Step 0 parses from it, the JSON of the Dependency Scanner, the report, and the suggestions that the user names.
   The records are the target files, which only Step 3 writes, and the TW twins, which Step 3 has the chinese skill write.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt, reads the report, and names the suggestions to apply.
 - A solid arrow moves data, in the direction in which the data moves.
@@ -109,6 +131,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 runs a script, and Step 3 runs one for each suggestion that records; Step 0 and Step 2 do not**, because finding what changed, and where a header quote breaks its format, is a comparison that a program makes exhaustively, while deciding whether a target file still holds after a document it relies on changed, and what to write instead, is a reading.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
@@ -157,6 +181,7 @@ check-md-deps/SKILL.md
  ├─⇄ check-md-deps/scripts/scan_md_deps.py
  │     the verdicts, the format problems, the twin verdicts and the keys of its JSON, which Step 1
  │     and Step 2 use, and its exit status
+ │     └─⇄ check-md-deps/scripts/test_scan_md_deps.py: the cases that examine the script
  ├─▶ common/scripts/depends_on.py: the format of a header quote, the fingerprint, and record,
  │     which Step 3 runs
  ├─▶ common/skills/chinese/scripts/diff_md.py: the twin verdict and the change set, which the
@@ -179,10 +204,8 @@ the templates and the tools
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py check-md-deps`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill check-md-deps`: each check shows no problem, or you make a decision about each result.
-- Run the Dependency Scanner on this README.md and on a copy of a file whose header quote has a line that is malformed, a dependency that changed and a TW twin with uncommitted changes, in the temporary directory of the system: make sure that it gives `UNCHANGED`, `malformed`, `CHANGED` and `FULL` for them.
 
 # Tracked Dependencies
 

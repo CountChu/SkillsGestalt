@@ -1,10 +1,10 @@
 # Tool Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：alias、binary、block、byte、call、command、content、default、definition、directory、false negative、field、file、filter、flag、glossary、harness、hit、line、macOS、path、pattern、prefix、preview、project、query、scope、separator、skill、string、term、token、verification。
+> 技術用字：alias、binary、byte、false negative、filter、flag、harness、preview、verification。
 
 這些規則說明所有 skill 該用哪些命令列工具。
 這些規則是為了**讓 token 的數量更少**，而不是因為某個執行檔比另一個執行檔好。

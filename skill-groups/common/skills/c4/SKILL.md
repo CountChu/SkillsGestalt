@@ -17,7 +17,7 @@ Each skill uses these terms with the same definition.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
@@ -48,6 +48,7 @@ The terms that only this skill uses.
 - **finding** — one line of `structurizr inspect`: a level, a rule and a message, for example `ERROR | model.relationship.technology | …`.
 - **changes** — what the **DSL Checker** finds changed from the **previous workspace file**: the elements added, removed and renamed, and the relationships added and removed.
 - **Viewer Opener** — the script `open_viewer.py`, which opens the **C4 Dir** in Structurizr local.
+- **Gate** — the script `gate.py`, which stops a run in Step 0 when the computer breaks a rule of its rule doc, `gate.md`.
 
 # CONFIGURATION
 
@@ -58,6 +59,7 @@ The inputs and tools, which the run reads or runs:
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **DSL Checker** — `{skillGroups.common}\skills\c4\scripts\check_dsl.py`.
 - **Viewer Opener** — `{skillGroups.common}\skills\c4\scripts\open_viewer.py`.
+- **Gate** — `{skillGroups.common}\skills\c4\scripts\gate.py`.
 - **modeling rules** — `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`.
 - **structurizr** — the `structurizr` command, which Homebrew installs with `brew install structurizr`; it needs Java.
 - **process tools** — `ps` and `lsof`, which the **Viewer Opener** runs; macOS has them, and Linux needs the `lsof` package.
@@ -71,6 +73,7 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\c4\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **workspace file** — `workspace.dsl` in the **C4 Dir**.
 - **view files** — `views\` in the **C4 Dir**.
 
@@ -80,11 +83,11 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Honor a `run step N` selector**: run Step N, and then stop.
   Read the output of each previous step from its step file.
   Do not run a subsequent step.
-- **This skill runs on macOS and Linux only.**
-  The **Viewer Opener** finds a running server with the **process tools**, and starts the server in a session of its own, which Windows does not have.
+- **This skill runs on macOS and Linux only: the Gate stops it on Windows, as rule 1 of `gate.md` tells.**
 - **This skill produces no MD report.**
   Its products are the **workspace file**, the **view files**, and the diagrams that Structurizr local shows.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
@@ -170,9 +173,11 @@ skill-groups/common/skills/imp-home/references/c4
 - Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\c4\scripts\check_dsl.py`
   - `{skillGroups.common}\skills\c4\scripts\open_viewer.py`
+  - `{skillGroups.common}\skills\c4\scripts\gate.py`
   - `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`
 
-- On Windows, stop, and tell the user that this skill runs on macOS and Linux only.
+- Run the **Gate**: `{python} {skillGroups.common}/skills/c4/scripts/gate.py`.
+  If it exits `2`, show its `[FAIL]` line, and stop.
   Make sure that the **process tools** operate: `lsof -v` prints a version.
   If it does not, stop, and tell the user to install the `lsof` package.
 
@@ -190,16 +195,16 @@ skill-groups/common/skills/imp-home/references/c4
 - If the **app** is not a directory, tell the user, and stop.
   If it holds a `SKILL.md`, it is a skill, and the **C4 Dir** is its `references\c4\`, when the prompt names no **C4 Dir**.
   If not, the **C4 Dir** is its `docs\c4\`, when the prompt names no **C4 Dir**.
-  If the prompt names a **C4 Dir** that is not there, make the directory.
+  If the **C4 Dir** is not there, make the directory.
 
 - Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill c4 --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - If the **workspace file** is in the **C4 Dir**, copy it into the Working Dir as the **previous workspace file**.
 
 - Save `step_0.yaml`, with: `app`, the absolute path of the **app**; `kind`, `app` or `skill`; `c4_dir`, the absolute path of the **C4 Dir**; `workspace_file`, the absolute path of the **workspace file**; `previous`, the absolute path of the **previous workspace file**, or `null`; and `prompt`, the canonical skill invocation.
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Read the source into a model
@@ -215,6 +220,7 @@ skill-groups/common/skills/imp-home/references/c4
   2. `containers`: one for each runtime and for each store of data, with the components that the **modeling rules** tell.
   3. `relationships`: the calls, the reads and the writes that the code makes.
   4. `flows`: one flow for each action that a person starts, with its steps, as the **modeling rules** tell; an action that gets no flow goes into `no_flow` of the step file.
+     An action that is one action with another, as the **modeling rules** tell, has the flow of that action, and does not go into `no_flow`.
   5. `deployment`: `found: true` with the environments and their nodes, when the source tells where the app runs; else `found: false`.
 
 - Put each string of the **model file** in double quotes.
@@ -223,8 +229,8 @@ skill-groups/common/skills/imp-home/references/c4
 - Show the user a table of the model: one row for each container, with its technology, its components and its `source`.
   Below it, show the number of people, external systems, relationships and flows, and whether the source gives the deployment.
 
-- Save `step_1.yaml`, with: `model` (the path of the **model file**), `counts` (the number of each key of the model), `no_flow` (each action that got no flow, with the cause), and `deployment_found` (true or false).
-  Add this step to the run record.
+- Save `step_1.yaml`, with: `model` (the path of the **model file**), `counts` (the number of each key of the model), `no_flow` (each action that got no flow, with the cause), `merged` (each action that is one action with another, with the flow that it has), and `deployment_found` (true or false).
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - Write the workspace file
@@ -246,7 +252,7 @@ skill-groups/common/skills/imp-home/references/c4
 - After a `run step 2`, run Step 4 again: this step writes the **workspace file** without the fixes of Step 4.
 
 - Save `step_2.yaml`, with: `workspace_file` (its absolute path), `updated` (true when `step_0.yaml` gives a **previous workspace file**), `kept_names` (each element whose name comes from the **workspace file** as this step found it and differs from the name of the **model file**, with the two names), and `views` (the key of each view).
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 3 - Get the deployment
@@ -270,7 +276,7 @@ skill-groups/common/skills/imp-home/references/c4
   Do not write the answer into the **model file**, because that file is the file of Step 1.
 
 - Save `step_3.yaml`, with: `deployment` (`source`, `kept`, `one-computer`, `cloud` or `none`), `cloud` (the cloud of the user, or `null`), and `nodes` (the environments and nodes that the user gave, in the shape of the `deployment` of the **model file**, or `null`).
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 4 - Check the workspace file
@@ -290,7 +296,7 @@ skill-groups/common/skills/imp-home/references/c4
 
 - If the script exits with `1`, correct the **workspace file** from the validate errors, and run the script again.
   Do this three times at most.
-  If the DSL is not valid after the third time, show the errors, write `result: stopped` in the run record, and stop.
+  If the DSL is not valid after the third time, show the errors, update the run record with the **step saver**, with `--stopped "<why>"`, and stop.
 
 - Read each **finding** of `check.json`, and decide what to do with it:
   - **fix**: the **model file** gives the missing value, for example a description or a technology.
@@ -305,7 +311,7 @@ skill-groups/common/skills/imp-home/references/c4
   Write each element in it as a problem: the **model file** has it, and no view shows it.
 
 - Save `step_4.yaml`, with: `rounds` (the number of times the script ran), `valid` (true), `findings` (each **finding**, with `fix` or `keep` and the cause), `views` (the counts of each view from `check.json`), `not_shown` (the elements that no view shows), and `changes` (the `diff` of `check.json`).
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 5 - Export the views
@@ -313,14 +319,17 @@ skill-groups/common/skills/imp-home/references/c4
 - Read `step_0.yaml` and `step_4.yaml`.
 
 - Remove each `.mmd` file in the **view files**, thus a view that the **workspace file** no longer has leaves no file.
+  Use a command that gives no error when there is no `.mmd` file, as in the first run: in zsh, `rm -f views/*.mmd` stops with `no matches found`, and a command chained after it does not run.
+  - Example: `mkdir -p views && find views -maxdepth 1 -name '*.mmd' -delete`, in the directory of the **workspace file**
+
   Then run `structurizr export` on the **workspace file**, in its own directory:
   - Example: `structurizr export -workspace workspace.dsl -format mermaid -output views`
 
 - Each view of `step_4.yaml` has one file, `structurizr-<key>.mmd`.
-  If a file is missing, show the output of the command, write `result: stopped` in the run record, and stop.
+  If a file is missing, show the output of the command, update the run record with the **step saver**, with `--stopped "<why>"`, and stop.
 
 - Save `step_5.yaml`, with: `views_dir` (the absolute path of the **view files**), and `files` (the key of each view, with its file).
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 6 - Open the diagrams
@@ -352,6 +361,6 @@ skill-groups/common/skills/imp-home/references/c4
 
 - Save `step_6.yaml`, with: `url`, `port`, `pid` and `reused`, from `viewer.json`.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.
 
 - Close with the path of the run record, as a clickable Markdown link.

@@ -1,0 +1,44 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Deployment View: UnitConv173 - Local"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 29 ["User computer"]
+      style 29 fill:#ffffff,stroke:#444444,color:#444444
+
+      subgraph 30 ["Web browser"]
+        style 30 fill:#ffffff,stroke:#444444,color:#444444
+
+        31("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML, CSS, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser that<br />fills the unit lists and<br />shows each answer.</div>")
+        style 31 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 32 ["Node.js"]
+        style 32 fill:#ffffff,stroke:#444444,color:#444444
+
+        33("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request to the Python<br />kernel.</div>")
+        style 33 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 35 ["Python 3"]
+        style 35 fill:#ffffff,stroke:#444444,color:#444444
+
+        36("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>Holds every unit and factor,<br />and decides each conversion.</div>")
+        style 36 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 38 ["App dir"]
+        style 38 fill:#ffffff,stroke:#444444,color:#444444
+
+        39[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the host, the<br />port, the Python and the<br />limits of the app.</div>")]
+        style 39 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+    end
+
+    31-. "<div>Requests the units and each<br />conversion</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->33
+    33-. "<div>Starts the kernel for each<br />request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->36
+    33-. "<div>Reads the settings</div><div style='font-size: 70%'>[JSON file]</div>" .->39
+
+  end

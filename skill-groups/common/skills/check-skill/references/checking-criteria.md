@@ -1,7 +1,7 @@
 # Checking Criteria
 
-> [[README-tmp]]  `2026-11-15`  `a9e949a29a5f`
-> [[skill-writing]]  `2026-11-15`  `6481aa909f83`
+> [[README-tmp]]  `2026-11-28`  `d286787c0562`
+> [[skill-writing]]  `2026-11-29`  `3896781eec79`
 
 The rubric the `check-skill` skill applies.
 **This file owns the criteria** — what each check looks for, and where the line between an issue and a recommendation falls.
@@ -47,6 +47,7 @@ Report a missing section only when the skill plainly needs it.
    A missing `# CONFIGURATION` is an issue for any skill that writes an MD report or step files, since their paths have nowhere else to live.
    **A skill with no `README.md` (`readme_shape.has_readme: false`) has one issue here, not one for each section it lacks**: its Dataflow, its Step Purposes and what changes with it have nowhere else to live, and check 6 has nothing to judge.
    A missing `## Dataflow` in a `README.md` is an issue for every skill, for the reason check 6 gives.
+   A missing `# Overview` in a `README.md` is an issue here; criterion 23 judges what the chapter holds.
 3. **Glossary placement** — does `terms_defined_in_configuration` name a term that `# CONFIGURATION` defines rather than merely gives a path for?
    `# CONFIGURATION` carries concrete values; the glossary owns definitions.
    A `- **X** — <path>` line is correct there; a `- **X** — <what X means>` line belongs in `# TERMINOLOGY` or `# DEDICATED TERMINOLOGY`.
@@ -62,6 +63,7 @@ Report a missing section only when the skill plainly needs it.
 5. **Step 0 - Warmup** — does it exist, is it titled `Warmup`, and does it resolve everything the later steps actually use?
 6. **Step numbering** — do the `## Step N` headings run contiguously from 0, with no duplicated or skipped number?
 7. **Forward references** — does any step **depend** on a step that comes after it?
+   The **lint file** lists each of these as a `[WARN]` of `lint_skill.py` rule 9; judge each one as this criterion says.
    Judge each entry in `forward_references` against what the reference does: naming a later step to route control flow (`skip ahead when Step N found nothing`) is allowed, borrowing a later step's output is an issue.
 8. **Leftover placeholders** — is any `{PLACEHOLDER}` token still present, in `SKILL.md` or, read from `readme_shape.placeholder_tokens`, in `README.md`, or any placeholder in a retired form, read from `old_placeholder_tokens` in `leftovers` and in `readme_shape`?
    A token left behind from a template is always an issue; a token the step is *showing* rather than using is not — read `backticked` and `fenced`, which say whether it sits in an inline-code span or a fenced block.
@@ -73,11 +75,13 @@ Report a missing section only when the skill plainly needs it.
     A step left out or misnamed, or one with no Purpose, is an issue: the Purpose is the one record of why the step exists, and [skill-writing.md](skill-groups/common/rules/skill-writing.md) puts it there and nowhere else.
     Judge what it says too: a Purpose that restates the step's instructions instead of saying why the step exists *as a step* is a recommendation, since skill-writing.md calls that a second copy that will drift.
 11. **What a run does not need stays out of `SKILL.md`** — does `SKILL.md` still hold a `# Dataflow` or `# Steps at a Glance` section, a `- **Purpose**:` line, the paragraph that introduces the Purposes, or a bold sentence that answers the scripted-versus-not rule, and does it link to `README.md`?
+    `lint_skill.py` rule 8 decides a link to `README.md`: each `[FAIL]` line of rule 8 in the **lint file** that names a link is an issue.
     Read `readme_shape.readme_content_in_skill_md`: `found` and `links_to_readme`.
     A `found` item of the kind `scripted rule` is a bold span with the word script, as **No script for this step**; confirm that it says which steps run a script and why, since [skill-writing.md](skill-groups/common/rules/skill-writing.md) gives that answer once, in Files Each Step Uses, and a bold sentence that tells a step what to do, as an instruction for a skill that the step writes, is not one.
     Each is an issue: every run loads the whole `SKILL.md`, a second copy beside the one in `README.md` drifts from it, and a link leads a run into a file that holds nothing a run needs.
     The fix moves the content into `README.md`, or deletes it when `README.md` already holds it.
 12. **Files Each Step Uses** — does `README.md`'s `## Files Each Step Uses` answer the scripted-versus-not rule once, in a bold sentence that agrees with its tree, and name every step exactly as its heading in its tree?
+    `lint_skill.py` rule 13 gives a `[WARN]` when a step saves or writes a file that the tree does not give for it; judge each one, and a file that the tree gives with another name is not a finding.
     Read `readme_shape.files_each_step_uses`: `answers_scripted_rule`, `scripted_rule`, `steps_missing`, `items_not_steps`, and the `runs` of each of its `steps` — the programs the step itself runs, not those a script it runs starts.
     A step left out or misnamed is an issue: a reader matching the tree to the Workflow either cannot find the step or finds a different one.
     A step that the sentence says runs no script while its `runs` lines name one is an issue, and so is the reverse: the reader is told something false about what the step runs.
@@ -92,8 +96,9 @@ Report a missing section only when the skill plainly needs it.
     Only `README.md` must have a header quote; another file without one is not a finding.
     Never judge a fingerprint by eye; the status is the script's.
 14. **The README's twin** — when `SKILL.md` has a 繁體中文 twin (`readme_shape.skill_has_twin`), does `README.md` have one too (`readme_shape.has_twin`)?
-    A missing `README-tw.md` is a recommendation: [skill-writing.md](skill-groups/common/rules/skill-writing.md) asks for it, but the skill runs the same without it.
+    A missing `README-tw.md` is an issue: [skill-writing.md](skill-groups/common/rules/skill-writing.md) asks for it, and `lint_skill.py` rule 8 gives a `[FAIL]` for it in the **lint file**.
 15. **One Working Dir** — does `# CONFIGURATION` give at most one Working Dir, and does the skill call it the Working Dir after `# CONFIGURATION`?
+    `lint_skill.py` rule 2 decides two Working Dir lines: each `[FAIL]` line of rule 2 in the **lint file** is an issue.
     Read `template_shape.working_dir`: `configuration_lines`, `kinds` and `names_after_configuration`.
     Two Working Dir lines, or two kinds — a Temp Dir and a Checkpoint Dir — are an issue: [run-data-rules.md](../../../rules/run-data-rules.md) gives a run one Working Dir, and the writer of the skill selects one of the two.
     A line named `Temp Dir` or `Checkpoint Dir` in place of `Working Dir` is a recommendation; the fix is ``- **Working Dir** — the Temp Dir, `temp\<skill>\{yymmdd}.{N}\` `` or ``- **Working Dir** — the Checkpoint Dir, `checkpoints\<skill>\{yymmdd}.{N}\` ``, followed by what the line already says the directory holds.
@@ -116,6 +121,7 @@ Report a missing section only when the skill plainly needs it.
     Other words for the same meaning are not a finding, and neither is the skill's own name or a value of its own in place of a placeholder of the template.
     A term the template does not define belongs in `# DEDICATED TERMINOLOGY`, a recommendation.
 18. **Programs that use an LLM** — does a script that a step runs, or a command that a step runs, use an LLM?
+    `lint_skill.py` rule 10 decides an import of an LLM client in a script: each `[FAIL]` line of rule 10 in the **lint file** is an issue, and the agent judges only the other ways.
     Read each script that a step runs, and the commands of the steps.
     A program uses an LLM when it imports an LLM client, such as `anthropic` or `openai`, sends a request to the API of an LLM, or starts an agent, such as `claude -p`.
     Each one is an issue: [skill-writing.md](skill-groups/common/rules/skill-writing.md) keeps every program that a skill operates free of an LLM, and work that needs one is a step that the agent does by the instructions of `SKILL.md`.
@@ -125,12 +131,31 @@ Report a missing section only when the skill plainly needs it.
     A script that says which step runs it, or what a step does with its output, names a step of `SKILL.md`: judge the number against `run_by_steps` and the step headings, and leave out Step 0, which names each script only to find it.
     A number that names no such step, or a step other than the one that it means, is a recommendation, as an `open_viewer.py` of c4 whose docstring says that it is for Step 5, where Step 6 runs it: the script runs the same, but a reader looks for it in the wrong step, and the number stayed behind when the steps were renumbered.
     A `Step N` of another document, such as a step of a skill that the script writes or checks, is not a finding.
+20. **Steps and the scripts they run** — does what a step says of a script that it runs agree with what the script does?
+    Read each step that runs a script, of the skill or of the `scripts\` of a skill group, and the script itself: each `[PASS]`, `[FAIL]` or `[WARN]` condition that the step gives, each output that the step says the script prints, its exit status and each file that the step says the script writes.
+    A check that the step says the script makes, and that the script does not make or makes only in some of the cases that the step names, is an issue: a run trusts a check that does not occur, as a Step 3 of chinese that said a `> 技術用字：` line without its `。` fails, where `check_parity.py` passed the line without it.
+    A check, an output, an exit status or a file that the script gives and the step does not name, or names otherwise, is a recommendation: the run works, but the agent does not know what to do with that result.
+    A list of examples, after "as" or a dash, that names only some of what the script gives is not a finding when the step does the same with each result.
+    How the script does its work — its functions, its patterns, the order of its checks — is not a finding.
+21. **Formats that a later check requires** — does the step that writes a file tell the agent each format that a script of a later step, or of the same step, requires of that file?
+    Read each script that a step runs to check a file that an earlier step, or the same step, writes, and the instructions of the step that writes the file.
+    A format on which the script fails or warns — a line that it must find, a separator, a closing mark, a count — and that neither the writing step nor a reference that it has the agent obey gives, is a recommendation: the agent learns the rule only when the check fails, as a Step 2 of chinese that did not say how to write the `> 技術用字：` line that `check_parity.py` of Step 3 compares, with `、` between the words and `。` at the end.
+    A format that the writing step gives, in its own words, through a term of the glossary or through a reference that it obeys, is not a finding.
+22. **A gate before a commit** — does each step that runs `git commit` ask the user first?
+    `lint_skill.py` rule 12 decides it: each `[FAIL]` line of rule 12 in the **lint file** is an issue, because a commit that the user did not approve can put the unfinished work of the user into the history.
+23. **Overview** — does the table of `README.md`'s `# Overview` give each `## Step N` of `SKILL.md`, named exactly as its heading and in its order, and does its list give the files of the skill directory?
+    Read `readme_shape.overview`: `steps_missing`, `items_not_steps`, `order_ok`, `files_not_on_disk` and `files_not_listed`.
+    A step that the table leaves out or misnames, or a table that does not keep the order of the steps, is an issue: a reader who starts with the Overview finds a different Workflow from the one that runs.
+    A file that the list names and that is not on disk, or a file of `scripts/`, `references/` or `assets/` that the list leaves out, is a recommendation: the list is an index, and the steps still name each file that they use.
+    A list that also names a different file of the skill directory that a step uses, such as a `config.yaml` of the skill, is not a finding.
+    Judge what the table says too: a Reads or Writes cell that plainly disagrees with what Files Each Step Uses gives for the step is a recommendation, and a short name, as `the step file` for `step_3.yaml`, is not a finding.
+    A `README.md` with no `# Overview` is criterion 2's to report, never this criterion's.
 
 ## 2. Config conformance
 
 **Why it exists** — it makes the workspace's single source of truth enforceable: a path that should have come from `config.yaml` reads perfectly well in prose and only shows itself when something goes looking for it.
 
-`config.yaml` is the single source of truth for `wikiDir` and `skillGroups`.
+`config.yaml` is the single source of truth for `reportDir`, `llmWikiDir` and `skillGroups`.
 A skill that needs either must resolve it in Step 0 rather than hardcode it.
 **Not every literal path is a defect** — `checkpoints\`, `temp\`, `database\` and `packages\` live inside the workspace and are correctly written literally, and a Markdown link target such as `](skill-groups/common/rules/report-md-rules.md)`, or `]({skillGroups.common}/rules/report-md-rules.md)` as SKILL-tmp.md writes it, is a link that criterion 1.16 resolves on disk, so it is never a finding of a path criterion; criterion 4 judges only whether the link writes the root of its group literally.
 
@@ -139,10 +164,11 @@ Criteria 1-6 judge the `config_shape` facts of `SKILL.md`; criteria 7-8 judge th
 Criterion 9 reads the whole `SKILL.md` and each reference that a step has the agent follow, since no fact holds an instruction to change a file.
 A path baked into a script breaks exactly as one baked into a step does, and nothing else in a run opens those files.
 
-1. **`wikiDir` resolution** — if the skill reads or writes anything in the wiki vault, does Step 0 resolve `wikiDir` from `config.yaml`?
-2. **Hardcoded wiki paths** — does any body step use a literal `wiki\<skill>\` path instead of `{wikiDir}\<skill>\`?
-   This is an issue: the vault root is configurable and lives outside the workspace, so a literal path writes to the wrong place.
-3. **Unresolved placeholders** — does the skill use `{wikiDir}`, `{vaultName}` or `{skillGroups.<group>}` anywhere without Step 0 resolving it?
+1. **`reportDir` and `llmWikiDir` resolution** — if the skill writes an MD report, does Step 0 resolve `reportDir` from `config.yaml`, and if it reads or writes anything in the LLM wiki, does Step 0 resolve `llmWikiDir`?
+2. **Hardcoded wiki paths** — does any body step use a literal `wiki\<skill>\` or `report\<skill>\` path instead of `{llmWikiDir}\<skill>\` or `{reportDir}\<skill>\`?
+   `lint_skill.py` rule 6 decides a literal `report\` path: each `[FAIL]` line of rule 6 in the **lint file** is an issue.
+   This is an issue: the two roots are configurable, and the LLM wiki lives outside the workspace, so a literal path writes to the wrong place.
+3. **Unresolved placeholders** — does the skill use `{reportDir}`, `{llmWikiDir}`, `{vaultName}` or `{skillGroups.<group>}` anywhere without Step 0 resolving it?
    A placeholder that is never resolved is an issue.
 4. **`skillGroups` resolution** — does the skill reach its own directory, or another skill's, through `{skillGroups.<group>}` rather than a literal `skill-groups\...`?
    A hardcoded `skill-groups\` path breaks as soon as the skill moves between groups.
@@ -155,7 +181,7 @@ A path baked into a script breaks exactly as one baked into a step does, and not
    Read `dir_config_shape.hardcoded_paths`; each fact carries its `file`, `kind` and `line`.
    A path the file **uses** — a default, a constant, a fallback — is an issue: it is invisible from `SKILL.md`, so no other criterion can reach it.
    A path the file merely **shows** is not a finding, which `commented`, `fenced` and `backticked` settle — a usage example in a module docstring, a `--help` string or a fenced block is documentation, and a placeholder host (`\\host\share`) is documentation even where those flags are false.
-8. **Site-specific values belong in the skill's own `config.yaml`** — when `dir_config_shape.has_own_config` is true, a share root, a host, a vault path or a lab-specific directory is correct *there* and a defect anywhere else.
+8. **Site-specific values belong in the skill's own `config.yaml`** — its `config.yaml` is at its root or in its `assets\`; when `dir_config_shape.has_own_config` is true, a share root, a host, a vault path or a lab-specific directory is correct *there* and a defect anywhere else.
    A script that names such a path itself instead of reading it from that config or taking it as a CLI argument is an issue even while the value is right: the next machine needs a code edit rather than a config edit.
    When the skill has no `config.yaml` of its own, the value belongs in the workspace `config.yaml` or in an argument; read each file's `reads_config_yaml` lines to tell one that resolves its paths from another that bakes them in.
 9. **Generated configuration** — does a step, or a reference that a step has the agent follow, tell the agent to change the workspace `config.yaml` itself, when the workspace makes that file with `gen_config.py`?
@@ -264,22 +290,25 @@ Its steps must also run on every agent: a step names the action, never a tool th
 4. **Platform-specific Python APIs** — does a script call `os.startfile`, `win32com`, `ctypes.windll`, AppleScript or similar without a per-platform branch or a stated platform requirement?
 5. **External tools assumed present** — does the skill or one of its scripts require a tool that is not standard on all three platforms (`powershell`, `pbcopy`, `xdg-open`, a GNU-only `sed`/`date` flag) without naming the requirement and, where one exists, the portable alternative?
 6. **Agent-specific tools and assumptions** — does a step name a tool that only one agent has, such as `vscode_askQuestions` in Copilot or `AskUserQuestion` in Claude Code, where it should name the action, such as asking the user one multiple-choice question?
+   `lint_skill.py` rule 11 decides the names on its list: each `[FAIL]` line of rule 11 in the **lint file** is an issue, and the agent judges only a name that is not on the list.
    It is an issue: every other agent finds no such tool, so the step fails or is skipped.
    A tool name quoted as an example of what not to do is not a finding, and neither is a function or a URL scheme that only shares the prefix, such as a script's `vscode_url`.
    A step that leaves out an action because one agent or editor does it by itself is an issue too: on every other agent, nothing does the action.
-   An example is a step that needs no registration because VS Code finds each skill through `chat.agentSkillsLocations`, while the workspace's `AGENTS.md` asks for a run of `gen_config.py` after a skill is added, because an agent finds a skill only in the table of skills that `gen_config.py` makes.
+   An example is a step that needs no registration because VS Code finds each skill through `chat.agentSkillsLocations`, while the workspace's `AGENTS.md` tells an agent to find a skill only with `locate.py`, which reads the `skillGroups` of `config.yaml`.
    Read the whole `SKILL.md` and the workspace's `AGENTS.md`: an assumption about one agent names no tool, so no fact shows it.
 7. **Working data outside the Working Dir** — does a step, or a script the skill names, write a temporary file, a step file or a data file outside the one Working Dir of the run that `# CONFIGURATION` gives, where [run-data-rules.md](../../../rules/run-data-rules.md) puts all the working data of a run?
+   `lint_skill.py` rules 3, 5 and 7 decide the system temporary directory, a temporary directory that is not removed and a scratchpad: each `[FAIL]` line of these rules in the **lint file** is an issue.
    A file in the other kind of Working Dir — a temporary file in `temp\` for a skill whose Working Dir is the Checkpoint Dir, or a step file in `checkpoints\` for one whose Working Dir is the Temp Dir — is an issue: a run uses one Working Dir only.
    Read `template_shape.working_dir`: `kinds` and `paths_after_configuration`, then the paths the scripts write.
    A file written through `tempfile`, `os.tmpdir()`, `mkdtemp` or `/tmp` is an issue: a different run, a different agent and the user cannot find these files, and on a failure nobody can see how much of the work the run did.
    A recommendation is a temporary file in `temp\` or `checkpoints\` but not in the Working Dir of a run, such as `temp\{skill}-{what}.py`; a step that runs a script which writes temporary files, but does not give it the Run Number; and a step or a script that removes the Working Dir or a file in it, which the user removes manually.
    The one exception is a test that must not find the files of the workspace, such as its `config.yaml`, and that removes its directory when it stops, also after an error: it is not a finding.
 8. **Paths that follow the current directory or the script's location** — does a script that a step runs take a path relative to the current directory where the skill gives it relative to the workspace root — the workspace root itself, the Working Dir, or any path that an option names, input or output, such as `--out`, `--report`, `--checkpoint` or `--app-dir` — or find the workspace root from its own location?
+   `lint_skill.py` rule 4 decides a walk up from `__file__` or `__dirname` to a `config.yaml`: each `[FAIL]` line of rule 4 in the **lint file** is an issue.
    It should use the root of the workspace the skill runs in: the directory an option of its command names, or else the nearest directory, from the current directory up, whose `config.yaml` has `skillGroups`.
    It is an issue when a run from a different directory writes its data in the wrong place, for example a new `checkpoints\` beside the current directory, or reads a different file from the one the skill means without saying so.
    It is a recommendation when the script stops with an error before it reads or writes anything, as with `no SKILL.md at ...`: nothing goes to the wrong place, but the step fails from every other directory.
-   It is an issue too when a script finds the root by walking up from its own file — `__file__` in Python, `__dirname` in Node — to a `config.yaml`: a workspace that reads the skill group in place from a different workspace then reads that workspace's `skillGroups` and `wikiDir`, and writes its run records and its Working Dir there.
+   It is an issue too when a script finds the root by walking up from its own file — `__file__` in Python, `__dirname` in Node — to a `config.yaml`: a workspace that reads the skill group in place from a different workspace then reads that workspace's `skillGroups` and `reportDir`, and writes its run records and its Working Dir there.
    A file of the skill or of its skill group that a script finds from its own location, such as the skill's own config, is not a finding: it belongs to the skill group, not to a workspace.
 
 ## 6. Dataflow

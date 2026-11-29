@@ -22,10 +22,11 @@ the places one item names can be compared; a link in another item clears them an
 A line reference that names no line fails the run, and no page is written: a page whose links lead
 nowhere would look finished.
 
-Each item of the review notes, and each item under it, opens with a review status the reviewer sets
-by clicking it, in this order: [ ] pending, [v] approved, [?] to be explained - the reviewer does
+Each item of the review notes that has no item under it opens with a review status the reviewer
+sets by clicking it, in this order: [ ] pending, [v] approved, [?] to be explained - the reviewer does
 not follow how the item is handled, and the agent explains it in the conversation - and [x]
-rejected. An item is known by a key made of its own text, the heading above it and its parent's key,
+rejected. An item that has items under it is only their title: it has no review status, and the page
+counts only the items that have one. An item is known by a key made of its own text, the heading above it and its parent's key,
 so a page built again keeps the status of every item that did not change, and an item that changed
 is pending again. The page starts with the statuses of --status, a step_6-status.json - this run's,
 or, before this run has one, that of an earlier run of the same source file - as they were when it
@@ -41,7 +42,7 @@ Usage:
 
 --checkpoint is the Checkpoint Dir of the run: the page reads step_3.yaml there, and step_2.yaml when
 it is there. A relative path is read from the workspace root, never from the current directory: the
-root of the workspace the skill runs in, which save_step.py's workspace_root finds - the directory
+root of the workspace the skill runs in, which the workspace_root of common/scripts/save_step.py finds - the directory
 --workspace names, or else the nearest directory, from the current directory up, whose config.yaml has
 skillGroups. A build run from a directory below the root thus reads and writes the files that the
 same paths name from the root. Needs PyYAML. Exit status: 0 the page written; 1 a line reference names
@@ -82,10 +83,11 @@ def fail(message: str) -> None:
 
 
 def workspace_root(explicit: str | None) -> Path:
-    """The root of the workspace the skill runs in, as save_step.py's workspace_root finds it: --workspace,
+    """The root of the workspace the skill runs in, as the workspace_root of common/scripts/save_step.py finds it: --workspace,
     or else the nearest directory, from the current directory up, whose config.yaml has skillGroups -
     never found from this file. Looked up only when a path is relative."""
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'scripts'))  # the step saver of common/scripts
         import save_step
     except ImportError as e:
         fail(f'a relative path is read from the workspace root, and finding it needs PyYAML ({e}): '
@@ -400,7 +402,10 @@ class _Items(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag == 'li':
-            self.items.append({'parent': self.stack[-1] if self.stack else None, 'h3': self.h3, 'text': []})
+            parent = self.stack[-1] if self.stack else None
+            if parent is not None:
+                self.items[parent]['leaf'] = False
+            self.items.append({'parent': parent, 'h3': self.h3, 'text': [], 'leaf': True})
             self.stack.append(len(self.items) - 1)
         elif tag == 'h3':
             self.in_h3, self.h3 = True, ''
@@ -421,9 +426,10 @@ class _Items(HTMLParser):
 LI_RE = re.compile(r'<li\b[^>]*>', re.IGNORECASE)
 
 
-def item_keys(notes: str) -> list[str]:
+def item_keys(notes: str) -> tuple[list[str], list[bool]]:
     """One key for each <li> of the review notes, in order: its heading, its parent's key and its own
-    text, so that a key stays while the item stays the same, and changes with it."""
+    text, so that a key stays while the item stays the same, and changes with it. Also, for each <li>,
+    whether it has no <li> under it: only such an item gets a status box."""
     parser = _Items()
     parser.feed(notes)
     parser.close()
@@ -435,16 +441,16 @@ def item_keys(notes: str) -> list[str]:
         n = seen.get(base, 0)
         seen[base] = n + 1
         keys.append(hashlib.sha1(f'{base}|{n}'.encode('utf-8')).hexdigest()[:12])
-    return keys
+    return keys, [item['leaf'] for item in parser.items]
 
 
-def add_status_boxes(notes: str, keys: list[str]) -> str:
-    """A status box at the start of each <li>, the box the reviewer clicks."""
-    it = iter(keys)
+def add_status_boxes(notes: str, keys: list[str], leaves: list[bool]) -> str:
+    """A status box at the start of each <li> that has no <li> under it, the box the reviewer clicks."""
+    it = iter(zip(keys, leaves))
 
     def sub(m: re.Match) -> str:
-        key = next(it, None)
-        return m.group(0) if key is None else f'{m.group(0)}<button type="button" class="st" data-key="{key}">[ ]</button>'
+        key, leaf = next(it, (None, False))
+        return m.group(0) if key is None or not leaf else f'{m.group(0)}<button type="button" class="st" data-key="{key}">[ ]</button>'
     return LI_RE.sub(sub, notes)
 
 
@@ -742,11 +748,12 @@ def main() -> int:
         return 1
     if not notes.strip():
         print('[WARN] the review notes are empty')
-    keys = item_keys(notes)
+    keys, leaves = item_keys(notes)
     if len(keys) != len(LI_RE.findall(notes)):
         print('[WARN] the review notes hold an <li> the parser does not see, so no item has a status box')
-        keys = []
-    statuses = read_statuses(a.status, keys)
+        keys, leaves = [], []
+    boxed = [k for k, leaf in zip(keys, leaves) if leaf]
+    statuses = read_statuses(a.status, boxed)
     status_data = json.dumps(statuses, ensure_ascii=False).replace('</', '<\\/')
 
     title = a.title or f'{a.src.name[:-3] if a.src.name.endswith(".md") else a.src.name} 審核'
@@ -767,7 +774,7 @@ def main() -> int:
             f'數字是各自檔案的行號。</div></header>\n'
             f'<div class="notes">{hint}{link_refs(listed, names)}</div>\n'
             f'<div class="notes" id="review-notes"><div class="st-bar"><span id="st-count"></span><span id="st-flag" class="mut"></span></div>'
-            f'<p class="hint" id="st-note"></p>{link_refs(add_status_boxes(notes, keys), names)}{reply}</div></div>\n'
+            f'<p class="hint" id="st-note"></p>{link_refs(add_status_boxes(notes, keys, leaves), names)}{reply}</div></div>\n'
             f'<div id="split" role="separator" aria-orientation="horizontal" tabindex="0" '
             f'aria-label="拖曳調整上下兩區的大小" title="拖曳調整上下兩區的大小"></div>\n'
             f'<div id="lower"><div class="tabs"><button class="on" data-t="en">English</button><button data-t="tw">中文</button>'
@@ -789,8 +796,8 @@ def main() -> int:
     v = sum(1 for s in statuses.values() if s == 'v')
     x = sum(1 for s in statuses.values() if s == 'x')
     q = sum(1 for s in statuses.values() if s == '?')
-    print(f'review statuses: {len(keys)} items - {v} approved, {q} to be explained, {x} rejected, '
-          f'{len(keys) - v - x - q} pending')
+    print(f'review statuses: {len(boxed)} items - {v} approved, {q} to be explained, {x} rejected, '
+          f'{len(boxed) - v - x - q} pending')
     print('verdict: WRITTEN')
     return 0
 

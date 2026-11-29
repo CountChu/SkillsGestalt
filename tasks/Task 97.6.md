@@ -23,7 +23,7 @@
 
 ## 1. 背景
 
-- repo 的 `mods/mermaid-view/` 只有 [MermaidView-RSDC.md](../mods/mermaid-view/MermaidView-RSDC.md) 與中文版。
+- repo 的 `mods/mermaid-view/` 只有 `MermaidView-RSDC.md` 與中文版。
 - 程式碼在 `~/.claude/dev-mods/438db5fa-5da6-456a-90db-c9e6ad1178b3/mermaid-view/`：`.claude-plugin/plugin.json`（name `mermaid-view`，version `0.1.0`）、`hooks/hooks.json`、`hooks/register.tsx`、`types/`、`tests/`。
 - 其他 session 要用 `--plugin-dir` 或 `CLAUDE_CODE_PLUGIN_DIRS` 才載入。
 
@@ -62,11 +62,16 @@
 
 ## 4. 要做的
 
-- ⊘ Step 1 - 把 dev-mods 裡的程式碼與測試搬進 `mods/mermaid-view/`，和 RSDC 放在一起。（task 取消）
-- ⊘ Step 2 - 在 marketplace.json 加 mermaid-view，`source` 是 `./mods/mermaid-view`。（task 取消）
-- ⊘ Step 3 - 照 RSDC 的規定，`tests/regen_fixtures.py` 與 `claude plugin test` 通過。（task 取消）
-- ⊘ Step 4 - RSDC 與中文版寫明程式碼的新位置，以及 Quick Action 與頁面檔要另外裝。（task 取消）
-- ⊘ Step 5 - 決定 publish-gestalt 是否發佈 mermaid-view。（task 取消）
+- ⊘ Step 1 - 把 dev-mods 裡的程式碼與測試搬進 `mods/mermaid-view/`，和 RSDC 放在一起。
+  （task 取消）
+- ⊘ Step 2 - 在 marketplace.json 加 mermaid-view，`source` 是 `./mods/mermaid-view`。
+  （task 取消）
+- ⊘ Step 3 - 照 RSDC 的規定，`tests/regen_fixtures.py` 與 `claude plugin test` 通過。
+  （task 取消）
+- ⊘ Step 4 - RSDC 與中文版寫明程式碼的新位置，以及 Quick Action 與頁面檔要另外裝。
+  （task 取消）
+- ⊘ Step 5 - 決定 publish-gestalt 是否發佈 mermaid-view。
+  （task 取消）
 
 ## 5. 驗證
 
@@ -91,3 +96,15 @@
 #### 當天成果
 
 - 狀態：取消——跟著 [[Task 97.4]] 取消；mermaid-view 的程式碼仍在 dev-mods。
+
+### 2026-11-28
+
+#### 當天摘要
+
+- 連結改成文字
+  - [[Task 141]] 刪掉了 MermaidView-RSDC，指向它的連結改成檔名的文字；意思不變。
+
+#### 當天成果
+
+- 狀態：取消——跟著 [[Task 97.4]] 取消；mermaid-view 的程式碼仍在 dev-mods。
+- 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。

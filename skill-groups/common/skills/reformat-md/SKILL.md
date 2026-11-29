@@ -17,7 +17,7 @@ Each skill uses these terms with the same definition.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
@@ -45,6 +45,7 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\reformat-md\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -55,17 +56,16 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - Never modify the user-specified MD file or its twin — `<name>-tw.md` beside it, or the English file when the given one is the twin.
   The run writes only its `#v1` copies, its step files and its run record.
   Do NOT modify any other files.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill stops, show the paths of the `#v1` copies and of the run record.**
   Show only the paths, as Markdown links whose target starts at the workspace and uses the forward slash — not as inline code or plain text.
   Write the `#` of a `#v1` copy as `%23` in the link target, or the link opens `<name>` at a heading `v1.md`: `[SKILL#v1.md](checkpoints/reformat-md/{yymmdd}.{N}/SKILL%23v1.md)` and `[{yymmdd}.{N}.yaml](database/skill-runs/reformat-md/{yymmdd}.{N}.yaml)`.
   Do this for each run, and also for a run of only one step, for example `run step 0`.
-- **Reformat the two halves of a pair together, in the English file's mode.**
-  Reformatted apart, they can take different modes, and a sentence split on one side only leaves them no longer line for line.
+- **Reformat the two halves of a pair together, in the English file's mode: `reformat_md.py --twin` does it.**
 - Preserve the user's additions verbatim (new sub-sections, new numbered steps, new table rows).
   Reformat them; never drop or merge.
-- **Never edit a `#v1` file to make the verification pass.**
-  Text the script lost is a defect of the script, reported as one; a sentence the translation merged or split is the user's to settle in the translation.
+- **Never edit a `#v1` file to make the verification pass: `check_reformat.py` reports the text that the script lost, as a defect of the script.**
 
 # Prompt Examples
 
@@ -80,14 +80,14 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 ```
 Reformat the MD
-mods\mermaid-view\MermaidView-RSDC-tw.md
+skill-groups\common\skills\asd-ste\references\ReviewPage-RSDC-tw.md
 ```
 
 ## Prompt 3
 
 ```
 Reformat the MD
-mods\mermaid-view\MermaidView-RSDC-tw.md
+skill-groups\common\skills\asd-ste\references\ReviewPage-RSDC-tw.md
 run step 0
 ```
 
@@ -143,10 +143,10 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with the canonical skill invocation as its `prompt`.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill reformat-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with: the English file's path, the twin's path (or none), and the mode decided above.
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Reformat MD
@@ -154,7 +154,7 @@ skill-groups\common\skills\check-skill\SKILL.md
 - Read the English file's path, the twin's path and the mode from `step_0.yaml`.
 
 - Each original gets its `#v1` copy in the Working Dir, never beside the original.
-  For example, `mods\mermaid-view\MermaidView-RSDC-tw.md` → `{Working Dir}\MermaidView-RSDC-tw#v1.md`.
+  For example, `skill-groups\common\skills\asd-ste\references\ReviewPage-RSDC-tw.md` → `{Working Dir}\ReviewPage-RSDC-tw#v1.md`.
   A pair gets one for each half: `SKILL.md` → `{Working Dir}\SKILL#v1.md`, `SKILL-tw.md` → `{Working Dir}\SKILL-tw#v1.md`.
 
 - Copy each original MD file to its `#v1` path first, then run the script on the copies.
@@ -208,7 +208,7 @@ skill-groups\common\skills\check-skill\SKILL.md
   This skill writes no report file.
 
 - Save `step_1.yaml`, with: the path of each `#v1` copy, the mode the script reported, and the metrics of each file.
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - Verify & Report
@@ -272,6 +272,6 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - Save `step_2.yaml`, with: the verdict of `check_reformat.py`, each finding it listed, and the match count of each pattern.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.
 
 - Show the links to the `#v1` copies and to the run record, as **MUST FOLLOW** tells.

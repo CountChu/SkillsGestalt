@@ -1,10 +1,10 @@
 # Markdown style
 
-> [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ASD-STE100_ISSUE9.pdf]]  `2026-11-29`  `d1f4ea9e7cd6`
+> [[ste-custom]]  `2026-11-29`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: abbreviation, app, backslash, block, block quote, body, bold, bracket, bullet, cell, character, chat export, citation, clause, closing bracket, colon, column, command, comma, configuration, context, decode, definition, delimiter, description, design document, diagram, digit, directory, directory tree, document, dollar sign, dynamic token, ellipsis, escape, export, extractor, fence, fenced block, fenced code block, field, file, formula, frontmatter, git, guard, handler, hard break, heading, history, idempotent-only mode, identifier, indent, inline code, inline math, key, LaTeX, line, list, marker, math, module, no-op, non-breaking space, note, page, paragraph, paste, path, pattern, prefix, preformatted block, proper name, prose, punctuation, quotation, quote, raw mode, raw paste, reformat, renderer, repository, script, section, semicolon, sentence, skill, span, spelling, string, style, subscript, table, text, thousands separator, title, token, transform, twin, unescape, unordered list, version, whitespace, word, word character, writer, year.
+> Technical words: abbreviation, backslash, block quote, body, bold, bullet, chat export, clause, closing bracket, colon, comma, context, decode, delimiter, description, digit, directory tree, dollar sign, dynamic token, ellipsis, escape, extractor, fenced block, fenced code block, formula, hard break, history, idempotent-only mode, indent, inline math, LaTeX, marker, math, no-op, non-breaking space, preformatted block, proper name, punctuation, quotation, raw mode, raw paste, reformat, renderer, semicolon, span, subscript, thousands separator, transform, unescape, unordered list, whitespace, word character, year, staged, tree.
 
 When you make or change a Markdown file in this repository, obey these rules:
 
@@ -149,6 +149,50 @@ The script of the `reformat-md` skill ([reformat_md.py](skill-groups/common/skil
     It changes only line breaks and the spaces around them.
     When it puts two lines together, it puts no space between two CJK characters.
     Thus, a second run is a no-op.
+
+## Checks of check_md_style.py
+
+`check_md_style.py` in `{skillGroups.common}/scripts/` is the rule script of the rules above, and this section gives its checks.
+Rule 14 of the pre-commit hook runs it on each staged Markdown file.
+After you change a check or the script, run `test_check_md_style.py`.
+
+```
+python check_md_style.py FILE...
+python check_md_style.py --index
+python check_md_style.py --all
+```
+
+The script changes no file, and it does not examine the files in `skill-groups/external/` and `skill-groups/archived/`.
+A FAIL makes the exit status 1, and a WARN does not change it.
+
+1. **reformat_md.py does not change the file in clean mode.**
+   - **Cause**: Clean mode puts one sentence on each line, removes a hard break and writes Obsidian math.
+   - **Result**: FAIL.
+     The correction is `python reformat_md.py --mode clean FILE`, with `--twin` for a pair.
+   - **Correct**: `One sentence.` and `Two sentences.` on two lines.
+   - **Incorrect**: The two sentences of the correct example on one line.
+   - **The message**: `[FAIL] rule 1: a.md - reformat_md.py --mode clean changes the lines 3: one sentence on each line, no hard break, Obsidian math; run reformat_md.py --mode clean on the file`.
+2. **An unordered list item starts with `-`.**
+   - **Result**: FAIL, also for a line in a fenced block: the script does not examine those lines.
+   - **The message**: `[FAIL] rule 2: a.md:3 - an unordered list item starts with *: write - in its place`.
+3. **A heading has no `**` around its text, and no escaped number.**
+   - **Result**: FAIL.
+   - **The message**: `[FAIL] rule 3: a.md:3 - a heading has ** around its text or an escaped number, as 1\.: remove the ** and write 1. name`.
+4. **A raw paste of an export has no citation marker.**
+   - **Cause**: A citation marker refers to a document that the note does not include.
+   - **Exceptions**: The script examines only a file that reads as a raw paste.
+     In a written file, a number at the end of a clause reads the same, as in `Run step 3`.
+   - **Result**: FAIL.
+5. **A backslash escapes only a character that needs it.**
+   - **Exceptions**: Inline code, and `\#` where a renderer reads a bare `#` as a tag or a heading.
+   - **Result**: WARN, because an escape can be necessary.
+6. **A directory tree or a different preformatted block is in a fenced code block.**
+   - **Result**: WARN, because a line can be similar to a tree and not be one.
+7. **A twin keeps the sentences of its English file one for one.**
+   - **Cause**: A twin and its English file stay line for line, and `check_reformat.py --twin` compares them block by block.
+   - **Exceptions**: A file with frontmatter, as a `SKILL.md`, because its twin keeps its headings, and not its lines.
+   - **Result**: FAIL.
+   - **The message**: `[FAIL] rule 7: a.md and a-tw.md - the twin does not keep the sentences of its English file one for one: correct the twin through the chinese skill`.
 
 ## Rules checked elsewhere
 

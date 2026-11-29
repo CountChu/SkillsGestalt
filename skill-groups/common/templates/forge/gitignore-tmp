@@ -1,0 +1,29 @@
+# The values of each computer: gen_config.py makes config.yaml from config.shared.yaml and config.local.yaml
+/config.yaml
+/config.local.yaml
+
+# gen_config.py makes them on each computer, with the paths of that computer
+/AGENTS.md
+/CLAUDE.md
+
+# The names that a snapshot must not contain (publish_snapshot.py), which are private themselves
+publish-keywords.local.txt
+
+# The data of the runs of the skills, as run-data-rules.md tells
+checkpoints/
+temp/
+database/
+handoff/
+
+# The Python environment
+.venv/
+__pycache__/
+
+# Obsidian's window state, which changes each time the vault is opened
+.obsidian/workspace.json
+
+# VS Code: each computer makes its own
+.vscode/
+*.code-workspace
+
+.DS_Store

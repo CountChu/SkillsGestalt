@@ -1,0 +1,11 @@
+#!/bin/sh
+# The pre-commit hook of git: hooks.md beside this file gives its rules, and hooks.py does the checks.
+# gen_config.py sets core.hooksPath to this directory.
+ROOT=$(git rev-parse --show-toplevel)
+for PY in "$ROOT/.venv/bin/python" "$ROOT/.venv/Scripts/python.exe" python3 python; do
+    if command -v "$PY" >/dev/null 2>&1 && "$PY" -c "import yaml" >/dev/null 2>&1; then
+        exec "$PY" "$(dirname "$0")/hooks.py" pre-commit
+    fi
+done
+echo "[FAIL] hooks: no python with PyYAML: make the .venv at the root of the workspace, as forge-setup.md tells" >&2
+exit 1

@@ -23,7 +23,7 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
 1. 確認在 `<work>` 上，`git status` 沒有任何變動。
 2. 跑 `git fetch origin`，再跑 `python {skillGroups.common}/scripts/publish_snapshot.py incoming`。
    它列出 `origin/main` 新的快照與改了哪些檔，掃描新快照的檔案，以及每個新 commit 的作者與 committer；它不寫入任何東西。
-   印出 `diverged` 時，表示 GitHub 的 `main` 被改寫過，例如換掉了某個快照的作者；照下面的步驟做一樣處理得到。
+   印出 `diverged` 時，表示 GitHub 的 `main` 被改寫過，例如換掉了某個快照的作者；照下面的 step 做一樣處理得到。
 3. 有 `[FIND]` 就停下來告訴使用者：檔案裡有公司內部的資訊，或作者、committer 是工作的身分。
    作者的問題要在發佈那台電腦改 git 的 `user.name` 與 `user.email`；GitHub 上已經公開的 commit 要不要改寫，由使用者決定。
 4. 把新的快照與變動清單給使用者看，問要不要拿進來；使用者同意之前，不動 `main` 與 `<work>`。
@@ -33,8 +33,9 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
 7. 把 `<work>` rebase 到新的 `main`：`git rebase --onto main <第 5 步記下的 main> <work>`。
    衝突時停下來，把衝突的檔給使用者看，問怎麼解；`dashboard/` 的摘要表通常是兩邊都留。
 8. 確認不公開的路徑還在：`git diff --name-status main <work>` 要有 `external/` 與 `skill-groups/external/`。
-9. 從根目錄跑 `python {skillGroups.common}/scripts/gen_config.py`：新快照改了 `config.shared.yaml` 時，它重新產生 `config.yaml`，再跑 `gen_agents_md.py`。再跑 AGENTS.md 給出的 `check_tasks.py` 與 `check_chores.py`。
-   沒有 `config.local.yaml`，或 `config.shared.yaml` 用了它沒有的名稱時，它以 `2` 結束：照 [[clone-gestalt]] 第 5 步寫這台的值。
+9. 從根目錄跑 `python {skillGroups.common}/scripts/gen_config.py`：新快照改了 `config.shared.yaml` 時，它重新產生 `config.yaml`，再跑 `gen_agents_md.py`。
+   再跑 AGENTS.md 給出的 `check_tasks.py` 與 `check_chores.py`。
+   沒有 `config.local.yaml`，或 `config.shared.yaml` 用了它沒有的名稱時，它以 `2` 結束：照 [[install-gestalt]] 第 5 步寫這台的值。
    新快照改了規則或格式時，只在 `<work>` 上的檔可能過不了，例如還沒發佈的 task；照新快照的 `CHANGES.md` 改它們。
 10. 在摘要表 `## 執行紀錄` 的 `### pull-gestalt` 下記一筆：拿進來的快照、tag、衝突與改了什麼；摘要表的「上次執行」改成當天。
     commit 以 `chore pull-gestalt: ` 開頭。
@@ -42,7 +43,7 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
     `.git` 不在 Dropbox 同步（[[Task 101]]），所以 work branch 的歷史與 `archive/*` tag 只靠這個檔備份；先寫暫存檔，驗證過再換掉，Dropbox 才不會同步到寫了一半的檔。
     Windows 上在 Git Bash 跑這一行。
 
-一台還沒有 SkillsGestalt 的新電腦不跑上面的步驟，先做 [[clone-gestalt]]。
+一台還沒有 SkillsGestalt 的新電腦不跑上面的 step，先做 [[install-gestalt]]。
 
 ## 4. 驗證
 
@@ -54,8 +55,8 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
 ## 5. 與其他 task、chore 的關係
 
 - [[Task 89]]：建立本 chore 與 `publish_snapshot.py incoming`。
-- [[Task 104]]：新電腦的安裝步驟搬到 [[clone-gestalt]]。
-- [[clone-gestalt]]：新電腦先做它，之後才做本 chore。
+- [[Task 104]]：新電腦的安裝 step 搬到 [[install-gestalt]]。
+- [[install-gestalt]]：新電腦先做它，之後才做本 chore。
 - [[publish-gestalt]]：發佈之前先做本 chore。
 - [[follow-gestalt]]：給 Forge 做的 chore；本 chore 是 SkillsGestalt 自己的另一份 clone 跟上 GitHub。
 - [[Task 101]]：讓 Dropbox 不同步 `.git`，加上最後一步的 bundle 備份。

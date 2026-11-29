@@ -42,7 +42,7 @@ const PAGE = 'review.html';
 const STATUS = 'review-status.json';
 const ENTRIES = 'entries.json';
 const DIR_RE = /^[A-Za-z0-9._-]+$/;
-const KEY_RE = /^[0-9]+:[1-7]\.[0-9]+:[0-9a-f]{8}$/;
+const KEY_RE = /^[0-9]+:[1-8]\.[0-9]+:[0-9a-f]{8}$/;
 const KEY_IN_PAGE = /class="card" data-key="([^"]+)" data-choices="([^"]*)"/g;
 const MAX_BODY = 1024 * 1024;
 

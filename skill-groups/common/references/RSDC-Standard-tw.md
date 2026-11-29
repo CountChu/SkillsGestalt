@@ -1,12 +1,12 @@
 # ArtifactFlowAgent: The Responsibilities of the Four RSDC Chapters
 
-> Version: 261116
+> Version: 261121
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
-> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[data-types]]  `2026-11-26`  `8517344bb56a`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：activity、address、agent、answer、app、architecture、argument、authorization、boundary、branch、button、call、caller、chapter、checklist、code label、column、command、configuration、constraining rule、container、content、contract、cost、coverage、Dataflow、day、decimal、default、defect、derived value、description、development、diagram、directory、document、dynamic、endpoint、environment、exception path、field、file、file-locking mechanism、flag、flowchart、git、goal、granting rule、guideline、heading、hint、history、import、kernel、key、label、layout、legend、library、line、link、list、logic、mapping、mermaid、metadata、model、module、network、noun、operating system、orphan、parallelogram、parameter、parse、path、pathlib、platform、process、project、proof、query、question、record、refactor、request、researcher、response、retries、retrieval、rounding、runtime、schema、scope、screen、script、section、separator、server、skill、specification、spelling、stage、standard、status、style、subsection、syntax、table、task runner、template、term、terminology、text、title、topic、twin、user、verdict、verification、version、viewer、vocabularies、word、writer。
+> 技術用字：authorization、button、checklist、code label、constraining rule、cost、coverage、Dataflow、decimal、derived value、description、development、dynamic、endpoint、exception path、file-locking mechanism、flag、flowchart、granting rule、header note、hint、history、kernel、mapping、mermaid、model、orphan、parallelogram、parameter、pathlib、proof、refactor、researcher、response、rounding、schema、subsection、syntax、task runner、technical word、terminology、topic、verification、viewer、vocabularies。
 
 RSDC 是 **Requirements**、**Specification**、**Design** 與 **Coding** 的簡稱。
 一份 RSDC 有四**章**，這四項各占一章。
@@ -20,7 +20,7 @@ RSDC 是 **Requirements**、**Specification**、**Design** 與 **Coding** 的簡
 RSDC-Standard.md 以 ArtifactFlowAgent 專案的 RSDC 為範例。
 它提供的標準，適用於你從此以後寫的所有 RSDC。
 
-本版取代 261016。
+本版取代 261116。
 git 歷史保留先前的版本。
 RSDC-Standard.md 文末的「Changes in This Version」一節，寫出各項改動及其原因。
 同樣位於文末的「Versioning」一節，寫出新版本的規則。
@@ -54,6 +54,15 @@ RSDC-Standard.md 文末的「Changes in This Version」一節，寫出各項改�
   但這樣一來，讀文件的人或 agent 不看另一節就讀不懂這一節。
   若甲節少了乙節的內容就不完整，就把那些內容放進甲節。
   或者，把甲節排在乙節之後。
+- **Write the RSDC in STE**：英文的 RSDC 以 ASD-STE100 Simplified Technical English（STE）第 9 版寫。
+  RSDC-Standard.md 也是 STE。
+  RSDC 的 header quote 必須寫出 STE 規格與 `[[ste-custom]]`，和本專案的每一份 STE 檔一樣。
+  它的 header note 必須有一行 `Technical words:`。
+
+  Terminology 與 Artifact Types 的每一個 term 都是 technical word，但不必寫進這一行。
+  TW twin 以中文寫出英文的 RSDC，它不是 STE。
+  RSDC 若不是 STE，兩個人或 agent 可能把同一條規則讀成不同的意思。
+  這樣 TW twin 也可能寫出不同的規則。
 
 # 1. Requirements — "What problem does this solve?"
 
@@ -451,6 +460,17 @@ RSDC-Standard.md 的檔名不含日期。
 在該版本的小節中說明這次改動。
 
 # Changes in This Version
+
+## 261121
+
+「Core Writing Principle: One-way Dependency」一節多了一條規則：英文的 RSDC 以 STE 寫。
+
+RSDC-Standard.md 是 STE，但 RSDC 與它們的 template 不是 STE。
+文字若不是 STE，兩個人可能把同一條規則讀成不同的意思。
+`check_ste.py` 現在把 Terminology 與 Artifact Types 的每一個 term 當作 technical word。
+`check_rsdc.py` 現在對 RSDC 做 STE 檢查。
+起初，RSDC 不是 STE 時，`check_rsdc.py` 給一個 `[WARN]`，因為那時本專案的 RSDC 都還不是 STE。
+現在本專案的 RSDC 都已是 STE，RSDC 不是 STE 時，`check_rsdc.py` 給一個 `[FAIL]`。
 
 ## 261116
 

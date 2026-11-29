@@ -65,9 +65,10 @@ C4 model 與 Structurizr DSL 的名稱。
   Structurizr 依它們顯示 container 之間的 relationship。
   它的 source 是做這次呼叫、讀取或寫入的檔案。
 - **dynamic view 是 person 啟動的一個動作。**
-  動作是使用頁面的一個控制項（例如表單、按鈕或欄位），或打開一個頁面，條件是它呼叫伺服器，而伺服器為這次呼叫讀寫資料或連到 external system。
+  動作是使用頁面的一個控制項（例如表單、按鈕或欄位），或打開一個頁面，條件是它呼叫伺服器，而伺服器為這次呼叫呼叫或啟動另一個 container、讀寫資料，或連到 external system。
   對 skill 而言，動作是它的 `SKILL.md` 執行的一個程式的命令。
-  同一個 component 中做相同呼叫的兩個動作是同一個動作，也就是控制項的那個動作。
+  同一個 component 中做相同呼叫的兩個動作是同一個動作。
+  它的控制項是容納這兩個動作的控制項的那個元素，例如它們的表單，而它的 view 的標題寫出每一個控制項，例如「Convert or Swap」。
   第一個 step 從 person 到動作開始的 container，接下來的 step 是動作的各次呼叫，依程式碼發出它們的順序。
   停留在自己頁面中的動作（例如只是重畫答案的一個選擇）沒有 dynamic view。
 - **只有在原始碼說了 system 在哪裡執行時，部署才來自原始碼。**

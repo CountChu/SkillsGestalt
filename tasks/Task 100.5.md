@@ -5,7 +5,7 @@
 
 **Goal**：
 - 以一份有指令與預期結果的清單，檢查 [[Task 100]] 是否做完，不另寫 script：
-  - 兩個舊規則檔已刪，也沒有引用。
+  - 兩個舊 rule doc 已刪，也沒有引用。
   - 舊做法不在了：`process.yaml`、`YAML checkpoint`、系統的暫存目錄。
   - template 與 skill 都通過檢查。
   - 實際跑一次 asd-ste 與 gen-imp-app，確認 step 檔、process record 與 handoff 檔。
@@ -149,6 +149,17 @@
   - 跑第 8、9 項：修好 `save_step.py --help`；process record 一開始就寫 `result: stopped`，每一步重寫 `stopped_at`。
 - 結案
   - 使用者決定現在結束：沒跑到的三個部分，下次真的跑 asd-ste 或 gen-imp-app 時確認；[[Task 100]] 改成完成。
+
+#### 當天成果
+
+- 狀態：完成——9 項的主要部分都合；asd-ste Step 4 的 no、Step 7 與讀 handoff 檔的那一步，留到下次真的跑這兩個 skill 時確認。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

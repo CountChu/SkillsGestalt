@@ -52,6 +52,8 @@ Home-RSDC-tw：四個章標題改回英文檔的字樣，「過期」換成 stal
 
 重現方式：`python .github/common/skills/chinese/scripts/check_parity.py --en <英文檔> --tw <twin> --keep .github/common/references/tw-keep-english.md`
 
+**表 1：失敗的檢查**
+
 | Twin | 失敗的檢查 | 差在哪裡 |
 |---|---|---|
 | [SkillCompiler-RSDC-tw.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC-tw.md) | fenced blocks copied byte for byte | block 6（L367–408，JSON 範例）的 `name`、`description` 值譯成中文；block 7（L440–445，目錄樹）的樹狀符號改成 `├──`／`└──`，括號裡的說明譯成中文 |
@@ -179,6 +181,17 @@ Home-RSDC-tw：四個章標題改回英文檔的字樣，「過期」換成 stal
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 三份都照 chinese 的規則改好，`check_parity.py` 都是 0 failure、也沒有警告。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

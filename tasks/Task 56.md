@@ -25,6 +25,8 @@
 | [[Task 42]] - 讓 reformat_md.py 斷句時不把 inline code 誤當成數學式 | `reformat_md.py` 的斷句問題；修好之後，巡檢抓得更完整。 |
 | [[Task 53]] - 建立 chore：會重複做的例行工作 | 建立 chore 制度。 |
 | [[Task 61]] - 規則只寫一次：找出定規則的 md 之間重複的規則 | 重複的規則只寫一次；之後的重複檢查併進本 task。 |
+| [[Task 158.2]] - scan_skill.py 加檢查，去掉重述與重複的規則 | 重複的規則用同一個報錯原則：本 task 的巡檢查其他 md，[[Task 158.2]] 查 `SKILL.md` 與 README。 |
+| [[Task 165.2]] - 加 reportDir，MD report 與 Skills Dashboard 放進 workspace | 它改 SKILL-tmp 與 report-md-rules.md；巡檢時跳過的兩者之間的重述，要照改過的檔再看一次。 |
 
 ## 1. 背景
 
@@ -48,7 +50,7 @@
 
 ### 收集的資料
 
-- [[Task 61]] 讀規則檔時找到的英式拼法，留作第一次巡檢的對象：[ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-rules.md) 的 judgement，[checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 的 judgement、honours、behaviour、capitalising、artefact、colour。
+- [[Task 61]] 讀 rule doc 時找到的英式拼法，留作第一次巡檢的對象：[ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-rules.md) 的 judgement，[checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 的 judgement、honours、behaviour、capitalising、artefact、colour。
   checking-criteria 把 skill-writing 的「scripted-versus-not」叫作 script-versus-judgement，改拼法時一起決定名稱。
 
 ### 要問使用者的問題
@@ -65,7 +67,7 @@
 - 不依賴 [[Task 36]] 與 [[Task 42]]：它們沒修好，只是少抓到幾種情況，不算白做。
 - commit：本 task 的修改前綴 `task 56`。
 - 重複的規則檢查併進本 task，不另開 chore（使用者在 [[Task 61]] 決定）：
-  - 範圍：[[Task 61]] 的 18 份定規則的 md，之後新加的規則檔也加進來；md-style 的巡檢範圍不變。
+  - 範圍：[[Task 61]] 的 18 份定規則的 md，之後新加的 rule doc 也加進來；md-style 的巡檢範圍不變。
   - 方法：只用 [[Task 61]] 的「掃描方法」那種字詞相近的掃描；換了說法的重複要逐份讀、逐組判斷，不在每次巡檢做。
   - script：[[Task 61]] 的掃描 script 沒有放進 repo，建 chore 時再決定要不要寫成工具。
 - 已決定保留的重述，巡檢時跳過，不再列出（理由見 [[Task 61]]）：
@@ -74,10 +76,17 @@
   - ste-custom 的 Words 與 Rules 兩節的平行寫法，以及 SKILL-tmp 每個 step 的 template 段落。
   - template 重述它說明的規則：SKILL-tmp 對 report-md-rules、report-yaml-rules；README-tmp 對 skill-writing、DFD.md、根目錄的 CLAUDE.md；report-md-rules 與 SKILL-tmp 之間只是佔位相近。
   - checking-criteria 重述它檢查的規則；它的檔頭記錄了 README-tmp 與 skill-writing。
-  - 根目錄與 skills/ 的 CLAUDE.md 把人帶到規則檔的那幾句。
+  - 根目錄與 skills/ 的 CLAUDE.md 把人帶到 rule doc 的那幾句。
   - RSDC-Standard 的 Versioning 與 tw-keep-english 的版本段：各管自己這份檔。
   - ste-rules 的 1.14 與 md-style 的美式拼法：1.14 是 STE 自己的規則。
   - tw-keep-english 的 Why 欄：是保留英文的理由，不是規則。
+- 重複的規則怎麼報（與 [[Task 158.2]] 同一個原則）：
+  - 字詞相近的重複與重述只報 WARN，不報 FAIL：掃描分不清重複和不同的規則，[[Task 61]] 第一次掃描的 65 組候選只有 4 組值得處理；有些重述是故意留的；FAIL 會讓 AI 換個說法躲過檢查，重複還在。
+  - 判斷得準的才報 FAIL：引用的規則編號在 rule doc 裡找不到。
+  - 本 task 的巡檢查 `SKILL.md` 與 README 以外的 md；那兩種由 [[Task 158.2]] 的 `scan_skill.py` 查。
+  - WARN 照 rule script 的定義寫出：跟哪份 rule doc 的第幾條相近、在哪一行、怎麼改，例如「刪掉這段，改成連到第 N 條」。
+  - 上面已決定保留的重述照舊跳過，不再出 WARN。
+  - 列出的 WARN 由使用者逐組決定：改成連結，或加進已決定保留的重述。
 
 ## 4. 要做的
 
@@ -111,7 +120,25 @@
 
 ### 2026-10-30
 
-#### 併進重複的規則檢查
+#### 當天摘要
 
-- 併進 [[Task 61]] 的重複規則檢查：記下範圍、方法與巡檢時跳過的已知重述；標題改成「建立 md 巡檢的 chore：md-style 與重複的規則」。
-- [[Task 61]] 讀規則檔時找到的英式拼法，記進第一次巡檢的對象。
+- 併進重複的規則檢查
+  - 併進 [[Task 61]] 的重複規則檢查：記下範圍、方法與巡檢時跳過的已知重述；標題改成「建立 md 巡檢的 chore：md-style 與重複的規則」。
+  - [[Task 61]] 讀 rule doc 時找到的英式拼法，記進第一次巡檢的對象。
+
+#### 當天成果
+
+- 狀態：尚未開始——2026-10-18 記下，範圍是一句一行與英文的美式拼法；2026-10-30 併進 [[Task 61]] 的重複規則檢查。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，4 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+- 重複的規則怎麼報
+  - 重複只報 WARN，判斷得準的才報 FAIL，與 [[Task 158.2]] 各管各的檔，寫進「使用者的回答」；Related 加上 [[Task 158.2]]。
+
+#### 當天成果
+
+- 狀態：尚未開始——範圍是一句一行、英文的美式拼法，以及併進來的 [[Task 61]] 重複規則檢查；做法還沒決定。

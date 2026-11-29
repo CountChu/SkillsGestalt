@@ -65,15 +65,15 @@
 
 ### 收集的資料
 
-**編號**：這一節寫成之後，gen-rsdc-skill 新增了 Step 1 - Check the RSDC Template Against the Standard（2026-10-09），原 Step 1–10 改為 Step 2–11。
+**編號**：這一節寫成之後，gen-rsdc-skill 新增了 Step 1 - Check the RSDC Template Against the Standard，原 Step 1–10 改為 Step 2–11。
 下文的 step 編號是改號之前的；`scan_skill.py` 現在印出新編號，問題本身沒有變——新的 Step 1 只讀 RSDC standard 與 RSDC template。
 
-**更新（2026-10-10）**：gen-rsdc-skill 拿掉了處理中文的 step（原 Step 7 Write the RSDC Twin、Step 8 Check the RSDC Pair、Step 11 Refresh the SKILL Twin），現在是 Step 0–9，兩份 twin 都交由 `chinese` skill。
+**更新**：gen-rsdc-skill 拿掉了處理中文的 step（原 Step 7 Write the RSDC Twin、Step 8 Check the RSDC Pair、Step 11 Refresh the SKILL Twin），現在是 Step 0–9，兩份 twin 都交由 `chinese` skill。
 重跑 `scan_skill.py` 的結果：`multi_writer_records` 只剩 English RSDC（Step 4、5、6、8）與 Skill Source（Step 7、8），RSDC twin 已不在其中；`reads_of_later_writes` 剩 Skill Source 7 對、English RSDC 7 對。
 下文的清單是舊的結果，問題的性質不變。
 之後又在 Step 0 之後新增 Step 1 - Locate the Skill Source and Its RSDC，原 Step 1–9 改為 Step 2–10，現在是 Step 0–10；原本由 Step 0 讀 Skill Source，現在由新的 Step 1 讀，兩類問題的數量都沒有變。
 
-**併入 chinese skill（2026-10-10）**：為 [chinese skill](../skill-groups/common/skills/chinese/SKILL.md) 加上 `# Dataflow` 後，`scan_skill.py` 報出同樣兩類問題，原因也相同：
+**併入 chinese skill**：為 [chinese skill](../skill-groups/common/skills/chinese/SKILL.md) 加上 `# Dataflow` 後，`scan_skill.py` 報出同樣兩類問題，原因也相同：
 
 - `multi_writer_records`：TW twin——Step 2 - Translate into the TW Twin 寫出它，Step 3 - Parity Check 檢查不通過時就地修正它（「寫 → 檢查並修正」的循環）。
 - `reads_of_later_writes`，兩處（就地修改既有的檔案）：keep-English list——Step 1 讀取，Step 2 才在其中新增 term；TW twin——Step 2 覆寫前讀取舊檔，只為了保留標題的 `（繁體中文）` 後綴，Step 3 之後再修正它。
@@ -217,6 +217,17 @@ SkillCompiler-RSDC 還是舊格式；用現在的 RSDC template 重寫後，Data
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

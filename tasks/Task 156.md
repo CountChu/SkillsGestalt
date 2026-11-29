@@ -21,6 +21,7 @@
 | --- | --- |
 | [[Task 153]] - imp-app 的 MUST FOLLOW 與 step 不一致的兩處 | 它修的兩處是這種不一致的例子，它的 Step 7 開了本 task |
 | [[Task 145]] - 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷 | 也替 check-skill 加過判準與 scanner fact，例如 1.19 |
+| [[Task 165]] - wikiDir 拆成 reportDir 與 llmWikiDir，每個 workspace 都是 vault | 它改 check-skill 的連結與 Skills Dashboard 的位置；兩邊改同一個 SKILL pair 時錯開。 |
 
 ## 1. 背景
 
@@ -94,6 +95,20 @@
 
 ### 2026-11-20
 
-#### 建立 task
+#### 當天摘要
 
-- 從 [[Task 153]] 的 Step 7 開出：兩輪提問定下比對 MUST FOLLOW 與 Workflow 開頭、三個例子、adopted app dir 由本 task 修、放在表 2.1、狀態尚未開始；放在哪個 check 留到規劃。
+- 建立 task
+  - 從 [[Task 153]] 的 Step 7 開出：兩輪提問定下比對 MUST FOLLOW 與 Workflow 開頭、三個例子、adopted app dir 由本 task 修、放在表 2.1、狀態尚未開始；放在哪個 check 留到規劃。
+
+#### 當天成果
+
+- 狀態：尚未開始——已記下 imp-app 的三個例子，還沒收集資料、問使用者新判準放在哪裡
+- 開了本 task，記下 imp-app 的三個例子。
+
+### 2026-11-27
+
+<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+
+#### 收到 [[Task 174]] 分派的一點
+
+- check-skill run 261127.3 沒有準則比對 step file 存的 key 與 MUST FOLLOW 的「step file 寫出它存的檔」：imp-app Step 2 存了 `reverse-{K}-{what}.yaml` 與 `reverse-{K}-server.log`，`step_2.yaml` 的 key 卻沒寫出它們；這個例子已由 [[Task 173]] Step 8 修好，缺的準則是本 task 的主題，[[Task 174]] 把它交給本 task。

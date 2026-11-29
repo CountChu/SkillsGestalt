@@ -53,7 +53,9 @@
 RSDC-Standard-tw 歷史條目裡的 7 處「範本」也改了，不發新版本——只是 twin 的譯法統一，英文原文與規則都沒變。
 六份 `check_parity.py` 都是 0 failure，不再有被標記譯法的警告；剩下 gen-skill 與 imp-app 的「unbolded」提醒不屬於本項。
 
-| Twin | 被標記的譯法 → 應保留的英文 | 所在的行（2026-10-10） |
+**表 1：剩下被標記的譯法**
+
+| Twin | 被標記的譯法 → 應保留的英文 | 所在的行 |
 |---|---|---|
 | [RSDC-Standard-tw.md](../skill-groups/common/references/RSDC-Standard-tw.md) | template → template | L105、107、121、125、126、139、147 |
 | [check-skill 的 SKILL-tw.md](../skill-groups/common/skills/check-skill/SKILL-tw.md) | 佔位符 → placeholder；行內程式碼 → inline code | L170；L173 | <!-- keep-english: ok -->
@@ -143,6 +145,18 @@ RSDC-Standard-tw 歷史條目裡的 7 處「範本」也改了，不發新版本
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 改好六份 twin：被標記的譯法換成英文（template、placeholder、inline code、twin，gen-skill 的「雙胞胎」換成 TW twin），連同清單 261005 就有的舊警告（deterministic、step、agent、stale）一起改，共 76 處，每份行數不變。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

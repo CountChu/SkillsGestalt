@@ -9,8 +9,8 @@ description: >-
   `doc` 接著把這些改動寫進文件；`test` 先跑 unit tests，再在瀏覽器裡驅動頁面；
   `start` 啟動這個 app 並說出它在哪裡；`deploy` 把它複製到它的 target list 裡的某個 target。順序是單向的：
   第一次 `reverse` 關上 `vibe`，第一次 `update` 或 `doc` 關上 `reverse`。
-  `reverse` 與 `doc`（只在 macOS 與 Linux 上）畫出 C4 model，並留下 Structurizr local 在跑。每個 app 保有一份 MD report、
-  一個 Checkpoint Dir 與一份 run record，都由每一個 command 往後追加，
+  `reverse` 與 `doc`（只在 macOS 與 Linux 上）畫出 C4 model，並留下 Structurizr local 在跑。每個 app 保有一個 Checkpoint Dir 與一份 run record，
+  都由每一個 command 往後追加；一份歷史，也就是 app dir 裡的 `docs/History.md`，除了 `start` 之外每個 command 一筆；
   另外還有 app dir 裡的 lifecycle record `.imp-app.json`，由它強制這個順序。
 ---
 
@@ -30,29 +30,28 @@ description: >-
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記錄一次執行中每個 step 所用時間與 model 的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時會用到它。
 - **Handoff file** — 一次執行為另一個 skill 產生的檔案，放在 `handoff\`。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
 
 只有本 skill 使用的 term。
 
-- **app dir** — prompt 在它第二行指名的目錄，例如 `artifacts\InvCov`，相對於 workspace 根目錄，位於 wiki vault 之外。
+- **app dir** — prompt 在它第二行指名的目錄，例如 `artifacts\InvCov`，相對於 workspace 根目錄，位於 report 目錄之外。
   它是這個 app 住的地方，而且從第一次 **vibe** 起，它就是那個 app 的**原始碼**，不是建置產物。
 - **app name** — **app dir** 路徑的最後一段，去掉結尾的 `-app`，拼法完全照那個目錄怎麼寫（`artifacts\InvCov` 得到 `InvCov`，`artifacts\redfish-test-app` 得到 `redfish-test`）。
-  它為 **MD report** 與 **design pair** 命名，而每一次執行的 `step_0.yaml` 都帶著它，於是 **session resolver** 找得到同一個 app 的那些執行。
+  它為 **design pair** 命名，而每一次執行的 `step_0.yaml` 都帶著它，於是 **session resolver** 找得到同一個 app 的那些執行。
 - **command** — prompt 第三行的那個字：**vibe**、**reverse**、**update**、**doc**、**test**、**start** 或 **deploy**。
   一次執行剛好一個，而它決定哪一個 step 會執行。
 - **lifecycle** — `vibe` → `reverse` → `update` 這個單向順序，之後 **update** 與 **doc** 輪流，一次一個 **cycle**，而 **test**、**start** 與 **deploy** 一旦有程式碼，在任何時點都可用。
 - **cycle** — 下一次 **doc** 之前的那些 **update** 輪次，從上一次 **doc** 起，在第一次 **doc** 之前則從第一次 **update** 起：使用者用 **start** 試用每一輪，一再要求 **update**，直到改動是原本的意思，然後執行 **doc**。
-- **lifecycle record** — `{appDir}\.imp-app.json`，承載 **phase**、一個 `history`（每一筆帶時間戳記），以及 **code hashes**。
+- **lifecycle record** — `{appDir}\.imp-app.json`，承載 **phase**、一個 `history`，以及 **code hashes**。
+  `history` 的每一筆承載 `command`（那個 **command**，或 `adopted`）、`at`（它的時間戳記，格式是 `date '+%Y-%m-%dT%H:%M:%S%z'` 印出的格式，與 **code hasher** 寫 **code hashes** 的時間一樣）、`run`（Run Number）與 `note`（一行說這次執行做了什麼，或對 `adopted` 而言，找到了什麼）；`deploy` 那一筆另外承載 `target`。
   它住在 **app dir** 裡而不是住在 Checkpoint Dir 裡，因為 **lifecycle** 跨越多次執行，而一份每次執行各一份的檔案會忘記它。
   這個 app 從不讀它。
 - **phase** — **lifecycle record** 承載的最後一個會改變狀態的 **command**：`vibe`、`reverse`、`update` 或 `doc`。
-  **test**、**start** 與 **deploy** 什麼都不改，因此永遠不會改它。
+  **test**、**start** 與 **deploy** 不改任何 **code file** 與 **app document**，因此永遠不會改它。
 - **adopted** — 第一個 **command** 對它執行時就已經有程式碼、卻沒有自己的 **lifecycle record** 的 **app dir**。
 - **vibe** — 直接從散文建造與修改這個 app、中間不擺任何文件的那個 **command**。
 - **reverse** — 結束這場 **vibe** coding 的那個 **command**：它讀這個 app 自己的原始碼與它正在跑的頁面，並從它們寫出 **app documents**。
@@ -74,7 +73,7 @@ description: >-
   - **app config** 在 `server.js` 旁邊。
   - 一條 `/healthz` 路由，回答這個 app 在啟動時解析出了什麼——它讀到的值、它找到的 **python kernel**、組裝的時間——而且不含任何機密。
   - **unit tests** 在 `tests\` 底下。
-  - 一份 `start.cmd` 與一份 `README.txt`，於是這個資料夾對一個沒參與過這場對話的人也是跑得起來的。
+  - 一份 `start.cmd` 與一份 `README.txt`，於是這個資料夾對一個沒參與過這場對話的人也是跑得起來的；`README.txt` 說明怎麼啟動這個 app，以及怎麼照 **test runner** 的跑法在 **app dir** 裡跑它的 **unit tests**：`python -m unittest discover -s tests -t .`（`tests\` 沒有 `__init__.py` 時用 `-t tests`），以及帶著每一個測試檔路徑的 `node --test`，例如 `node --test tests/app.test.js`；它也說明 **deploy** 不送 `tests\`。
 - **python kernel** — `{appDir}\scripts\` 底下的 Python，只用標準函式庫，由伺服器衍生並轉送到頁面。
 - **app config** — **app dir** 的 `server.js` 旁邊那份 `app.config.json`，也是這個 app **唯一**會讀的檔案。
   伺服器或 **python kernel** 否則就得向這個 skill 索取的每一個值都承載在這裡，這正是讓這個資料夾可以被複製到某個 **target** 並在那裡原封不動跑起來的原因。
@@ -101,17 +100,19 @@ description: >-
   step 指向它們，絕不重述那份章節清單。
 - **RSDC standard** — **design pair** 所依循的章節職責規範：四個部分各自回答哪一個問題，以及各自不得向後取用什麼。
   **document templates** 帶的是它的形狀，它帶的是理由。
+- **STE rules** — asd-ste skill 據以寫作的 ASD-STE100 Simplified Technical English 第 9 版摘要，不是這個 skill 自己的：英文 RSDC 依循的用字、句子與段落規則，如 **RSDC standard** 所要求。
 - **gen-rsdc-app** — **reverse** 用來從這個 app 的原始碼寫出 **design pair** 的 skill。
   它不改任何程式碼，只留下 **c4 skill** 的 Structurizr local 在跑，並交回它寫了什麼。
 - **component** — 這個 app 裡一個可實作、且只有一項工作的部件：伺服器、**mountable handler**、某一個頁面、**python kernel** 的某一個進入點。
-  這些 components 就是 **gen-rsdc-app** 讓 **c4 skill** 畫出的 C4 model 的 components。
+  這些 components 就是 **c4 skill** 畫進 `{appDir}\docs\c4\` 的 C4 model 的 components。
+  沒有 C4 model 的 **app dir**，它的 components 就是它的 **design pair** 指名的那些。
 - **verification obligation** — **design pair** 的 Coding 部分中，Verification Obligations 的一列：一個主張、它證明的規則、證明它的觀察與由誰來做——或標 *not verified*。
   這些列是這個 skill 對「已證明」唯一的定義。
-- **prompt log** — 每一次 **vibe**、**update** 與 **doc** 的要求、它改了什麼、以及那次改動是怎麼被證明的，依序留下的記錄。
-  它跨越多次執行留在 `{appDir}\docs\Prompts.md` 裡，而每一次執行的輪次也在那個 step 的 step file 裡——那是*為什麼*這個 app 長成這樣的歷史，而那是程式碼無法顯示的。
+- **prompt log** — 除了 **start** 之外每一個 **command** 依執行順序留下的記錄，每個一筆：每一次 **vibe**、**update** 與 **doc** 被要求了什麼、它改了什麼、那次改動是怎麼被證明的，以及每一次 **reverse**、**test** 與 **deploy** 發現或做了什麼。
+  它跨越多次執行留在 `{appDir}\docs\History.md` 裡，而每一次執行的輪次也在那個 step 的 step file 裡——那是*為什麼*這個 app 長成這樣的歷史，而那是程式碼無法顯示的。
 - **code files** — **app dir** 裡構成這個 app 的檔案：`server.js`、`app.js`、**app config**、`start.cmd`、`README.txt`，以及 `public\`、`scripts\` 與 `tests\` 底下的每一個檔案，但不含 Python 執行時留在那裡的 `__pycache__\`。
-  **app documents**、**lifecycle record** 與這個 app 自己的資料都不是程式碼。
-- **code hashes** — 每一個 **code file** 的 hash，連同時間，以及 **app dir** 在一個 git work tree 裡時的 commit，存放在 **lifecycle record** 裡：**app documents** 上一次跟上程式碼時，程式碼是什麼樣子。
+  **app documents**、**prompt log**、**lifecycle record** 與這個 app 自己的資料都不是程式碼。
+- **code hashes** — 每一個 **code file** 的 hash，連同時間，以及每一個 **code file** 都已 commit 時的 commit，存放在 **lifecycle record** 裡：**app documents** 上一次跟上程式碼時，程式碼是什麼樣子。
 - **repaint test** — 把一個陳述分派到兩對文件之一的規則：一個在頁面換顏色時仍然為真的陳述，屬於 **design pair**，是某個編號的章節被修改或新增；一個那時會不再為真的陳述，屬於 **wireframe pair**，跟它所描述的那些元素放在一起。
   所以這個 app 做什麼、一個值對讀者*意味*什麼、以及一項改動的代價是什麼，都是 **design pair**；顏色、hover、字體與這個頁面的元素清冊是 **wireframe pair**。
   「這個頁面顯示什麼」橫跨兩者，這正是為什麼那道測試是那個陳述的措辭、而不是它的主題。
@@ -120,9 +121,12 @@ description: >-
 - **target list** — **skill config** 的 `targets` **清單**：一筆項目對一個目的地，每一筆承載一個 `name`、程式碼**在那台機器上**要去的 `appDir`，以及那些在那裡為真、而在 **app dir** 裡為假的 **app config** 值。
   一個 **target** 就是這同一個 app 在別處，所以一筆項目只說出關於那個別處有什麼不同。
 - **skill config** — 這個 skill 裡的 `assets\config.yaml`，承載 **target list**。
+- **step saver** — `common/scripts` 中共用的 `save_step.py`，為新的執行取得 Run Number、存 step file 並更新 run record；它以 `--append` 在會增長的 step file 加一筆，以 `--next-k` 給出每個 `{K}`。
+- **Gate** — 這個 skill 的 `scripts\` 裡的 `gate.py`：**app dir** 或 prompt 不合它的 rule doc `gate.md` 的規則時，在 Step 0 讓 run 停下。
+- **lifecycle writer** — 這個 skill 的 `scripts\` 裡的 `lifecycle.py`：照它的 rule doc `lifecycle.md`，在 **lifecycle record** 追加一筆並設定 **phase**。
 - **session resolver** — 這個 skill 的 `scripts\` 裡的 `resolve_session.py`。
   它在第一個 **command** 時為這個 app 取得 Run Number，並在之後每一次呼叫時重新開啟這個 app 的一次執行——使用者指名的那一次，否則就是最新的那一次——於是同一個 app 的兩次呼叫不可能落在不同的目錄裡。
-- **test runner** — 這個 skill 的 `scripts\` 裡的 `run_tests.py`。
+- **test runner** — 這個 skill 的 `scripts\` 裡的 `run_app_tests.py`。
   它發現並執行 **unit tests**，並印出一份 JSON 結果。
   它是這個 skill 的工具，不是這個 app 的一部分。
 - **deploy tool** — 這個 skill 的 `scripts\` 裡的 `deploy_app.py`。
@@ -131,6 +135,7 @@ description: >-
   它把 **code hashes** 記進 **lifecycle record**，並拿 **code files** 跟它們比對：自那時以來哪些被改了、哪些被新增、哪些被刪掉，以及 **app dir** 在 git 裡時的 diff。
 - **RSDC Checker** — 共用的 `check_rsdc.py`：一個程式能對一份 **design pair** 做的那些檢查，以及加上 `--c4` 時，**design pair** 與這個 app 的 C4 model 的比對。
 - **c4 skill** — 共用的 `c4` skill：它從一個 app 的原始碼畫出它的 C4 model，寫進 `{appDir}\docs\c4\`，並讓 Structurizr local 在它上面繼續跑。
+- **chinese skill** — 共用的 `chinese` skill：它從一份英文檔案改了的部分寫出它的繁體中文 twin，用它的 parity check 證明這份 twin，然後提議把這一對 commit。
 - **server origin** — `http://127.0.0.1:{port}`，其中的通訊埠是 **app config** 的 `port`。
 - **target origin** — 對一個 **target** 的同一件事：那個目的地自己的 **app config** 所承載的主機與通訊埠。
 
@@ -145,15 +150,20 @@ description: >-
 - **document templates** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md` 與 `{skillGroups.common}\skills\imp-app\assets\Wireframe-tmp.md`。
 - **gen-rsdc-app** — `{skillGroups.common}\skills\gen-rsdc-app\SKILL.md`。
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
+- **STE rules** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`。
 - **skill config** — `{skillGroups.common}\skills\imp-app\assets\config.yaml`。
+- **Gate** — `{skillGroups.common}\skills\imp-app\scripts\gate.py`。
+- **lifecycle writer** — `{skillGroups.common}\skills\imp-app\scripts\lifecycle.py`。
+- **step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **session resolver** — `{skillGroups.common}\skills\imp-app\scripts\resolve_session.py`。
-- **test runner** — `{skillGroups.common}\skills\imp-app\scripts\run_tests.py`。
+- **test runner** — `{skillGroups.common}\skills\imp-app\scripts\run_app_tests.py`。
 - **deploy tool** — `{skillGroups.common}\skills\imp-app\scripts\deploy_app.py`。
 - **code hasher** — `{skillGroups.common}\skills\imp-app\scripts\code_hashes.py`。
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`。
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`。
-- **shared report rules** — `{skillGroups.common}\rules\report-md-rules.md` 與 `{skillGroups.common}\rules\run-data-rules.md`。
-- **referenced notes** — 需求所指名的 wiki 筆記，在 `{wikiDir}\write-note\` 底下。
+- **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
+- **shared run rules** — `{skillGroups.common}\rules\run-data-rules.md`。
+- **referenced notes** — 需求所指名的 wiki 筆記，在 `{llmWikiDir}\write-note\` 底下。
 - **gen-rsdc-app handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`，由 **reverse** 讀回。
 - **configs of other skills** — `skillGroups` 各根目錄底下每個 skill 的 config，第一次 **vibe** 會搜尋其中是否有對 **app dir** 的宣告。
 - **Node** — `PATH` 上的 `node`，用來啟動 app。
@@ -161,16 +171,14 @@ description: >-
 
 一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
 
-- **Working Dir** — Checkpoint Dir，`checkpoints\imp-app\{yymmdd}.{N}\`，其中 `{yymmdd}.{N}` 是對那個 **app dir** 執行的**第一個** **command** 取得的 Run Number：step file、資料檔、探測、**playwright-cli** 存在 `.playwright-cli\` 的 snapshot、**RSDC Checker** 存在每次 **doc** 的 `doc-{K}\c4-export\` 裡的 C4 model export，以及 **app dir** 在其中 `{app}-copy-{K}\` 的那些拋棄式副本。
+- **Working Dir** — Checkpoint Dir，`checkpoints\imp-app\{yymmdd}.{N}\`，其中 `{yymmdd}.{N}` 是對那個 **app dir** 執行的**第一個** **command** 取得的 Run Number：step file、資料檔、探測、**playwright-cli** 存在 `.playwright-cli\` 的 snapshot 與用 `--filename` 存的 snapshot、每次 **doc** 在它的 `doc-{K}\` 裡的檢查輸出，Step 3 在其中 `dsl-draft-{K}\` 寫出的 C4 model 草稿，以及 **app dir** 在其中 `{app}-copy-{K}\` 的那些拋棄式副本。
 
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\imp-app\{yymmdd}.{N}.yaml`，帶著同一個 Run Number。
-- **MD report** — `{wikiDir}\imp-app\imp-app-{app}-{yymmdd}.{N}.md`，其中 `{app}` 是 **app name**，Run Number 是 Working Dir 的那一個，而 `wikiDir` 來自 workspace 的 [config.yaml](config.yaml)（在 Step 0 解析）——絕不把 wiki 根目錄寫死。
-  它的 **Run record** 欄位給出 run record 的路徑。
 - **lifecycle record** — `{appDir}\.imp-app.json`。
-- **app documents** — `{appDir}\docs\`。
-- **prompt log** — `{appDir}\docs\Prompts.md`。
+- **app documents** — `{appDir}\docs\` 裡的 **design pair** 與 **wireframe pair**。
+- **prompt log** — `{appDir}\docs\History.md`。
 
 # MUST FOLLOW
 
@@ -178,22 +186,22 @@ description: >-
   **vibe** 是唯一被允許寫出沒有任何東西描述的程式碼的 **command**，因為在一開始還沒有東西可以描述，而那時寫出來的設計會是一份對猜測的描述。
   **reverse** 結束那件事，而在它之後，一項改動是一個 **cycle**：在它裡面，程式碼先行，使用者藉由試用這個 app 來判斷它；**doc** 把它收尾，從那時起文件再次做決定——與它們不一致的實作，才是該改的。
   **doc** 在寫設計之前，先寫一項改動是為了什麼、它的代價是什麼，以及一輪試過、使用者否決的每一個替代方案：一份只描述程式碼的設計是一份逐字稿，對下一位讀者一文不值。
-- **lifecycle 只往一個方向走，而每一道門都在身後關上。**
-  一旦 **lifecycle record** 承載了一筆 `reverse`，**vibe** 就對那個 **app dir** 永遠被拒絕；一旦它承載了一筆 `update` 或一筆 `doc`，**reverse** 也一併被拒絕。
-  - **那件事的代價值得指名。**
-    在第一次 **update** 之後，就沒有重新推導文件這條路了：每一次文件改動都由 **doc** 對著 **app dir** 自己的檔案手工做。
-    那是刻意的——一份從原始碼重新推導出來的設計，會刪掉的恰恰是原始碼無法顯示的東西：一項被接受的代價、一個被否決的替代方案、一筆被記下的缺陷。
-    **reverse** 可用的期間，剛好就是文件還沒有任何屬於自己的東西可以失去的那段期間。
-- **如果程式碼在文件上一次跟上它之後動過了，在每一個 command 都說出來。**
+- **lifecycle 只往一個方向走，而每一道門都在身後關上：`gate.md` 的規則 1。**
+- **如果程式碼在文件上一次跟上它之後動過了，在每一個 command 都說出來：`gate.md` 的規則 2。**
   **code hasher** 拿 **code files** 跟 **code hashes** 比對：開著的 **cycle** 裡的一輪 **update** 是一個原因，在這個 skill 之外做的手工編輯是另一個。
   **doc** 把兩者都寫進文件；在它寫之前，文件描述的是一個已經不在那裡的 app。
 - **每一份文件都是一對，而兩個半邊一起移動。**
   在 `{app name}-RSDC.md` 裡寫下或改過的一節，要在同一次執行中、以相同編號在 `{app name}-RSDC-tw.md` 裡寫下或改過；**wireframe pair** 帶著同一條規則。
-  兩份漂移開的檔案不再說出這個 app 是什麼；它們是在為它爭論。
-- **繁體中文 twin 的每一個標題都保留英文**——一個字元一個字元照它的來源怎麼寫——於是兩份可以並排閱讀，而審閱者一眼就能看出沒有東西漏掉。
+  Step 7 以 **RSDC Checker** 的 `--tw` 檢查 **design pair**，如 `check_rsdc.md` 的規則 7 到 13 所說，並以 **chinese skill** 的 parity check 檢查 **wireframe pair**。
+- **英文 RSDC 用 STE 寫，如 RSDC standard 所要求。**
+  **doc** 寫進 `{app name}-RSDC.md` 的每一句都依 **STE rules** 寫；原樣照抄自 `RSDC-App-tmp.md` 的一行會通過 STE 檢查，照 template 的寫法保留，連同它給出的用字警告。
+  填入了 placeholder 的一行，是 **doc** 寫的一行。
+  **wireframe pair** 不是 STE。
+- **繁體中文 twin 的每一個標題都保留英文**，一個字元一個字元照它的來源怎麼寫。
+  Step 7 由 `check_rsdc.md` 的規則 8、9、12 與 parity check 檢查它。
   檔名、路徑、config 鍵、step file 欄位名稱與 glossary 用詞同樣保持原樣；被翻譯的是圍繞它們的散文。
 - **app documents 絕不指名這個 skill、某個 command，或它的任何工具。**
-  一份指向產生它的那套程序的設計，是循環定義的一半，而且不留下單一來源。
+  Step 7 時，`check_rsdc.md` 的規則 1 檢查 **design pair** 有沒有 `--forbid` 給的每個名稱。
   一份文件在不指名它勝過誰的情況下陳述它自己的權威：*任何與本文件不一致的實作，該改的是實作*。
 - **Node 提供服務並衍生行程；python kernel 做決定。**
   伺服器完全不解析領域。
@@ -221,6 +229,7 @@ description: >-
 - **在那個能抓到某項改動缺席的 unit test 存在之前，那項改動都還沒完成。**
   **vibe** 與 **update** 各自在與改動同一輪裡寫出它。
   一輪有改動而沒有測試的，記錄為**未證明**，不是完成。
+  **unit test** 從 **app config** 讀通訊埠，絕不自己寫死通訊埠，這樣它在 `port` 不同的拋棄式副本上也會通過。
 - **`test` 有兩個半邊，而被檢查的那半邊不等於這個 step。**
   每一個 **unit test** 在一個沒有人用得下去的頁面上都會通過，那正是 **UI test** 存在的全部理由。
   一次只報告 unit 結果就停下的 **test** 並沒有做完。
@@ -228,17 +237,15 @@ description: >-
 - **UI test 是被驅動出來的，不是被讀出來的。**
   是在真正的瀏覽器裡的即時 DOM，不是標記檔案，而且 **wireframe pair** 記下的每一個 **visibility state** 都在被判斷之前先到達過。
   一個沒有人打開過的狀態是猜測，而一個狀態碼不是一種外觀。
-- **`test`、`start` 與 `deploy` 不改 app dir 裡的任何東西。**
+- **以 `-` 開頭的值，在 playwright-cli 的命令列上放在 `--` 後面。**
+  這個程式把以 `-` 開頭的字讀成一個選項：`playwright-cli fill <ref> "-300"` 會以 `Unknown options` 停下、什麼都沒填，所以要寫 `playwright-cli fill <ref> -- "-300"`。
+- **`test`、`start` 與 `deploy` 不改任何 code file 與 app document。**
   前兩者之中任何一個發現缺陷時**指名它並停下**；修它是一次 **update**，或在 **vibe** 還開著時是一次 **vibe**。
-  **deploy** 唯一寫進 **app dir** 的，是它自己那筆 **lifecycle record**。
+  它們唯一寫進 **app dir** 的，是 **test** 與 **deploy** 的 **prompt log** 那一筆，以及 **deploy** 的 **lifecycle record** 那一筆。
 - **`vibe`、`reverse`、`update` 與 `doc` 不留下一個正在跑的 app 伺服器。**
   寫與驗證是分開被要求的，因此一次疊代不必被收取一道沒有人現在想要的審閱的代價。
   所以這四者各自在結尾說出它**沒有**觀察到什麼，並指名 **test** 或 **start**。
-- **一個 target 由 registry 指名，絕不由 prompt 裡的某條路徑指名。**
-  prompt 裡的路徑是未經審閱、卻會抵達某個檔案系統的輸入——而那可能是別人的。
-  **target list** 才是那份已審閱清單，而一個不在裡面的 target 是一次停下、說出要加什麼，不是一次猜測。
-  **指名一個也不是選擇性的**：一次沒有指名任何 target 的 **deploy** 會被拒絕並列出那些名稱，而 `all` 才是要求每一個的方式。
-  寫到別人的機器上不是預設。
+- **一個 target 由 registry 指名，絕不由 prompt 裡的某條路徑指名，而 deploy 要指名一個：`gate.md` 的規則 3。**
 - **一次執行一個 app dir。**
   這個 **command** 剛好套用在一個 **app dir** 上。
   一次執行絕不處理兩個，而且當 prompt 沒有指名任何一個時，絕不退而取「唯一的那個」——它會問。
@@ -246,24 +253,26 @@ description: >-
   任何 **app name**、**app dir** 路徑、通訊埠、標題、端點或 **target** 都不得出現在這個檔案裡、**document templates** 裡，或這個 skill 的工具裡。
   prompt 指名 **app dir**；**skill config** 指名 **targets**。
 - **除了 `test` 與 `start`，每一個 command 都往 lifecycle record 追加。**
-  **test** 與 **start** 不改 **app dir** 裡的任何東西，所以它們讓 **phase** 維持原樣，閘門也沒有它們的東西可讀。
-  一個改了 **app dir** 卻沒有把自己記下的 **command**，會把 **phase** 留給下一次執行去猜，而上面那道閘門的可靠程度，就等於它讀到的東西的可靠程度。
-- **一個 app 的每一份輸出都帶著同一個 Run Number**——每個 app 一份 Working Dir、一份 run record 與一份 **MD report**，由第一個 **command** 編號，並由之後每一個往後追加。
-  **app dir** 本身**不帶編號**：它是當前的那個 app，而為它編號會在讀者預期只有一個資料夾的地方留下一長串 stale 副本。
-- **MD report 每個 app 建立一次，此後都是往後追加。**
-  **shared report rules** 裡的建立規則，在檔案已存在時會清掉表頭以下的一切；那條適用於一次*新的*執行，而這裡後來的一個 **command** 屬於*同一次*執行。
-  所以在之後的呼叫裡，刷新表頭的 **Updated** 欄位並**追加**新的一節——絕不清掉本文，因為那是更早的那些 **command** 做了什麼的唯一記錄。
+  **lifecycle writer** 寫這一筆與 **phase**：`lifecycle.md` 給出它的規則。
+- **一個 app 的每一份輸出都帶著同一個 Run Number**——每個 app 一份 Working Dir 與一份 run record，由第一個 **command** 編號，並由之後每一個往後追加。
+  編號由 **session resolver** 給出；**app dir** 本身**不帶編號**。
+- **除了 `start` 之外，每個 command 都在 prompt log 追加一筆，絕不重寫整個檔。**
+  一筆以標題 `## {n} {command} - run {yymmdd}.{N}, {yyyy-mm-dd}` 開頭，其中 `{n}` 比上一筆的 `{n}` 多 1，第一筆是 1。
+  標題下面依序是放在 fenced block 裡、逐字的這個 **command** 的 prompt，它的 step 為這一筆給出的內容，最後一行是它的 step file 的路徑，例如 `checkpoints/imp-app/{yymmdd}.{N}/step_4.yaml`。
+  讀 **prompt log** 的 step 依標題的 **command** 挑出那幾筆：**vibe** 讀 **vibe**、**update** 與 **doc** 的那幾筆；**update** 與 **doc** 讀這個 **cycle** 的 **update**，也就是最後一筆 **doc** 之後的那幾筆；**reverse** 把整個檔交給 **gen-rsdc-app**。
+  第一筆之前的文字，例如 `## Before History.md` 底下的，是有它自己格式的舊記錄：當成文字讀，絕不改它。
+  **start** 不寫任何一筆，因為它不做判斷，也什麼都不改。
+  這個 skill 不 commit **prompt log**：每一次往裡追加的執行，結尾都告訴使用者去 commit 它。
 - **同一次執行後來的 command 延續這次執行。**
-  它保留 Run Number、寫入自己的 `prompt`，並照 run-data-rules.md 對重新開始一次執行的 `run step N` 所說更新 run record。
-  同一個 app 的新執行，只在使用者要求時才取得，方法是對 **session resolver** 加上 `--new`。
-- **`reverse` 與 `doc` 只在 macOS 與 Linux 上跑。**
-  兩者都讓 **c4 skill** 畫 C4 model，而它只在 macOS 與 Linux 上跑。
+  **session resolver** 重新開啟這次執行，只在使用者要求、加上 `--new` 時才取得新的一次。
+- **`reverse` 與 `doc` 只在 macOS 與 Linux 上跑：`gate.md` 的規則 4。**
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
   不要執行後續的 step。
-- MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
-- Run Number、step file、run record 與一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)——每一次探測、每一份 **app dir** 的拋棄式副本與每一份被擷取下來的輸出，都放進 Working Dir。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)——每一次探測、每一份 **app dir** 的拋棄式副本與每一份被擷取下來的輸出，都放進 Working Dir。
 - **design pair** 各章該寫什麼、不得向後取用什麼，遵守 **RSDC standard**，[RSDC-Standard.md]({skillGroups.common}/references/RSDC-Standard.md)；某段內容該放哪一章有爭議時，以它為準。
+- 在真的瀏覽器裡怎麼操作頁面，Step 2、Step 3、Step 4 與 Step 7 都遵守 **playwright-cli** skill，[SKILL.md]({skillGroups.external}/skills/playwright-cli/SKILL.md)。
 - **Working Dir 裡的每一份檔案都只有一個寫入它的 step。**
   產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
   後續做出決定的 step，把決定寫進它自己的 step 檔。
@@ -273,20 +282,27 @@ description: >-
   例如，一次 parser 修正或一次 `run step 1`，都會把整份檔案重寫一次。
   這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
 - **一個會重複的 command 的 step file，每次呼叫增長一筆。**
-  `step_1.yaml`、`step_3.yaml`、`step_4.yaml`、`step_5.yaml`、`step_6.yaml` 與 `step_7.yaml` 各自承載一份清單，由它自己的 step 讀出、追加一筆、再寫回去；`step_0.yaml` 只承載目前這一次呼叫。
+  **step saver** 以 `--append` 加這一筆，如 `save_step.md` 的規則 9 所說；`step_0.yaml` 與 `step_2.yaml` 只承載目前這一次呼叫。
 - **這個 skill 的資料檔放在 Working Dir 裡，而且沒有一份會被寫兩次。**
-  `{K}` 比那裡已有的最大 `{K}` 多 1，於是同一次執行後來的 **command** 保留更早一次的檔案，而 step file 裡的那一筆指名它寫出的檔案。
-  - `unit-tests-{K}.json` — **test runner** 的結果，在 Step 4 每次 **test** 一份，在 Step 7 每次 **doc** 一份。
+  `{K}` 來自寫這個檔的工具，否則來自 **step saver** 的 `--next-k`，如 `save_step.md` 的規則 10 所說；step file 裡的那一筆指名這個檔。
+  - `unit-tests-{K}.json` — **test runner** 的結果，在 Step 1 每次 **vibe** 一份，在 Step 3 每次 **update** 一份、跑在它的拋棄式副本上，在 Step 4 每次 **test** 一份，在 Step 7 每次 **doc** 一份。
+  - `update-{K}-probes.txt` 與 `update-{K}-server.log` — Step 3 那些探測的請求與它們的回答，以及拋棄式副本的伺服器印出的東西，每次 **update** 各一份，`{K}` 是它那份副本的。
   - `deploy-{target}-{K}.json` — Step 6 裡 **deploy tool** 的清單，每次 **deploy** 的每一個 **target** 一份。
   - `code-diff-{K}.txt` — Step 7 裡 **code hasher** 寫出的 git diff，一個在 git 裡的 **app dir** 每次 **doc** 一份。
-  - `doc-{K}/c4-export/` — Step 7 裡 **RSDC Checker** 的 C4 model export，每次 **doc** 一份。
+  - `doc-{K}/` — Step 7 那些檢查的輸出，每次 **doc** 一份：**RSDC Checker** 在那裡寫出的 `c4-export/` 與 `ste/`、它對 `--c4` 與對 `--tw` 印出的東西，以及 **chinese skill** 的 parity check 對每一份 twin 印出的東西。
+  - `dsl-draft-{K}/workspace.dsl` — Step 3 裡的 C4 model 草稿，落點會改變 C4 model 結構的每次 **update** 一份。
+  - `reverse-{K}-parity-wireframe.txt` — Step 2 裡 **chinese skill** 的 parity check 為 **wireframe pair** 印出的東西，每次 **reverse** 一份。
+  - `vibe-{K}-probes.txt` 與 `vibe-{K}-server.log` — Step 1 那些證明的請求與它們的回答，以及伺服器印出的東西，每次 **vibe** 各一份。
+  - `{command}-{K}-{what}.yaml` 與 `{command}-{K}-server.log` — 判定所依據、用 `--filename` 存的每一份 snapshot，以及伺服器印出的東西，Step 2 每次 **reverse** 與 Step 7 每次 **doc** 各一組；`{what}` 指出這份 snapshot 顯示什麼，例如 `open` 是頁面剛打開的樣子。
+    **doc** 的檔案放進它的 `doc-{K}/`，名稱是 `{what}.yaml` 與 `server.log`。
 - **lifecycle record 與 prompt log 依設計留在 app dir 裡。**
   它們是這個 app 跨執行的記錄，不是一次執行的資料，所以 run-data-rules.md 裡讓執行資料遠離它的原始碼的那條規則不適用於它們。
-- **在這個 skill 結束之前，顯示 server origin、app dir、MD report 與 run record**——只顯示那四樣，並把每一樣都渲染成可點擊的 Markdown 連結。
+- **在這個 skill 結束之前，顯示 server origin、app dir、prompt log 與 run record**——只顯示那四樣，並把每一樣都渲染成可點擊的 Markdown 連結。
   **server origin** 是一個 `http://` URL，就以它自己作為連結，而且只由啟動過伺服器的那些 **command** 顯示——**test**、**start**，以及一次能在它的 **target** 上把這個 app 啟動起來的 **deploy**，那一次會在旁邊顯示 **target origin**；**vibe**、**reverse**、**update** 與 **doc** 省略它，因為它們沒有留下正在跑的 app 伺服器。
-  MD report 住在 vault 裡、在這個 workspace 之外，所以用 `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI 連結它（例如 `[imp-app-InvCov-{yymmdd}.{N}.md](obsidian://open?vault={vaultName}&file=imp-app/imp-app-InvCov-{yymmdd}.{N}.md)`）；**app dir** 與 run record 保持相對於 workspace、使用正斜線的目標（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/imp-app/{yymmdd}.{N}.yaml)`）。
+  **app dir**、**prompt log** 與 run record 保持相對於 workspace、使用正斜線的目標（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/imp-app/{yymmdd}.{N}.yaml)`）。
+  這次執行往 **prompt log** 追加了一筆時，說它改了，而且這個 skill 沒有 commit 它。
   - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
-    MD report 檔不在時，例如 `run step 0` 之後，只顯示 **app dir** 與 run record 的路徑。
+    **prompt log** 不在時，例如 `run step 0` 之後，或在其他 **command** 之前的一次 **start** 之後，只顯示 **app dir** 與 run record 的路徑。
     執行在 **session resolver** 寫出 run record 之前就停下時，不顯示任何路徑，並告訴使用者停在哪裡。
 
 # Prompt Examples
@@ -298,7 +314,6 @@ description: >-
 artifacts/InvCov
 vibe
 Read InvDatabase/data and show each stock's coverage as one row.
-Start it with node server.js. Do the real work in Python.
 ```
 
 ## Prompt 2
@@ -392,32 +407,32 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   沒有任何東西要 `npm install`。
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
-  - **`wikiDir`**：MD report 的根目錄。
-    本 skill 的報告放進 `{wikiDir}\imp-app\`。
-  - **`vaultName`**：`wikiDir` 路徑的最後一段，例如 `InvLlmWiki`。
-    它是 Obsidian vault 的名稱，`obsidian://` 連結會用到它。
+  - **`llmWikiDir`**：LLM wiki 的根目錄，**referenced notes** 在那裡。
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
-    本 skill 的目錄是 `{skillGroups.common}\skills\imp-app\`，**shared report rules** 在 `{skillGroups.common}\rules\` 中。
-  - 把本 `SKILL.md` 中的每一個 `{python}`、`{wikiDir}`、`{vaultName}`、`{skillGroups.common}` 與 `{skillGroups.external}`，換成你找到的值。
+    本 skill 的目錄是 `{skillGroups.common}\skills\imp-app\`，**shared run rules** 在 `{skillGroups.common}\rules\` 中。
+  - 把本 `SKILL.md` 中的每一個 `{python}`、`{llmWikiDir}`、`{skillGroups.common}` 與 `{skillGroups.external}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
-  - 只有 **test** 與 **reverse** 需要 `skillGroups.external`：它不在或是空的時，其他 **command** 照樣做。
+  - 只有 **test**、**reverse** 與 **doc** 需要 `skillGroups.external`：它不在或是空的時，其他 **command** 照樣做。
 
 - 這個 skill 不呼叫任何 API，也不需要自己的任何憑證。
   某個 **target** 可能需要一個才到得了；那屬於已經把它掛起來的那個東西與 **target list**，絕不屬於命令列。
 
 - 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}\skills\imp-app\scripts\resolve_session.py`
-  - `{skillGroups.common}\skills\imp-app\scripts\run_tests.py`
+  - `{skillGroups.common}\skills\imp-app\scripts\gate.py`
+  - `{skillGroups.common}\skills\imp-app\scripts\run_app_tests.py`
   - `{skillGroups.common}\skills\imp-app\scripts\deploy_app.py`
   - `{skillGroups.common}\skills\imp-app\scripts\code_hashes.py`
   - `{skillGroups.common}\scripts\check_rsdc.py`
   - `{skillGroups.common}\skills\c4\SKILL.md`
+  - `{skillGroups.common}\skills\chinese\SKILL.md`
   - `{skillGroups.common}\skills\gen-rsdc-app\SKILL.md`
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`
   - `{skillGroups.common}\skills\imp-app\assets\Wireframe-tmp.md`
   - `{skillGroups.common}\skills\imp-app\assets\config.yaml`
   - `{skillGroups.common}\references\RSDC-Standard.md`
+  - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
   - `{skillGroups.common}\references\tw-keep-english.md`
 
 - prompt 符合 **Prompt Examples** 中的某一個例子。
@@ -433,69 +448,56 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
     對 **test**，其餘的散文行改為一個 **review focus**：要先看的東西。
     **reverse**、**start** 與 **deploy** 不接受任何一行，而它們其中之一上面出現散文，是一次停下、問的是原本想用哪一個 **command**。
   - **referenced notes** — 一行需求可能指名一份 wiki note（例如 `note-260824-Mo`）。
-    在 `{wikiDir}\write-note\` 底下解析它，並在做任何其他事之前先讀它；它通常承載著散文只是點到為止的那些需求。
+    在 `{llmWikiDir}\write-note\` 底下解析它，並在做任何其他事之前先讀它；它通常承載著散文只是點到為止的那些需求。
   - 結尾一個可選的 **`run step N`** 選擇器。
 
-- 如果是 **test**，或是在 macOS 與 Linux 上的 **reverse**，而 `skillGroups.external` 不在或是空的，就停下，並請使用者在 `config.shared.yaml`（只給這台電腦用時，在 `config.local.yaml`）設定它；用 `npm install -g @playwright/cli@latest` 安裝程式，把那個套件的 `skills/playwright-cli/` 複製進那個根目錄的 `skills\`；再執行 `gen_config.py`；`npm root -g` 給出全域套件的目錄。
+- 如果是 **test**，或是在 macOS 與 Linux 上的 **reverse** 或 **doc**，而 `skillGroups.external` 不在或是空的，就停下，並請使用者在 `config.shared.yaml`（只給這台電腦用時，在 `config.local.yaml`）設定它；用 `npm install -g @playwright/cli@latest` 安裝程式，把那個套件的 `skills/playwright-cli/` 複製進那個根目錄的 `skills\`；再執行 `gen_config.py`；`npm root -g` 給出全域套件的目錄。
 
-- 如果是 **test**，或是在 macOS 與 Linux 上的 **reverse**，檢查 **playwright-cli** skill 在那裡，而且照它的「Installation」一節，`playwright-cli` 這個程式有回應。
-  缺了其中一樣就停下，並告訴使用者：用 `npm install -g @playwright/cli@latest` 安裝程式，再把那個套件的 `skills/playwright-cli/` 複製到 `{skillGroups.external}\skills\`，然後執行 `gen_config.py`，讓 `AGENTS.md` 的 skill 表列出它；`npm root -g` 給出全域套件的目錄。
+- 如果是 **test**，或是在 macOS 與 Linux 上的 **reverse** 或 **doc**，檢查 **playwright-cli** skill 在那裡，而且照它的「Installation」一節，`playwright-cli` 這個程式有回應。
+  缺了其中一樣就停下，並告訴使用者：用 `npm install -g @playwright/cli@latest` 安裝程式，再把那個套件的 `skills/playwright-cli/` 複製到 `{skillGroups.external}\skills\`；`npm root -g` 給出全域套件的目錄。
 
-- 從 **app dir** 推導出 **app name**，並在使用它們之中任何一個之前，把它與它所隱含的 **design pair** 檔名一起顯示出來；下面的 **session resolver** 給出 Working Dir 與 **MD report**。
+- 從 **app dir** 推導出 **app name**，並在使用它們之中任何一個之前，把它與它所隱含的 **design pair** 檔名一起顯示出來；下面的 **session resolver** 給出 Working Dir 與 run record。
   讓使用者可以覆寫它。
 
-- **讀 lifecycle record 並強制那道閘門。**
-  這是整個 **lifecycle** 所倚賴的那道檢查：
+- **執行 Gate**：`{python} {skillGroups.common}/skills/imp-app/scripts/gate.py --app-dir <app dir> --command <command>`，prompt 有 requirement 行時加上 `--requirements`，**deploy** 的每個 target 加一個 `--target <name>`。
+  這是整個 **lifecycle** 所倚賴的那道檢查；照 `gate.md`，它也拿 **code files** 跟 **code hashes** 比對。
+  - 它以 `2` 結束時，顯示每一行 `[FAIL]`，並停下。
+  - 顯示每一行 `[WARN]`，並繼續。
   - 如果 **lifecycle record** 在那裡就讀它，並從它取出 **phase** 與 `history`。
-  - 一個有程式碼卻**沒有**記錄的 **app dir** 是 **adopted**：寫出記錄、以一筆指名現場發現了什麼的 `adopted` 為它的 `history` 開頭，並依磁碟上的東西設定 **phase**：已經有 **app documents** 就是 `reverse`，沒有就是 `vibe`。
+  - 規則 1 說這個 **app dir** 是 **adopted** 時，以 **lifecycle writer** 開始這份記錄：`--command adopted`、`--phase` 為那一行給出的 **phase**，並以一則 note 指名現場發現了什麼。
     明白地說出這個 skill 並沒有寫出那裡的東西，所以關於 **fixed shape** 的任何事都不對它做假設。
-  - 一個不存在、或是空的 **app dir**，只能是一次 **vibe**，別無其他。
-    對它使用任何其他 **command** 都是一次停下，說出還沒有 app。
-  - **vibe**：當 **phase** 不是 `vibe` 時就被拒絕——在一次 `reverse` 之後，或對一個原本就有 **app documents** 的 **adopted** app dir——說出這個 app 現在有文件了，而 **update** 才是它現在改動的方式。
-  - **reverse**：需要程式碼。
-    如果 `history` 裡任何地方出現 `update` 或 `doc` 就被拒絕——說出那些文件承載著原始碼無法顯示的決定，而重新推導它們會刪掉的恰恰是那些。
-  - **update**：需要程式碼**與** **app documents**；如果文件不存在，說出要先執行 **reverse**。
-  - **doc**：需要程式碼**與** **app documents**，和 **update** 一樣。
-    **lifecycle record** 裡沒有 **code hashes** 時，就沒有 **cycle** 可寫：一次承載 **requirements** 的 **doc** 只寫那些，而一次不承載任何一行的 **doc** 是一次停下，說出第一次 **update** 會記下那些 hash。
-  - 在 Windows 上的 **reverse** 與 **doc**：一次停下，說出 **c4 skill** 只在 macOS 與 Linux 上畫 C4 model。
-  - **test**、**start**、**deploy**：需要程式碼。
-    任何有程式碼的 **phase** 都可以。
-    這三者從不因為 **lifecycle** 做過什麼而被拒絕——它們什麼都不改，所以沒有東西要那道閘門去保護。
-
-- **拿程式碼跟 code hashes 比對**，無論是哪一個 **command**，只要 **app dir** 的 **lifecycle record** 承載著它們：每一個 **command** 都會說出文件何時落後於程式碼。
-  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --compare`
-  - 它印出自 **code hashes** 記下以來被改、被新增與被刪掉的 **code files**，以及文件是否落後於程式碼。
-  - **對一個還沒有 code hashes 的 app 執行 `update` 時**，改用 `--record` 執行它，在任何東西改動之前：那開啟了這個 app 的第一個 **cycle**，而 **doc** 之後就是對著它找出改了什麼。
+  - **對一個還沒有 code hashes 的 app 執行 `update` 時**，在任何東西改動之前，以 `--record` 執行 **code hasher**：那開啟了這個 app 的第一個 **cycle**，而 **doc** 之後就是對著它找出改了什麼。
+    - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
 
 - **只對第一次 `vibe`**，檢查 **app dir** 的歸屬：在 `skillGroups` 的各個 skills 根目錄裡搜尋另一個 config 聲稱擁有同一個目錄的 skill。
-  如果有，停下、報出兩位聲稱者，並問哪一個擁有它——兩個 skill 寫同一個目錄，正是一項改動在沒有任何 diff 的情況下消失的方式。
+  聲稱是另一個 skill 的根目錄或它的 `assets\` 裡的 `config.yaml` 中，任何一個 key 之下的 `appDir`：把它與 **app dir** 都換成相對於 workspace 根目錄的路徑，再比這兩個路徑。
+  **skill config** 的 `targets` 是目的地，不是聲稱。
+  如果另一個 skill 聲稱擁有這個 **app dir**，停下、報出兩位聲稱者，並問哪一個擁有它——兩個 skill 寫同一個目錄，正是一項改動在沒有任何 diff 的情況下消失的方式。
 
 - 如果 **app dir** 有 **app config** 就讀它，取得通訊埠以及這個 app 從它解析出來的其他東西。
   檢查那個通訊埠是不是已經被占用：有回應通常表示更早一次執行的伺服器還活著，那沒問題——把這件事說出來，並且要嘛重用它、要嘛把它停掉，而不是再啟動一個綁不上去的第二個。
 
 - **只對 `deploy`**，透過 **skill config** 的 **target list** 把 **target** 解析成它的目的地 `appDir` 與它自己的 **app config** 值；`all` 解析成每一筆項目，依這個檔案列出它們的順序。
-  一個 registry 沒有承載的名稱，是一次停下並列出它有承載的那些名稱。
 
 - 執行 **session resolver** 來解析這個 app 的執行，它以 deterministic 的方式擁有這件事，於是同一個 app 的兩次呼叫不可能落在不同的目錄裡。
-  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/resolve_session.py --app InvCov --command vibe`
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/resolve_session.py --app InvCov --command vibe --prompt "<canonical skill invocation>" --model "<model>"`
   - 它重新開啟這個 app 的一次執行——使用者指名、以 `--run {yymmdd}.{N}` 傳入的那一次，否則就是 `step_0.yaml` 帶著這個 **app name** 的**最新**那一次——並且只在完全沒有、或 `--new` 要求時，才取得一個新的 Run Number：對一個 **app dir** 的第一個 **command** 開啟這次執行，之後每一個都加入它，無論那是哪一個 **command**。
-  - 新的 Run Number 依 run-data-rules.md 所說取得，而且 resolver 立刻寫出帶 `skill` 與 `run` 的 run record，於是另一次執行不可能拿到同一個編號。
+  - 新的執行由 resolver 讓 **step saver** 以 `--prompt` 與 `--model` 取得 Run Number 並立刻寫出 run record，於是另一次執行不可能拿到同一個編號。
   - 它找出這次執行所在的 workspace 的根目錄：`--workspace` 指名的目錄，否則就是從目前的目錄往上、`config.yaml` 含有 `skillGroups` 的最近一個目錄。
     它絕不從自己檔案所在的位置找出根目錄，因為一個 workspace 可以從另一個 workspace 就地讀取這個 skill。
     `--dry-run` 印出它會解析出什麼，而不寫任何東西。
-  - 它印出一個 JSON 物件，承載 `workspace`、`app`、`run`、`checkpointDir`、`runRecord`、`mdReport`、`opened`（`created` 或 `reopened`）與 `runs`。
+  - 它印出一個 JSON 物件，承載 `workspace`、`app`、`run`、`checkpointDir`、`runRecord`、`opened`（`created` 或 `reopened`）與 `runs`。
     如果 `workspace` 不是上面讀取其 `config.yaml` 的那個 workspace 根目錄，就停下，並說出它找到的是哪一個根目錄。
     這次執行接下來逐字使用那些路徑。
 
-- 把這次的 canonical skill invocation 存起來，並把它寫成 run record 的 `prompt`。
+- 把這次的 canonical skill invocation 存起來：resolver 把它交給新的執行，而 resolver 重新開啟的執行由 Step 0 的存檔給出它。
 
-- 儲存 `step_0.yaml`，內含解析出來的 `wikiDir`、`vaultName` 與 `skillGroups`、**app dir**（存成 `appDir`）、**app name**（存成 `app`，也就是 **session resolver** 用來找出這個 app 那些執行的欄位）、**command**、**target** 與它解析成什麼、從 **lifecycle record** 讀到的 **phase** 與 `history`、這個 app dir 是否為 **adopted**、閘門判定、程式碼比對結果與文件是否落後於程式碼（`codeComparison`、`documentsLag`）、通訊埠與它是否被占用、逐字的 **requirements**、**test** 的 **review focus**、**referenced notes**、Node 與 Python 版本、Run Number 與這次執行是被建立還是被重新開啟、輸出路徑，以及 step 選擇器。
-  把這個 step 加進 run record。
+- 儲存 `step_0.yaml`，內含解析出來的 `{python}`、`llmWikiDir` 與 `skillGroups`、**app dir**（存成 `appDir`）、**app name**（存成 `app`，也就是 **session resolver** 用來找出這個 app 那些執行的欄位）、**command**、**target** 與它解析成什麼、從 **lifecycle record** 讀到的 **phase** 與 `history`、這個 app dir 是否為 **adopted**、閘門判定、程式碼比對結果與文件是否落後於程式碼（`codeComparison`、`documentsLag`）、通訊埠與它是否被占用、逐字的 **requirements**、**test** 的 **review focus**、**referenced notes**、Node 與 Python 版本、Run Number 與這次執行是被建立還是被重新開啟、輸出路徑，以及 step 選擇器。
+  以 **step saver** 存它：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --step 0`，每個值用 `--set` 或 `--json`，resolver 重新開啟這次執行時加上 `--prompt` 與 `--model`。
   - **`step_0.yaml` 只承載這一次呼叫**，並會被下一次覆寫。
     逐次執行的歷史屬於 **lifecycle record** 與 **prompt log**，這正是為什麼兩者都住在 **app dir** 裡而不是住在這裡。
 
 - 顯示 **app dir**、**command**、**phase**、那道閘門決定了什麼，以及 **app documents** 是否落後於程式碼。
-  在這個 step 裡建立 MD report 檔案是選擇性的。
 
 ## Step 1 - Vibe-code the App
 
@@ -506,7 +508,8 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
 - **在對一個空 app dir 的第一輪**，用一段話說回這個 app 是為了什麼、它取代什麼、以及使用者會點什麼。
   在寫程式碼**之前**把那件事談定：之後的一切都建在它上面。
-  在後面的一輪，先從 `{appDir}\docs\Prompts.md` 讀回 **prompt log**，於是這一輪從這個 app 已經是什麼開始。
+  把那段話與使用者的回答留給 `step_1.yaml` 的 `agreed`。
+  在後面的一輪，先讀回 **prompt log** 裡 **vibe**、**update** 與 **doc** 的那幾筆，於是這一輪從這個 app 已經是什麼開始。
 
 - **把這個 app 寫成 fixed shape**，並從第一版就遵守 **MUST FOLLOW** 裡的生產程式碼規則，而不是當成事後的清理。
   一個 **adopted** app dir 是隨著需求觸及每個部分而一輪一輪被帶到 **fixed shape** 的，而還不在那個形狀裡的東西要被指名，而不是被假設。
@@ -523,82 +526,104 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
      啟動這個 app、走一遍被改動的路徑、讀回來的東西，並引用它。
      **也證明第二個進入點**——require `app.js`、呼叫 `createApp()`，並在沒有綁任何通訊埠的情況下，透過它回傳的那個 handler 回應一個請求。
      一個從未被呼叫過的 **mountable handler** 是一種聲稱。
+     把這份證明的每一個請求與它的回答存到 `vibe-{K}-probes.txt`，伺服器印出的東西存到 `vibe-{K}-server.log`，兩者都在 Working Dir，這次 **vibe** 用同一個 `{K}`，來自 **step saver** 的 `--next-k`。
+     - 例：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --next-k "vibe-{K}-*"`
      證明做完之後，停掉那個伺服器。
   5. **Record.**
-     追加一筆指名 **vibe** 的 **prompt log**：逐字的需求、被觸及的檔案、寫出的測試、那份證明，以及這項改動揭露出來、卻沒有人問過的任何東西。
+     為這次 **vibe** 的 **prompt log** 那一筆留下：逐字的需求、被觸及的檔案、寫出的測試、那份證明，以及這項改動揭露出來、卻沒有人問過的任何東西。
+
+- **用 test runner 跑 unit tests**，在這次 **vibe** 的每一條需求都做完之後：
+  - 範例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
+  - 它把 `unit-tests-{K}.json` 寫進 Working Dir，帶著它自己的 `{K}`。
+  - 有測試失敗，或一個測試都沒跑到，代表這次 **vibe** 還沒完成：在同一輪裡修好。
 
 - **往這份輪次清單追加；絕不覆寫它。**
   `step_1.yaml` 承載一份 `rounds` 清單，每次呼叫增長一筆。
   讀它、追加、寫回去——一輪如果替換掉這份清單，就從 step file 抹掉了這次執行更早的那些輪。
 
-- **也把這一輪追加進 `{appDir}\docs\Prompts.md`**，接在已有的輪次之後，不從 `step_1.yaml` 重寫整個檔：用 `--new` 開的新 run 從空的 `step_1.yaml` 開始，而 Prompts.md 是唯一保存先前 run 之輪次的檔案。
+- **也把這一輪追加進 prompt log**，作為這次 **vibe** 的一筆，承載 **Record** 為每一條需求留下的東西，接在已有的那幾筆之後，不從 `step_1.yaml` 重寫整個檔：用 `--new` 開的新 run 從空的 `step_1.yaml` 開始，而 **prompt log** 是唯一保存先前 run 之輪次的檔案。
   它是 `docs\` 裡唯一在 **reverse** 之前就存在的部分，而它就是這個 app 為什麼長成這樣。
+  在標題與 prompt 下面，這一筆承載：
+  - **Summary line**：這個 app 是為了什麼、啟動它的那一道指令，以及它經過了幾輪。
+  - **Requirements table**，每條需求一列，欄位為：
+    - **Asked**：那行需求的原文——把任何 `\|` 轉義，於是一條被引用的路徑不會把這一列切開。
+    - **Changed**：被觸及的檔案。
+    - **Unit test**：寫出或擴充的那個 unit test，或 `none` 加上為什麼。
+    - **Proof**：跑了什麼、回來了什麼，引用而不是形容。
+  - **Open**：需求要求了、而這個 app 還做不到的東西。
 
-- **往 lifecycle record 追加**：一筆帶時間戳記的 `vibe`，以及 **phase** `vibe`。
+- **往 lifecycle record 追加**，以 **lifecycle writer**：`--command vibe`，以及一則說明這一輪做了什麼的 note。
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/lifecycle.py --app-dir artifacts/InvCov --command vibe --run {yymmdd}.{N} --note "<what this round did>"`
 
 - **說出接下來是什麼，以及什麼還沒發生。**
   還沒有 **app documents**，而那是刻意的。
   更多 **vibe** 輪次，或在這個 app 對了的時候用 **reverse**；要看它就用 **test** 或 **start**，而這個 **command** 並沒有留下任何正在跑的東西。
 
-- 儲存 `step_1.yaml`，內含：`appDir`、`entry`、`serverPort`、`fixedShapeFiles`、`pythonKernel`、`pageFiles`、`appConfigKeys`、`unitTests`、`rounds`（追加一筆，承載 `n`、`requirement`、`filesTouched`、`test`、`proof`、`notes`）、`roundCount` 與 `openIssues`。
+- 儲存 `step_1.yaml`，內含：`appDir`、`entry`、`serverPort`、`fixedShapeFiles`、`pythonKernel`、`pageFiles`、`appConfigKeys`、`unitTests`、`agreed`（第一輪說回的那段話與使用者怎麼回答，後面的一輪則是 `—`）、`rounds`（追加一筆，承載 `n`、`requirements`（每一條需求一項，含需求的原文與它的 `filesTouched`、`test`、`proof` 與 `notes`），`probeFiles`（`vibe-{K}-probes.txt` 與 `vibe-{K}-server.log` 的路徑），以及 `unitTestsFile`（**test runner** 寫出的 `unit-tests-{K}.json`））、`roundCount` 與 `openIssues`。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
+- 以 **step saver** 存它：`--append rounds=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
+  - 例：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --step 1 --append 'rounds={"n": 2, ...}' --json roundCount=2 --last`
 
-- 保存 MD report 檔。
-  往一節 **Vibe** 追加（或建立它）：
-  - **Summary line**：這個 app 是為了什麼、啟動它的那一道指令，以及它經過了幾輪。
-  - **Rounds table**，每輪一列，欄位為：
-    - **#**：輪次編號。
-    - **Asked**：那行需求，壓成一行——把任何 `\|` 轉義，於是一條被引用的路徑不會把這一列切開。
-    - **Changed**：被觸及的檔案。
-    - **Unit test**：寫出或擴充的那個 unit test，或 `none` 加上為什麼。
-    - **Proof**：跑了什麼、回來了什麼，引用而不是形容。
-  - **Open**：需求要求了、而這個 app 還做不到的東西。
 
 ## Step 2 - Reverse-engineer the Documents
 
 - **只為 `reverse` 這個 command 執行。**
   對任何其他 **command**，跳到那個 command 路由到的 step。
 
-- 從 `step_0.yaml` 讀回 **app dir** 與 **app name**，並從 `{appDir}\docs\Prompts.md` 讀 **prompt log**。
-  沒有 `{appDir}\docs\Prompts.md` 時——一個從沒有過 **vibe** 輪次的 **adopted** app dir——就沒有 **prompt log**；把這件事說出來——設計就只從原始碼推導。
+- 從 `step_0.yaml` 讀回 **app dir** 與 **app name**，並從 `{appDir}\docs\History.md` 讀 **prompt log**。
+  它沒有任何一筆 **vibe**、第一筆之前也沒有文字時——一個從沒有過 **vibe** 輪次的 **adopted** app dir——就沒有需求可以交出去；把這件事說出來——設計就只從原始碼推導。
 
 - **用 gen-rsdc-app 寫出 design pair。**
-  對 **app dir** 執行它，指名 **app name**、以 `{appDir}\docs` 作為這一對寫到哪裡，以及 **prompt log**——沒有 **prompt log** 時則是 `none`：
+  對 **app dir** 執行它，指名 **app name**、以 `{appDir}\docs` 作為這一對寫到哪裡，以及 **prompt log**——它沒有需求時則是 `none`：
 
   ```
   /gen-rsdc-app
   {appDir}
   {app name}
   {appDir}/docs
-  {appDir}/docs/Prompts.md
+  {appDir}/docs/History.md
   ```
 
   - 它在寫出任何東西之前停下時，這個 **command** 也跟著停下：把這件事說出來，並顯示它回報的原因。
   - 閘門讓它整份取代 `{appDir}\docs\` 裡已經有的 **design pair**，只到第一次 **update** 或 **doc** 為止。
   - 依 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) 所說，讀 **gen-rsdc-app handoff file**。
-    從這份 handoff file 讀回 **gen-rsdc-app** 交回的東西——**components**、發現、缺陷、**verification obligations**、它檢查英文半邊的結果、`chinese` skill 對 twin 的回報，以及它留下在跑的 Structurizr local 的 URL 與 PID——供下面的 step file 與報告使用。
+    從這份 handoff file 讀回 **gen-rsdc-app** 交回的東西——**components**、發現、缺陷、**verification obligations**、它檢查英文半邊的結果、**chinese skill** 對 twin 的回報，以及它留下在跑的 Structurizr local 的 URL 與 PID——供下面的 step file 與報告使用。
   - 把 **gen-rsdc-app** 與它所執行的 skill 問的每一個問題都轉給使用者；不論使用者是否同意 commit **design pair**，這個 **command** 都繼續往下做。
 
 - **把正在跑的頁面掃描進 wireframe pair**——`{appDir}\docs\Wireframe.md` 與 `Wireframe-tw.md`，兩份在同一次執行裡，依 `Wireframe-tmp.md` 承載的形狀：
-  - 啟動這個 app、用 **playwright-cli** skill 在瀏覽器裡打開它的頁面，並照 `Wireframe-tmp.md` 寫出兩個半邊。
-  - 在 Working Dir 裡執行 **playwright-cli**，讓它存在 `.playwright-cli\` 的 snapshot 跟著這次執行；判定所依據的每一份 snapshot，用 `--filename` 存在那裡。
+  - 啟動這個 app、用 **playwright-cli** skill 在瀏覽器裡打開它的頁面，並照 `Wireframe-tmp.md` 寫出英文半邊 `Wireframe.md`。
+  - 掃描之前，用 `playwright-cli resize 1280 720` 設定視窗，再用 `playwright-cli eval "innerWidth + ' by ' + innerHeight"` 讀回來：它印出的就是 **Scanned** 那一行的視窗。
+    在固定視窗下的掃描，下一次掃描才能拿來比較。
+  - 在 Working Dir 裡執行 **playwright-cli**，讓它存在 `.playwright-cli\` 的 snapshot 跟著這次執行；判定所依據的每一份 snapshot，用 `--filename` 存進 Working Dir，名稱是 `reverse-{K}-{what}.yaml`，這次 **reverse** 用同一個 `{K}`，來自 **step saver** 的 `--next-k "reverse-{K}-*"`。
+  - 把伺服器印出的東西存到 Working Dir 裡的 `reverse-{K}-server.log`。
   - 掃描做完之後，停掉那個伺服器。
+  - **用 chinese skill 寫出繁體中文半邊**，既然 `Wireframe.md` 已經定稿：
 
-- **往 lifecycle record 追加**：一筆帶時間戳記的 `reverse`，以及 **phase** `reverse`。
+    ```
+    /chinese
+    {appDir}/docs/Wireframe.md
+    ```
+
+    - 這個 step 要它給的是那份 twin，由它的 parity check 證明。
+    - 把它的 parity check 印出的東西存進 Working Dir 裡的 `reverse-{K}-parity-wireframe.txt`。
+    - 繼續之前，修好它的 parity check 的每一項失敗。
+    - 把它問的每一個問題轉給使用者，但婉拒它提議的 commit：使用者會把 **wireframe pair** 和程式碼一起 commit。
+
+- **往 lifecycle record 追加**，以 **lifecycle writer**：`--command reverse`，以及一則說明這個 **command** 做了什麼的 note。
   如果這是第一次，明白地說出 **vibe** 現在對這個 **app dir** 關上了，而從這裡起 **update** 才是它改動的方式。
 
 - **說出接下來是什麼，以及什麼還沒發生。**
   這個 **command** 寫了文件、沒有改任何程式碼，而且沒有留下正在跑的 app 伺服器。
   它只留下 **gen-rsdc-app** 讓 **c4 skill** 在 C4 model 上打開的 Structurizr local：從 handoff file 顯示它的 URL 與它的伺服器的 PID，並說 `kill <pid>` 會停掉它。
   下一個 **command** 是 **test**，或是用 **update** 開始第一個 **cycle**。
+  這個 **command** 沒有 commit 任何東西：告訴使用者把 **design pair** 與 **wireframe pair** 跟程式碼一起 commit。
 
-- 儲存 `step_2.yaml`，內含：`components`、`designPair`、`wireframePair`、`sectionsWritten`、`wireframeScan`（這個頁面是怎麼被到達的、以及哪些 **visibility state** 被打開過）、`findings`（原始碼與 **prompt log** 之間每一項不一致）、`defects`、`verificationObligations`、`structurizr`（留下在跑的 Structurizr local 的 URL 與 PID）與被追加的 **lifecycle record**。
+- 儲存 `step_2.yaml`，內含：`components`、`designPair`、`wireframePair`、`sectionsWritten`、`wireframeScan`（這個頁面是怎麼被到達的、在什麼視窗下掃描、哪些 **visibility state** 被打開過，以及 `reverse-{K}-{what}.yaml` 與 `reverse-{K}-server.log` 的路徑）、`wireframeParity`（`reverse-{K}-parity-wireframe.txt` 的路徑，以及它是否通過）、`findings`（原始碼與 **prompt log** 之間每一項不一致）、`defects`、`verificationObligations`、`structurizr`（留下在跑的 Structurizr local 的 URL 與 PID）與被追加的 **lifecycle record**。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
+- 以 **step saver** 存它，每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
 
-- 保存 MD report 檔。
-  在檔案末尾加上一個 **Reverse** 區段，並顯示它：
+- **把這次 reverse 的一筆追加進 prompt log**，照 **MUST FOLLOW** 給的形狀，並顯示它。
+  在標題與 prompt 下面，這一筆承載：
   - **Summary line**：寫出的那四份文件、它們指名了幾個 **components**、這次掃描產出了幾項發現與幾項缺陷、沒有任何程式碼改動，以及留下在跑的 Structurizr local 的 URL 與 PID。
   - **Documents line**：**design pair** 與 **wireframe pair** 作為四個連結，附上每一對的兩個半邊是以哪些章節計數比對過的。
   - **Components table**，欄位為：
@@ -616,12 +641,21 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   對任何其他 **command**，跳到那個 command 路由到的 step。
 
 - 從 `step_0.yaml` 讀回 **app dir**、**requirements** 與程式碼比對結果，並在改動任何東西之前先讀 **app documents**：它們說出這個 app 現在是什麼、它的程式碼在哪裡。
-  在同一個 **cycle** 後來的一輪，先讀 `{appDir}\docs\Prompts.md` 裡 **prompt log** 中這個 **cycle** 更早那些 **update** 輪次的記錄，於是這一輪從它們做過的事開始，它們可能跨越多次執行。
+  在同一個 **cycle** 後來的一輪，先讀 **prompt log** 裡最後一筆 **doc** 之後的那幾筆 **update**，於是這一輪從它們做過的事開始，它們可能跨越多次執行。
 
 - **對每一行需求，先決定它會落在 app documents 的哪裡，而且什麼都不寫在那裡。**
   指名它會改到的 **design pair** 與 **wireframe pair** 的那些章節，依 **repaint test** 分派。
   一項在文件裡哪裡都放不進去的改動，也是一項不屬於程式碼的改動：把這件事說出來並詢問，而不是只把它寫進程式碼。
   現在就決定這件事，正是讓一個 **cycle** 不會建出 **doc** 無處可放的程式碼的東西。
+
+- **當一個落點會改變 C4 model 的結構時，先擬出那個結構，再改程式碼。**
+  結構的改變是新增、拿掉或拆開一個 **component**，或把一個 relationship 搬到另一個 **component**。
+  新的一個使用者動作，或一個已經存在的 **component** 新的一張 dynamic view，都不是結構的改變。
+  把 `{appDir}\docs\c4\workspace.dsl` 複製成 Working Dir 裡的 `dsl-draft-{K}\workspace.dsl`，`{K}` 來自 **step saver** 的 `--next-k "dsl-draft-{K}/"`，並在這份複本裡只改這一輪改到的 **components** 與 relationships。
+  沒有 C4 model 的 **app dir**，從它的 **components** 開始擬這份草稿。
+  草稿只是文字：在任何平台上都不畫出它的 view，也不啟動任何東西。
+  它從不取代 `{appDir}\docs\c4\workspace.dsl`，也從不進入 **RSDC Checker** 的比對：**doc** 會讓 **c4 skill** 從程式碼重新畫出 C4 model，而放在那裡的一份計畫會被當成程式碼的現況。
+  不等使用者，接著改程式碼；使用者在 **prompt log** 裡這次 **update** 的那一筆找到草稿的路徑，並親自試用這個改動。
 
 - **然後改程式碼**，編輯 **app dir** 自己的檔案，並讓 **fixed shape** 保持完整。
   一個新的**值**進 **app config**；一個新的**行為**進 **python kernel**。
@@ -629,30 +663,26 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
 - **在同一輪裡寫出或擴充那個能抓到這項改動缺席的 unit test**。
 
-- **重新證明這項改動可能弄壞的東西**，用一個備用通訊埠、對著 Working Dir 裡 `{app}-copy-{K}\` 這份 **app dir** 的拋棄式副本，`{K}` 比那裡已有的最大值多 1——絕不用真正的通訊埠，也絕不對著 **app dir** 本身。
-  重跑提到這項改動觸及之 **component** 的那些 **verification obligations**，以及它改過的那些檔案的 **unit tests**。
+- **重新證明這項改動可能弄壞的東西**，用一個備用通訊埠、對著 Working Dir 裡 `{app}-copy-{K}\` 這份 **app dir** 的拋棄式副本，`{K}` 來自 **step saver** 的 `--next-k "{app}-copy-{K}/" --next-k "update-{K}-*"`——絕不用真正的通訊埠，也絕不對著 **app dir** 本身。
+  複製整個 **app dir**，只排除它的 `__pycache__\`。
+  在副本裡，把 **app config** 的 `port` 設成那個備用通訊埠：`port` 是副本與 **app dir** 唯一的差別。
+  照每一項 **verification obligation** 的 *Proven by* 所說的方式，重新證明提到這項改動觸及之 **component** 的那些項：**unit test** 由下面的 **test runner** 證明，頁面上的觀察用 **playwright-cli** skill 對著副本做、從 Working Dir 執行，請求則經由 HTTP。
+  當 **playwright-cli** 沒有回應，把每一項要在頁面上證明的 obligation 列為沒有重新證明，然後繼續。
+  把這些探測的每一個 HTTP 請求與它的回答，以及每一個探測存下的 snapshot 的檔名，存進 `update-{K}-probes.txt`，把副本的伺服器印出的東西存進 `update-{K}-server.log`，兩者都在 Working Dir 裡，`{K}` 是那份副本的。
+  用 **test runner** 對副本執行 **unit tests**，把副本當作 app dir 給它：
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir "checkpoints/imp-app/{yymmdd}.{N}/InvCov-copy-{K}" --out "checkpoints/imp-app/{yymmdd}.{N}"`
+  - 它把 `unit-tests-{K}.json` 寫進 Working Dir，用它自己的 `{K}`，而它指名的 `appDir` 是那份副本。
   每一次 **update** 都從 **app dir** 重新做出這份副本：這次執行先前的 **update** 留在那裡的副本留著，當作那一輪的證明。
   探測做完時，停掉那個伺服器；副本留在 Working Dir 裡。
 
-- **往 lifecycle record 追加**：一筆帶時間戳記的 `update`，以及 **phase** `update`。
+- **往 lifecycle record 追加**，以 **lifecycle writer**：`--command update`，以及一則說明這個 **command** 做了什麼的 note。
   如果這是第一次，明白地說出 **reverse** 現在對這個 **app dir** 關上了。
 
-- **把這一輪追加進 prompt log**，在 `step_3.yaml` 裡與在 `{appDir}\docs\Prompts.md` 裡；Prompts.md 的那一筆指名 **update**，並承載 requirement、它的 `landing`、改了的檔案、test，以及探測與它們的結果。
-  Prompts.md 的那一筆承載 `landing`，是因為 **doc** 從它開始，而一個 **cycle** 可以跨越只有 Prompts.md 跨得過的多次執行。
+- **把這一輪追加進 prompt log**，在 `step_3.yaml` 裡與在 `{appDir}\docs\History.md` 裡；這次 **update** 的一筆承載每一條 requirement 的原文與它的 `landing`、改了的檔案、test，以及探測與它們的結果。
+  **prompt log** 的那一筆承載 `landing`，是因為 **doc** 從它開始，而一個 **cycle** 可以跨越只有 **prompt log** 跨得過的多次執行。
   當這一輪撤銷了這個 **cycle** 裡更早一輪所做的事，說出它撤銷了什麼、以及使用者為什麼否決它，需求給了使用者自己的話時，就用那些話。
-
-- **說出接下來是什麼，並且精確說出上面那些探測證明了什麼、沒證明什麼。**
-  它們是對著一份拋棄式副本跑的，所以它們證明的是這項改動沒有弄壞它們所涵蓋的東西——不是 **app dir** 提供得了服務，也不是這項改動就是使用者的意思。
-  **app documents** 現在落後於程式碼。
-  下一個 **command** 是 **start**，讓使用者試用這項改動；如果它不是原本的意思，就再一次 **update**；是的話，就 **doc**。
-
-- 儲存 `step_3.yaml`，內含：`updates`（追加一筆，承載 `n`、`requirement`、`landing`、`filesChanged`、`test`、`probes`、`results`、`undoes`）、`updateCount` 與被追加的 **lifecycle record**。
-
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
-
-- 保存 MD report 檔。
-  往一節 **Update** 追加（或建立它）：
-  - **Summary line**：這一輪承載了幾行需求、這次執行是否就是關上 **reverse** 的那一次、**app dir** 本身並沒有被提供服務過，以及 **app documents** 在 **doc** 之前都落後於程式碼。
+  在標題與 prompt 下面，這一筆承載：
+  - **Summary line**：這一輪承載了幾行需求、這次執行是否就是關上 **reverse** 的那一次、這一輪若寫了 C4 model 草稿則寫出它的路徑與它改了什麼、**app dir** 本身並沒有被提供服務過，以及 **app documents** 在 **doc** 之前都落後於程式碼。
   - **Changes table**，欄位為：
     - **Asked**：使用者自己的話。
     - **Lands in**：**doc** 會把它寫進的那兩對文件的哪些章節。
@@ -660,6 +690,16 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
     - **Unit test**：寫出或擴充的那個 unit test。
     - **Proved by**：為它重跑的那次探測，或為什麼不需要。
     - **Undoes**：這個 **cycle** 裡更早一輪做過、而這一輪取代掉的東西，或 `—`。
+
+- **說出接下來是什麼，並且精確說出上面那些探測證明了什麼、沒證明什麼。**
+  它們是對著一份拋棄式副本跑的，所以它們證明的是這項改動沒有弄壞它們所涵蓋的東西——不是 **app dir** 提供得了服務，也不是這項改動就是使用者的意思。
+  **app documents** 現在落後於程式碼。
+  下一個 **command** 是 **start**，讓使用者試用這項改動；如果它不是原本的意思，就再一次 **update**；是的話，就 **doc**。
+
+- 儲存 `step_3.yaml`，內含：`updates`（追加一筆，承載 `n`、`requirements`（每一條需求一項，含需求的原文與它的 `landing`、`filesChanged` 與 `test`）、`probes`、`results`、`unitTests`，也就是 **test runner** 為副本寫出的 `unit-tests-{K}.json`、`probeFiles`，也就是 `update-{K}-probes.txt` 與 `update-{K}-server.log` 的路徑、`undoes`，以及 `dslDraft`，也就是 C4 model 草稿的路徑或 `—`）、`updateCount` 與被追加的 **lifecycle record**。
+
+- 以 **step saver** 存它：`--append updates=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
+
 
 ## Step 4 - Test the App
 
@@ -675,7 +715,7 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 ### The checked half
 
 - **執行 test runner**，它擁有發現與執行，於是一個測試不可能被無聲地跳過。
-  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
   - 它發現 `{appDir}\tests\` 底下的 **unit tests**，用 `unittest` 那些對著 **python kernel** 跑、用 `node:test` 那些對著伺服器跑，並印出一份 JSON 結果，承載每個測試的結果、各項計數、每一個沒有任何測試提到過的原始檔，以及每一個命名成兩個 runner 都不會發現的測試檔案。
   - 它把那份結果存成 Working Dir 裡的 `unit-tests-{K}.json`，`{K}` 比那裡已有的最大值多 1，於是這次執行更早一次 **test** 的結果留著。
     相對的 `--app-dir` 或 `--out` 對著 workspace 根目錄解析，而不是對著目前的目錄。
@@ -700,7 +740,7 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   詢問 `{server origin}/healthz`，並記下它說它解析出了什麼。
 - **在一個真正的瀏覽器裡、像一個使用者那樣驅動這個頁面**——**playwright-cli** skill 就是做法。
   一次只抓了 HTML 的 **UI test** 記錄為**沒有被執行過**：一個狀態碼不是一種外觀，而一份被抓下來的樣式表不等於一份讀起來順的樣式表。
-  - 在 Working Dir 裡執行 **playwright-cli**，讓它存在 `.playwright-cli\` 的 snapshot 跟著這次執行；判定所依據的每一份 snapshot，用 `--filename` 存在那裡。
+  - 在 Working Dir 裡執行 **playwright-cli**，讓它存在 `.playwright-cli\` 的 snapshot 跟著這次執行；判定所依據的每一份 snapshot，用 `--filename` 存進 Working Dir。
   - 先看 **review focus** 要求要看的東西，再看整個頁面。
   - 操作 **wireframe pair** 為之記下了 **visibility state** 的每一個互動，並在判斷它之前到達每一個狀態。
   - 用看的來確認，而不是靠相信某個計數：顯示出來的值就是 **python kernel** 回傳的那些、這個頁面載入的每一個位址都在 **server origin** 上、而且沒有任何東西是從它之外抓來的。
@@ -713,15 +753,15 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
     指名該改的是哪一端，然後放著。
   - **報告它並停下——這個 command 無法記錄它。**
     wireframe 是一份 **app document**，而在 **reverse** 之後，只有 **doc** 寫那些。
-    所以在這裡發現的一項缺陷，會晚一個 **command** 才被寫下來——由一次修好這個頁面的 **update** 與收尾它那個 **cycle** 的 **doc**，或當錯的是 wireframe 時由一次 **doc** 單獨寫下——而這份報告必須承載足夠的東西，讓那件事不必再觀察一次就做得到。
-- 不要修這個 app、不要重啟另一個伺服器，也不要編輯 **app dir** 裡的任何東西。
+    所以在這裡發現的一項缺陷，會晚一個 **command** 才被寫下來——由一次修好這個頁面的 **update** 與收尾它那個 **cycle** 的 **doc**，或當錯的是 wireframe 時由一次 **doc** 單獨寫下——而它在 **prompt log** 的那一筆必須承載足夠的東西，讓那件事不必再觀察一次就做得到。
+- 不要修這個 app、不要重啟另一個伺服器，也不要編輯任何 **code file** 或 **app document**。
 
 - 儲存 `step_4.yaml`，內含：`tests`（每次呼叫追加一筆，承載 **test runner** 寫出的 `unit-tests-{K}.json`、**server origin**、綁定的通訊埠與主機、行程 id、Node 與 Python 版本、`/healthz` 回應、unit test 各項計數與每一個失敗、這個頁面是在哪個瀏覽器裡被驅動的、到達過的每一個**可見狀態**、wireframe 核對、發現的那些缺陷、整體判定與建議的下一個 **command**）與 `testCount`。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
+- 以 **step saver** 存它：`--append tests=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
 
-- 保存 MD report 檔。
-  往一節 **Test** 追加（或建立它）：
+- **把這次 test 的一筆追加進 prompt log**，照 **MUST FOLLOW** 給的形狀。
+  在標題與 prompt 下面，這一筆承載：
   - **Summary line**：幾個 **unit tests** 通過與失敗、幾個 **components** 一個都沒有、**UI test** 是在什麼裡被驅動的、產出了幾項缺陷，以及下一個是哪一個 **command**。
   - **Unit tests table**，欄位為：
     - **Test**：這個測試在 runner 報告裡的名字。
@@ -755,11 +795,8 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
 - 儲存 `step_5.yaml`，內含：`starts`（追加一筆，承載 **server origin**、綁定的通訊埠與主機、行程 id、Node 與 Python 版本與 `/healthz` 回應）與 `startCount`。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
+- 以 **step saver** 存它：`--append starts=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
 
-- 保存 MD report 檔。
-  往一節 **Start** 追加（或建立它）：**一行摘要，別無其他**——**server origin** 與 `/healthz` 報告了什麼。
-  沒有表格、沒有判定，因為這個 **command** 什麼都沒看。
 
 ## Step 6 - Deploy the App to a Target
 
@@ -800,15 +837,15 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   如果不行，明白地說出這次送達是**只以那份清單與那次檔案比較**驗證的，而且在那裡**沒有任何東西被觀察到正在跑**——一個被複製過去的檔案不是一個正在跑的 app。
   只要有任何東西被寫出，就說出那個 **target** 上的伺服器必須重啟，因為 Node 不會重新載入 `server.js`。
 
-- **往 lifecycle record 追加**：一筆帶時間戳記、並帶著它去到的那個 **target** 的 `deploy`。
+- **往 lifecycle record 追加**，以 **lifecycle writer**：它去到的每一個 **target** 各一次 `--command deploy --target <name>`，以及一則說明送了什麼過去的 note。
   **phase** 不改變：一次 **deploy** 不改變關於這個 app 是什麼的任何事。
 
 - 儲存 `step_6.yaml`，內含：`deploys`（每一個 **target** 追加一筆，承載它的 `name` 與目的地 `appDir`、**deploy tool** 寫出的 `deploy-{target}-{K}.json`、它是否到得了、**target origin**、寫出的那些檔案與大小、本來就已經最新的那些檔案、在那裡被放著沒動的東西、為那個目的地寫出的那些 **app config** 值與它們取代了 **app dir** 的哪些值、本地那份證明，以及抵達是怎麼被確認的）、`deployCount`、`phaseAtDeploy` 與被追加的 **lifecycle record**。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
+- 以 **step saver** 存它：每一個 **target** 一個 `--append deploys=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。
 
-- 保存 MD report 檔。
-  往一節 **Deploy** 追加（或建立它）：
+- **把這次 deploy 的一筆追加進 prompt log**，照 **MUST FOLLOW** 給的形狀。
+  在標題與 prompt 下面，這一筆承載：
   - **Summary line**：每一個 **target**、這個 app 現在坐在它上面的哪裡、寫出了幾個檔案與幾個本來就已經是最新的、在那裡是否被觀察到正在跑，以及它是從哪一個 **phase** 被部署出去的——包含那個警告，當那個 phase 是 `vibe` 時。
   - **Files table**，欄位為：
     - **File**：相對於目的地 `appDir` 的路徑。
@@ -825,31 +862,41 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   對任何其他 **command**，跳到那個 command 路由到的 step。
 
 - 從 `step_0.yaml` 讀回 **app dir**、**app name**、**requirements** 與程式碼比對結果。
-  讀 **app documents**，以及 `{appDir}\docs\Prompts.md` 裡 **prompt log** 中這個 **cycle** 的那些 **update** 輪次的記錄，它們可能跨越多次執行。
+  讀 **app documents**，以及 **prompt log** 裡這個 **cycle** 的 **update**，也就是最後一筆 **doc** 之後的那幾筆，它們可能跨越多次執行。
 
 - **找出自文件上一次跟上以來改了什麼。**
   以 `--compare` 與 `--diff` 執行 **code hasher**：
   - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --compare --diff --out "checkpoints/imp-app/{yymmdd}.{N}"`
   - 它列出自 **code hashes** 記下以來被改、被新增或被刪掉的每一個 **code file**。
-    當 **app dir** 在一個 git work tree 裡時，它也把 `code-diff-{K}.txt` 寫進 Working Dir：那些檔案自跟著 hash 記下的那個 commit 以來的 git diff。
+    跟著 hash 記下了一個 commit 時，它也把 `code-diff-{K}.txt` 寫進 Working Dir：那些檔案自跟著 hash 記下的那個 commit 以來的 git diff。
     它把 git 沒有追蹤的每一個檔案另外列出，因為 git 無法 diff 它；把那個檔案整份讀過。
+    當 hash 沒有一起記下 commit，或 git 一個檔都沒有追蹤，例如一個被 git 忽略的 **app dir**，它就不寫 diff，它的 `diffNote` 說明原因：整份讀每一個改過的 **code file**。
   - 還沒有 **code hashes** 時，沒有東西可以比對：只寫這次 **doc** 的 **requirements**。
   - 一個改了、而這個 **cycle** 沒有任何一輪 **update** 指名的檔案，是在這個 skill 之外做的手工編輯：指名它，並在把它寫進任何文件之前，先問使用者它是為了什麼。
   - 當沒有任何 **code file** 改動、而 prompt 也沒有給任何 **requirement** 時，說出文件已經描述了程式碼，在 run record 寫出 `result: stopped`，然後停下。
 
 - **有 code file 改動時，在寫任何東西之前先執行 unit tests**，用 **test runner**：
-  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
   - 一個失敗的測試表示這個 **cycle** 還沒完成：引用它說了什麼，在 run record 寫出 `result: stopped`，然後停下——修它是一次 **update**。
 
-- **把每一項改動寫在它落下的地方**，在每一對的兩個半邊，用相同的編號：
+- **當一項改動落在 wireframe pair 時，在寫它之前先看正在跑的頁面。**
+  一份從程式碼寫出的 wireframe，是作者以為頁面有的東西，而 **test** 拿頁面對照它來讀。
+  - 像 Step 2 那樣掃描頁面：啟動 app，用 **playwright-cli** skill 打開它的頁面，設定視窗並讀回來，從 Working Dir 執行 **playwright-cli**，並用 `--filename` 把每一個某句話所依據的 snapshot 存成這次 **doc** 的 `doc-{K}/` 裡的 `{what}.yaml`，`{K}` 來自 **step saver** 的 `--next-k "doc-{K}/"`。
+  - 把伺服器印出的東西存到同一個 `doc-{K}/` 裡的 `server.log`。
+  - 到達這項改動新增或改過的每一個 **visibility state**。
+  - 掃描做完時，停掉那個伺服器。
+
+- **把每一項改動寫在它落下的地方**，在每一對的英文半邊，用它的繁體中文半邊保持的相同編號：
   - 依 **repaint test** 分派每一個陳述，從那些 **update** 輪次指名的落點開始。
   - **先寫這項改動是為了什麼、它的代價是什麼**：那行需求；當這項改動移除了某樣東西時，這個 app 從此做不到什麼、以及為什麼那是值得的；以及一輪試過、使用者否決的每一個替代方案，取自 **prompt log**。
     然後再寫 specification 與 design。
     一個只說出某個函式做什麼的句子，是程式碼的一份逐字稿，告訴下一位讀者的沒有一樣是程式碼沒說的。
-  - **兩份文件都不得指名另一份。**
+  - **兩份文件都不以檔名或章節編號提到另一份。**
     各自陳述自己的範圍；一條需要另一份的理由的規則，會在自己這邊、用自己的話把那個理由完整給出。
     另一份檔案裡的一個章節編號，是一條會在沒有人注意到的情況下腐爛的連結。
   - 這次 **doc** 的每一行 **requirement**——一項沒有任何程式碼改動承載的文件改動——用同樣的方式寫。
+  - 英文 RSDC 的每一句都依 **STE rules** 寫，新句子用到的 app 的技術用語放進它 header note 的 `Technical words:` 行。
+    只照 **STE rules** 允許的方式把字放進那一行。
 
 - **新增或修改那些 verification obligations**，凡是提到這些改動觸及之 **component** 的，涵蓋這項改動讓那個 component 新增、要被證明的東西：觀察來自那些 **update** 輪次的探測，以及剛剛跑過的 unit tests。
 
@@ -866,35 +913,56 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
   - 把 C4 model 的每一個 view 檔案，原封不動地重新嵌入 **design pair** 嵌入它的地方；沒有改的 view，照原樣嵌入。
   - 只對英文 RSDC 以 `--c4` 執行 **RSDC Checker**：同時給 `--tw` 時，它只檢查這一對，C4 的比對會略過，而且不出聲。
-    給它 `--work-dir`，也就是這次執行的 Working Dir 裡這次 **doc** 的 `doc-{K}/`，`{K}` 比那裡已有的最大值多 1，它比對的 C4 model 的 export 留在其中的 `c4-export/`。
-    - 例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "artifacts/InvCov/docs/InvCov-RSDC.md" --c4 "artifacts/InvCov/docs/c4/workspace.dsl" --work-dir "checkpoints/imp-app/{yymmdd}.{N}/doc-{K}"`
+    給它 `--work-dir`，也就是這次執行的 Working Dir 裡這次 **doc** 的 `doc-{K}/`：掃描頁面時建的那一個，否則 `{K}` 來自 **step saver** 的 `--next-k "doc-{K}/"`，它比對的 C4 model 的 export 留在其中的 `c4-export/`。
+    `--forbid` 給出 **design pair** 不可以有的每個名稱：本 skill、寫出 **design pair** 的 skill、不是一般字的 **command**，以及它的工具。
+    - 例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "artifacts/InvCov/docs/InvCov-RSDC.md" --c4 "artifacts/InvCov/docs/c4/workspace.dsl" --work-dir "checkpoints/imp-app/{yymmdd}.{N}/doc-{K}" --forbid imp-app --forbid gen-rsdc-app --forbid vibe --forbid reverse --forbid code_hashes.py --forbid playwright --forbid check_rsdc.py`
+    - 把它印出的東西存進那個 `doc-{K}/` 裡的 `rsdc-check-c4.txt`。
     - 在文件裡補上這個 **cycle** 的改動所能解釋的每一個 `[FAIL]`，並指名其他的，那些是文件在它之前就帶著的。
+    - 讀它的 STE 檢查印在那個 `doc-{K}/` 的 `ste/{app name}-RSDC.txt` 裡的內容。
+      在這次 **doc** 寫的每一句裡，修正每一項 finding，並把每一個未核准的字換成那個檔給的核准字，那個字不合用時就把句子重寫；再執行一次 **RSDC Checker**。
+      指名留下的每一項 finding，連同它的行號與原因：這次 **doc** 改不了的，或 RSDC 在它之前就有的句子裡的；原樣照抄自 `RSDC-App-tmp.md` 的一行裡的用字警告保留，不指名。
+  - **用 chinese skill 寫出繁體中文半邊**，現在每一個英文半邊都已定稿：對這次 **doc** 改過的每一個英文半邊執行它，`{app name}-RSDC.md` 與 `Wireframe.md`，一次一個。
+
+    ```
+    /chinese
+    {appDir}/docs/{app name}-RSDC.md
+    ```
+
+    - 這一步要它給的，是每一份經它的 parity check 證明過的 twin。
+    - 把它的 parity check 印出的東西存進同一個 `doc-{K}/`：**design pair** 存成 `parity-rsdc.txt`，**wireframe pair** 存成 `parity-wireframe.txt`。
+    - 繼續之前，補上它的 parity check 的每一個失敗。
+    - 把它問的每一個問題轉給使用者，但婉拒它提議的 commit：這個 **command** 什麼都不 commit，由使用者把這些對與程式碼一起 commit。
   - 再以 `--tw` 與 `--keep` 執行一次 **RSDC Checker**，對照英文 RSDC 檢查 twin：
-    - 例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "artifacts/InvCov/docs/InvCov-RSDC.md" --tw "artifacts/InvCov/docs/InvCov-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
-    - 在 twin 裡補上每一個 `[FAIL]`。
+    - 例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "artifacts/InvCov/docs/InvCov-RSDC.md" --tw "artifacts/InvCov/docs/InvCov-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md" --forbid imp-app --forbid gen-rsdc-app --forbid vibe --forbid reverse --forbid code_hashes.py --forbid playwright --forbid check_rsdc.py`
+    - 把它印出的東西存進同一個 `doc-{K}/` 裡的 `rsdc-check-tw.txt`。
+    - 透過 **chinese skill** 補上每一個 `[FAIL]`，絕不在 twin 裡手動改：起於英文 RSDC 的錯，就在英文 RSDC 改；翻譯的錯，就刪掉 twin，下一次執行 **chinese skill** 會整份建出它。
+      然後再執行一次 **chinese skill** 與這項檢查。
+    - 讀每一個 `[WARN]`，並指名不是這次 **doc** 造成的每一個。
+      這次 **doc** 造成的每一個，用 `/chinese <the English RSDC> run step 3` 補上：它的 parity check 指出那些行，由 **chinese skill** 在 twin 裡修正，所以不會為了一個 warning 刪掉 twin。
+      例如，twin 翻成中文的 keep-English list 的 term 改回英文，以一般字義使用的字留著中文。
 
 - **記下 code hashes**，用 **code hasher** 加 `--record`，而且只在文件寫好、檢查過之後的現在才做：一次較早停下的 **doc** 會留下舊的 hash，於是下一次 **doc** 仍然找得到每一項改動。
   - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
+  - 有 **code file** 沒有 commit 時，它不記 commit，它的 `commitNote` 說明原因：告訴使用者把程式碼和這幾對一起 commit，下一次 **doc** 才有 diff。
 
-- **往 lifecycle record 追加**：一筆帶時間戳記的 `doc`，以及 **phase** `doc`。
+- **往 lifecycle record 追加**，以 **lifecycle writer**：`--command doc`，以及一則說明這個 **command** 做了什麼的 note。
   如果 **reverse** 還開著，明白地說出它現在對這個 **app dir** 關上了。
 
-- **把這一輪追加進 prompt log**，在 `step_7.yaml` 裡與在 `{appDir}\docs\Prompts.md` 裡：一筆指名 **doc** 的記錄，含它涵蓋的那些 **update** 輪次與手工編輯、它寫的那些章節，以及逐字的每一行 **requirement**。
-
-- **說出接下來是什麼，以及什麼還沒發生。**
-  文件再次描述了程式碼，而下一項改動以 **update** 開啟一個新的 **cycle**。
-  這個 **command** 沒有改任何 **code file**，也沒有留下正在跑的 app 伺服器。
-  它留下 **c4 skill** 的 Structurizr local 在跑：顯示它的 URL 與它的伺服器的 PID，並說 `kill <pid>` 會停掉它。
-
-- 儲存 `step_7.yaml`，內含：`docs`（追加一筆，承載 `n`、`rounds`、`handEdits`、`requirements`、`documentSections`、`costsRecorded`、`rejectedAlternatives`、`verificationObligations`、`unitTests`、`gaps`、`c4`、`rsdcCheck`（連同它給 **RSDC Checker** 的 `doc-{K}`）、`codeHashes`、`structurizr`）、`docCount` 與被追加的 **lifecycle record**。
-
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是這個 **command** 的最後一個 step。
-
-- 保存 MD report 檔。
-  往一節 **Doc** 追加（或建立它）：
-  - **Summary line**：它涵蓋了幾個 **update** 輪次與手工編輯、它寫了每一對的幾個章節、**RSDC Checker** 的判定、沒有任何 **code file** 改動，以及留下在跑的 Structurizr local 的 URL 與 PID。
+- **把這一輪追加進 prompt log**，在 `step_7.yaml` 裡與在 `{appDir}\docs\History.md` 裡：這次 **doc** 的一筆，含它涵蓋的那些 **update** 輪次與手工編輯、它寫的那些章節，以及逐字的每一行 **requirement**。
+  在標題與 prompt 下面，這一筆承載：
+  - **Summary line**：它涵蓋了幾個 **update** 輪次與手工編輯、它寫了每一對的幾個章節、**RSDC Checker** 與它的 STE 檢查的判定以及留下的 STE finding 數、沒有任何 **code file** 改動，以及留下在跑的 Structurizr local 的 URL 與 PID。
   - **Changes table**，欄位為：
     - **Change**：那個 **code file**，或使用者自己的話寫的那行 **requirement**。
     - **From**：那一輪 **update**、一次手工編輯，或這次 **doc**。
     - **Written into**：它被寫進的那兩對文件的章節。
     - **Cost or alternative**：它記下了什麼程式碼無法顯示的東西，或 `—`。
+
+- **說出接下來是什麼，以及什麼還沒發生。**
+  文件再次描述了程式碼，而下一項改動以 **update** 開啟一個新的 **cycle**。
+  這個 **command** 沒有改任何 **code file**，也沒有留下正在跑的 app 伺服器。
+  它留下 **c4 skill** 的 Structurizr local 在跑：顯示它的 URL 與它的伺服器的 PID，並說 `kill <pid>` 會停掉它。
+  這個 **command** 沒有 commit 任何東西：告訴使用者把它改過的每一組 pair 跟程式碼一起 commit。
+
+- 儲存 `step_7.yaml`，內含：`docs`（追加一筆，承載 `n`、`rounds`、`handEdits`、`requirements`、`documentSections`、`costsRecorded`、`rejectedAlternatives`、`verificationObligations`、`unitTests`、`gaps`、`c4`、`rsdcCheck`（連同它給 **RSDC Checker** 的 `doc-{K}`、它的 STE 檢查的 verdict `ste`，以及 `steLeft`：留下的每一項 STE finding，連同它的行號與原因）、`scan`（那個 `doc-{K}/` 裡 `{what}.yaml` 與 `server.log` 的路徑；沒有改動落在 **wireframe pair** 時是 `—`）、`codeHashes`、`structurizr`）、`docCount` 與被追加的 **lifecycle record**。
+
+- 以 **step saver** 存它：`--append docs=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。

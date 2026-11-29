@@ -73,7 +73,7 @@
 
 動手前問了 7 個問題，都照建議：
 
-- InvestForge 的新父 task 沿用 [[Task 18]] 的 Raised（2026-10-10），所以照 Raised 排序是 Task 2，sub task 2.1–2.5；28、29、30、37 依序是 Task 3–6。
+- InvestForge 的新父 task 沿用 [[Task 18]] 的 Raised，所以照 Raised 排序是 Task 2，sub task 2.1–2.5；28、29、30、37 依序是 Task 3–6。
 - 搬家這次在 InvestForge 的 commit，前綴用 `task 62.4`：這是這裡的 session 在那裡做的 commit，照 InvestForge 摘要表的說明，用這裡的編號。
 - 搬過去的 task 裡，指向這裡的 wikilink 改成文字 `Task N @ SkillsGestalt`；Task 37 連到 md-style.md 的連結改成 inline code `{skillGroups.common}/rules/md-style.md`。
 - [[Task 18]] 的「要決定的」第 2 點（App 的 design pair）只關於 InvDataflow 與 InvIndexAnalyzer，整點搬到 InvestForge 的 Task 2。
@@ -101,7 +101,7 @@
 
 ## 4. 要做的
 
-- ✅ Step 1 - 在 InvestForge 匯入 9 個 task，照 [[Task 62.1]] 的規則檔：
+- ✅ Step 1 - 在 InvestForge 匯入 9 個 task，照 [[Task 62.1]] 的 rule doc：
   - 編號接在 InvestForge 現有的號碼之後，依原本的 Raised 排序。
   - 18.1、18.3–18.6 成為一個新父 task 的 sub task；父 task 寫明它們共用的規則與決定，並以文字 `Task 18 @ SkillsGestalt` 引用這裡的 [[Task 18]]。
   - 每個檔的 Raised 與日誌照舊，日誌加上搬來那天的一節，寫明原本是 SkillsGestalt 的哪一個 task。
@@ -148,6 +148,19 @@
 
 - 結案
   - 使用者看過，同意 commit；本 task 完成。
+
+#### 當天成果
+
+- 狀態：完成——9 個 task 搬到 InvestForge，成為那裡的 Task 2–6；這裡留下空號，指向它們的連結改成純文字；使用者看過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

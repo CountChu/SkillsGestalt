@@ -24,6 +24,7 @@
 | [[Task 129]] - 修正 check-skill run 261115.7 找到的 3 個 checker 缺陷 | 也修正 check-skill run 找到的 checker 缺陷。 |
 | [[Task 138]] - 修正 check-skill run 261118.1 找到的 2 個 checker 缺陷 | 也修正 check-skill run 找到的 checker 缺陷。 |
 | [[Task 139]] - check-skill 找出跨 skill 的 term 撞名 | 也改 check-skill 的 check 4；兩個 task 改同一個準則時，先看對方有沒有正在改。 |
+| [[Task 165]] - wikiDir 拆成 reportDir 與 llmWikiDir，每個 workspace 都是 vault | 它改 check-skill 的連結與 Skills Dashboard 的位置；兩邊改同一個 SKILL pair 時錯開。 |
 
 ## 1. 背景
 
@@ -104,7 +105,22 @@
 
 ### 2026-11-18
 
-#### 提出
+#### 當天摘要
 
-- 做 [[Task 132.9]] 時，check-skill run 261118.4 列出 3 個 checker 缺陷；使用者決定另開 task，先只記下缺陷與候選做法。
-- 開 task 之前，分兩輪問了使用者 5 個問題，使用者都照建議選；決定見「規劃」一章的「使用者的回答」。
+- 提出
+  - 做 [[Task 132.9]] 時，check-skill run 261118.4 列出 3 個 checker 缺陷；使用者決定另開 task，先只記下缺陷與候選做法。
+  - 開 task 之前，分兩輪問了使用者 5 個問題，使用者都照建議選；決定見「規劃」一章的「使用者的回答」。
+
+#### 當天成果
+
+- 狀態：尚未開始——記下了 check-skill run 261118.4 找到的 3 個 checker 缺陷與候選做法，還沒動手。
+- 開了本 task，記下 3 個 checker 缺陷與候選做法。
+
+### 2026-11-27
+
+<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+
+#### 收到 [[Task 174]] 的一點
+
+- checking-criteria.md 104、126、233、236、338 行（準則 1.4、1.15、1.19、4.4、6.5）的例子引用 c4 現在還在的缺陷，例如 `open_viewer.py` 2 行寫 Step 5、c4 的 Open 是 Step 6；c4 的 check-skill entry 修好時，例子就不再成立。
+  [[Task 174]] 第 11.2 項把「c4 的 entry 修好時一起更新例子」交給本 task。

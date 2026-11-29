@@ -46,7 +46,7 @@
 
 - [task-rules.md](../skill-groups/common/rules/task-rules.md) 與中文版：清單的每一項以 ⬜、🔄、✅ 或 ⊘ 開頭，⊘ 後面寫原因；不用 `[ ]` 與 `[x]`，因為 Obsidian 把完成的項目畫上刪除線。
 - [Task-tmp.md](../skill-groups/common/templates/Task-tmp.md) 的三處清單改成 `- ⬜`；[CHANGES.md](../skill-groups/common/CHANGES.md) 記一則，告訴 Forge 怎麼換。
-- 新的 [replace_task_boxes.py](../skill-groups/common/scripts/replace_task_boxes.py) 換掉 152 個 task 檔的方框，見表 2；完成或取消的 task 裡剩下的 ⬜ 由使用者逐項判斷。
+- 新的 `replace_task_boxes.py` 換掉 152 個 task 檔的方框，見表 2；完成或取消的 task 裡剩下的 ⬜ 由使用者逐項判斷。
 - [check_tasks.py](../skill-groups/common/scripts/check_tasks.py) 的第 22 項檢查：清單項目以 `[ ]` 或 `[x]` 開頭就 FAIL；fenced block、inline code 與行中的不算。
 - commit 4f28e45e、96497a75 與 19a66349，都只在本地。
 
@@ -191,3 +191,15 @@
 - check_tasks.py 的第 22 項檢查；repo 的檔 23 項都通過。
 - 完成或取消的 task 裡的 52 個 ⬜：17 個 ✅、31 個 ⊘ 並寫原因、3 個留 ⬜、1 個改成 inline code。
 - commit 4f28e45e、96497a75、19a66349 與結案的這一個，都只在本地。
+
+### 2026-11-29
+
+#### 當天摘要
+
+- [[Task 158.13]] 刪掉 `replace_task_boxes.py`
+  - 它是本 task 一次性用的 script，沒有別的檔提到它；結論的連結改成 inline code，因為檔已不在。
+
+#### 當天成果
+
+- 狀態：完成——152 個 task 檔改用 ⬜、🔄、✅ 與 ⊘，check_tasks.py 擋下清單開頭的 `[ ]` 與 `[x]`；完成的 [[Task 101]]、[[Task 109]] 與 [[Task 111]] 各留一個 ⬜，當作提醒
+- 結論裡 `replace_task_boxes.py` 的連結改成 inline code。

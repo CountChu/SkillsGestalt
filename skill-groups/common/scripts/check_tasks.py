@@ -1,148 +1,24 @@
 #!/usr/bin/env python3
-"""Check that a workspace's task list agrees with itself: its summary table and its task files.
+"""Check that a workspace's task files and their summary agree: the rule script of check_tasks.md beside it.
 
-The workspace keeps work that outlives one session as one file per task, in the same folder as the
-summary (an Obsidian vault folder; links between them are wikilinks):
+Each rule, with its cause, exceptions and examples, is in check_tasks.md; each line of the output names its
+rule by its number there. task-rules.md tells how to write the task files and the summary, and gives this
+command; the root AGENTS.md gives it with the paths of the workspace:
 
-  task-summary.md      the opening paragraph, table 1 of the tasks in progress, table 2 of the tasks not done (its
-                       subtables 2.1, 2.2, ...), table 3 of all the tasks, the legend of its icons, and the 空號
-                       line; the sections "## 1. 正在進行的" (table 1), "## 2. 尚未完成的" (table 2), "## 3. 所有
-                       Task" (table 3) and "## 4. 圖例" (the legend and the 空號 line) hold them
-  Task N.md            one task: its heading, its Status line, its Raised line, and what it says
-  Task N.M.md          a sub task of Task N, numbered from 1 within it, in the same form as a task
+  python check_tasks.py --summary dashboard/task-summary.md --tasks-dir tasks --vault .
 
-A number is used once. A task or a sub task that moves to another workspace leaves its number behind as a
-gap, and no later task takes it: the summary lists the gaps on one line below the table, each number once,
-divided by 、 - a line it leaves out while there are none:
+  --summary          the summary: tables 1, 2 and 3, the legend and the 空號 line
+  --tasks-dir        the folder of the Task N.md and Task N.M.md files (default: the folder of the summary)
+  --vault            the root of the vault where a wikilink finds its file (required, so no folder is guessed)
+  --obsidian-config  Obsidian's vault list for obsidian://open links (default: the obsidian.json in Obsidian's
+                     settings folder)
+  --index            read the task files and the summary from the index of git, as the next commit has them;
+                     the git hooks give it (rule 10 of hooks/hooks.md); link targets are still in the working tree
 
-  空號：18.1、18.3、28。
-
-A task file opens with its heading and its head (a file made from Task-tmp.md writes each item of the head as
-its bold line alone, with "- " sub items below it: the first one gives the Status and the Raised values, and
-each one of Depends on gives one link, or —):
-
-  # Task N - <title>
-
-  **Status**：<尚未開始|進行中|完成|取消>——<the detail>
-  **Raised**：<YYYY-MM-DD>，<why it was raised>
-  **Depends on**：<[[Task M]]、[[Task K]]，or —>
-
-Then the numbered chapters, in this order: "## 1. 背景", "## 2. 結論", "## 3. 過程", "## 4. 要做的",
-"## 5. 驗證", "## 6. 與其他 task 的關係", "## 7. 知識", "## 8. 日誌" ("###" inside them is free; a chapter with nothing to say holds "—").
-A file made from templates/Task-tmp.md, as task-rules.md now asks (Task 143), instead plans before the work,
-keeps its process in the log, and has a "**Goal**：" line below its Status line and a "**Related**：" list of
-its relations to other tasks below its Depends on line, so that its chapters are "## 1. 背景", "## 2. 結論", "## 3. 規劃", "## 4. 要做的", "## 5. 驗證", "## 6. 知識", "## 7. 日誌"; its log is in the order of time, oldest day first, with a "#### <topic>" section
-for each topic of a day. The files of the earlier eight chapters stay valid until they are converted.
-The log holds one "### YYYY-MM-DD" section per day, each recording what changed that day, newest first;
-the oldest is the day the task was raised.
-
-A task depends on another when it cannot be done before that one is done, or would be done for nothing.
-The task file is where that is written; the table repeats it, each link followed by the icon its task has now:
-  | [[Task N]] | ... | ... | ⬜ | [[Task M]] ✅、[[Task K]] 🔄 |
-
-and the summary repeats each task in a row of its table, newest first, each task's sub tasks right below
-it in ascending order (N.1, N.2, ...), with a legend for its icons beneath. A sub task's Task cell opens with
-a tree line before its link: "└─ " for the last sub task of its task, "├─ " for the others.
-
-  | Task | Raised | Title | Status | Depends on |
-  |---|---|---|---|---|
-  | [[Task N]] | <YYYY-MM-DD> | <title> | <⬜|🔄|✅|⊘> | <links, or —> |
-
-That is table 3. Above it, table 1 lists only the tasks in progress - each row of table 3 whose icon is 🔄 -
-and table 2 all the tasks not yet done, each row whose icon is ⬜ or 🔄, so that a reader finds them without
-reading past the finished ones; a task in progress is in both. Table 1 opens with its bold name line, which is
-how it is found. Table 2 is its subtables, which put the tasks not yet done into groups, each under its bold
-line "**表 2.N：<title>**", numbered from 2.1 and each with a row. Neither has a Raised column, and so a
-header that an older copy of this script does not take for table 3:
-
-  **表 1：正在進行的 task**
-
-  | Task | Title | Status | Depends on |
-  |---|---|---|---|
-  | [[Task N]] | <title> | 🔄 | <links, or —> |
-
-  **表 2.1：<title>**
-
-  | Task | Title | Status | Depends on |
-  |---|---|---|---|
-  | [[Task N]] | <title> | <⬜|🔄> | <links, or —> |
-
-Their rows are table 3's rows of their icons, in table 3's order - table 2's first by subtable, a sub task in the
-subtable of its task - each with the same Title, Status and Depends on cells. A sub task keeps its task's row above it as a group, whatever that task's icon: a task done with a
-sub task in progress has a row in both tables. The tree lines are counted again within each table:
-"└─ " for the last sub task of its task that the table lists. Table 1 with no task keeps its header alone;
-table 2 with no task has no subtable. A table 2 that is one table under "**表 2：尚未完成的 task**", or
-subtables under "**Class N - <title>**" lines, as an older summary has it, fails.
-
-The table is read instead of the files, so a row that disagrees with its file misleads exactly where
-it is relied on; and several sessions edit these files at once, so nothing else notices when one of
-them leaves them apart. What a program can compare, this script compares:
-
-  1. files       the folder holds only Task N.md and Task N.M.md files (and the summary): each number from 1
-                 to the largest, and each sub task's from 1 to the largest of its task, has a file or is on
-                 the 空號 line, never both; the line lists well-formed numbers, each once; each sub task has its task
-  2. rows        one row per file, newest first, each task's sub tasks right below it in ascending order,
-                 each sub task's link after its tree line ("├─ ", or "└─ " for the last), a task's with none
-  3. links       each row links to [[Task N]], its own file, and the file is there
-  4. headings    each file opens with "# Task N - <title>", N the one in its name, and no "|" in the title
-  5. titles      each row's Title is its file's title
-  6. lines       each file has its Status line and its Raised line, a date on the latter
-  7. dates       each row's Raised is its file's
-  8. icons       each row's icon is its Status line's word: 尚未開始 ⬜, 進行中 🔄, 完成 ✅, 取消 ⊘
-  9. legend      the legend of the icons follows the table
-  10. references each wikilink, relative Markdown link and obsidian://open link in a task file lands on a file that exists - a
-                 wikilink by file name anywhere in the vault that --vault gives (a required option, so no folder is guessed);
-                 in a git repository, among the vault's files that git tracks or does not ignore, so a scan skips what
-                 .gitignore keeps out (a virtual environment, a data cache), and a link into an ignored folder does not count;
-                 an obsidian://open?vault=<vault>&file=<path> link - how a task links a topic in another vault - by its path
-                 in the vault that Obsidian's vault list knows as <vault> (--obsidian-config, else the obsidian.json in
-                 Obsidian's settings folder), and with each space written as %20
-  11. depends     each file has a Depends on line of links to tasks, or —, and nothing else
-  12. columns     each row's Depends on cell lists the tasks its file lists, in the same order
-  13. targets     each task depended on exists, none depends on itself, and no chain of dependencies loops back
-  14. icons       the icon after each link in a Depends on cell is the icon that task's own row has now
-  15. day sections each file has "### YYYY-MM-DD" sections, one per day, a real date each, newest first
-                 (oldest first in a file made from Task-tmp.md, which has the chapter 3. 規劃), and the oldest is the day on its
-                 Raised line
-  16. chapters   each file has the numbered "##" chapters, in order, or those of Task-tmp.md, and its day sections are inside the last one (日誌)
-  17. renderings a warning, never a failure: a task file keeps in English each term of the keep-English list
-                 (references/tw-keep-english.md), as a TW twin does, so each Flagged rendering of the list in its title,
-                 its prose or its tables is listed - not in the log (日誌), a fenced block, a heading other than the
-                 title, inline code or a link target, and not on a line that talks about a rendering: one that quotes
-                 a rendering alone in 「」, holds 譯法, 譯成, 譯為, 翻成 or Flagged, or has 譯 close to the rendering.
-                 A file that discusses renderings opts out with the line <!-- keep-english: off --> right below its
-                 heading; one line opts out with <!-- keep-english: ok --> on it, after its list marker or its indent,
-                 so that the line still ends a sentence. Comments do not show in Obsidian.
-  18. open tables table 1, table 2 and table 3 come in this order - table 1 after its name line, table 2 as one
-                 subtable for each group, each after its "**表 2.N：<title>**" line, numbered from 2.1, none empty - and
-                 their rows are what table 3's rows make of them, cell for cell: table 1 its 🔄 rows, table 2 its ⬜
-                 and 🔄 rows by subtable, each with the task row above each of its sub tasks and in the same subtable, in
-                 order, the tree lines counted again; a subtable can end with rows of tasks done or cancelled (✅, ⊘),
-                 after its other rows and in table 3's order, a sub task of an open task below that task; such a row
-                 whose task's last day section is older than yesterday is a warning, never a failure
-  19. related    in a file made from Task-tmp.md, the "**Related**：" item holds "- —" or a table with the columns
-                 Task and Reason, each Task cell "[[Task N]] - <title>" with the Title of table 3,
-                 or "Task N @ <workspace> - <title>" for a task of a different workspace
-  20. sections   the summary has the "##" headings "## 1. 正在進行的", "## 2. 尚未完成的", "## 3. 所有 Task" and
-                 "## 4. 圖例", and no others, in this order: table 1 in the first, the subtables of table 2 in the
-                 second, table 3 in the third, and the legend, then the 空號 line, in the fourth, the legend right
-                 below its heading (check 9 reads it there)
-  21. day summaries in a file made from Task-tmp.md, each day section but the last has only the topics
-                 "#### 當天摘要" - one item for each topic of the day, each with one to five sub items - and
-                 "#### 當天成果", which opens with a "- 狀態：" item; the last one too when the task is 完成 or 取消
-  22. boxes      no list item of a task file starts with [ ] or [x], which Obsidian shows as a check box, and a
-                 completed one with a line through it: an item starts with ⬜, 🔄, ✅ or ⊘ instead (Task 154);
-                 a fenced block is not read, and [ ] or [x] in inline code or later in the line is not a box
-
-What it cannot judge - what a task says, how far its background was looked into, whether it is done -
-stays with whoever edits the files.
-
-Every check prints one line, [PASS] or [FAIL], each failure followed by what it found, and the run
-ends with a verdict. The renderings print [WARN] with one line for each file instead, and the verdict
-counts them, but they never make it FAIL. A summary without table 1, or with the old table 2, fails check 18 only.
-
-Exit status: 0 no check failed; 1 a check failed; 2 the command is malformed, a file cannot be read,
-or the summary holds no table 3.
+Each rule prints one line, [PASS], [WARN] or [FAIL] with "rule N:", and below a WARN or a FAIL one line for
+each problem; the run ends with a verdict. A WARN (rule 18) never makes the verdict FAIL.
+Exit status: 0 no rule failed; 1 a rule failed; 2 the command is malformed, a file cannot be read, or the
+summary holds no table 3.
 """
 from __future__ import annotations
 
@@ -234,13 +110,14 @@ class Report:
         self.failed = 0
         self.passed = 0
 
-    def check(self, ok: bool, what: str, details: list[str] | None = None) -> None:
+    def check(self, rule: int, ok: bool, what: str, details: list[str] | None = None) -> None:
+        """One line for a rule of check_tasks.md, by its number, and a line for each problem below a FAIL."""
         if ok:
             self.passed += 1
-            print(f'[PASS] {what}')
+            print(f'[PASS] rule {rule}: {what}')
             return
         self.failed += 1
-        print(f'[FAIL] {what}')
+        print(f'[FAIL] rule {rule}: {what}')
         for d in details or []:
             print(f'         {d}')
 
@@ -250,9 +127,67 @@ def cells(row: str) -> list[str]:
     return [c.strip() for c in row.strip().strip('|').split('|')]
 
 
+class Source:
+    """Where the files are read: the working tree, or, with --index, the index of git, which holds what the next
+    commit holds. The git hooks give --index, so a change that a different session did not stage does not count.
+    check_chores.py uses it too."""
+
+    def __init__(self, index: bool = False) -> None:
+        self.index = index
+        self.blobs: dict[str, bytes] = {}   # the files of a folder that names() read from the index, by path
+        self.roots: dict[str, Path] = {}
+
+    def _git(self, where: Path, *args: str) -> bytes:
+        r = subprocess.run(['git', '-C', str(where), *args], capture_output=True)
+        if r.returncode:
+            raise OSError(f'git {" ".join(args)}: {r.stderr.decode("utf-8", "replace").strip()}')
+        return r.stdout
+
+    def _root(self, where: Path) -> Path:
+        while not where.is_dir():
+            where = where.parent
+        key = str(where.resolve())
+        if key not in self.roots:
+            self.roots[key] = Path(self._git(where, 'rev-parse', '--show-toplevel').decode('utf-8').strip())
+        return self.roots[key]
+
+    def text(self, path: Path) -> str:
+        if not self.index:
+            return path.read_text(encoding='utf-8-sig')
+        root = self._root(path.parent)
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        if rel in self.blobs:
+            return self.blobs[rel].decode('utf-8-sig')
+        return self._git(root, 'cat-file', 'blob', f':{rel}').decode('utf-8-sig')
+
+    def names(self, folder: Path) -> list[str] | None:
+        """The names of the files directly in the folder, or None when it is not there."""
+        if not self.index:
+            return sorted(p.name for p in folder.iterdir()) if folder.is_dir() else None
+        root = self._root(folder)
+        rel = folder.resolve().relative_to(root.resolve()).as_posix()
+        out = self._git(root, 'ls-files', '-s', '-z', '--', '.' if rel == '.' else rel).decode('utf-8')
+        entries = [e.split('\t', 1) for e in out.split('\0') if '\t' in e]
+        here = [(meta.split()[1], p) for meta, p in entries if Path(p).parent.as_posix() == rel]
+        if here:  # read all their blobs with one git process, not one for each file
+            r = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'], capture_output=True,
+                               input=''.join(f'{sha}\n' for sha, _ in here).encode())
+            data, pos = r.stdout, 0
+            for _, p in here:
+                end = data.index(b'\n', pos)
+                size = int(data[pos:end].split()[2])
+                self.blobs[p] = data[end + 1:end + 1 + size]
+                pos = end + 1 + size + 1
+        names = sorted({Path(p).name for _, p in here})
+        return names if names or folder.is_dir() else None
+
+
+SOURCE = Source()
+
+
 def read_summary(path: Path) -> tuple[list[str], list[list[str]], int]:
     """The summary's lines, the table's rows, and the line after them."""
-    lines = path.read_text(encoding='utf-8-sig').split('\n')
+    lines = SOURCE.text(path).split('\n')
     try:
         top = next(i for i, l in enumerate(lines) if same_header(l, HEADER))
     except StopIteration:
@@ -418,18 +353,19 @@ QUOTE_RE = re.compile(r'「([^」]*)」')
 ABOUT_RE = re.compile(r'譯法|譯成|譯為|翻成|Flagged')
 
 
-def renderings(files: dict[str, list[str]], order: list[str]) -> int:
-    """Print the Flagged renderings of the keep-English list in the task files; return how many."""
+def renderings(files: dict[str, list[str]], order: list[str], label: str = 'Task {}') -> list[str]:
+    """The Flagged renderings of the keep-English list in the files: one line for each file that has one, named by
+    label; check_chores.py calls it too, with the chore files."""
     if not KEEP_LIST.is_file() or not SCAN_MD.is_dir():
-        return 0
+        return []
     sys.path.insert(0, str(SCAN_MD))
     try:
         from scan_md import fence_spans, keep_english, prose_lines
     except ImportError:
-        return 0
+        return []
     flag = {r: t for t, rs in keep_english(KEEP_LIST) for r in rs if re.search(r'[一-鿿]', r)}
     if not flag:
-        return 0
+        return []
     words = '|'.join(map(re.escape, sorted(flag, key=len, reverse=True)))
     pat = re.compile(words)
     near = re.compile(f'({words}).{{0,6}}譯|譯.{{0,6}}({words})')
@@ -451,14 +387,55 @@ def renderings(files: dict[str, list[str]], order: list[str]) -> int:
         if hits:
             total += len(hits)
             more = f', … {len(hits) - 5} more' if len(hits) > 5 else ''
-            found.append(f'Task {n}: {", ".join(hits[:5])}{more}')
-    if found:
-        print(f'[WARN] {total} rendering(s) that the keep-English list flags, in {len(found)} task file(s)')
-        for f in found:
-            print(f'         {f}')
-    else:
-        print('[PASS] no task file writes a rendering that the keep-English list flags')
-    return total
+            found.append(f'{label.format(n)}: {", ".join(hits[:5])}{more}')
+    return found
+
+
+TEMPLATE = Path(__file__).resolve().parents[1] / 'templates' / 'Task-tmp.md'
+TASK_TEMPLATES = ('templates/Task-tmp.md', 'templates/forge/Task-1-tmp.md', 'templates/forge/task-summary-tmp.md')
+
+
+def templates_here(names: tuple[str, ...], root: Path) -> dict[str, list[str]]:
+    """The lines of each template of the common skill group that names gives, by its path from the common skill
+    group, when that group is in the workspace at root; none when it is not, as in a Forge."""
+    common = Path(__file__).resolve().parents[1]
+    if not common.is_relative_to(root.resolve()):
+        return {}
+    return {n: (common / n).read_text(encoding='utf-8-sig').split('\n') for n in names if (common / n).is_file()}
+DATE_RE = re.compile(r'\d{4}-\d{2}-\d{2}')
+STAMP_RE = re.compile(r'[（(]\d{4}-\d{2}-\d{2}(?:\s?[^\s，,、；;）)]{1,6})?[）)]')
+TABLE_NAME_RE = re.compile(r'^\*\*表 (\d+)：\S.*\*\*$')
+
+
+def prose(lines: list[str], keep_headings: bool = False, keep_links: bool = False):
+    """(line number, text) of each line outside a fenced block, with its inline code removed, and its link
+    targets too unless keep_links; a heading only with keep_headings."""
+    fenced = False
+    for i, l in enumerate(lines, 1):
+        if l.lstrip().startswith(('```', '~~~')):
+            fenced = not fenced
+            continue
+        if fenced or (l.startswith('#') and not keep_headings):
+            continue
+        t = re.sub(r'`[^`]*`', '', l)
+        if not keep_links:
+            t = re.sub(r'\]\([^)]*\)', ']', t)
+        yield i, t
+
+
+def git_numbers(folder: Path, ref: str) -> set[int] | None:
+    """The numbers of the tasks (not the sub tasks) in the folder at a git ref, or None without git or the ref."""
+    try:
+        r = subprocess.run(['git', '-C', str(folder), 'ls-tree', '--name-only', ref, '--', '.'], capture_output=True)
+    except OSError:
+        return None
+    if r.returncode:
+        return None
+    out = set()
+    for p in r.stdout.decode('utf-8', 'replace').splitlines():
+        if (m := FILE_RE.match(Path(p.strip('"')).name)) and parts(m.group(1))[1] == 0:
+            out.add(parts(m.group(1))[0])
+    return out
 
 
 def main() -> None:
@@ -468,20 +445,23 @@ def main() -> None:
     ap.add_argument('--vault', type=Path, required=True, help='the folder wikilinks resolve in: the root of the Obsidian vault, . when the workspace root is the vault')
     ap.add_argument('--obsidian-config', type=Path,
                     help="Obsidian's vault list, which obsidian://open links resolve in (default: the obsidian.json in Obsidian's settings folder)")
+    ap.add_argument('--index', action='store_true', help='read the task files and the summary from the index of git, as the next commit has them')
     a = ap.parse_args()
+    SOURCE.index = a.index
     if not a.vault.is_dir():
         print(f'--vault {a.vault}: not a folder', file=sys.stderr)
         sys.exit(2)
     folder = a.tasks_dir or a.summary.parent
     try:
         lines, rows, after = read_summary(a.summary)
-        names = sorted(p.name for p in folder.iterdir() if p.name != a.summary.name and not p.name.startswith('.')) if folder.is_dir() else None
+        names = SOURCE.names(folder)
         if names is None:
             raise OSError(f'{folder} is not a folder')
+        names = [n for n in names if n != a.summary.name and not n.startswith('.')]
         files: dict[str, list[str]] = {}
         for name in names:
             if m := FILE_RE.match(name):
-                files[m.group(1)] = (folder / name).read_text(encoding='utf-8-sig').split('\n')
+                files[m.group(1)] = SOURCE.text(folder / name).split('\n')
     except (OSError, UnicodeDecodeError) as e:
         print(f'{a.summary}: cannot be read - {e}', file=sys.stderr)
         sys.exit(2)
@@ -509,7 +489,7 @@ def main() -> None:
         lost = [m for m in range(1, max(subs | sub_gaps) + 1) if m not in subs | sub_gaps]
         if lost:
             numbering.append(f'sub tasks of Task {t} with no file, not on the 空號 line: ' + ', '.join(f'{t}.{m}' for m in lost))
-    rep.check(not stray and not numbering,
+    rep.check(1, not stray and not numbering,
               'the folder holds only Task N.md and Task N.M.md files (and the summary); each number up to the largest has a file or is on the 空號 line, not both; each sub task has its task',
               [f'not a Task N.md file: {n}' for n in stray] + numbering)
 
@@ -519,9 +499,9 @@ def main() -> None:
         m = LINK_RE.match(r[0]) if r else None
         linked.append((m.group(2), f'[[Task {m.group(2)}]]', m.group(1) or '') if m and len(r) == 5 else None)
     bad_rows = [f'row {k + 1}: {" | ".join(r)[:80]}' for k, (r, lk) in enumerate(zip(rows, linked)) if lk is None]
-    rep.check(not bad_rows, 'every row has five cells and opens with a [[Task N]] link, a sub task\'s after its tree line', bad_rows)
+    rep.check(2, not bad_rows, 'every row has five cells and opens with a [[Task N]] link, a sub task\'s after its tree line', bad_rows)
     row_order = [lk[0] for lk in linked if lk]
-    rep.check(row_order == order, "one row per file, newest first, each task's sub tasks right below it in ascending order",
+    rep.check(2, row_order == order, "one row per file, newest first, each task's sub tasks right below it in ascending order",
               [f'rows:  {", ".join(map(str, row_order))}', f'files: {", ".join(map(str, order))}'])
 
     last_sub = {}
@@ -537,7 +517,7 @@ def main() -> None:
         want = '' if not m else ('└─ ' if m == last_sub.get(t) else '├─ ')
         if lk[2] != want:
             lines_off.append(f'Task {lk[0]}: "{lk[2].strip() or "no line"}" where "{want.strip() or "no line"}" belongs')
-    rep.check(not lines_off, 'each sub task row has its tree line, "└─" for the last of its task and "├─" before it; a task row has none', lines_off)
+    rep.check(2, not lines_off, 'each sub task row has its tree line, "└─" for the last of its task and "├─" before it; a task row has none', lines_off)
 
     by_number = {lk[0]: (r, lk[1]) for r, lk in zip(rows, linked) if lk}
     links, heads, titles, missing, dates, icons = [], [], [], [], [], []
@@ -573,17 +553,17 @@ def main() -> None:
         if status is not None and ICONS.get(status) != r[3]:
             icons.append(f'Task {n}: row {r[3]}, Status "{status}"' + ('' if status in ICONS else ' - not one of ' + '/'.join(ICONS)))
 
-    rep.check(not links, 'each row links to [[Task N]], its own file, and the file is there', links)
-    rep.check(not heads, 'each file opens with "# Task N - <title>", N the one in its name, and no "|" in the title', heads)
-    rep.check(not titles, "each row's Title is its file's title", titles)
-    rep.check(not missing, 'each file has a Status line and a Raised line with a date, and a Status list has one item', missing)
-    rep.check(not dates, "each row's Raised is its file's", dates)
-    rep.check(not icons, "each row's icon is its Status line's word: 尚未開始 ⬜, 進行中 🔄, 完成 ✅, 取消 ⊘", icons)
+    rep.check(3, not links, 'each row links to [[Task N]], its own file, and the file is there', links)
+    rep.check(4, not heads, 'each file opens with "# Task N - <title>", N the one in its name, and no "|" in the title', heads)
+    rep.check(5, not titles, "each row's Title is its file's title", titles)
+    rep.check(6, not missing, 'each file has a Status line and a Raised line with a date, and a Status list has one item', missing)
+    rep.check(7, not dates, "each row's Raised is its file's", dates)
+    rep.check(8, not icons, "each row's icon is its Status line's word: 尚未開始 ⬜, 進行中 🔄, 完成 ✅, 取消 ⊘", icons)
 
     # 9. legend, below the heading of its section when the summary has its sections
     rest = [l for l in lines[after:] if l.strip()]
     tail = rest[1] if rest[:1] == [SECTIONS[3]] and len(rest) > 1 else (rest[0] if rest else '')
-    rep.check(tail.startswith(LEGEND), 'the legend of the icons follows the table', [f'found: {tail[:60]}'])
+    rep.check(9, tail.startswith(LEGEND), 'the legend of the icons follows the table', [f'found: {tail[:60]}'])
 
     # 10. references
     broken = []
@@ -609,7 +589,7 @@ def main() -> None:
         for u in uris:
             if problem := obsidian_problem(u, vaults):
                 broken.append(f'Task {n}: {u[:70]} - {problem}')
-    rep.check(not broken, 'each wikilink, relative link and obsidian://open link in a task file lands on a file that exists', broken)
+    rep.check(10, not broken, 'each wikilink, relative link and obsidian://open link in a task file lands on a file that exists', broken)
 
     # 11-14. dependencies: what the files say, what the rows repeat, where they point, how current the icons are
     in_file: dict[str, list[str] | None] = {}
@@ -670,10 +650,10 @@ def main() -> None:
         if n not in state:
             visit(n, [n])
 
-    rep.check(not malformed, 'each file has a Depends on line of links to tasks, or —, and nothing else', malformed)
-    rep.check(not cols, "each row's Depends on cell lists the tasks its file lists, in the same order", cols)
-    rep.check(not targets, 'each task depended on exists, none depends on itself, and no chain of dependencies loops back', targets)
-    rep.check(not stale, "the icon after each link in a Depends on cell is that task's own icon now", stale)
+    rep.check(11, not malformed, 'each file has a Depends on line of links to tasks, or —, and nothing else', malformed)
+    rep.check(12, not cols, "each row's Depends on cell lists the tasks its file lists, in the same order", cols)
+    rep.check(13, not targets, 'each task depended on exists, none depends on itself, and no chain of dependencies loops back', targets)
+    rep.check(14, not stale, "the icon after each link in a Depends on cell is that task's own icon now", stale)
 
     # 15. day sections
     days = []
@@ -700,7 +680,7 @@ def main() -> None:
                 days.append(f'Task {n}: not one per day, {"oldest" if timed else "newest"} first: {", ".join(found)}')
             elif raised is not None and min(found) != raised:
                 days.append(f'Task {n}: oldest section {min(found)}, Raised {raised}')
-    rep.check(not days, 'each file has one "### YYYY-MM-DD" section per day, newest first (oldest first in the layout of Task-tmp.md), the oldest being its Raised day', days)
+    rep.check(15, not days, 'each file has one "### YYYY-MM-DD" section per day, newest first (oldest first in the layout of Task-tmp.md), the oldest being its Raised day', days)
 
     # 16. numbered chapters
     FIXED = ['1. 背景', '2. 結論', '3. 過程', '4. 要做的', '5. 驗證', '6. 與其他 task 的關係', '7. 知識', '8. 日誌']
@@ -720,10 +700,13 @@ def main() -> None:
             secs.append(f'Task {n}: "##" chapters {names2}, expected {PLANNED} (Task-tmp.md) or the earlier {FIXED}')
         elif first_day is not None and first_day < heads2[-1][0]:
             secs.append(f'Task {n}: a day section comes before "## {names2[-1]}"')
-    rep.check(not secs, 'each file has the numbered "##" chapters in order: ' + ', '.join(PLANNED) + ' (Task-tmp.md), or the earlier ' + ', '.join(FIXED) + '; day sections are inside the last', secs)
+    rep.check(16, not secs, 'each file has the numbered "##" chapters in order: ' + ', '.join(PLANNED) + ' (Task-tmp.md), or the earlier ' + ', '.join(FIXED) + '; day sections are inside the last', secs)
 
-    # 17. renderings the keep-English list flags: a warning only
-    warned = renderings(files, order)
+    # 17. renderings the keep-English list flags
+    tmpl = templates_here(TASK_TEMPLATES, a.vault)
+    flagged = renderings(files, order) + renderings(tmpl, sorted(tmpl), '{}')
+    rep.check(17, not flagged,
+              'no task file and no task template writes a rendering that the keep-English list flags: keep the term in English', flagged)
     late_rows = [0]
 
     # 18. table 1 and table 2, the tasks in progress and not yet done: what table 3 makes of them
@@ -788,11 +771,11 @@ def main() -> None:
         if days and max(days) < since:
             stale.append(f'Task {i}: last day {max(days)}')
     if stale:
-        print(f'[WARN] {len(stale)} task(s) in table 2 were done or cancelled before yesterday: remove their rows')
+        print(f'[WARN] rule 18: {len(stale)} task(s) in table 2 were done or canceled before yesterday: remove their rows')
         for x in stale:
             print(f'         {x}')
         late_rows[0] = len(stale)
-    rep.check(not off, "table 1 (🔄) and table 2 (⬜, 🔄) come above table 3 - table 1 after its name line, table 2 as a set "
+    rep.check(18, not off, "table 1 (🔄) and table 2 (⬜, 🔄) come above table 3 - table 1 after its name line, table 2 as a set "
               'of subtables, each after its "**表 2.N：<title>**" line, numbered from 2.1 - and list table 3\'s rows of their icons, '
               'the task above each sub task, by subtable and then in order, cell for cell, the tree lines counted again', off)
 
@@ -823,7 +806,7 @@ def main() -> None:
                 rel.append(f'Task {n}: Related names Task {m.group(1)}, which table 3 does not have')
             elif by_number[m.group(1)][0][2] != m.group(2).strip():
                 rel.append(f'Task {n}: Related gives Task {m.group(1)} the title "{m.group(2)[:40]}", table 3 "{by_number[m.group(1)][0][2][:40]}"')
-    rep.check(not rel, 'each Related table has the columns Task and Reason, and each Task cell is [[Task N]] - <the title table 3 gives>', rel)
+    rep.check(19, not rel, 'each Related table has the columns Task and Reason, and each Task cell is [[Task N]] - <the title table 3 gives>', rel)
 
     # 20. the sections of the summary: the four of SECTIONS
     heads2 = [(i, l.strip()) for i, l in enumerate(lines) if l.startswith('## ')]
@@ -843,7 +826,7 @@ def main() -> None:
         nxt = next((l for l in lines[at[3] + 1:] if l.strip()), '')
         if not nxt.startswith(LEGEND):
             sec.append(f'"{SECTIONS[3]}" does not open with the legend: {nxt[:60]}')
-    rep.check(not sec, 'the summary has the "##" sections ' + ', '.join(f'"{h}"' for h in SECTIONS) + ', in order: '
+    rep.check(20, not sec, 'the summary has the "##" sections ' + ', '.join(f'"{h}"' for h in SECTIONS) + ', in order: '
               'table 1 in the first, the subtables of table 2 in the second, table 3 in the third, the legend and the 空號 line in the fourth', sec)
 
     # 21. the summary of each day that is over, in a file made from Task-tmp.md
@@ -883,15 +866,18 @@ def main() -> None:
                     items.append(0)
                 elif l.startswith('  - ') and items:
                     items[-1] += 1
+                elif l.startswith('  ') and not l.lstrip().startswith('-') and items:
+                    pass   # the next sentence of an item, on a line of its own, as md-style.md asks
                 else:
                     bad = True
             if bad or not items or any(not 1 <= c <= 5 for c in items):
                 sums.append(f'Task {n}: the 當天摘要 of {d} is not items with one to five sub items each')
             if not result or not result[0].startswith('- 狀態：') or not result[0][len('- 狀態：'):].strip():
                 sums.append(f'Task {n}: the 當天成果 of {d} does not open with a "- 狀態：" item')
-    rep.check(not sums, 'in a file made from Task-tmp.md, each day section but the last has only "#### 當天摘要", its items with one to five '
+    rep.check(21, not sums, 'in a file made from Task-tmp.md, each day section but the last has only "#### 當天摘要", its items with one to five '
               'sub items each, and "#### 當天成果", opening with its "- 狀態：" item; the last one too when the task is 完成 or 取消', sums)
 
+    # 22. check boxes
     boxes = []
     for n in order:
         fenced = False
@@ -901,10 +887,96 @@ def main() -> None:
                 continue
             if not fenced and BOX_RE.match(l):
                 boxes.append(f'Task {n}: line {i} starts its list item with a check box: {l.strip()[:60]}')
-    rep.check(not boxes, 'no list item of a task file starts with [ ] or [x]: it starts with ⬜, 🔄, ✅ or ⊘', boxes)
+    rep.check(22, not boxes, 'no list item of a task file starts with [ ] or [x]: it starts with ⬜, 🔄, ✅ or ⊘', boxes)
+
+    planned = [n for n in order if '## 3. 規劃' in files[n]]
+
+    # 23. the number of a new task: above the largest number at HEAD and on origin/main
+    high = []
+    at_head, at_main = git_numbers(folder, 'HEAD'), git_numbers(folder, 'origin/main')
+    if at_head is not None:
+        top = max(at_head | (at_main or set()), default=0)
+        for n in sorted({parts(i)[0] for i in files if parts(i)[1] == 0} - at_head):
+            if n <= top:
+                high.append(f'Task {n}: a new task, and the largest number at HEAD or on origin/main is {top}: '
+                            f'give it the number {top + 1} or more')
+    rep.check(23, not high, 'each new task has a number above the largest number at HEAD and on origin/main', high)
+
+    # 24. a sentence below the 空號 line
+    gap_at = next((i for i in range(after, len(lines)) if lines[i].strip().startswith(GAP_PREFIX)), None)
+    no_why = []
+    if gap_at is not None:
+        nxt = next((l.strip() for l in lines[gap_at + 1:] if l.strip()), '')
+        if not nxt or nxt.startswith(('#', '|', GAP_PREFIX)):
+            no_why.append(f'the 空號 line is not followed by a sentence: write that the tasks moved to a different workspace')
+    rep.check(24, not no_why, 'a sentence below the 空號 line tells why the numbers have no file', no_why)
+
+    # 25. the placeholders of Task-tmp.md
+    marks = sorted(set(re.findall(r'\{[^{}\n]+\}', TEMPLATE.read_text(encoding='utf-8')))) if TEMPLATE.is_file() else []
+    left = []
+    for n in order:
+        for i, t in prose(files[n]):
+            left += [f'Task {n}: line {i} - {m}: replace it with its value' for m in marks if m in t]
+    rep.check(25, not left, 'no task file keeps a placeholder of Task-tmp.md', left)
+
+    # 26. the state of the work after the status word
+    bare = []
+    for n in order:
+        v = head_value(files[n], 'Status')
+        if v and re.match(r'^[^—]+——\s*$', v):
+            bare.append(f'Task {n}: the Status item is "{v}": write the state of the work after ——')
+    rep.check(26, not bare, 'each Status item gives the state of the work after ——', bare)
+
+    # 27. no date stamp in 3. 規劃, and no date in the heading of a topic
+    stamps = []
+    for n in planned:
+        chapter = ''
+        for i, t in prose(files[n], keep_headings=True):
+            if t.startswith('## '):
+                chapter = t[3:].strip()
+            if re.match(r'#{3,} ', t) and not DAY_RE.match(t) and DATE_RE.search(t):
+                stamps.append(f'Task {n}: line {i} - a date in a heading: remove it, the day section gives the date')
+            elif chapter == '3. 規劃':
+                stamps += [f'Task {n}: line {i} - "{m.group(0)}": remove it, the log gives the date' for m in STAMP_RE.finditer(t)]
+    rep.check(27, not stamps, 'no date stamp in 3. 規劃, and no date in a heading other than a day section', stamps)
+
+    # 28. tables: not indented, each after its "**表 N：<name>**" line, numbered from 1
+    tabs = []
+    for n in planned:
+        want, prev, fenced, body = 1, '', False, files[n]
+        for i, l in enumerate(body, 1):
+            if l.lstrip().startswith(('```', '~~~')):
+                fenced = not fenced
+            if fenced or not l.lstrip().startswith('|') or (i > 1 and body[i - 2].lstrip().startswith('|')):
+                if l.strip() and not fenced:
+                    prev = l.strip()
+                continue
+            if l != l.lstrip():
+                tabs.append(f'Task {n}: line {i} - the table is indented: start it at the left margin')
+            if prev == RELATED:
+                continue
+            m = TABLE_NAME_RE.match(prev)
+            if not m:
+                tabs.append(f'Task {n}: line {i} - no "**表 {want}：<name>**" line before the table')
+                continue
+            if int(m.group(1)) != want:
+                tabs.append(f'Task {n}: line {i} - 表 {m.group(1)}, where 表 {want} comes next')
+            want = int(m.group(1)) + 1
+    rep.check(28, not tabs, 'each table of a task file starts at the left margin, after its "**表 N：<name>**" line, numbered from 1', tabs)
+
+    # 29. an item of 6. 知識 with ✅ gives the link to its topic
+    unlinked = []
+    for n in planned:
+        chapter = ''
+        for i, t in prose(files[n], keep_headings=True, keep_links=True):
+            if t.startswith('## '):
+                chapter = t[3:].strip()
+            elif chapter == '6. 知識' and re.match(r'\s*- ✅', t) and not re.search(r'\[\[[^\]]+\]\]|\]\([^)]+\)', t):
+                unlinked.append(f'Task {n}: line {i} - ✅ with no link: add the link to the topic')
+    rep.check(29, not unlinked, 'each item of 6. 知識 that has ✅ gives the link to its topic', unlinked)
 
     print(f'\nverdict: {"PASS" if not rep.failed else "FAIL"} - {rep.passed} passed, {rep.failed} failed'
-          + (f', {warned + late_rows[0]} warning(s)' if warned + late_rows[0] else ''))
+          + (f', {late_rows[0]} warning(s)' if late_rows[0] else ''))
     sys.exit(1 if rep.failed else 0)
 
 

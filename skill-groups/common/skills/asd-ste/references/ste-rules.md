@@ -222,6 +222,8 @@ How this skill applies STE to a Markdown file.
 6. **A technical word is a real one.**
    List only a word that fits a technical noun or verb category of rule 1.5 or 1.12, and list each one the file uses: a word the dictionary does not approve, and an approved word that the file uses in a technical meaning the dictionary does not give it (rule 1.3), such as *record* for data a system keeps.
    An approved word in its approved meaning is not listed, and neither is a project-approved word (House Rule 11).
+   An RSDC does not list the terms that it defines.
+   The check takes them as technical words: the bold term at the start of each list item of 2.1 Terminology and 2.2 Artifact Types.
    Never list a word only to stop a warning: *what* is not a technical noun, so build the sentence again.
 7. **The file speaks of the source by name.**
    Where the source's prose speaks of its own twin or its own version, the STE file says it of the source file by name, so that the STE file never claims the source's twin or version as its own.

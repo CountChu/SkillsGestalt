@@ -1,0 +1,5 @@
+{
+  "name": "skillsgestalt-mods",
+  "owner": { "name": "SkillsGestalt" },
+  "plugins": [{ "name": "task-band", "source": "./task-band" }]
+}

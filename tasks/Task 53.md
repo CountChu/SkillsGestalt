@@ -115,9 +115,14 @@ task 是做完就結束的工作，狀態是尚未開始、進行中、完成。
 - 做完
   - 同日做完：chore 的資料夾、規則、摘要表、`check_chores.py` 與 [[rerecord-ste-custom]]；[[Task 52]] 的關係一章加上 [[rerecord-ste-custom]]。
 - 驗證
-  - 驗證：`check_chores.py` 14 項 PASS，`check_tasks.py` 18 項 PASS。在副本上把摘要表的標題、圖示、上次執行改錯，執行紀錄排成舊的在前，再放一個多的檔案：`check_chores.py` 以 1 結束，逐項指出這五處。
+  - 驗證：`check_chores.py` 14 項 PASS，`check_tasks.py` 18 項 PASS。
+    在副本上把摘要表的標題、圖示、上次執行改錯，執行紀錄排成舊的在前，再放一個多的檔案：`check_chores.py` 以 1 結束，逐項指出這五處。
 - 建立 keep-english
-  - [[keep-english]]：使用者決定再收一件例行工作，記在本 task；寫了 `audit_keep_english.py` 與 Chore 2。驗證：`due --baseline 261016` 印出 not due、以 1 結束；沒給 baseline 時印出 due。把報告寫到 scratchpad 試跑一次：67 對中英對照，47 份中文版有 605 行警告，「英文也寫中文」4 行（MermaidView-RSDC 的「角色」與 InvestForge 兩份 SKILL 的「過期」等）；最多的是 script 的「腳本」294 行、step 的「步驟」202 行。再放一份較早、少一筆又多一筆的報告：比對印出 1 筆 `[NEW]` 與 1 筆 `[GONE]`。正式的第一次照決定等清單換版本，所以 `checkpoints/chores/chore-2/` 還沒有報告。
+  - [[keep-english]]：使用者決定再收一件例行工作，記在本 task；寫了 `audit_keep_english.py` 與 Chore 2。
+    驗證：`due --baseline 261016` 印出 not due、以 1 結束；沒給 baseline 時印出 due。
+    把報告寫到 scratchpad 試跑一次：67 對中英對照，47 份中文版有 605 行警告，「英文也寫中文」4 行（MermaidView-RSDC 的「角色」與 InvestForge 兩份 SKILL 的「過期」等）；最多的是 script 的「腳本」294 行、step 的「步驟」202 行。
+    再放一份較早、少一筆又多一筆的報告：比對印出 1 筆 `[NEW]` 與 1 筆 `[GONE]`。
+    正式的第一次照決定等清單換版本，所以 `checkpoints/chores/chore-2/` 還沒有報告。
 
 #### 當天成果
 

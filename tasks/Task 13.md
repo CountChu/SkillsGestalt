@@ -59,7 +59,7 @@ compile-skill 與 gen-skill 兩列要等觸發條件，移到 [[Task 16]]。
 - **check-md-deps**（2026-10-10 新增，[SKILL.md](../skill-groups/common/skills/check-md-deps/SKILL.md)）：檢查任何 md 的依賴是否過時、格式是否正確。
   它的 `scan_md_deps.py` 給出每個依賴的判定與格式問題，判為 CHANGED 時再列出確認日之後的 commit、確認當時的版本（找不到就標為近似）與被引用之節的差異；skill 依 check-wiki-doc 的報告格式，就 Format、Recorded、Current、Twin 四項提出編號的修改意見，使用者以編號同意後才修改，`record` 也一樣。
   不產出 MD report 或 YAML checkpoint。
-  **Twin**（2026-10-10 加入）：目標檔旁邊有 `<name>-tw.md` 時，scanner 以命令執行 chinese 的 `diff_md.py`（Twin Differ），依 git 判斷 twin 是否跟上——`UNCHANGED`、`INCREMENTAL`（附 change set）、`FULL`（附原因，例如 twin 從沒 commit 過，或 twin 自己有未 commit 的修改）或 `UNCHECKED`；Step 3 對使用者指名的 twin 建議執行 chinese skill。
+  **Twin**：目標檔旁邊有 `<name>-tw.md` 時，scanner 以命令執行 chinese 的 `diff_md.py`（Twin Differ），依 git 判斷 twin 是否跟上——`UNCHANGED`、`INCREMENTAL`（附 change set）、`FULL`（附原因，例如 twin 從沒 commit 過，或 twin 自己有未 commit 的修改）或 `UNCHECKED`；Step 3 對使用者指名的 twin 建議執行 chinese skill。
   第一次掃 `.github/common`：20 份 twin 中 18 份 UNCHANGED；`compile-skill/references/Tasks.md` 的 twin 在 6580f9b 就沒有逐行對齊（FULL）。
   它的 Dataflow 有「Step 1、2 讀目標檔，Step 3 才改」（TW twins 也一樣），和 [[Task 7]] 是同一類問題。
   它取代了原本 check-skill 那一列：check-skill 不必改。
@@ -75,6 +75,8 @@ compile-skill 與 gen-skill 兩列要等觸發條件，移到 [[Task 16]]。
 ## 4. 要做的
 
 **要做的**：
+
+**表 1：各 skill 要做的事**
 
 | Skill | 現在 | 要做什麼 | 牽涉的檔案 |
 |---|---|---|---|
@@ -138,6 +140,18 @@ compile-skill 與 gen-skill 兩列要等觸發條件，移到 [[Task 16]]。
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 新增了 check-md-deps，取代原本 check-skill 那一列，並讓它也檢查 twin 是否落後；chinese、check-wiki-doc 與 check-stop-price 三列也已完成，check-wiki-doc 後來加的兩列也都完成（見表）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

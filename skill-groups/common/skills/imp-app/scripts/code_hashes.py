@@ -1,17 +1,21 @@
 """Record and compare the code hashes of one imp-app app dir.
 
 The code hashes are the SHA-256 of each code file of an app dir, kept in its lifecycle record,
-`.imp-app.json`, with the time they were recorded and, when the app dir is in a git work tree, the
+`.imp-app.json`, with the time they were recorded and, when every code file is committed, the
 commit at HEAD. They are what the code was when the app documents last caught up with it: `doc`
 records them when it has written the documents, and the first `update` of an app that has none
 records them before it changes anything.
 
 --record   writes `codeHashes`, `codeHashesAt` and `codeHashesCommit` into the lifecycle record,
-           and changes no other key of it.
+           and changes no other key of it. `codeHashesCommit` is null, and `commitNote` says why,
+           when the app dir is not in a git work tree, or when a code file is untracked or has a
+           change that is not committed: HEAD is then not the state the hashes were taken of, and
+           a diff from it would add or lose changes without a word.
 --compare  prints the code files changed, added and removed since the hashes were recorded, and
            whether the documents lag the code. With --diff it also writes `code-diff-{K}.txt` into
            --out: the git diff of those files since the recorded commit, `{K}` one more than the
-           largest one there. A file git does not track is listed apart, because git cannot diff it.
+           largest one there. A file git does not track is listed apart, because git cannot diff it;
+           when git tracks none of them, no diff is written, and `diffNote` says why.
 
 The code files are `server.js`, `app.js`, `app.config.json`, `start.cmd`, `README.txt` and every
 file under `public/`, `scripts/` and `tests/`, except the `__pycache__/` a run of Python leaves
@@ -86,6 +90,21 @@ def git_head(app_dir: Path) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def commit_of(app_dir: Path, files: list[str]) -> tuple[str | None, str | None]:
+    """HEAD and no note when every code file is committed, else None and why."""
+    head = git_head(app_dir)
+    if head is None:
+        return None, "the app dir is not in a git work tree"
+    if not files:
+        return head, None  # no code file, so nothing a diff could miss; and git status with no path reads the whole tree
+    r = git(app_dir, "status", "--porcelain", "--untracked-files=all", "--ignored=matching", "--", *files)
+    if r.returncode != 0:
+        return None, f"git status failed: {r.stderr.strip()}"
+    if r.stdout.strip():
+        return None, "a code file is not committed: the next doc reads each one whole"
+    return head, None
+
+
 def read_record(app_dir: Path) -> tuple[Path, dict]:
     path = app_dir / RECORD
     if not path.is_file():
@@ -99,14 +118,19 @@ def read_record(app_dir: Path) -> tuple[Path, dict]:
 
 def record(app_dir: Path) -> dict:
     path, doc = read_record(app_dir)
-    hashes = {f: sha256(app_dir / f) for f in code_files(app_dir)}
+    files = code_files(app_dir)
+    hashes = {f: sha256(app_dir / f) for f in files}
+    commit, note = commit_of(app_dir, files)
     doc["codeHashes"] = hashes
     doc["codeHashesAt"] = datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
-    doc["codeHashesCommit"] = git_head(app_dir)
+    doc["codeHashesCommit"] = commit
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
-    return {"files": len(hashes), "recordedAt": doc["codeHashesAt"], "commit": doc["codeHashesCommit"]}
+    body = {"files": len(hashes), "recordedAt": doc["codeHashesAt"], "commit": commit}
+    if note:
+        body["commitNote"] = note
+    return body
 
 
 def write_diff(app_dir: Path, out: Path, commit: str | None, paths: list[str]) -> dict:
@@ -114,10 +138,14 @@ def write_diff(app_dir: Path, out: Path, commit: str | None, paths: list[str]) -
     if not paths:
         return {"diffFile": None, "diffNote": "no code file changed"}
     if not commit:
-        return {"diffFile": None, "diffNote": "no commit was recorded with the hashes: the app dir was not in git then"}
+        return {"diffFile": None, "diffNote": "no commit was recorded with the hashes: a code file was not committed then, or the app dir was not in git: read each one whole"}
     if git_head(app_dir) is None:
         return {"diffFile": None, "diffNote": "the app dir is not in a git work tree now"}
     tracked = set(git(app_dir, "ls-files", "--", *paths).stdout.splitlines())
+    if not tracked & set(paths):
+        # an app dir that git ignores is in a work tree but has no file git can diff: an empty file would read as "no change"
+        return {"diffFile": None, "diffNote": "git tracks none of these code files, so there is no diff: read each one whole",
+                "untracked": list(paths)}
     r = git(app_dir, "diff", commit, "--", *paths)
     if r.returncode != 0:
         return {"diffFile": None, "diffNote": f"git diff {commit} failed: {r.stderr.strip()}"}

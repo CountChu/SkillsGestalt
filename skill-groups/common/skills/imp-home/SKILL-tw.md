@@ -1,7 +1,7 @@
 ---
 name: imp-home
 description: >-
-  在 prompt 指名的 target 裡，帶著一個 hub app 走完五個 command。一個 hub 是一個 Node 伺服器，提供單一一頁按鈕，它的 `app.config.json` 裡每有一個 link 就是一顆。`setup` 一次性地建立 target frame，並以 prompt 指名的 hub 為它播種；`gen` 依據這個 skill 的 references 裡的設計寫出這個 app——一份 RSDC 文件與一份 wireframe，各有它的繁體中文 twin——並把那些文件與它們的 C4 model 複製進 target；`update` 先改 target 裡的那份副本、後改程式碼；`test` 提供這個 hub 並像讀者那樣讀它；`run` 啟動它，並在它有回應時停下；兩者都讓它繼續跑。`gen` 與 `update` 都不會提供它們寫出來的東西，`test` 與 `run` 都不改變任何事物；在 Windows 以外，改了程式結構的 `gen` 或 `update`，以及 model 落後時的 `update`，會重畫它，留下 Structurizr local 在跑。第一次 `update` 會永久關閉 `setup` 與 `gen`。一筆項目可以被 MOUNTED：hub 在它自己的路徑下提供它，由一筆 registry 條目指名。每次執行都寫一份 MD report、step file 與一份 run record。
+  在一個被指名的 target 裡，帶著一個 hub app 走完五個 command。一個 hub 是一個 Node 伺服器，提供單一一頁按鈕，它的 `app.config.json` 裡每有一個 link 就是一顆。`setup` 一次性地建立 target frame，並以 prompt 指名的 hub 為它播種；`gen` 依據這個 skill 的 references 裡的設計寫出這個 app——一份 RSDC 文件與一份 wireframe，各有它的繁體中文 twin——並把那些文件與它們的 C4 model 複製進 target；`update` 先改 target 裡的那份副本、後改程式碼；`test` 提供這個 hub、檢查它，並像讀者那樣讀它；`run` 啟動它，並在它有回應時停下；兩者都讓它繼續跑。`gen` 與 `update` 都不會提供它們寫出來的東西，`test` 與 `run` 都不改變任何事物；在 Windows 以外，改了程式結構的 `gen` 或 `update`，以及 model 落後時的 `update`，會重畫它，留下 Structurizr local 在跑。第一次 `update` 會永久關閉 `setup` 與 `gen`。一筆項目可以被 MOUNTED：hub 在它自己的路徑下提供它，由一筆 registry 條目指名。每次執行都寫一份 MD report、step file 與一份 run record。
 ---
 
 本文件為 [SKILL.md](skill-groups/common/skills/imp-home/SKILL.md) 的繁體中文版；真正會執行的是 SKILL.md，任一份改了某節，另一份必須在同一次執行中、以相同編號一起改。
@@ -20,9 +20,9 @@ description: >-
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時會用到它。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
+- **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
   它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
@@ -33,30 +33,25 @@ description: >-
 - **target** — prompt 在第二行指名的目錄，例如 `artifacts/bios-home`，相對於工作區根目錄。
   它是一個 hub 所在的地方，而從 **setup** 開始，它就是那個 hub 的**源頭**，不是一個 build product。
 - **command** — prompt 第三行的那個字：**setup**、**gen**、**update**、**test** 或 **run**。
-  每次執行恰好一個，並由它決定哪些 step 會執行。
-- **lifecycle** — 單向的順序 `setup` → `gen` → `update`，而 **test** 與 **run** 在有程式碼之後的任何時點都可用。
-- **lifecycle record** — `{target}\.imp-home.json`，承載 **phase**、一份針對這個 **target** 執行過的每一個 **command** 及其時間戳的 `history`，以及 `modelLags`：**target model** 落後於程式碼時是 `true`。
+- **lifecycle** — 改動 **target** 的那些 **command** 的順序 `setup` → `gen` → `update`。
+- **lifecycle record** — `{target}\.imp-home.json`，承載 **phase**、一份列出每一個記下自己的 **command** 及其時間戳的 `history`，以及 `modelLags`：**target model** 落後於程式碼時是 `true`。
   它住在 **target** 裡而不是某個 step file 裡，因為 **lifecycle** 橫跨多次工作階段，而一個每次執行專屬的檔案會把它忘掉。
   app 從不讀它。
 - **phase** — **lifecycle record** 所承載的、最後一個改變狀態的 **command**：`setup`、`gen` 或 `update`。
-- **setup** — 一次性建立 **target frame** 的 **command**。
-- **gen** — 依據 **seed documents** 寫出 **target code**、然後把那些文件複製進 **target** 的 **command**。
-  它要跑幾次就跑幾次。
-- **update** — 修改一個已經產生出來的 **target** 的 **command**：先 **target documents**，後 **target code**，要跑幾次就跑幾次。
-- **test** — 提供 **target**、接著像讀者那樣讀它的 **command**，兩半都做。
-  它是給想知道這個 hub **是不是對的**的人的，也是唯一一個會去檢視所提供出來的東西的 **command**。
+- **setup** — 建立 **target frame** 的 **command**。
+- **gen** — 為一個 **target** 產生它的 **target code**、**target documents** 與 **target model** 的 **command**。
+- **update** — 修改一個已經產生出來的 **target** 的 **command**。
+- **test** — 提供 **target**、檢查它、接著像讀者那樣讀它的 **command**。
 - **run** — 啟動 **target** 裡已經有的東西、確認它有回應、說出它在哪裡，然後停下的 **command**。
-  它是給想**使用**這個 hub 的人的，所以與 **test** 不同，除了伺服器有起來之外什麼都不檢查，也完全不做判斷。
 - **hub name** — 一個 **target** 是從哪一筆 **seed entry** 播種而來。
 - **seed** — 這個 skill 自己的 `server\` 與 `references\`。
 - **seed documents** — **seed** 的 `references\Home-RSDC.md`、`Home-RSDC-tw.md`、`Wireframe.md` 與 `Wireframe-tw.md`。
-  `Home-RSDC.md` 決定一個 hub 必須**做**什麼；`Wireframe.md` 決定它的頁面必須**包含**什麼。
-  兩者合起來就是 **gen** 據以產生的東西。
+  它們合起來就是 **gen** 據以產生的東西。
 - **seed model** — **seed** 的 `references\c4\workspace.dsl` 與它的 `views\`：hub 的 C4 model，由 c4 skill 從 `server\` 畫出，`Home-RSDC.md` 嵌入它。
 - **seed entry** — **skill config** 的 `homes.{hub name}` 區塊：port、標題，以及起始的 **link list**。
 - **skill config** — 這個 skill 根目錄下的 `config.yaml`，承載 `homes` 與 **app registry**。
 - **app registry** — **skill config** 的 `apps` 鍵：一個 **registry name** 對應到該 app 的 `appDir`、擁有它的 `skill`，以及它預設的 `label`、`href` 與 `note`。
-- **mount source** — prompt 的 `mounts:` 那一行上的一個 **registry name**。
+- **mount source** — prompt 的 `mounts:` 那一行上的一個名稱，指 hub 要掛載的那個 app。
 - **registry name** — **app registry** 條目的鍵。
   一個只組裝**一個** app 的 skill，以**它自己**為名；一個組裝**許多** app 的 skill——每指向一個目錄就造出一個不同的 app——沒有單一的 app dir 可以拿來命名，因此它的每一個 app 改以 **app 自己**為名。
   名稱屬於哪一種，不影響它如何被解析：兩者都抵達同一筆經過審閱的條目。
@@ -69,13 +64,14 @@ description: >-
 - **RSDC standard** — `Home-RSDC.md` 所依循的章節職責規則：四個部分各自回答哪個問題、各自不得向前觸及什麼。
 - **app config** — **target** 的 `server.js` 旁邊那份 `app.config.json`：hub 讀的設定檔。
 - **link entry** — **link list** 的一筆項目：一個 `label`、一個 `href`，以及選填的 `note`。
-  它在清單裡的順序就是它在頁面上的順序。
+  頁面把它放在哪裡，由 **target documents** 說。
 - **link list** — **app config** 的 `links`。
 - **dead link** — 頁面無法 navigate 過去的一筆 **link entry**；哪些算，由 **target documents** 說。
 - **mount** — 一筆帶有 `mount` 欄位的 **link entry**，這會讓 hub 親自提供那個 app，而不是連出去到它。
-  它的 `href` 於是是一個位於 hub 自己 origin 上的路徑，**target documents** 由那個路徑推導出它的 **mount prefix**。
+  它的 `href` 於是是一個位於 hub 自己 origin 上的路徑。
 - **mount prefix** — 一個 **mount** 所回應的路徑，由 **target documents** 從它的 `href` 推導出來。
 - **setup tool** — `setup_target.py`，這個 skill 自己的工具，寫出 **target frame**。
+- **Gate** — `gate.py`，這個 skill 自己的 script：**target** 或 prompt 不合它的 rule doc `gate.md` 的規則時，在 Step 0 讓 run 停下；每個 **command** 的最後一個 step 也為 **seed** 再執行它一次。
 
 # CONFIGURATION
 
@@ -90,7 +86,8 @@ description: >-
 - **seed model** — `{skillGroups.common}\skills\imp-home\references\c4\workspace.dsl` 與它旁邊的 `views\`。
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`，重新畫出 **target model**，只在 macOS 與 Linux 上執行，並需要 `structurizr` 程式；**RSDC Checker** 讀 **target model** 時也需要它。
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`，加上 `--c4` 時比對 **target documents** 與 **target model**。
-- **setup tool** — `{skillGroups.common}\skills\imp-home\setup_target.py`。
+- **setup tool** — `{skillGroups.common}\skills\imp-home\scripts\setup_target.py`。
+- **Gate** — `{skillGroups.common}\skills\imp-home\scripts\gate.py`。
 - **skill config** — `{skillGroups.common}\skills\imp-home\config.yaml`。
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
 - **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
@@ -105,9 +102,10 @@ description: >-
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\imp-home\{yymmdd}.{N}.yaml`。
-- **MD report** — `{wikiDir}\imp-home\imp-home-{hub}-{command}-{yymmdd}.{N}.md`，帶著 **hub name**、**command** 與 Run Number，其中 `wikiDir` 來自工作區的 [config.yaml](config.yaml)（在 Step 0 解析）——絕不把 wiki 根目錄寫死。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **MD report** — `{reportDir}\imp-home\imp-home-{hub}-{command}-{yymmdd}.{N}.md`，帶著 **hub name**、**command** 與 Run Number，其中 `reportDir` 來自工作區的 [config.yaml](config.yaml)（在 Step 0 解析）——絕不把 report 目錄寫死。
 - **target** — 來自 prompt 第二行，相對於工作區根目錄。
-  它位於 wiki vault 之外。
+  它位於 report 目錄之外。
 - **lifecycle record** — `{target}\.imp-home.json`。
 - **target documents** — `{target}\docs\`。
 - **target model** — `{target}\docs\c4\`。
@@ -121,20 +119,13 @@ description: >-
 - **`gen` 要在同一次執行裡，把它據以產生的那些文件，以及它們嵌入的 **seed model**，複製進 target。**
   沒有設計相伴的程式碼，是沒有人能核對的程式碼；而只留在 seed 裡的設計，會變成之後每一個 hub 都靜默共用的東西。
   如果那次複製沒有發生，那次 **gen** 就沒有完成。
-- **lifecycle 是單向的，而第一次 `update` 會把門在身後關上。**
-  一旦 **lifecycle record** 帶著一筆 `update`，**setup** 與 **gen** 這兩個 **command** 就對那個 **target** 永遠被拒絕。
-  一個已經開始分岔的 hub，不得被一個不知道自己正在覆寫什麼的 command 重新產生回 seed。
-  - **這個代價值得說出來。**
-    第一次 **update** 之後就沒有「整個重新產生」這條路了：每一項改動，不論多小，都是針對 **target** 自己的檔案做的。
-    這是刻意的——重新產生正是 **gen** 的用途，而它可用的期間，恰恰就是這個 hub 還沒有任何屬於自己、會被弄丟的東西的那段時間。
-- **`update` 會拒絕比程式碼還舊的文件。**
-  如果在 **target documents** 最後一次被改動之後又跑過一次 **gen**，那麼在改任何東西之前先重讀它們：對一份程式碼早已越過的設計做 update，等於把改動寫進一份本來就已經是錯的文件裡。
+- **lifecycle 是單向的，而第一次 `update` 會把門在身後關上：`gate.md` 的規則 1。**
+- **`update` 會重讀比程式碼還舊的文件：`gate.md` 的規則 2。**
 - **每一份文件都是一對，兩半一起動。**
   `Home-RSDC.md` 裡改了某一節，`Home-RSDC-tw.md` 就在同一次執行中、以同一個編號一起改；wireframe 那一對適用同一條規則。
-- **`setup` 每個 target 只跑一次。**
-  一個已經帶有 **lifecycle record** 的 **target** 會被拒絕，並指名它正處在哪一個 **phase**、以及接在後面的是哪一個 **command**。
+  Step 3 以 **RSDC Checker** 的 `--tw` 檢查 `Home-RSDC.md`，如 `check_rsdc.md` 的規則 7 到 13 所說，並以 `check_parity.py` 檢查 wireframe 那一對。
+- **`setup` 每個 target 只跑一次：`gate.md` 的規則 1。**
 - **`test` 與 `run` 都不改變任何東西。**
-  **test** 啟動已經在那裡的東西，接著檢查它、讀它；**run** 啟動它，並在它有回應時停下。
   兩者中任一個發現缺陷時，都是指名那個缺陷然後停下；修它是一次 **gen** 或一次 **update**，看 **phase** 允許哪一個。
 - **`gen` 與 `update` 不提供它們寫出來的東西。**
   寫與驗證是分開被要求的，因此一次疊代不必被收取一道沒有人現在想要的審閱的代價。
@@ -142,11 +133,11 @@ description: >-
   - **它的代價值得說出來，而且兩者並不相同。**
     一次 **update** 仍然帶著 Step 3 自己的重新證明，在一份拋棄式副本上、用一個備用 port。
     一次 **gen** 什麼都沒帶：它結束時寫出了一個從來沒被啟動過的 `server.js`。
-    要明白地說出來，而不是讓一份看起來干淨的報告暗示了相反的事。
+    要明白地說出來，而不是讓一份看起來乾淨的報告暗示了相反的事。
 - **setup tool 只屬於 `setup`。**
   其他任何 **command** 都不得呼叫它。
-  它是從 seed 寫出一個 **target frame**，所以之後再呼叫它，會把這個 **target** 已經長成的樣子整個抹掉。
-- **target 擁有它的程式碼與它的設計；seed 只是一個起點。**
+  它會重新寫出 **target frame**，所以之後再呼叫它，會把這個 **target** 已經長成的樣子整個抹掉。
+- **target 擁有它的程式碼與它的設計；seed 只是一個起點：`gate.md` 的規則 3。**
   **setup** 之後沒有任何 **command** 會修改 **seed**，而兩個 hub 被允許分岔——那正是讓它們成為兩個 hub、而不是同一個被渲染兩次的原因。
   代價是被接受的：日後對 **seed documents** 的修正不會抵達任何已經產生出來的 target。
 - **絕不把某個 hub 寫死。**
@@ -157,9 +148,9 @@ description: >-
   一次執行絕不處理兩個，而且在 prompt 沒有指名時，也絕不退回去用「唯一的那一個」——它會問。
 - **hub name 說的是這個 target 從什麼播種而來，不是它叫什麼。**
   **setup** 從 prompt 取得它並寫進 **lifecycle record**；**target** 目錄可以叫任何名字。
-  因此兩個 target 可以從同一筆 **seed entry** 播種——而如果真的這樣做了，兩者都會帶著那一筆的 port，而兩個 hub 不可能同時綁同一個。
-  發生時就說出來，而不是留給第二個啟動的那一個去講。
-- **每一個 command 都要往 lifecycle record 追加一筆。**
+  因此兩個 target 可以從同一筆 **seed entry** 播種。
+  `gate.md` 的規則 4 在 Step 0 檢查它，並給出 WARN。
+- **每一個改動了 target 的 command 都要往 lifecycle record 追加一筆。**
   一個改動了 **target** 卻沒有把自己記下來的 **command**，會讓下一次執行去猜 **phase**，而上面那道閘門，好壞完全取決於它讀到什麼。
 - **一個 mount 由一筆 registry 條目指名，絕不由打進 prompt 裡的一條路徑指名。**
   prompt 裡的路徑是一段會抵達檔案系統的、未經審閱的輸入；**app registry** 才是那份經過審閱的清單，而一個不在其中的 **mount source** 是一次停下、並說出該補什麼，不是一次猜測。
@@ -172,18 +163,19 @@ description: >-
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
   `run step 0` 開始一次新的執行。
   其他每一個 `run step N` 接續這個 skill 的上一次執行：使用它的 Run Number、Working Dir 與 run record，並從各 step file 讀先前 step 的輸出。
-  prompt 若也寫了 **target** 或 **command**，它們必須與上一次執行的 `step_0.yaml` 相同；不同就停下，並說出上一次執行的 **target** 與 **command**。
+  prompt 若也寫了 **target** 或 **command**，它們必須與上一次執行的 `step_0.yaml` 相同：`gate.md` 的規則 5。
   不要執行後續的 step。
-  它與 **run** 這個 command 不同——第三行上單獨的 `run` 是 command，而只有 `run step` 後面接一個數字才是選擇子，一個 prompt 可以同時帶有兩者。
+  它與 **run** 這個 command 不同——只有 `run step` 後面接一個數字才是選擇子，一個 prompt 可以同時帶有兩者。
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
-- 一次執行的 Run Number、step file、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)；Working Dir 放什麼，由 **CONFIGURATION** 列出。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)；Working Dir 放什麼，由 **CONFIGURATION** 列出。
   被閘門拒絕的執行停在 `step_0`，run record 依 run-data-rules.md 所說記下它。
-- hub 做什麼、頁面承載什麼，遵守 **target documents**——**gen** 時是它據以產生的 **seed documents**；偏離它們的 **change request** 也寫進 **target documents**，如 Step 2 與 Step 3 所說。
+- hub 與它的頁面的一切，遵守 **target documents**——**gen** 時是它據以產生的 **seed documents**；偏離它們的 **change request** 也寫進 **target documents**，如 Step 2 與 Step 3 所說。
 - **在這個 skill 結束之前，顯示 server origin、target、MD report 與 run record**——只顯示這四個，並各自渲染成可點擊的 Markdown 連結。
   MD report 檔不在時，例如 `run step 0` 之後或閘門拒絕之後，不顯示 MD report。
   執行在寫出 run record 之前就停下時，不顯示任何路徑，並告訴使用者它停在哪裡。
-  **server origin** 是一個 `http://` 網址，就以它自己連結，而且只由 **test** 與 **run** 這兩個會啟動伺服器的 **command** 顯示；**setup**、**gen** 與 **update** 則省略它，因為它們沒有留下任何正在執行的東西。
-  MD report 位於 vault 裡、在這個工作區之外，所以用 `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI 連結它（例如 `[imp-home-{hub}-{command}-{yymmdd}.{N}.md](obsidian://open?vault={vaultName}&file=imp-home/imp-home-{hub}-{command}-{yymmdd}.{N}.md)`）；**target** 與 run record 則維持工作區相對、使用正斜線的目標（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/imp-home/{yymmdd}.{N}.yaml)`）。
+  **server origin** 是一個 `http://` 網址，就以它自己連結，而且只由 **test** 與 **run** 這兩個會啟動伺服器的 **command** 顯示；**setup**、**gen** 與 **update** 則省略它，因為它們沒有留下 hub 的伺服器在執行。
+  用 `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/imp-home/imp-home-{hub}-{command}-{yymmdd}.{N}.md --md` 印出的 Markdown 連結連到 MD report，因為工作區的根目錄是一個 Obsidian vault，這個連結會在 Obsidian 中開啟它，並顯示 script 寫出的任何警告；如果 script 以 1 結束，停下來，告訴使用者照 `common` skill group 的 forge-setup.md 的 step 8，把 workspace 的根目錄做成 Obsidian vault；**target** 與 run record 則維持工作區相對、使用正斜線的目標（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/imp-home/{yymmdd}.{N}.yaml)`）。
   - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
 
 # Prompt Examples
@@ -277,13 +269,11 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   沒有任何東西需要 `npm install`。
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
-  - **`wikiDir`**：MD report 的根目錄。
-    本 skill 的報告放進 `{wikiDir}\imp-home\`。
-  - **`vaultName`**：`wikiDir` 路徑的最後一段，例如 `MyVault`。
-    它是 Obsidian vault 的名稱，`obsidian://` 連結會用到它。
+  - **`reportDir`**：MD report 的根目錄，從工作區的根目錄起算。
+    本 skill 的報告放進 `{reportDir}\imp-home\`。
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
     本 skill 的目錄是 `{skillGroups.common}\skills\imp-home\`。
-  - 把本 `SKILL.md` 中的每一個 `{python}`、`{wikiDir}`、`{vaultName}` 與 `{skillGroups.common}`，換成你找到的值。
+  - 把本 `SKILL.md` 中的每一個 `{python}`、`{reportDir}` 與 `{skillGroups.common}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
 
@@ -292,37 +282,30 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   - `{skillGroups.common}\skills\imp-home\scripts\test_hub.js`
   - **seed documents** 與 **seed model**
 
-- 依 run-data-rules.md 所說取得 Run Number，並寫出這次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-home --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
   它排在底下的閘門之前，所以被閘門拒絕的執行也會留下它的 run record。
 
 - 這個 skill 不呼叫任何 API，也不需要任何一種憑證。
 
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   解析它，並找出這些項目：
-  - **target** — 第二行，一條目錄路徑。
+  - **target**。
     如果一個都沒給就問；絕不自己挑一個。
-  - **command** — 第三行：`setup`、`gen`、`update`、`test` 或 `run`。
-    任何其他字、或什麼都沒有，都是一次停下並依 **lifecycle** 順序列出這五個。
-  - **hub name** — 只在 **setup** 時，第四行：要用哪一筆 **seed entry** 為這個 **target** 播種。
-  - **mount sources** — 選填的 `mounts:` 那一行上、以逗號分隔的 **registry names**。
+  - **command**。
+    任何不是 **command** 的字、或什麼都沒有，都是一次停下，並列出這五個 **command**。
+  - **hub name** — 只在 **setup** 時，第四行。
+  - **mount sources** — 選填，以逗號分隔。
   - **change requests** — 對 **gen** 與 **update** 而言，其餘每一行散文，每一行都是使用者所要求的一項改動。
     對 **test** 而言，其餘的散文行則是一項 **review focus**：要先去看的東西。
     **run** 不接受任何散文，而一次 **run** 帶著散文是一次停下，詢問是不是本來要 **test**。
-  - 選填、放在結尾的 **`run step N`** 選擇子。
-    第三行上的 `run` 是 **command**；只有 `run step` 後面接一個數字才是選擇子。
+  - 選填的 **`run step N`**。
 
-- **讀取 lifecycle record 並執行閘門。**
-  整個 **lifecycle** 就靠這道檢查撐住：
+- **執行 Gate**：`{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --target <target> --command <command>`，prompt 有 `run step N` 時加上 `--run-step N`。
+  整個 **lifecycle** 就靠這道檢查撐住。
+  - 它以 `2` 結束時，顯示每一行 `[FAIL]`，並停下。
+  - 顯示每一行 `[WARN]`，並繼續。
+  - 留下它的規則 3 的 `[PASS]` 行給出的 fingerprint，給 `seedFingerprint` 用。
   - 如果 **lifecycle record** 在那裡就讀它，並從中取出 **phase**、`history` 與 `modelLags`；沒有 `modelLags` 的 record 算作 `false`。
-    一個沒有 record 的 **target** 從來沒有被 setup 過。
-  - **setup**：若 record 存在則拒絕。
-    指名 **phase** 以及接在它後面的 **command**。
-  - **gen**：若 `history` 裡任何地方出現 `update` 則拒絕——說明這個 target 已經過了不可回頭的那一點，而 **update** 才是它現在改變的方式。
-    它同樣需要一份 record，所以一個從未被 setup 過的 **target** 也會被拒絕。
-  - **update**：需要 **lifecycle record**、**target code** 與 **target documents**；沒有 record 就說先跑 **setup**，另兩者之一不在就說先跑 **gen**。
-  - **test** 與 **run**：需要 **lifecycle record** 與 **target code**；沒有 record 就說先跑 **setup**。
-    任何有程式碼的 **phase** 都可以。
-    兩者都不會因為 **lifecycle** 做過什麼而被拒絕——它們不改變任何東西，所以那道閘門沒有任何東西需要保護。
   - 對一個已經有檔案、只是沒有 record 的 **target** 跑 **setup**，會重寫它的 **app config**、`start.cmd` 與 `README.txt`：閘門要求先跑 **setup** 時，都要說明這一點。
 
 - **定案 hub name**，它的來源依 **command** 而不同：
@@ -331,9 +314,9 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   - **gen**、**update**、**test**、**run**：**lifecycle record** 的 `hub` 欄位，也就是 **setup** 寫下它的地方。
     一份沒有這個欄位的 record 早於它存在；說出來並詢問這個 **target** 是從哪一筆 **seed entry** 來的，而不是用猜的。
 
-- **只在 `setup` 時**，解析 **skill config** 的 **seed entry** `homes.{hub name}`，取得 port、標題與起始的 **link list**。
+- **只在 `setup` 時**，解析 **hub name** 的 **seed entry**。
   一個不是 `homes` 之鍵的 **hub name** 是一次停下，並列出哪些是。
-  接著把每一個 **mount source** 透過 **app registry** 解析成一筆完整的 **link entry**，依 prompt 給出的順序；一個不是 `apps` 之鍵的名稱是一次停下，並指名該補什麼。
+  接著把每一個 **mount source** 透過 **app registry** 解析成一筆完整的 **link entry**，依 prompt 給出的順序；一個不是 **registry name** 的名稱是一次停下，並指名該補什麼。
 
 - **對其他每一個 command**，讀取 **target** 裡的 **app config**，取得 port 與目前的 **link list**。
   此時一行 `mounts:` 就是一項 change request，以同樣的方式透過 **app registry** 解析。
@@ -341,16 +324,16 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 - 對已解析的 **link list** 裡的每一個 **mount**，檢查它的 `appDir` 裡是否有 `app.js`。
   記下哪些有、哪些沒有——沒有的那一個，是它的 **owner skill** 還沒被執行，不是這裡的錯。
 
-- **只在 `setup` 時**，檢查 **target** 的擁有權：在 `skillGroups` 的各個 skills 根目錄裡，搜尋是否有另一個 skill 的設定也宣稱擁有同一個目錄。
+- **只在 `setup` 時**，檢查 **target** 的擁有權：在 **configs of other skills** 裡，搜尋是否有一份也宣稱擁有同一個目錄。
   如果有，就停下來、回報這兩個宣稱者，並問哪一個才是擁有者。
 
 - 檢查 port 是否已經被佔用。
-  有回應通常表示先前某次執行的伺服器還活著，這沒問題——說出來，然後要嘛沿用它、要嘛把它停掉，而不是再啟動一個根本綁不上去的。
+  有回應通常表示先前某次執行的伺服器還活著，這沒問題——說出來，並存下它已被佔用，讓 **test** 與 **run** 先把它停掉。
 
 - 從 **hub name**、**command** 與 Run Number 推導出 MD report 的路徑。
 
-- 儲存 `step_0.yaml`，內容包含：解析出來的 `wikiDir`、**target**、**hub name** 及它從哪裡來、**setup** 時的 **seed entry**、**command**、從 **lifecycle record** 讀到的 **phase**、`history` 與 `modelLags`、閘門的判定、port 以及它是否被佔用、**link list** 與它的數量、每一個 **mount source** 與它解析成了什麼、哪些 mount 帶有 `app.js`、任何 **change requests** 或 **review focus**、Node 版本、Run Number、輸出路徑，以及 step 選擇子。
-  把這個 step 加進 run record。
+- 儲存 `step_0.yaml`，內容包含：解析出來的 `{python}`、`reportDir` 與 `skillGroups.common`、**target**、**hub name** 及它從哪裡來、**setup** 時的 **seed entry**、**command**、從 **lifecycle record** 讀到的 **phase**、`history` 與 `modelLags`、閘門的判定、`seedFingerprint`、port 以及它是否被佔用、**link list** 與它的數量、每一個 **mount source** 與它解析成了什麼、哪些 mount 帶有 `app.js`、任何 **change requests** 或 **review focus**、Node 版本、Run Number、輸出路徑，以及 step 選擇子。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 - 顯示 **target**、**command**、**phase**，以及閘門判定了什麼。
   這個 step 裡建立 MD report 檔案是選擇性的。
@@ -360,12 +343,12 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 - **只在 `setup` 這個 command 時執行。**
   對其他任何 **command**，直接跳到那個 command 所導向的 step。
 
-- 從 `step_0.yaml`，把 **target**、**hub name**、**seed entry** 與已解析的 **link list** 讀回來。
+- 從 `step_0.yaml`，把 **target**、**hub name**、**seed entry**、已解析的 **link list** 與每一個 **mount source** 讀回來。
 
 - **執行 setup tool** 來寫出 **target frame**：
   - 每一個 **mount source** 傳一個 `--mount`，照 prompt 給的順序；這個工具透過 **app registry** 解析它，拒絕不在其中的名字，**seed entry** 已經掛載的就不再加。
-  - 例如：`{python} {skillGroups.common}/skills/imp-home/setup_target.py --hub {hub name} --target {target} --mount {mount source}`
-  - 它會建立 **target** 與它的 `public\`，並寫出 **app config**、`start.cmd`、`README.txt`，以及 **phase** 為 `setup` 的 **lifecycle record**。
+  - 例如：`{python} {skillGroups.common}/skills/imp-home/scripts/setup_target.py --hub {hub name} --target {target} --mount {mount source}`
+  - 它寫出的 **lifecycle record** 帶著 **phase** `setup`。
   - **它不寫 `server.js`。**
     一個 frame 不是一個 app；把 app 做出來是 **gen** 的事。
   - 它會拒絕一個缺漏的、空的、或帶著沒有 `label` 或沒有 `href` 之項目的 **link list**——一顆空白按鈕看起來像是應該要能用的東西。
@@ -377,7 +360,10 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 
 - 儲存 `step_1.yaml`，內容包含：寫出的檔案與它們的大小、帶過去的 **link list**、每一個 **mount** 的就緒狀態，以及寫出的 **lifecycle record**。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是 **setup** 的最後一個 step。
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
+  它以 `2` 結束時，把它的 `[FAIL]` 行寫進 MD report，並顯示給使用者。
+
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是 **setup** 的最後一個 step。
 
 - 保存 MD report 檔。
   在檔案末尾加上一個 **Setup** 區段，並顯示它：寫出的 frame 與大小、帶過去的按鈕、任何被回報為尚未就緒的 mount，以及現在被記錄下來的 **phase**。
@@ -424,7 +410,10 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 
 - 儲存 `step_2.yaml`，內容包含：每一項 **change request**、據以產生的那些 seed 文件章節、寫出的程式碼檔案、複製過去的文件、記錄下來的每一項偏離、`c4`（**c4 skill** 有沒有重新畫出 **target model**，以及原因），以及追加的 **lifecycle record**。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是 **gen** 的最後一個 step。
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
+  它以 `2` 結束時，把它的 `[FAIL]` 行寫進 MD report，並顯示給使用者。
+
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是 **gen** 的最後一個 step。
 
 - 保存 MD report 檔。
   在檔案末尾加上一個 **Gen** 區段，並顯示它：
@@ -453,7 +442,7 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 - **接著把 target code 改成與之相符**，修改 **target** 自己的檔案：
   - 行為與外觀改 `server.js` 與 `public\app.css`，**link list**、port 或標題改 **app config**。
   - **絕不呼叫 setup tool**，也絕不修改 **seed**。
-  - 一項 `mounts:` change request 會被套用到 **app config** 的 `links` 上，透過 **app registry** 解析，每一個解析出來的 `appDir` 先把其中的 `\` 換成 `/`，再以絕對路徑寫入，並在它旁邊寫上該條目的 **owner skill**——hub 會在一個 mount 準備失敗時所提供的頁面上顯示那個擁有者，而少了它，一個備不起來的 mount 就說不出該去跑誰。
+  - 一項 `mounts:` change request 會被套用到 **link list** 上，透過 **app registry** 解析，每一個解析出來的 `appDir` 先把其中的 `\` 換成 `/`，再以絕對路徑寫入，並在它旁邊寫上該條目的 **owner skill**——hub 會在一個 mount 準備失敗時所提供的頁面上顯示那個擁有者，而少了它，一個備不起來的 mount 就說不出該去跑誰。
 
 - **接著，凡是這次 update 改了程式結構的地方，重新畫出 target model**——新增或拿掉一個檔、一個 store 或一個它連到的 system——或從 `step_0.yaml` 讀回的 `modelLags` 是 `true` 時：
   - 對 **target** 執行 **c4 skill**，並把它的 view 重新嵌入 **target documents**：
@@ -469,8 +458,15 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   - 一行 `[FAIL]` 就是 **target documents** 與從 **target code** 畫出的 **target model** 不一致的一處。
     改正這次 update 弄錯的那一半，再執行一次 checker，直到它沒有任何一行 `[FAIL]`；然後把 **lifecycle record** 的 `modelLags` 設為 `false`。
   - checker 以 `[WARN]` 說比對被略過時，不算通過：`step_3.yaml` 的 `rsdcCheck` 記為略過，並寫出原因。
-  - 只碰到文字、按鈕或值的改動，**target model** 保持原樣，checker 也不執行；在報告裡說明。
+  - 只碰到文字、按鈕或值、而且 `modelLags` 是 `false` 的改動，**target model** 保持原樣，checker 也不執行；在報告裡說明。
   - 程式結構的改動、或為 `true` 的 `modelLags` 要執行 **c4 skill** 時，在 Windows 上既不執行它也不執行 checker；在 macOS 或 Linux 上它停下時（例如少了 `structurizr` 程式），也不執行 checker：**target model** 保持原樣，`step_3.yaml` 的 `c4` 記下原因，**lifecycle record** 的 `modelLags` 設為 `true`，報告說明 **target model** 與 **target documents** 嵌入的 view 落後於程式碼，直到在 macOS 或 Linux 上的一次 **update** 重畫它。
+
+- **接著檢查這次 update 改過的 target documents 的 twin**：
+  - 對 `docs\Home-RSDC.md` 與 `docs\Home-RSDC-tw.md` 執行帶 `--tw` 與 `--keep` 的 **RSDC Checker**，把它印出的內容存成 Working Dir 中的 `rsdc-check-tw.txt`。
+    - 例如：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{target}/docs/Home-RSDC.md" --tw "{target}/docs/Home-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
+  - 對 `docs\Wireframe.md` 與 `docs\Wireframe-tw.md` 執行 chinese skill 的 `check_parity.py`，把它印出的內容存成 Working Dir 中的 `parity-wireframe.txt`。
+    - 例如：`{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "{target}/docs/Wireframe.md" --tw "{target}/docs/Wireframe-tw.md"`
+  - 對每個 `[FAIL]` 改正 twin，用和英文那一半相同的編號，再執行一次檢查，直到它不再給出 `[FAIL]` 行。
 
 - **把這次改動可能弄壞的東西重新證明一次**，在一個備用 port 上、針對一份拋棄式的 **target** 副本——絕不用真正的 port、也絕不用 **target** 本身。
   把這份副本放在 Working Dir 裡的 `target-copy\`；探測結束時它仍留在那裡。
@@ -489,7 +485,10 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 
 - 儲存 `step_3.yaml`，內容包含：每一項 **change request**、它改動的文件章節、它改動的程式碼檔案、`c4`（**c4 skill** 有沒有重新畫出 **target model**，以及原因）、`rsdcCheck`（**RSDC Checker** 的引數與它通過、失敗的數目，或 `—`）、重跑的探測與它們的結果，以及追加的 **lifecycle record**。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是 **update** 的最後一個 step。
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
+  它以 `2` 結束時，把它的 `[FAIL]` 行寫進 MD report，並顯示給使用者。
+
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是 **update** 的最後一個 step。
 
 - 保存 MD report 檔。
   在檔案末尾加上一個 **Update** 區段，並顯示它：
@@ -515,7 +514,7 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   **被檢查的那一半通過，不等於這個 step 通過**——在一個沒有人會想用的頁面上，那一半裡的每一項檢查都會通過，而這正是被判斷的那一半存在的全部理由。
   一次只回報前半就停下的 **test**，並沒有完成這個 step。
 
-- 從 `step_0.yaml`，把 **target**、port 與 **review focus** 讀回來。
+- 從 `step_0.yaml`，把 **target**、**command**、**phase**、port 與它是否被佔用、Node 版本，以及 **review focus** 讀回來。
 
 ### The checked half
 
@@ -552,7 +551,7 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
 - **拿頁面逐一元素去核對 target documents 的 wireframe**，照它自己標為必要的每一列：
   - 頁面缺少 wireframe 所要求的東西，是一個缺陷。
     指名它；不要在這裡修它。
-  - 頁面帶著 wireframe 沒有列出的東西，同樣是一個缺陷：要嘆那個元素該拿掉，要嘆 wireframe 早該把它寫進去。
+  - 頁面帶著 wireframe 沒有列出的東西，同樣是一個缺陷：要嘛那個元素該拿掉，要嘛 wireframe 早該把它寫進去。
     指明是哪一種，然後放著。
   - **回報它然後停下——這個 **command** 記不了它。**
     wireframe 自己的缺陷區段是一份 **target document**，而只有 **update** 會寫那些。
@@ -571,7 +570,10 @@ Step 1 只在 **setup** 時執行，Step 2 在 **gen**，Step 3 在 **update**�
   **一次 `test` 記下** **server origin**、綁定的 port 與 host、行程 id、Node 版本、`/healthz` 的回應、anchor 比對結果、每一個 **mount** 的狀態、被審視過的按鈕、**dead link** 的數量、看了什麼以及它顯示了什麼、wireframe 對帳結果、整體狀態，以及建議的下一個 **command**。
   **一次 `run` 只記下其中前五項**——origin、port 與 host、行程 id、Node 版本、`/healthz`——因為它別的什麼都沒看到。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是 **test** 或 **run** 的最後一個 step。
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
+  它以 `2` 結束時，把它的 `[FAIL]` 行寫進 MD report，並顯示給使用者。
+
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是 **test** 或 **run** 的最後一個 step。
 
 - 保存 MD report 檔。
   對一次 **test**，在檔案末尾加上一個 **Serve and Review** 區段並顯示它；對一次 **run**，則是 **Serve** 區段。

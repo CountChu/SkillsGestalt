@@ -1,0 +1,1 @@
+{ "name": "task-band", "version": "0.1.0", "description": "Shows the Code-tab sidebar section of the session and the task that the last reply worked on, in a band above the prompt", "types": "./types/index.d.ts" }

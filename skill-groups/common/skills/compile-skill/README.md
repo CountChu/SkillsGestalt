@@ -1,13 +1,13 @@
 # compile-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [[SkillCompiler-RSDC]]  `cited`  `2026-11-18`  `b72916ec6407`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [[SkillCompiler-RSDC]]  `cited`  `2026-11-28`  `71fc4adea4d1`
 
 This README.md tells about the parts of the compile-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time the skill runs, it reads all of its SKILL.md, and its compile SOP, [SKILL-Compile.md](references/SKILL-Compile.md).
@@ -20,6 +20,32 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `compile-skill/` is `skill-groups/common/skills/compile-skill/`, and `common/` is `skill-groups/common/`.
 `<target>/` is the directory of the skill a run compiles, `{skillGroups[<group>]}/skills/<skill-name>/`.
+
+# Overview
+
+The compile-skill skill compiles the workflow of a stable skill into a headless Python script, `skill.py`.
+Use it when a skill runs again and again, and its workflow does not change.
+Then the steps that a program can do run without an LLM, and the Cognitive steps go back to the user or an agent.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the target skill | config.yaml, the prompt | the run record |
+| Step 1 - Validate the Skill Source | decides if the SKILL.md can be compiled | the SKILL.md of the target | the step inventory |
+| Step 2 - Classify and Compile the Step Actions | classifies each step and writes the script | the SKILL.md of the target, SKILL-Compile.md | skill.py |
+| Step 3 - Check the Compiled Script Contracts | checks the script against its contracts | skill.py, SKILL-Compile.md | skill.py, when a check fails |
+| Step 4 - Prove the Deterministic Step Actions | runs each Deterministic step and compares its result with the skill | skill.py, SKILL-Compile.md | skill.py, when a difference is in the script |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/scan_source.py` — the Source Scanner, which decides if a SKILL.md can be compiled
+- `scripts/check_compiled.py` — the Contract Checker of the compiled script
+- `references/SKILL-Compile.md` — the compile SOP
+- `references/SkillCompiler-RSDC.md` — the design of the Source Scanner and the Contract Checker
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -97,7 +123,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The external inputs are `config.yaml`, the Skill Source and the compile SOP, which no step writes.
   The records are the Compiled Script and the target skill's outputs that Step 4's runs write.
-  Each step also adds its time and model to the run record, and the diagram does not show this record; the skill writes no step file.
+  Each step also updates the run record, and the diagram does not show this record; the skill writes no step file.
   A rounded box is a step; a double-edged box is a step that runs a program of the SkillCompiler system — Step 1 the Source Scanner, Step 3 the Contract Checker — whose work the read/write table of SkillCompiler-RSDC §2.4 *Dataflow* gives.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the Answers, and reads the Classification table, the check results and the Result table.
   The Answers are the user's replies in Step 0 — which skill a name means when it matches under more than one root, and the target skill when the prompt names none — and in Step 2: chore, core work or cognitive for each Deterministic step that runs no program, and whether to overwrite an existing Compiled Script.
@@ -131,6 +157,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Steps 1 and 3 run a script, and Steps 0, 2 and 4 do not**, because Step 0 decides what the user meant, which no script can, and Steps 2 and 4 are the judgment a compile needs: classifying the steps, writing the script, and judging what its runs produced.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 Step 2 runs the Source Scanner again only on a `run step 2`, to re-derive what Step 1 printed, and Step 4 runs the Compiled Script only as the program it proves.
 
 ```
@@ -230,11 +258,17 @@ The header quote of this README.md records the fingerprint of these sections alo
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for the compile SOP and the design document with their twins: the four checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change, bring the compile SOP in line with it, and record the file again.
-- `check_rsdc.py --rsdc` on the design document, alone and with `--tw`: no check fails.
+- `run_skill_checks.py compile-skill`: it gives no `[FAIL]` line, and you read each `[WARN]`.
+  When `depends_on.py check` gives CHANGED, also bring the compile SOP in line with the change before you record the file again.
 - `/check-skill compile-skill`: each check shows no problem, or you make a decision about each result.
 - When the change touches what a Compiled Script must be: compile a throwaway skill that has a Deterministic step and a Cognitive step, check that Steps 3 and 4 pass, and delete it.
+
+`run_skill_checks.py` also runs each command of this checks block:
+
+```checks
+{python} {skill}/../../scripts/check_rsdc.py --rsdc {skill}/references/SkillCompiler-RSDC.md
+{python} {skill}/../../scripts/check_rsdc.py --rsdc {skill}/references/SkillCompiler-RSDC.md --tw {skill}/references/SkillCompiler-RSDC-tw.md
+```
 
 # Tracked Dependencies
 

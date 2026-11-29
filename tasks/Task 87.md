@@ -50,6 +50,8 @@
 
 ### 收集的資料
 
+**表 1：各 chore 呼叫的程式**
+
 | chore | 呼叫的程式 | 在 skill group 裡 |
 | --- | --- | --- |
 | [[rerecord-ste-custom]] | `.github/common/skills/asd-ste/scripts/draft.py` | 是，但路徑寫死 `.github/common` |
@@ -149,6 +151,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 chore-rules.md 與中文版規定 chore 沒有自己的程式、只用 skill 或 skill group 裡的程式，並加上 private chore；`check_chores.py` 檢查每個執行檔案的指令都寫成 `{skillGroups.X}/…`；`publish_snapshot.py` 搬進 common，[[publish-gestalt]] 標為 private。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

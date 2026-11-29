@@ -112,7 +112,8 @@
 - 做完
   - 同日做完：draft.py 的 `recheck`、SKILL.md 的 Step 6 與 Step 7、ste-custom.md 與 README，三份中文版照 chinese skill 只改 change set。
 - 驗證
-  - 驗證：在 workspace 以外的副本上，ste-custom.md 多加一列之後，`--dry-run` 列出 22 份；`recheck` 重記 20 份，加了分號的 scratch-rules 草稿與它的中文版保留舊紀錄、以 1 結束，它原本的報告沒被蓋掉；tools 草稿多出的字列為新的 WARN 並照樣重記，`step_3` 記下它；拿掉分號之後再跑，2 份重記、以 0 結束，`--dry-run` 一份都不列。README 的其他檢查：`draft.py paths`、`replace`（第二次以 1 結束）與 `dependents` 照舊；三對中英對照 `check_parity.py` 0 failure、警告和改之前相同，`diff_md.py --verify` 都是 0 failure；SKILL.md 與 README.md 的 `depends_on.py check` 都是 UNCHANGED；check-skill 的 `scan_skill.py` 只多了行號、Step 6 用到的兩個詞，以及 draft.py 照 Step 7 的規定把 `config.yaml` 傳給 `depends_on.py`。
+  - 驗證：在 workspace 以外的副本上，ste-custom.md 多加一列之後，`--dry-run` 列出 22 份；`recheck` 重記 20 份，加了分號的 scratch-rules 草稿與它的中文版保留舊紀錄、以 1 結束，它原本的報告沒被蓋掉；tools 草稿多出的字列為新的 WARN 並照樣重記，`step_3` 記下它；拿掉分號之後再跑，2 份重記、以 0 結束，`--dry-run` 一份都不列。
+    README 的其他檢查：`draft.py paths`、`replace`（第二次以 1 結束）與 `dependents` 照舊；三對中英對照 `check_parity.py` 0 failure、警告和改之前相同，`diff_md.py --verify` 都是 0 failure；SKILL.md 與 README.md 的 `depends_on.py check` 都是 UNCHANGED；check-skill 的 `scan_skill.py` 只多了行號、Step 6 用到的兩個詞，以及 draft.py 照 Step 7 的規定把 `config.yaml` 傳給 `depends_on.py`。
 
 #### 當天成果
 

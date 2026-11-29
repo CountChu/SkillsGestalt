@@ -1,0 +1,31 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: UnitConv173"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Converts a value on the page.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Hub</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A program that mounts the<br />request handler of the app<br />under a path of its own.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 3 ["UnitConv173"]
+      style 3 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      11[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the host, the<br />port, the Python and the<br />limits of the app.</div>")]
+      style 11 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      4("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML, CSS, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser that<br />fills the unit lists and<br />shows each answer.</div>")
+      style 4 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request to the Python<br />kernel.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      9("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>Holds every unit and factor,<br />and decides each conversion.</div>")
+      style 9 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Converts a value</div><div style='font-size: 70%'></div>" .->4
+    4-. "<div>Requests the units and each<br />conversion</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->6
+    6-. "<div>Reads the settings</div><div style='font-size: 70%'>[JSON file]</div>" .->11
+    6-. "<div>Starts the kernel for each<br />request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->9
+    2-. "<div>Mounts the request handler</div><div style='font-size: 70%'>[JavaScript]</div>" .->6
+
+  end

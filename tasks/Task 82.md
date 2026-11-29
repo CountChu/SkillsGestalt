@@ -1,10 +1,10 @@
-# Task 82 - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份規則檔
+# Task 82 - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份 rule doc
 
 **Status**：
 - 完成——2026-10-30 寫好 `agency-rules.md` 與中文版；本 repo 的 CLAUDE.md 以 Markdown 連結加 `@` import 引入，只留本 repo 的值與 Branches；InvestForge 與 BookMaster 要在它們自己的 tasks 改。
 
 **Goal**：
-- 把每個 agency 的 CLAUDE.md 共通的規則抽成 `common` 的一份規則檔，不綁定任何 agency，各 agency 的 CLAUDE.md 引用它。
+- 把每個 agency 的 CLAUDE.md 共通的規則抽成 `common` 的一份 rule doc，不綁定任何 agency，各 agency 的 CLAUDE.md 引用它。
   - 內容是 twins（含 keep-English）、md-style、Tasks 與 Chores；路徑一律寫 `{skillGroups.common}`。
   - 以 STE 寫，過 `check_ste.py`，另有 `-tw.md` 中文版。
   - 本 repo 的 CLAUDE.md 改成引用它，只留本 repo 的值與 Branches，原本的每一條規則都還在。
@@ -62,6 +62,8 @@
 #### 比較的結果
 
 本 repo 的 [CLAUDE.md](../CLAUDE.md) 在 `9073897`；InvestForge 的在它自己的 `a917362`。
+
+**表 1：兩個 repo 的 CLAUDE.md 規則**
 
 | 規則 | 本 repo | InvestForge |
 | --- | --- | --- |
@@ -128,7 +130,7 @@
 #### 當天摘要
 
 - 提出
-  - 建立：比較本 repo 與 InvestForge 的 CLAUDE.md，決定把共通的規則抽成 common 的一份規則檔；檔名與 `@` 沒被展開時的對策還沒決定。
+  - 建立：比較本 repo 與 InvestForge 的 CLAUDE.md，決定把共通的規則抽成 common 的一份 rule doc；檔名與 `@` 沒被展開時的對策還沒決定。
 - 寫共用檔與結案
   - 開始做並完成：檔名 `agency-rules.md`，CLAUDE.md 用連結加 `@` 引入，留本 repo 的值、兩條檢查指令與 Branches。
 - 改名為 Settings of This Agency
@@ -136,6 +138,19 @@
 - 跟著其他 task 改
   - [[Task 84]] 改成由模板 `CLAUDE-tmp.md` 與 `CLAUDE-local.md` 產生 CLAUDE.md：`agency-rules.md` 與中文版刪掉，共用規則搬進模板；本檔指向它們的連結改成純文字。
   - [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 寫好 `agency-rules.md` 與中文版；本 repo 的 CLAUDE.md 以 Markdown 連結加 `@` import 引入，只留本 repo 的值與 Branches；InvestForge 與 BookMaster 要在它們自己的 tasks 改。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，3 處譯成中文的 rule doc 改成英文，意思沒有改；標題跟著改（[[Task 158.11]]）。
+- 改格式
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

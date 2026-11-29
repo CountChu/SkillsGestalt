@@ -33,7 +33,7 @@
   - 第 291 行說輪流修改的 record 只判斷重跑第一個寫入者的影響；這個問題與它的兩種處理方法，現在只寫在 data-types.md。
   - [check-skill 的 SKILL.md](../skill-groups/common/skills/check-skill/SKILL.md) 第 78 行的 references 與第 190 行要確認存在的檔，都只有 DFD.md。
 - gen-skill 的 Step 5 照 DFD.md 畫新 skill 的 Dataflow，要判斷每份資料的種類；[gen-skill 的 SKILL.md](../skill-groups/common/skills/gen-skill/SKILL.md) 第 52、131、294 與 302 行都只寫 DFD.md。
-- [imp-home 的 SKILL.md](../skill-groups/common/skills/imp-home/SKILL.md) 第 122 行與 [gen-imp-app 的 SKILL.md](../skill-groups/common/skills/gen-imp-app/SKILL.md) 第 113 行寫著「RSDC standard — RSDC-Standard.md, with its diagram notation in DFD.md」，但 RSDC 標準不再用 DFD.md。
+- [imp-home 的 SKILL.md](../skill-groups/common/skills/imp-home/SKILL.md) 第 122 行與 [gen-imp-app 的 SKILL.md](../skill-groups/archived/skills/gen-imp-app/SKILL.md) 第 113 行寫著「RSDC standard — RSDC-Standard.md, with its diagram notation in DFD.md」，但 RSDC 標準不再用 DFD.md。
   gen-rsdc-app、gen-rsdc-skill 與 imp-app 的同一句由 [[Task 132.4]] 拿掉。
 - 開這個 task 時，gen-skill 的 SKILL.md 與 twin 有 [[Task 135]] 還沒 commit 的修改。
 
@@ -167,6 +167,17 @@
   - 決定 README-tmp.md 不宣告 data-types.md，經由 DFD.md 間接追蹤。
 - 結案
   - 完成：3 個 checker 缺陷移到新開的 [[Task 140]]；狀態改成完成。
+
+#### 當天成果
+
+- 狀態：完成——四個 skill 都跟上 data-types.md，README-tmp.md 不宣告 data-types.md，check-skill 的 3 個 checker 缺陷移到 [[Task 140]]。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改連結
+  - gen-imp-app 的連結改指 `skill-groups/archived/skills/gen-imp-app/`，字句沒有改（[[Task 163]]）。
 
 #### 當天成果
 

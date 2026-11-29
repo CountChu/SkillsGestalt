@@ -88,7 +88,7 @@ skill loader 只接受 1024 字元以內的 description，超過的 skill 可能
 
 - [imp-home](../skill-groups/common/skills/imp-home/SKILL.md)：2316
 - [asd-ste](../skill-groups/common/skills/asd-ste/SKILL.md)：1254
-- [gen-imp-app](../skill-groups/common/skills/gen-imp-app/SKILL.md)：1177
+- [gen-imp-app](../skill-groups/archived/skills/gen-imp-app/SKILL.md)：1177
 - [chinese](../skill-groups/common/skills/chinese/SKILL.md)：1161
 
 **在 1000 與 1024 之間，只記下，本 task 不改**
@@ -170,6 +170,17 @@ skill loader 只接受 1024 字元以內的 description，超過的 skill 可能
   - 引用 chinese/SKILL.md 的 asd-ste、check-skill、compile-skill 與 gen-skill 的 README 與中文版，因為只改了 description，讀過之後重記指紋。
 - 結案
   - 「現況」、「驗證」與「知識」三章跟著改，本 task 完成。
+
+#### 當天成果
+
+- 狀態：完成——四個 skill 的 description 都在 1024 字元以內，check-skill 的 1.1 都通過；imp-home 另補上 MD report 與 YAML checkpoint。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改連結
+  - gen-imp-app 的連結改指 `skill-groups/archived/skills/gen-imp-app/`，字句沒有改（[[Task 163]]）。
 
 #### 當天成果
 

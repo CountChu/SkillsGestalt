@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""The cut tool of the reduce-md skill: Step 4 deletes the ticked lines from the target file.
+
+It reads lines.json, the marks files and review-status.json of the Working Dir, takes the lines that
+make_review.py selections gives - each ticked line that can be ticked, and the lines below a ticked
+first line of an item -, and deletes them from the target file. It refuses, and changes nothing, when
+a line to delete is not a markable line of the line list, or when its text in the file is not the text
+that Step 1 listed: the file changed after Step 1, and the line numbers no longer hold.
+
+The Working Dir is checkpoints/reduce-md/{run}/ under the workspace root: the directory --root names,
+or else the nearest directory, from the current directory up, whose config.yaml has skillGroups.
+
+Usage:
+  python apply_cuts.py --run <yymmdd.N> [--root <workspace root>] [--dry-run]
+
+Exit status: 0 deleted (or --dry-run); 1 refused, or nothing to delete; 2 a file cannot be read.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from list_lines import workspace_root  # noqa: E402
+from make_review import load, tickable  # noqa: E402
+
+
+def cuts(wd: Path) -> tuple[dict, list[int]]:
+    data, marks, problems = load(wd)
+    if problems:
+        raise ValueError('the marks files break a rule: run make_review.py build first')
+    status = json.loads((wd / 'review-status.json').read_text(encoding='utf-8'))
+    rows = {r['n']: r for r in data['lines']}
+    good = [n for n in status.get('ticks') or [] if n in marks and tickable(marks[n])]
+    return data, sorted({n for t in good for n in [t, *rows[t]['below']]})
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description='Delete the ticked lines from the target file (reduce-md Step 4).')
+    ap.add_argument('--run', required=True)
+    ap.add_argument('--root')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args(argv)
+    root = workspace_root(a.root)
+    wd = root / 'checkpoints' / 'reduce-md' / a.run
+    try:
+        data, lines = cuts(wd)
+        target = root / data['file']
+        text = target.read_text(encoding='utf-8').split('\n')
+    except FileNotFoundError as e:
+        print(f'apply_cuts.py: {e.filename} is not there', file=sys.stderr)
+        return 2
+    except (OSError, ValueError) as e:
+        print(f'apply_cuts.py: {e}', file=sys.stderr)
+        return 2
+    if not lines:
+        print('apply_cuts.py: no line is ticked, nothing to delete')
+        return 1
+    rows = {r['n']: r for r in data['lines']}
+    if len(text) != data['line_count']:
+        print(f"apply_cuts.py: {data['file']} has {len(text)} lines, and Step 1 listed {data['line_count']}: "
+              'the file changed after Step 1, so run Step 1 again')
+        return 1
+    bad = [n for n in lines if n not in rows or text[n - 1] != rows[n]['text']]
+    if bad:
+        for n in bad:
+            print(f'[FAIL] L{n}: not the line that Step 1 listed')
+        print('apply_cuts.py: nothing deleted: the file changed after Step 1, so run Step 1 again')
+        return 1
+    for n in lines:
+        print(f'cut L{n}: {text[n - 1].strip()[:100]}')
+    if a.dry_run:
+        print(f'apply_cuts.py: --dry-run, {len(lines)} line(s) would go')
+        return 0
+    drop = set(lines)
+    target.write_text('\n'.join(l for i, l in enumerate(text, 1) if i not in drop), encoding='utf-8')
+    print(f"apply_cuts.py: {len(lines)} line(s) deleted from {data['file']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

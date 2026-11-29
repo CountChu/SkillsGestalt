@@ -4,10 +4,10 @@ description: {SKILL_DESCRIPTION}
 ---
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: analysis, API, argument, bearer token, call, canonical skill invocation, column, command, configuration, configuration file, credential, data file, definition, development, directory, efficiency, file, folder, forward slash, glossary, header, inline code, key, line, link, link target, list, macOS, map, MD report, model, parse, parser, PAT, path, plain text, process, run record, project, registry, root, run, run number, save, scope, script, section, selector, separator, session, shell, skill, step file, table, temp dir, term, terminal, user, vault, wiki, workflow, working data, working dir, workspace, writer step.
+> Technical words: API, bearer token, configuration file, credential, development, folder, forward slash, map, model, parser, PAT, plain text, run record, registry, run number, save, selector, step file, temp dir, terminal, writer step.
 
 # TERMINOLOGY
 
@@ -26,10 +26,10 @@ If the glossary gives a term that the skill does not use, the definition of the 
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 - **Handoff file** — a file that a run makes for a different skill, in `handoff\`.
-- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+- **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
   It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
@@ -60,10 +60,11 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\{SKILL_NAME}\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **Handoff file** — `handoff\{SKILL_NAME}\{yymmdd}.{N}.md`.
-- **MD report** — `{wikiDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`.
-  `wikiDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 finds its value.
-  Do not hard-code the root of the wiki.
+- **MD report** — `{reportDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`.
+  `reportDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 finds its value.
+  Do not hard-code the report directory.
 
 # MUST FOLLOW
 
@@ -75,7 +76,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   Read the output of each previous step from its step file.
   Do not run a subsequent step.
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `{STEP_1_OUTPUT}`, in the Working Dir.**
   It is not a step file.
 - **Each file in the Working Dir has one writer step only.**
@@ -90,9 +92,11 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   Show only the two paths, and do not show their contents.
   Write the two paths as Markdown links that open with a click.
   Do not write them as inline code or as plain text.
-  - For the **MD report**, use a link with an `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI.
-    The vault is not in this workspace, thus a link target that starts at the workspace cannot find it.
-    For example: `[{REPORT_FILENAME}.md](obsidian://open?vault={vaultName}&file={SKILL_NAME}/{REPORT_FILENAME}.md)`.
+  - For the **MD report**, show the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/{SKILL_NAME}/{REPORT_FILENAME}.md --md` prints.
+    The link opens the report in Obsidian, because the root of the workspace is an Obsidian vault.
+    If the script writes a warning, show the warning to the user.
+    If the script exits 1, stop, and tell the user to make the root of the workspace an Obsidian vault.
+    Step 8 of forge-setup.md in the `common` skill group tells how.
   - For the **run record**, use a link target that starts at the workspace.
     Use the forward slash as the separator in it.
     For example: `[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`.
@@ -135,13 +139,11 @@ run step 0
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`wikiDir`**: the root of the MD reports.
-    The reports of this skill go into `{wikiDir}\{SKILL_NAME}\`.
-  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
-    It is the name of the Obsidian vault, and the `obsidian://` links use it.
+  - **`reportDir`**: the root of the MD reports, from the root of the workspace.
+    The reports of this skill go into `{reportDir}\{SKILL_NAME}\`.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\`.
-  - Replace each `{wikiDir}`, `{vaultName}`, `{skillGroups.common}` and `{skillGroups.{SKILL_GROUP}}` in this `SKILL.md` with the value that you found.
+  - Replace each `{reportDir}`, `{skillGroups.common}` and `{skillGroups.{SKILL_GROUP}}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
@@ -177,14 +179,14 @@ run step 0
 
 - Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with the parsed inputs, the canonical skill invocation, the Run Number and the values from `config.yaml`.
   The subsequent steps read these values from `step_0.yaml`.
   Thus, a `run step N` can use them, and does not run Step 0 again.
   In this step, it is not necessary to create the MD report file, because the run possibly has no important results at this time.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - {STEP_1_TITLE}
@@ -206,7 +208,7 @@ run step 0
     - **{ROW_1}**
     - **{ROW_2}**: {ROW_2_RENDER_RULE}
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -240,4 +242,4 @@ run step 0
     - **{COLUMN_2}**: {COLUMN_2_RENDER_RULE}
   - **Notes**: {STEP_2_NOTES}
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.

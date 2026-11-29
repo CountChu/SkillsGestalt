@@ -19,7 +19,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 19]] - 決定 md 檔是否採用每個句子一行的寫法 | README.md 與共用規則檔都要遵守每個句子一行的寫法。 |
+| [[Task 19]] - 決定 md 檔是否採用每個句子一行的寫法 | README.md 與共用 rule doc 都要遵守每個句子一行的寫法。 |
 | [[Task 21]] - 把 SKILL.md 中執行時用不到的內容移到 README.md | 已併入本 task（2026-10-11），上一節是它的分析。 |
 | [[Task 22]] - 讓 gen-skill、check-skill 與 SKILL template 跟上 README.md 的拆分 | 讓 gen-skill、check-skill 與 SKILL template 跟上本 task 的拆分。 |
 | [[Task 24]] - 把其餘 skill 改成 SKILL.md 與 README.md 的新格式 | 把其餘 skill 改成新格式。 |
@@ -60,7 +60,7 @@ asd-ste 的 [README.md](../skill-groups/common/skills/asd-ste/README.md) 是第�
 - asd-ste 試點完成：
   - 新檔 README.md 與 README-tw.md，依時期分章：When the Skill Runs（Dataflow、Step Purposes、Files Each Step Uses）、When the Skill Is Changed、Tracked Dependencies。
   - SKILL.md 從 28.6 KB 減為 22.0 KB，少了 23%；frontmatter 底下以 header quote 宣告 `ste-rules.md`，SKILL-tw.md 同步。
-  - 寫 skill 時才用的規則移到新的共用規則檔 `skill-writing.md` 與 twin，template 殘留直接刪除。
+  - 寫 skill 時才用的規則移到新的共用 rule doc `skill-writing.md` 與 twin，template 殘留直接刪除。
 - 讓修改 skill 的 agent 讀到 README.md：README.md 開頭加一句，`skill-writing.md` 的第一條規則要先讀它，並在 skills 目錄放一份 `CLAUDE.md` 指向兩者。
 - 驗證通過：三組 twin 的 `check_parity.py` 沒有失敗，`depends_on.py check` 全部 UNCHANGED，`check_ste.py` 的回歸測試通過。
 - gen-skill、check-skill 與 template 由 [[Task 22]] 跟上，check-skill 一律要求新格式；其餘 skill 的拆分交給 [[Task 24]]。
@@ -77,7 +77,7 @@ asd-ste 的 [README.md](../skill-groups/common/skills/asd-ste/README.md) 是第�
 
 ### 收集的資料
 
-**已決定（2026-10-11）**
+**已決定**
 
 - **範圍**：先只做 asd-ste，作為試點；格式穩定之後，再決定是否推廣到其他 skill。
 - **語言**：英文 `README.md`，再由 chinese skill 產生 `README-tw.md`。
@@ -88,19 +88,19 @@ asd-ste 的 [README.md](../skill-groups/common/skills/asd-ste/README.md) 是第�
   Step 2 依 `ste-rules.md` 的 House Rules 寫作，兩者綁得最緊；它改了，SKILL.md 就要複查。
   寫法是路徑連結 `[ste-rules.md](references/ste-rules.md)`，相對於 SKILL.md 的位置，從任何 workspace 都解析得到。
 
-試點開始時又決定了下列各項（2026-10-11）：
+試點開始時又決定了下列各項：
 
 - **執行時的依賴**：DFD 與文字樹兩者都留；check-skill 之後要比對兩者是否一致。
 - **README.md 的章節**：依時期分章，依序是 When the Skill Runs（Dataflow、Step Purposes、Files Each Step Uses）、When the Skill Is Changed、Tracked Dependencies。
 - **Purpose**：各 step 的 Purpose 移到 README.md。
   原本是 Steps at a Glance 表格的 Purpose 欄，2026-10-11 改為 Step Purposes 一節：不用表格，只列舉每個 step 與它的 Purpose，不再列 Script；「哪些 step 執行 script」那段移到 Files Each Step Uses。
-- **其餘移出的內容**：第 6 項直接刪除；第 4、5 項移到新的共用規則檔 `.github/common/rules/skill-writing.md`，配 `skill-writing-tw.md`。
+- **其餘移出的內容**：第 6 項直接刪除；第 4、5 項移到新的共用 rule doc `.github/common/rules/skill-writing.md`，配 `skill-writing-tw.md`。
   SKILL.md 不連到它，由 README.md 與 gen-skill、check-skill 引用。
 - **文字樹的寫法**：放在 fenced block 裡；chinese skill 照抄 fenced block，所以 README-tw.md 的樹也是英文。
 - **工具與 template**：試點完成後另開 task，即 [[Task 22]]。
 - **過時的檢視檔**：刪除未追蹤的 `SKILL-tw.mermaid.html`，因為 SKILL-tw.md 之後不再有圖。
 
-README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會去讀它，又決定了下列各項（2026-10-11）：
+README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會去讀它，又決定了下列各項：
 
 - **README.md 的開頭**：加一句，說明修改 skill 之前先讀這份，做完 When the Skill Is Changed 列出的修改，再跑那裡列出的檢查。
 - **skill-writing.md**：新增第一條規則，修改有 README.md 的 skill 之前先讀它；skill-writing-tw.md 同步。
@@ -116,13 +116,13 @@ README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會�
 
 **目前狀態**
 
-- asd-ste 試點已完成（2026-10-11），起點是 commit ea20160 的 asd-ste。
+- asd-ste 試點已完成，起點是 commit ea20160 的 asd-ste。
   - 新檔 [README.md](../skill-groups/common/skills/asd-ste/README.md) 與 [README-tw.md](../skill-groups/common/skills/asd-ste/README-tw.md)，依時期分章，收錄 Dataflow、列舉各 step Purpose 的 Step Purposes、兩張文字樹，以及 header quote 宣告的依賴。
   - SKILL.md 從 28.6 KB 減為 22.0 KB，少了 23%：移出 Dataflow、Steps at a Glance、Workflow 開頭兩段與 6 行 Purpose，刪除第 6 項，並在 frontmatter 底下以 header quote 宣告 `ste-rules.md`；SKILL-tw.md 同步。
-  - 新的共用規則檔 [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 與 [skill-writing-tw.md](../skill-groups/common/rules/skill-writing-tw.md)，收錄第 4、5 項。
+  - 新的共用 rule doc [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 與 [skill-writing-tw.md](../skill-groups/common/rules/skill-writing-tw.md)，收錄第 4、5 項。
   - 刪除過時、未追蹤的 `SKILL-tw.mermaid.html`。
 
-- check-skill 的 `scan_skill.py` 原本回報 asd-ste 缺少 Dataflow 與 Steps at a Glance 標題，6 個 step 也沒有 Purpose；Task 22 讓它改到 README.md 找之後，asd-ste 通過這些檢查（2026-10-11）。
+- check-skill 的 `scan_skill.py` 原本回報 asd-ste 缺少 Dataflow 與 Steps at a Glance 標題，6 個 step 也沒有 Purpose；Task 22 讓它改到 README.md 找之後，asd-ste 通過這些檢查。
 - 原本的已知問題（`convert_spec.py` 的未 commit 修改）已在 commit 4c2ed8b 解決；PDF 已在 commit 39ed8db 進了 git。
 
 **範例**
@@ -161,7 +161,7 @@ README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會�
 - ✅ Step 1 - 每個 skill 自己的設計說明（第 1–3 項）→ 該 skill 目錄的 `README.md`。
   Steps at a Glance 多加一欄 Purpose，各 step 就不必再有 Purpose 行。
   SKILL.md 不引用 README.md，執行時就不會載入它。
-- ✅ Step 2 - 所有 skill 共用的寫作規則（第 4、5 項）→ `.github/common/rules/` 底下的一份共用規則檔，由 gen-skill 與 check-skill 引用。
+- ✅ Step 2 - 所有 skill 共用的寫作規則（第 4、5 項）→ `.github/common/rules/` 底下的一份共用 rule doc，由 gen-skill 與 check-skill 引用。
   這些內容在每個 skill 都一樣，寫進每份 README.md 等於複製很多份。
 - ✅ Step 3 - template 殘留（第 6 項）→ 直接刪除。
   check-skill 的檢查標準已寫明，skill 不需要的 template 段落可以省略，例如不呼叫 API 的 skill 不必有 `ADO_PAT` 那一條。
@@ -171,7 +171,8 @@ README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會�
 - ✅ Step 4 - template：[SKILL-tmp.md](../skill-groups/common/templates/SKILL-tmp.md) 與 [SKILL-tmp-tw.md](../skill-groups/common/templates/SKILL-tmp-tw.md) 要拆出一份 README template。
 - ✅ Step 5 - [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md)：Step 3 要同時產生 README.md；Step 5 產生 twin 時，README.md 也要有 twin。
 - ✅ Step 6 - [check-skill](../skill-groups/common/skills/check-skill/SKILL.md)：[checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 的必要標題、MUST FOLLOW 契約、Step Purpose 與 Dataflow 各項，以及 `scan_skill.py`，都要改成到 README.md 找 Dataflow 與 Purpose。
-- ⊘ Step 7 - 現有的 skill：30 個 skill 中，有 Dataflow 與 Steps at a Glance 的有 5 個，有 Purpose 行的有 12 個，有 SKILL-tw.md 的有 10 個（2026-10-11 計）。（移到 [[Task 24]]）
+- ⊘ Step 7 - 現有的 skill：30 個 skill 中，有 Dataflow 與 Steps at a Glance 的有 5 個，有 Purpose 行的有 12 個，有 SKILL-tw.md 的有 10 個（2026-10-11 計）。
+  （移到 [[Task 24]]）
 
 風險：
 
@@ -244,3 +245,16 @@ README.md 的讀者也包括修改 skill 的 agent，為了讓 agent 真的會�
 #### 當天成果
 
 - 狀態：完成——asd-ste 試點完成，gen-skill、check-skill 與範本也由 Task 22 跟上（2026-10-11）；其餘 skill 的拆分由 [[Task 24]] 處理。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，5 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+- 改格式
+  - 拿掉 `3. 規劃` 的 5 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——asd-ste 試點完成，gen-skill、check-skill 與 template 也由 Task 22 跟上（2026-10-11）；其餘 skill 的拆分由 [[Task 24]] 處理。

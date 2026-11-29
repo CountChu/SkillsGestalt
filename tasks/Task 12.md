@@ -65,13 +65,15 @@ imp-app 沒有任何 RSDC 檢查 script。
 
 **甲、標準有要求，但其中一份 template 沒做到（優先）**
 
+**表 1：標準有要求、但其中一份 template 沒做到的項目**
+
 | 項目 | App | Skill-System | 建議 |
 |---|---|---|---|
 | 第 1 章的限制 | template 區塊（寫成文件時會被刪掉）裡才說「不寫元件、函式庫、route……」；第 1 章本文只有「用使用者自己的話」 | 第 1 章開頭一句：只寫目標與痛點，不碰技術、架構、檔案、程式 | App 把這句放進第 1 章本文 |
 | 1.3 痛點 | 「寫成使用者的問題，不寫成缺少某個功能」——這條規則很好 | 每個障礙一條，沒有這條規則 | Skill-System 採用 App 這句 |
 | 1.4 目標的名稱 | 只有固定的那條目標有粗體名稱，`___A_GOAL___` 沒有 | 每條目標是粗體短名稱加冒號，並提醒「目標表用名稱引用」 | App 改成粗體短名稱，目標表才能逐條對上 |
 | 2.1 資料的種類 | 一份平的清單，沒分種類，也沒有 Terms；2.2 卻說「圖用到的其他名稱都由 2.1 定義」 | 依種類分段（external inputs／records／one-run data），再加 Terms（每個名詞只定義一次） | App 依種類分段並加 Terms |
-| 第三種資料的名稱 | 「one-call data」 | 「one-run data」（標準 261008 正式定名） | **已決定（2026-10-10）**：統一成標準的 one-run data。App template 2.1 寫明「對 app 來說，一次執行就是一次呼叫」；tw-keep-english.md 刪掉 one-call data 一列。標準不動 |
+| 第三種資料的名稱 | 「one-call data」 | 「one-run data」（標準 261008 正式定名） | **已決定**：統一成標準的 one-run data。App template 2.1 寫明「對 app 來說，一次執行就是一次呼叫」；tw-keep-english.md 刪掉 one-call data 一列。標準不動 |
 | 2.2 的 stage 清單 | 沒有。Task 3 刪掉 Stage Read/Write Table 之後，每個 stage 做什麼只剩圖上的名稱 | 圖之前先列出每個 stage 與它做什麼，依序 | App 補上 |
 | 2.2 的 Exception Paths | 一段自由文字 | 三個固定標籤：Ending with nothing written、Stopping midway、Re-entering midway（標準的三種路徑） | App 改用同樣三個標籤；它那句「什麼都不回答，也是一種回答」保留 |
 | 2.2 的 DFD 缺陷 | 兩種都寫：一份 record 多個寫入者；讀了卻沒有來源的資料 | 只有「多個寫入者」，而且是可省略的段落；**沒有「資料沒有來源」** | Skill-System 補上第二種（DFD.md 的 "What Counts as a Defect" 兩種都要） |
@@ -100,7 +102,7 @@ imp-app 沒有任何 RSDC 檢查 script。
 
 HTTP API 與 Mountable Handler（對 CLI 與 Rule Constants）；Directory Structure 與 Presentation Form（App 有，Skill-System 刻意沒有，並在第 3 章開頭說明原因）；「No LLM, anywhere」與「No tokens」只屬 Skill-System；「Opens from the hub, runs alone」（原名 Reachable from the hub as well as on its own）只屬 App；Node／Python 的限制；`Started with` 與 `Run as`。
 
-**進度（2026-10-10）**：逐節比較、逐項由使用者決定，EN 與 tw 一起改，第 1 章到第 4 章都做完了：
+**進度**：逐節比較、逐項由使用者決定，EN 與 tw 一起改，第 1 章到第 4 章都做完了：
 
 - **格式**：Skill-System 的條列改成 App 的 `- **名稱** — 說明`（tw 是 `——`）；RSDC Checker 新舊兩種格式都認得，對舊格式發警告（commit 05d60f0）。
   第 1 章與第 2 章的開頭一句一行。
@@ -138,7 +140,7 @@ HTTP API 與 Mountable Handler（對 CLI 與 Rule Constants）；Directory Struc
 - **template 開頭**：兩份都有 Twin 一行、Optional 的說明與正斜線的路徑；記錄的標準指紋是 `e64967b01b85`。
 - **StopPriceChecker（InvestForge）**：還是舊結構，連同其他已寫好的 RSDC 移到 [[Task 18]]。
 
-**結果（2026-10-10）**：
+**結果**：
 
 - 甲類 17 項、乙類 5 項都照建議做完。
 - 「要問使用者的問題」4 點：
@@ -233,3 +235,15 @@ HTTP API 與 Mountable Handler（對 CLI 與 Rule Constants）；Directory Struc
 #### 當天成果
 
 - 狀態：完成——2026-10-10 兩份範本逐節對齊完畢：甲類 17 項、乙類 5 項都照建議做完，「要決定的」4 點都已決定（見下方「進度」與「結果」）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 兩份 template 逐節對齊完畢：甲類 17 項、乙類 5 項都照建議做完，「要問使用者的問題」4 點都已決定（見下方「進度」與「結果」）。

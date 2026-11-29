@@ -41,11 +41,11 @@
 - 兩條規則合併成 run-data-rules.md：run 的編號是 `{yymmdd}.{N}`，Checkpoint Dir 每一步一個 `step_N.yaml`，process.yaml 移到 `database\skill-runs\`，handoff 的檔是 `.md`。
 - 很少用的 skill 見表 3 的決定；[[Task 100.1]] 把 6 個搬到 `skill-groups/archived`。
 - 12 個 sub task 都完成：
-  - [[Task 100.2]] 寫好 run-data-rules.md，[[Task 100.3]] 改 template、gen-skill 與 check-skill，[[Task 100.4]] 改 13 個 skill 並刪掉兩個舊規則檔，[[Task 100.6]] 為其餘 9 個 skill 補上 process record。
+  - [[Task 100.2]] 寫好 run-data-rules.md，[[Task 100.3]] 改 template、gen-skill 與 check-skill，[[Task 100.4]] 改 13 個 skill 並刪掉兩個舊 rule doc，[[Task 100.6]] 為其餘 9 個 skill 補上 process record。
   - [[Task 100.5]] 檢查本 task 是否完成，清單的主要部分都合。
   - [[Task 100.7]] 到 [[Task 100.12]] 把 CONFIGURATION 分成輸入與工具、working data、最後的輸出三組，暫存檔放進 Temp Dir，Temp Dir 與 Checkpoint Dir 合稱 Working Dir，每個 skill 只用一個。
 - 「驗證」一章沒有記下各項的結果。
-- 來源：Status、「收集的資料」的各次「已決定」、「新的規則檔」「很少用的 skill」「盤點的結果」「盤點時順便發現的缺陷」、「要做的」與日誌；commit 是以 `task 100:` 開頭的 10 個，從 `596d243` 到 `ee07668`（只在本地的 tag `archive/m1-261110-1`；rebase 之前同樣的 10 個在本地的 tag `archive/m1-261110-pull`，從 `8f61175` 到 `134b911`）。
+- 來源：Status、「收集的資料」的各次「已決定」、「新的 rule doc」「很少用的 skill」「盤點的結果」「盤點時順便發現的缺陷」、「要做的」與日誌；commit 是以 `task 100:` 開頭的 10 個，從 `596d243` 到 `ee07668`（只在本地的 tag `archive/m1-261110-1`；rebase 之前同樣的 10 個在本地的 tag `archive/m1-261110-pull`，從 `8f61175` 到 `134b911`）。
 
 ## 3. 規劃
 
@@ -69,7 +69,7 @@
 之後又用選項問了 11 個問題，決定如下：
 
 4. **`handoff` 放在 workspace 根目錄**，和 `checkpoints\`、`temp\`、`database\` 並列；結構是 `handoff\{寫的 skill}\…`；git 不追蹤。
-   寫的 skill 下次 run 時覆寫：2026-11-06 改成檔名帶 run 的編號、使用者手動清，見「新的規則檔」。
+   寫的 skill 下次 run 時覆寫：2026-11-06 改成檔名帶 run 的編號、使用者手動清，見「新的 rule doc」。
 5. **`database\` 與 `handoff` 的分界**：好幾個 skill 一直共用、跨 run 累積的資料放 `database\`，例如 `tags.yaml`；一個 skill 每次 run 重新產生、給別的 skill 讀的資料放 `handoff`。
 6. **process.yaml 改成效率紀錄**，移到 `database\skill-runs\{skill}\{yymmdd}.{N}.yaml`，N 是當天從 1 開始的序號。
    - 它記每一步花的時間與用的 model，供日後分析 skill 的效率，一直留著；2026-11-06 再加上 skill 名稱、prompt 與 run 的結果。
@@ -97,7 +97,7 @@
 | `database\skill-runs\` | process.yaml：每一步的時間與 model | 日後分析 skill 的效率 | 一直留著 |
 | vault `{wikiDir}\{skill}\` | MD report | 人 | 一直留著 |
 
-#### 新的規則檔：run-data-rules.md
+#### 新的 rule doc：run-data-rules.md
 
 使用者又回答了 10 個問題，定下兩條規則的新分界：
 
@@ -257,7 +257,7 @@
 - ✅ Step 2 - 把盤點到的資料照類別分開，每一類用四個判斷標準檢查；2026-11-06 改成兩類，表 5 是照兩類的分法。
 - ✅ Step 3 - 每一類比較可以放的位置：`checkpoints\`、`temp\`、`database\` 或一個交接目錄，以及 agent 的暫存目錄；寫出各自的好處與問題，問使用者。
   2026-11-06 都定了，見「已決定（2026-11-06）」。
-- ✅ Step 4 - 寫下決定：每一類放在哪裡、scratch-rules.md 與 report-yaml-rules.md 的分界怎麼改；兩個檔合併成 run-data-rules.md，見「新的規則檔」（2026-11-06）。
+- ✅ Step 4 - 寫下決定：每一類放在哪裡、scratch-rules.md 與 report-yaml-rules.md 的分界怎麼改；兩個檔合併成 run-data-rules.md，見「新的 rule doc」（2026-11-06）。
 - ✅ Step 5 - 照決定開 sub task，分成三個（2026-11-06 開了 [[Task 100.2]]、[[Task 100.3]]、[[Task 100.4]]）：
   - 寫 run-data-rules.md 與中文版，刪掉兩個舊檔，改 report-md-rules.md，`.gitignore` 加上 `handoff/`。
   - 改 SKILL-tmp.md、README-tmp.md，以及 gen-skill 與 check-skill 照 template 寫與檢查的地方。
@@ -312,9 +312,9 @@
   - 再問 11 個問題，定下 `handoff` 的細節、`database\` 與 `handoff` 的分界、process.yaml 與 step_N.yaml 的新做法、`skill-groups\archived`。
 - 封存很少用的 skill
   - 盤點很少用的 skill，決定封存 7 個，見表 3；由 [[Task 100.1]] 搬完。
-- 分成兩類與新的規則檔
+- 分成兩類與新的 rule doc
   - 執行時寫資料的目錄分成兩類：過程產生的資料與最後的輸出，取代三類；表格重新編號。
-  - 寫下新的規則檔 run-data-rules.md 的分界：合併兩條規則、run 的編號 `{yymmdd}.{N}`、step_N.yaml、process.yaml 與 handoff 的檔名。
+  - 寫下新的 rule doc run-data-rules.md 的分界：合併兩條規則、run 的編號 `{yymmdd}.{N}`、step_N.yaml、process.yaml 與 handoff 的檔名。
 - Task 100.2 與 100.3
   - 開 [[Task 100.2]]、[[Task 100.3]]、[[Task 100.4]]。
   - [[Task 100.2]] 完成：run-data-rules.md 寫好。
@@ -325,7 +325,7 @@
   - [[Task 100.6]] 完成：其餘 9 個 skill 補上 process record。
   - [[Task 100.5]] 完成：清單的主要部分都合；Task 100 完成。
 - Task 100.4 完成
-  - [[Task 100.4]] 完成：13 個 skill 照新規則改，兩個舊規則檔刪掉。
+  - [[Task 100.4]] 完成：13 個 skill 照新規則改，兩個舊 rule doc 刪掉。
 - Task 100.7
   - 開 [[Task 100.7]]：使用者發現 SKILL-tmp 的 CONFIGURATION 只列 Checkpoint Dir；範本與規則先改好。
   - [[Task 100.7]] 完成：22 個 skill 的 CONFIGURATION 分成兩類，Run record 改名完成；Task 100 完成。
@@ -344,3 +344,14 @@
 #### 當天成果
 
 - 狀態：完成——run 寫的資料分成 working data 與最後的輸出，規則是 run-data-rules.md；範本與 common 的 22 個 skill 都照它改好，CONFIGURATION 分成輸入與工具、working data、最後的輸出三組；暫存檔放在 Temp Dir；6 個很少用的 skill 封存。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，8 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——run 寫的資料分成 working data 與最後的輸出，規則是 run-data-rules.md；template 與 common 的 22 個 skill 都照它改好，CONFIGURATION 分成輸入與工具、working data、最後的輸出三組；working data 放在每個 skill 唯一的 Working Dir（Temp Dir 或 Checkpoint Dir）；6 個很少用的 skill 封存。

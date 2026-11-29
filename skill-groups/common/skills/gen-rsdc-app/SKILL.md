@@ -27,7 +27,7 @@ Each skill uses these terms with the same definition.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 - **Handoff file** — the Markdown file a run writes for a different skill to read, in `handoff\{skill}\`, named by the **Run Number**.
 - **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
@@ -61,6 +61,7 @@ The glossary owns each definition — a step uses the term rather than restating
   A step points at it and never restates the section list.
 - **RSDC standard** — the chapter-responsibility rules the **design pair** is written to: which question each of the four parts answers, and what each may not reach forward into.
   The **design template** carries its shape; it carries the reasoning, and is the reference a disagreement about where something belongs is settled against.
+- **STE rules** — the digest of ASD-STE100 Simplified Technical English, Issue 9, by which the asd-ste skill writes, not this skill's own: the rules for words, sentences and paragraphs that the English half follows, as the **RSDC standard** asks.
 - **component** — one implementable piece of **the app** that has one job: the server, the **mountable handler**, one page, one **python kernel** entry point.
   The components are those of the **C4 model**, each with the file it comes from; the **design pair**'s Design part says where each boundary is, and every component is named in at least one **verification obligation**.
 - **verification obligation** — a row of the **design pair**'s Verification Obligations, in its Coding part: a claim, the rule it proves, the observation that proves it and who makes it — or *not verified*, with what has been read so far.
@@ -70,6 +71,7 @@ The glossary owns each definition — a step uses the term rather than restating
 - **RSDC Checker** — the shared `check_rsdc.py`, which gen-rsdc-skill and check-rsdc also run: it checks an RSDC against the template its header quote names — for a **design pair**, the **design template** — and prints `[PASS]`, `[FAIL]` or `[WARN]` for each check.
   A warning marks what only a reader can settle.
   This skill runs it on the English half; the twin is proved by the **chinese skill**'s parity check.
+- **View Embedder** — the shared `embed_views.py`, which gen-rsdc-skill also runs: it replaces each line `{VIEW:<key>}` in a mermaid block of a document with the view file `views\structurizr-<key>.mmd`, unchanged, and writes nothing when a placeholder has no view file.
 - **chinese skill** — the shared `chinese` skill, not this skill's own: it writes the 繁體中文 twin of the English half, proves it with its parity check, and offers to commit the pair.
 - **c4 skill** — the shared `c4` skill, not this skill's own: it writes the **C4 model** and the **view files** of an app, and leaves Structurizr local running on them.
 - **C4 Dir** — `{app dir}\docs\c4\`, where the **c4 skill** writes the C4 model of **the app**.
@@ -87,8 +89,10 @@ The inputs and tools, which the run reads or runs:
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **design template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, with its twin `RSDC-App-tmp-tw.md` beside it.
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
+- **STE rules** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`.
 - **dependency checker** — `{skillGroups.common}\scripts\depends_on.py`.
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`.
+- **View Embedder** — `{skillGroups.common}\scripts\embed_views.py`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`.
 - **structurizr** — the `structurizr` command, which the **c4 skill** also runs; Step 2 runs it to export the views again.
@@ -98,11 +102,12 @@ The inputs and tools, which the run reads or runs:
 
 The working data of a run, which no person and no skill reads after the run:
 
-- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-app\{yymmdd}.{N}\`: the step files, and the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\`.
+- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-app\{yymmdd}.{N}\`: the step files, the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\`, what its STE check printed on the English half in `ste\`, and `rsdc-check-tw.txt`, what it printed on the twin.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\gen-rsdc-app\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **Handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`.
 - **design pair** — `{output dir}\{app name}-RSDC.md` and `{output dir}\{app name}-RSDC-tw.md`.
 - **C4 model** and **view files** — `{app dir}\docs\c4\workspace.dsl` and `{app dir}\docs\c4\views\`, which the **c4 skill** writes, and in which Step 2 changes names.
@@ -112,7 +117,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector — every run is a whole run.**
   Step 3 writes the design from one reading of the source and from the names Step 2 settled; run alone, it would write it from neither.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run.
+- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **This skill produces no MD report.**
   Its output is the **design pair**.
   What a run found — the **components**, the **findings**, the defects and the **verification obligations** — is handed back at its end in the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`, for whoever ran it to record.
@@ -125,11 +131,14 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Every document is a pair, and both halves move together.**
   A run that writes `{app name}-RSDC.md` has the **chinese skill** write `{app name}-RSDC-tw.md` from it in the same run.
   Two files that drift no longer say what the app is; they argue about it.
+- **Write the English half in STE, as the RSDC standard asks.**
+  Write each sentence that this skill adds by the **STE rules**; a line copied from the **design template** as it stands passes the STE check, and stays as the template words it, with the word warnings that it gives.
+  A line in which a placeholder is filled is a line that this skill writes.
 - **Never write the twin by hand.**
-  Step 4 hands the English half to the **chinese skill**, and that skill's parity check is what proves the twin kept its headings, fences, tables, links, inline code and the sentences it shares with the **design template**; a twin written here would skip that check.
+  Step 4 hands the English half to the **chinese skill**, whose parity check proves the twin; a twin written here would skip that check.
 - **The design pair never names this skill, the one that ran it, or any tool.**
-  A design that points at the procedure that produced it is half of a circular definition, and leaves no single source.
   A document states its own authority without naming what it outranks: *any implementation disagreeing with this document is what changes*.
+  Step 3 and Step 4 run the RSDC check with `--forbid`, and rule 1 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) fails each name it finds.
 - **Never hardcode an app.**
   No **app name**, **app dir** path, port, title or endpoint may appear in this file, in the **design template**, or in this skill's tools.
   The prompt names the app.
@@ -150,7 +159,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 artifacts/InvCov
 InvCov
 artifacts/InvCov/docs
-artifacts/InvCov/docs/Prompts.md
+artifacts/InvCov/docs/History.md
 ```
 
 ## Prompt 2
@@ -192,6 +201,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp-tw.md`
   - `{skillGroups.common}\references\RSDC-Standard.md`
   - `{skillGroups.common}\references\data-types.md`
+  - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
   - `{skillGroups.common}\scripts\depends_on.py`
   - `{skillGroups.common}\scripts\check_rsdc.py`
   - `{skillGroups.common}\skills\chinese\SKILL.md`
@@ -215,12 +225,12 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - Display the **app dir**, the **app name**, the **output dir**, the **requirements record** or that there is none, and what the template check found.
 
-- Save the canonical skill invocation, so that the run record can carry it as its `prompt`.
+- Save the canonical skill invocation, so that the `prompts` of the run record can carry it.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with: the **app dir**, the **app name**, the **output dir**, the **requirements record** or `none`, and what the template check found.
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 ## Step 1 - Have c4 Draw the C4 Model
 
@@ -237,22 +247,24 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - Pass each question it asks to the caller — or, when a skill runs this one, to the person it passes the question to.
 
 - Do not change the **C4 model** or the **view files** while the **c4 skill** runs.
-  If it stops before its last step, stop too: show what it reported, write `result: stopped` in the run record, and show the run record, as **MUST FOLLOW** tells.
+  If it stops before its last step, stop too: show what it reported, update the run record with the **step saver**, with `--stopped "<why>"`, and show the run record, as **MUST FOLLOW** tells.
 
 - Save `step_1.yaml`, with: the Run Number of the run of the **c4 skill**, and the path of its run record; the paths of the **C4 model** and of the **view files**; the key and the file of each view it exported; where the deployment comes from; and the URL of Structurizr local and the PID of its server, or that it did not open.
-  Add this step to the run record.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 ## Step 2 - Match the Context Names
 
 - Read `step_0.yaml` and `step_1.yaml`.
 
-- Read the **C4 model**: each person and each external system that the view `SystemContext` shows, and each store that the view `Containers` shows, with its id, its name and its `source`.
+- Read the **C4 model**: each person and each external system that the view `SystemContext` shows, and each store that the view `Containers` shows, with its id, its name and its `source`; and the software system, with its id and its name.
 
 - If a **design pair** of that **app name** is already in the **output dir**, read the name its Terminology and Artifact Types give each of them.
   Read only these names: Step 3 derives the rest of the **design pair** again.
 
 - Show the user a table, one row for each person, each external system and each store: its id, its name in the **C4 model**, the name of the **design pair** already there or `—`, and its `source`.
+  Add one row for the software system: its id, its name in the **C4 model**, and the **app name**.
   Then ask the user to keep each name of the **C4 model**, or to give a different one; where the two names differ, offer both.
+  Where the software system has a name that is not the **app name**, offer the **app name** first: each view that Step 3 embeds shows the name of the software system.
   The answer is the caller's — or, when a skill runs this one, the person's it passes the question to.
 
 - For each name the user changes, change only the name of that element in the **C4 model**: keep its id, its description and its `source`.
@@ -260,14 +272,14 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   Then, in the **C4 Dir**, validate the **C4 model**, remove each `.mmd` file in the **view files**, and export the views again, as the **c4 skill** exports them:
   - Example: `structurizr validate -workspace workspace.dsl`
   - Example: `structurizr export -workspace workspace.dsl -format mermaid -output views`
-  - If the validation fails, put back the names, show its errors, write `result: stopped` in the run record, and stop.
+  - If the validation fails, put back the names, show its errors, update the run record with the **step saver**, with `--stopped "<why>"`, and stop.
   - Each view of `step_1.yaml` has its file again.
-    If a file is missing, show the output of the export, write `result: stopped` in the run record, and stop.
+    If a file is missing, show the output of the export, update the run record with the **step saver**, with `--stopped "<why>"`, and stop.
 
 - When the user changes no name, write nothing into the **C4 Dir**.
 
-- Save `step_2.yaml`, with: the **context names**, each with its id, its name in the **C4 model** as Step 1 left it, the name of the **design pair** already there or `null`, the name the user settled, and whether it changed; and `exported`, true when the views were exported again.
-  Add this step to the run record.
+- Save `step_2.yaml`, with: the **context names**, each with its id, its name in the **C4 model** as Step 1 left it, the name of the **design pair** already there or `null`, the name the user settled, and whether it changed; `systemName`, the name of the software system in the **C4 model** as Step 1 left it, the name the user settled, and whether it changed; and `exported`, true when the views were exported again.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 ## Step 3 - Derive the Design Pair from the Source
 
@@ -286,19 +298,25 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 - If a **design pair** of that **app name** is already in the **output dir**, say so, with its path and line count, before writing: its English half is replaced whole, and its twin brought in line with it in the same run.
 
 - **Write the English half of the design pair** — `{output dir}\{app name}-RSDC.md`:
-  - **Write every section the design template carries, in its order, and none it does not; a section it marks Optional that the app has nothing for is left out, and the sections after it numbered on.**
+  - **Write every section the design template carries, in its order, and none it does not; a section it marks Optional that the app has nothing for is written as the design template tells.**
     The **design template** owns the shape; a section invented here is one the next app will not have, and a section skipped is one a reader will look for.
   - **Keep every sentence taken from the design template exactly as the template words it.**
     The **chinese skill** treats a line as shared with the template only when the two are the same, and only then copies the template twin's wording of it; a line reworded here is translated afresh, and two apps' twins word one rule two ways.
+  - **Write each other sentence by the STE rules, and fill the header note as the design template tells.**
+    Write a line in which you fill a placeholder by the **STE rules** too, with one sentence on each line.
+    The `Technical words:` line gives only the technical words that this document uses, in place of the template's own.
   - **Link the design template in the header quote, and record it.**
-    Under the links to the standard, the English half carries `> [[RSDC-App-tmp]]`; once it is written, record it with the **dependency checker**, passing the workspace `config.yaml`, through which a pair kept in another workspace finds the template.
+    The English half carries `> [[RSDC-App-tmp]]` in its header quote, where the design template tells; once it is written, record it with the **dependency checker**, passing the workspace `config.yaml`, through which a pair kept in another workspace finds the template.
     The **chinese skill** copies the header quote into the twin as it stands, and finds the template's twin through that line; a later change to the template shows as a change.
+    Record `[[ASD-STE100_ISSUE9.pdf]]` and `[[ste-custom]]` in the same way, with one command for each link, because `--target` takes one link.
     - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{output dir}/{app name}-RSDC.md" --target "[[RSDC-App-tmp]]" --config config.yaml`
   - **Name each person and each external system as Step 2 settled it**, in Terminology and Artifact Types: the view `SystemContext` shows these names.
   - **Embed each view from its file in the view files, unchanged**, in the mermaid block the **design template** gives it: the view `SystemContext` in System Context, the view `Containers` in Containers, and in Components one subsection for each container with components, with each of its Component views.
-    Copy the content of `views\structurizr-<key>.mmd`; do not draw a diagram, and do not change one.
+    Write only the line `{VIEW:<key>}` in each mermaid block, for the view `views\structurizr-<key>.mmd`; the **View Embedder** puts in the view file after the English half is written.
+    Do not draw a diagram, and do not change one.
   - In Core Component Responsibilities, give each component its file as the `source` of the **C4 model** gives it, and the Component view that draws it; in Execution Flow, give each flow the user can start the key of its dynamic view in the **C4 model**.
   - Give the Coding part a **verification obligation** for every rule of the Specification, with every **component** named in at least one and each claim not yet proven marked *not verified* — the rows are the only definition of "proved" the app will have, and a rule no row names is one nothing checks.
+    A claim that only the running page can prove is *not verified* unless the **requirements record** quotes what someone saw on the page: this skill never starts the app.
   - **Answer the Presentation contract's eight questions, all of them.**
     An app may legitimately answer "there is none"; a question left blank is a gap, and the one about a narrowed view's count matching the next action's scope is the one that most often turns out to be answered "no".
   - **Fill the capability coverage table and run both checks on it.**
@@ -310,15 +328,28 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - Keep the one-way rule in **MUST FOLLOW**: the documents state their authority without naming this skill, the one that ran it, or a tool.
     Say "the app resolves" rather than "the tool wrote".
 
+- **Put each view into the English half** with the **View Embedder**, from the **view files**:
+  - Example: `{python} {skillGroups.common}/scripts/embed_views.py --doc "{output dir}/{app name}-RSDC.md" --views "{app dir}/docs/c4/views"`
+  - If it ends with 1, it wrote nothing: correct each placeholder that it names in the English half, and run it again.
+
 - **Run the RSDC Checker on the English half and the C4 model**, and correct the English half until no check fails.
-  With `--c4`, it also compares the files and the views of the components, and the dynamic views of Execution Flow, with the **C4 model**.
+  With `--c4`, it also compares the English half with the **C4 model**, as rules 37 to 41 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tell.
   With `--work-dir`, the exports of the **C4 model** that it compares stay in `c4-export/` of the Working Dir.
   Read each warning, and either correct the English half or leave the warning standing with its reason.
   What the derivation missed — a section left out, a placeholder left — is caught here, before the English half is translated.
-  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --c4 "{app dir}/docs/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-app/{yymmdd}.{N}"`
+  `--forbid` gives each name that the **design pair** must not have: this skill, the skill that runs it, and the tools.
+  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --c4 "{app dir}/docs/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-app/{yymmdd}.{N}" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
 
-- Save `step_3.yaml`, with what this step found, to hand back at the end of the run: the **components**, with where each one's source lives and the claims that name it; the **findings**; every defect, with the section that records it; the key of each view embedded, with its section; and the **RSDC Checker**'s verdict on the English half, with each warning left standing and its reason.
-  Add this step to the run record.
+- **Bring the English half into STE** with what the STE check of the **RSDC Checker** printed in `ste\{app name}-RSDC.txt` of the Working Dir:
+  - Correct the English half for each `[FAIL]` in that file.
+  - Replace each unapproved word with the approved word that the file gives, or write the sentence again where that word does not fit.
+  - Put a word on the `Technical words:` line only as the **STE rules** allow.
+  - Leave each line copied from the **design template** as it stands, with its word warnings.
+  - Run the **RSDC Checker** again, until the STE check passes.
+    Only a word warning can stay, with its cause: for example, a word that has no approved word with the same meaning.
+
+- Save `step_3.yaml`, with what this step found, to hand back at the end of the run: the **components**, with where each one's source lives and the claims that name it; the **findings**; every defect, with the section that records it; the key of each view embedded, with its section; the **RSDC Checker**'s verdict on the English half, with each warning left standing and its reason; and the verdict of its STE check, with `steLeft`: each `[FAIL]` that stays, and each word warning that stays in a line that this skill wrote, with its line and its cause.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 ## Step 4 - Have chinese Write the Twin
 
@@ -334,6 +365,16 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - Translate nothing here, and do not edit the English half while the **chinese skill** runs — it treats its source as read-only.
   A defect it reports in the English half is corrected after it ends, and the **chinese skill** is run again.
+  When it reports such a defect before it translates, let it stop there: correct the English half, run the **RSDC Checker** and its STE check of Step 3 on it again, and then run the **chinese skill** again.
+  Write each correction and the verdicts of the checks run again into `step_4.yaml` as `englishFixes`; `step_3.yaml` stays as Step 3 wrote it, because each step file holds only the outputs of its own step.
+
+- **Check the twin against the English half** with the **RSDC Checker**, `--tw` and `--keep`, once the **chinese skill** has ended:
+  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --tw "{output dir}/{app name}-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
+  - Save what it printed to `rsdc-check-tw.txt` in the Working Dir.
+  - Close each `[FAIL]` through the **chinese skill**, never by hand in the twin: correct a fault that starts in the English half there; for a fault of the translation, delete the twin, and the next run of the **chinese skill** builds it whole.
+    Then run the **chinese skill** again and this check again, and pass its question whether to commit the pair to the caller again.
+  - Read each `[WARN]`, and name each one that this run did not cause.
+    Close each one that this run caused with `/chinese {output dir}/{app name}-RSDC.md run step 3`: its parity check names the lines, and the **chinese skill** corrects them in the twin, so the twin is not deleted for a warning.
 
 - **Hand back what was written**, for whoever ran this skill to record.
   Write the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md` whole, with the Run Number of this run; read what the **c4 skill** reported from `step_1.yaml`, the **context names** from `step_2.yaml`, and what Step 3 found from `step_3.yaml`.
@@ -345,11 +386,12 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - a **Findings** table with columns **Asked for** (the **requirements record** entry, or `—` when there is none), **What the code does** and **Recorded as** (the section that now carries it);
   - every defect the derivation found, with the section that records it;
   - what the **RSDC Checker** found on the English half: its verdict, and each warning left standing, with its reason;
+  - what its STE check found on the English half: its verdict, and each word warning that stays, with its line and its cause;
   - what the **chinese skill** reported: whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed;
   - and that no code changed, and that only Structurizr local was left running: its URL, the PID of its server, and that `kill <pid>` stops it, or `Stop-Process -Id <pid>` on Windows.
 
-- Save `step_4.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — and the path of the **handoff file**.
+- Save `step_4.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — `englishFixes`, each correction of the English half with the verdicts of the checks run again, or an empty list; the path of `rsdc-check-tw.txt` and the verdict of the **RSDC Checker** in it, and the path of the **handoff file**.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.
 
 - Show the paths of the **handoff file** and of the run record, as **MUST FOLLOW** tells.

@@ -50,7 +50,7 @@
 
 ### 收集的資料
 
-**已決定（2026-10-11）**
+**已決定**
 
 動手前問了 8 個問題，決定如下：
 
@@ -160,3 +160,14 @@
 #### 當天成果
 
 - 狀態：完成——範本、gen-skill 與 check-skill 都已跟上，gen-skill 與 check-skill 自己也拆出 README.md（2026-10-11）；其餘 skill 的拆分由 [[Task 24]] 處理。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——template、gen-skill 與 check-skill 都已跟上，gen-skill 與 check-skill 自己也拆出 README.md（2026-10-11）；其餘 skill 的拆分由 [[Task 24]] 處理。

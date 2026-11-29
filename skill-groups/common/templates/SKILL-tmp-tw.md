@@ -7,10 +7,10 @@ description: {SKILL_DESCRIPTION}
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：analysis、API、argument、bearer token、call、canonical skill invocation、column、command、configuration、configuration file、credential、data file、definition、development、directory、efficiency、file、folder、forward slash、glossary、header、inline code、key、line、link、link target、list、macOS、map、MD report、model、parse、parser、PAT、path、plain text、process、run record、project、registry、root、run、run number、save、scope、script、section、selector、separator、session、shell、skill、step file、table、temp dir、term、terminal、user、vault、wiki、workflow、working data、working dir、workspace、writer step。
+> 技術用字：API、bearer token、configuration file、credential、development、folder、forward slash、map、model、parser、PAT、plain text、run record、registry、run number、save、selector、step file、temp dir、terminal、writer step。
 
 # TERMINOLOGY
 
@@ -29,10 +29,10 @@ description: {SKILL_DESCRIPTION}
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時使用它。
 - **Handoff file** — 一次執行為另一個 skill 產生的檔案，放在 `handoff\`。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
+- **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
   它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
@@ -63,10 +63,11 @@ description: {SKILL_DESCRIPTION}
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\{SKILL_NAME}\{yymmdd}.{N}.yaml`。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **Handoff file** — `handoff\{SKILL_NAME}\{yymmdd}.{N}.md`。
-- **MD report** — `{wikiDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`。
-  `wikiDir` 來自 workspace 的 [config.yaml](config.yaml)，由 Step 0 找出它的值。
-  不要把 wiki 的根目錄寫死。
+- **MD report** — `{reportDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`。
+  `reportDir` 來自 workspace 的 [config.yaml](config.yaml)，由 Step 0 找出它的值。
+  不要把 report 目錄寫死。
 
 # MUST FOLLOW
 
@@ -78,7 +79,8 @@ description: {SKILL_DESCRIPTION}
   從每一個先前 step 的 step 檔讀取它的輸出。
   不要執行後續的 step。
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
-- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **一次執行的資料檔是 Working Dir 中的 `{STEP_1_OUTPUT}`。**
   它不是 step 檔。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
@@ -93,9 +95,11 @@ description: {SKILL_DESCRIPTION}
   只顯示這兩個路徑，不要顯示它們的內容。
   把這兩個路徑寫成點一下就能開啟的 Markdown 連結。
   不要寫成 inline code 或純文字。
-  - **MD report** 要用帶有 `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI 的連結。
-    vault 不在本 workspace 中，因此從 workspace 起算的連結目標找不到它。
-    例如：`[{REPORT_FILENAME}.md](obsidian://open?vault={vaultName}&file={SKILL_NAME}/{REPORT_FILENAME}.md)`。
+  - **MD report** 要顯示 `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/{SKILL_NAME}/{REPORT_FILENAME}.md --md` 印出的 Markdown 連結。
+    這個連結在 Obsidian 中開啟報告，因為 workspace 的根目錄是一個 Obsidian vault。
+    如果 script 寫出警告，把警告顯示給使用者。
+    如果 script 以 1 結束，停下來，告訴使用者把 workspace 的根目錄做成 Obsidian vault。
+    `common` skill group 的 forge-setup.md 的 step 8 說明怎麼做。
   - **run record** 要用從 workspace 起算的連結目標。
     以正斜線作為其中的分隔符號。
     例如：`[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`。
@@ -138,13 +142,11 @@ run step 0
   請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
-  - **`wikiDir`**：MD report 的根目錄。
-    本 skill 的報告放進 `{wikiDir}\{SKILL_NAME}\`。
-  - **`vaultName`**：`wikiDir` 路徑的最後一段，例如 `MyVault`。
-    它是 Obsidian vault 的名稱，`obsidian://` 連結會用到它。
+  - **`reportDir`**：MD report 的根目錄，從 workspace 的根目錄起算。
+    本 skill 的報告放進 `{reportDir}\{SKILL_NAME}\`。
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
     本 skill 的目錄是 `{skillGroups.{SKILL_GROUP}}\skills\{SKILL_NAME}\`。
-  - 把本 `SKILL.md` 中的每一個 `{wikiDir}`、`{vaultName}`、`{skillGroups.common}` 與 `{skillGroups.{SKILL_GROUP}}`，換成你找到的值。
+  - 把本 `SKILL.md` 中的每一個 `{reportDir}`、`{skillGroups.common}` 與 `{skillGroups.{SKILL_GROUP}}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
 
@@ -180,14 +182,14 @@ run step 0
 
 - 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
-- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 保存 `step_0.yaml`，內容為解析出的輸入、canonical skill invocation、Run Number，以及來自 `config.yaml` 的值。
   後續的 step 從 `step_0.yaml` 讀取這些值。
   因此，`run step N` 可以使用它們，不必再執行 Step 0。
   在這個 step 中，不必建立 MD report 檔，因為這次執行此時可能還沒有重要的結果。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 1 - {STEP_1_TITLE}
@@ -209,7 +211,7 @@ run step 0
     - **{ROW_1}**
     - **{ROW_2}**：{ROW_2_RENDER_RULE}
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -243,4 +245,4 @@ run step 0
     - **{COLUMN_2}**：{COLUMN_2_RENDER_RULE}
   - **Notes**：{STEP_2_NOTES}
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是最後一個 step。
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。

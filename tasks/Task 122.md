@@ -27,7 +27,7 @@
 ## 1. 背景
 
 [[Task 120]] 修好 check-skill 的 4 個 checker 缺陷之後，以 check-skill run 261114.2 再檢查 check-skill、compile-skill 與 gen-skill，6 個 check 全做。
-那次報告另外列出 3 個 checker 缺陷：第 1 個是 Task 120 給準則 6.2 加的那句沒說清楚規則檔是什麼，在 Task 120 補了一句；其餘 2 個記在本 task。
+那次報告另外列出 3 個 checker 缺陷：第 1 個是 Task 120 給準則 6.2 加的那句沒說清楚 rule doc 是什麼，在 Task 120 補了一句；其餘 2 個記在本 task。
 checker 缺陷是 check-skill 自己的問題：它讓 check 漏判或誤判，但不計入任何 skill 的 finding。
 check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項的重點都寫在第 3 章的表裡；行號是 commit `1b2b8da` 的。
 
@@ -192,6 +192,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
   - 結案：照 Step 6 修好表 3 的 4 個 item，沙盒測試通過，見第 3 章；表 4 第 2 到 4 項另開 [[Task 124]]；Skills Dashboard 上 check-skill 與 gen-skill 標著 needs check。
 - 表 5 併進 Task 115
   - 表 5 併進 [[Task 115]] 的表 3，內容不變。
+
+#### 當天成果
+
+- 狀態：完成——2 個 checker 缺陷修好了，表 3 的 4 個 item 照 Step 6 修好了，沙盒測試也通過；表 4 第 2 到 4 項另開 [[Task 124]]，使用者決定不再重新檢查就結案。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

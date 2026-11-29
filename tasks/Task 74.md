@@ -240,7 +240,8 @@ compile-skill README 記的 `[[SkillCompiler-RSDC]]` 只涵蓋 compile SOP 依�
 - 修第 2 個缺陷
   - 開始做第 2 個缺陷：使用者回答了兩輪共 7 個問題；重現並修好，SkillCompiler-RSDC 與中文版的 3.2、4.4 跟著改，4.5 拿掉這一項，CHANGES.md 記一筆。
 - 修第 3 個缺陷並結案
-  - 做第 3 個缺陷：使用者回答了兩輪共 8 個問題；重現並修好，也修好讀 script 時會當掉的兩種情況；SkillCompiler-RSDC 與中文版的 4.5 換成一行「None known.」。三個缺陷都修好，本 task 改成完成。
+  - 做第 3 個缺陷：使用者回答了兩輪共 8 個問題；重現並修好，也修好讀 script 時會當掉的兩種情況；SkillCompiler-RSDC 與中文版的 4.5 換成一行「None known.」。
+    三個缺陷都修好，本 task 改成完成。
 
 #### 當天成果
 

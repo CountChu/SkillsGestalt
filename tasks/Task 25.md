@@ -51,7 +51,7 @@
 
 ### 收集的資料
 
-**已決定（2026-10-12）**
+**已決定**
 
 提出時問了 8 個問題，決定如下：
 
@@ -64,7 +64,7 @@
 - **`tasks/`**：歷史紀錄保持原樣，工具也不掃描它。
 - **其他根目錄**：其他 skillGroups 根目錄與 vault 中的舊檔列入本 task——先用轉換 script 只掃描、列出清單，再決定轉換哪些。
 
-**目前把舊寫法當成正常 placeholder 的地方（2026-10-12）**
+**目前把舊寫法當成正常 placeholder 的地方**
 
 - script：
   - check-skill 的 `scan_skill.py`：`PLACEHOLDER` 兩種寫法都認，並豁免 `{PLACEHOLDER}` 與 `___PLACEHOLDER___`。
@@ -77,7 +77,7 @@
   - asd-ste 的 `SKILL.md`：kept span 的定義。
 - `tasks/` 之外，repo 中已經沒有用舊寫法寫的 placeholder。
 
-**做了什麼（2026-10-13）**
+**做了什麼**
 
 動手前又問了 8 個問題，決定：script 叫 `placeholders.py`，分 `scan` 與 `convert`；一定要給路徑；`task-summary.md` 視同 `tasks/`，不掃不改；舊寫法的範圍與原本相同（`___全大寫___`）；chinese 的 Step 1 列為警告；其他根目錄只掃 InvestForge 與它的 wikiDir；check-skill 只跑 script 檢查；全部做成一個 commit。
 
@@ -180,6 +180,17 @@
 
 - 改連結
   - 2026-10-16 那一行連到的 `tasks/CLAUDE.md` 已刪除，連結改成 inline code，字句沒有改（[[Task 62.1]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 四項都做完（見下方「做了什麼」）；三個根目錄都沒有舊寫法，不必轉換。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

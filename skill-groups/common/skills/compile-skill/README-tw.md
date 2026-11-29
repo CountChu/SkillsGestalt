@@ -1,13 +1,13 @@
 # compile-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [[SkillCompiler-RSDC]]  `cited`  `2026-11-18`  `b72916ec6407`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [[SkillCompiler-RSDC]]  `cited`  `2026-11-28`  `71fc4adea4d1`
 
 這份 README.md 說明 compile-skill skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md，以及它的 compile SOP [SKILL-Compile.md](references/SKILL-Compile.md)。
@@ -20,6 +20,32 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writin
 
 圖中的路徑都用簡寫：`compile-skill/` 指 `skill-groups/common/skills/compile-skill/`，`common/` 指 `skill-groups/common/`。
 `<target>/` 是一次執行所編譯之 skill 的目錄，即 `{skillGroups[<group>]}/skills/<skill-name>/`。
+
+# Overview
+
+compile-skill skill 把一個穩定之 skill 的 workflow 編譯成 headless 的 Python script，也就是 `skill.py`。
+skill 一再執行，而它的 workflow 不再改變時，使用它。
+這時程式能做的 step 不靠 LLM 就能執行，Cognitive 的 step 交還給使用者或 agent。
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | 找出目標 skill | config.yaml、prompt | run record |
+| Step 1 - Validate the Skill Source | 判斷 SKILL.md 能不能編譯 | 目標的 SKILL.md | step inventory |
+| Step 2 - Classify and Compile the Step Actions | 分類每一個 step 並寫出 script | 目標的 SKILL.md、SKILL-Compile.md | skill.py |
+| Step 3 - Check the Compiled Script Contracts | 依 contract 檢查 script | skill.py、SKILL-Compile.md | skill.py（檢查失敗時） |
+| Step 4 - Prove the Deterministic Step Actions | 執行每一個 Deterministic step，並把結果與 skill 比對 | skill.py、SKILL-Compile.md | skill.py（差異在 script 時） |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `scripts/scan_source.py` —— Source Scanner，判斷 SKILL.md 能不能編譯
+- `scripts/check_compiled.py` —— compiled script 的 Contract Checker
+- `references/SKILL-Compile.md` —— compile SOP
+- `references/SkillCompiler-RSDC.md` —— Source Scanner 與 Contract Checker 的設計
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -97,7 +123,7 @@ flowchart TB
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   external input 是 `config.yaml`、Skill Source 與 compile SOP，沒有任何 step 寫入它們。
   record 是 Compiled Script，以及 Step 4 的執行所寫出的 target skill 輸出。
-  每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record；本 skill 不寫 step file。
+  每個 step 也更新 run record，圖中不畫這個 record；本 skill 不寫 step file。
   圓角方框是 step；雙邊框是執行 SkillCompiler 系統程式的 step——Step 1 執行 Source Scanner，Step 3 執行 Contract Checker——它們的工作由 SkillCompiler-RSDC §2.4 *Dataflow* 的讀寫表寫出。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與 Answers，並閱讀 Classification table、check results 與 Result table。
   Answers 是使用者在 Step 0 的回答——某個名稱在不只一個 root 下都對得上時指的是哪個 skill，以及 prompt 沒指名時要編譯的 target skill——與在 Step 2 的回答：每個沒有執行程式的 Deterministic step 是 chore、core work 還是 cognitive，以及是否覆寫既有的 Compiled Script。
@@ -131,6 +157,8 @@ flowchart TB
 
 這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 1 與 Step 3 執行 script，Step 0、2 與 4 不執行**，因為 Step 0 要決定使用者的意思，沒有 script 做得到，而 Step 2 與 Step 4 是一次編譯所需要的判斷：為 step 分類、寫出 script，以及判斷它的執行產出了什麼。
+每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+這是程式就能做的固定寫入。
 Step 2 只在 `run step 2` 時再執行一次 Source Scanner，以重新推導 Step 1 印出的內容；Step 4 執行 Compiled Script，只是把它當成要證明的程式。
 
 ```
@@ -230,11 +258,17 @@ Validate 與 Check contracts 屬於 Source Scanner 與 Contract Checker：由 SK
 
 改動之後，做適用於它的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md，以及 compile SOP 與設計文件和它們的 twin，各執行一次 `check_parity.py`：四次檢查都沒有 `[FAIL]` 行。
-- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動、讓 compile SOP 跟它一致，並重新記錄該檔案。
-- 對設計文件執行 `check_rsdc.py --rsdc`，單獨一次、加上 `--tw` 一次：沒有任何檢查失敗。
+- `run_skill_checks.py compile-skill`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
+  `depends_on.py check` 給出 CHANGED 時，重新記錄該檔案之前，也讓 compile SOP 跟上那個改動。
 - `/check-skill compile-skill`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - 改動涉及 Compiled Script 必須是什麼時：編譯一個拋棄式的 skill，它有一個 Deterministic step 與一個 Cognitive step，確認 Step 3 與 Step 4 通過，再刪除它。
+
+`run_skill_checks.py` 也執行這個 checks block 的每一個指令：
+
+```checks
+{python} {skill}/../../scripts/check_rsdc.py --rsdc {skill}/references/SkillCompiler-RSDC.md
+{python} {skill}/../../scripts/check_rsdc.py --rsdc {skill}/references/SkillCompiler-RSDC.md --tw {skill}/references/SkillCompiler-RSDC-tw.md
+```
 
 # Tracked Dependencies
 

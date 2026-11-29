@@ -4,10 +4,10 @@ description: Examines an RSDC - the design document of an app or of a system of 
 ---
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: absolute, analysis, app, author, background, backslash, block quote, boundary, browser, call, canonical skill invocation, card, chapter, chat, checked RSDC, checker, chinese, choice, citation, click, column, comma, command, comment, consequence, content, cost, decision entry, defect, definition, design document, diagram, direct fix, directory, document, efficiency, element, entries file, file, finding, flag, format, forward reference, forward slash, goal, header quote, heading, inline code, inline-code span, issue, JSON, keep-English list, key, label, language, letter, line, line reference, link, link target, list, load, macOS, map, model, natural language, Node.js, note, option, page, panel, parity, parse, path, pending, port, PowerShell, probe, quote, recommendation, relationship, requirement, review builder, review page, review server, root, RSDC Standard, scope, script, second, section, selector, sentence, separator, server, session, severity, shared, shell, skill, specification, status, status file, tab, table, target, template, term, text, title, twin, user, verdict, version, word, workflow, working data, workspace
+> Technical words: absolute, author, background, backslash, block quote, browser, card, checked RSDC, checker, chinese, choice, comma, comment, consequence, cost, decision entry, direct fix, element, entries file, finding, flag, forward reference, forward slash, inline-code span, issue, JSON, keep-English list, language, letter, line reference, map, model, natural language, Node.js, option, panel, parity, pending, port, PowerShell, probe, recommendation, relationship, requirement, review builder, review page, review server, RSDC Standard, selector, severity, shared, status file, tab, target.
 
 # TERMINOLOGY
 
@@ -19,7 +19,7 @@ Each skill uses these terms with the same definition.
   In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
   The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
@@ -45,9 +45,9 @@ The terms that only this skill uses.
 - **skill template** — `RSDC-Skill-System-tmp.md`, of the `gen-rsdc-skill` skill, for the RSDC of a system of skills.
 - **RSDC Checker** — the shared `check_rsdc.py`: the checks of an RSDC that a program can do.
 - **checker output** — the text that one run of the **RSDC Checker** shows, which the run keeps in the **Working Dir**.
-- **check** — one of the seven tests of this skill:
-  `1` `Template shape and tables`, `2` `Forward references`, `3` `Requirements boundary`, `4` `Rule consequences`, `5` `Specification scope`, `6` `Goals and rules`, `7` `Twin parity`.
-  Each run applies all seven.
+- **check** — one of the eight tests of this skill:
+  `1` `Template shape and tables`, `2` `Forward references`, `3` `Requirements boundary`, `4` `Rule consequences`, `5` `Specification scope`, `6` `Goals and rules`, `7` `Twin parity`, `8` `STE`.
+  Each run applies all eight.
 - **finding** — one defect in a file and a line, with the text of that line.
   A defect that you cannot find on a line is not a finding, and the report does not show it.
 - **issue** — a finding that does not obey a rule of the **RSDC Standard**, the shape of the **RSDC template**, or the definition of **twin**.
@@ -108,6 +108,7 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-rsdc\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **checked RSDC** and its **twin** — each `X-RSDC.md` that the prompt gives, and the `X-RSDC-tw.md` adjacent to it.
 
 # MUST FOLLOW
@@ -120,15 +121,16 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   Step 5 is also not a step selector: it runs only when the user selects entries of the report.
 - **Only do the checks until the user selects entries.**
   Steps 0-4 do not change a **checked RSDC** or its **twin**.
-  Do not change the text, the name, the format or a space.
+  The **RSDC Checker** records their hashes in Step 1 and compares them in Step 4, as rule 2 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tells.
   Step 5 changes them only for the **entries** that the user selected, on the **review page** or with their numbers.
   The user also selects each **direct fix**.
 - **This skill makes no MD report and no step files.**
   It shows its report in the chat and on the **review page**.
   It writes the **checker output**, the **entries file** and the **review page** in the **Working Dir**, and the **Run record**.
   In Step 5, it also writes the **checked RSDC** and its **twin**.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the run record and the Working Dir of a run.
-  If a run stops before the end of Step 4, it writes `result: stopped` and `stopped_at` in its run record.
+  `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
+- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Each file in the Working Dir has one writer step only.**
   Step 2 and Step 5 each write their own **checker output**.
   Step 4 writes the **entries file** and, with the **review builder**, the **review page**.
@@ -224,12 +226,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   Create the Working Dir.
 
 - Show the Run Number and a table with the columns **#**, **RSDC** (a link to the file) and **Twin** (yes or no).
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Resolve the RSDC Template
@@ -245,7 +247,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - Show a table with the columns **#**, **RSDC**, **Template** and **From** (`header quote` or `user`).
 
-- Add this step to the run record.
+- For each **checked RSDC**, record the hash of it and of its **twin** with the **RSDC Checker** and `--record-hash`, as `rsdc-hashes-<n>.json` in the Working Dir.
+  Step 4 compares them again: the steps before Step 5 do not change these files.
+  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --record-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
+
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - Run the RSDC Checker
@@ -264,32 +270,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   - `--keep`: the path of the **keep-English list**.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --template "<template path>" --tw-template "<template twin path>" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
-- The **RSDC Checker**:
-  1. Reads the shape from the **RSDC template**.
-  2. Compares the **checked RSDC** with that shape.
-     It finds each section citation that refers to a chapter or a section with a higher number, for example `2.1` or `chapter 3`.
-     It finds the chapter and the section of each line from the numbers of the headings, at all levels.
-     Thus, it can also read an RSDC that does not use the headings of the template, for example `## 1 Requirements`.
-  3. Shows, as a `[WARN]`, each inline-code span, URL path, file name and command-line flag in chapter 1.
-  4. Compares the goals table at the end of the Invariants with the goals of chapter 1.
-  5. Examines the read/write table of the Dataflow, as the Dataflow of the **RSDC Standard** tells.
-     It also finds the two defects that the **RSDC Standard** gives for the table.
-     A defect that the Data Read/Write Rules give is a `[WARN]`, and a defect that they do not give is a `[FAIL]`.
-  6. Examines the diagrams of the C4 model, as the System Context, the Containers, the Components and the Core Component Responsibilities of the **RSDC Standard** tell.
-     The diagram of the System Context, of the Containers and of each part of the Components must be a view that `structurizr export -f mermaid` writes.
-     It also compares the RSDC with its C4 model, `c4/workspace.dsl` adjacent to the RSDC:
-     - The files of each component, and the views that the RSDC names.
-     - Each diagram in the RSDC, with the view that `structurizr export -f mermaid` writes now.
-     - The read/write table, with the relationships of the model.
-       Each external input and each record of the table must have an element of the model with the same name.
-       A component that does all of a stage must have a relationship with each data item that the stage reads or writes.
-       A relationship of the model between a component and a data item must agree with a stage that the component does.
-
-     With no model or no `structurizr` command, it gives a `[WARN]` and does not compare.
-  7. With `--tw`, compares the **twin** with the **checked RSDC** line by line.
-  8. Shows one line, `[PASS]`, `[FAIL]` or `[WARN]`, for each condition, with the lines that caused it.
-     Its last line is `verdict: PASS` or `verdict: FAIL`, with the number of lines of each result.
-     Its exit status is `0` when no line has the result `[FAIL]`, `1` when a line has this result, and `2` when it cannot run.
+- The **RSDC Checker** compares the **checked RSDC** with the shape of the **RSDC template**, with the **RSDC Standard**, with its C4 model `c4/workspace.dsl` adjacent to it, and, with `--tw`, with its **twin**.
+  [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) gives each of its rules, with its result.
+  With no C4 model or no `structurizr` command, it gives a `[WARN]` and does not compare the RSDC with the model, as rule 42 tells.
+  It runs `check_ste.py --ste` of the asd-ste skill, and the full output is `ste/<RSDC name>.txt` in the Working Dir.
+  It shows one line, `[PASS]`, `[FAIL]` or `[WARN]`, for each condition, with the lines that caused it, and its last line is `verdict: PASS` or `verdict: FAIL`.
+  Its exit status is `0` when no line has the result `[FAIL]`, `1` when a line has this result, and `2` when it cannot run.
 
 - If the exit status is `2`, the command or a file is not correct.
   Then, show the output, and do not examine that RSDC in Step 3.
@@ -298,7 +284,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   The line gives the numbers of `[PASS]`, `[FAIL]` and `[WARN]` lines of each **checker output**.
   It also gives a link to each **checker output**.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 3 - Apply the Checks
@@ -330,6 +316,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   | 5 | Specification scope | read each sentence of chapter 2, and apply the test in the last column | the test of chapter 2 of the **RSDC Standard** |
   | 6 | Goals and rules | the **checker output** for the goals table; read each goal of chapter 1 and the rules in its row, and apply the rules in the last column | "Each system goal must have a related rule in chapter 2", and the goals table |
   | 7 | Twin parity | the **checker output** of the two files; ➖ when the RSDC has no **twin** | the definition of **twin** |
+  | 8 | STE | the **checker output** for the STE check: the verdict of `check_ste.py --ste`, its `[FAIL]` lines and the number of its word warnings; read the full output that it names | "Write the RSDC in STE" |
 
 - **Record each finding for the report**, for each check and each RSDC:
   - its severity, **issue** or **recommendation**.
@@ -353,7 +340,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - Record each **checker defect** in a different part from the findings.
   Give the line of the **checker output** that it caused.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 4 - Report the Findings
@@ -422,7 +409,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
     - `n`, `rsdc` and `twin`: its number, and the absolute paths of the RSDC and of its **twin**.
       When the RSDC has no **twin**, `twin` is `null`.
     - `template`, `verdict` and `totals`: its template, its **verdict** and its totals.
-    - `checks`: the seven checks, in the sequence of their numbers.
+    - `checks`: the eight checks, in the sequence of their numbers.
       Each check has `check`, `name`, `verdict`, `notes` and `entries`.
   - Each entry has `id` (`<check>.<n>`), `severity` (`issue` or `recommendation`), `title` and `problem`.
     - A direct fix also has `fix`, and has no `options`: an entry with `options` is a decision entry.
@@ -460,7 +447,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - Show the link of the review page, `http://127.0.0.1:8791/{yymmdd}.{N}/`, as a Markdown link, or its path when no review server runs.
   When the agent has a browser panel, also open the link there.
 
-- Add this step to the run record, and write `result: completed`.
+- Before the end of this step, compare each **checked RSDC** and its **twin** with the record of Step 1, with the **RSDC Checker** and `--verify-hash`.
+  If a file changed, stop, and show which file changed: the steps before Step 5 do not change it.
+  - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --verify-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
+
+- Update the run record with the **step saver**, with `--last`.
 
 - Show the path of the run record, as a Markdown link.
 
@@ -497,6 +488,6 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - Show the entries that you applied, each with the files and the lines that changed.
 
-- Add this step to the run record, and write `result: completed` again.
+- Update the run record with the **step saver**, with `--last` again.
 
 - Show the path of the run record, as a Markdown link.

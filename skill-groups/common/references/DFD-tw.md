@@ -1,11 +1,11 @@
 # DFD
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-13`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
-> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[data-types]]  `2026-11-26`  `8517344bb56a`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agent、black、blue、box、caller、catalog、cylinder、defect、diagram、document、dotted arrow、dotted line、double-edged box、flag、hexagon、legend、line、mermaid、operating system、parallelogram、parameter、process、query、request、section、setting、skill、table、two-headed arrow、user、writer。
+> 技術用字：black、blue、box、catalog、cylinder、dotted arrow、dotted line、double-edged box、flag、hexagon、mermaid、parallelogram、parameter、setting、two-headed arrow。
 
 DFD（data flow diagram，資料流程圖）表示資料如何在一個流程的各個 process 之間移動。
 本文件列出所有 DFD 都相同的項目。

@@ -25,12 +25,15 @@
 | [[Task 49]] - 把 false 與 false alarm 收進專案核准詞 | 四次 Technical words 的清理之一。 |
 | [[Task 51]] - 把 update 收進專案核准詞，STE 檔不再把它列為技術用字 | 四次 Technical words 的清理之一。 |
 | [[Task 38]] - 為英文文件訂下美式拼法的規則與檢查 | us-spelling.json 與美式拼法的檢查。 |
+| [[Task 161.6]] - 整理各 STE 檔的 Technical words 與 ste-custom | 第五次 Technical words 的清理，又是人工做的；它的 recheck 也看不到這行 INFO。 |
+| [[Task 168]] - check_parity.py 比對中文版的技術用字與英文版的 Technical words | 中文版的同一類問題，另開 task。 |
 
 ## 1. 背景
 
 - Technical words 的清理：[[Task 44]]、[[Task 47]]、[[Task 49]]、[[Task 51]] 都是「某個字收進專案核准詞，再把它從每份 STE 檔與草稿的 Technical words 拿掉」，在三天內做了四次。
   `check_ste.py` 其實會以 `[INFO] technical words the dictionary approves anyway` 說出清單裡已經核准的字，但 `draft.py recheck` 只印 FAIL 與 WARN，所以 [[rerecord-ste-custom]] 跑完也看不到。
 - 拼法清單：asd-ste 的 README 寫著 [us-spelling.json](../skill-groups/common/references/us-spelling.json) 加了字，就要重查每份 STE 檔；但 STE 檔的檔頭沒有記錄它的指紋，改了不會報 CHANGED，也就沒有人知道該重查。
+- 2026-11-26，[[Task 161.6]] 是第五次這樣的清理：ste-custom.md 收了 66 個字，21 份 STE 檔的 Technical words 以人工拿掉已核准的字；查到時已有約 340 處重複，recheck 跑完照樣看不到。
 - 本 task 擴充 [[rerecord-ste-custom]]。
 
 ## 2. 結論
@@ -47,7 +50,10 @@
 
 ### 收集的資料
 
-—
+- 2026-11-26，[[Task 161.6]]：`check_ste.py` 對已核准的技術用字只印 `[INFO] technical words the dictionary approves anyway`，不是 WARN 或 FAIL，`draft.py recheck` 也不印 INFO。
+  - 161.6 之前，20 份 STE 檔的 Technical words 有約 340 處是字典或 ste-custom.md 已核准的字。
+  - 也查到 ste-rules.md 的 House Rule 6 不許「只為了停掉警告而列 technical word」，但沒有檢查看得出這種情形。
+- 中文版 `技術用字：` 行的同一類問題，由 [[Task 168]] 處理，不在本 task。
 
 ### 要問使用者的問題
 
@@ -80,6 +86,20 @@
 
 ### 2026-10-18
 
-#### 提出
+#### 當天摘要
 
-- 建立。
+- 提出
+  - 建立。
+
+#### 當天成果
+
+- 狀態：尚未開始——兩件例行的後續併進 [[rerecord-ste-custom]]，不另立 chore；做法還沒決定。
+
+### 2026-11-26
+
+<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+
+#### 補上 Task 161.6 的發現
+
+- 「收集的資料」記下 [[Task 161.6]] 查到的情形：已核准的技術用字約 340 處，`check_ste.py` 只印 INFO，recheck 看不到。
+- 中文版的同一類問題另開 [[Task 168]]。

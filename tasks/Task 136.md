@@ -1,6 +1,6 @@
 # Task 136 - 探討 imp-app update 改成先改 code、再改 RSDC 與相關文件
 
-**Status**：進行中——結論已照 [[Task 136.1]] 改進 imp-app；剩第 8 項的 dsl 草稿 step 與 imp-home 的 update 跑 c4，以及一次 update 加 doc 以 `--c4` 比對差異是 0 的驗證。
+**Status**：完成——imp-app 改成 update 只改程式、doc 寫文件，update 有 dsl 草稿 step，imp-home 的 update 會跑 c4；驗證 run 261120.1 的 `--c4` 是 0 FAIL；不清楚之處移到 [[Task 159]]。
 **Raised**：2026-11-17，使用者提議 imp-app 的 update 讓 AI 先改 code，RSDC 與相關文件只用來快速找到要改的 code，改完 code 再改文件，最後檢查 code 與文件是否一致。
 **Depends on**：[[Task 132.4]]
 
@@ -66,6 +66,11 @@
   - check-rsdc 加 `--c4` 兩次都和基準一樣，沒有抓到落差：這次的改動在一個 component 之內。
     這一輪唯一找到的文件與 code 落差，是先改 code 那次的 AI 逐項比對 diff 找到的：design pair 沒寫出預設代號是 3120。
 
+- **第 8 項的結果**：
+  - imp-app 的 update 加了 dsl 草稿 step：落點會改 C4 結構時，在 Working Dir 擬 `dsl-draft-{K}/workspace.dsl`，不覆蓋 `docs/c4/workspace.dsl`，也不進比對；check-skill run 261120.21 與 261120.22 找到的項目都已套用。
+  - imp-home 的 update 在程式結構改變時對 target 跑 c4、重新嵌圖、以 `--c4` 比對；check-skill 迴圈跑滿 20 輪，留下的 4 個問題都已修正。
+  - 驗證：imp-app run 261120.1 的 doc 之後 `--c4` 是 PASS 48、0 FAIL、0 WARN；把 doc 之前的 RSDC 拿去比是 2 個 FAIL，表示 `--c4` 抓得到文件落後；驗證時記下的 7 個不清楚之處移到 [[Task 159]]。
+
 Sub task：
 - [[Task 136.1]] ✅ imp-app 加 doc 指令，update 改成只改程式
 
@@ -90,7 +95,8 @@ Sub task：
 
 - 使用者提出：code 看不出來的內容，例如接受的代價、放棄的做法、記下的缺陷，可以寫成 code 的註解。
 - 註解只能保存一部分；能與不能的內容見表 3。
-- 由此得到一個候選做法：能綁在 code 上的決定寫成有固定標記的註解，例如 `# Decision:`、`# Cost:`、`# Defect:`；update 的最後由工具把這些註解彙整進 RSDC，再檢查兩者一致。跨模組的決定和刪掉的功能，仍然直接寫進 RSDC。
+- 由此得到一個候選做法：能綁在 code 上的決定寫成有固定標記的註解，例如 `# Decision:`、`# Cost:`、`# Defect:`；update 的最後由工具把這些註解彙整進 RSDC，再檢查兩者一致。
+  跨模組的決定和刪掉的功能，仍然直接寫進 RSDC。
 - 標記的格式還沒決定，上面只是例子。
 - 開始修改之前，分兩輪問了使用者 5 個問題，決定見表 4。
 
@@ -152,8 +158,11 @@ Sub task：
 | 9 | 最後的一致性檢查 | 沒有專門的 step；靠重跑 verification obligations | 提案第 4 步，方法見「一致性檢查的候選」 |
 
 - MUST FOLLOW 的兩條理由在提案下的狀況：
-  - 第一條「從 reverse 起由文件決定 code，事後描述的設計只是紀錄」：只成立一半。reverse 寫的文件是從 code 推回來的，沒有人知道當初的意圖；提案是同一輪剛做完決定的 AI 寫文件，意圖還在。會流失的是表 6 第 5、6 項：放不下的改動、刪掉的部分與放棄的做法。
-  - 第二條「lifecycle 單向，update 之後不從 code 重新產生文件」：仍然成立。提案每一輪都手改文件，不重新產生，code 看不出來的內容不會被刪。
+  - 第一條「從 reverse 起由文件決定 code，事後描述的設計只是紀錄」：只成立一半。
+    reverse 寫的文件是從 code 推回來的，沒有人知道當初的意圖；提案是同一輪剛做完決定的 AI 寫文件，意圖還在。
+    會流失的是表 6 第 5、6 項：放不下的改動、刪掉的部分與放棄的做法。
+  - 第二條「lifecycle 單向，update 之後不從 code 重新產生文件」：仍然成立。
+    提案每一輪都手改文件，不重新產生，code 看不出來的內容不會被刪。
 - 第 3 步「Re-prove what the change could have broken」與 Step 4（test）兩種順序都一樣，不受影響。
 
 ### 2026-11-18 一致性檢查的候選
@@ -194,11 +203,15 @@ Sub task：
 - code 看不出來的內容（表 3）在提案下的寫法：
   - 綁在某段 code 上的決定、代價與已知缺陷（表 3 第 1、2 項）：寫 code 時就寫成有標記的註解，寫文件時再寫進 design pair。
   - 放棄的做法、跨模組的決定、刪掉功能的代價（表 3 第 3–5 項）：註解放不下，在寫文件時直接寫進 design pair；刪掉功能時，刪 code 之前先記下被刪的部分，例如記在這次 run 的 Working Dir。
-  - 標記的格式還沒決定。初步建議 `# Decision:`、`# Cost:`、`# Defect:` 三種，不寫 RSDC 的節號：MUST FOLLOW 不讓文件互相指節號，同樣的理由，節號寫在 code 裡也會失效。
+  - 標記的格式還沒決定。
+    初步建議 `# Decision:`、`# Cost:`、`# Defect:` 三種，不寫 RSDC 的節號：MUST FOLLOW 不讓文件互相指節號，同樣的理由，節號寫在 code 裡也會失效。
 - 第 4 步試驗的小需求，我提了 3 個類型不同的候選，等使用者選：
-  - 加功能：計算紀錄頁（`/history`）加一個匯出 CSV 的按鈕。會改到 2.7 Presentation Contract、2.8 HTTP API、wireframe 的 Page 3、python kernel 與 server。
-  - 改規則：EV 的算法扣掉少數股權。會改到 2.6 Derivation Rules 的 EV、formula engine 與它的 unit test。
-  - 刪功能：拿掉批次下載頁「不略過已存的財報」的選項。會改到 2.7 的一條與 wireframe 的 Page 4，要寫刪掉的代價。
+  - 加功能：計算紀錄頁（`/history`）加一個匯出 CSV 的按鈕。
+    會改到 2.7 Presentation Contract、2.8 HTTP API、wireframe 的 Page 3、python kernel 與 server。
+  - 改規則：EV 的算法扣掉少數股權。
+    會改到 2.6 Derivation Rules 的 EV、formula engine 與它的 unit test。
+  - 刪功能：拿掉批次下載頁「不略過已存的財報」的選項。
+    會改到 2.7 的一條與 wireframe 的 Page 4，要寫刪掉的代價。
 
 ### 2026-11-18 沙盒試驗的準備
 
@@ -405,12 +418,22 @@ Sub task：
    結果見第 2 章與第 3 章的「省略真人試驗與結論」。
 7. ✅ 使用者決定改 imp-app 之後，開 sub task 做修改；要改的地方見表 14，動手前和使用者確認表 15 的建議。
    使用者決定改，sub task 是 [[Task 136.1]]，表 15 的建議都照用。
-8. 不論採用哪一種順序，update 都要用上 C4 model（來自 [[Task 132.4]]）：
-   - 改完 RSDC 與 code 之後，再跑 `/c4 {app}` 並重新嵌圖，最後以 check-rsdc 加 `--c4` 比對，差異應該是 0。
-   - 加一個可選的 step：大的架構調整先在這次 run 的 Working Dir 畫 dsl 草稿，不覆蓋 `docs/c4/workspace.dsl`，也不進比對。
-   - 在新做法下，重跑 c4 與以 `--c4` 比對由 doc 做。
-   - imp-home 的 update 也一樣：改完 target 的文件與程式之後，對 target 跑 `/c4 {target}`、重新嵌圖、以 `--c4` 比對；它的 gen 已把 seed 的 C4 model 複製到 target 的 `docs/c4/`（來自 [[Task 132.5]]）。
-     ✅ 已做：照 gen 的寫法，只在程式結構改變時跑，以 `check_rsdc.py --c4 --work-dir` 比對到沒有 `[FAIL]`；見「日誌」的 2026-11-19。
+8. ✅ 不論採用哪一種順序，update 都要用上 C4 model（來自 [[Task 132.4]]）：
+   - ✅ 改完 RSDC 與 code 之後，再跑 `/c4 {app}` 並重新嵌圖，最後以 check-rsdc 加 `--c4` 比對，差異應該是 0。
+     由 [[Task 136.1]] 的 doc 做；實際跑一次比對差異是 0，見第 5 章的驗證。
+   - ✅ 加一個可選的 step：大的架構調整先在這次 run 的 Working Dir 畫 dsl 草稿，不覆蓋 `docs/c4/workspace.dsl`，也不進比對。
+     原本等 [[Task 153]] commit；它已完成（cd5f85d）。
+     已做：5dfec0c 加入；check-skill run 261120.21 與 261120.22 找到的項目都已套用，使用者決定不再跑下一輪；見「日誌」的 2026-11-20。
+   - ✅ 在新做法下，重跑 c4 與以 `--c4` 比對由 doc 做。
+   - ✅ imp-home 的 update 也一樣：改完 target 的文件與程式之後，對 target 跑 `/c4 {target}`、重新嵌圖、以 `--c4` 比對；它的 gen 已把 seed 的 C4 model 複製到 target 的 `docs/c4/`（來自 [[Task 132.5]]）。
+     已做：照 gen 的寫法，只在程式結構改變時跑，以 `check_rsdc.py --c4 --work-dir` 比對到沒有 `[FAIL]`；見「日誌」的 2026-11-19。
+     check-skill 迴圈跑滿 20 輪（到 run 261120.20），最後的 6.1 也已套用（66befb3）；見「日誌」的 2026-11-19 與 2026-11-20。
+   - ✅ 待使用者決定：迴圈留下的 4 個問題，checker 只記成 defect，沒有列成 entry；使用者決定都照建議修，見「日誌」的 2026-11-20：
+     - Step 3 前後矛盾：`modelLags` 是 `true` 時要重畫 model，另一行卻說只改文字、按鈕或值時 model 保持原樣。
+     - MUST FOLLOW 說 setup、gen、update 跑完不留下任何東西在跑，但 c4 skill 重畫時會留下 Structurizr local。
+     - Step 0 對被佔用的 port 說「沿用或停掉」，Step 4 說「先停掉」。
+     - twin 的錯字：「要嘆」應為「要嘛」，「干淨」應為「乾淨」。
+   - 驗證時記下的 7 個不清楚之處移到 [[Task 159]]，本 task 不再追。
 
 ## 5. 驗證
 
@@ -420,6 +443,7 @@ Sub task：
 - 真人試驗的結果記在第 3 章，原 app 沒有改動。
   結果：不適用，使用者決定省略真人試驗。
 - 改過的 update 跑一次，check-rsdc 以 `--c4` 比對差異是 0（來自 [[Task 132.4]]）。
+  結果：通過，imp-app run 261120.1 的 doc 之後 `--c4` 是 PASS 48、0 FAIL、0 WARN；見「日誌」的 2026-11-20。
 - `check_tasks.py` 通過。
 
 ## 6. 與其他 task 的關係
@@ -434,6 +458,31 @@ Sub task：
 
 ## 8. 日誌
 
+### 2026-11-20
+
+- 標完成：使用者看過第 5 章的驗證結果後決定標完成；問了 8 個問題：Status 寫短結果並指向 [[Task 159]]、日誌維持舊格式、第 2 章補第 8 項的 3 條結果、第 8 項標 ✅ 並註明 7 個不清楚之處移到 [[Task 159]]；[[Task 159]] 只開 task，一個 task、Goal 分 imp-app、gen-rsdc-app、playwright-cli 三項，playwright-cli 不改 external 而改呼叫端。
+- 第 5 章的驗證：問了 7 個問題，決定在 scratchpad 新做一個單位換算器 UnitConv、update 給會改結構的需求、由一個只讀 SKILL.md 的 subagent 跑、通過標準是 `--c4` 沒有 `[FAIL]` 且草稿沒進比對、run data 留著、標完成前先給使用者看。
+  imp-app run 261120.1 依序跑 vibe、reverse、update、doc，閘門都放行；update 加溫度並把換算規則拆成 `scripts/conversions.py`，落點改了 C4 結構，寫出 `dsl-draft-1/workspace.dsl`，`step_3.yaml` 的 `dslDraft` 指向它，`docs/c4/workspace.dsl` update 前後的 sha256 相同。
+  doc 之後 `check_rsdc.py --c4` 是 PASS 48、0 FAIL、0 WARN，我另跑一次結果相同；把 doc 之前的 RSDC 拿去比重畫的 model 是 2 個 FAIL，表示 `--c4` 抓得到文件落後；重畫的 `workspace.dsl` 與草稿的 hash 不同；unit test 31 個全過；它啟動的伺服器與 Structurizr local 都已停掉，git 沒有多出改動。
+  它記下的不清楚之處：MD report 的 Prompt header 要不要換、doc 改 wireframe 時能不能啟動 app、wireframe twin 由誰寫、`doc-{K}/` 裡除了 `c4-export/` 還有 checker 的輸出、update 在副本上跑的測試不在資料檔清單；imp-app 以外：gen-rsdc-app 的 `depends_on.py record` 範例在 app dir 不在 vault 或 git 時要加 `--root`，`playwright-cli fill` 遇到負數要加 `--`。
+- 第 8 項，imp-home 迴圈留下的 4 個問題，都照建議修；問了 6 個問題：1 Step 3「只改文字、按鈕或值」加上 `modelLags` 是 `false` 的條件，model 落後時這種 update 也重畫，這會改變行為；2 MUST FOLLOW 的理由改成沒有留下 hub 的伺服器在執行；3 Step 0 對被佔用的 port 只存下它已被佔用，由 test 與 run 先停掉；4 twin 的「要嘆」改「要嘛」、「干淨」改「乾淨」，imp-home 其他中文檔沒有同樣的錯字；CHANGES.md 併進 imp-home 那則；不再跑 check-skill；第 4 章的待決子項標 ✅，Status 拿掉它。
+  中文版走 chinese run 261120.39，parity 0 failure，md-style 通過，depends_on 10 項 UNCHANGED；`--verify` 有 1 個 FAIL，是「The judged half」只在 twin 修了錯字，英文沒有對應的改動，是預期的。
+- 第 8 項，imp-app 套用 run 261120.22 的 3 項，都照建議，都不改變行為；問了 6 個問題：4.1 glossary 的 **components** 改成 c4 skill 畫進 `docs/c4/` 的那些，不再指名 gen-rsdc-app；4.2 Step 3 改成沒有 C4 model 的 app dir 從它的 **components** 開始擬草稿；6.1 Dataflow 改成 `S3 <--> DRAFT`；CHANGES.md 不記；不再跑下一輪 check-skill；第 4 章的 dsl 草稿子項標 ✅，Status 拿掉它。
+  中文版走 chinese run 261120.37 與 261120.38，parity 0 failure，`--verify` 與 md-style 通過，depends_on 12 項 UNCHANGED。
+- 第 8 項，imp-app 的 check-skill run 261120.22：2 個 issue、1 個 recommendation，都是新的；run 261120.21 的 2.1 與 4.1 都不再出現。
+  4.1 glossary 說 **components** 是 gen-rsdc-app 讓 c4 skill 畫出的那些，但 Step 3 會新增 component、Step 7 也重畫，第一次 doc 之後新增的就不算；4.2 Step 3 那句「從 design pair 指名的 components 開始」成了 45ecacb 加的 glossary 定義的第二份；6.1 `S3 --> DRAFT` 只有一個箭頭，草稿自己編號後 Step 3 先讀已有的草稿，應該是 `S3 <--> DRAFT`，來自 45ecacb。
+  check 1、2、3、5 通過；Skills Dashboard 的 imp-app 從 ❌ 2 · 0 變成 ❌ 2 · 1。
+- 第 8 項，imp-app 套用 run 261120.21 的 2 項與 2 個 checker defect，都照建議；問了 6 個問題：2.1 `step_0.yaml` 只多存 `{python}`；4.1 glossary 的 **component** 加一句，沒有 C4 model 的 app dir 的 components 是 design pair 指名的那些；草稿的 `{K}` 改成自己編號，比已有的最大多 1，推翻先前「跟拋棄式副本相同」的選擇；README pair 的 When the Skill Is Changed 對 c4 skill 補上 Step 3；CHANGES.md 併進 dsl 草稿那則；再跑一輪 check-skill。
+  中文版走 chinese run 261120.35 與 261120.36，parity 0 failure，`--verify` 與 md-style 通過，depends_on 12 項 UNCHANGED。
+- 第 8 項，imp-app 的 check-skill run 261120.21：2 個 issue，都是新的：2.1 `step_0.yaml` 沒存 `{python}`，接續的 `run step N` 執行 script 時沒有值，與 imp-home 的 6.1 同一種缺口，不是 5dfec0c 帶進來的；4.1 沒有 C4 model 時，Step 3 用 **components** 指 design pair 指名的部件，但 glossary 把 component 綁在 C4 model 上，來自 5dfec0c。
+  check 1、3、5、6 通過；Skills Dashboard 的 imp-app 從 ✅ 0 · 0 變成 ❌ 2 · 0。
+  checker defect 裡有一項是真的漏洞：`dsl-draft-{K}` 借用拋棄式副本的 `{K}`，但草稿先寫，一輪寫了草稿、還沒做副本就停下時，下一次 update 會拿到同一個 `{K}` 覆寫草稿，與「沒有一份會被寫兩次」相衝突；README 的 When the Skill Is Changed 對 c4 skill 也只寫 Step 7。
+- 第 8 項，imp-app 的 dsl 草稿 step：問了 8 個問題，都選建議的做法：落點會改 C4 結構時才擬、每次 update 一份 `dsl-draft-{K}/workspace.dsl` 且 `{K}` 跟拋棄式副本相同、從現在的 `docs/c4/workspace.dsl` 複製再改、不停下來等使用者而寫進 MD report、只記在 `step_3.yaml` 的 `dslDraft`、只寫文字不畫圖、README 的 Dataflow 與 Files Each Step Uses 都改、改完跑檢查加一輪 check-skill。
+  SKILL pair 的 Step 3 在定位落點後加一段；glossary 的 Working Dir、MUST FOLLOW 的資料檔清單、`step_3.yaml` 與 Update 摘要跟著改；README pair 加 `DRAFT` 節點、`C4 --> S3` 與 `S3 --> DRAFT` 兩個藍色箭頭並重編 linkStyle，Files Each Step Uses 的 Step 3 多兩行。
+  中文版走 chinese run 261120.33 與 261120.34，parity 0 failure，`--verify` 與 md-style 通過，depends_on 12 項 UNCHANGED；CHANGES.md 記一則。
+- 第 4 章第 8 項補上狀態圖示：問了 5 個問題，第 8 項標 🔄；子項中 `/c4` 與 `--c4` 比對、新做法由 doc 做、imp-home 的 update 跑 c4 標 ✅，前兩項由 [[Task 136.1]] 做；dsl 草稿 step 與待決定的 4 個問題標 ⬜。
+- 第 8 項：問了 6 個問題，更新 Status 與第 4 章：Status 寫出 imp-home 已完成、剩 imp-app 的 dsl 草稿 step、迴圈留下的 4 個問題與驗證；第 8 項註明 [[Task 153]] 已完成、補上迴圈的結果、加一個列出 4 個問題的待決子項；日誌加這個標題，把「使用者決定套用 6.1」移到「迴圈到了 20 輪的上限」之後。
+
 ### 2026-11-19
 
 - 第 8 項，imp-home 的自動迴圈：使用者要跑 check-skill、自動套用、再跑，直到沒有 entry；問了 6 個問題：decision entry 選 best、最多 20 輪、要改 imp-home 以外的檔或改變它的行為或同一項連續兩輪出現時停下、每輪兩個 commit、會影響 Forge 的才記進 CHANGES.md、結束後回報。
@@ -442,7 +491,8 @@ Sub task：
   停下來問使用者的 5 項會改變 imp-home 的行為：1.2 Step 0 新增停下的檢查、1.3 (b) `run step N` 新增停下的條件、5.1 c4 在 macOS 或 Linux 上停下時的處理、5.2 (a) lifecycle record 加 `modelLags`、6.2 (a) setup tool 加 `--mount`。
   使用者在 review page 對這 5 項都選了 best；問了 6 個問題：5.1 與 5.2 合成一句、6.2 在 scratchpad 的暫存 target 驗證、沒有 `modelLags` 就算 `false`、CHANGES.md 併進 imp-home 那一則、README 的 Files Each Step Uses 與 Dataflow 都對過、commit 後繼續迴圈。
   套用：Step 0 先確認 setup tool、`test_hub.js` 與 seed 檔都在，並讀 `modelLags`；`run step N` 的 target 或 command 和上一次執行不同就停下；c4 skill 需要 `structurizr`，它停下時和 Windows 一樣處理並把 `modelLags` 設為 `true`，Step 3 看到 `true` 也重畫，checker 沒有 `[FAIL]` 後改回 `false`，`[WARN]` 略過不算通過；`setup_target.py` 加可重複的 `--mount`，seed entry 已掛載的不再加，在暫存 target 試過：seed 的三個跳過、InvCov 加在後面、不在 registry 的名字被拒絕且不寫任何檔。
-  README pair：Dataflow 加黑色的 `SEEDDOC --> S0` 與 `SEEDMOD --> S0`，舊箭頭顏色不變；Files Each Step Uses 寫出 `--mount`、app registry 與 `modelLags`。中文版走 chinese run 261119.107 與 261119.108，parity 0 failure，`--verify` 與 md-style 通過，depends_on UNCHANGED。
+  README pair：Dataflow 加黑色的 `SEEDDOC --> S0` 與 `SEEDMOD --> S0`，舊箭頭顏色不變；Files Each Step Uses 寫出 `--mount`、app registry 與 `modelLags`。
+  中文版走 chinese run 261119.107 與 261119.108，parity 0 failure，`--verify` 與 md-style 通過，depends_on UNCHANGED。
   第 2 輪 check-skill run 261119.25：4 個 issue、7 個 recommendation，都是新的，run 261119.24 的 13 項都不再出現；Skills Dashboard 從 ❌ 6 · 7 變成 ❌ 4 · 7；其中 6.1 指出上一輪加的 `SEEDDOC --> S0` 與 `SEEDMOD --> S0` 不該畫，因為 Step 0 只確認 skill 自己的檔在不在。
   第 2 輪套用 9 項：1.1 (a) 與 6.3 (a) `step_0.yaml` 存 `modelLags` 與 setup 時的 **seed entry**，Step 3 從它讀回；3.1 (a) description 寫出 model 落後時的 `update` 也重畫，1020 字元；4.1 Step 0 刪掉重述 **registry name** 的一行；4.2 檔案清單用 **setup tool**；4.3 英文檔按鈕的目的地改稱 destination；4.4 Departures table 用 seed documents；6.1 刪掉上一輪加的 `SEEDDOC --> S0` 與 `SEEDMOD --> S0`；6.2 `CK0 --> S4` 改成藍色，其餘箭頭顏色不變；中文版走 chinese run 261119.111 與 261119.112，parity 0 failure，`--verify` 與 md-style 通過，depends_on UNCHANGED，CHANGES.md 不記。
   停下來問使用者的 2 項會改變 imp-home 的行為：4.5 (a) 閘門在沒有 **lifecycle record** 時拒絕 update、test 與 run；5.1 `gen` 在沒有設 `true` 時把 `modelLags` 寫成 `false`。
@@ -468,9 +518,35 @@ Sub task：
   第 8 輪套用 6.1，不改變行為：Dataflow 加 `FRAME --> S3`（藍色，第 38 支，之後各加 1），圖例說 Step 3 只把 target frame 連同整個 target 複製進 `target-copy/`；chinese run 261120.17，parity 起初報 1 個 failure（中文版把 target-copy/ 放進 code span，英文沒有），隨即改成一致後 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
   停下來問使用者的 1 項連續兩輪出現：4.1 **owner skill** 的 glossary 定義與 MUST FOLLOW 仍說由 registry 記載。
   使用者選 4.1 (a)：glossary 的 **owner skill** 是一個 **mount** 或一筆 **app registry** 條目的 `skill`，MUST FOLLOW 說「指名那個 **owner skill**」；grep 過整個 skill，其餘說 owner skill 來源的行都已一致；使用者也要一併修 README 的 Files Each Step Uses：Step 3 的 /c4 加上 modelLags 為 true 的條件、target-copy/ 是整個 target 的拋棄式副本（含 target frame），Step 4 讀 Home-RSDC.md 與 Wireframe.md；都不改變行為；chinese run 261120.18 與 261120.19，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 9 輪 check-skill run 261120.9：2 個 issue，0 個 recommendation，都是新的；261120.8 的 2 項都不再出現；Skills Dashboard 從 ❌ 2 · 0 變成 ❌ 2 · 0；check 1、2、3、5、6 通過。
+  第 9 輪套用 2 項，都不改變行為：4.1 刪掉 glossary 的 **seed documents** 重述兩份設計文件範圍的一行；4.2 刪掉 glossary 的 **test** 與 **run** 重述 Step 4 分別的兩行；chinese run 261120.20，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 10 輪 check-skill run 261120.10：2 個 issue，都是 261120.9 的連續兩輪出現：4.1 glossary 的 **test** 仍寫「兩半都做」，4.2 MUST FOLLOW 的 Obey 行仍說 target documents 管「hub 做什麼、頁面承載什麼」，那次的 fix 都漏列這一行；Skills Dashboard 仍是 ❌ 2 · 0；check 1、2、3、5、6 通過；停下來問使用者。
+  使用者選 4.1 (a) 與 4.2 (a)，也要改中文版的「兩者」：glossary 的 **test** 是「提供 target、檢查它、接著像讀者那樣讀它的 command」；MUST FOLLOW 的 Obey 行說 hub 與它的頁面的一切遵守 **target documents**；中文版 **seed documents** 的「兩者」改成「它們」；grep 過整個 skill，Step 2 說 §2.8 內容的那一行不是重述分法，不改；都不改變行為；chinese run 261120.21，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 11 輪 check-skill run 261120.11：3 個 issue、1 個 recommendation，都是新的；261120.10 的 2 項都不再出現，但 4.1 是 261120.10 4.1 (a) 讓 MUST FOLLOW 那一行成了 **test** 定義的第二份；Skills Dashboard 從 ❌ 2 · 0 變成 ❌ 3 · 1；check 1、2、5、6 通過。
+  第 11 輪套用 4 項，都不改變行為：3.1 description 說 `test` 提供、檢查並閱讀 hub，「in a target the prompt names」縮成「in a named target」，仍是 1023 字元；4.1 刪掉 MUST FOLLOW 重述 **test** 與 **run** 定義的一行；4.2 (a) glossary 的 **lifecycle record** 說 `history` 列出每一個記下自己的 command，MUST FOLLOW 的標題改成「每一個改動了 target 的 command」；4.3 (a) glossary 的 **setup**、**gen**、**update** 只說作用在什麼、產出什麼，**gen** 補上 **target model**；chinese run 261120.22，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 12 輪 check-skill run 261120.12：1 個 issue，是新的；261120.11 的 4 項都不再出現；Skills Dashboard 從 ❌ 3 · 1 變成 ❌ 1 · 0；check 1、2、3、5、6 通過。
+  第 12 輪套用 4.1 (a)，不改變行為：glossary 的 **lifecycle** 只說它是改動 target 的 command 的順序 `setup` → `gen` → `update`，單向與閘門的規則只留在 MUST FOLLOW 與 Step 0；Step 0 的停下改成「列出這五個」；chinese run 261120.23，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 13 輪 check-skill run 261120.13：1 個 issue，是新的；261120.12 的 4.1 不再出現，但它的 fix 漏了 README 的 When the Skill Is Changed 那一行，它要每個 command「依 lifecycle 的順序」各跑一次，而 test 與 run 已不在 lifecycle 裡；Skills Dashboard 仍是 ❌ 1 · 0；check 1、2、3、5、6 通過。
+  第 13 輪套用 4.1 (a)，並補上上一輪漏改的 README，都不改變行為：glossary 的 **gen** 刪掉「它要跑幾次就跑幾次」一行，**update** 去掉同一句，次數與關閉的規則只留在 MUST FOLLOW 與閘門；README 的 When the Skill Is Changed 改成每個 command 一次，setup、gen 與 update 依 lifecycle 的順序，接著 test 與 run；chinese run 261120.24 與 261120.25，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 14 輪 check-skill run 261120.14：2 個 issue，都是新的；261120.13 的 4.1 不再出現；4.2 的兩份 **mount prefix** 定義是 261120.7 的 4.1 的 fix 造出來的；Skills Dashboard 從 ❌ 1 · 0 變成 ❌ 2 · 0；check 1、2、3、5、6 通過。
+  第 14 輪套用 2 項，都不改變行為：4.1 刪掉 glossary 的 **command** 重述 step 路由的一行；4.2 **mount** 只說 `href` 是 hub 自己 origin 上的路徑，**mount prefix** 的定義只留它自己的條目；chinese run 261120.26，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 15 輪 check-skill run 261120.15：3 個 issue，都是新的，都是 step 在 term 後面重述它的 glossary 定義：Step 0 的 **seed entry**、Step 1 的 **target frame**、Step 0 解析清單的四個 term；261120.14 的 2 項不再出現；Skills Dashboard 從 ❌ 2 · 0 變成 ❌ 3 · 0；check 1、2、3、5、6 通過。
+  第 15 輪套用 3 項，都不改變行為：4.1 Step 0 說「解析 **hub name** 的 **seed entry**」；4.2 Step 1 只說它寫出的 **lifecycle record** 帶著 **phase** `setup`；4.3 (a) Step 0 的解析清單只留 glossary 沒有的規則，位置與定義只在 glossary；chinese run 261120.27，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 16 輪 check-skill run 261120.16：2 個 issue，都是新的；4.2 是 261120.15 4.3 留著不改的兩行；Skills Dashboard 從 ❌ 3 · 0 變成 ❌ 2 · 0；check 1、2、3、5、6 通過。
+  第 16 輪套用 2 項，都不改變行為：4.1 MUST FOLLOW 說 setup tool 從 **seed entry** 寫出 **target frame**；4.2 (b) MUST FOLLOW 刪掉「第三行上單獨的 `run` 是 command」的子句，Step 0 刪掉重述它的一行；chinese run 261120.28，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 17 輪 check-skill run 261120.17：4 個 issue，都是新的，仍是 step 或 MUST FOLLOW 重述 glossary 的定義；4.4 落在 261120.16 4.1 改過的同一行，是那個 fix 只寫了一半；Skills Dashboard 從 ❌ 2 · 0 變成 ❌ 4 · 0；check 1、2、3、5、6 通過。
+  第 17 輪套用 4 項，都不改變行為：4.1 Step 3 說 `mounts:` change request 套用到 **link list**；4.2 Step 0 說不是 **registry name** 的名稱是一次停下；4.3 Step 0 解析清單只說「選填的 **`run step N`**」；4.4 (c) MUST FOLLOW 說 setup tool 重新寫出 **target frame**，不寫來源；chinese run 261120.29，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 18 輪 check-skill run 261120.18：2 個 issue、1 個 recommendation，都是新的；4.3 是 261120.17 4.2 改成 **registry name** 後才看出的：glossary 說 **mount source** 就是 registry name，但三處處理不在 registry 裡的 mount source；Skills Dashboard 從 ❌ 4 · 0 變成 ❌ 2 · 1；check 1、2、3、5、6 通過。
+  第 18 輪套用 3 項，都不改變行為：4.1 Step 0 解析清單只說 **mount sources** 選填、以逗號分隔；4.2 Step 0 改用 **configs of other skills**；4.3 (a) glossary 的 **mount source** 改成「`mounts:` 那一行上的一個名稱」，「必須是 registry name」只留在 MUST FOLLOW 與 Step 0；chinese run 261120.30，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 19 輪 check-skill run 261120.19：3 個 issue，都是新的：4.1 glossary 的 **link entry** 重述 §2.8 的順序規則；6.1 Step 1 與 6.2 Step 4 用到卻沒從 `step_0.yaml` 讀回的項目；Skills Dashboard 從 ❌ 2 · 1 變成 ❌ 3 · 0；check 1、2、3、5 通過。
+  第 19 輪套用 3 項，都不改變行為：4.1 glossary 的 **link entry** 說頁面把它放在哪裡由 **target documents** 說；6.1 Step 1 從 `step_0.yaml` 讀回每一個 **mount source**；6.2 Step 4 讀回 **command**、**phase**、port 與它是否被佔用、Node 版本；chinese run 261120.31，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED；CHANGES.md 不記。
+  第 20 輪 check-skill run 261120.20：1 個 issue，是新的：6.1 `step_0.yaml` 沒存 `{python}`、`vaultName` 與 `skillGroups.common`，接續的 `run step 1` 或 `run step 3` 找不到這些 placeholder 的值；修法讓 `step_0.yaml` 多存三個值，會改變 imp-home 的行為；Skills Dashboard 從 ❌ 3 · 0 變成 ❌ 1 · 0；check 1、2、3、4、5 通過。
+  迴圈到了 20 輪的上限，停在 6.1，等使用者決定。
+  使用者決定套用 6.1：`step_0.yaml` 多存解析出來的 `{python}`、`vaultName` 與 `skillGroups.common`，這會改變行為，但只多存資料；README 與 CHANGES.md 都不改，不跑第 21 輪，迴圈留下的 4 個問題（Step 3 前後矛盾、MUST FOLLOW 的「不留下任何東西在跑」、port 做法不一致、twin 錯字）這次不動；chinese run 261120.32，parity 0 failure，md-style 通過，`--verify` 0 failure，depends_on UNCHANGED。
 - 第 8 項，imp-home 的 check-skill run 261119.23：8 個 issue、8 個 recommendation，使用者在 review page 選了 16 項；5.5 選 (c)。
   問了 6 個問題，決定 MUST FOLLOW 補一句 target model 的例外、改掉 twin 漏翻的「Example:」、4.3、5.1 與 5.3 依序疊在 checker 那幾行、CHANGES.md 併進 imp-home 那一則、一個 commit。
-  SKILL pair 套用 16 項：description 1020 字元；Windows 上 `gen` 與 `update` 不重畫 target model；`run step N` 照 template 接續；glossary 拿掉重述 MUST FOLLOW 與 step 的規則；指令裡的 `{Working Dir}` 改成 `checkpoints/imp-home/{yymmdd}.{N}`。config.yaml 的六個 `appDir` 改用 `/`，`setup_target.py` 也換 `\`；`test_hub.js` 的相對 hub 目錄從 workspace 根目錄讀，從 /tmp 跑通過 26 項；README pair 改 Step 3 的粗體句。
+  SKILL pair 套用 16 項：description 1020 字元；Windows 上 `gen` 與 `update` 不重畫 target model；`run step N` 照 template 接續；glossary 拿掉重述 MUST FOLLOW 與 step 的規則；指令裡的 `{Working Dir}` 改成 `checkpoints/imp-home/{yymmdd}.{N}`。
+  config.yaml 的六個 `appDir` 改用 `/`，`setup_target.py` 也換 `\`；`test_hub.js` 的相對 hub 目錄從 workspace 根目錄讀，從 /tmp 跑通過 26 項；README pair 改 Step 3 的粗體句。
   中文版走 chinese run 261119.104 與 261119.105，parity 0 failure，`--verify` 與 md-style 通過，depends_on 10 項 UNCHANGED；CHANGES.md 的 imp-home 那一則加兩句。
 - 第 8 項，imp-home：問了 7 個問題，決定 dsl 草稿放進 imp-app 的 update 決定落點時、imp-home 照 gen 的寫法只在結構改變時跑 c4、imp-home 不改成 doc 的做法、imp-app 等 [[Task 153]] commit 之後再改、驗證留到之後。
   imp-home 的 Step 3 改完程式後，結構改變時跑 c4 skill、重新嵌圖、以 `check_rsdc.py --c4 --work-dir` 比對；CONFIGURATION 加上 **RSDC Checker**，description 與 MUST FOLLOW 的 Structurizr local 例外也涵蓋 update；README 的 Dataflow 加 `S3 <--> TMODEL`，header quote 記錄 `check_rsdc.py`；中文版走 chinese run 261119.100 與 261119.101；CHANGES.md 記一則。

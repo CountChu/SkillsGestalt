@@ -57,10 +57,10 @@ Task 14 的第 2 期（在新位置做 template 對齊）已由 Task 12 做完�
 
 ### 收集的資料
 
-**[[Task 10]] 第 2 點已做的（2026-10-11）**：gen-rsdc-app 的 Step 1（EN 與 tw）已規定在 design pair 的檔頭連到 `> [[RSDC-App-tmp]]`，並以 `depends_on.py record … --config config.yaml` 記下，這一項不必再做。
+**[[Task 10]] 第 2 點已做的**：gen-rsdc-app 的 Step 1（EN 與 tw）已規定在 design pair 的檔頭連到 `> [[RSDC-App-tmp]]`，並以 `depends_on.py record … --config config.yaml` 記下，這一項不必再做。
 `check_rsdc.py` 也已改成從檔頭讀出 template：第 3 點執行 RSDC Checker 時，連到 template 的 app RSDC 不必再指定 `--template`；而檢查英文 RSDC 時，沒有連到 template 會判 FAIL。
 
-**做了什麼**（2026-10-11）：
+**做了什麼**：
 
 1. gen-rsdc-app（EN 與 tw）寫 design pair 的規則加上例外：標 Optional 而 app 沒有內容的那一節省略，之後各節依序遞補編號。
 2. 「acceptance」改名為 **verification obligation**：4.5 Verification Obligations 的一列，每個 component 至少出現在一列，尚未證明的標 *not verified*。
@@ -153,6 +153,17 @@ Task 14 的第 2 期（在新位置做 template 對齊）已由 Task 12 做完�
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-11 三項都做完（見下方「做了什麼」）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 2 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

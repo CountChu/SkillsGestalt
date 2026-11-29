@@ -1,10 +1,10 @@
 # Markdown style
 
-> [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ASD-STE100_ISSUE9.pdf]]  `2026-11-29`  `d1f4ea9e7cd6`
+> [[ste-custom]]  `2026-11-29`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：abbreviation、app、backslash、block、block quote、body、bold、bracket、bullet、cell、character、chat export、citation、clause、closing bracket、colon、column、command、comma、configuration、context、decode、definition、delimiter、description、design document、diagram、digit、directory、directory tree、document、dollar sign、dynamic token、ellipsis、escape、export、extractor、fence、fenced block、fenced code block、field、file、formula、frontmatter、git、guard、handler、hard break、heading、history、idempotent-only mode、identifier、indent、inline code、inline math、key、LaTeX、line、list、marker、math、module、no-op、non-breaking space、note、page、paragraph、paste、path、pattern、prefix、preformatted block、proper name、prose、punctuation、quotation、quote、raw mode、raw paste、reformat、renderer、repository、script、section、semicolon、sentence、skill、span、spelling、string、style、subscript、table、text、thousands separator、title、token、transform、twin、unescape、unordered list、version、whitespace、word、word character、writer、year。
+> 技術用字：abbreviation、backslash、block quote、body、bold、bullet、chat export、clause、closing bracket、colon、comma、context、decode、delimiter、description、digit、directory tree、dollar sign、dynamic token、ellipsis、escape、extractor、fenced block、fenced code block、formula、hard break、history、idempotent-only mode、indent、inline math、LaTeX、marker、math、no-op、non-breaking space、preformatted block、proper name、punctuation、quotation、raw mode、raw paste、reformat、renderer、semicolon、span、subscript、thousands separator、transform、unescape、unordered list、whitespace、word character、year、staged、tree。
 
 在這個 repository 中建立或改動 Markdown 檔案時，遵守這些規則：
 
@@ -149,6 +149,50 @@
     它只改動換行，以及換行周圍的空格。
     它把兩行接在一起時，不在兩個 CJK 字元之間放空格。
     因此，第二次執行是 no-op。
+
+## Checks of check_md_style.py
+
+`{skillGroups.common}/scripts/` 中的 `check_md_style.py` 是上面這些規則的 rule script，本節給出它的檢查。
+pre-commit hook 的規則 14 對每一份暫存的 Markdown 檔執行它。
+改了一項檢查或 script 之後，執行 `test_check_md_style.py`。
+
+```
+python check_md_style.py FILE...
+python check_md_style.py --index
+python check_md_style.py --all
+```
+
+script 不改任何檔，也不檢查 `skill-groups/external/` 與 `skill-groups/archived/` 裡的檔。
+FAIL 讓 exit status 成為 1，WARN 不改它。
+
+1. **reformat_md.py 在 clean mode 下不改這份檔。**
+   - **原因**：clean mode 讓每一行一句、拿掉 hard break，並寫成 Obsidian math。
+   - **結果**：FAIL。
+     修法是 `python reformat_md.py --mode clean FILE`，一對檔加上 `--twin`。
+   - **對**：`One sentence.` 與 `Two sentences.` 分在兩行。
+   - **錯**：「對」的兩句在同一行。
+   - **訊息**：`[FAIL] rule 1: a.md - reformat_md.py --mode clean changes the lines 3: one sentence on each line, no hard break, Obsidian math; run reformat_md.py --mode clean on the file`。
+2. **無序清單的項目以 `-` 開頭。**
+   - **結果**：FAIL；fenced block 裡的行不算：script 不檢查那些行。
+   - **訊息**：`[FAIL] rule 2: a.md:3 - an unordered list item starts with *: write - in its place`。
+3. **heading 的文字外面沒有 `**`，也沒有跳脫的編號。**
+   - **結果**：FAIL。
+   - **訊息**：`[FAIL] rule 3: a.md:3 - a heading has ** around its text or an escaped number, as 1\.: remove the ** and write 1. name`。
+4. **匯出檔的原樣貼上沒有 citation marker。**
+   - **原因**：citation marker 指向這份筆記沒有包含的文件。
+   - **例外**：script 只檢查讀起來像原樣貼上的檔。
+     寫出來的檔在子句結尾的數字看起來一樣，例如 `Run step 3`。
+   - **結果**：FAIL。
+5. **反斜線只跳脫需要跳脫的字元。**
+   - **例外**：inline code，以及 renderer 會把單獨的 `#` 讀成 tag 或 heading 時的 `\#`。
+   - **結果**：WARN，因為跳脫可能是必要的。
+6. **directory tree 或其他預排格式的區塊放在 fenced code block 裡。**
+   - **結果**：WARN，因為一行可能與 tree 相似卻不是。
+7. **twin 與它的英文檔的句子一對一。**
+   - **原因**：twin 與它的英文檔保持逐行對齊，`check_reformat.py --twin` 逐個區塊比對它們。
+   - **例外**：有 frontmatter 的檔，例如 `SKILL.md`，因為它的 twin 保持的是 heading，不是逐行。
+   - **結果**：FAIL。
+   - **訊息**：`[FAIL] rule 7: a.md and a-tw.md - the twin does not keep the sentences of its English file one for one: correct the twin through the chinese skill`。
 
 ## Rules checked elsewhere
 

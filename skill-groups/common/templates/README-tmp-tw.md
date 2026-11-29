@@ -9,10 +9,10 @@
 > [README-tmp.md]({COMMON_PATH}/templates/README-tmp.md)
 > [chinese/SKILL.md]({COMMON_PATH}/skills/chinese/SKILL.md)
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agent、black、blue、box、canonical skill invocation、content、cylinder、data file、diagram、document、dotted arrow、double-edged box、external input、file、flag、format、header、header quote、heading、hexagon、line、link、MD report、model、notation、one-run data、parallelogram、parse、path、record、run record、script、section、skill、step file、two-headed arrow、user、workflow、Working Dir、writer。
+> 技術用字：black、blue、box、cylinder、dotted arrow、double-edged box、external input、flag、hexagon、model、notation、one-run data、parallelogram、run record、step file、two-headed arrow。
 
 這份 README.md 說明 {SKILL_NAME} skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。
@@ -25,6 +25,25 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md]({COMMON_PATH}/rules/skil
 
 圖中的路徑都用簡寫：`{SKILL_NAME}/` 指 `{SKILL_DIR}/`，`common/` 指 `{COMMON_DIR}/`。
 {MORE_PATH_ABBREVIATIONS}
+
+# Overview
+
+{WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | {STEP_0_DOES} | config.yaml | step file：step_0.yaml |
+| Step 1 - {STEP_1_TITLE} | {STEP_1_DOES} | {STEP_1_READS} | {STEP_1_WRITES} |
+| Step 2 - {STEP_2_TITLE} | {STEP_2_DOES} | {STEP_2_READS} | {STEP_2_WRITES} |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `{SKILL_FILE}` —— {WHAT_THE_FILE_IS_FOR}
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -79,7 +98,7 @@ flowchart TB
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   這些 record 是每個 step 的 step 檔，以及 MD report 中每個 step 的一節。
   Working Dir 中的每個資料檔也是 record。
-  每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record。
+  每個 step 也把它的時間與 AI model 加進 run record，圖中不畫這個 record。
   圓角方框是 step。
 - 雙邊框是執行 RSDC 系統程式的 step。
   那個程式讀寫的資料，由那個系統的 RSDC 寫出。
@@ -176,8 +195,7 @@ outputs already written
 
 改動之後，做適用於它的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md 各執行一次 `check_parity.py`：兩次檢查都沒有 `[FAIL]` 行。
-- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `run_skill_checks.py {SKILL_NAME}`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill {SKILL_NAME}`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - {SKILL_REGRESSION_CHECK}
 

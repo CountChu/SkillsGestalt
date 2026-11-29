@@ -19,12 +19,20 @@ as well: the page shows the asterisks, and no structural comparison notices.
 
 So is English set against a Chinese character with no space between them, and a space between two
 Chinese characters. An inline-code span and a placeholder token count as English; a full-width
-punctuation mark needs no space on either side.
+punctuation mark needs no space on either side. So is a half-width , ; : ? or ! against a Chinese
+character, outside a table row, where the twin uses the full-width mark; and a prose line that ends
+in a Chinese character while the next line of the same paragraph starts with one, since a line break
+between two Chinese characters shows as a space in some renderers.
+
+In a twin with a frontmatter, the description is a folded block, "description: >-": a failure when it
+is written otherwise, unless it is a template's placeholder.
 
 Every section holds the same inline-code spans and the same section citations as the source's - a
 translation copies both unchanged, so one missing, or one the twin alone has, was lost or translated.
-They are read paragraph by paragraph, so a span the source wraps over two lines is still one span, and
-compared as sets: Chinese often repeats a name where English says "which", and a repeat loses nothing.
+They are read paragraph by paragraph, so a span the source wraps over two lines is still one span. Spans
+are counted one way: the twin has each span at least as many times as the source, since Chinese often
+repeats a name where English says "which", and a repeat loses nothing; a span the source gives twice and
+the twin once was lost. Citations are compared as sets.
 A citation is §2.3; in a file filled from a template, whose sections are numbered, a bare 2.3 is one
 too. The pairing line is left out, and a span naming the twin in the source matches one naming the
 source in the twin, since each file names the other.
@@ -35,18 +43,28 @@ template is worded in the twin as the template's twin words it, and each one wor
 warning. A template that cannot be used - not found, without a twin, or not line for line with its
 twin - is a warning as well, since then no line was checked.
 
+An STE file lists its technical words on a "> Technical words:" line, and its twin on a "> 技術用字：" line;
+the first such line outside a fence is the one compared. The twin copies the list: the same words, in the
+same order and the same case, separated by 、 and closed with 。. A word only one side has, a line only one
+side has, or a 技術用字 line without its closing 。 is a failure, since no check of the twin's own prose
+finds it: the twin does not go through the STE check.
+
 A placeholder in the retired form, ___UPPER_SNAKE___, is a failure in either file, wherever it stands:
 Markdown shows it in bold italics instead of as written. The failure names the script that converts
 it to {UPPER_SNAKE} in the file and its twin, common/scripts/placeholders.py.
+
+A relative path is read from the workspace root: the nearest directory, from the current directory up,
+whose config.yaml has skillGroups. A \\ and a / are both read as a separator.
 """
 
 import argparse
+from collections import Counter
 import io
 import re
 import sys
 import unicodedata
 
-from scan_md import (CODE_SPAN_RE, HEADING_RE, LINK_RE, OLD_RE, PLACEHOLDERS_PY, TOKEN_RE, WIKILINK_RE, fence_spans, first_link,
+from scan_md import (CODE_SPAN_RE, HEADING_RE, LINK_RE, OLD_RE, PLACEHOLDERS_PY, TOKEN_RE, WIKILINK_RE, fence_spans, first_link, from_root,
                      glossary_terms, keep_english, prose_lines, shared_lines, source_pairing_link, split_frontmatter, table_blocks,
                      template_pair, top_end)
 
@@ -60,6 +78,9 @@ HAN = r"㐀-䶿一-鿿"
 # brackets and target.
 GLUED_RE = re.compile(rf"[A-Za-z0-9]\x01*[{HAN}]|[{HAN}]\x01*[A-Za-z0-9]")
 SPACED_RE = re.compile(rf"[{HAN}]\x01* +\x01*[{HAN}]")
+# The technical words of an STE file, and the same list in its twin, which closes it with 。.
+TECH_EN_RE = re.compile(r"^>\s*Technical words\b[^:]*:\s*(.*?)\.?\s*$")
+TECH_TW_RE = re.compile(r"^>\s*技術用字：\s*(.*?)(。?)\s*$")
 # A section citation, §2.3; and a bare section number, 2.3, as a file filled from a template cites its own
 # sections - the RSDC Checker's pattern, which leaves out a decimal, a version and a number in a path.
 SECTION_CITE_RE = re.compile(r"§\s?([1-9])\.(\d+)")
@@ -95,6 +116,17 @@ def links(lines, inside, drop=None):
                 continue
             out.append(target)
     return out
+
+
+def technical_words(lines, inside, pattern, separator):
+    """The line number, the words and the closing mark (the last group, or '') of the first technical-words
+    line outside a fence, or None."""
+    for i, line in enumerate(lines, 1):
+        m = None if i in inside else pattern.match(line)
+        if m:
+            closed = m.group(2) if m.re.groups > 1 else ""
+            return i, [w.strip() for w in m.group(1).split(separator) if w.strip()], closed
+    return None
 
 
 def fenced_blocks(lines, marks):
@@ -167,29 +199,38 @@ def inline_texts(lines, inside):
 
 
 def per_section(lines, inside, collect, skip=frozenset()):
-    """For each section by position - the preamble first - the set of what `collect` finds in its inline texts;
-    a text opening on a line `skip` names is left out."""
+    """For each section by position - the preamble first - the count of each item that `collect` finds in its
+    inline texts; a text opening on a line `skip` names is left out."""
     section, k = {}, 0
     for i, line in enumerate(lines, 1):
         if i not in inside and re.match(r"^#{1,6} +\S", line):
             k += 1
         section[i] = k
-    out = [set() for _ in range(k + 1)]
+    out = [Counter() for _ in range(k + 1)]
     for start, text in inline_texts(lines, inside):
         if start not in skip:
             out[section[start]].update(collect(text))
     return out
 
 
-def section_drift(en_sets, tw_sets, en_heads, en_name, tw_name):
-    """'heading: en only [...]; tw only [...]' for each section whose sets differ, matched by position. A span
-    naming the twin in the source and the same span naming the source in the twin are one: each names the other."""
+def section_drift(en_sets, tw_sets, en_heads, en_name, tw_name, counted=False):
+    """'heading: en only [...]; tw only [...]' for each section whose items differ, matched by position. A span
+    naming the twin in the source and the same span naming the source in the twin are one: each names the other.
+    With counted, an item the twin has fewer times than the source is 'en only' too, and a repeat in the
+    twin is no difference; without it, the items are compared as sets."""
     names = ["(preamble)"] + [line.strip() for _, line in en_heads]
     out = []
     for k in range(max(len(en_sets), len(tw_sets))):
-        a = en_sets[k] if k < len(en_sets) else set()
-        b = tw_sets[k] if k < len(tw_sets) else set()
-        only_en, only_tw = a - b, b - a
+        a = en_sets[k] if k < len(en_sets) else Counter()
+        b = tw_sets[k] if k < len(tw_sets) else Counter()
+        a, b = Counter(a), Counter(b)
+        for s in list(a):
+            if tw_name in s and s.replace(tw_name, en_name) in b and s.replace(tw_name, en_name) not in a:
+                b[s] += b.pop(s.replace(tw_name, en_name))
+        if counted:
+            only_en, only_tw = {s for s in a if b[s] < a[s]}, {s for s in b if s not in a}
+        else:
+            only_en, only_tw = set(a) - set(b), set(b) - set(a)
         for s in list(only_en):
             swapped = s.replace(tw_name, en_name)
             if tw_name in s and swapped in only_tw:
@@ -318,12 +359,52 @@ def spacing(lines, inside):
     return out
 
 
+HALF_RE = re.compile(rf"[{HAN}]\x01*[,;:?!]|[,;:?!]\x01*[{HAN}]")
+HAN_END_RE = re.compile(rf"[{HAN}]$")
+HAN_START_RE = re.compile(rf"^[{HAN}]")
+
+
+def half_width(lines, inside):
+    """(line number, excerpt) for each prose line, not a table row, where a half-width , ; : ? or ! touches a
+    Chinese character: at most one a line."""
+    out = []
+    for i, line in enumerate(lines, 1):
+        if i in inside or HEADING_RE.match(line) or line.strip().startswith("|"):
+            continue
+        m = HALF_RE.search(as_shown(line))
+        if m:
+            out.append((i, line[max(0, m.start() - 8) : m.end() + 8]))
+    return out
+
+
+def han_breaks(lines, inside, frontmatter):
+    """The number of each prose line that ends in a Chinese character while the next line of the same paragraph
+    starts with one: a list item, a table row, a quote, a heading or a blank line starts a new block."""
+    start = 0
+    if frontmatter:
+        ends = [i for i, line in enumerate(lines) if line.strip() == "---"]
+        start = ends[1] + 2 if len(ends) > 1 else 0
+    out = []
+    for i in range(max(start, 1), len(lines)):
+        a, b = lines[i - 1], lines[i]
+        if i in inside or (i + 1) in inside or not a.strip() or not b.strip():
+            continue
+        if HEADING_RE.match(a) or HEADING_RE.match(b) or LIST_RE.match(b):
+            continue
+        if any(x.strip().startswith(("|", ">")) for x in (a, b)):
+            continue
+        if HAN_END_RE.search(as_shown(a).rstrip()) and HAN_START_RE.search(as_shown(b).strip()):
+            out.append(i)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--en", required=True, help="path to the English source file")
     ap.add_argument("--tw", required=True, help="path to its -tw.md twin")
     ap.add_argument("--keep", help="path to the shared keep-English list; warns about each flagged rendering")
     args = ap.parse_args()
+    args.en, args.tw, args.keep = from_root(args.en), from_root(args.tw), from_root(args.keep)
 
     en_text, en_bom = read(args.en)
     tw_text, tw_bom = read(args.tw)
@@ -353,6 +434,11 @@ def main():
             check("name unchanged", en_fm.get("name") == tw_fm.get("name"), f"{en_fm.get('name')} vs {tw_fm.get('name')}")
             if "description" in en_fm:
                 check("description non-empty", bool(str(tw_fm.get("description", "")).strip()))
+                desc = next((l for l in tw_lines[1:] if l.startswith("description:")), "")
+                folded = desc.split(":", 1)[1].strip() if desc else ""
+                placeholder = bool(TOKEN_RE.fullmatch(folded))
+                check("description is a folded block, description: >-", folded == ">-" or placeholder,
+                      "" if folded == ">-" or placeholder else f"it is written '{desc[:40]}': write it as >- and the text indented below")
 
     en_heads, tw_heads = headings(en_lines, en_inside), headings(tw_lines, tw_inside)
     en_h, tw_h = [l for _, l in en_heads], [l for _, l in tw_heads]
@@ -423,10 +509,11 @@ def main():
         found = [f"§{a}.{b}" for a, b in SECTION_CITE_RE.findall(prose)]
         return found + ([f"{a}.{b}" for a, b in BARE_CITE_RE.findall(prose)] if templated else [])
 
-    for label, collect in (("inline-code spans", spans), ("section citations", citations)):
+    for label, collect, counted in (("inline-code spans, each at least as often as in the source", spans, True),
+                                    ("section citations", citations, False)):
         drift = section_drift(per_section(en_lines, en_inside, collect, en_skip),
                               per_section(tw_lines, tw_inside, collect, tw_skip), en_heads,
-                              file_name(args.en), file_name(args.tw))
+                              file_name(args.en), file_name(args.tw), counted)
         check(f"every section has the same {label}", not drift, f"{len(drift)} section(s) differ" if drift else "")
         for d in drift[:12]:
             print(f"       {d}")
@@ -459,6 +546,28 @@ def main():
     check("every glossary term kept bold as often as in the source", not lost, f"{len(terms)} terms")
     for term, a, b in lost:
         print(f"       **{term}**: en={a} tw={b}")
+
+    en_tech = technical_words(en_lines, en_inside, TECH_EN_RE, ",")
+    tw_tech = technical_words(tw_lines, tw_inside, TECH_TW_RE, "、")
+    if en_tech or tw_tech:
+        if en_tech and tw_tech:
+            same = en_tech[1] == tw_tech[1] and tw_tech[2] == "。"
+            only_en = [w for w in en_tech[1] if w not in tw_tech[1]]
+            only_tw = [w for w in tw_tech[1] if w not in en_tech[1]]
+            detail = f"en L{en_tech[0]} {len(en_tech[1])} words, tw L{tw_tech[0]} {len(tw_tech[1])} words"
+            if tw_tech[2] != "。":
+                detail += " - the 技術用字 line must close with 。"
+            elif not same and not only_en and not only_tw:
+                detail += " - the same words in a different order or case"
+        else:
+            same, only_en, only_tw = False, [], []
+            detail = (f"en L{en_tech[0]} has a Technical words line, and tw has no 技術用字 line" if en_tech else
+                      f"tw L{tw_tech[0]} has a 技術用字 line, and en has no Technical words line")
+        check("the 技術用字 line lists the Technical words, in order", same, detail)
+        if only_en:
+            print(f"       only en: {', '.join(only_en)}")
+        if only_tw:
+            print(f"       only tw: {', '.join(only_tw)}")
 
     if line_for_line:
         check("line for line: the same line count", len(en_lines) == len(tw_lines), f"{len(en_lines)} vs {len(tw_lines)}")
@@ -504,6 +613,15 @@ def main():
     for i, excerpt, wrong in spacing(tw_lines, tw_inside):
         warnings.append(f"spacing at L{i}")
         print(f"[WARN] L{i}: '{excerpt}' - {wrong}")
+
+    for i, excerpt in half_width(tw_lines, tw_inside):
+        warnings.append(f"punctuation at L{i}")
+        print(f"[WARN] L{i}: '{excerpt}' - a half-width mark against a Chinese character: write the full-width mark")
+
+    for i in han_breaks(tw_lines, tw_inside, tw_fm is not None):
+        warnings.append(f"line break at L{i}")
+        print(f"[WARN] L{i}: the line ends in a Chinese character and the next line of the paragraph starts with one "
+              "- end the line at a full-width mark, or join the two lines")
 
     # a line the source takes unchanged from its template is worded as the template's twin words it
     if line_for_line:

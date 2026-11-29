@@ -131,7 +131,10 @@ header quote 是標題下第一段 `>` 依賴行：草稿與中文版都照抄�
 - 建立
   - 建立：決定版本寫在 header quote 的第一行，中文版照抄，範本也加上自己的版本，工具與 skill 一次改好。
 - 做完
-  - 做完：三支工具、五對文件、四個 skill 的文件都改好，重記 16 份。檢查：RSDC-Standard 的 `check_ste.py --ste` PASS，警告和之前相同；tw-keep-english 的 Step 3 PASS；兩份範本的 `check_rsdc.py --standard` PASS，InvCov 與 StopPriceChecker 的 `--rsdc` 也 PASS。asd-ste 的 README 列出的檢查：`1710643` 與 `ed0076e` 兩組 DFD 的 `check_ste.py` 結果都和 README 說的一樣，DFD.md 的 `--ste` PASS，`draft.py` 的 paths、replace（另外在有 Version 行的 tw-keep-english 副本上也跑過，Version 行留在 header quote）、dependents 都正常；完整跑一次 Step 0 到 6、`make_review.py` 與 `review_server.js` 的測試沒有跑，因為這次沒改它們。九對中英對照 `check_parity.py` 0 failure，警告和改之前相同，`diff_md.py --verify` 都 PASS；`depends_on.py check` 都是 UNCHANGED；`scan_md_deps.py` 沒有 malformed 或 misplaced；check-skill 掃 asd-ste，header quote 都是 UNCHANGED。
+  - 做完：三支工具、五對文件、四個 skill 的文件都改好，重記 16 份。
+    檢查：RSDC-Standard 的 `check_ste.py --ste` PASS，警告和之前相同；tw-keep-english 的 Step 3 PASS；兩份範本的 `check_rsdc.py --standard` PASS，InvCov 與 StopPriceChecker 的 `--rsdc` 也 PASS。
+    asd-ste 的 README 列出的檢查：`1710643` 與 `ed0076e` 兩組 DFD 的 `check_ste.py` 結果都和 README 說的一樣，DFD.md 的 `--ste` PASS，`draft.py` 的 paths、replace（另外在有 Version 行的 tw-keep-english 副本上也跑過，Version 行留在 header quote）、dependents 都正常；完整跑一次 Step 0 到 6、`make_review.py` 與 `review_server.js` 的測試沒有跑，因為這次沒改它們。
+    九對中英對照 `check_parity.py` 0 failure，警告和改之前相同，`diff_md.py --verify` 都 PASS；`depends_on.py check` 都是 UNCHANGED；`scan_md_deps.py` 沒有 malformed 或 misplaced；check-skill 掃 asd-ste，header quote 都是 UNCHANGED。
 
 #### 當天成果
 

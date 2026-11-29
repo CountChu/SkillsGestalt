@@ -61,7 +61,7 @@ Task 14 擔心的「逐行對齊」chinese 已經做到，不必等這一項；�
 
 `check_parity.py` 新的檢查在既有 twin 找到的缺陷，9 份當天修好，3 份交給 Task 18 與 Task 14 第 3 期（見第 4 點最後一項）。
 
-**原本列的四個缺口，現況**：
+**表 1：原本列的四個缺口與現況**
 
 | 缺口 | 現況 |
 |---|---|
@@ -71,18 +71,18 @@ Task 14 擔心的「逐行對齊」chinese 已經做到，不必等這一項；�
 | 跑成對檢查 | 已解決（第 4 點，2026-10-11）：`check_rsdc.py --tw` 有、`check_parity.py` 沒有的檢查已搬進 `check_parity.py`——每一節的 inline code 與章節引用，以及 Terms 節的 glossary term——chinese 寫完 twin 就在自己的 Step 3 檢查到，不必另外有人執行 `--tw`；過渡期間 gen-rsdc-app 照 Task 17 第 3 項自己執行 RSDC Checker。app 的 RSDC 已由 Task 12 與第 2 點解決：Checker 讀得了 App template，並從檔頭讀出 template。 |
 
 **兩份 template 已對齊（Task 12，2026-10-10 完成）**：兩份 template 已逐節對齊（甲類 17 項、乙類 5 項）。
-共用句子的措辭仍來自兩份 template 各自的 twin：App template 約 85 句、Skill-System template 約 59 句，兩份都有的 23 句在兩份 twin 裡寫法相同（2026-10-11 查）。
+共用句子的措辭仍來自兩份 template 各自的 twin：App template 約 85 句、Skill-System template 約 59 句，兩份都有的 23 句在兩份 twin 裡寫法相同。
 所以 chinese 仍要知道一份 RSDC 用的是哪一份 template，這就是第 2 點的檔頭紀錄要解決的事。
 
 **同一批檔案**：chinese 的 `SKILL.md`、tw 與 `check_parity.py` 上，Task 13 的那一列已完成，標題規則也已落地（commit `78934c2`）；剩下的是這一項的第 2 點（照抄 template twin 的寫法、對沒照抄的發 WARN）與第 4 點。
 
-**進度（2026-10-11）**：五點都已完成，Task 10 完成。
+**進度**：五點都已完成，Task 10 完成。
 `check_parity.py` 新的檢查在既有 twin 找到的缺陷，9 份已修，3 份交給 Task 18 與 Task 14 第 3 期。
 原本預期做完第 1 點，chinese 寫出的 Skill-System template RSDC twin 就能通過 `check_rsdc.py --tw` 所有判 FAIL 的檢查，這一點仍未實測，因為還沒有 chinese 寫的這種 twin。
 現有的兩組 RSDC twin 用 `check_rsdc.py --tw` 檢查（2026-10-11；MermaidView 依 Task 18 歸為 App 形狀，改用 App template），各還有一項與標題無關的 FAIL：SkillCompiler-RSDC 的英文檔沒有連到 twin 的那一行，chinese 逐行翻譯不會自己加（Task 18 把它對齊 template、加上 Twin line 之後解決）；MermaidView-RSDC-tw 的 4.1 比英文多了一個 `\s` inline code。
 兩份都已列入 Task 18。
 
-**英文與中文之間的空白（2026-10-10）**：RSDC Checker 原本只對 RSDC twin 檢查「英文緊貼中文」，現在成為 chinese 對所有 twin 的規則：英文詞、數字、inline code 與 placeholder token（例如 `{THE_SYSTEM}`）緊貼中文字時留一個空白，緊貼全形標點時不必留；兩個中文字之間永遠不留空白，中間隔著粗體標記也一樣。
+**英文與中文之間的空白**：RSDC Checker 原本只對 RSDC twin 檢查「英文緊貼中文」，現在成為 chinese 對所有 twin 的規則：英文詞、數字、inline code 與 placeholder token（例如 `{THE_SYSTEM}`）緊貼中文字時留一個空白，緊貼全形標點時不必留；兩個中文字之間永遠不留空白，中間隔著粗體標記也一樣。
 寫在 chinese 的 `SKILL.md` 與 tw（MUST FOLLOW 一條、Step 2 散文一句、Step 3 一則 WARN），`check_parity.py` 對兩種情形各發 WARN（inline code、placeholder token 與連結文字都算英文，粗體標記透明）。
 同時清掉既有 twin 的 41 則警告，只改 twin、不動英文檔：加了 13 個空白（英文緊貼中文：imp-app、imp-home 的 `SKILL-tw.md`、`Home-RSDC-tw.md`、`MermaidView-RSDC-tw.md`），拿掉 46 個空白（多半在中文粗體前後：imp-home 的 `SKILL-tw.md`、`Home-RSDC-tw.md`、`Wireframe-tw.md`，imp-app 的 `SKILL-tw.md`）。
 
@@ -272,6 +272,18 @@ Task 14 擔心的「逐行對齊」chinese 已經做到，不必等這一項；�
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-11 五點都已完成：第 1、2、3 點，第 4 點（成對檢查缺的項目搬進 `check_parity.py`），第 5 點（Task 12 先做，已完成）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

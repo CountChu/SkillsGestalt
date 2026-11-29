@@ -1,12 +1,12 @@
 # c4
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-15`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
 
 This README.md tells about the parts of the c4 skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -20,6 +20,34 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 The paths in the diagrams are short: `c4/` is `skill-groups/common/skills/c4/`, and `common/` is `skill-groups/common/`.
 The Working Dir is `checkpoints/c4/{yymmdd}.{N}/`, and the C4 Dir is the directory that the prompt names after the app, or else `docs/c4/` in the app, or `references/c4/` in a skill.
 The skill runs on macOS and Linux only: `open_viewer.py` uses `ps`, `lsof` and a POSIX session for the server.
+
+# Overview
+
+The c4 skill draws the C4 model of an app from its source code, and never from its RSDC.
+Use it when an app or a skill needs a new or a changed `workspace.dsl`.
+It writes the model in Structurizr DSL, exports its views, and opens them in Structurizr local.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the app and the workspace file | config.yaml, the workspace file | previous.dsl, step_0.yaml |
+| Step 1 - Read the source into a model | reads the source of the app into a model | c4-modeling-rules.md, the source of the app | model.yaml, step_1.yaml |
+| Step 2 - Write the workspace file | writes the model as Structurizr DSL | model.yaml, c4-modeling-rules.md, the workspace file | workspace.dsl, step_2.yaml |
+| Step 3 - Get the deployment | asks for the deployment when no source gives it | step_1.yaml, the workspace file | workspace.dsl, step_3.yaml |
+| Step 4 - Check the workspace file | checks the workspace file against the model | model.yaml, workspace.dsl | workspace.dsl, step_4.yaml |
+| Step 5 - Export the views | exports each view as mermaid | workspace.dsl | the views, step_5.yaml |
+| Step 6 - Open the diagrams | opens the diagrams in Structurizr local | the step files | step_6.yaml |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/check_dsl.py` — the check of the workspace file
+- `scripts/open_viewer.py` — starts Structurizr local and opens the diagrams
+- `scripts/gate.py` — stops a run on a platform other than macOS and Linux
+- `references/c4-modeling-rules.md` — the rules that turn the source into a C4 model
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -115,7 +143,7 @@ How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step, the model file, the previous workspace file, the workspace file, the view files, and the other data files in the Working Dir.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the deployment answer and looks at the diagrams; Structurizr local, which shows the workspace file; and a skill that embeds the view files in an RSDC.
 - A solid arrow moves data, in the direction in which the data moves.
@@ -154,7 +182,9 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**Steps 4 and 6 run a script, Step 5 runs the structurizr command, and Steps 0 to 3 do not**, because reading the source into a model, writing the DSL and asking for the deployment need judgment, and checking the DSL, exporting the views and starting the server do not.
+**Steps 0, 4 and 6 run a script, Step 5 runs the structurizr command, and Steps 1 to 3 do not**, because reading the source into a model, writing the DSL and asking for the deployment need judgment, and checking the platform, checking the DSL, exporting the views and starting the server do not.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
@@ -162,8 +192,10 @@ Step 0 - Warmup
   checks  that these exist:
           c4/scripts/check_dsl.py
           c4/scripts/open_viewer.py
+          c4/scripts/gate.py
           c4/references/c4-modeling-rules.md
-          the operating system, lsof, the structurizr command and the app
+          lsof, the structurizr command and the app
+  runs    gate.py: the platform, as gate.md gives it
   reads   whether the app holds a SKILL.md, and the workspace file when it is there
   writes  the previous workspace file: previous.dsl, a copy of the workspace file
   writes  the step file: step_0.yaml
@@ -239,10 +271,13 @@ c4/SKILL.md
  ├─⇄ c4/scripts/check_dsl.py
  │     what Step 4 says the script does, its arguments, its exit codes and the keys of check.json,
  │     with no_source and diff
+ ├─⇄ c4/scripts/gate.py, gate.md and gate-tw.md
+ │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     └─⇄ c4/scripts/test_gate.py: the cases that examine the script
  ├─⇄ c4/scripts/open_viewer.py
  │     what Step 6 says the script does, its arguments, its port range and the keys of viewer.json
- ├─⇄ the model file
- │     the keys of model.yaml in DEDICATED TERMINOLOGY, which Steps 1 to 4 use
+ ├─ the model file, model.yaml in the Working Dir of a run: its keys are in DEDICATED TERMINOLOGY,
+ │     and Steps 1 to 4 use them, so a key renamed changes those steps
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record and the Working Dir of a run
  └─▶ common/rules/md-style.md: one sentence on each line
@@ -271,8 +306,7 @@ the skills that read the outputs
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for c4-modeling-rules.md with its twin: the three checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py c4`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill c4`: each check shows no problem, or you make a decision about each result.
 - `/c4` on `InvFinSight` of InvestForge: Step 4 gives `validate: OK` and no `no_source`, Step 5 writes one file for each view, and Step 6 gives a URL that shows the views.
   A second run gives no changes.

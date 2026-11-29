@@ -4,7 +4,7 @@
 - 完成——7 個 STE 檔的 37 處 reader 都已改寫，`draft.py recheck` 33 份全部通過。
 
 **Goal**：
-- ste-custom.md 拿掉 reader 之後，照 reader 所指的 role 改寫每個 STE 檔裡的 reader（表 1）。
+- ste-custom.md 拿掉 reader 之後，照 reader 所指的 role 改寫每個 STE 檔裡的 reader（表 2）。
   - 每個檔案改完，`check_ste.py --ste` 沒有 `[FAIL]`，也不再有 reader 的 `[WARN]`。
   - 有 twin 的以 chinese skill 一起改，parity check 沒有 failure。
   - 依賴改過的檔的文件讀過後重新記錄，`depends_on.py check` 為 UNCHANGED。
@@ -25,18 +25,19 @@
 ## 1. 背景
 
 - asd-ste run 261114.2 把 check-rsdc 的 SKILL.md 改寫成 STE 時，reader 在同一份 draft 裡指了兩個不同的 role：Step 3 的 reader 是執行 skill 的 agent，Step 4 的 reader 是讀報告的使用者。
-- 在 RSDC 的情境裡還有第三種：讀設計文件的人。一個字指三個 role，違反 STE 規則 1.11。
+- 在 RSDC 的情境裡還有第三種：讀設計文件的人。
+  一個字指三個 role，違反 STE 規則 1.11。
 - 使用者決定把 reader 從 ste-custom.md 的 Words 表拿掉，放進新的一節「Words Not Approved」，寫明改用哪些詞。
 - 拿掉之後，`check_ste.py` 會把 reader 當成 Issue 9 不核准的字，在每個用到它的 STE 檔報 `[WARN]`；這是警告，不是 `[FAIL]`，所以 `draft.py recheck` 仍會通過，但每個 STE 檔都該改寫。
 
 ## 2. 結論
 
 - ste-custom.md 的 Words Not Approved 多了一種寫法：人或 agent 都可能讀的文件，寫 the person or the agent that reads the document。
-- 表 1 的 7 個檔案都改寫了，每個檔案一個 commit；有 twin 的一起改，依賴它們的文件都重新記錄。
+- 表 2 的 7 個檔案都改寫了，每個檔案一個 commit；有 twin 的一起改，依賴它們的文件都重新記錄。
 - 用到 agent 的 STE 檔，把 agent 加進 Technical words：字典核准的 agent 不是 AI agent 的意思（STE 規則 1.3）。
 - 只剩 ste-custom.md 的 Words Not Approved 那一列還有 reader，那一列就是在說不要用它。
 
-**表 2：每個檔案的改法**
+**表 1：每個檔案的改法**
 
 | 檔案 | reader 指的是 | 改成 | commit |
 | --- | --- | --- | --- |
@@ -69,7 +70,7 @@
 
 依 git 追蹤的 STE 檔，在 header quote 以外的文字中數 reader 與 readers：
 
-**表 1：用到 reader 的 STE 檔**
+**表 2：用到 reader 的 STE 檔**
 
 | 檔案 | 處數 | twin |
 | --- | --- | --- |
@@ -93,7 +94,7 @@ ste-custom.md 自己的 2 處已在 [[Task 119]] 改掉：reader 那一列移到
 
 ## 4. 要做的
 
-- ✅ Step 1 - 依 ste-custom.md 的 Words Not Approved，照 reader 所指的 role 改寫表 1 每一處：
+- ✅ Step 1 - 依 ste-custom.md 的 Words Not Approved，照 reader 所指的 role 改寫表 2 每一處：
   - 執行 skill 的 agent：the agent。
   - 讀報告的人：the user。
   - 讀文件的人：the person who reads the document。
@@ -135,6 +136,17 @@ ste-custom.md 自己的 2 處已在 [[Task 119]] 改掉：reader 那一列移到
   - 建立：[[Task 119]] 審閱 check-rsdc 的 SKILL.md 的 STE draft 時，使用者決定不核准 reader，其他 STE 檔在本 task 改寫。
 - 改寫 reader
   - 完成：改寫 7 個 STE 檔的 reader，並以 `draft.py recheck` 重新記錄 ste-custom.md。
+
+#### 當天成果
+
+- 狀態：完成——7 個 STE 檔的 37 處 reader 都已改寫，`draft.py recheck` 33 份全部通過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
 
 #### 當天成果
 

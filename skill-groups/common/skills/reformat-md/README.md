@@ -1,11 +1,11 @@
 # reformat-md
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the reformat-md skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -18,6 +18,29 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `reformat-md/` is `skill-groups/common/skills/reformat-md/`, and `common/` is `skill-groups/common/`.
 `WD/` is the Working Dir of a run, `checkpoints/reformat-md/{yymmdd}.{N}/`, and `name` is the name of the given file without `.md`.
+
+# Overview
+
+The reformat-md skill writes a copy of one Markdown file, and of its twin, in the style of md-style.md.
+Use it when a Markdown file does not obey the style rules.
+It writes the copies into the Working Dir and does not change the files.
+Then it checks that no text changed.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the MD file and its twin | config.yaml, the prompt, md-style.md | step_0.yaml |
+| Step 1 - Reformat MD | writes a copy of the MD file and of its twin in the style | step_0.yaml, the MD file, its twin | the #v1 copies, step_1.yaml |
+| Step 2 - Verify & Report | checks that no text was lost or added, and that the twin agrees with its English file | step_0.yaml, step_1.yaml, the #v1 copies | step_2.yaml |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/reformat_md.py` — writes the copies in the style
+- `scripts/check_reformat.py` — compares each copy with its file
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -75,7 +98,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The given MD file and its twin are external inputs: the skill never changes them.
   The records are the step file of each step and the `#v1` copies.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the summary of Step 1 and the report of Step 2.
 - A solid arrow moves data, in the direction in which the data moves.
@@ -103,6 +126,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 2 run a script, and Step 0 does not**, because the transforms and the comparison are deterministic, while the audit of the script against md-style.md is a reading of both.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
@@ -169,9 +194,8 @@ the templates and the tools
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py reformat-md`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill reformat-md`: each check shows no problem, or you make a decision about each result.
-- `{python} reformat-md/scripts/test_reformat.py`: each test passes.
 
 # Tracked Dependencies
 

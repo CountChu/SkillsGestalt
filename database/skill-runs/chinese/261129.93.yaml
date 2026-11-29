@@ -1,0 +1,8 @@
+skill: chinese
+run: '261129.93'
+prompts:
+- prompt: /chinese skill-groups/common/rules/spike-rules.md
+  model: claude-opus-5-5
+  begin: '2026-11-29 20:32:19'
+result: completed
+end: '2026-11-29 20:32:28'

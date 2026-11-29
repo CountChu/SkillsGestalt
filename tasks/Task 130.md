@@ -35,7 +35,7 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 
 ## 2. 結論
 
-**表 2：與使用者定下的範圍（2026-11-15，兩輪提問）**
+**表 1：與使用者定下的範圍（2026-11-15，兩輪提問）**
 
 | # | 問題 | 決定 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 | 4 | `check_rsdc.py` | 本 task 不改：template 修好後衝突就消失 |
 | 5 | 驗證與收尾 | 對 3 份本地 RSDC 跑 `check_rsdc.py --tw`；使用者 commit |
 
-**表 3：改好的檔案**
+**表 2：改好的檔案**
 
 | 檔案 | 改動 |
 | --- | --- |
@@ -67,12 +67,12 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 
 #### 提出時查到的範圍
 
-**表 1：「識別碼」出現的位置**
+**表 3：「識別碼」出現的位置**
 
 | # | 位置 | 性質 |
 | --- | --- | --- |
 | 1 | [RSDC-App-tmp-tw.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp-tw.md) 第 27 行 | 源頭：template 的 twin |
-| 2 | [ReviewPage-RSDC-tw.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC-tw.md) 第 14 行、[Home-RSDC-tw.md](../skill-groups/common/skills/imp-home/references/Home-RSDC-tw.md) 第 14 行、[MermaidView-RSDC-tw.md](../mods/mermaid-view/MermaidView-RSDC-tw.md) | 本 workspace 的 RSDC twin，同一句 shared line |
+| 2 | [ReviewPage-RSDC-tw.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC-tw.md) 第 14 行、[Home-RSDC-tw.md](../skill-groups/common/skills/imp-home/references/Home-RSDC-tw.md) 第 14 行、`MermaidView-RSDC-tw.md` | 本 workspace 的 RSDC twin，同一句 shared line |
 | 3 | InvestForge 的 InvFinSight、InvCov、InvDataflow，以及 GeminiChatOrganizer、CompileSkill、EvernoteCli 的 RSDC twin | 其他 workspace 的 RSDC twin，同一句 shared line |
 | 4 | asd-ste 的 SKILL-tw.md 第 166 行、chinese 的 SKILL-tw.md 第 102 行等 | skill 自己的譯文，不是 shared line |
 
@@ -95,7 +95,7 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 
 ## 4. 要做的
 
-- ✅ Step 1 - 動手前先問使用者範圍：表 1 哪幾列在本 task 改、第 4 列要不要一起改、`check_rsdc.py` 遇到 template 本身違反 keep-English list 時要不要另外處理。
+- ✅ Step 1 - 動手前先問使用者範圍：表 3 哪幾列在本 task 改、第 4 列要不要一起改、`check_rsdc.py` 遇到 template 本身違反 keep-English list 時要不要另外處理。
 - ✅ Step 2 - 改 template 的 twin 第 27 行；先讀 gen-rsdc-app 的 README.md，照 When the Skill Is Changed 一起改。
 - ✅ Step 3 - 本 workspace 的 RSDC twin 改成照抄新的 shared line，再跑 `check_rsdc.py` 確認兩條警告都不再出現。
 - ✅ Step 4 - CHANGES.md 加一條：template twin 的 shared line 改了，Forge 的 RSDC twin 要照抄新句子，否則 `check_rsdc.py` 會報 shared line 不同。
@@ -118,12 +118,35 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 #### 當天摘要
 
 - 提出
-  - 提出：查出表 1 的範圍。
+  - 提出：查出表 3 的範圍。
 - 定下範圍並改 template twin
-  - 兩輪提問定下範圍（表 2）；改好 template twin、3 份 RSDC twin、chinese 的 3 處與 CHANGES.md（表 3），驗證都通過；asd-ste 的 2 處待改。
+  - 兩輪提問定下範圍（表 1）；改好 template twin、3 份 RSDC twin、chinese 的 3 處與 CHANGES.md（表 2），驗證都通過；asd-ste 的 2 處待改。
 - 改 asd-ste 並結案
-  - 改好 asd-ste 的 2 處（表 3 最後一列），`check_parity.py` 對 asd-ste 的 SKILL.md、README.md 與 twin 驗證通過；task 完成。
+  - 改好 asd-ste 的 2 處（表 2 最後一列），`check_parity.py` 對 asd-ste 的 SKILL.md、README.md 與 twin 驗證通過；task 完成。
 
 #### 當天成果
 
 - 狀態：完成——template twin、本 workspace 的 3 份 RSDC twin、chinese 的 3 處與 asd-ste 的 2 處都已改成 identifier，CHANGES.md 已通知 Forge。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——template twin、本 workspace 的 3 份 RSDC twin、chinese 的 3 處與 asd-ste 的 2 處都已改成 identifier，CHANGES.md 已通知 Forge。
+
+### 2026-11-28
+
+#### 當天摘要
+
+- 連結改成文字
+  - [[Task 141]] 刪掉了 MermaidView-RSDC，指向它的連結改成檔名的文字；意思不變。
+
+#### 當天成果
+
+- 狀態：完成——template twin、本 workspace 的 3 份 RSDC twin、chinese 的 3 處與 asd-ste 的 2 處都已改成 identifier，CHANGES.md 已通知 Forge。
+- 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。

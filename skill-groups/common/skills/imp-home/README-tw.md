@@ -1,15 +1,15 @@
 # imp-home
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-19`  `334c73d8f31e`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-19`  `27ad1a84b385`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-19`  `6de66c784fed`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
 
 這份 README.md 說明 imp-home skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。
@@ -21,7 +21,36 @@ SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行
 skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`imp-home/` 指 `skill-groups/common/skills/imp-home/`，`common/` 指 `skill-groups/common/`。
-`{target}/` 指 prompt 指名的 target 目錄，`wiki/` 指 `{wikiDir}/`，也就是 `config.yaml` 給出的 Obsidian vault。
+`{target}/` 指 prompt 指名的 target 目錄，`report/` 指 `{reportDir}/`，也就是 `config.yaml` 給出的 report 目錄。
+
+# Overview
+
+imp-home skill 以五個指令，管理一個具名 target 裡的 hub app。
+hub 是一個 Node server，顯示一頁，`app.config.json` 裡的每個連結有一個按鈕。
+要建立 target，或要寫出、修改、測試或執行 hub 時，使用它。
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | 找出 target 與指令，並檢查指令的順序 | config.yaml、prompt、.imp-home.json、imp-home/config.yaml、app.config.json | step_0.yaml |
+| Step 1 - Setup the Target | 依一個 seed hub 建立 target 的框架，只做一次（setup） | step_0.yaml | target 框架、step_1.yaml、MD report |
+| Step 2 - Generate the App | 依 RSDC 與 wireframe 寫出 app，並複製文件（gen） | step_0.yaml、Home-RSDC.md、Wireframe.md | server.js、app.css、文件、C4 model、.imp-home.json、step_2.yaml、MD report |
+| Step 3 - Update the Target | 先修改文件，再修改程式碼（update） | step_0.yaml、imp-home/config.yaml | 文件、程式碼、.imp-home.json、step_3.yaml、MD report |
+| Step 4 - Serve and Review the Target | 啟動 hub，並檢查與閱讀它（test），或只啟動它（run） | step_0.yaml、頁面、Home-RSDC.md、Wireframe.md | step_4.yaml、MD report |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `config.yaml` —— seed 項目與 app 的登記表
+- `scripts/setup_target.py` —— 建立 target 的框架
+- `scripts/gate.py` —— 讓 lifecycle 或 prompt 不允許的 run 停下，並檢查 run 沒有改到 seed
+- `scripts/test_hub.js` —— hub 的測試
+- `references/Home-RSDC.md` —— hub 的設計，連同它的 twin
+- `references/Wireframe.md` —— 頁面的 wireframe，連同它的 twin
+- `server/` —— gen 複製到 target 的 hub 程式碼
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -56,7 +85,7 @@ flowchart TB
     TCODE[("target code: server.js, public/app.css")]
     TDOCS[("target documents: docs/")]
     TMODEL[("target model: docs/c4/")]
-    WD[("Working Dir: probes, target-copy/, test-hub/, c4-check/")]
+    WD[("Working Dir: probes, target-copy/, test-hub/, c4-check/, the twin checks")]
     CK0[("Step file: step_0.yaml")]
     CK1[("Step file: step_1.yaml")]
     CK2[("Step file: step_2.yaml")]
@@ -132,7 +161,7 @@ flowchart TB
   external input 是 `config.yaml`、skill config、其他 skill 的 config、seed documents、seed model，以及每個 mounted app 的 `app.js`。
   one-run data 是 prompt、使用者的回答，以及 Step 4 顯示的 server origin。
   record 是每個 step 的 step 檔、每個 step 在 MD report 中的一節、target 的各個檔案，以及 Working Dir 裡的探測與副本。
-  每個 step 也把它的時間與模型加進 run record，圖中不畫這個 record。
+  每個 step 也更新 run record，圖中不畫這個 record。
   圖中也不畫 Step 4 啟動的 server：它是一個執行中的程序，不是資料。
   圓角方框是 step。
   雙邊框是執行一個 RSDC system 之程式的 step：Step 3 與 Step 4 執行 hub，它讀寫的資料由 target 的 `docs/Home-RSDC.md` 的 Read/Write Table 給出。
@@ -170,12 +199,14 @@ flowchart TB
 ## Files Each Step Uses
 
 這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
-**Step 1 執行 script，Step 3 執行兩支——一支比對 target documents 與 target model，一支只為了在拋棄式副本上再證明一次變更——Step 0 與 Step 2 不執行，Step 4 兩者各半**，因為寫出框架、比對設計與 model、啟動 server 與執行探測都是確定的，而判斷 prompt 要求什麼、從設計產生 app、改動設計與它所規範的程式碼，以及以讀者的方式閱讀頁面都是判斷，被要求產生 app 的程式只能宣稱它做了。
+**Step 0 執行 Gate，Step 1 執行 script，Step 3 執行兩支——一支比對 target documents 與 target model，一支只為了在拋棄式副本上再證明一次變更——Step 2 只在結束時再執行一次 Gate，每個 command 都如此，Step 4 兩者各半**，因為檢查 lifecycle 與 seed、寫出框架、比對設計與 model、啟動 server 與執行探測都是確定的，而判斷 prompt 要求什麼、從設計產生 app、改動設計與它所規範的程式碼，以及以讀者的方式閱讀頁面都是判斷，被要求產生 app 的程式只能宣稱它做了。
+每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+這是程式就能做的固定寫入。
 Step 4 同時有兩半，是因為它們是關於同一個執行中頁面的兩個問題，而它把它們稱為兩半，因此判斷的那一半不會被藏在檢查的那一半後面。
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, vaultName, skillGroups
+  reads   config.yaml: reportDir, skillGroups
   reads   the prompt: the target, the command, the hub name, the mounts, the change requests,
           and run step N
   checks  that node answers
@@ -183,17 +214,20 @@ Step 0 - Warmup
   reads   imp-home/config.yaml: the seed entry and the app registry
   reads   {target}/app.config.json: the port and the link list, for each command but setup
   checks  that the app.js of each mount exists, and that the target code and the target documents exist
-  checks  that imp-home/setup_target.py, scripts/test_hub.js, the seed documents and the seed model exist
+  checks  that imp-home/scripts/setup_target.py, scripts/test_hub.js, the seed documents and the seed model exist
   reads   the configs of other skills, for setup: a claim on the target
   checks  whether the port is taken
+  runs    imp-home/scripts/gate.py: the lifecycle, the age of the target documents, the seed, the seed entry
+          and the port of other targets, and run step N, as gate.md gives them
   writes  the step file: step_0.yaml
 
 Step 1 - Setup the Target
   reads   the step file: step_0.yaml
-  runs    imp-home/setup_target.py --hub --target --mount
+  runs    imp-home/scripts/setup_target.py --hub --target --mount
           ├─ reads imp-home/config.yaml: the seed entry, and the app registry for each --mount
           ├─ checks that the app.js of each mount exists, and writes how many have none into README.txt
           └─ writes {target}/public/, app.config.json, start.cmd, README.txt and .imp-home.json
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_1.yaml
   writes  the MD report: the Setup section
 
@@ -205,6 +239,7 @@ Step 2 - Generate the App
   writes  {target}/docs/c4/: workspace.dsl and views/ of the seed model
   runs    /c4 on the target, only when the structure of the code departed from the seed
   writes  {target}/.imp-home.json: a gen entry, and modelLags: true when the c4 skill should have run and did not, false otherwise
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_2.yaml
   writes  the MD report: the Gen section
 
@@ -217,10 +252,13 @@ Step 3 - Update the Target
           └─ writes {target}/docs/c4/: workspace.dsl and views/
   runs    common/scripts/check_rsdc.py --rsdc --c4 --work-dir, after /c4
           └─ reads docs/Home-RSDC.md and docs/c4/workspace.dsl, and writes its exports in c4-check/ of the Working Dir
+  runs    common/scripts/check_rsdc.py --rsdc --tw --keep, and common/skills/chinese/scripts/check_parity.py, on the pairs this update changed
+          └─ reads docs/Home-RSDC.md, docs/Wireframe.md and their twins, and writes rsdc-check-tw.txt and parity-wireframe.txt in the Working Dir
   writes  the Working Dir: the probes, and target-copy/, a throwaway copy of the whole target, target frame included
   runs    node imp-home/scripts/test_hub.js --run, on target-copy/, for an obligation that names it
           └─ writes its hub copy in test-hub/ of the Working Dir
   writes  {target}/.imp-home.json: an update entry, and modelLags
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_3.yaml
   writes  the MD report: the Update section
 
@@ -230,6 +268,7 @@ Step 4 - Serve and Review the Target
           └─ reads app.config.json, and loads the app.js of each mount
   reads   {server origin}/healthz, and for test: the page, and each mount prefix
   reads   {target}/docs/Home-RSDC.md and Wireframe.md, for test
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_4.yaml
   writes  the MD report: the Serve and Review section, or the Serve section for run
 ```
@@ -249,13 +288,17 @@ imp-home/SKILL.md
  ├─⇄ imp-home/README.md and README-tw.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
- ├─⇄ imp-home/setup_target.py: the target frame, the lifecycle record and the checks of Step 1
+ ├─⇄ imp-home/scripts/gate.py, gate.md and gate-tw.md: the rules that Step 0 and the last step of each command run,
+ │     their messages and their exit codes, and seedFingerprint of step_0.yaml
+ │     └─⇄ imp-home/scripts/test_gate.py: the cases that examine the script
+ ├─⇄ imp-home/scripts/setup_target.py: the target frame, the lifecycle record and the checks of Step 1
+ │     └─⇄ imp-home/scripts/test_setup_target.py: the cases that examine the script
  ├─⇄ imp-home/config.yaml: the seed entries and the app registry that Step 0 and Step 1 read
  ├─⇄ imp-home/server/ and imp-home/references/: the seed, the seed documents and the seed model
  │     that Step 2 generates from; Home-RSDC.md and its twin record the RSDC standard and RSDC-App-tmp
  ├─⇄ imp-home/scripts/test_hub.js: the obligations of the documents that Step 3 proves again
  ├─▶ common/skills/c4/SKILL.md: the target model that Step 2 and Step 3 have it draw again
- ├─▶ common/scripts/check_rsdc.py: the comparison of Step 3, with --rsdc, --c4 and --work-dir
+ ├─▶ common/scripts/check_rsdc.py: the comparison of Step 3, with --rsdc, --c4 and --work-dir, and the twin check, with --tw and --keep
  ├─▶ common/skills/imp-app: the app.js of a mount, which it makes; its key in the app registry
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/report-md-rules.md: the MD report's header and shape
@@ -279,10 +322,9 @@ outputs already written
 
 改動之後，做適用於它的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md 各執行一次 `check_parity.py`：兩次檢查都沒有 `[FAIL]` 行。
-- 對這份 README.md 執行 `depends_on.py check`：header quote 中的每一個檔案都是 UNCHANGED，或你讀過改動並重新記錄該檔案。
+- `run_skill_checks.py imp-home`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill imp-home`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
-- 在系統的暫存目錄，依 lifecycle 的順序，對一個 target 執行每一個 command：確認第一次 update 之後 setup 與 gen 會被拒絕，而且 test 顯示 link list 的每一個按鈕。
+- 在系統的暫存目錄，對一個 target 執行每一個 command 一次，setup、gen 與 update 依 lifecycle 的順序，接著 test 與 run：確認 test 顯示 link list 的每一個按鈕；第一次 update 之後 gen 會被拒絕，由 `test_gate.py` 檢查。
 
 # Tracked Dependencies
 

@@ -51,7 +51,7 @@ from check_rsdc import CITE_RE, CODE_RE, EXTERNAL_BEFORE_RE, FENCE_RE, LINK_TARG
 HEADING_RE = re.compile(r'^(#{1,6})\s+(.*?)\s*$')
 # A section heading's text: its number, then its words - "2.3 Dataflow", or "**2.3 Dataflow**".
 SECTION_RE = re.compile(r'^(\d+)\.(\d+)\s+(.+)$')
-BOM = '﻿'
+BOM = '\ufeff'
 
 Number = tuple[int, int]
 

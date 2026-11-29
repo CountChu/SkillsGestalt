@@ -18,7 +18,7 @@
 ## 3. 怎麼做
 
 1. 從 workspace 的根目錄跑 `python {skillGroups.common}/skills/asd-ste/scripts/draft.py recheck --root .`。
-   其他用這個 skill group、而且有 STE 檔的 workspace，各加一個 `--root`。
+   只給本 workspace：用這個 skill group 的別的 workspace，自己做這個 chore（[[Task 62.7]]）。
 2. 讀它的輸出：
    - `[FAILED]`：那一份保留舊的紀錄；照它列出的 `[FAIL]` 修正，草稿再跑 Step 3，STE 檔再跑 `check_ste.py --ste`。
    - `[NOT RECORDED]`：中文版，跟著它的英文檔一起處理。

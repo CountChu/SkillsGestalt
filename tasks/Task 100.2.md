@@ -4,7 +4,7 @@
 - 完成——run-data-rules.md 與中文版寫好，report-md-rules.md 的 Checkpoint 欄改成 process record；兩個舊檔只剩一句指向新檔，等 [[Task 100.4]] 改完引用再刪。
 
 **Goal**：
-- 寫 `run-data-rules.md` 與中文版，照 [[Task 100]]「新的規則檔」取代 scratch-rules.md 與 report-yaml-rules.md。
+- 寫 `run-data-rules.md` 與中文版，照 [[Task 100]]「新的 rule doc」取代 scratch-rules.md 與 report-yaml-rules.md。
   - 新檔涵蓋兩個舊檔的每一條規則，或寫明哪一條不再用。
   - report-md-rules.md 與中文版的 Checkpoint 欄改成 process record 的路徑。
   - 兩個舊檔改成指向新檔的短檔，等 [[Task 100.4]] 改完引用再刪。
@@ -20,7 +20,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 100]] - 決定 skill 執行中的資料該寫進 checkpoints 還是 temp | 本 task 的上層，內容在它的「新的規則檔」。 |
+| [[Task 100]] - 決定 skill 執行中的資料該寫進 checkpoints 還是 temp | 本 task 的上層，內容在它的「新的 rule doc」。 |
 | [[Task 100.3]] - template 與 gen-skill、check-skill 照 run-data-rules 改 | 照本 task 的新檔改 template。 |
 | [[Task 100.4]] - 各個 skill 照 run-data-rules 改 | 照本 task 的新檔改各個 skill；引用兩個舊檔的地方，在 100.3 與 100.4 改，所以本 task 刪掉舊檔時，連結會暫時斷掉。 |
 | [[Task 32.6]] - report-yaml-rules | 把兩個舊檔改寫成 STE。 |
@@ -91,7 +91,7 @@
 
 ## 4. 要做的
 
-- ✅ Step 1 - 寫 `skill-groups/common/rules/run-data-rules.md`，照 [[Task 100]]「新的規則檔」的 10 項：
+- ✅ Step 1 - 寫 `skill-groups/common/rules/run-data-rules.md`，照 [[Task 100]]「新的 rule doc」的 10 項：
   - 第一章「過程產生的資料」：`temp\` 的 scratch，沿用 scratch-rules 的規則；`checkpoints\{skill}\{yymmdd}.{N}\` 的 step_N.yaml。
   - 第二章「最後的輸出」：`database\skill-runs\{skill}\{yymmdd}.{N}.yaml` 的 process.yaml，搬入 report-yaml-rules 量時間的規則；`handoff\{寫的 skill}\{yymmdd}.{N}.md`；`database\`；vault 的 MD report，細節連到 report-md-rules.md。
   - run 的編號 `{yymmdd}.{N}`，以及不用的位置。
@@ -121,6 +121,17 @@
   - 提出。
 - 寫 run-data-rules.md 與結案
   - 做完：寫 run-data-rules.md 與中文版、改 report-md-rules.md、兩個舊檔改成短檔、`.gitignore` 加上 `handoff/`。
+
+#### 當天成果
+
+- 狀態：完成——run-data-rules.md 與中文版寫好，report-md-rules.md 的 Checkpoint 欄改成 process record；兩個舊檔只剩一句指向新檔，等 [[Task 100.4]] 改完引用再刪。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，3 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

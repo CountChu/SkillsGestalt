@@ -72,14 +72,20 @@
 
 ## 4. 要做的
 
-- ⊘ Step 1 - 在 root 加 `.claude-plugin/marketplace.json`，列 gestalt 與 gestalt-ext；在 `.github/common/` 與 `.github/external/` 各加 `.claude-plugin/plugin.json`。（task 取消）
-- ⊘ Step 2 - 處理 skill 裡寫成 `{skillGroups.common}/...` 的路徑：從 GitHub 安裝時，它指向 config.yaml 設的路徑，不指向 plugin 的副本；決定是否改用 `${CLAUDE_PLUGIN_ROOT}`。（task 取消）
-  Bash 工具執行的指令裡沒有這個變數，SKILL.md 要另外寫怎麼找到 plugin 的根目錄。
-- ⊘ Step 3 - 決定 `version` 的規則：從 GitHub 安裝的人，版本改了才會更新。（task 取消）
-- ⊘ Step 4 - SkillsGestalt 與 Forge 的 `.claude/settings.json` 啟用這兩個 plugin；InvestForge 的 `chat.agentSkillsLocations` 由 CHANGES.md 告訴它移除。（task 取消）
-- ⊘ Step 5 - 改 [forge-setup.md](../skill-groups/common/references/forge-setup.md) 與 [gen-skill/SKILL.md](../skill-groups/common/skills/gen-skill/SKILL.md) 第 119 行，中文版也是。（task 取消）
-- ⊘ Step 6 - 確認 publish-gestalt 發佈時帶上 marketplace.json 與兩個 plugin.json。（task 取消）
-- ⊘ Step 7 - 在 CHANGES.md 加一筆。（task 取消）
+- ⊘ Step 1 - 在 root 加 `.claude-plugin/marketplace.json`，列 gestalt 與 gestalt-ext；在 `.github/common/` 與 `.github/external/` 各加 `.claude-plugin/plugin.json`。
+  （task 取消）
+- ⊘ Step 2 - 處理 skill 裡寫成 `{skillGroups.common}/...` 的路徑：從 GitHub 安裝時，它指向 config.yaml 設的路徑，不指向 plugin 的副本；決定是否改用 `${CLAUDE_PLUGIN_ROOT}`。
+  （task 取消） Bash 工具執行的指令裡沒有這個變數，SKILL.md 要另外寫怎麼找到 plugin 的根目錄。
+- ⊘ Step 3 - 決定 `version` 的規則：從 GitHub 安裝的人，版本改了才會更新。
+  （task 取消）
+- ⊘ Step 4 - SkillsGestalt 與 Forge 的 `.claude/settings.json` 啟用這兩個 plugin；InvestForge 的 `chat.agentSkillsLocations` 由 CHANGES.md 告訴它移除。
+  （task 取消）
+- ⊘ Step 5 - 改 [forge-setup.md](../skill-groups/common/references/forge-setup.md) 與 [gen-skill/SKILL.md](../skill-groups/common/skills/gen-skill/SKILL.md) 第 119 行，中文版也是。
+  （task 取消）
+- ⊘ Step 6 - 確認 publish-gestalt 發佈時帶上 marketplace.json 與兩個 plugin.json。
+  （task 取消）
+- ⊘ Step 7 - 在 CHANGES.md 加一筆。
+  （task 取消）
 
 ## 5. 驗證
 

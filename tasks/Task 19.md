@@ -69,7 +69,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 
 ### 收集的資料
 
-**能否用 reformat-md 完成（2026-10-11 查過）**
+**能否用 reformat-md 完成**
 
 - 不能直接完成。
   本 task 先要做上面那些決定，這是判斷，工具做不了。
@@ -80,13 +80,13 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 - 它一次只處理一個檔，輸出成另一份 `#v1` 副本。
   本 task 要的是 EN 與 tw 用同一個規則一起轉，轉完立刻跑 parity 檢查。
 - 它可以是做法的一部分。
-  它的規則檔已移到 [md-style.md](../skill-groups/common/rules/md-style.md)，正好可以當共用的 md 寫作規則；`reformat_md.py` 也可以加一個拆句的轉換。
+  它的 rule doc 已移到 [md-style.md](../skill-groups/common/rules/md-style.md)，正好可以當共用的 md 寫作規則；`reformat_md.py` 也可以加一個拆句的轉換。
   前提是：先做完本 task 的決定；把只適合聊天匯出的轉換（尤其第 9 個）改成選用；並支援 EN 與 tw 成對處理。
 - 規則與轉換要一起加。
   reformat-md 的 Step 0 要求 md-style.md 的每一條規則都有對應的轉換，script 也不能執行規則以外的轉換，否則就停下。
   只在 md-style.md 加一條「每個句子一行」而 script 沒有對應的轉換，reformat-md 就會在 Step 0 停下。
 
-**工具已完成，檔案還沒轉換（2026-10-11）**
+**工具已完成，檔案還沒轉換**
 
 - 用 10 組中英檔的副本試跑（`--mode clean`）：每一份都沒有少字或多字，標題不變，重跑結果相同，CRLF 換行也保留。
 - 6 組逐段對得上：check-skill 的 SKILL、SKILL-tmp、RSDC-Standard、DFD、gen-rsdc-skill 的 SKILL、check-skill 的 checking-criteria。
@@ -95,7 +95,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   - chinese 的 SKILL，Step 3 第 5 項：英文「The pairing line.」獨立成一句，中文用冒號併成一句。
   - SkillCompiler-RSDC 共 6 段，例如第 1 章開頭英文兩句，中文併成一句。
 
-**轉換進度（2026-10-12）**
+**轉換進度**
 
 轉換前問了 8 個問題，決定如下：
 
@@ -124,7 +124,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   - check_reformat.py 原本三個都沒抓到。
     現在 clean 模式除了空白，任何字元改變都算失敗，並檢查粗體標記；最先轉好的 35 份也用它重新檢查過，全部通過。
 
-**讓 Claude 在 skill 之外也照 md-style.md 寫（2026-10-12）**
+**讓 Claude 在 skill 之外也照 md-style.md 寫**
 
 - 問題：只有 reformat-md 與 asd-ste 的流程會讀 [md-style.md](../skill-groups/common/rules/md-style.md)。
   Claude 不透過 skill 寫 md 時，自動載入的 CLAUDE.md 與 memory 都沒提到它。
@@ -133,7 +133,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   改成「When you create or edit a Markdown file in the repo, follow md-style.md.」，範圍與 md-style.md 的開頭一致。
 - 沒有加 hook：靠 Claude 照做，不自動檢查。
 
-**最後 8 組中英對照（2026-10-13）**
+**最後 8 組中英對照**
 
 轉換前問了 7 個問題，決定如下：
 
@@ -153,7 +153,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   - 直引號 `"…"` 裡的句號會被當成句子結束，但 md-style.md 規定引號內不斷句；它只認得「」這類引號。
   - 以 ⌘ 或小寫名稱開頭的句子，它認不出是新句。
 
-**task 檔與 InvestForge（2026-10-13）**
+**task 檔與 InvestForge**
 
 動手前問了 7 個問題，決定如下：
 
@@ -170,7 +170,7 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
   check_parity.py 的第 8 題 WARN 已消失，依賴記錄全部 UNCHANGED。
 - 其他 workspace 的 RSDC 都沒有引用這兩份 template，不受影響：ArtifactPipe、CompileSkill、EvernoteCli、GeminiChatOrganizer、LlmWikiGenerator，以及 InvestForge 其餘的 7 份。
 
-**收尾（2026-10-13）**
+**收尾**
 
 動手前問了 7 個問題，決定如下：
 
@@ -320,6 +320,19 @@ task-summary.md 的導言與圖例已經照這個寫法改了（2026-10-11）。
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 收尾：範圍內的 md 除了 tools 都已一句一行；tools 由 Task 31 的 STE 版取代，reformat_md.py 的兩個斷句問題由 Task 36 處理。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+- 改格式
+  - 拿掉 `3. 規劃` 的 7 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

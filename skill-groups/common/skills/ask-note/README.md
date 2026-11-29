@@ -1,11 +1,11 @@
 # ask-note
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the ask-note skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -17,7 +17,30 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `ask-note/` is `skill-groups/common/skills/ask-note/`, and `common/` is `skill-groups/common/`.
-`wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+
+# Overview
+
+The ask-note skill answers a question from the notes in one directory of the Obsidian vault.
+Use it when the answer is in the notes, and you must know which note gives each fact.
+It finds the sections that contain the Search Terms, answers only from them, and then shows an Evidence Table.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the Notes Dir and the Question | config.yaml, the prompt | the Notes Dir, the Question |
+| Step 1 - Derive the Search Terms | finds the words of the Question and the words that the notes use | the Question | the Search Terms |
+| Step 2 - Scan the notes for the Search Terms | finds each section that contains a Search Term | the notes, the Search Terms | the JSON of the Hits |
+| Step 3 - Read the Hits and answer the Question | reads the Hits, and answers only from them | the JSON of Step 2 | the answer |
+| Step 4 - Display the Evidence Table | shows the note, section, lines and date of each fact | the JSON of Step 2 | the Evidence Table |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/search_notes.py` — finds the sections of the notes that contain the Search Terms
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -41,7 +64,7 @@ flowchart TB
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
     NOTES[/"Notes Dir: wiki/notesDir/*.md"/]
-    INPUTS>"Notes Dir, Question and vaultName"]
+    INPUTS>"Notes Dir and Question"]
     TERMS>"Search Terms"]
     HITS>"Hits: the JSON of search_notes.py"]
     ANSWER>"Answer, Coverage line and Surviving Hits"]
@@ -78,7 +101,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The notes of the Notes Dir are an external input: the skill only reads them, and never changes a note.
   The skill writes no record but the run record, and the diagram does not show the run record.
-  Each step adds its time and model to it.
+  Each step adds its time and its AI model to it.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt, reads the Search Terms, the totals of the scan, the answer and the Evidence Table.
   The user also supplies the Question in Step 0 when the prompt has none.
@@ -107,11 +130,13 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**Step 2 runs a script, and Step 0, Step 1, Step 3 and Step 4 do not**, because choosing the words to look for, judging which Hits bear on the Question and writing the answer are readings of meaning, while scanning a directory of notes for a fixed set of strings is not.
+**Step 2 and Step 4 run a script, and Step 0, Step 1 and Step 3 do not**, because choosing the words to look for, judging which Hits bear on the Question and writing the answer are readings of meaning, while scanning a directory of notes for a fixed set of strings, and making the `obsidian://` link of a note, are not.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, vaultName, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups
   reads   the prompt: the Notes Dir, when it names one, and the Question
   checks  that these exist:
           ask-note/scripts/search_notes.py
@@ -131,6 +156,7 @@ Step 3 - Read the Hits and answer the Question
 Step 4 - Display the Evidence Table
   reads   the JSON of Step 2: the note, section, lines and date of each Surviving Hit,
           and the Search Terms that matched nothing
+  runs    common/scripts/obsidian_link.py, once for each Surviving Hit: the link of its note
 ```
 
 No run reads this README.md.
@@ -148,6 +174,7 @@ ask-note/SKILL.md
  ├─⇄ ask-note/scripts/search_notes.py
  │     what Step 2 says the script does, its --notes-dir and --terms, and the keys of its JSON
  │     (note, date, section, heading, startLine, endLine, matchedTerms, body), which Steps 3 and 4 read
+ │     └─⇄ ask-note/scripts/test_search_notes.py: the cases that examine the script
  ├─▶ common/skills/write-note/SKILL.md: the ## sections and the Date header of the daily notes,
  │     the default Notes Dir, which the script splits and dates
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -166,10 +193,8 @@ the templates and the tools
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py ask-note`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill ask-note`: each check shows no problem, or you make a decision about each result.
-- Make two notes with known sections in the temporary directory of the system, and run `search_notes.py` on them.
-  Make sure that the Hits have the right sections, lines and dates, newest note first, that a term in a different case also matches, and that the script writes no file.
 
 # Tracked Dependencies
 

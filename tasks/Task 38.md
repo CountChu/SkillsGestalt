@@ -52,7 +52,7 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 
 ### 收集的資料
 
-**結果（2026-10-13）**
+**結果**
 
 - 第一個 commit `98cf26d`：字表與 `check_ste.py`。
   - `us-spelling.json` 有 191 組；script 替英式與美式加上同樣的 -s、-ed、-ing、-er、-ers 字尾，`not_british` 列出美式也這樣拼的 7 個字形，例如 analyses。
@@ -75,7 +75,7 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
   - `depends_on.py check` 找不到還記著 md-style.md 或 README-tmp.md 舊指紋的文件。
   - check-skill 對 asd-ste 的六項都通過；照 README 對 DFD 加上 `--spelling` 跑過 Step 0、1、3、4、6。
 
-**既有的英式拼法（2026-10-13 掃描）**
+**既有的英式拼法**
 
 用一份常見英式拼法的字表，掃描兩個 repo 由 git 追蹤的英文 md，不含中文版、STE 草稿、`.github/external/` 與 `tasks/`。
 字表沒有存進 repo，可能有漏掉的字。
@@ -86,6 +86,8 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 - 中文版：SkillsGestalt 沒有；InvestForge 有 10 份、62 處，多半是照抄英文的名稱，例如 `Page behaviour`，英文檔轉換時照 chinese skill 跟著改，不另列。
 
 **SkillsGestalt**：32 份、166 處，都在散文裡。
+
+**表 1：SkillsGestalt 的英式拼法**
 
 | 檔案 | 處數 | 英式拼法 |
 | --- | --- | --- |
@@ -123,6 +125,8 @@ Task 32 已把 DFD 的四份都改成 `Catalog`（SkillsGestalt `4f57e68`）。
 | `mods/mermaid-view/MermaidView-RSDC.md` | 28 | behaviour 8、neighbours 5、colour 4、grey 4、greyed 3、centred 2、Behaviour、colours |
 
 **InvestForge**：29 份、308 處，其中 17 處在 kept span 裡。
+
+**表 2：InvestForge 的英式拼法**
 
 | 檔案 | 處數 | 英式拼法 | 在 kept span 裡的 |
 | --- | --- | --- | --- |
@@ -267,3 +271,15 @@ reformat-md 沒有 README.md，改它時照 [skill-writing.md](../skill-groups/c
 #### 當天成果
 
 - 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見待決定）。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 2 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 2 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-13 `check_ste.py` 依共用的 `us-spelling.json` 檢查拼法，md-style.md 新增「Rules checked elsewhere」一節與美式拼法的規則，reformat-md 的 Step 0 不再因它停下，11 份草稿重跑都通過；既有檔案要不要轉換，照決定留到以後（見「要問使用者的問題」）。

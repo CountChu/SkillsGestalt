@@ -1,11 +1,11 @@
 # write-note
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the write-note skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -17,7 +17,28 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `write-note/` is `skill-groups/common/skills/write-note/`, and `common/` is `skill-groups/common/`.
-`wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+
+# Overview
+
+The write-note skill makes the daily note in `wiki/write-note/`, or adds a section to it.
+Use it to record a note of the day.
+It translates text that is not English into English.
+It gets the title of each Azure DevOps item that the note links to.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the date, the source, the body and the note reference | config.yaml, the prompt, the referenced note | wiki/write-note/, when it is not there |
+| Step 1 - Create or Append Note File | makes the daily note, or adds a section to it | the daily note, Azure DevOps | the daily note |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/gate.py` — stops a run in Step 0 when `llmWikiDir` or the referenced note is not there, and warns about a `tags:` line
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -43,7 +64,7 @@ flowchart TB
     VAULT[/"Wiki files: wiki/**/*.md"/]
     ADO[/"Azure DevOps: the titles of work items, builds and pull requests"/]
     DAILY[("Daily note: wiki/write-note/note-yyMMdd-day.md")]
-    INPUTS>"Date, source, body, note reference and time"]
+    INPUTS>"Date, source, body, note reference, time and Forge name"]
 
     USER --> PROMPT
     PROMPT --> S0(["Step 0 - Warmup"])
@@ -65,7 +86,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The wiki files and the titles in Azure DevOps are external inputs: the skill only reads them.
   The record is the daily note, which Step 1 makes when it is not there.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the new section.
   The user also supplies the body when the prompt has none, in Step 0.
@@ -93,13 +114,17 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**No step runs a script: Step 0 and Step 1 do not**, because Step 1 translates the text, writes a heading that summarizes it and finds the text of each link, and Step 0 only parses the prompt for it.
+**Step 0 runs a script, the Gate, and Step 1 does not**, because Step 1 translates the text, writes a heading that summarizes it and finds the text of each link, while examining `llmWikiDir`, the referenced note and a `tags:` line is a fixed check.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups
+  reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the date, the source, the body and the note reference
-  reads   wiki/write-note/<name>.md, or else wiki/**/<name>.md: the note reference
+  runs    write-note/scripts/gate.py: llmWikiDir, the note reference and a tags: line, as gate.md gives them
+          └─ reads wiki/write-note/<name>.md, or else wiki/**/<name>.md: the note reference
   writes  wiki/write-note/, when the directory is not there
 
 Step 1 - Create or Append Note File
@@ -120,6 +145,9 @@ write-note/SKILL.md
  ├─⇄ write-note/README.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
+ ├─⇄ write-note/scripts/gate.py, gate.md and gate-tw.md
+ │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     └─⇄ write-note/scripts/test_gate.py: the cases that examine the script
  ├─⇄ common/skills/write-note-new-files: it reads and writes
  │     the daily note in the format that Step 1 gives (its header, its ## <N>. <Title> sections,
  │     its Note: lines): a change to the format changes it too
@@ -143,7 +171,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py write-note`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill write-note`: each check shows no problem, or you make a decision about each result.
 - Make a vault in the temporary directory of the system, with one note to refer to, and run the skill two times for one date, with a Chinese body, a `tags:` line and a `notes:` line.
   Make sure that the second run adds section 2 and keeps the Created field, and that each run tells the user that tags are not supported and writes no `Tags:` line.

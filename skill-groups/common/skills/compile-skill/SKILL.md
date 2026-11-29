@@ -24,7 +24,7 @@ Each skill uses these terms with the same definition.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Step file** — the `step_{N}.yaml` in the Working Dir of a run, where a step writes its outputs so a later step reads them back instead of recomputing them.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
@@ -70,6 +70,7 @@ The inputs and tools, which the run reads or runs:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\compile-skill\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **Compiled Script** — `skill.py`, in the **Skill Source**'s own directory (the **compile SOP**'s *Terms and Rules*).
 
 # MUST FOLLOW
@@ -81,8 +82,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   This skill writes no step files, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the **Skill Source** and the **Compiled Script** are the only state any step needs.
 - **This skill produces neither an MD report nor step files.**
   The **Compiled Script** is its only output, beside the run record of the run.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run; this skill writes no working data, so a run of it has no Working Dir.
-  A run that stops before its last step writes `result: stopped` and `stopped_at` in the run record, as it tells.
+- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- This skill writes no working data, so a run of it has no Working Dir.
 - **This file runs every program; the compile SOP runs none, and names neither a program nor this skill.**
   A step below runs the **Source Scanner**, the **Contract Checker** or the **Compiled Script**, and hands what they print and write to the **compile SOP** step it names, as that step's input.
   It is the lower document and this file the upper one: the **compile SOP** holds only the judgments a compile needs, and a **compile SOP** that named a program or this skill would know the system it is kept apart from.
@@ -172,9 +173,9 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - If the **target skill** is missing, ask the user for it.
 
-- Keep the canonical skill invocation, for the `prompt` of the run record.
+- Keep the canonical skill invocation, for the `prompts` of the run record.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill compile-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Confirm the **Skill Source** exists.
   Whether it is one this skill accepts is Step 1's verdict, not this step's.
@@ -190,7 +191,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - Display the resolved **Skill Source** path and **Compiled Script** path.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 1 - Validate the Skill Source
@@ -205,7 +206,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - Display the **step inventory** — number and title per step — and any warnings.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Classify and Compile the Step Actions
@@ -231,7 +232,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - Display the **Compiled Script** path and its size.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 3 - Check the Compiled Script Contracts
@@ -254,7 +255,7 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
 
 - Display the result: how many checks passed, and the **Step Action** list the **Contract Checker** printed.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 4 - Prove the Deterministic Step Actions
@@ -271,6 +272,6 @@ Compile the report-suts-usage skill into skill.py so I can run it directly.
   - The command that runs one **Step Action**: `{python} <Compiled Script> --step <id>`, plus the arguments that step declares.
   - A **Result table** with columns **Step identifier**, **Step Action type** and **Result** — `passed` with what it produced, `not run` with why, or `handoff` for a **handoff step**, naming the source step the user or an agent must perform there.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.
 
 - Close with the paths of the **Compiled Script** and of the run record, as clickable Markdown links.

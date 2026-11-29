@@ -1,13 +1,13 @@
 # clean-checkpoints
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-12`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [chore-rules.md](../../rules/chore-rules.md)  `2026-11-19`  `ccd9d58ff3a5`
-> [task-rules.md](../../rules/task-rules.md)  `2026-11-20`  `e1a8136a09cd`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [chore-rules.md](../../rules/chore-rules.md)  `2026-11-27`  `51ecd7ca5e96`
+> [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the clean-checkpoints skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -20,6 +20,28 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `clean-checkpoints/` is `skill-groups/common/skills/clean-checkpoints/`, and `common/` is `skill-groups/common/`.
 `WD/` is the Working Dir of a run, `temp/clean-checkpoints/{yymmdd}.{N}/`.
+
+# Overview
+
+The clean-checkpoints skill finds the old items of `checkpoints/` when it is larger than a limit.
+It shows the items to the user, and moves only the items that the user selects to the recycle bin.
+Use it when `checkpoints/` becomes too large; it never removes an item permanently.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | reads the limit, the keep period and the keep list | config.yaml | step_0.yaml |
+| Step 1 - List the items | finds the old items that can go | checkpoints/, the open tasks | items.yaml, step_1.yaml |
+| Step 2 - Ask the user | shows the items and asks which go | items.yaml | step_2.yaml |
+| Step 3 - Move to the recycle bin | moves the selected items to the recycle bin | step_2.yaml | recycled.yaml, step_3.yaml |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/clean_checkpoints.py` — lists the old items, and moves them to the recycle bin
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -77,7 +99,7 @@ How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step, each data file in the Working Dir, `checkpoints/` and the recycle bin.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and confirms the items.
 - A solid arrow moves data, in the direction in which the data moves.
@@ -103,6 +125,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 3 run a script, and Step 0 and Step 2 do not**, because the measurement, the verdicts and the moves are deterministic, but Step 2 shows a list and records the decision of the user.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
@@ -148,8 +172,10 @@ clean-checkpoints/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ clean-checkpoints/scripts/clean_checkpoints.py
  │     the terms Item, Threshold, Keep period, Keep list, Open task and Clean item;
- │     the defaults (10 GB, 60 days, no keep list); the keys of items.yaml that Step 1 copies;
+ │     the defaults (10 GB, 60 days, no keep list, tasks/ and dashboard/task-summary.md);
+ │     the keys of items.yaml that Step 1 copies;
  │     the confirmed list of step_2.yaml that Step 3 reads; the exit codes 2, 3 and 4
+ │     └─⇄ clean-checkpoints/scripts/test_clean_checkpoints.py: the cases that examine the script
  ├─⇄ config.shared.yaml at the root of SkillsGestalt: the cleanCheckpoints example
  ├─⇄ common/CHANGES.md: an entry when a key of cleanCheckpoints changes, because each Forge sets them
  ├─⇄ chores/clean-checkpoints.md at the root of SkillsGestalt: how the chore runs the skill
@@ -172,10 +198,8 @@ the templates and the tools
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py clean-checkpoints`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill clean-checkpoints`: each check shows no problem, or you make a decision about each result.
-- Make a workspace with a `config.yaml` and a `checkpoints\` that has old, new, kept, chore and task items, in the temporary directory of the system.
-  Run `clean_checkpoints.py list` and `recycle` in it, and make sure that each verdict is correct, and that `recycle` skips each item that is not clean now.
 
 # Tracked Dependencies
 

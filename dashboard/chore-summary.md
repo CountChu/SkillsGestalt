@@ -7,13 +7,14 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 
 | Chore | Started | Title | 何時要做 | 上次執行 | Status |
 | --- | --- | --- | --- | --- | --- |
-| [[clone-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
+| [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | — | 🔁 |
+| [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-13 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-13 | 🔁 |
-| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-16 | 🔁 |
-| [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-10-30 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-20 | 🔁 |
+| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
+| [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
 Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
@@ -21,7 +22,7 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 ## 執行紀錄
 
-### clone-gestalt
+### install-gestalt
 
 #### 2026-11-13
 
@@ -31,7 +32,8 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   這一步由 [[Task 105]] 加進本 chore 的第 3 步（`ea4ada9`）。
 - `publish-keywords.local.txt` 從原本那台複製過來；`check` 的掃描是 `nothing found`，因為 `devbox` 已有 `ea4ada9`，印出的是 3 個檔的改動，不是 `no change since the last release`；`incoming` 印出 `nothing to pull`。
 - `external/ASD-STE100_ISSUE9.pdf` 也從原本那台複製過來；之後 `check_tasks.py` 與 `check_chores.py` 都是 PASS。
-- 這台沒有 `skill-groups/external/`。`git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
+- 這台沒有 `skill-groups/external/`。
+  `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
 
@@ -47,7 +49,8 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 在 DevBox 的 `devbox` 做：拿進 `countdell` 發佈的快照 `2f07db8`（SkillsGestalt 2026-11-13），變動 1 個檔，是 `chore-summary.md` 的執行紀錄；作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
   經使用者同意，舊的 `devbox`（`44a3890`）存成 tag `archive/devbox-261113-pull`；本機 `main` 從 `5e7a102` 移到 `2f07db8`；`devbox` 的 2 個 commit rebase 上去，沒有衝突，成為 `1b10a06` 與 `fd9a3e7`。
   `### publish-gestalt` 的 2026-11-13 自動合併：`devbox` 的 2 筆在上面，`countdell` 發佈 `9b7b872` 那 1 筆在下面。
-  `git diff main devbox` 只有這次與第二次發佈的執行紀錄；這個 clone 的 `external/` 不在 git。`gen_agents_md.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS，`incoming` 印出 `nothing to pull`。
+  `git diff main devbox` 只有這次與第二次發佈的執行紀錄；這個 clone 的 `external/` 不在 git。
+  `gen_agents_md.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS，`incoming` 印出 `nothing to pull`。
 - 在 `countdell` 的 clone 做：拿進 DevBox 的 `devbox` 發佈的兩個快照 `7f62c8a`（[[Task 105]]）與 `5e7a102`（[[Task 106]]、[[Task 107]]：commit 訊息不寫 `Co-Authored-By`），變動 10 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
   經使用者同意，舊的 `countdell`（`1a26674`）存成 tag `archive/countdell-261113-pull`；本機 `main` 從 `9b7b872` 移到 `5e7a102`；`countdell` 的 2 個 commit rebase 上去，成為 `690e978` 與 `cd8adc8`。
 - 衝突：`dashboard/chore-summary.md` 的 `### publish-gestalt` 兩邊都加了 2026-11-13 的紀錄；照使用者的決定兩邊都留，`devbox` 那 2 筆放上面，`countdell` 發佈 `9b7b872` 那 1 筆放下面。
@@ -99,6 +102,15 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 ### publish-gestalt
 
+#### 2026-11-20
+
+- 先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`。
+- 以 `m1` 的 `8daabe8` 做出快照 `d172df6`，接在 `09705e3` 之後，推到 `main`；變動 385 個檔，新增 116、修改 263、刪除 5、改名 1，共 472 個 commit。
+  主要是新的 check-rsdc 與 c4 skill、RSDC 改用 C4 圖（[[Task 132]]）、其餘 skill 改成新格式（[[Task 24]]）、Task-tmp.md 與 task-summary 的三張表，以及 5 個 tag skill 搬到 `skill-groups/archived`。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有五段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `d172df6` 重新開始（`79c4859`），舊的在 tag `archive/m1-261120`。
+  GitHub 上確認：`main` 有 23 個 commit，最新的是 `d172df6`，tree 和本機做出的 `40acc2f` 相同，432 個檔裡沒有排除的路徑。
+
 #### 2026-11-13
 
 - `m1` 這台：先做 [[pull-gestalt]]，拿進 `countdell` 的 `04a90cc` 到 `49cf1fc`；之後以 `m1` 的 `8300307` 做出快照 `09705e3`，接在 `49cf1fc` 之後，推到 `main`；變動 48 個檔，主要是 [[Task 114]] 到 [[Task 117]] 的 check-skill 修正，以及 skill 以 `{python}` 執行 script。
@@ -111,23 +123,28 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   用 git 確認：`git ls-remote` 的 `main` 是 `b16b300`；`origin/main` 的 tree 沒有排除的路徑，有 `AGENTS.shared.md` 與 `config.shared.yaml`；快照訊息沒有 `Co-Authored-By` trailer，只有摘要裡說這條規則的一句。
   別台下次 [[pull-gestalt]] 時，`config.local.yaml` 要有 `wikiDir` 與自己的 `workBranch`，不然 `gen_config.py` 以 `2` 結束（[[Task 111]]、[[Task 112]]）。
 - 第三次發佈：以 `devbox` 的 `c39a780` 做出快照 `8e9e9d1`，接在 `countdell` 發佈的 `2f07db8` 之後，推到 `main`；變動 28 個檔，是 [[Task 108]]、[[Task 109]] 與這台第二次發佈、pull 的執行紀錄。
-  先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`。第一次 `check` 的掃描找到 [[Task 109]] 裡描述掃描結果的那一行有使用者目錄的路徑，改掉並 commit（`c39a780`）之後，`check` 與 `publish` 都是 `nothing found`。
-  `devbox` 跟著從 `8e9e9d1` 重新開始（`029ccba`）；tag `archive/devbox-261113` 從 `31e193e` 移到 `c39a780`。發佈後把 `31e193e` 存成 tag `archive/devbox-261113-2`，因為下面一筆與 `fd9a3e7` 的訊息引用它。
+  先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`。
+  第一次 `check` 的掃描找到 [[Task 109]] 裡描述掃描結果的那一行有使用者目錄的路徑，改掉並 commit（`c39a780`）之後，`check` 與 `publish` 都是 `nothing found`。
+  `devbox` 跟著從 `8e9e9d1` 重新開始（`029ccba`）；tag `archive/devbox-261113` 從 `31e193e` 移到 `c39a780`。
+  發佈後把 `31e193e` 存成 tag `archive/devbox-261113-2`，因為下面一筆與 `fd9a3e7` 的訊息引用它。
   用 git 確認：`git ls-remote` 的 `main` 是 `8e9e9d1`；`origin/main` 的 tree 沒有排除的路徑，有 `config-tmp.yaml`；快照沒有 `Co-Authored-By`。
-  別台下次 [[pull-gestalt]] 第 9 步要先照 [[clone-gestalt]] 第 5 步寫自己的 `config.local.yaml`（[[Task 109]]）。
+  別台下次 [[pull-gestalt]] 第 9 步要先照 [[install-gestalt]] 第 5 步寫自己的 `config.local.yaml`（[[Task 109]]）。
 - 第二次發佈：以 `devbox` 的 `31e193e` 做出快照 `5e7a102`，接在 `7f62c8a` 之後，推到 `main`；變動 8 個檔，是 [[Task 106]]、[[Task 107]] 與第一次發佈的執行紀錄。
-  先做 [[pull-gestalt]]：`git fetch` 之後 `incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`。照 [[Task 106]] 改過的第 4 步，不加 `--co-author`。
-  `devbox` 跟著從 `5e7a102` 重新開始（`dd61196`）；同一天第二次發佈，tag `archive/devbox-261113` 從 `a098a95` 移到 `31e193e`。發佈前先把 `a098a95` 存成 tag `archive/devbox-261113-1`，因為 [[clone-gestalt]] 的執行紀錄引用 `ea4ada9`。
+  先做 [[pull-gestalt]]：`git fetch` 之後 `incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`。
+  照 [[Task 106]] 改過的第 4 步，不加 `--co-author`。
+  `devbox` 跟著從 `5e7a102` 重新開始（`dd61196`）；同一天第二次發佈，tag `archive/devbox-261113` 從 `a098a95` 移到 `31e193e`。
+  發佈前先把 `a098a95` 存成 tag `archive/devbox-261113-1`，因為 [[install-gestalt]] 的執行紀錄引用 `ea4ada9`。
   用 git 確認：`git ls-remote` 的 `main` 是 `5e7a102`，只比 `7f62c8a` 多 1 個 commit，作者是 `CountChu`；`origin/main` 的 tree 沒有排除的路徑；`7f62c8a` 之後的 commit 都沒有 `Co-Authored-By`。
-- 第一次從 DevBox 的 clone 發佈，work branch 是 `devbox`：以 `devbox` 的 `a098a95` 做出快照 `7f62c8a`（SkillsGestalt 2026-11-13），接在 `9b7b872` 之後，推到 `main`；變動 4 個檔，是 [[Task 105]] 與 [[clone-gestalt]] 第一次的執行紀錄。
+- 第一次從 DevBox 的 clone 發佈，work branch 是 `devbox`：以 `devbox` 的 `a098a95` 做出快照 `7f62c8a`（SkillsGestalt 2026-11-13），接在 `9b7b872` 之後，推到 `main`；變動 4 個檔，是 [[Task 105]] 與 [[install-gestalt]] 第一次的執行紀錄。
   先做 [[pull-gestalt]]：`git fetch` 之後 `incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`，發佈前自己查 diff，也沒有主機名稱、帳號名稱或公司的雲端資料夾名稱。
   這台第一次 push，Git Credential Manager 要求登入 GitHub，使用者登入之後程式自己推上去了。
   `devbox` 跟著從 `7f62c8a` 重新開始（`ba712f7`），舊的在 tag `archive/devbox-261113`。
   這台的 `gh` 沒有登入，改用 git 確認：`git ls-remote` 的 `main` 是 `7f62c8a`，只比 `9b7b872` 多 1 個 commit，作者是 `CountChu`；`origin/main` 的 tree 沒有排除的路徑。
 - 第一次推上去的快照是 `4235a83`，訊息有 `Co-Authored-By`，因為照第 4 步加了 `--co-author`；使用者要求拿掉。
   經使用者同意，做出同樣 tree、parent、作者與時間、只拿掉這一行的 `7f62c8a`，以 `--force-with-lease` 換掉 GitHub 上的 `4235a83`；`devbox` 重新開始的 commit 也照樣重做（`a35eff1` 換成 `ba712f7`）。
-  別台若在這之間拿進了 `4235a83`，下次 [[pull-gestalt]] 的 `incoming` 會印出 `diverged`。以後發佈不加 `--co-author`。
-- 以 `countdell` 的 `7c80e47` 做出快照 `9b7b872`（SkillsGestalt 2026-11-13），接在 `04a90cc` 之後，推到 `main`；變動 5 個檔，是 [[Task 104]]（新的 chore [[clone-gestalt]]，pull-gestalt 指向它）與上次發佈的執行紀錄。
+  別台若在這之間拿進了 `4235a83`，下次 [[pull-gestalt]] 的 `incoming` 會印出 `diverged`。
+  以後發佈不加 `--co-author`。
+- 以 `countdell` 的 `7c80e47` 做出快照 `9b7b872`（SkillsGestalt 2026-11-13），接在 `04a90cc` 之後，推到 `main`；變動 5 個檔，是 [[Task 104]]（新的 chore [[install-gestalt]]，pull-gestalt 指向它）與上次發佈的執行紀錄。
   先做 [[pull-gestalt]]：本機的 `main` 和 `origin/main` 都是 `04a90cc`，`nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`。
   沒有給 `--co-author`：使用者不要 commit 訊息有 `Co-Authored-By`。
   `countdell` 跟著從 `9b7b872` 重新開始（`94e838b`），舊的在 tag `archive/countdell-261113`。
@@ -170,7 +187,8 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   這次程式自己推上去了，不必由使用者推。
   `countdell` 跟著從 `8f47eda` 重新開始（`ba9039a`），`archive/countdell-261109` 從 `e7e9684` 改指 `822e561`；經使用者同意，早上的歷史另存成 tag `archive/countdell-261109-1`（指向 `e7e9684`），因為下面那筆紀錄引用它。
   GitHub 上確認：`main` 是 `8f47eda`，只比 `bb7eca1` 多 1 個 commit，沒有排除的路徑。
-- 以 `countdell` 的 `e7e9684` 做出快照 `bb7eca1`，接在 `1b41f68` 之後；變動 136 個檔，其中 127 個是 task 改成八章，來自 5 個 commit：task 的八章與 2. 結論、結論用表格、伺服器上的項目連到它的 URL，以及 tw-keep-english.md 261108。
+- 以 `countdell` 的 `e7e9684` 做出快照 `bb7eca1`，接在 `1b41f68` 之後；變動 136 個檔，其中 127 個是 task 改成八章，來自 5 個 commit：task 的八章與 2.
+  結論、結論用表格、伺服器上的項目連到它的 URL，以及 tw-keep-english.md 261108。
   先做 [[pull-gestalt]]：本機的 `main` 和 `origin/main` 都是 `1b41f68`，沒有東西要拿進來；`check` 與 `publish` 的掃描都是 `nothing found`，快照的作者與 committer 是 `publish_snapshot.py` 的 `IDENTITY`。
   程式推送失敗：這個 clone 仍沒有 GitHub 的帳號資料，由使用者自己執行 `git push origin main:main`；之後用程式的 `restart_work` 讓 `countdell` 從 `bb7eca1` 重新開始（`4feaeaf`），舊的在 tag `archive/countdell-261109`。
   GitHub 上確認：`main` 是 `bb7eca1`，只比 `1b41f68` 多 1 個 commit，沒有排除的路徑。
@@ -208,6 +226,22 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 寫好程式之後試跑：`check` 對 master 的 `5c5094a` 是 `nothing found`；對清理之前的 `6cb068b` 找到 101 筆，以 `1` 結束。
 
 ### keep-english
+
+#### 2026-11-27
+
+- 第二次，清單仍是 261127 版（[[Task 173]] 的驗證 run 讓 chinese 加上 component、guard 與 kernel，中文版同日補上）：53 對中英對照，2 份中文版有 6 行警告。
+  - 「規則檔」指 rule doc 剩 check-skill 的 `checking-criteria-tw.md` 3 行，其他的已由 [[Task 158.11]] 改掉。
+  - 「組件」指 component 是 gen-rsdc-skill 的 `SKILL-tw.md` 3 行；「守衛」與「內核」沒有出現。
+- 版本沒有換，所以報告蓋掉同一天的 `2026-11-27-261127.txt`，比的仍是 261116 版：2 筆新出現（上面兩份），2 筆消失（asd-ste 與 gen-skill `README-tw.md` 的「腳本」）。
+- 只列出，沒有改中文版；gen-rsdc-skill 的「組件」交給 [[Task 173]] 之後開的 task。
+
+- 清單 261127 版（[[Task 158]] 在 glossary 加上 rule doc 與 rule script）：52 對中英對照，4 份中文版有 6 行警告，全是「規則檔」指 rule doc。
+- 和 2026-11-16 的 261116 版報告比：4 筆新出現，2 筆消失。
+  新出現的是 asd-ste 的 `SKILL-tw.md` 與 `ste-custom-tw.md`、check-skill 的 `checking-criteria-tw.md`、chinese 的 `SKILL-tw.md` 的「規則檔」。
+  消失的是 asd-ste 與 gen-skill `README-tw.md` 的「腳本」。
+- 「英文也寫中文」1 行，不算進警告，和上次相同。
+- 只列出，沒有改中文版；task 檔另有 25 份、83 處「規則檔」，由 `check_tasks.py` 列出，要不要改由使用者決定。
+- 報告：`checkpoints/chores/keep-english/2026-11-27-261127.txt`。
 
 #### 2026-11-16
 
@@ -280,6 +314,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 報告：`checkpoints/chores/keep-english/2026-10-20-261018.txt`，2026-10-30 從 `checkpoints/chores/chore-2/` 搬過來。
 
 ### rerecord-ste-custom
+
+#### 2026-11-26
+
+- 第五次執行：[[Task 161.6]] 讓 ste-custom.md 多了 66 個字，之後 `draft.py recheck --root .` 重檢 39 份；InvestForge 沒有記錄 ste-custom.md 的檔案，所以不加它的 `--root`。
+  第一輪時 task-rules.md 有一句 21 個字的指示句，從 2026-11-20 就 FAIL，它與中文版沒有重記；使用者決定拆成兩句之後，兩份都重記（commit `62a1c28e`、`cb0878ee`，當時誤用 `task 161.6:` 前綴）。
+  之後 ste-custom.md 又收了 standard 的名詞、fence 加了 fenced，再跑一次，39 份都重記，以 0 結束；新指紋 `d1d54608901b`。
 
 #### 2026-10-30
 

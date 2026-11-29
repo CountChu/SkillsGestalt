@@ -20,6 +20,7 @@
 | [[Task 8]] - 文件依賴的檢查方式——依賴方記下被依賴方的 hash | 決定文件以指紋記錄依賴。 |
 | [[Task 53]] - 建立 chore：會重複做的例行工作 | 建立 chore 制度。 |
 | [[Task 18]] - 讓已寫好的 RSDC 跟上對齊後的 template | RSDC 跟上 template；巡檢會找出還沒跟上的部分。 |
+| [[Task 165.2]] - 加 reportDir，MD report 與 Skills Dashboard 放進 workspace | 它讓 `report/` 進 workspace 的 git；巡檢的範圍要決定算不算 report。 |
 
 ## 1. 背景
 

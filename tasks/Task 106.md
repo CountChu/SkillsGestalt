@@ -83,7 +83,8 @@
 #### 當天摘要
 
 - 提出並改 publish-gestalt
-  - 建立 task：使用者要求把 [[publish-gestalt]] 第 4 步的 `--co-author` 拿掉；找出用到的地方，寫成 `3.1`；改第 4 步與第 5 章，寫成 `3.2`。Status 是完成。
+  - 建立 task：使用者要求把 [[publish-gestalt]] 第 4 步的 `--co-author` 拿掉；找出用到的地方，寫成 `3.1`；改第 4 步與第 5 章，寫成 `3.2`。
+    Status 是完成。
 
 #### 當天成果
 

@@ -1,15 +1,17 @@
 # Create MD report file
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: argument, backtick, byte, cache, canonical skill invocation, clock, command, content, disk, double-quoted string, editor, escape character, escaping, fence, field, file, file-editing tool, filename, frontmatter, hard-code, header, here-string, interpolation, line, orchestration, parse, path, pipe, placeholder, root, section, shell, single-quoted here-string, skill, string, table, template, text, title, wiki, workflow, workspace, wrapper.
+> Technical words: byte, cache, disk, double-quoted string, editor, escape character, escaping, file-editing tool, filename, hard-code, here-string, interpolation, orchestration, pipe, single-quoted here-string, wrapper.
 
 - Each skill gives the filename of its report (for example, `run-pr-{prId}-{yymmdd}`) in its MUST FOLLOW section.
-- Create the MD report file at `{wikiDir}\{skill_name}\{REPORT_FILENAME}.md`.
-  Read `wikiDir` from the [config.yaml](config.yaml) of the workspace, at the root of the workspace.
-  Do not hard-code the root of the wiki.
+- Create the MD report file at `{reportDir}\{skill_name}\{REPORT_FILENAME}.md`.
+  Read `reportDir` from the [config.yaml](config.yaml) of the workspace, at the root of the workspace.
+  Do not hard-code the report directory.
+  Git keeps the MD report, thus write each link in it as a path from the directory of the MD report.
+  Do not write an absolute path or a `file://` link, because it contains the name of the user.
   - If the file is there, use the rules that follow to update the fields of its header.
     Then remove all the content after the header.
 - Write the MD report file with this template, and replace the placeholders with their values:

@@ -108,7 +108,9 @@ rule 是本專案每份文件都用的一般用語，不是某個主題的技術
 - 做完
   - 同日做完：ste-custom 加上 rule，20 行 Technical words 拿掉 rule，三份草稿宣告 `[[ste-custom]]`，skill-writing 拿掉 Purpose。
 - 驗證
-  - 驗證：ste-custom 與 10 對中英對照的 `check_parity.py` 都是 0 failure，警告和改之前相同，`diff_md.py --verify` 都是 0 failure。7 份草稿的 Step 3 與 3 份 STE 檔的 `check_ste.py --ste` 都 PASS；重記的文件 `depends_on.py check` 都是 UNCHANGED，README-tmp 的兩份檔頭有 `{COMMON_PATH}`，直接核對那一行。兩份 RSDC 範本的 `check_rsdc.py --standard` 各 6 項 PASS；asd-ste 的 SKILL.md 與 README.md 的 `depends_on.py check` 都是 UNCHANGED，check-skill 的 `scan_skill.py` 只多了 ste-custom 兩份的行數。
+  - 驗證：ste-custom 與 10 對中英對照的 `check_parity.py` 都是 0 failure，警告和改之前相同，`diff_md.py --verify` 都是 0 failure。
+    7 份草稿的 Step 3 與 3 份 STE 檔的 `check_ste.py --ste` 都 PASS；重記的文件 `depends_on.py check` 都是 UNCHANGED，README-tmp 的兩份檔頭有 `{COMMON_PATH}`，直接核對那一行。
+    兩份 RSDC 範本的 `check_rsdc.py --standard` 各 6 項 PASS；asd-ste 的 SKILL.md 與 README.md 的 `depends_on.py check` 都是 UNCHANGED，check-skill 的 `scan_skill.py` 只多了 ste-custom 兩份的行數。
 
 #### 當天成果
 

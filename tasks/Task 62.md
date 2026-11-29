@@ -1,6 +1,6 @@
 # Task 62 - 讓每個 workspace 有自己的 task 與 chore
 
-**Status**：進行中——[[Task 62.1]] 到 [[Task 62.6]] 完成；剩 [[Task 62.7]]，它要等 Task 11 @ InvestForge 的依賴巡檢 chore 建好、跑過一次。
+**Status**：進行中——[[Task 62.1]] 到 [[Task 62.7]] 都已完成；[[Task 62.7]] 改靠 CHANGES.md 與 [[follow-gestalt]]，不再等 Task 11 @ InvestForge；本 task 還沒結案。
 **Raised**：2026-10-18，使用者要每個 workspace 有自己的 task 與 chore，SkillsGestalt 的 task 與 chore 不再放 InvestForge 的工作。
 **Depends on**：—
 
@@ -62,7 +62,7 @@
 - [[Task 62.4]] ✅ 搬走 InvestForge 的 9 個 task，Task 18 只留這裡的 3 份
 - [[Task 62.5]] ✅ 拆開 Task 32、38、54、55 與 Chore 2
 - [[Task 62.6]] ✅ SkillsGestalt 自己的 config.yaml
-- [[Task 62.7]] ⬜ asd-ste 的 Step 7 只重記本 workspace 的依賴方
+- [[Task 62.7]] ✅ asd-ste 的 Step 7 只重記本 workspace 的依賴方
 
 ## 5. 驗證
 
@@ -75,7 +75,7 @@
 
 - [[Task 6]]：當初不建 tasks skill；本 task 改把規則放進 common，仍然不建 skill。
 - [[Task 53]]：建立 chore 制度；本 task 讓它也能用在別的 workspace。
-- [[Task 61]]：規則只寫一次；[[Task 62.1]] 新寫的規則檔不重寫 md-style 已有的規則。
+- [[Task 61]]：規則只寫一次；[[Task 62.1]] 新寫的 rule doc 不重寫 md-style 已有的規則。
 - [[Task 55]]：這裡的依賴巡檢 chore；InvestForge 的那一個是 [[Task 62.7]] 的前提。
 - [[Task 63]]：[[Task 62.1]] 另開，決定中文版留英文的新詞要不要加進 keep-English list。
 
@@ -84,6 +84,14 @@
 —
 
 ## 8. 日誌
+
+### 2026-11-29
+
+- [[Task 62.7]] 完成：asd-ste 的 Step 7 只重記本 workspace 的依賴方，下游改靠 CHANGES.md 與 [[follow-gestalt]]。
+
+### 2026-11-27
+
+- 照 keep-English list，3 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 ### 2026-11-02
 
@@ -106,7 +114,7 @@
 
 - 建立：評估每個 workspace 怎麼有自己的 task 與 chore，結果寫在第 1、2 章。
 - 使用者回答 8 個問題，都照建議；拆成 7 個 sub task。
-- [[Task 62.1]] 開始；它的 10 個問題改了兩件事：規則檔分成兩份，根目錄的 CLAUDE.md 直接指向規則檔、資料夾裡不放 CLAUDE.md；「已決定」跟著改。
+- [[Task 62.1]] 開始；它的 10 個問題改了兩件事：rule doc 分成兩份，根目錄的 CLAUDE.md 直接指向 rule doc、資料夾裡不放 CLAUDE.md；「已決定」跟著改。
 - [[Task 62.1]] 完成。
 - [[Task 62.2]] 開始；空號記在摘要表的 `空號：` 那一行，「已決定」跟著改。
 - [[Task 62.2]] 完成。

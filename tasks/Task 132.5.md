@@ -28,7 +28,7 @@
 - RSDC-Standard.md 261116 版的 2.3 不再畫 DFD，改用 C4 System Context 圖與讀寫表；第 3 章多了 Containers 與 Components，並重新編號。
   [[Task 132.6]] 再讓 System Context 自成 2.3，第 2 章從 Dataflow 起往後移一號，新版取代 261116。
 - 這些 RSDC 還是舊格式，它們記錄的 RSDC-Standard.md 與 template 指紋現在是 CHANGED：
-  - [MermaidView-RSDC.md](../mods/mermaid-view/MermaidView-RSDC.md)
+  - `MermaidView-RSDC.md`
   - [ReviewPage-RSDC.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC.md)
   - [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)
   - [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md)
@@ -284,3 +284,15 @@
 #### 當天成果
 
 - 狀態：完成——Home、ReviewPage 與 SkillCompiler 三份 RSDC 都已轉成新格式，imp-home 的 gen 也把 C4 model 複製到 target；MermaidView 移到 [[Task 141]]，InvFinSight-RSDC 交給 InvestForge。
+
+### 2026-11-28
+
+#### 當天摘要
+
+- 連結改成文字
+  - [[Task 141]] 刪掉了 MermaidView-RSDC，指向它的連結改成檔名的文字；意思不變。
+
+#### 當天成果
+
+- 狀態：完成——Home、ReviewPage 與 SkillCompiler 三份 RSDC 都已轉成新格式，imp-home 的 gen 也把 C4 model 複製到 target；MermaidView 移到 [[Task 141]]，InvFinSight-RSDC 交給 InvestForge。
+- 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。

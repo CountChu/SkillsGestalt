@@ -65,9 +65,10 @@ Each one is also a keyword of the DSL or a type that Structurizr shows, thus a ç
   Structurizr shows the relationships between containers from them.
   Its source is the file that makes the call, the read or the write.
 - **A dynamic view is one action that a person starts.**
-  An action is the use of a control of a page, for example a form, a button or a field, or the opening of a page, when it calls the server, and the server reads or writes data or reaches an external system for that call.
+  An action is the use of a control of a page, for example a form, a button or a field, or the opening of a page, when it calls the server, and the server calls or starts a different container, reads or writes data, or reaches an external system for that call.
   For a skill, an action is a command of a program that its `SKILL.md` runs.
-  Two actions of one component that make the same calls are one action, the action of the control.
+  Two actions of one component that make the same calls are one action.
+  Its control is the element that holds the controls of the two actions, for example their form, and the title of its view names each control, for example "Convert or Swap".
   The first step goes from the person to the container where the action starts, and the next steps are the calls of the action, in the order that the code makes them.
   An action that stays in its page, for example a choice that only draws the answer again, has no dynamic view.
 - **The deployment comes from the source only when the source tells where the system runs.**

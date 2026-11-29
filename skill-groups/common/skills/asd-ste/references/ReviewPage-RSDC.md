@@ -1,111 +1,179 @@
 # ReviewPage - RSDC
 
-> [[RSDC-Standard]]  `2026-11-18`  `cfc7079a7135`
-> [[data-types]]  `2026-11-18`  `fd7ca95c5d9f`
-> [[RSDC-App-tmp]]  `2026-11-18`  `4299e32fad27`
+> [[RSDC-Standard]]  `2026-11-28`  `ff9f1b920853`
+> [[data-types]]  `2026-11-28`  `8517344bb56a`
+> [[RSDC-App-tmp]]  `2026-11-28`  `7659efa1392b`
+> [[ASD-STE100_ISSUE9.pdf]]  `2026-11-27`  `d1f4ea9e7cd6`
+> [[ste-custom]]  `2026-11-27`  `d1d54608901b`
 
-- **App**: the asd-ste review page — sets an STE draft beside the file it rewrites, with the two TW twins, for the person who reviews the draft, and keeps the mark the reviewer gives each item of the review notes.
-- **Started with**: `node review_server.js`, which serves every review page that Step 6 of asd-ste builds with `make_review.py`.
-- **Authority**: any implementation disagreeing with this document is what changes.
+> This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
+> Technical words: absolute, asd-ste, body, box, browser, browser pane, build, button, byte-order mark, darker, decode, description, desktop app, digit, divider, draft, editor, English, escape, hexadecimal, hint, HTML fragment, index, invariant, letter, loopback address, lowercase, newline, package, parent, parser, password, pixel, pointer, port, probe, Python, redirect, relative, Review Builder, review server, Review Server, save, schema, scroll, secret, static server, strict mode, tab bar, toggle button, tooltip, virtual environment, window.
+
+- **App**: the review page of the `asd-ste` skill.
+  It puts an STE draft adjacent to the file that the draft writes again, with the two TW twins.
+  It is for the person who examines the draft, and it keeps the mark that the reviewer gives to each item of the review notes.
+- **Started with**: `node review_server.js`, which serves each review page that Step 6 of `asd-ste` builds with `make_review.py`.
+- **Authority**: if the code of the app does not agree with this document, change the code.
 
 # 1. Requirements — "What problem does this solve?"
 
-This chapter defines the app's goals and the pain points it answers, in the user's own terms, and never touches on how it is built:
-no component, library, route or identifier out of the app's own source, and no figure measured from a run.
-Naming what the app takes over from — even a program — and what the old way costs the user describes the user's problem, so it belongs here.
+This chapter gives the goals of the app and the problems of the user that the app is a solution to.
+It uses the user's own terms.
+It does not give the design of the app.
+Thus it names no component, library, route or identifier from the app's own source.
+Also, it gives no value that a run measures.
+
+The chapter can name the procedure that the app replaces, also when that procedure is a program.
+It can also name the problems that that procedure causes for the user.
+These are problems of the user, thus they are in this chapter.
 
 ## 1.1 Target Users
 
-- **The reviewer** — the person who approves an STE draft before it takes the place of the file it rewrites.
-  They review one draft at a time, sometimes over several sittings, and need to see each change beside what it changes, in English and in 繁體中文, and to keep track of which points they have settled.
-- **Callers** — whatever calls the app for the reviewer: the page a person works in, an AI agent, or a script.
+- **The reviewer** — the person who gives the approval of an STE draft before the draft replaces the file that it writes again.
+  The reviewer examines one draft at a time, and can need more than one session for one draft.
+  The reviewer must see each change adjacent to the text that it changes, in English and in 繁體中文.
+  The reviewer must also know which points have a decision.
+- **Callers** — each program or page that calls the app for the reviewer: the page that a person uses, an AI agent, or a script.
 
 ## 1.2 Core Vision
 
-A reviewer reads a draft against its source the way they read code in a review: side by side, going straight to each place the agent wants them to judge, and leaving a mark on each point that survives until the point itself changes.
-The review then ends in a decision that both the reviewer and the agent can read: what passed, what must change, and what the agent must first explain.
+A reviewer reads a draft and its source as a person reads code when the person examines it.
+The two texts are adjacent, and the reviewer goes directly to each position that the agent wants the reviewer to examine.
+The reviewer puts a mark on each point, and the mark stays until the point changes.
+The work of the reviewer then ends in a decision that the reviewer and the agent can read.
+The decision tells which parts are correct, which parts must change, and which parts the agent must tell about first.
 
 ## 1.3 Current Pain Points
 
-Before this page, a draft was reviewed in the conversation and in two editor windows, and the agent's points and the reviewer's answers lived only in the chat.
-The page takes over the comparison and the record of what was decided on each point; the decision to replace the source stays with the reviewer, in the conversation.
+Before this page, the reviewer examined a draft in the chat and in two editor windows.
+The points of the agent and the answers of the reviewer were only in the chat.
+The page lets the reviewer compare the texts, and keeps the record of the decision on each point.
+The decision to replace the source stays with the reviewer, in the chat.
 
-- **A point names a line, and the reviewer has to find it.**
-  Each point the agent raises cites lines in up to four files, and the reviewer looks each one up by hand, in the right file and the right language.
-- **Long files drift apart on screen.**
-  A source and its draft are read in step only while the reviewer scrolls both by hand, section by section.
-- **What was settled is lost between sittings.**
-  Whether a point was accepted, rejected or not understood lived in the conversation, so a second sitting started from nothing, and a point the agent reworded could not be told from one already settled.
-- **Agreeing with a suggestion read as approval.**
-  A reviewer who agreed that a draft should change had no mark that said so, and a plain "approved" let the unchanged draft replace the source.
+- **A point names a line, and the reviewer must find it.**
+  Each point of the agent refers to lines in a maximum of four files.
+  The reviewer finds each line manually, in the correct file, in English or in 繁體中文.
+- **Two long files on the screen do not stay aligned.**
+  The reviewer can read a source and its draft together only when the reviewer scrolls the two files manually, one section at a time.
+- **The chat did not keep a decision from one session to the next.**
+  The record of each point (accepted, rejected or not clear to the reviewer) was only in the chat.
+  Thus a second session started with no record.
+  Also, the reviewer could not tell a point that the agent wrote again from a point that had a decision.
+- **When the reviewer agreed with a change, the only mark looked the same as an approval.**
+  A reviewer who agreed that a draft must change had no mark for it.
+  The only mark was "approved", and it let the draft replace the source with no change.
 
 ## 1.4 System Goals
 
-- **One place to compare** — the source, the draft and their two twins are on one page, and a point's lines are one click away.
-- **Each column on its own** — each file scrolls on its own, and can follow the other section by section when the reviewer asks.
-- **A mark per point that lasts** — the reviewer's mark on each point outlives a rebuild of the page, and only a point that changed loses it.
-- **Unambiguous marks** — the four marks say pass as it stands, explain first, change it, or not yet, and the page says which one a change takes, and that an approval replaces the whole source.
-- **Every review at a glance** — one place lists every draft under review and how far its review is.
-- **Nothing installed, nothing exposed** — the page works on a machine with nothing installed, and is reachable from that machine only.
-- **Opens from the hub, runs alone** — the hub is the one place a user opens their apps from.
-  A user opens the app from the hub without starting it first, and the app still runs alone, unchanged.
+- **One place to compare** — the source, the draft and their two twins are on one page, and one click opens the lines of a point.
+- **Each column on its own** — each file scrolls independently, and it can follow the other file one section at a time when the reviewer selects it.
+- **A mark per point that lasts** — the mark of the reviewer on each point stays after a new build of the page.
+  Only a point that changed does not keep its mark.
+- **Unambiguous marks** — the four marks tell "correct as it is", "tell me first", "change it" and "not examined".
+  The page tells which mark a change gets, and that an approval replaces the full source.
+- **Every review at a glance** — one page shows each draft that a reviewer examines, and how many of its items have a mark.
+- **Nothing installed, nothing exposed** — the page operates on a computer that has no installed packages, and only that computer can get access to it.
+- **Opens from the hub, runs alone** — the hub is the one location where a user opens the apps.
+  A user opens the app from the hub, and does not start the app first.
+  Also, the app runs independently, with no change.
 
 # 2. Specification — "What are the system rules?"
 
-This chapter defines the app's externally observable behaviour: what a caller can see, ask for and be refused.
-This is the part a reader checks the app against, so every statement here is one that could be falsified by using the app.
-It names the routes a caller calls, and the handler a hub mounts, because their names are contracts; it names no other part of the design.
+This chapter gives the external operation of the app, which a caller can see.
+It tells the data that a caller can see, the requests that a caller can send, and the requests that the app rejects.
+The person or the agent that reads the document examines the app against this chapter.
+Thus, if a sentence of this chapter is incorrect, a person who uses the app can find the error.
+The chapter names the routes that a caller calls, and the handler that a hub mounts, because their names are contracts.
+It names no other part of the design.
 
 ## 2.1 Terminology
 
-Every noun the later sections rely on and none of them defines, each defined here once.
+Each noun that the subsequent sections use, if no subsequent section gives its definition.
+This section gives the definition of each of these nouns one time.
 
-- **Caller** — a caller of 1.1, in the role this chapter gives it: whoever calls a route of the app.
-- **Hub** — the hub of 1.4, in the role this chapter gives it: a program other than the app's own server that serves the app, under a path prefix it chooses.
-- **Reviewer** — the reviewer of 1.1: the person who opens a review page and marks its items.
-- **Run directory** — one Checkpoint Dir of asd-ste: the directory that holds everything one run of asd-ste wrote, the review page among it.
-- **Workspace root** — the root of the workspace a program of the app is started in: the directory the program is told, or else the nearest directory, from the current directory up, whose `config.yaml` has `skillGroups`; never one found from the program's own location, since a workspace can read the skill group that holds the app in place from a different workspace.
-- **Review root** — the directory whose run directories the app serves: `checkpoints/asd-ste` under the workspace root, unless the server is told another; a review root given as a relative path is read from the workspace root as well.
-- **Item** — one list item of the review notes, each item under it being an item of its own.
-- **Review status** — the mark an item carries: pending, approved, to be explained or rejected.
-  Approved means the draft passes at that point as it stands; rejected means the draft must change there, including when the reviewer agrees with the item's suggestion, wants another wording, or wants the source wording back; to be explained means the reviewer does not follow how the item is handled, and the agent explains it in the conversation.
+- **Caller** — a caller of 1.1, in the role that this chapter gives it.
+  It is a program or a page that calls a route of the app.
+- **Hub** — the hub of 1.4, in the role that this chapter gives it.
+  It is a program that serves the app, below a path prefix that it selects.
+  It is not the app's own server.
+- **Reviewer** — the reviewer of 1.1: the person who opens a review page and puts a mark on its items.
+- **Run directory** — one Checkpoint Dir of `asd-ste`: the directory that holds all the files that one run of `asd-ste` wrote.
+  The review page is one of these files.
+- **Workspace root** — the root of the workspace where a person or an agent starts a program of the app.
+  It is the directory that the program gets as an argument.
+  If the program gets no directory, it is the nearest directory, from the current directory up, that has a `config.yaml` with `skillGroups`.
+  The program does not find it from the directory of its own file.
+  This is because a workspace can read the skill group of the app from a different workspace, where the skill group is.
+- **Review root** — the directory that contains the run directories that the app serves.
+  It is `checkpoints/asd-ste` below the workspace root, if the server gets no other directory.
+  If the review root is a relative path, the program reads it from the workspace root.
+- **Item** — one list item of the review notes.
+  Each list item below it is also an item.
+  An item with items below it is only the title of these items, and it has no review status.
+- **Review status** — the mark of an item: pending, approved, to be explained or rejected.
+  Approved tells that the draft is correct at that point as it is.
+  Rejected tells that the draft must change at that point.
+  This is also correct when the reviewer agrees with the change that the item recommends, or wants different words.
+  It is also correct when the reviewer wants the words of the source again.
+  To be explained tells that the reviewer does not know how the agent did the item, and the agent tells it in the chat.
 - **Line reference** — how the review notes name lines: line N, a range N-M or a list N,M of one of four files.
-- **Tab** — one of the page's three views: English, 中文, and the draft against its TW twin line by line.
+- **Tab** — one of the three views of the page: English, 中文, and the draft with its TW twin, line by line.
 
 ## 2.2 Artifact Types
 
-Every kind of data the app handles: what it is, what it is for, and what its content must be.
-Its data is of three kinds: **external inputs**, which come from outside the app and outlast any call; **records**, which the app writes and keeps after the call that wrote them; and **one-run data**, which lives for one run only — for the app, a run is one call — wherever it comes from.
+Each type of data that the app uses: its definition, its purpose, and the content that it must have.
+The data is of three types:
+
+- **external inputs**, which come from a source external to the app, and stay after each call.
+- **records**, which the app writes and keeps after the call that wrote them.
+- **one-run data**, which stays only for one run, and which can come from all sources.
+  For the app, a run is one call.
 
 **External inputs**
 
-*The four files* — the inputs below, named together as **the four files**: the texts the page sets side by side.
-They lie wherever the build call names them, which asd-ste keeps beside the source.
+*The four files* — the inputs below, with the name **the four files** for all of them.
+They are the texts that the page puts adjacent to each other.
+They are at the locations that the build call names, and `asd-ste` keeps them adjacent to the source.
 
-- **Source file** — the English Markdown file the draft rewrites; read only.
-- **STE draft** — the draft in STE that may take the source's place; read only.
-- **Source twin** — the source's 繁體中文 TW twin; read only.
-- **Draft twin** — the draft's TW twin, which matches the draft line for line, but for the paragraph a twin adds under a frontmatter to point back to its English file.
+- **Source file** — the English Markdown file that the draft writes again.
+  The app only reads it.
+- **STE draft** — the draft in STE that can replace the source.
+  The app only reads it.
+- **Source twin** — the 繁體中文 TW twin of the source.
+  The app only reads it.
+- **Draft twin** — the TW twin of the draft.
+  It agrees with the draft line for line.
+  The one exception is the paragraph that a twin adds below a frontmatter, which refers back to its English file.
 
-The other inputs lie in the run directory:
+The other inputs are in the run directory:
 
-- **Run checkpoint** — the step files of the draft's run: the STE check's must hold its verdict and the warnings left, and the rewrite's, when there is one, holds the statements kept in source wording.
-- **Review notes** — the points the agent asks the reviewer to judge, as an HTML fragment of headings and lists, in 繁體中文, with every line given as a line reference.
+- **Run checkpoint** — the step files of the run of the draft.
+  The step file of the STE check must hold its verdict and the warnings that stay.
+  The step file of the step that writes the draft, if there is one, holds the sentences that keep the words of the source.
+- **Review notes** — the points that the agent tells the reviewer to examine.
+  They are an HTML fragment of headings and lists, in 繁體中文, and they give each line as a line reference.
 
 **Records**
 
-- **Review page** — the page one build writes into the run directory: the four files on three tabs, what the run checkpoint and the draft say about the rewrite, the review notes with a status box on each item, and the review statuses as they were at the build.
-- **Review statuses** — the record, in the run directory, of each item's review status that is not pending, with the item's text as it was marked and the time of the last save.
-  A build of a run directory that has none yet may start from the review statuses of an earlier run directory of the same source.
+- **Review page** — the page that one build writes into the run directory.
+  It holds the four files on three tabs, and the data that the run checkpoint and the draft give about the draft.
+  It also holds the review notes, with a status box on each item that has no item below it.
+  It also holds the review statuses at the time of the build.
+- **Review statuses** — the record, in the run directory, of the review status of each item that is not pending.
+  It holds the text of the item at the time of its mark, and the time of the last save.
+  If a run directory has no review statuses, a build can start from the review statuses of a previous run directory of the same source.
 
 **One-run data**
 
-- **The request** — what a caller sends in one call: the four files, the run checkpoint, the review notes and the review statuses to build from; or a route of the server, and for a save the full set of marks the page holds.
-- **The outcome** — the app's answer to that call: the review page and a summary of it, or the reason it was not written; or a page, an index, the review statuses, a save's counts, or a refusal.
+- **The request** — the data that a caller sends in one call: the four files, the run checkpoint, the review notes and the review statuses for a build.
+  For the server, it is a route, and for a save, it is the full set of marks on the page.
+- **The outcome** — the answer of the app to that call.
+  For a build, it is the review page and a summary of it, or the cause when the app did not write the page.
+  For the server, it is a page, an index, the review statuses, the counts of a save, or the cause when it rejects the request.
 
 ## 2.3 System Context
 
-Who uses the app, and what it reaches outside the app: the view `SystemContext` of `c4/workspace.dsl`.
+The persons and programs that use the app, and the external systems that the app connects to: the view `SystemContext` of `c4/workspace.dsl`.
 
 ```mermaid
 graph LR
@@ -141,23 +209,39 @@ graph LR
 
 ## 2.4 Dataflow
 
-How data moves between the app's activities: what the stages are, what each stage reads and writes, who writes each piece of data and who may read it, and what order the data itself imposes.
-A call has these stages, in this order:
+How data moves between the activities of the app.
+This section gives the stages, and the data that each stage reads and writes.
+It also gives the writer of each piece of data, and the stages and roles that can read it.
+It also gives the sequence that the data causes.
+A call has these stages, in this sequence:
 
-- **Build the page** checks every line reference against the four files, and writes the review page with the review statuses it was built from.
-- **Show the page** answers the review page, or the index of every review page with how far each review is.
-- **Read the statuses** gives the page the review statuses saved last, so the reviewer sees the latest marks, not those of the build; while its run directory has none, the page keeps the marks it was built with, and its first save writes them there.
-- **Save the statuses** checks the marks a page sends against the items of that review page, and writes them as the review statuses.
+- **Build the page** examines each line reference against the four files.
+  Then it writes the review page, with the review statuses that the build started from.
+- **Show the page** gives the review page, or the index of all the review pages.
+  The index shows the number of the items of each review page with each review status.
+- **Read the statuses** gives the page the review statuses of the last save.
+  Thus the reviewer sees the newest marks, and not the marks of the build.
+  If the run directory has no review statuses, the page keeps the marks of its build.
+  Then the first save of the page writes them into the run directory.
+- **Save the statuses** examines the marks that a page sends against the items of that review page.
+  Then it writes them as the review statuses.
 
 ### Read/Write Table
 
-Each row is one piece of data, and this table is the one place that says what each stage reads and writes, who writes each piece of data and who reads it, and its kind; no diagram says it again.
+Each row is one piece of data.
+This table is the one location that gives the data that each stage reads and writes.
+For each piece of data, it is also the one location that gives the type, the writer, and each stage or role that reads it.
+No diagram gives this information again.
 
-- **Type** — an external input, one-run data or a record, as 2.2 defines them.
-- **Written by** — each stage or role that writes it; an external input has none, and a role that changes one by hand is in brackets.
-- **Made from** — for a record only: the data that is itself written into it, or turned into its content; its writer reads every piece named here.
-  Data that only steers the writer, such as the run checkpoint's verdict, or the review page that a save checks its keys against, is not here.
-- **Read by** — each stage or role that reads it; a stage that reads a record and also writes it is in both columns, editing it in turn.
+- **Type** — an external input, one-run data or a record, as 2.2 gives their definitions.
+- **Written by** — each stage or role that writes it.
+  An external input has no writer.
+  A role that changes an external input manually is in brackets.
+- **Made from** — for a record only: the data that the writer puts into the record, or uses to make its content.
+  The writer reads each piece of data that this column names.
+  Data that only controls the writer (for example, the verdict of the run checkpoint, or the review page that a save examines its keys against) is not in this column.
+- **Read by** — each stage or role that reads it.
+  A stage that reads a record and also writes it is in the two columns: it edits the record in turn.
 
 | Data | Type | Written by | Made from | Read by |
 |---|---|---|---|---|
@@ -169,238 +253,344 @@ Each row is one piece of data, and this table is the one place that says what ea
 | Review statuses | record | Save the statuses | request | Build the page, Show the page, Read the statuses |
 | outcome | one-run data | Build the page, Show the page, Read the statuses, Save the statuses | — | caller |
 
-The roles outside the app: the caller, who supplies the request — the agent that builds a page, or the reviewer's page that shows, reads and saves — and reads the outcome.
+The roles external to the app: the caller, which supplies the request and reads the outcome.
+The caller is the agent that builds a page, or the page of the reviewer that shows, reads and saves.
 
 ### Data Read/Write Rules
 
-What the table cannot show about the data it lists — where it applies, whether it is written whole, whether it is read-only once written, and who deletes it:
+This section gives the information about the data of the table that the table cannot show.
+For each piece of data, it tells where the data applies, and if the writer writes the data fully.
+It also tells if the data stays the same after the writer writes it, and which stage or role removes it:
 
-- **External inputs** are written by no stage; every stage that reads one only reads it.
-- **The request and the outcome** last as long as the call.
-  The review statuses keep the marks of a save's request; the review page keeps nothing of a request but the paths it names.
-  Nothing else keeps them, so nothing deletes them.
-- **Review page** is written whole by Build the page, each build replacing the last; no stage changes it after, and the app never deletes it.
-- **Review statuses** are written whole by Save the statuses, each save replacing the whole set with the set the page sent; the app never deletes them.
-  Build the page reads them and never writes them, so a rebuild keeps every mark.
+- **External inputs** have no stage as their writer, and each stage that reads one only reads it.
+- **The request and the outcome** stay only during the call.
+  The review statuses keep the marks of the request of a save.
+  The review page keeps only the paths that a request names.
+  No other item keeps them, thus no item removes them.
+- **Review page** — Build the page writes it fully, and each build replaces the last one.
+  No stage changes it after the build, and the app does not remove it.
+- **Review statuses** — Save the statuses writes them fully, and each save replaces the full set with the set that the page sent.
+  The app does not remove them.
+  Build the page reads them and does not write them, thus a new build keeps all the marks.
 
 ### Order Imposed by the Data
 
-- **Build the page before Show the page, Read the statuses and Save the statuses** — the review page they show or check keys against is what a build wrote; a run directory with no review page has nothing to show, and refuses a save.
-- **Save the statuses before Read the statuses and the next Build the page** — the marks either one gives back are those the last save left.
+- **Build the page before Show the page, Read the statuses and Save the statuses** — these stages show the review page, or examine keys against it, and a build wrote it.
+  A run directory with no review page has no page to show, and rejects a save.
+- **Save the statuses before Read the statuses and the next Build the page** — the two stages give back the marks of the last save.
 - No stage reads what a later stage writes.
 
 ### Exception Paths
 
-- **Ending with nothing written** — a build whose line reference names no line of its file, whose file cannot be read, or whose run checkpoint has no STE check result writes no page, and leaves the review page of the last build as it was; the outcome names each line reference at fault, or the file.
-  A save that a guard refuses writes nothing, and its outcome says why.
-- **Stopping midway** — none: a build writes the review page in one write at its end, and a save writes the review statuses to a temporary file and then puts it in place, so neither leaves half a record.
-- **Re-entering midway** — Build the page runs alone at any time, and keeps the mark of every item that did not change; the page shown at that moment still shows the old build until it is loaded again.
+- **Ending with nothing written** — a build writes no page in these conditions:
+  - A line reference names no line of its file.
+  - The build cannot read a file.
+  - The run checkpoint has no result of the STE check.
+
+  Then the review page of the last build stays the same, and the outcome names each incorrect line reference, or the file.
+  If a guard rejects a save, the save writes no data, and its outcome tells the cause.
+- **Stopping midway** — there is none.
+  A build writes the review page in one write at its end.
+  A save writes the review statuses to a temporary file, and then puts that file in the correct location.
+  Thus no build and no save makes a record that is not complete.
+- **Re-entering midway** — Build the page runs independently at all times, and keeps the mark of each item that did not change.
+  The page that the reviewer sees at that time shows the previous build until the reviewer opens it again.
 
 ## 2.5 Naming and Data Structures
 
-How the data the app writes or reads is named and laid out.
+How the app gives names to the data that it writes or reads, and the structure of that data.
 
-- **Run directory** — a directory directly under the review root, whose name is letters, digits, `.`, `_` and `-` only; asd-ste names it `{yymmdd}.{N}`, the Run Number of its run, and its `step_0.yaml` names the source as `source_file`.
+- **Run directory** — a directory directly below the review root.
+  Its name has only letters, digits, `.`, `_` and `-`.
+  `asd-ste` gives it the name `{yymmdd}.{N}`, the Run Number of its run, and its `step_0.yaml` names the source as `source_file`.
 - **Review page** — `step_6-review.html` in the run directory, UTF-8 HTML.
 - **Review notes** — `step_6-notes.html` in the run directory, UTF-8 HTML.
 - **Review statuses** — `step_6-status.json` in the run directory, UTF-8 JSON.
-- **Run checkpoint** — `step_3.yaml`, and `step_2.yaml` when there is one, in the run directory.
-- **Line reference** — `{{en-o:N}}` for the source file, `{{en-d:N}}` for the STE draft, `{{tw-o:N}}` for the source twin and `{{tw-d:N}}` for the draft twin; `N-M` is a range and `N,M` a list, as `{{tw-d:7,9-10}}`.
-  `{{` and `}}` mean nothing else in the review notes: anything between them that is not a line reference fails the build.
-- **Item key** — 12 lowercase hexadecimal characters that name an item.
+- **Run checkpoint** — `step_3.yaml`, and `step_2.yaml` if there is one, in the run directory.
+- **Line reference** — `{{en-o:N}}` for the source file, `{{en-d:N}}` for the STE draft, `{{tw-o:N}}` for the source twin and `{{tw-d:N}}` for the draft twin.
+  `N-M` is a range and `N,M` is a list, as in `{{tw-d:7,9-10}}`.
+  In the review notes, `{{` and `}}` are only for line references.
+  If the text between them is not a line reference, the build stops.
+- **Item key** — 12 lowercase hexadecimal characters that identify an item.
 
-A line is numbered as an editor numbers it: a final newline ends the last line rather than opening another, and a byte-order mark before the first line is not part of it.
-An item is matched to its saved mark by its item key alone, so a key computed any other way loses every mark.
+The app gives each line a number as an editor does.
+A newline at the end of the file ends the last line, and does not start a new line.
+A byte-order mark before the first line is not a part of that line.
+The app connects an item to its saved mark only by its item key.
+Thus, if a program calculates a key in a different procedure, the app finds none of the marks.
 
-The review statuses' fields:
+The fields of the review statuses:
 
 | Field | Meaning |
 |---|---|
 | `version` | the layout of the record |
-| `updated` | when the last save was made, local time |
-| `items` | one entry per item that is not pending, by item key |
-| `items.{key}.s` | the item's review status |
-| `items.{key}.text` | the item's own text when it was marked, at most 120 characters |
+| `updated` | the local time of the last save |
+| `items` | one entry for each item that is not pending, by item key |
+| `items.{key}.s` | the review status of the item |
+| `items.{key}.text` | the text of the item at the time of its mark, a maximum of 120 characters |
 
-The fields that hold code labels, with every code label each may hold:
+The fields that hold code labels, with all the code labels that each field can hold:
 
 | Field | Values |
 |---|---|
 | `version` | `1` |
 | `items.{key}.s` | `v` approved, `?` to be explained, `x` rejected |
 
-`updated` is written to the second, as `yyyy-mm-dd HH:MM:SS`.
+The app writes `updated` to the second, as `yyyy-mm-dd HH:MM:SS`.
 
 ## 2.6 Config Schemas
 
-The app reads no configuration file, so it has no schema: the server only reads whether a `config.yaml` has `skillGroups`, to find the workspace root.
-What a configuration file would hold is given on the command line instead, as part of how each program is started: the workspace root, the review root, the port and the address to listen on, and the paths of a build.
-Where a value is left out, the server uses the workspace root it finds, the review root `checkpoints/asd-ste`, the port 8790 and the address 127.0.0.1, and a build uses the workspace root it finds and titles the page after the source file.
+The app reads no configuration file, thus it has no schema.
+The server only reads if a `config.yaml` has `skillGroups`, to find the workspace root.
+The data of a configuration file is on the command line, as a part of how a person or an agent starts each program.
+This data is the workspace root, the review root, the port and the address for the server, and the paths of a build.
+
+If the command line does not give a value, the server uses the workspace root that it finds, and the review root `checkpoints/asd-ste`.
+It then also uses the port 8790 and the address 127.0.0.1.
+Also, a build then uses the workspace root that it finds, and gives the page the title of the source file.
 
 ## 2.7 Derivation Rules
 
-How each value the app does not observe directly is derived.
+How the app gets each value that it does not see directly.
 
 ### Item Key
 
-- An item's key is derived from three things: the heading above it, its parent item's key, and its own text without the items under it, each with its runs of white space made one space.
-- Two items alike in all three are told apart by their order, the first counted as 0.
-- The key is the first 12 hexadecimal characters of the SHA-1 of the three, and the count, joined.
-- So an item keeps its key, and its mark, while it, its heading and its parents stay the same; change any of them, and it is a new item, pending.
+- The app calculates the key of an item from three values:
+  the heading above the item, the key of its parent item, and its own text without the items below it.
+  In each of the three values, each sequence of spaces becomes one space.
+- If two items have the same three values, their sequence identifies them: the first one has the count 0.
+- The key is the first 12 hexadecimal characters of the SHA-1 of the three values and the count, put together.
+- Thus an item keeps its key and its mark while the item, its heading and its parents stay the same.
+  If one of them changes, the item is a new item, and its status is pending.
 
 ### Where a Column Is
 
-- Each column, and the line-by-line tab, shows the chapter it has reached and the section under it: the last level-1 heading, and the last level-2 heading after it, above the column's top edge.
-- A column above its first heading shows none.
+- Each column, and the line-by-line tab, shows the chapter and the section where it is.
+  These are the last level-1 heading above the top edge of the column, and the last level-2 heading after it.
+- A column above its first heading shows no heading.
 
 ### How Far a Review Is
 
-- The counts on a page and on the index are counted over the items the review page holds, not over the review statuses: a saved mark whose item is no longer on the page counts nowhere.
-- Pending is every item of the page with no other mark.
+- The counts on a page and on the index count the items of the review page, not the review statuses.
+  If the page does not have the item of a saved mark at this time, no count includes that mark.
+- The pending count is the number of the items of the page that have no other mark.
+- An item with items below it has no status box, and no count includes it.
 
 ## 2.8 Presentation Contract
 
-What may be shown, to whom, which actions the user must be able to start, and whether what is seen is what is done.
+This section tells the data that the app can show, and the persons who can see it.
+It also tells which procedures it must be possible for the user to start.
+Last, it tells if the data that the user sees agrees with the operation that the app does.
 
 **What the app's output makes plain**
 
 - **Which column a line number points to.**
-  A line number in a point carries a pointer toward its column, before the number on the left and after it on the right, and its tooltip names the tab, the column and the file; without it, line 9 of the source and line 9 of the draft read alike.
+  A line number in a point has a pointer in the direction of its column.
+  The pointer is before the number on the left, and after the number on the right.
+  Its tooltip names the tab, the column and the file.
+  If it does not have the pointer, line 9 of the source and line 9 of the draft look the same.
 - **Which lines a point has shown.**
-  Every line the reviewer opens from one item stays marked, the last one darker, until they open a line from another item; otherwise lines named by one point cannot be compared.
+  Each line that the reviewer opens from one item gets a color, and the last line gets a darker color.
+  The lines keep their color until the reviewer opens a line from a different item.
+  If not, the reviewer cannot compare the lines that one point names.
 - **What each mark means, and that a change takes the rejected mark.**
-  The page states the order of the marks and what each one means: that approved passes the draft as it stands, and does not keep the source wording; and that agreeing with a suggestion, another wording and the source wording are each marked rejected.
-  It also states that an approval of the review replaces the whole source with the draft.
-  Otherwise a reviewer takes approved for keeping the source wording, and an approval lets the unchanged draft replace the source.
+  The page shows the sequence of the marks, and gives the definition of each mark.
+  Approved accepts the draft as it is, and does not keep the words of the source.
+  The reviewer can agree with the change that an item recommends, or want different words or the words of the source.
+  In each of these conditions, the item gets the rejected mark.
+
+  The page also tells that the approval of the draft replaces the full source with the draft.
+  If not, the reviewer can think that approved keeps the source words, and an approval then lets the draft replace the source with no change.
 - **Whether a mark is saved.**
-  A page served by the app says each save, or why it failed; a page opened as a file says that no mark is saved.
+  A page that the app serves tells about each save, or tells the cause when the save did not occur.
+  A page that a person opens as a file tells that the page saves no mark.
 - **Where the headings do not match.**
-  When the source and the draft do not have the same headings in the same order, the page lists them above the columns, since following each other section by section then pairs sections by their order alone.
+  The source and the draft can have different headings, or the same headings in a different sequence.
+  Then the page shows a list of these headings above the columns.
+  This is necessary because the columns that follow each other then make pairs of sections only by their sequence.
 
 **The questions every presentation answers**
 
-1. *What does the user see when there is no result?
-   Where is the skipped count reported?*
-   A build that writes no page answers each line reference at fault, and the reviewer sees the last page built.
-   An index with no review page says there is none; a review page built before items had marks is listed with no counts and a note to build it again.
-   Nothing is skipped, so there is no skipped count.
-2. *Which flows can the user start themselves?
-   For those they cannot, why not?*
-   The reviewer can open a line from a point, switch tabs, have the columns follow each other, resize the two regions, mark an item, and open the index and a page from it.
-   They cannot build or rebuild a page, or start or stop the server from the page: the agent builds the page from review notes only it writes, and starts the server in the same step.
-3. *Has every retrieval been observed to succeed in the user's own environment?*
-   Yes for the build and for every route, on macOS with Node 22 and Python 3.9; the page's clicks were observed in a browser in the desktop app's browser pane.
-4. *If the material is also reachable outside this app, does the app hand over that address?*
-   The four files are the reviewer's own, and the page names each one at the top of its column and in each line number's tooltip; it does not link to them.
-5. *After the view is narrowed, does the count on screen match the scope of the next action?*
-   No view is narrowed: every tab shows whole files, and the counts always cover every item of the page.
-6. *What is the ceiling on a bulk action?
-   How is an excess refused, and can it leave a half-done result?*
-   There is no bulk action: a click marks one item, and each save sends the page's whole set; a set over 1 MiB is refused, and no save leaves half a record (2.4).
-7. *What should a refused user do next?*
-   A page that cannot save says so and keeps the marks on screen only: open it again from the server's link.
-   A mark refused because its item is not on the page means the page is stale: load it again.
-8. *How far is it exposed by default, and who finds out when that widens?*
-   To this machine only: the server listens on 127.0.0.1.
-   A different address can be given when the server starts, and nothing reports the wider reach.
+1. *Which data does the user see when there is no result?
+   Where does the app show the number of the items that it did not use?*
+   A build that writes no page gives each incorrect line reference, and the reviewer sees the last page that a build wrote.
+   An index with no review page tells that there is none.
+   The index shows a review page that a build wrote before the items had marks, with no counts and a note to build it again.
+   The app uses all the items, thus there is no such number.
+2. *Which flows can the user start?
+   For the flows that the user cannot start, which is the cause?*
+   The reviewer can open a line from a point, select a different tab, and make the columns follow each other.
+   The reviewer can also change the dimensions of the two areas, and put a mark on an item.
+   Also, the reviewer can open the index, and a page from it.
+
+   The reviewer cannot build a page or build it again, and cannot start or stop the server from the page.
+   This is because the agent builds the page from review notes that only the agent writes, and starts the server in the same step.
+3. *Did a person see that each retrieval operates correctly in the user's own environment?*
+   Yes, for the build and for each route, on macOS with Node 22 and Python 3.9.
+   An agent saw the clicks of the page in a browser, in the browser pane of the desktop app.
+4. *If a person can also get the material from a location that is not this app, does the app give that address?*
+   The four files are the files of the reviewer.
+   The page names each file at the top of its column and in the tooltip of each line number.
+   But it does not give a link to the files.
+5. *After the user makes the view smaller, does the number on the screen agree with the items of the next step?*
+   The user cannot make a view smaller.
+   Each tab shows full files, and the counts always include all the items of the page.
+6. *Which limit does the app put on the number of items for one step?
+   How does the app reject a larger number, and can the step stop before it does all the items?*
+   There is no step for many items: a click puts a mark on one item, and each save sends the full set of the page.
+   The app rejects a set that is larger than 1 MiB, and no save makes a record that is not complete (2.4).
+7. *Which step must a user do after the app rejects a request of the user?*
+   A page that cannot save tells this, and keeps the marks only on the screen.
+   Then the user must open the page again from the link of the server.
+   If the app rejects a mark because the page does not have its item, the page is not current.
+   Then the user must open the page again.
+8. *Which persons can get access to the app with its default configuration?
+   Who knows when that access becomes larger?*
+   Only this computer can get access to it, because the server listens on 127.0.0.1.
+   A person can give a different address when the server starts, and no part of the app tells about the larger access.
 
 ## 2.9 HTTP API
 
-Every route a caller may call over HTTP — the page, an AI agent, a script — and the stages of 2.4 each call runs.
+Each route that a caller — the page, an AI agent, a script — can call over HTTP.
+It also gives the stages of 2.4 that each call runs.
 
-A caller reaches the app only through these routes, or the handler a hub mounts, and never by importing another of its modules or reading its internal files.
+A caller gets access to the app only through these routes, or through the handler that a hub mounts.
+A caller does not import a different module of the app, and does not read its internal files.
 
-Besides the routes, the app has two command-line entrances, run by the agent:
+Also, the app has two command-line entrances, which the agent runs:
 
 - **The build** — runs Build the page.
-  - **Takes** — the paths of the four files, the run checkpoint, the review notes, the review page to write and, when there is one, the review statuses, a relative one read from the workspace root; and, if given, the workspace root and a title.
-  - **Answers** — the review page, and a summary: its path, the section and line counts, the line references found, the items with each review status; exit status 0.
-  - **Refuses** — a line reference that names no line, with exit status 1 and no page; a file that cannot be read, a run checkpoint with no STE check result, a bad argument, or a relative path with no workspace root, with exit status 2.
-- **The server** — starts the routes below, or, asked to probe, says whether a review server answers.
-  - **Takes** — the workspace root, the review root, the port and the address, or none of them; or the probe and the port.
-  - **Answers** — the server's process number, its review root and its address, and then it runs until it is stopped; a probe exits 0 when a review server answers, 1 when nothing does, and 2 when another program does.
-  - **Refuses** — a port that is taken, with exit status 1; a port out of range, an unknown argument, or no workspace root to serve, with exit status 2.
+  - **Takes** — the paths of the four files, the run checkpoint, the review notes, the review page to write and, if there is one, the review statuses.
+    The build reads a relative path from the workspace root.
+    It also gets the workspace root and a title, if the command gives them.
+  - **Answers** — the review page, and a summary of it.
+    The summary gives its path, and the counts of the sections and the lines.
+    It also gives the line references that it found, and the items with each review status.
+    The exit status is 0.
+  - **Refuses** — a line reference that names no line, with exit status 1 and no page.
+    Also, with exit status 2: a file that it cannot read, or a run checkpoint with no result of the STE check.
+    It also rejects an incorrect argument, or a relative path with no workspace root, with exit status 2.
+- **The server** — starts the routes below.
+  With the probe argument, it only tells if a review server answers.
+  - **Takes** — the workspace root, the review root, the port and the address, or none of them.
+    With the probe, it gets only the port.
+  - **Answers** — the process number of the server, its review root and its address.
+    Then it runs until a person or an agent stops it.
+    A probe gives exit status 0 when a review server answers, 1 when no program answers, and 2 when a different program answers.
+  - **Refuses** — a port that a different program uses, with exit status 1.
+    Also, with exit status 2: a port that is not in the range, an unknown argument, or no workspace root to serve.
 
 The routes:
 
 - `GET /` — runs Show the page.
-  - **Takes** — nothing
-  - **Answers** — the index: each run directory that holds a review page, with the source its `step_0.yaml` names, its items, how many are approved, to be explained, rejected and pending, and the last save's time; and how to stop the server
-  - **Refuses** — nothing
+  - **Takes** — no data
+  - **Answers** — the index: each run directory that holds a review page, with the source that its `step_0.yaml` names, and its items.
+    For each run directory, it also gives the number of the items with each review status, and the time of the last save.
+    It also tells how to stop the server.
+  - **Refuses** — no request
 - `GET /{run directory}/` — runs Show the page.
-  - **Takes** — the run directory's name
-  - **Answers** — the review page as the last build wrote it; the same address without its last `/` answers a redirect to it
-  - **Refuses** — a name that breaks the run directory's naming, or one with no review page, with 404; another method, with 405
+  - **Takes** — the name of the run directory
+  - **Answers** — the review page as the last build wrote it.
+    For the same address without its last `/`, it gives a redirect to the address with the `/`.
+  - **Refuses** — with 404, a name that does not obey the rule for the name of a run directory, or a name with no review page.
+    With 405, a different method.
 - `GET /{run directory}/status` — runs Read the statuses.
-  - **Takes** — the run directory's name
-  - **Answers** — the review statuses; none, and no time of a save, when there is no record yet or it cannot be read
-  - **Refuses** — as `GET /{run directory}/`
+  - **Takes** — the name of the run directory
+  - **Answers** — the review statuses.
+    If there is no record at this time, or the server cannot read it, it gives no statuses and no time of a save.
+  - **Refuses** — the same requests as `GET /{run directory}/`
 - `PUT /{run directory}/status` — runs Save the statuses.
-  - **Takes** — a JSON body with `items`: the page's whole set of marks that are not pending
-  - **Answers** — how many were saved, the save's time, and the counts of 2.7
-  - **Refuses** — by the guards below: a body that is not JSON or holds no items, with 400; a key not on the review page or a status that is not a review status, with 400 and nothing saved; a body over 1 MiB, by closing the connection; a review page that cannot be read, with 404; a record that cannot be written, with 500; another method, with 405
+  - **Takes** — a JSON body with `items`: the full set of the marks of the page that are not pending
+  - **Answers** — the number of the saved marks, the time of the save, and the counts of 2.7
+  - **Refuses** — by the guards below:
+    - with 400, a body that is not JSON or that holds no items
+    - with 400 and no saved data, a key that is not on the review page, or a status that is not a review status
+    - a body that is larger than 1 MiB, by a close of the connection
+    - with 404, a review page that the server cannot read
+    - with 500, a record that the server cannot write
+    - with 405, a different method.
 - `GET /healthz` — runs no stage.
-  - **Takes** — nothing
-  - **Answers** — what the app resolved at startup
-  - **Refuses** — nothing; it carries no secret
+  - **Takes** — no data
+  - **Answers** — the values that the app found when it started
+  - **Refuses** — no request: the answer has no secret
 
 **Guards**
 
-- **Loopback address** — the server listens on 127.0.0.1 unless it is started with another address; it guards every route.
-- **Run directory name** — a name of letters, digits, `.`, `_` and `-` only, with no more than one part after it; any other, including one that climbs out of the review root, is answered 404, and a path that cannot be decoded 400.
-- **Keys on the page** — a save may name only item keys the review page holds; one other key refuses the whole save with 400, so a page built again cannot bring back a changed item's mark.
-- **Review statuses** — a save's status must be `v`, `?` or `x`; any other refuses the whole save with 400.
-- **Body size** — a save's body may be up to 1 MiB; a body over it is cut off, and the connection closed, with no answer.
-- **Methods** — a page answers GET and HEAD only, the review statuses GET and PUT only; any other is answered 405.
-- **Line references** — a build refuses every line reference that names no line of its file, or is not a line reference, and writes no page.
+- **Loopback address** — the server listens on 127.0.0.1, if a person or an agent does not start it with a different address.
+  This guard controls all the routes.
+- **Run directory name** — a name that has only letters, digits, `.`, `_` and `-`, with a maximum of one part after it.
+  The server gives 404 for all other names, and also for a name that goes out of the review root.
+  It gives 400 for a path that it cannot decode.
+- **Keys on the page** — a save can name only the item keys that the review page holds.
+  If one key is different, the server rejects the full save with 400.
+  Thus, after a new build, a save cannot put back the mark of an item that changed.
+- **Review statuses** — the status of a save must be `v`, `?` or `x`.
+  If a status is different, the server rejects the full save with 400.
+- **Body size** — the body of a save can be a maximum of 1 MiB.
+  If the body is larger, the server stops it, and closes the connection with no answer.
+- **Methods** — a page accepts only GET and HEAD, and the review statuses accept only GET and PUT.
+  For all other methods, the server gives 405.
+- **Line references** — a build rejects each line reference that names no line of its file.
+  It also rejects each text between `{{` and `}}` that is not a line reference.
+  Then it writes no page.
 
 ## 2.10 Mountable Handler
 
-How a hub serves the app: it requires `app.js` and calls `createApp(options)` once, when it starts.
+How a hub serves the app: when the hub starts, it requires `app.js` and calls `createApp(options)` one time.
 
-- `mountedAt` — the path prefix the app answers under; requests reach the handler with it already stripped.
-- `root` — the review root, as the server's own is given.
+- `mountedAt` — the path prefix below which the app gets requests.
+  The hub removes this prefix from each request before the request gets to the handler.
+- `root` — the review root, as the server of the app gets it.
 
-It returns the `(req, res)` handler — or a promise of it — that serves the routes of 2.9, guards included, as the app's own server would.
-Loading `app.js` starts nothing.
-When the review root cannot be read, the handler still answers, with an index that lists no review page.
+It gives the `(req, res)` handler, or a promise of that handler.
+That handler serves the routes of 2.9, with their guards, as the app's own server does.
+If a program loads `app.js`, no part of the app starts.
+If the handler cannot read the review root, it continues to answer, with an index that shows no review page.
 
 ## 2.11 Invariants
 
-Rules that hold in every stage and every route, without exception:
+Rules that apply in each stage and each route, with no exception:
 
 - **No stage changes an external input.**
-  The four files, the run checkpoint and the review notes are read only; a page that could edit them would review a draft nobody wrote.
+  The app only reads the four files, the run checkpoint and the review notes.
+  If a page can edit them, the reviewer examines a draft that no person wrote.
 - **Each record has one writer.**
-  Only Build the page writes the review page, and only Save the statuses writes the review statuses; with two writers, a rebuild would wipe out marks, or a save would change what the reviewer sees.
-- **A mark is kept only for the item it was given to.**
-  A changed item is pending again; otherwise a reworded point would carry the reviewer's verdict on the old wording.
-- **No page with a link that leads nowhere.**
-  A build writes the page only when every line reference names a line; a page with dead links would look finished.
-- **Nothing is fetched from the network.**
-  The page and the server need nothing beyond the machine; a review must work offline.
+  Only Build the page writes the review page, and only Save the statuses writes the review statuses.
+  If a record has two writers, a new build can remove marks, or a save can change the page that the reviewer sees.
+- **A mark stays only with its own item.**
+  An item that changed is pending again.
+  If not, a point with new words keeps the decision of the reviewer on the previous words.
+- **No page has a link that goes to no line.**
+  A build writes the page only when each line reference names a line.
+  A page with links that go to no line looks complete, but it is not.
+- **The app gets no data from the network.**
+  The page and the server need no data from a different computer.
+  The page must operate when the computer has no network connection.
 - **The page is in 繁體中文.**
-  Every label, hint and message on a page and on the index is in 繁體中文, the reviewer's language; only the file names and the English file's text are English.
+  Each label, hint and message on a page and on the index is in 繁體中文, which the reviewer reads.
+  Only the file names and the text of the English file are in English.
 
-The goals of 1.4, and the rules that carry them:
+The goals of 1.4, and the rules that keep them:
 
 | Goal | Carried by |
 |---|---|
 | One place to compare | 2.2 Review page; 2.8, which column a line number points to |
 | Each column on its own | 2.7 Where a Column Is; 2.8, where the headings do not match |
-| A mark per point that lasts | 2.7 Item Key; the invariant that a mark is kept only for its item |
+| A mark per point that lasts | 2.7 Item Key; the invariant that a mark stays only with its own item |
 | Unambiguous marks | 2.1 Review status; 2.8, what each mark means |
 | Every review at a glance | 2.9 `GET /`; 2.7 How Far a Review Is |
-| Nothing installed, nothing exposed | 2.9 Loopback address; the invariant that nothing is fetched from the network |
+| Nothing installed, nothing exposed | 2.9 Loopback address; the invariant that the app gets no data from the network |
 | Opens from the hub, runs alone | 2.10 Mountable Handler |
 
 # 3. Design — "How is the system structured?"
 
-This chapter describes how the app is built to keep chapter 2: its containers and components, how each component does its work, where the files live, and the form each capability takes for the user.
+This chapter gives the design that lets the app obey chapter 2.
+It gives the containers and the components, and how each component does its work.
+It also gives the locations of the files, and the shape that each capability has for the user.
 
 ## 3.1 Containers
 
-The app's runtimes and its data files, and who uses them: the view `Containers` of `c4/workspace.dsl`.
+The runtimes and the data files of the app, and the persons and programs that use them: the view `Containers` of `c4/workspace.dsl`.
 
 ```mermaid
 graph LR
@@ -456,7 +646,8 @@ graph LR
 
 ## 3.2 Components
 
-The components of each container that has any; a container with none, such as a data file, has no view here.
+The components of each container that has components.
+A container with no components has no view here, for example a data file.
 
 ### Python scripts
 
@@ -552,196 +743,285 @@ graph LR
 
 ## 3.3 Core Component Responsibilities
 
-One bullet per component, with its file, the stages of 2.4 it performs, its one job and its boundary: a change that crosses the boundary is a change to two components.
-Every stage of 2.4 is performed by one of them; a stage none performs is an activity nobody implemented.
+One list item for each component, with its file, the stages of 2.4 that it does, its one task and its boundary.
+A change that goes across the boundary is a change to two components.
+One of the components does each stage of 2.4.
+If no component does a stage, no person wrote the code for that activity.
 
-- **Review Builder**, the file `make_review.py` — performs Build the page of 2.4, and is drawn in the view `Components-python` of 3.2.
-  Its one job: turn the four files, the run checkpoint, the review notes and the review statuses into one self-contained review page.
-  Its boundary: it writes the page and never serves it; a change that made it read the server, or the page read the four files, would split the page between two writers.
-  It also writes the Page Script into every review page: the script that makes the page respond — tabs, columns, line links, marks — reads the statuses, and sends the reviewer's marks to the server that served it.
-  The Page Script decides the next mark and sends the whole set, and never decides whether a mark is valid; that is the server's.
-- **Review Server**, the file `review_server.js` — performs Show the page, Read the statuses and Save the statuses of 2.4, and is drawn in the view `Components-node` of 3.2.
-  Its one job: serve the review pages of one review root, list them, and keep each page's review statuses.
-  Its boundary: it never builds or changes a page; a change that made it rewrite a page would make it a second writer of the review page.
+- **Review Builder**, the file `make_review.py` — does Build the page of 2.4, and is in the view `Components-python` of 3.2.
+  Its one task: it makes one review page, which contains all its parts.
+  It makes the page from the four files, the run checkpoint, the review notes and the review statuses.
+  Its boundary: it writes the page and does not serve it.
+  If a change makes it read the server, or makes the page read the four files, the page gets two writers.
+  - It also writes the Page Script into each review page.
+    The Page Script operates the page (the tabs, the columns, the line links and the marks), reads the statuses, and sends the marks of the reviewer to the server that served the page.
+    The Page Script selects the next mark and sends the full set.
+    The server, and not the Page Script, examines if a mark is correct.
+- **Review Server**, the file `review_server.js` — does Show the page, Read the statuses and Save the statuses of 2.4.
+  It is in the view `Components-node` of 3.2.
+  Its one task: it serves the review pages of one review root, shows a list of them, and keeps the review statuses of each page.
+  Its boundary: it does not build a page and does not change a page.
+  If a change makes it write a page again, it becomes a second writer of the review page.
 
-How they interact: the Review Builder and the Review Server never call each other; what passes between them is the review page, which the builder writes and the server serves and reads the item keys from, and the review statuses, which the server writes and the builder reads at the next build.
-The Page Script reaches the server only through the routes of 2.9, by addresses relative to the page, but for `/healthz`.
+How the components interact: the Review Builder and the Review Server do not call each other.
+Two items go between them.
+The first is the review page: the Review Builder writes it, and the server serves it and reads the item keys from it.
+The second is the review statuses: the server writes them, and the Review Builder reads them at the next build.
+The Page Script gets access to the server only through the routes of 2.9, by addresses relative to the page.
+The one exception is `/healthz`.
 
-**Python builds; Node serves and keeps the marks.**
+**Python builds, and Node serves and keeps the marks.**
 
-The Review Builder decides everything about a page: its layout, its item keys, and which line references are valid.
-The Review Server decides only which marks to keep: it reads the item keys out of the page, and checks each mark against them and against the four review statuses.
-Neither spawns the other: the agent runs the build, and starts the server once for every review page.
+The Review Builder makes all the decisions about a page: its layout, its item keys, and which line references are correct.
+The Review Server only selects the marks to keep.
+It reads the item keys from the page, and examines each mark against them and against the four review statuses.
+The two components do not start each other: the agent runs the build, and starts the server one time for all the review pages.
 
 ## 3.4 Execution Flow
 
-For each component of 3.3, how it does its work at run time: its steps in order, named as the code names them, with the branches, retries, parallel work and orders the implementation chose rather than the data forced.
-The order of the calls of each flow the user can start is a dynamic view of `c4/workspace.dsl`.
-Chapter 2's rules are cited here, never restated.
+For each component of 3.3, how it does its work at run time.
+Give its steps in their sequence, with the names that the code gives them.
+Also give each branch, each retry and the parallel work.
+Also give each sequence that the code selects, and that the data does not cause.
+The sequence of the calls of each flow that the user can start is a dynamic view of `c4/workspace.dsl`.
+This section refers to the rules of chapter 2, and does not give them again.
 
 | Flow the user can start | Dynamic view |
 |---|---|
-| Open a line a point names | — |
-| Switch between the three views | — |
-| Have the two columns follow each other | — |
-| Resize the notes and the files | — |
-| Mark an item | `Dynamic-reviewServer-status` |
-| See every review and open one | `Dynamic-reviewServer-index` |
+| Open a line that a point names | — |
+| Select one of the three views | — |
+| Make the two columns follow each other | — |
+| Change the dimensions of the notes and the files | — |
+| Put a mark on an item | `Dynamic-reviewServer-status` |
+| See all the review pages and open one | `Dynamic-reviewServer-index` |
 
 ### Review Builder
 
-1. `main` reads each relative path from the workspace root that `workspace_root` finds, checks that each of the four files is a file, and reads them with `read_lines`.
-2. It loads the run checkpoint, `step_3.yaml` and `step_2.yaml` in the run directory that `--checkpoint` names, with PyYAML, and stops when there is no `step_3.yaml` (2.9).
-3. It builds the English and 中文 tabs with `pane`, which splits each file at its level-1 headings with `sections` and renders each line with `render`, folding each fenced block; and the line-by-line tab with `line_pane`, which sets aside the twin's pairing lines found by `pairing_block`.
-4. It lists what the run checkpoint and the draft say with `facts`.
-5. `check_refs` checks every line reference in that list and in the review notes against the lines the tabs show; one at fault ends the build with exit status 1, before anything is written.
-6. `item_keys` derives each item's key (2.7), with the parser `_Items`; when the parser does not see every list item, no item gets a status box, with a warning.
-7. `read_statuses` takes the marks of `--status` for the keys of this page.
-8. `add_status_boxes` and `link_refs` put a status box on each item and turn each line reference into a link; the page is assembled with its style and the Page Script, and written in one write.
+1. `main` reads each relative path from the workspace root that `workspace_root` finds.
+   It makes sure that each of the four files is a file, and reads them with `read_lines`.
+2. It loads the run checkpoint with PyYAML: `step_3.yaml` and `step_2.yaml` in the run directory that `--checkpoint` names.
+   It stops when there is no `step_3.yaml` (2.9).
+3. It makes the English tab and the 中文 tab with `pane`.
+   `pane` divides each file at its level-1 headings with `sections`, and shows each line with `render`, with each fenced block folded.
+   It makes the line-by-line tab with `line_pane`, which does not put in pairs the lines of the twin that refer to its English file.
+   `pairing_block` finds these lines.
+4. It makes a list of the data that the run checkpoint and the draft give, with `facts`.
+5. `check_refs` examines each line reference in that list and in the review notes against the lines that the tabs show.
+   If one line reference is incorrect, the build stops with exit status 1, before it writes a file.
+6. `item_keys` calculates the key of each item (2.7), with the parser `_Items`.
+   If the parser does not see all the list items, no item gets a status box, and the build gives a warning.
+7. `read_statuses` gets the marks of `--status` for the keys of this page.
+8. `add_status_boxes` puts a status box on each item that has no item below it, and `link_refs` makes each line reference into a link.
+   The build then puts the page together with its style and the Page Script, and writes it in one write.
 
-**The Page Script it writes**, once the page is open in a browser:
+**The Page Script it writes**, when the page is open in a browser:
 
-1. `show` switches tabs; `follow` scrolls the other column to the same place in the same section while the switch to follow is on.
-2. A click on a line link marks it with `mark`, opening a folded block that holds the line, and scrolls to it; a link in another item clears the marks of the last.
-3. A drag or the arrow keys on the divider resize the two regions; `where` writes each column's chapter.
-4. The status part paints the marks of the build, then `load` asks the server for the review statuses, and takes them in place of the build's only when they have the time of a save; on a page opened as a file, or when the server does not answer, it keeps the build's marks and says that none is saved.
-5. A click on a status box moves it to the next mark, and `save` sends the whole set when the page was served.
+1. `show` changes the tab.
+   While the follow control is on, `follow` scrolls the other column to the same position in the same section.
+2. When the reviewer clicks a line link, `mark` marks the line, opens a folded block that holds the line, and scrolls to it.
+   A link in a different item removes the marks of the last item.
+3. When the reviewer pulls the divider, or uses the arrow keys on it, the two areas change their dimensions.
+   `where` writes the chapter of each column.
+4. The status part shows the marks of the build.
+   Then `load` gets the review statuses from the server.
+   It uses them, and not the marks of the build, only when they have the time of a save.
+   A person can open the page as a file, or the server can stop its answers.
+   Then the page keeps the marks of the build, and tells that it saves no mark.
+5. A click on a status box changes it to the next mark, and `save` sends the full set when the server served the page.
 
 ### Review Server
 
-1. `main` reads the arguments with `parseArgs`, which reads the review root from the workspace root that `workspaceRoot` finds with `isWorkspaceConfig`; with the probe, `probe` asks `/healthz` and exits.
-2. Otherwise it listens; a taken port ends it with exit status 1.
-3. `handler` decodes the path, answers `/` with `indexPage`, which names the source of each run directory with `sourceOf`, and `/healthz` itself, and checks the run directory's name and its review page before anything else.
-4. A save goes to `saveStatus`: `readBody` reads up to 1 MiB, `pageKeys` reads the item keys out of the review page, every mark is checked, and the record is written to a temporary file and renamed into place.
+1. `main` reads the arguments with `parseArgs`.
+   `parseArgs` reads the review root from the workspace root that `workspaceRoot` finds with `isWorkspaceConfig`.
+   With the probe, `probe` sends a request to `/healthz` and stops.
+2. If not, the server listens.
+   If a different program uses the port, the server stops with exit status 1.
+3. `handler` decodes the path.
+   It answers `/` with `indexPage`, which names the source of each run directory with `sourceOf`, and it answers `/healthz` directly.
+   Before all other work, it examines the name of the run directory and its review page.
+4. `saveStatus` does a save.
+   `readBody` reads a maximum of 1 MiB, and `pageKeys` reads the item keys from the review page.
+   Then `saveStatus` examines each mark, writes the record to a temporary file, and gives the file the correct name.
 
 ## 3.5 Directory Structure
 
-Where the app's files physically live, and the logic of their layering.
-The app's two programs live with the asd-ste skill, and what they write lives in each run directory under the review root, which git ignores.
+Where the files of the app are in the file system, and the rules that put them in layers.
+The two programs of the app are in the `asd-ste` skill.
+The files that they write are in each run directory below the review root, and git does not record them.
 
 - `skill-groups/common/skills/asd-ste/scripts/make_review.py` — the Review Builder.
 - `skill-groups/common/skills/asd-ste/scripts/review_server.js` — the Review Server.
 - `checkpoints/asd-ste/{run directory}/step_6-review.html` — the review page.
 - `checkpoints/asd-ste/{run directory}/step_6-status.json` — the review statuses.
-- `checkpoints/asd-ste/{run directory}/step_6-notes.html`, `step_2.yaml` and `step_3.yaml` — the review notes and the run checkpoint, which asd-ste writes.
+- `checkpoints/asd-ste/{run directory}/step_6-notes.html`, `step_2.yaml` and `step_3.yaml` — the review notes and the run checkpoint, which `asd-ste` writes.
 - `checkpoints/asd-ste/{run directory}/step_0.yaml` — the source of the run, which the index names.
 
 **What is relocatable, and what that costs.**
-The two programs can move together or apart: neither names the other's path, and the build takes every path it reads and writes as an argument, and reads a relative one from the workspace root.
-The review root is read from the workspace root, never from the server's own directory, so the server's file can live in a skill group that a different workspace reads in place; a server started outside every workspace finds no workspace root, and stops.
+A person can move the two programs together or independently, because one program does not name the path of the other.
+Also, the build gets each path that it reads and writes as an argument, and reads a relative path from the workspace root.
+The server reads the review root from the workspace root, and not from the directory of its own file.
+Thus the file of the server can be in a skill group that a different workspace reads from its location.
+If a person starts the server in a directory that is not in a workspace, the server finds no workspace root, and stops.
 
 ## 3.6 Presentation Form
 
-Every "the user must be able to…" of 2.8: the component that provides it, the form it takes for a person — a control, a page, a shortcut, and how many — and the name the user knows it by.
+This section gives each "the user must be able to…" of 2.8, with the component that supplies it.
+It also gives the shape that it has for a person (a control, a page or a shortcut), and how many there are.
+It also gives the name that the user knows it by.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
-| Open a line a point names | Review Builder | one link per line, range or list item in a point | `◄ 9`, `10 ►` |
-| Switch between the three views | Review Builder | three buttons in the tab bar | **English**, **中文**, **草稿英中逐行** |
-| Have the two columns follow each other | Review Builder | one toggle button at the right of the tab bar, off at first, disabled on the line-by-line tab | **同步捲動** |
-| Resize the notes and the files | Review Builder | one divider to drag, or to move with the arrow keys | — |
-| Mark an item | Review Builder | one box at the start of each item, a click moving it on | `[ ]`, `[v]`, `[?]`, `[x]` |
-| See every review and open one | Review Server | one page, one row and one link per review page | **asd-ste 審核** |
+| Open a line that a point names | Review Builder | one link for each line, range or list item in a point | `◄ 9`, `10 ►` |
+| Select one of the three views | Review Builder | three buttons in the tab bar | **English**, **中文**, **草稿英中逐行** |
+| Make the two columns follow each other | Review Builder | one toggle button at the right of the tab bar, off at the start, and not available on the line-by-line tab | **同步捲動** |
+| Change the dimensions of the notes and the files | Review Builder | one divider, which the reviewer pulls or moves with the arrow keys | — |
+| Put a mark on an item | Review Builder | one box at the start of each item that has no item below it, which changes to the next mark at each click | `[ ]`, `[v]`, `[?]`, `[x]` |
+| See all the review pages and open one | Review Server | one page, with one row and one link for each review page | **asd-ste 審核** |
 
-The rules of 2.8 that only say what may be shown — the pointer and tooltip of a line number, the marks of a point's lines, the meaning of each mark, whether a mark is saved, the headings that do not match — grant nothing, and have no row here by design.
-Neither do the counts of marks and the hints above the notes: they explain what the reviewer sees, and removing them would take away no capability.
-A folded block opens with a click on its summary, as any folded block in a browser does; it is a way to show more, and no capability.
+Some rules of 2.8 only tell which data the app can show.
+These rules are about:
+
+- the pointer and the tooltip of a line number
+- the marks of the lines of a point
+- the definition of each mark
+- the save of a mark
+- the headings that do not agree.
+
+They give no capability, thus they have no row here.
+
+Also, the counts of the marks and the hints above the notes have no row.
+They tell the reviewer about the data on the page, and if you remove them, the reviewer keeps all the capabilities.
+The reviewer opens a folded block with a click on its summary, as in all browsers.
+It only shows more data, and it is not a capability.
 
 # 4. Coding — "How should the code be written?"
 
-This chapter keeps the code's quality up and the app working alike on every platform: the rules the code follows, the tools it may use, how it stays safe, the traps already met, how each claim is proved, and where it still falls short.
+This chapter keeps the quality of the code high, and keeps the operation of the app the same on each platform.
+It gives these items:
+
+- the rules that the code obeys
+- the tools that the code can use
+- how the code stays safe
+- the problems that occurred before
+- how a person shows that the app obeys each rule
+- the problems that stay.
 
 ## 4.1 Key Development Guidelines
 
 - **`server.js` keeps its `listen` behind `require.main === module`, and `app.js` exports `createApp(options)`.**
-  Otherwise loading the app, as the hub of 2.10 does, starts a server of its own beside the hub's.
+  If not, when the hub of 2.10 loads the app, the app starts a second server adjacent to the server of the hub.
 - **Every address the page emits is relative to the page: `./api/x`, never `/api/x`.**
-  Otherwise, served under the prefix of 2.10, the page asks the hub's root instead of the app.
-- **One page, everything in it.**
-  The review page carries its style, its script and the marks of its build, so that it also works opened as a file, with no server and no network (2.11).
-- **The item key is computed in one place.**
-  Only the Review Builder derives keys, and the server reads them out of the page rather than computing them again; two computations would drift, and every mark would be lost (2.5).
+  If not, a problem occurs when the hub serves the app below the prefix of 2.10.
+  Then the page sends requests to the root of the hub, not to the app.
+- **One page contains all its parts.**
+  The review page contains its style, its script and the marks of its build.
+  Thus it also operates when a person opens it as a file, with no server and no network (2.11).
+- **One program calculates the item key.**
+  Only the Review Builder calculates keys, and the server reads them from the page and does not calculate them again.
+  If two programs calculate the keys, the two results can become different, and the app finds none of the marks (2.5).
 - **No prompt at run time.**
-  Both programs take everything as arguments and print what they did; the agent that runs them reads the output.
+  The two programs get all their data as arguments, and they show the operations that they did.
+  The agent that runs them reads the output.
 
 ## 4.2 Implementation Guidelines and Tools
 
-- Node 22 or later, Python 3.9 or later.
+- Node 22 or a subsequent version, Python 3.9 or a subsequent version.
 - **Node and Python use their standard libraries only.**
-  No `npm install`, no `pip install`, no CDN, no font fetched at load.
-  The app must run on a machine with nothing installed.
-- The Review Builder also needs PyYAML, which the workspace's virtual environment holds, to read the run checkpoint.
-- The Review Builder uses type hints; the Review Server is plain JavaScript in strict mode.
-- Everything the app writes is UTF-8, with LF line ends.
+  No `npm install`, no `pip install`, no CDN, and no font that the page downloads when it opens.
+  The app must run on a computer that has no installed packages.
+- The Review Builder also needs PyYAML to read the run checkpoint, and the virtual environment of the workspace has it.
+- The Review Builder uses type hints, and the Review Server is JavaScript in strict mode, with no library.
+- All the files that the app writes are UTF-8, with LF line ends.
 
 ## 4.3 Safety and Robustness
 
 - **No secret on a command line.**
-  A process list is readable by every other process, so a password reaches Python on `stdin` or not at all.
+  Each other process can read a list of the processes, thus a password gets to Python only on `stdin`.
 - **Every value that reaches the page is escaped, both quote forms included.**
-  Otherwise a value from a request or a file runs as markup in the page.
-  The Review Builder escapes every line of the four files and every title; the review notes are the agent's own HTML and are taken as they are.
-- **A save is checked whole before anything is written.**
-  One key or status at fault refuses the save, so a record is never part old, part new.
-- **The review statuses are written to a temporary file and renamed into place.**
-  A server stopped mid-write leaves the last record whole.
+  If not, a value from a request or from a file runs as markup in the page.
+  The Review Builder escapes each line of the four files and each title.
+  The review notes are the HTML of the agent, and the Review Builder uses them with no change.
+- **The server examines the full save before it writes data.**
+  If one key or one status is incorrect, the server rejects the save.
+  Thus a record does not have a part from before the save and a part from after it.
+- **The server writes the review statuses to a temporary file, and then gives that file its correct name.**
+  If the server stops during a write, the last record stays complete.
 
 ## 4.4 Platform Traps
 
-Only cases that have actually produced a plausible but wrong result:
+Only the problems that gave a result that a person thought was correct, but that was incorrect:
 
-- **A local page cannot keep data in the desktop app's browser pane.**
-  The pane loads a local HTML file as a `data:` address, where the browser keeps nothing, so a page that saved its marks in the browser lost them on every load; marks are therefore kept by a server and written to a file.
-- **A server that found its workspace above its own file served the runs of another workspace.**
-  On 2026-11-09, a server started from the InvestForge root, which reads this skill group in place from SkillsGestalt, gave SkillsGestalt's `checkpoints/asd-ste` as its review root.
-  The server therefore finds the workspace root from the current directory (2.1).
+- **A local page cannot keep data in the browser pane of the desktop app.**
+  The browser pane loads a local HTML file as a `data:` address, where the browser keeps no data.
+  Thus, each time that a page loaded, the marks that it kept in the browser were not there.
+  As a result, a server keeps the marks and writes them to a file.
+- **A server that found its workspace above its own file served the runs of a different workspace.**
+  On 2026-11-09, a person started a server from the InvestForge root, which reads this skill group from SkillsGestalt.
+  That server gave the `checkpoints/asd-ste` of SkillsGestalt as its review root.
+  Thus the server finds the workspace root from the current directory (2.1).
 
 ## 4.5 Verification Obligations
 
-Each rule this document states, how it is shown to hold, and who shows it; every component of 3.3 is named in at least one row, since a component no row proves cannot be shown to work.
-A rule is proven when its behaviour has been observed, not when the code meant to produce it has been read.
+Each rule that this document gives, how a person shows that the rule is correct, and who shows it.
+Each component of 3.3 is in one row or more.
+This is necessary because no person can show that a component operates correctly if no row shows it.
+To show that a rule is correct, a person must see the app do the operation that the rule tells.
+It is not sufficient to read the code that must do that operation.
 
 | Claim | Rule | Proven by | Performed by |
 |---|---|---|---|
-| The Review Builder writes the page, and its summary, when every line reference names a line | 2.9 the build | four 15-line test files and three items: exit 0, 3 sections each, 4 line references, 3 items pending | agent, 2026-11-01 |
-| The Review Builder writes no page when a line reference names no line | 2.11; 2.9 Line references | `{{en-d:99}}` in a 15-line draft: exit 1, a `[FAIL]` line, no page written | agent, 2026-11-01 |
-| The Review Builder refuses a missing file and a run checkpoint with no STE check result | 2.9 the build | a missing draft, and a checkpoint without `step_3`: exit 2 each | agent, 2026-11-01 |
-| The Review Builder reads the run checkpoint from the step files of a run directory | 2.5 Run checkpoint | a run directory with `step_3.yaml`, and no `step_2.yaml`: exit 0, the page written | agent, 2026-11-06 |
-| The Review Builder reads a relative path from the workspace root | 2.9 the build; 2.1 Workspace root | a build from a directory below a test workspace, with every path relative to its root: exit 0, the page written in the run directory, nothing where it ran; outside every workspace: exit 2; every path absolute: exit 0 | agent, 2026-11-09 |
-| A rebuild keeps the marks of unchanged items, and only those | 2.7 Item Key; 2.11 | `--status` with one known and one unknown key: one approved, two pending; one item reworded: only its key changed | agent, 2026-11-01 |
-| Line numbers carry their pointers | 2.8 | the test page: `◄ 3` for the source, `3 ►` and `7 ►` for the drafts | agent, 2026-11-01 |
-| The Review Server lists every review page with its counts, and marks one built before marks | 2.9 `GET /`; 2.7 How Far a Review Is | a review root with two run directories, one page with no status box: the counts, and the note to build it again | agent, 2026-11-01 |
-| The Review Server finds its review root under the workspace root, and names the source of each run directory on the index | 2.1 Workspace root; 3.5; 2.9 `GET /` | servers started below a test workspace, beside a `config.yaml` with no `skillGroups`, and from the InvestForge root: `/healthz` gives `checkpoints/asd-ste` under that workspace's root; one started outside every workspace stops with exit 2; `/` lists both runs with their `source_file` | agent, 2026-11-09 |
-| The Review Server serves a page, redirects the address without its last `/`, and refuses the rest | 2.9 Guards | 200; 301; POST 405; DELETE 405; a directory with no page 404; another part 404; `..%2f..%2fetc` 404; a bad encoding 400 | agent, 2026-11-01 |
-| The Review Server saves valid marks whole, and refuses invalid ones with nothing saved | 2.9 `PUT`; 4.3 | one `?` saved and read back; an unknown key, a status `y`, a body not JSON, and one with no items: 400 each | agent, 2026-11-01 |
-| The Review Server closes the connection on a body over 1 MiB | 2.9 Body size | 1.1 MB body: connection reset, no answer | agent, 2026-11-01 |
-| The probe and a taken port | 2.9 the server | nothing: exit 1; a review server: exit 0; another program: exit 2; a second server on the same port: exit 1; port 70000: exit 2 | agent, 2026-11-01 |
-| The Page Script switches tabs, follows columns, marks a point's lines, and shows each column's chapter | 2.7 Where a Column Is; 2.8 | a test page and the RSDC-Standard page in the browser at 1280×800 and 700 pixels wide | agent, 2026-10-13 ([[Task 40]] items 1, 5, 7) |
-| The Page Script moves a mark through the four in order, saves each click, and keeps them over a reload | 2.1 Review status; 2.4 Save the statuses | the test page in the browser, served by the Review Server: `[v]`, `[?]`, `[x]`, `[ ]`, each in the record | agent, 2026-10-13 ([[Task 40]] items 3, 8) |
-| A page built from an earlier run's statuses keeps them while its run directory has none, and its first save writes them there | 2.4 Read the statuses | a page built with `--status` of an earlier run directory, served for a run directory with no record, in the browser pane: the earlier `[v]` shown, and one click saved both marks into its own record | agent, 2026-11-06 |
-| A page opened as a file shows its build's marks and says it saves none | 2.8 | the test page opened as a file, and served by a static server that has no status route | agent, 2026-10-18 ([[Task 40]] item 9) |
-| The page says that agreeing with a suggestion is marked rejected | 2.8 | the scratch-rules page served by the Review Server, and as a static page | agent, 2026-10-18 ([[Task 40]] item 9) |
+| The Review Builder writes the page and its summary when each line reference names a line | 2.9 the build | four test files of 15 lines and three items: exit 0, 3 sections in each file, 4 line references, 3 items pending | agent, 2026-11-01 |
+| The Review Builder writes no page when a line reference names no line | 2.11; 2.9 Line references | `{{en-d:99}}` in a draft of 15 lines: exit 1, a `[FAIL]` line, and no page | agent, 2026-11-01 |
+| The Review Builder rejects a missing file, and a run checkpoint with no result of the STE check | 2.9 the build | a missing draft, and a run checkpoint with no `step_3`: exit 2 for each | agent, 2026-11-01 |
+| The Review Builder reads the run checkpoint from the step files of a run directory | 2.5 Run checkpoint | a run directory with `step_3.yaml` and with no `step_2.yaml`: exit 0, and the page is written | agent, 2026-11-06 |
+| The Review Builder reads a relative path from the workspace root | 2.9 the build; 2.1 Workspace root | a build from a directory below a test workspace, with each path relative to its root: exit 0, the page in the run directory, and no file in the directory of the build. In a directory that is not in a workspace: exit 2. With all paths absolute: exit 0 | agent, 2026-11-09 |
+| A new build keeps the marks of the items that did not change, and only those marks | 2.7 Item Key; 2.11 | `--status` with one known key and one unknown key: one approved, two pending. One item with new words: only its key changed | agent, 2026-11-01 |
+| Line numbers have their pointers | 2.8 | the test page: `◄ 3` for the source, `3 ►` and `7 ►` for the drafts | agent, 2026-11-01 |
+| The Review Server shows each review page with its counts, and marks one that a build wrote before the marks | 2.9 `GET /`; 2.7 How Far a Review Is | a review root with two run directories, and one page with no status box: the counts, and the note to build it again | agent, 2026-11-01 |
+| The Review Server finds its review root below the workspace root, and names the source of each run directory on the index | 2.1 Workspace root; 3.5; 2.9 `GET /` | servers started below a test workspace, adjacent to a `config.yaml` with no `skillGroups`, and from the InvestForge root: `/healthz` gives `checkpoints/asd-ste` below the root of that workspace. A server started in a directory that is not in a workspace stops with exit 2. `/` shows the two runs with their `source_file` | agent, 2026-11-09 |
+| The Review Server serves a page, gives a redirect for the address without its last `/`, and rejects the other requests | 2.9 Guards | 200; 301; POST 405; DELETE 405; a directory with no page 404; a different part 404; `..%2f..%2fetc` 404; a path that the server cannot decode 400 | agent, 2026-11-01 |
+| The Review Server saves correct marks fully, and rejects incorrect marks with no saved data | 2.9 `PUT`; 4.3 | one `?` saved and read back. An unknown key, a status `y`, a body that is not JSON, and a body with no items: 400 for each | agent, 2026-11-01 |
+| The Review Server closes the connection on a body that is larger than 1 MiB | 2.9 Body size | a body of 1.1 MB: the connection closes, and there is no answer | agent, 2026-11-01 |
+| The probe, and a port that a different program uses | 2.9 the server | no program: exit 1. A review server: exit 0. A different program: exit 2. A second server on the same port: exit 1. Port 70000: exit 2 | agent, 2026-11-01 |
+| The Page Script changes the tab, makes the columns follow each other, marks the lines of a point, and shows the chapter of each column | 2.7 Where a Column Is; 2.8 | a test page and the page of RSDC-Standard in the browser, at 1280×800 and at a width of 700 pixels | agent, 2026-10-13 ([[Task 40]] items 1, 5, 7) |
+| The Page Script changes a mark through the four marks in their sequence, saves each click, and keeps the marks after the page opens again | 2.1 Review status; 2.4 Save the statuses | the test page in the browser, which the Review Server serves: `[v]`, `[?]`, `[x]`, `[ ]`, each in the record | agent, 2026-10-13 ([[Task 40]] items 3, 8) |
+| A page that a build made from the statuses of a previous run keeps them while its run directory has no statuses, and its first save writes them there | 2.4 Read the statuses | a page that a build made with the `--status` of a previous run directory, which the server serves for a run directory with no record, in the browser pane: the page shows the previous `[v]`, and one click saved the two marks into its own record | agent, 2026-11-06 |
+| A page that a person opens as a file shows the marks of its build, and tells that it saves no mark | 2.8 | the test page opened as a file, and the test page from a static server that has no status route | agent, 2026-10-18 ([[Task 40]] item 9) |
+| The page tells that the reviewer gives the rejected mark when the reviewer agrees with a change | 2.8 | the page of a test rule file from the Review Server, and from a static server | agent, 2026-10-18 ([[Task 40]] item 9) |
 | A hub can mount the app | 2.10 | — | *not verified*: there is no `app.js` |
 
-**The rows not verified** are the checks still to be written.
-The hub row becomes a test once `app.js` exists: require it, call `createApp` with a prefix and a test review root, and request each route of 2.9 under the prefix.
-The rows dated before 2026-11-01 were observed in a browser by hand; a script that drives a browser could repeat them.
+**The rows not verified** are the checks that a person or an agent must write.
+The row of the hub becomes a test when there is an `app.js`.
+The test requires `app.js`, and calls `createApp` with a prefix and a test review root.
+Then it sends a request to each route of 2.9 below the prefix.
+A person saw the rows with a date before 2026-11-01 in a browser.
+A script that operates a browser can do these checks again.
 
 ## 4.6 Defects
 
-Every place where the app does what chapter 2 says it should not, each where it was observed and what it costs:
+Each location where the app does an operation that chapter 2 tells it not to do.
+Give each one with the location where a person saw it, and the problems that it causes:
 
 - **No handler a hub can mount.**
-  There is no `app.js`, and `review_server.js` calls `listen` when it is loaded; a hub cannot serve the review pages (2.10), so the goal "Opens from the hub, runs alone" is not met.
+  There is no `app.js`, and `review_server.js` calls `listen` when a program loads it.
+  Thus a hub cannot serve the review pages (2.10), and the app does not obey the goal "Opens from the hub, runs alone".
 - **Two addresses are absolute.**
-  The Page Script asks `/healthz`, and the index links each page as `/{run directory}/`; served under a hub's prefix, both would reach the hub's root instead of the app (4.1).
+  The Page Script sends a request to `/healthz`, and the index gives the link of each page as `/{run directory}/`.
+  When a hub serves the app below its prefix, the two addresses go to the root of the hub, and not to the app (4.1).
 - **A second open copy of a page erases the first one's marks.**
-  Each save replaces the whole set with the set one page holds: observed on 2026-11-01, when a save of one mark and then a save of another left only the second.
-  A reviewer who marks in two tabs, or in a page loaded before another save, loses marks without a sign.
+  Each save replaces the full set with the set of one page.
+  An agent saw this on 2026-11-01: a save of one mark, and then a save of a different mark, kept only the second mark.
+  A reviewer can put marks in two tabs, or in a page that opened before a different save.
+  Then a save removes some marks, and no sign shows it.
 - **A body over 1 MiB gets no answer.**
-  The server closes the connection instead of answering 400, observed on 2026-11-01; the page then says only that the server did not answer.
+  The server closes the connection, and does not answer 400, as an agent saw on 2026-11-01.
+  Then the page tells only that the server did not answer.
 - **A probe does not tell which workspace a review server serves.**
-  One server on the port serves the review root of the workspace it was started in (2.1), and a probe exits 0 for any review server (2.9): on 2026-11-09, a probe from SkillsGestalt exited 0 for a server started from the InvestForge root.
-  A link to that server leads to the runs of the other workspace; the probe prints the review root it was given, which shows it.
-- **The address to listen on can be widened, and nothing says so.**
-  The server takes any address it is given, though its own description says loopback only; started on another address, it serves every review page to the network without a warning (2.8, question 8).
+  One server on the port serves the review root of the workspace where it started (2.1).
+  A probe gives exit 0 for each review server (2.9).
+  On 2026-11-09, a probe from SkillsGestalt gave exit 0 for a server that started from the InvestForge root.
+  A link to that server goes to the runs of the other workspace.
+  The probe shows the review root that the server got, and this shows the problem.
+- **A person can give a different address to listen on, and no part of the app tells about it.**
+  The server accepts each address that it gets, but the description of the server tells that it uses the loopback address only.
+  If it starts on a different address, it serves each review page to the network with no warning (2.8, question 8).

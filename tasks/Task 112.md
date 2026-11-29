@@ -135,11 +135,13 @@
 #### 當天摘要
 
 - 搬兩條規則
-  - 建立並做完：使用者決定不加 `Co-Authored-By` 是每個 agency 的規則；兩條規則搬進模板（`3.1`），forge-setup 多寫 `.claude/settings.json`（`3.2`）。Status 是完成。
+  - 建立並做完：使用者決定不加 `Co-Authored-By` 是每個 agency 的規則；兩條規則搬進模板（`3.1`），forge-setup 多寫 `.claude/settings.json`（`3.2`）。
+    Status 是完成。
 - workBranch 一定要有
   - 使用者決定 `workBranches` 也搬，每個 Forge 都要定義 work branch：`gen_agents_md.py` 沒有 `workBranch` 就停，Forge 的範本與 forge-setup 跟著改（`3.3`）。
 - 改 AGENTS.md 的說法
-  - 再讀一次 `AGENTS.md`，改了 5 個說法（`3.4`）。`4.` 第 6 項等使用者同意發佈。
+  - 再讀一次 `AGENTS.md`，改了 5 個說法（`3.4`）。
+    `4.` 第 6 項等使用者同意發佈。
 
 #### 當天成果
 

@@ -1,75 +1,28 @@
 #!/usr/bin/env python3
 """The RSDC Checker: what a program can check in an RSDC written for a skill's system, or for an app.
 
-It is shared, in {skillGroups.common}/scripts: gen-rsdc-skill runs it four times, gen-rsdc-app runs
-the --rsdc check on the English half of an app's design pair, and check-rsdc runs the --rsdc check,
-and the pair check, on an RSDC already written; the arguments choose what one run checks:
+It is shared, in {skillGroups.common}/scripts: gen-rsdc-skill runs it four times, gen-rsdc-app and
+imp-app run it on the design pair of an app, imp-home on its Home-RSDC pair, and check-rsdc on an RSDC
+already written. Every check has a number, rules 1 to 42, and check_rsdc.md beside this file gives each
+rule with its cause, its exceptions and its examples; test_check_rsdc.py runs those examples. The
+arguments choose what one run checks:
 
-  --standard RSDC-Standard.md
-      The RSDC template against the standard, before anything is written to it: the version
-      the template and its twin record where they name the standard is the standard's own
-      version - the one its header quote opens with, > Version: 261010 - each of the two gives
-      its own version the same way, and the fingerprint they record after each of their links to the standard -
-      the standard, and data-types.md beside it - is that file's fingerprint now, as the shared
-      skill-groups/common/scripts/depends_on.py computes it: a version alone misses a change made
-      under the same version. A template behind the standard passes every other check here,
-      since they hold the template's shape and not the standard's.
-  --rsdc X-RSDC.md [--skill-name NAME]
-      The English RSDC alone: no placeholder or instruction of the template left, and no
-      placeholder in the retired form ___UPPER_SNAKE___, which Markdown shows in bold italics
-      instead of as written - its failure names skill-groups/common/scripts/placeholders.py, which
-      converts it to {UPPER_SNAKE}; its title,
-      its links to the standard and to the template it was written from, no link to its twin, the four chapter headings, the numbering
-      and order of the sections the template carries and the ones it never leaves out, no
-      Directory Structure or Presentation Form unless the template carries them; the System
-      Context, the C4 model's System Context view as `structurizr export -f mermaid` writes it,
-      every person and external system of it named as Terminology or Artifact Types names it;
-      the Dataflow - the stages it lists as it opens, its parts and no other, no diagram, and
-      its read/write table: every Type one of the three types of data, every name in Written by
-      and Read by a stage or a name Terminology or Artifact Types defines, every Data such a
-      name, no writer of an external input but a role in brackets, a Made from for a record
-      only, and read by the record's writer, every stage in the table, and the two defects of
-      data-types.md - one the Data Read/Write Rules name under the template's paragraph for it
-      a warning, one they do not name a failure, and that paragraph with no defect a failure;
-      the Containers and each subsection of the Components, the model's Container view and a
-      Component view the subsection names, as exported, and every component Core Component
-      Responsibilities breaks down drawn in a view the Components embed; the diagrams' line
-      styles, the goals table, every component CLI names, where there is a CLI, broken down in
-      Core Component Responsibilities, a component for every stage, a row of Verification
-      Obligations for every component Core Component Responsibilities breaks down, and forward
-      references - and, given the skill's name, that the RSDC never names it. The RSDC is also held to
-      its C4 model, c4/workspace.dsl beside it or the one --c4 names, read through `structurizr export
-      -format json`: by the files that each component gives and that the model's property source gives,
-      Core Component Responsibilities and the model have the same components, each view that the
-      Components and a component name is a Component view of the model that draws the component, and
-      each dynamic view of the Execution Flow is one of the model's. With no model, no structurizr
-      command, or a model drawn before c4 gave the property source, a warning says the comparison is
-      skipped. The exports go into c4-export/<RSDC name>/mermaid/ and json/ of the Working Dir that
-      --work-dir names, which keeps them; without --work-dir, into temp/check_rsdc-<pid>/ under the
-      workspace root, which the run removes - never into the temporary directory of the system. Forward references are found by
-      the numbers of the headings, at whatever level: a heading that opens with 1 to 4, with or
-      without a dot, opens a chapter, and one that opens with N.M a section, so an RSDC whose
-      headings are not in the template's form, such as ## 1 Requirements, is still read. A warning
-      lists what chapter 1 names of the code - inline code, a URL path, a file name, a command-line
-      flag - for a reader to judge: chapter 1 must not tell how the system does its work.
+  --standard RSDC-Standard.md [--template T --tw-template T-tw]
+      Rules 4 and 5: the RSDC template and its twin record the version and the content of the standard.
+  --rsdc X-RSDC.md [--skill-name NAME] [--c4 workspace.dsl] [--work-dir DIR]
+      The English RSDC alone: rule 6 for its encoding and fences, rules 18 to 30 for its text, rules 31
+      to 36 for its Dataflow, and rules 37 to 42 for its C4 model, c4/workspace.dsl beside it or the one
+      --c4 names; rule 14 with --skill-name. The exports of the model and the full output of the STE
+      check go into the Working Dir that --work-dir names, which keeps them; without it, into
+      temp/check_rsdc-<pid>/ under the workspace root, which the run removes.
   --rsdc X-RSDC.md --tw X-RSDC-tw.md [--keep tw-keep-english.md]
-      The pair: the twin line for line against the English file - the same line count and
-      line kinds, the same headings, the title included, byte-identical fenced blocks, the same
-      inline code and section citations in every section, the same link targets, neither
-      file linking to the other, and neither holding a placeholder in the retired form. Every
-      comparison reads a CRLF line ending as LF. It warns about two files that end their lines
-      differently, about a shared sentence worded otherwise than in the template's twin, about the
-      keep-English list's flagged renderings, about terms the twin uses less often than the
-      English file, and about English run into Chinese without a space.
+      Rules 6 to 13: the twin against the English file.
   --rsdc X-RSDC.md --skill SKILL.md
-      The skill's side: every section citation names a heading - a number alone lands on
-      whatever section takes that number once the sections are renumbered, and the shared
-      renumber_rsdc.py adds the heading - and lands on a section of the RSDC whose heading
-      it names, and none lands in Design or Coding; the skill's Dataflow - the ## Dataflow of
-      the README.md beside SKILL.md, never a # Dataflow in SKILL.md itself - is a diagram that
-      draws every Workflow step by its full name; its links to the pair resolve; and the RSDC
-      never names the skill. A citation in inline code - `§2.6 *The Verdict*` - only shows how
-      one is written, and is not checked.
+      Rules 3 and 14 to 17: the SKILL.md that cites the RSDC.
+  --forbid NAME, repeated, with any of the three above
+      Rule 1: an app's design pair names none of the names.
+  --rsdc X-RSDC.md [--tw X-RSDC-tw.md] --record-hash FILE | --verify-hash FILE
+      Rule 2, alone: record the SHA-256 of the files, or compare the files with the record.
 
 The shape is read from the template the RSDC's header quote names - > [[RSDC-Skill-System-tmp]], or
 > [[RSDC-App-tmp]] for an app's - found in the RSDC's vault or else in {skillGroups.common}, and the
@@ -82,8 +35,9 @@ and the sections it finds by their titles, must appear in the template, or it st
 with exit status 2: a template and a checker that disagree would fail every RSDC written to
 the template.
 
-Every check prints one line: [PASS], [FAIL] or [WARN], and under a [FAIL] or a [WARN] every line of the
-RSDC that caused it. A warning never fails the run; it marks something only a reader can settle.
+Every check prints one line, [PASS], [FAIL] or [WARN], that opens with "rule N:"; under a [FAIL] or
+a [WARN] come the lines of the RSDC that caused it, and a [FAIL] line ends with the fix after a colon.
+A warning never fails the run; it marks something only a reader can settle.
 
 A relative path is read from the workspace root: the directory --workspace names, or else the nearest
 directory, from the current directory up, whose config.yaml has skillGroups; with no such directory,
@@ -117,6 +71,14 @@ PLACEHOLDER_RE = re.compile(r'\{(?!PLACEHOLDER\})[A-Z][A-Z0-9_]+\}')
 OLD_PLACEHOLDER_RE = re.compile(r'___[A-Z0-9_]+___')
 # The script that converts each placeholder in the retired form to {UPPER_SNAKE}, in a file and its twin.
 PLACEHOLDERS_PY = COMMON / 'scripts' / 'placeholders.py'
+# The STE check of the asd-ste skill, which the RSDC Standard's "Write the RSDC in STE" asks of an RSDC.
+ASD_STE = COMMON / 'skills' / 'asd-ste'
+CHECK_STE = ASD_STE / 'scripts' / 'check_ste.py'
+STE_ARGS = ('--dict', ASD_STE / 'references' / 'ste-dictionary.json',
+            '--custom', ASD_STE / 'references' / 'ste-custom.md',
+            '--spelling', COMMON / 'references' / 'us-spelling.json')
+# An RSDC not in STE is a failure since Task 141, once every RSDC of the project was in STE; False makes it a warning.
+STE_FAILS = True
 # The script that renumbers the citations of an RSDC's sections, and adds the heading to a § citation that
 # gives a number alone.
 RENUMBER_PY = COMMON / 'scripts' / 'renumber_rsdc.py'
@@ -132,6 +94,14 @@ KEPT: set[str] = set()
 # A link to the standard, which a document keeps: > [[RSDC-Standard]], with or without the record
 # depends_on.py writes after it.
 WIKILINK_RE = re.compile(r'>\s*\[\[[^\]]+\]\](?:\s+`[^`]*`)*')
+# The header note of an RSDC in STE, which the document keeps as the template has it: the STE statement, and
+# the Technical words line, which the document gives its own words on.
+STE_NOTE_RE = re.compile(r'>\s*(?:This file is in ASD-STE100 Simplified Technical English \(STE\), Issue 9\.'
+                         r'|本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。'
+                         r'|Technical words:.*|技術用字：.*)')
+# The two links of the header quote of a file in STE. The STE check of the RSDC asks for them, as a warning while the
+# RSDCs of the project are not in STE yet; the links to the standard that an RSDC must keep are the others.
+STE_LINK_RE = re.compile(r'>\s*\[\[(?:ASD-STE100_ISSUE9\.pdf|ste-custom)\]\].*')
 # The heading levels of a chapter, a section and a subsection, which load_shape() also reads from
 # the template. The title is always the first heading, at level 1, whatever the chapters' level.
 CHAPTER_LEVEL, SECTION_LEVEL, SUB_LEVEL = 1, 2, 3
@@ -222,11 +192,12 @@ class Report:
         for d in details or []:
             print(f'         {d}')
 
-    def check(self, cond: bool, what: str, details: list[str] | None = None) -> None:
+    def check(self, cond: bool, what: str, details: list[str] | None = None, fix: str | None = None) -> None:
+        """[PASS] what, or [FAIL] what, with the fix after a colon when one is given."""
         if cond:
             self.ok(what)
         else:
-            self.fail(what, details)
+            self.fail(f'{what}: {fix}' if fix else what, details)
 
 
 class Doc:
@@ -479,10 +450,11 @@ def load_shape(template: Doc) -> list[str]:
     if dataflow is not None:
         DATAFLOW_PARTS = [strip_bold(t) for j, lvl, t in template.heads
                           if lvl == SUB_LEVEL and j in template.span(dataflow, upto(SECTION_LEVEL))]
-    # a > line is an instruction to delete, except a link to the standard, which the document keeps
+    # a > line is an instruction to delete, except a link to the standard and the STE header note, which the
+    # document keeps
     quotes = {l.strip() for l in template.lines if l.startswith('>') and l.strip() != '>'}
-    KEPT = {q for q in quotes if WIKILINK_RE.fullmatch(q)}
-    INSTRUCTIONS = quotes - KEPT
+    KEPT = {q for q in quotes if WIKILINK_RE.fullmatch(q) and not STE_LINK_RE.fullmatch(q)}
+    INSTRUCTIONS = {q for q in quotes - KEPT if not (STE_NOTE_RE.fullmatch(q) or STE_LINK_RE.fullmatch(q))}
     text = '\n'.join(template.lines)
     wanted = [ORDER_SENTENCE, RW_HEADER, ONE_WRITER, HAS_SOURCE, VERIFY_HEADER, GOALS_HEADER] + \
         [f'**{x}**' for x in EXCEPTION_LABELS]
@@ -511,36 +483,45 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
     lines = doc.lines
     left = [f'line {i + 1}: ' + ', '.join(sorted(set(PLACEHOLDER_RE.findall(l))))
             for i, l in enumerate(lines) if PLACEHOLDER_RE.search(l)]
-    rep.check(not left, 'no placeholder of the template is left', left)
+    rep.check(not left, 'rule 18: no placeholder of the template is left', left,
+              fix='replace each placeholder with the text that it stands for')
     old = old_placeholders(doc)
-    rep.check(not old, 'no placeholder in the retired form ___X___',
-              [f'convert them: python {PLACEHOLDERS_PY.as_posix()} convert {doc.path}'] + old)
+    rep.check(not old, 'rule 6: no placeholder in the retired form ___X___',
+              [f'convert them: python {PLACEHOLDERS_PY.as_posix()} convert {doc.path}'] + old,
+              fix='convert each one to the form {UPPER_SNAKE}')
     told = [f'line {i + 1}: {l.strip()[:90]}' for i, l in enumerate(lines)
             if l.strip() in INSTRUCTIONS or l.strip().startswith(OPTIONAL_MARK)]
-    rep.check(not told, 'no instruction line of the template is left', told)
+    rep.check(not told, 'rule 18: no instruction line of the template is left', told,
+              fix='delete each instruction line of the template, after you do what it tells')
     # a link is kept whatever record follows it: the document may have recorded the standard anew
     gone = sorted(q for q in KEPT if bare_link(q) not in {bare_link(l) for l in lines})
-    rep.check(not gone, 'the links to the standard are kept', gone)
+    rep.check(not gone, 'rule 19: the links to the standard are kept', gone,
+              fix='put each link back into the header quote, as the template gives it')
     # the twin words what the RSDC shares with its template from the template's twin, found by this link
     name = template.stem
-    rep.check(name in header_notes(doc.path), f'the header quote links the template it was written from, [[{name}]]',
-              [f'add > [[{name}]] under the links to the standard, then record it: '
-               f'depends_on.py record <the RSDC> --target "[[{name}]]"'])
-    rep.check(not doc.bom, 'UTF-8 without a byte-order mark')
-    rep.check(doc.unclosed is None, 'every fenced block is closed',
-              [f'line {doc.unclosed + 1}: a fence opens and never closes'] if doc.unclosed is not None else None)
+    rep.check(name in header_notes(doc.path), f'rule 19: the header quote links the template it was written from, [[{name}]]',
+              [f'add > [[{name}]] directly below > [[data-types]], above the two STE links, then record it: '
+               f'depends_on.py record <the RSDC> --target "[[{name}]]"'],
+              fix=f'add the link [[{name}]] to the header quote, and record it')
+    rep.check(not doc.bom, 'rule 6: UTF-8 without a byte-order mark', fix='save the file as UTF-8 without a byte-order mark')
+    rep.check(doc.unclosed is None, 'rule 6: every fenced block is closed',
+              [f'line {doc.unclosed + 1}: a fence opens and never closes'] if doc.unclosed is not None else None,
+              fix='close the fence')
 
     first = doc.heads[0] if doc.heads else None
     rep.check(first is not None and first[0] == 0 and first[1] == 1 and TITLE_RE.match(lines[0]) is not None,
-              f'line 1 is the title: {TITLE}',
-              [f'line {first[0] + 1}: {first[2]}'] if first else ['no heading'])
+              f'rule 20: line 1 is the title: {TITLE}',
+              [f'line {first[0] + 1}: {first[2]}'] if first else ['no heading'],
+              fix='write the title of the template on line 1, with the name of the system')
     # the twin is for a reviewer: the RSDC itself never points to it
     twin = doc.path.stem + '-tw.md'
-    rep.check(not links_to(doc, twin), f'no line links to the twin, {twin}', links_to(doc, twin))
+    rep.check(not links_to(doc, twin), f'rule 20: no line links to the twin, {twin}', links_to(doc, twin),
+              fix='remove each link to the twin')
 
     got = ['#' * CHAPTER_LEVEL + ' ' + t for _, lvl, t in doc.heads[1:] if lvl == CHAPTER_LEVEL]
-    rep.check(got == CHAPTERS, 'the four chapter headings, verbatim and in order',
-              [f'found: {g}' for g in got if g not in CHAPTERS] + [f'missing: {c}' for c in CHAPTERS if c not in got])
+    rep.check(got == CHAPTERS, 'rule 21: the four chapter headings, verbatim and in order',
+              [f'found: {g}' for g in got if g not in CHAPTERS] + [f'missing: {c}' for c in CHAPTERS if c not in got],
+              fix='copy the four chapter headings of the template, in its sequence')
 
     # sections: numbering, required ones, order, and the ones a skill's system has nothing to put in
     chapter, numbering, titles = 0, [], {c: [] for c in SECTION_ORDER}
@@ -560,11 +541,13 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
             expected = s + 1
             if c in titles:
                 titles[c].append(m.group(3))
-    rep.check(not numbering, 'sections are numbered N.M within their chapter, from 1, with no gap', numbering)
+    rep.check(not numbering, 'rule 21: sections are numbered N.M within their chapter, from 1, with no gap', numbering,
+              fix=f'number the sections again - {RENUMBER_PY.name} renumbers them and their citations')
 
     missing = [f'{c}: {t}' for c, req in REQUIRED.items() for t in req
                if not any(x == t or x.startswith(t + ' ') for x in titles[c])]
-    rep.check(not missing, 'every section the template does not mark Optional is present', missing)
+    rep.check(not missing, 'rule 22: every section the template does not mark Optional is present', missing,
+              fix='add each section, with the title that the template gives it')
 
     order_problems, unknown = [], []
     for c, have in titles.items():
@@ -572,9 +555,10 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
         unknown += [f'{c}: {t}' for t in have if t not in SECTION_ORDER[c]]
         if known != [t for t in SECTION_ORDER[c] if t in known]:
             order_problems.append(f'chapter {c}: {", ".join(known)}')
-    rep.check(not order_problems, "sections follow the template's order", order_problems)
+    rep.check(not order_problems, "rule 22: sections follow the template's order", order_problems,
+              fix="move the sections into the template's sequence")
     if unknown:
-        rep.warn('sections the template does not carry - keep them only if the standard asks for them',
+        rep.warn('rule 22: sections the template does not carry - keep them only if the standard asks for them',
                  unknown)
     # the sections of the standard's Design that a skill's system has nothing to put in - unless the
     # template carries them, as an app's does
@@ -583,14 +567,14 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
         if any(title in carried for carried in SECTION_ORDER.values()):
             continue
         found = [f'{c}: {t}' for c, have in titles.items() for t in have if t == title]
-        rep.check(not found, f'no {title} section: {why}', found)
+        rep.check(not found, f'rule 22: no {title} section: {why}', found, fix='remove the section')
 
     blank_before = [f'line {i + 1}: {t}' for i, _, t in doc.heads if i > 0 and lines[i - 1].strip()]
     if blank_before:
-        rep.warn('headings with no blank line before them', blank_before)
+        rep.warn('rule 23: headings with no blank line before them', blank_before)
     old = old_bullets(doc)
     if old:
-        rep.warn('bullets in the old form - the template writes "- **Name** — what it is", '
+        rep.warn('rule 23: bullets in the old form - the template writes "- **Name** — what it is", '
                  'never "* " or a colon after the name', old)
 
     sections = doc.sections()
@@ -608,7 +592,8 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
     if skill_name:
         hits = [f'line {i + 1}: {l.strip()[:100]}' for i, l in enumerate(lines)
                 if re.search(re.escape(skill_name), l, re.IGNORECASE)]
-        rep.check(not hits, f'the RSDC never names the skill "{skill_name}"', hits)
+        rep.check(not hits, f'rule 14: the RSDC never names the skill "{skill_name}"', hits,
+                  fix='remove each name, and tell what the system itself does')
 
     if stages:
         df_line = next((i for (c, s), (i, t) in sections.items() if t == 'Dataflow'), None)
@@ -622,7 +607,7 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
                     if re.search(rf'(?<![\w-]){re.escape(st)}(?![\w-])', p):
                         early.append(f'line {i + 1}: {st}')
             if early:
-                rep.warn('stage names used before the Dataflow names them - a forward reference unless the '
+                rep.warn('rule 25: stage names used before the Dataflow names them - a forward reference unless the '
                          'word is used in another sense', early)
 
 
@@ -662,10 +647,10 @@ def check_requirements(doc: Doc, rep: Report) -> None:
         if found:
             hits.append(f'line {i + 1}: ' + ', '.join(found))
     if hits:
-        rep.warn('chapter 1 names the code - inline code, a URL path, a file name or a flag; '
+        rep.warn('rule 24: chapter 1 names the code - inline code, a URL path, a file name or a flag; '
                  'chapter 1 must not tell how the system does its work', hits)
     else:
-        rep.ok('chapter 1 names no inline code, URL path, file name or flag')
+        rep.ok('rule 24: chapter 1 names no inline code, URL path, file name or flag')
 
 
 def check_forward(doc: Doc, rep: Report, sections: dict) -> None:
@@ -693,12 +678,12 @@ def check_forward(doc: Doc, rep: Report, sections: dict) -> None:
             later = [n for n in map(int, re.findall(r'[1-4]', m.group(0))) if n > cur[0]]
             if later:
                 forward.append(f'line {i + 1}: in {cur[0]}.{cur[1]}, cites chapter {later[0]}: {line.strip()[:90]}')
-    rep.check(not forward, 'no forward reference: every citation is of a chapter or section numbered before it',
-              forward)
+    rep.check(not forward, 'rule 25: no forward reference: every citation is of a chapter or section numbered before it',
+              forward, fix='cite only a chapter or a section before this one, or move the text after what it cites')
     if own:
-        rep.warn('sections that cite themselves', own)
+        rep.warn('rule 25: sections that cite themselves', own)
     if unknown:
-        rep.warn('numbers that read as citations of sections that do not exist', unknown)
+        rep.warn('rule 25: numbers that read as citations of sections that do not exist', unknown)
 
 
 def check_context(doc: Doc, rep: Report, sections: dict, terms: set[str]) -> None:
@@ -710,23 +695,54 @@ def check_context(doc: Doc, rep: Report, sections: dict, terms: set[str]) -> Non
         return
     views = exported_views(doc, doc.span(sc[0], upto(SECTION_LEVEL)))
     ok = len(views) == 1 and views[0][1] == 'System Context'
-    rep.check(ok, 'the System Context embeds the System Context view of the C4 model, as '
+    rep.check(ok, 'rule 26: the System Context embeds the System Context view of the C4 model, as '
               '`structurizr export -f mermaid` writes it - a diagram drawn or edited by hand drifts from the code',
               [f'diagram at line {b[0] + 1}: ' + (f'the export of a {k} view' if k else 'no export wrote it')
-               for b, k, _ in views] or ['no mermaid diagram'])
+               for b, k, _ in views] or ['no mermaid diagram'],
+              fix='embed the System Context view of the C4 model, as the export writes it')
     if not ok:
         return
     block, _, system = views[0]
     # the system itself is in the view too, by the name the view's title gives
     odd = [f'{kind}: {name}' for name, kind in export_names(doc.block_text(block))
            if kind in ('Person', 'Software System') and name != system and name_key(name) not in terms]
-    rep.check(not odd, 'every person and every external system of the System Context view is named as Terminology '
+    rep.check(not odd, 'rule 26: every person and every external system of the System Context view is named as Terminology '
               'or Artifact Types names it - settle each other name with the user, then change the model or those '
-              'sections', odd)
+              'sections', odd, fix='name each one as Terminology or Artifact Types names it')
 
 
 # Where the exports of the C4 model go: c4-export/<RSDC name>/ in the Working Dir of the caller, set by main.
 EXPORT_DIR: Path | None = None
+
+
+def check_ste(doc: Doc, rep: Report, out: Path | None) -> None:
+    """The RSDC in STE, as the RSDC Standard's "Write the RSDC in STE" asks: check_ste.py --ste gives PASS.
+    The verdict and each [FAIL] line come here, the number of word warnings with them; the full output goes
+    to out, when there is one."""
+    import subprocess
+    what = 'rule 27: the RSDC is in STE (the RSDC Standard: Write the RSDC in STE): check_ste.py --ste gives PASS'
+    if not CHECK_STE.is_file():
+        rep.warn(what + ' - not checked', [f'no {CHECK_STE}'])
+        return
+    cmd = [sys.executable, str(CHECK_STE), '--ste', str(doc.path), *map(str, STE_ARGS)]
+    run = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8')
+    text = run.stdout + run.stderr
+    saved = []
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding='utf-8')
+        saved = [f'the full output: {out}']
+    if run.returncode not in (0, 1):
+        rep.warn(what + ' - not checked', [f'check_ste.py ended with {run.returncode}'] + text.strip().splitlines()[-3:])
+        return
+    if run.returncode == 0:
+        rep.ok(what)
+        return
+    fails = [l.strip()[:150] for l in text.splitlines() if l.startswith('[FAIL]')]
+    words = sum(int(m.group(1)) for m in re.finditer(r'^\[WARN\] (?:unapproved word|not in the dictionary) x(\d+)', text, re.M))
+    details = fails + [f'{words} word warnings: unapproved words and words outside the STE dictionary'] + saved
+    (rep.fail if STE_FAILS else rep.warn)(what + (': correct the RSDC for each [FAIL] line of check_ste.py' if STE_FAILS else ''),
+                                          details)
 
 
 def export_dir(kind: str) -> Path:
@@ -767,32 +783,38 @@ def check_dataflow(doc: Doc, rep: Report, sections: dict, terms: set[str]) -> li
     names = [strip_bold(t) for _, t in h4]
     # the inside of a stage is the Design's: a rule about it is said in words, never shown here
     rep.check(names == DATAFLOW_PARTS,
-              f'the Dataflow has its {len(DATAFLOW_PARTS)} parts, in order, and no other: ' + ', '.join(DATAFLOW_PARTS),
+              f'rule 31: the Dataflow has its {len(DATAFLOW_PARTS)} parts, in order, and no other: ' + ', '.join(DATAFLOW_PARTS),
               [f'found: {", ".join(names) or "no subsection"}'] +
               [f'{n}: what happens inside a stage belongs to the Execution Flow, and a rule about it is said in words'
-               for n in names if n.startswith('Inside ')])
+               for n in names if n.startswith('Inside ')],
+              fix='give the Dataflow the parts of the template, in its sequence, and no other')
     part_at = {strip_bold(t): i for i, t in h4}
 
     stages = listed_stages(doc, df[0])
-    rep.check(bool(stages), 'the Dataflow lists its stages as it opens, each as - **Stage** what it does')
+    rep.check(bool(stages), 'rule 31: the Dataflow lists its stages as it opens, each as - **Stage** what it does',
+              fix='open the Dataflow with its stages, one bullet for each')
     drawn = [f'diagram at line {b[0] + 1}' for b in doc.blocks if b[0] in body and 'mermaid' in doc.lines[b[0]]]
-    rep.check(not drawn, 'the Dataflow draws no diagram - its read/write table is the one place that says who '
-              'writes and who reads each piece of data, and a second copy drifts from it', drawn)
+    rep.check(not drawn, 'rule 31: the Dataflow draws no diagram - its read/write table is the one place that says who '
+              'writes and who reads each piece of data, and a second copy drifts from it', drawn,
+              fix='remove the diagram from the Dataflow')
     # the table is found by its header anywhere in the Dataflow, not by its part's name - a name looked up
     # would let a renamed part skip every check of the table without a failure
     hdr = next((i for i in body if not doc.fence[i] and doc.lines[i].strip() == RW_HEADER), None)
-    rep.check(hdr is not None, f'the Dataflow holds its read/write table, {RW_HEADER}')
+    rep.check(hdr is not None, f'rule 31: the Dataflow holds its read/write table, {RW_HEADER}',
+              fix='give the Dataflow the read/write table of the template, with this header')
     if hdr is not None:
         check_rw_table(doc, rep, hdr, stages, terms, body)
 
     if 'Order Imposed by the Data' in part_at:
         obody = doc.span(part_at['Order Imposed by the Data'], upto(SUB_LEVEL))
         rep.check(find_line(doc, obody, ORDER_SENTENCE, startswith=False) is not None,
-                  f'the order part states: {ORDER_SENTENCE}')
+                  f'rule 35: the order part states: {ORDER_SENTENCE}',
+                  fix='write this sentence in Order Imposed by the Data')
     if 'Exception Paths' in part_at:
         ebody = doc.span(part_at['Exception Paths'], upto(SUB_LEVEL))
         absent = [lab for lab in EXCEPTION_LABELS if find_line(doc, ebody, f'**{lab}**', startswith=False) is None]
-        rep.check(not absent, 'the exception paths are ' + ', '.join(EXCEPTION_LABELS), absent)
+        rep.check(not absent, 'rule 35: the exception paths are ' + ', '.join(EXCEPTION_LABELS), absent,
+                  fix='give each exception path in bold, as the template gives it')
     return stages
 
 
@@ -819,8 +841,8 @@ def check_rw_table(doc: Doc, rep: Report, hdr: int, stages: list[str], terms: se
     """The read/write table, as the standard's Dataflow reads it: who writes and who reads each piece of
     data, its type, and the two defects of data-types.md."""
     rows, malformed = rw_rows(doc, hdr)
-    rep.check(bool(rows) and not malformed, 'the read/write table has a row of five cells for each piece of data',
-              malformed or ['no row'])
+    rep.check(bool(rows) and not malformed, 'rule 32: the read/write table has a row of five cells for each piece of data',
+              malformed or ['no row'], fix='give each piece of data one row of five cells')
     at = {name_key(r.data): r for r in rows}
     staged = {name_key(s) for s in stages}
 
@@ -831,29 +853,37 @@ def check_rw_table(doc: Doc, rep: Report, hdr: int, stages: list[str], terms: se
         return name_key(name) in {name_key(x) for x in r.readers}
 
     kinds = [f'{where(r)}: {r.kind}' for r in rows if r.kind not in DATA_TYPES]
-    rep.check(not kinds, f'every Type is {", ".join(DATA_TYPES[:-1])} or {DATA_TYPES[-1]}', kinds)
+    rep.check(not kinds, f'rule 32: every Type is {", ".join(DATA_TYPES[:-1])} or {DATA_TYPES[-1]}', kinds,
+              fix='write one of these types in each Type cell')
     known = staged | terms
     unknown = [f'{where(r)}: {n}' for r in rows for n in r.writers + r.by_hand + r.readers
                if name_key(n) not in known]
-    rep.check(not unknown, 'every name in Written by and Read by is a stage the Dataflow lists, or a role '
-              'Terminology or Artifact Types defines', unknown)
+    rep.check(not unknown, 'rule 32: every name in Written by and Read by is a stage the Dataflow lists, or a role '
+              'Terminology or Artifact Types defines', unknown,
+              fix='write the name of a stage, or of a role that Terminology or Artifact Types gives')
     undefined = [where(r) for r in rows if name_key(r.data) not in terms]
-    rep.check(not undefined, 'every Data is named as Terminology or Artifact Types defines it', undefined)
+    rep.check(not undefined, 'rule 32: every Data is named as Terminology or Artifact Types defines it', undefined,
+              fix='name each piece of data as Terminology or Artifact Types names it')
     written = [f'{where(r)}: written by {", ".join(r.writers)}' for r in rows if r.kind == 'external input' and r.writers]
-    rep.check(not written, 'no stage writes an external input - a role that changes one by hand is in brackets', written)
+    rep.check(not written, 'rule 33: no stage writes an external input - a role that changes one by hand is in brackets', written,
+              fix='remove the stage from Written by, or make the data one-run data or a record')
     not_record = [f'{where(r)}: {r.kind}, made from {", ".join(r.made_from)}'
                   for r in rows if r.kind != 'record' and r.made_from]
-    rep.check(not not_record, 'only a record has a Made from', not_record)
+    rep.check(not not_record, 'rule 33: only a record has a Made from', not_record,
+              fix='remove the Made from, or make the data a record')
     no_row = [f'{where(r)}: {m}' for r in rows for m in r.made_from if name_key(m) not in at]
-    rep.check(not no_row, 'every piece of data a Made from names is a row of the table', no_row)
+    rep.check(not no_row, 'rule 33: every piece of data a Made from names is a row of the table', no_row,
+              fix='add a row for each piece of data that a Made from names')
     unread = [f'{where(r)}: made from {m}, which its writer {w} does not read' for r in rows if r.kind == 'record'
               for m in r.made_from if name_key(m) in at for w in r.writers if not reads(w, at[name_key(m)])]
-    rep.check(not unread, 'the writer of a record reads every piece of data its Made from names - otherwise the '
-              'record has a source that the table does not show', unread)
+    rep.check(not unread, 'rule 33: the writer of a record reads every piece of data its Made from names - otherwise the '
+              'record has a source that the table does not show', unread,
+              fix='add the writer to Read by of each piece of data that the record is made from')
     named = {name_key(n) for r in rows for n in r.writers + r.by_hand + r.readers}
     idle = [s for s in stages if name_key(s) not in named]
-    rep.check(not idle, 'every stage the Dataflow lists is in the table - the table is the one place that says '
-              'what each stage reads and writes', idle)
+    rep.check(not idle, 'rule 32: every stage the Dataflow lists is in the table - the table is the one place that says '
+              'what each stage reads and writes', idle,
+              fix='add each stage to the rows of the data that it reads or writes')
 
     # the two defects: a record whose writer after the first does not read it, so that a rerun of one
     # writer erases the other's result; and data a stage reads that nothing makes
@@ -878,18 +908,18 @@ def check_defect(doc: Doc, rep: Report, body: range, label: str, found: list[tup
     end = next((j for j in range(start, body.stop) if not doc.lines[j].strip()), body.stop) if start is not None else 0
     para = '\n'.join(doc.lines[start:end]).lower() if start is not None else ''
     if not found:
-        rep.check(start is None, f'in the read/write table, {none}, and the Data Read/Write Rules keep no '
+        rep.check(start is None, f'rule 34: in the read/write table, {none}, and the Data Read/Write Rules keep no '
                   f'paragraph {label}',
-                  [f'line {start + 1}: {label} names a defect the table does not show: delete the paragraph, or '
-                   'correct the table'] if start is not None else None)
+                  [f'line {start + 1}: {label} names a defect the table does not show'] if start is not None else None,
+                  fix='remove the paragraph, or correct the table')
         return
     told = [d for name, d in found if start is not None and name.lower() in para]
     hidden = [d for name, d in found if start is None or name.lower() not in para]
     if hidden:
-        rep.fail(f'the read/write table shows {what}, and the Data Read/Write Rules do not name it under {label}',
-                 hidden)
+        rep.fail(f'rule 34: the read/write table shows {what}, and the Data Read/Write Rules do not name it under {label}: '
+                 'correct the table, or name each piece of data in that paragraph of the template', hidden)
     if told:
-        rep.warn(f'the read/write table shows {what}, named under {label} - a defect of the system, which the '
+        rep.warn(f'rule 34: the read/write table shows {what}, named under {label} - a defect of the system, which the '
                  'RSDC states', told)
 
 
@@ -905,7 +935,8 @@ def check_link_styles(doc: Doc, rep: Report) -> None:
             over = [x for x in idx if x >= n]
             if over:
                 bad.append(f'diagram at line {b[0] + 1}: {n} edges, but linkStyle names {over}')
-    rep.check(not bad, 'every linkStyle index names an edge that exists', bad)
+    rep.check(not bad, 'rule 36: every linkStyle index names an edge that exists', bad,
+              fix='remove each index that has no edge, or correct it')
 
 
 def check_views(doc: Doc, rep: Report, sections: dict) -> None:
@@ -919,9 +950,10 @@ def check_views(doc: Doc, rep: Report, sections: dict) -> None:
     if containers is not None:
         views = exported_views(doc, containers)
         rep.check(len(views) == 1 and views[0][1] == 'Container',
-                  'the Containers embed the Container view of the C4 model, as `structurizr export -f mermaid` writes it',
+                  'rule 37: the Containers embed the Container view of the C4 model, as `structurizr export -f mermaid` writes it',
                   [f'diagram at line {b[0] + 1}: ' + (f'the export of a {k} view' if k else 'no export wrote it')
-                   for b, k, _ in views] or ['no mermaid diagram'])
+                   for b, k, _ in views] or ['no mermaid diagram'],
+                  fix='embed the Container view of the C4 model, as the export writes it')
     embedded: list[str] = []
     if components is not None:
         problems = []
@@ -937,9 +969,10 @@ def check_views(doc: Doc, rep: Report, sections: dict) -> None:
                 problems.append(f'line {i + 1}: {t}: ' + ('; '.join(f'diagram at line {b[0] + 1}: ' +
                                 (f'the export of a {k} view' if k else 'no export wrote it') for b, k, _ in views)
                                 or 'no mermaid diagram'))
-        rep.check(bool(subs) and not problems, 'each subsection of the Components names its view and embeds that '
+        rep.check(bool(subs) and not problems, 'rule 37: each subsection of the Components names its view and embeds that '
                   'Component view, as `structurizr export -f mermaid` writes it',
-                  problems or ['no subsection: one for each container that has components'])
+                  problems or ['no subsection: one for each container that has components'],
+                  fix='give each subsection the name of its view, and the export of that Component view')
     if ccr is not None and components is not None:
         # a component's bullet runs to the next bullet, blank line or heading
         problems = []
@@ -954,8 +987,9 @@ def check_views(doc: Doc, rep: Report, sections: dict) -> None:
                 problems.append(f'line {i + 1}: {m.group(1)}: names no view')
             problems += [f'line {i + 1}: {m.group(1)}: the view `{v}`, which the Components do not embed'
                          for v in named if v not in embedded]
-        rep.check(not problems, 'every component of the Core Component Responsibilities names the view of the '
-                  'Components that draws it', problems)
+        rep.check(not problems, 'rule 37: every component of the Core Component Responsibilities names the view of the '
+                  'Components that draws it', problems,
+                  fix='name, in each component, the view of the Components that draws it')
 
 
 def model_export(dsl: Path) -> tuple[dict | None, str]:
@@ -985,11 +1019,11 @@ def check_c4(doc: Doc, rep: Report, sections: dict, dsl: Path) -> None:
     name is a Component view of the model that draws the component, and each dynamic view of the
     Execution Flow is one of the model."""
     if not dsl.is_file():
-        rep.warn('no C4 model beside the RSDC - the comparison with c4/workspace.dsl is skipped', [str(dsl)])
+        rep.warn('rule 42: no C4 model beside the RSDC - the comparison with c4/workspace.dsl is skipped', [str(dsl)])
         return
     model, why = model_export(dsl)
     if model is None:
-        rep.warn(f'the C4 model cannot be read - the comparison with {dsl.name} is skipped', [why])
+        rep.warn(f'rule 42: the C4 model cannot be read - the comparison with {dsl.name} is skipped', [why])
         return
 
     def files_of(text: str) -> frozenset[str]:
@@ -1002,7 +1036,7 @@ def check_c4(doc: Doc, rep: Report, sections: dict, dsl: Path) -> None:
     cviews = {v['key']: {e['id'] for e in v.get('elements', [])} for v in views.get('componentViews', [])}
     dviews = {v['key'] for v in views.get('dynamicViews', [])}
     if comps and not any(f for _, f in comps.values()):
-        rep.warn(f'the components of {dsl.name} name no file - it was drawn before c4 gave each element the '
+        rep.warn(f'rule 42: the components of {dsl.name} name no file - it was drawn before c4 gave each element the '
                  'property source: run /c4 again; the comparison by files is skipped', [str(dsl)])
         return
 
@@ -1037,12 +1071,14 @@ def check_c4(doc: Doc, rep: Report, sections: dict, dsl: Path) -> None:
                 problems.append(f'line {i + 1}: {name} ({", ".join(sorted(files))}): ' +
                                 (f'{dsl.name} gives these files as {"; ".join(near)}' if near else
                                  f'no component of {dsl.name} has these files as its source'))
-        rep.check(bool(mine) and not problems, f'every component of the Core Component Responsibilities is a component '
-                  f'of {dsl.name} with the same files', problems or ['no component in the Core Component Responsibilities'])
+        rep.check(bool(mine) and not problems, f'rule 38: every component of the Core Component Responsibilities is a component '
+                  f'of {dsl.name} with the same files', problems or ['no component in the Core Component Responsibilities'],
+                  fix='give each component the files that its source property gives in the model, or correct the model')
         theirs = [f'{n} ({", ".join(sorted(f))})' for k, (n, f) in comps.items()
                   if f and not any(f == files for _, _, files, _ in mine)]
-        rep.check(not theirs, f'every component of {dsl.name} is a component of the Core Component Responsibilities, '
-                  'by its files', theirs)
+        rep.check(not theirs, f'rule 38: every component of {dsl.name} is a component of the Core Component Responsibilities, '
+                  'by its files', theirs,
+                  fix='break down each component in the Core Component Responsibilities, with its files, or correct the model')
         problems = []
         for i, name, _, named in mine:
             for v in named:
@@ -1057,15 +1093,17 @@ def check_c4(doc: Doc, rep: Report, sections: dict, dsl: Path) -> None:
                     continue
                 problems += [f'line {j + 1}: the view `{v}` is not a Component view of {dsl.name}'
                              for v in VIEW_NAME_RE.findall(doc.lines[j]) if v not in cviews]
-        rep.check(not problems, f'every view the Components and the Core Component Responsibilities name is a '
-                  f'Component view of {dsl.name} that draws the component', problems)
+        rep.check(not problems, f'rule 39: every view the Components and the Core Component Responsibilities name is a '
+                  f'Component view of {dsl.name} that draws the component', problems,
+                  fix='name only a Component view of the model, one that draws the component')
 
     flow = section('Execution Flow')
     if flow is not None:
         rows = [j for j in flow if doc.lines[j].lstrip().startswith('|') and not doc.fence[j]]
         named = [(j, v) for j in rows[2:] for v in re.findall(r'`([^`]+)`', split_cells(doc.lines[j])[-1])]
         missing = [f'line {j + 1}: `{v}`' for j, v in named if v not in dviews]
-        rep.check(not missing, f'every dynamic view of the Execution Flow is a dynamic view of {dsl.name}', missing)
+        rep.check(not missing, f'rule 39: every dynamic view of the Execution Flow is a dynamic view of {dsl.name}', missing,
+                  fix='name only a dynamic view of the model, or add the view to the model')
 
     check_c4_views(doc, rep, section, dsl)
     if ccr is not None:
@@ -1078,7 +1116,7 @@ def check_c4_views(doc: Doc, rep: Report, section, dsl: Path) -> None:
     the model last changed is a second copy that no longer says what the model says."""
     exported, why = views_export(dsl)
     if exported is None:
-        rep.warn(f'the views of {dsl.name} cannot be exported - the embedded diagrams are not compared', [why])
+        rep.warn(f'rule 42: the views of {dsl.name} cannot be exported - the embedded diagrams are not compared', [why])
         return
     wanted: list[tuple[tuple[int, int], str]] = []  # (block, view key)
     for title, key in (('System Context', 'SystemContext'), ('Containers', 'Containers')):
@@ -1106,8 +1144,9 @@ def check_c4_views(doc: Doc, rep: Report, section, dsl: Path) -> None:
                       if k >= len(have) or k >= len(now) or have[k] != now[k]), 0)
             problems.append(f'line {b[0] + 2 + k}: the view `{key}` differs from what {dsl.name} exports now, '
                             f'from its line {k + 1} - export the view again and embed it')
-    rep.check(bool(wanted) and not problems, f'every embedded diagram is the view {dsl.name} exports now, '
-              'as `structurizr export -format mermaid` writes it', problems or ['no embedded view to compare'])
+    rep.check(bool(wanted) and not problems, f'rule 40: every embedded diagram is the view {dsl.name} exports now, '
+              'as `structurizr export -format mermaid` writes it', problems or ['no embedded view to compare'],
+              fix='export each view again, and embed it')
 
 
 def check_c4_relationships(doc: Doc, rep: Report, sections: dict, model: dict, dsl: Path,
@@ -1197,12 +1236,14 @@ def check_c4_relationships(doc: Doc, rep: Report, sections: dict, model: dict, d
             extra.append(f'{names[c]} -> {names[el]}: {dsl.name} relates them, and no stage {names[c]} performs '
                          f'reads or writes {r.data} in the read/write table (line {r.line + 1})')
     if unmatched:
-        rep.warn(f'external inputs and records of the read/write table that no element of {dsl.name} is named as - '
+        rep.warn(f'rule 41: external inputs and records of the read/write table that no element of {dsl.name} is named as - '
                  'settle the names with the user, as the System Context does', unmatched)
-    rep.check(not missing, f'every read and write of the read/write table is a relationship of {dsl.name}, '
-              'between a component that performs the stage and the data', missing)
-    rep.check(not extra, f'every relationship of {dsl.name} between a component and an external input or a record '
-              'is a read or a write of the read/write table, by a stage the component performs', extra)
+    rep.check(not missing, f'rule 41: every read and write of the read/write table is a relationship of {dsl.name}, '
+              'between a component that performs the stage and the data', missing,
+              fix='add the relationship to the model, or correct the table')
+    rep.check(not extra, f'rule 41: every relationship of {dsl.name} between a component and an external input or a record '
+              'is a read or a write of the read/write table, by a stage the component performs', extra,
+              fix='add the read or the write to the table, or remove the relationship from the model')
 
 
 def check_goals(doc: Doc, rep: Report, sections: dict) -> None:
@@ -1219,20 +1260,22 @@ def check_goals(doc: Doc, rep: Report, sections: dict) -> None:
         return
     body = doc.span(inv[0], upto(SECTION_LEVEL))
     hdr = next((i for i in body if re.match(r'^\|\s*Goal\s*\|', doc.lines[i])), None)
-    rep.check(hdr is not None, 'Invariants ends with the goals table | Goal | ... |')
+    rep.check(hdr is not None, 'rule 28: Invariants ends with the goals table | Goal | ... |',
+              fix='end Invariants with the goals table that the template gives')
     if hdr is None:
         return
     rows = [r[0] for r in table_rows(doc, hdr) if r]
     rep.check(sorted(rows) == sorted(goals) and len(rows) == len(goals),
-              'the goals table has one row for each goal of 1.4, by its name',
+              'rule 28: the goals table has one row for each goal of 1.4, by its name',
               [f'goal with no row: {g}' for g in goals if g not in rows] +
-              [f'row with no goal: {r}' for r in rows if r not in goals])
+              [f'row with no goal: {r}' for r in rows if r not in goals],
+              fix='give each goal of 1.4 one row, with the name that 1.4 gives it')
 
 
 def check_tables(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> None:
     vo = next(((i, t) for (c, s), (i, t) in sections.items() if t == 'Verification Obligations'), None)
     if vo is not None and find_line(doc, doc.span(vo[0], upto(SECTION_LEVEL)), VERIFY_HEADER) is None:
-        rep.warn(f'Verification Obligations has no table {VERIFY_HEADER}')
+        rep.warn(f'rule 30: Verification Obligations has no table {VERIFY_HEADER}')
     # an app is reached through its HTTP API and has no CLI: its components come from Core Component
     # Responsibilities alone
     cli = next(((i, t) for (c, s), (i, t) in sections.items() if t == 'CLI'), None)
@@ -1244,11 +1287,11 @@ def check_tables(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> No
                        for m in [re.match(r'^\s*[*-]\s+\*\*Invocation\*\*\s*(?:[:：]|—)\s*`([^`]+)`', doc.lines[i])] if m]
         not_python = [f'line {i + 1}: {cmd[:80]}' for i, cmd in invocations if not cmd.startswith('python ')]
         if not_python:
-            rep.warn('invocations that do not run the program as python <program> <arguments>', not_python)
+            rep.warn('rule 29: invocations that do not run the program as python <program> <arguments>', not_python)
         progs = [m.group(1) for i in cli_body
                  for m in [re.match(r'^[*-]\s+\*\*(.+?)\*\*, the (?:program|module|script)\b', doc.lines[i])] if m]
         if not progs:
-            rep.warn('CLI names no component as "- **Role Name**, the program `file`"')
+            rep.warn('rule 29: CLI names no component as "- **Role Name**, the program `file`"')
     ccr = next(((i, t) for (c, s), (i, t) in sections.items() if t == 'Core Component Responsibilities'), None)
     if ccr is None:
         return
@@ -1259,20 +1302,21 @@ def check_tables(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> No
     # beside the components nothing outside the system calls, which CLI rightly leaves unnamed
     unbroken = [p for p in progs if p not in comps]
     if unbroken:
-        rep.warn('components CLI names that Core Component Responsibilities does not break down', unbroken)
+        rep.warn('rule 29: components CLI names that Core Component Responsibilities does not break down', unbroken)
     if stages:
         # a stage finds the component that performs it in CLI, or in Core Component Responsibilities
         text = '\n'.join(doc.lines[i] for i in [*cli_body, *ccr_body])
         idle = [st for st in map(strip_bold, stages)
                 if not re.search(rf'(?<![\w-]){re.escape(st)}(?![\w-])', text, re.IGNORECASE)]
-        rep.check(not idle, 'every stage of the Dataflow has a component that performs it - one with none '
-                  'is an activity nobody implemented', [f'no component performs: {st}' for st in idle])
+        rep.check(not idle, 'rule 29: every stage of the Dataflow has a component that performs it - one with none '
+                  'is an activity nobody implemented', [f'no component performs: {st}' for st in idle],
+                  fix='name the component that performs each stage, in CLI or in Core Component Responsibilities')
     if vo is not None:
         # the standard asks Verification Obligations to name every component at least once
         table = '\n'.join(doc.lines[i] for i in doc.span(vo[0], upto(SECTION_LEVEL)) if doc.lines[i].lstrip().startswith('|'))
         unproven = [c for c in comps if c not in table]
         if unproven:
-            rep.warn('components no row of Verification Obligations names - nothing shows they work', unproven)
+            rep.warn('rule 30: components no row of Verification Obligations names - nothing shows they work', unproven)
 
 
 # --------------------------------------------------------------------------- the pair
@@ -1345,7 +1389,8 @@ def check_shared_wording(en: Doc, tw: Doc, rep: Report, tmpl_en: Doc, tmpl_tw: D
     """A sentence the English RSDC copies from the template is worded in the twin as the
     template's twin words it, so that every RSDC twin says a shared thing the same way."""
     if len(tmpl_en.lines) != len(tmpl_tw.lines):
-        rep.fail(f'the template and its twin have as many lines ({len(tmpl_en.lines)} / {len(tmpl_tw.lines)})')
+        rep.fail(f'rule 11: the template and its twin have as many lines ({len(tmpl_en.lines)} / {len(tmpl_tw.lines)}): '
+                 "correct the template's twin line for line, because the shared sentences are found by their line")
         return
     shared: dict[str, str] = {}
     for j, line in enumerate(tmpl_en.lines):
@@ -1358,28 +1403,33 @@ def check_shared_wording(en: Doc, tw: Doc, rep: Report, tmpl_en: Doc, tmpl_tw: D
            for i, line in enumerate(en.lines)
            if not en.fence[i] and (t := line.strip()) in shared and tw.lines[i].strip() != shared[t]]
     if off:
-        rep.warn("shared sentences the twin words otherwise than the template's twin", off)
+        rep.warn("rule 11: shared sentences the twin words otherwise than the template's twin", off)
     else:
-        rep.ok("every shared sentence of the twin is worded as the template's twin words it")
+        rep.ok("rule 11: every shared sentence of the twin is worded as the template's twin words it")
 
 
 def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
                templates: tuple[Doc, Doc] | None = None) -> None:
-    rep.check(not en.bom and not tw.bom, 'both files are UTF-8 without a byte-order mark')
+    rep.check(not en.bom and not tw.bom, 'rule 6: both files are UTF-8 without a byte-order mark',
+              fix='save each file as UTF-8 without a byte-order mark')
     if en.crlf != tw.crlf:
         crlf, lf = (en, tw) if en.crlf else (tw, en)
-        rep.warn(f'the two files end their lines differently: {crlf.path.name} with CRLF, {lf.path.name} with LF - '
+        rep.warn(f'rule 6: the two files end their lines differently: {crlf.path.name} with CRLF, {lf.path.name} with LF - '
                  'every check here reads CRLF as LF, so make the two match')
     old = old_placeholders(en) + old_placeholders(tw)
-    rep.check(not old, 'neither file holds a placeholder in the retired form ___X___',
-              [f'convert them: python {PLACEHOLDERS_PY.as_posix()} convert {en.path}'] + old)
-    rep.check(tw.unclosed is None, 'every fenced block of the twin is closed')
+    rep.check(not old, 'rule 6: neither file holds a placeholder in the retired form ___X___',
+              fix='convert each one to the form {UPPER_SNAKE}', details=[f'convert them: python {PLACEHOLDERS_PY.as_posix()} convert {en.path}'] + old)
+    rep.check(tw.unclosed is None, 'rule 6: every fenced block of the twin is closed',
+              [f'line {tw.unclosed + 1}: a fence opens and never closes'] if tw.unclosed is not None else None,
+              fix='close the fence, as the English file closes it')
     same_count = len(en.lines) == len(tw.lines)
-    rep.check(same_count, f'the twin has as many lines as the English file ({len(en.lines)} / {len(tw.lines)})')
+    rep.check(same_count, f'rule 7: the twin has as many lines as the English file ({len(en.lines)} / {len(tw.lines)})',
+              fix='translate the English file line for line, with one twin line for each English line')
     if same_count:
         diff = [f'line {i + 1}: {line_kind(en, i)} / {line_kind(tw, i)}'
                 for i in range(len(en.lines)) if line_kind(en, i) != line_kind(tw, i)]
-        rep.check(not diff, 'line for line: each line of the twin is the same kind as the English line', diff)
+        rep.check(not diff, 'rule 7: line for line: each line of the twin is the same kind as the English line', diff,
+                  fix='give each twin line the kind of its English line: heading, bullet, table row, quote, fence or text')
         if templates is not None:
             check_shared_wording(en, tw, rep, *templates)
 
@@ -1394,38 +1444,48 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
             continue
         if a != b:
             problems.append(f'{a}  /  {b}')
-    rep.check(not problems, 'headings are identical, the title included', problems)
+    rep.check(not problems, 'rule 8: headings are identical, the title included', problems,
+              fix='copy each heading of the English file into the twin as it is')
     if old_title:
-        rep.warn(f"the twin's title still ends in {TW_SUFFIX}: drop it, the title is the English file's", [th[0]])
+        rep.warn(f"rule 8: the twin's title still ends in {TW_SUFFIX}: drop it, the title is the English file's", [th[0]])
     old = old_bullets(tw)
     if old:
-        rep.warn('bullets of the twin in the old form - the template\'s twin writes "- **名稱** —— 說明", '
+        rep.warn('rule 13: bullets of the twin in the old form - the template\'s twin writes "- **名稱** —— 說明", '
                  'never "* " or a colon after the name', old)
 
     ef, tf = [en.block_text(b) for b in en.blocks], [tw.block_text(b) for b in tw.blocks]
     fdiff = [f'block {k + 1} (English line {en.blocks[k][0] + 1})' for k, (a, b) in enumerate(zip(ef, tf)) if a != b]
     if len(ef) != len(tf):
         fdiff.insert(0, f'{len(ef)} blocks / {len(tf)}')
-    rep.check(not fdiff, 'fenced blocks are byte-identical', fdiff)
+    rep.check(not fdiff, 'rule 9: fenced blocks are byte-identical', fdiff,
+              fix='copy each fenced block of the English file into the twin as it is')
 
-    for label, pattern in (('inline-code spans', re.compile(r'`[^`]+`')), ('section citations', CITE_RE)):
+    # inline code is counted one way: Chinese can name a thing again where English says "which"
+    for label, pattern, one_way in (('inline-code spans', re.compile(r'`[^`]+`'), True),
+                                    ('section citations', CITE_RE, False)):
         a, b = per_section(en, pattern), per_section(tw, pattern)
         bad = []
         for key in sorted(set(a) | set(b)):
-            if a.get(key, Counter()) != b.get(key, Counter()):
-                only_en = a.get(key, Counter()) - b.get(key, Counter())
-                only_tw = b.get(key, Counter()) - a.get(key, Counter())
+            ca, cb = a.get(key, Counter()), b.get(key, Counter())
+            only_en = ca - cb
+            only_tw = Counter({s: n for s, n in cb.items() if s not in ca}) if one_way else cb - ca
+            if only_en or only_tw:
                 bad.append(f'{key}: English only {dict(only_en)}; twin only {dict(only_tw)}')
-        rep.check(not bad, f'every section has the same {label} in both files', bad)
+        what = (f'every section has each of the {label} of the English section, at least as often, and no other'
+                if one_way else f'every section has the same {label} in both files')
+        rep.check(not bad, f'rule 9: {what}', bad,
+                  fix=f'keep each of the {label} of an English section in its twin section, as it is')
 
     def targets(doc: Doc, other: str) -> list[str]:
         return [t for i, line in enumerate(doc.lines) if not doc.fence[i]
                 for t in LINK_RE.findall(line) if t != other]
     rep.check(targets(en, tw.path.name) == targets(tw, en.path.name),
-              'link targets match one for one, a link between the two aside')
+              'rule 10: link targets match one for one, a link between the two aside',
+              fix='give each link of the twin the target of its English link, in the same order')
     between = ([f'English {d}' for d in links_to(en, tw.path.name)] +
                [f'twin {d}' for d in links_to(tw, en.path.name)])
-    rep.check(not between, 'neither file links to the other', between)
+    rep.check(not between, 'rule 10: neither file links to the other', between,
+              fix='remove each link between the two files')
 
     if keep is not None:
         hits = []
@@ -1435,9 +1495,9 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
                 if p is not None and w in p:
                     hits.append(f'line {i + 1}: {w}')
         if hits:
-            rep.warn('flagged renderings of the keep-English list in the twin\'s prose', hits)
+            rep.warn('rule 12: flagged renderings of the keep-English list in the twin\'s prose', hits)
         else:
-            rep.ok('no flagged rendering of the keep-English list in the twin\'s prose')
+            rep.ok('rule 12: no flagged rendering of the keep-English list in the twin\'s prose')
 
     def pattern(form: str) -> re.Pattern:
         # a term written in lower case runs in prose and is capitalized only where a sentence or a
@@ -1463,10 +1523,10 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
         elif (a := count(en, form)) > (b := count(tw, form)):
             fewer.append(f'{form}: {a} / {b}')
     if fewer:
-        rep.warn('terms the twin uses less often than the English file (English / twin) - a term rendered in '
+        rep.warn('rule 12: terms the twin uses less often than the English file (English / twin) - a term rendered in '
                  'Chinese, or the same word in another sense', fewer)
     else:
-        rep.ok('every term of Terminology, Artifact Types, Naming and Data Structures and the stages is used in the twin '
+        rep.ok('rule 12: every term of Terminology, Artifact Types, Naming and Data Structures and the stages is used in the twin '
                'wherever the English file uses it')
 
     glued, bold = [], []
@@ -1483,12 +1543,101 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
                (a > 0 and re.match(f'[{CJK}]', line[a - 1]) and re.match(r'[A-Za-z0-9X(]', inner[0])):
                 bold.append(f'line {i + 1}: {line[max(0, a - 4):b + 3]}')
     if glued or bold:
-        rep.warn('English run into Chinese with no space between them', glued + bold)
+        rep.warn('rule 13: English run into Chinese with no space between them', glued + bold)
     else:
-        rep.ok('a space separates English from Chinese throughout the twin')
+        rep.ok('rule 13: a space separates English from Chinese throughout the twin')
 
 
 # --------------------------------------------------------------------------- the skill
+
+def forbidden_hits(doc: Doc, names: list[str]) -> list[tuple[str, str]]:
+    """(name, line) of each line of doc that names one of names: a whole word, outside a fence and a path (rule 1)."""
+    hits = []
+    for i, line in enumerate(doc.lines):
+        if doc.fence[i]:
+            continue
+        for n in names:
+            if re.search(r'(?<![\w\-/\\.])' + re.escape(n) + r'(?![\w\-/\\])', line, re.IGNORECASE):
+                hits.append((n, f'{doc.path.name} line {i + 1}: {line.strip()[:100]}'))
+                break
+    return hits
+
+
+def check_forbidden(docs: list[Doc], names: list[str], template: Path, rep: Report) -> None:
+    """Rule 1: an app's design pair names neither the skill that wrote it, a skill that runs that one, nor a tool."""
+    shown = ', '.join(names)
+    if template.stem != 'RSDC-App-tmp':
+        rep.warn(f'rule 1: --forbid checks only an app RSDC, whose header quote names RSDC-App-tmp, '
+                 f'and this one is written from {template.stem}: the check did not run')
+        return
+    hits = [h for d in docs for h in forbidden_hits(d, names)]
+    if hits:
+        found = ', '.join(dict.fromkeys(n for n, _ in hits))
+        rep.fail(f'rule 1: the design pair names {found}: remove each name, and tell what the app itself does',
+                 [line for _, line in hits])
+    else:
+        rep.ok(f'rule 1: the design pair names none of {shown}')
+
+
+def file_hashes(paths: list[Path]) -> dict[str, str]:
+    import hashlib
+    return {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+def hash_mode(paths: list[Path], record: str | None, verify: str | None) -> int:
+    """Rule 2: record the SHA-256 of each file, or compare each file with the record."""
+    rep = Report()
+    import json
+    if record:
+        Path(record).parent.mkdir(parents=True, exist_ok=True)
+        Path(record).write_text(json.dumps(file_hashes(paths), indent=1) + '\n', encoding='utf-8')
+        rep.ok(f'rule 2: recorded the SHA-256 of {", ".join(p.name for p in paths)} in {Path(record).name}')
+    else:
+        try:
+            old = json.loads(Path(verify).read_text(encoding='utf-8'))
+        except (OSError, ValueError) as e:
+            print(f'cannot read the record of the hashes {verify}: {e}', file=sys.stderr)
+            return 2
+        now = file_hashes(paths)
+        changed = [Path(k).name for k, v in now.items() if old.get(k) != v]
+        missing = [Path(k).name for k in old if k not in now]
+        if changed or missing:
+            rep.fail('rule 2: ' + ', '.join(changed + missing) + ' changed after the record: '
+                     'undo each change, because the steps before Step 5 do not change the checked RSDC or its twin')
+        else:
+            rep.ok(f'rule 2: {", ".join(p.name for p in paths)} did not change after the record')
+    verdict = 'FAIL' if rep.failed else 'PASS'
+    print(f'verdict: {verdict} - {rep.passed} passed, {rep.failed} failed, {rep.warned} warnings')
+    return 1 if rep.failed else 0
+
+
+def chapter_text(doc: Doc, number: int) -> str:
+    """The text of chapter `number`: from its heading up to the next chapter heading."""
+    starts = [(i, int(m.group(1))) for i, lvl, txt in doc.heads if (m := NUM_CHAPTER_RE.match(txt)) and not NUM_SECTION_RE.match(txt)]
+    for k, (i, n) in enumerate(starts):
+        if n == number:
+            end = starts[k + 1][0] if k + 1 < len(starts) else len(doc.lines)
+            return '\n'.join(doc.lines[i:end])
+    return ''
+
+
+def check_chapter_2(rsdc: Doc, skill: Doc, rep: Report) -> None:
+    """Rule 3: each program file name and --flag in inline code of SKILL.md is in chapter 2 of the RSDC."""
+    ch2 = chapter_text(rsdc, 2)
+    names: dict[str, int] = {}
+    for i, line in enumerate(skill.lines):
+        if skill.fence[i]:
+            continue
+        for code in CODE_RE.findall(line):
+            for m in re.finditer(r'(?<![\w./-])[\w\-]+\.(?:py|js|mjs)\b|(?<![\w\-])--[A-Za-z][\w\-]*', code):
+                names.setdefault(m.group(0), i + 1)
+    missing = [f'{n} (SKILL.md line {ln})' for n, ln in names.items() if n not in ch2]
+    if missing:
+        rep.warn(f'rule 3: chapter 2 of the RSDC does not give {len(missing)} name(s) that SKILL.md uses: '
+                 'define each one in chapter 2, or write it as a word that chapter 2 defines', missing)
+    else:
+        rep.ok(f'rule 3: chapter 2 of the RSDC gives each of the {len(names)} program names and flags that SKILL.md uses')
+
 
 def check_skill(rsdc: Doc, skill: Doc, rep: Report) -> None:
     name = None
@@ -1499,11 +1648,13 @@ def check_skill(rsdc: Doc, skill: Doc, rep: Report) -> None:
             m = re.match(r'^name:\s*(\S+)', line)
             if m:
                 name = m.group(1).strip('\'"')
-    rep.check(name is not None, 'the skill\'s frontmatter has a name')
+    rep.check(name is not None, 'rule 14: the skill\'s frontmatter has a name',
+              fix='give the frontmatter of SKILL.md a name: line, which the RSDC must not name')
     if name:
         hits = [f'line {i + 1}: {l.strip()[:100]}' for i, l in enumerate(rsdc.lines)
                 if re.search(re.escape(name), l, re.IGNORECASE)]
-        rep.check(not hits, f'the RSDC never names the skill "{name}"', hits)
+        rep.check(not hits, f'rule 14: the RSDC never names the skill "{name}"', hits,
+                  fix='remove each name, and tell what the system itself does')
 
     sections = rsdc.sections()
     subs: dict[tuple[int, int], set[str]] = {}
@@ -1530,14 +1681,17 @@ def check_skill(rsdc: Doc, skill: Doc, rep: Report) -> None:
                 absent.append(where)
             elif m.group(3) and not any(h.startswith(m.group(3).strip()) for h in subs[ref]):
                 misnamed.append(f'{where} - the section is "{sections[ref][1]}"')
-    rep.check(not design, 'the skill cites no section of the RSDC\'s Design or Coding (chapters 3 and 4)', design)
-    rep.check(not headless, 'every § citation names the heading of the section it cites - a number alone lands on '
+    rep.check(not design, 'rule 15: the skill cites no section of the RSDC\'s Design or Coding (chapters 3 and 4)', design,
+              fix='cite a section of chapter 1 or 2, which tell what the system does')
+    rep.check(not headless, 'rule 15: every § citation names the heading of the section it cites - a number alone lands on '
               'whatever section takes that number once the sections are renumbered',
               [f'add each heading: python {RENUMBER_PY.as_posix()} "{rsdc.path}" --old-file "{rsdc.path}" '
-               f'--cites "{skill.path}" --write'] + headless)
-    rep.check(not absent, f'every § citation ({total}) lands on a section of the RSDC', absent)
-    rep.check(not misnamed, 'every heading a § citation names opens that section\'s heading or a subsection\'s',
-              misnamed)
+               f'--cites "{skill.path}" --write'] + headless,
+              fix='add the heading of each cited section after its number')
+    rep.check(not absent, f'rule 15: every § citation ({total}) lands on a section of the RSDC', absent,
+              fix='correct each number, or remove the citation')
+    rep.check(not misnamed, 'rule 15: every heading a § citation names opens that section\'s heading or a subsection\'s',
+              misnamed, fix='write the heading that the section has now')
 
     h1 = [(i, t) for i, lvl, t in skill.heads if lvl == 1]
     def h1_span(title: str) -> range | None:
@@ -1553,10 +1707,10 @@ def check_skill(rsdc: Doc, skill: Doc, rep: Report) -> None:
                     steps.append(f'Step {m.group(1)} - {m.group(2)}')
     # The skill's Dataflow is the ## Dataflow of the README.md beside SKILL.md: every run reads the
     # whole SKILL.md, so what a run does not need - the Dataflow among it - lives in README.md.
-    rep.check(df is None, 'SKILL.md keeps no "# Dataflow" section - the skill\'s Dataflow is the "## Dataflow" '
+    rep.check(df is None, 'rule 16: SKILL.md keeps no "# Dataflow" section - the skill\'s Dataflow is the "## Dataflow" '
               'of the README.md beside it, which no run reads',
               [f'line {df.start}: move it into {(skill.path.parent / "README.md").as_posix()}'] if df is not None
-              else None)
+              else None, fix='move the Dataflow into the README.md beside SKILL.md')
     readme_path = skill.path.parent / 'README.md'
     readme = Doc(readme_path) if readme_path.is_file() else None
     rdf = None
@@ -1564,31 +1718,35 @@ def check_skill(rsdc: Doc, skill: Doc, rep: Report) -> None:
         start = next((i for i, lvl, t in readme.heads if lvl == 2 and t.strip() == 'Dataflow'), None)
         rdf = readme.span(start, (1, 2)) if start is not None else None
     if rdf is None:
-        rep.warn('the skill has no "## Dataflow" in the README.md beside its SKILL.md, which a skill citing its RSDC '
+        rep.warn('rule 16: the skill has no "## Dataflow" in the README.md beside its SKILL.md, which a skill citing its RSDC '
                  'carries', [f'{readme_path.as_posix()}' + ('' if readme is not None else ' does not exist')])
     else:
         # The skill's Dataflow is one diagram, as the README template draws it: the steps already say
         # what each reads and writes, so it carries no table to compare them with.
         blocks = [b for b in readme.blocks if b[0] in rdf and 'mermaid' in readme.lines[b[0]]]
-        rep.check(bool(blocks), 'the skill\'s Dataflow in README.md is drawn as a mermaid diagram')
+        rep.check(bool(blocks), 'rule 16: the skill\'s Dataflow in README.md is drawn as a mermaid diagram',
+                  fix='draw the Dataflow in a mermaid block')
         if blocks:
             text = readme.block_text(blocks[0])
             undrawn = [s for s in steps if s not in node_labels(text)]
-            rep.check(not undrawn, 'every step is a node of the skill\'s DFD, by its full name', undrawn)
+            rep.check(not undrawn, 'rule 16: every step is a node of the skill\'s DFD, by its full name', undrawn,
+                      fix='give each step a node, with the full name of the step as its label')
             n = mermaid_edges(text)
             over = [x for idx, _ in linkstyle_indices(text) for x in idx if x >= n]
-            rep.check(not over, 'every linkStyle index of the skill\'s DFD names an edge that exists',
-                      [f'{n} edges, but linkStyle names {over}'] if over else None)
+            rep.check(not over, 'rule 16: every linkStyle index of the skill\'s DFD names an edge that exists',
+                      [f'{n} edges, but linkStyle names {over}'] if over else None,
+                      fix='remove each index that has no edge, or correct it')
 
     links = [(i, t) for i, line in enumerate(skill.lines) if not skill.fence[i]
              for t in LINK_RE.findall(line) if re.search(r'-RSDC(-tw)?\.md$', t)]
-    rep.check(any(Path(t).name == rsdc.path.name for _, t in links), f'the skill links to {rsdc.path.name}')
+    rep.check(any(Path(t).name == rsdc.path.name for _, t in links), f'rule 17: the skill links to {rsdc.path.name}',
+              fix=f'link {rsdc.path.name} from SKILL.md, where it names the RSDC')
     # a link may be relative to the skill's directory or to the workspace root above it
     bases = [skill.path.resolve().parent, *skill.path.resolve().parent.parents]
     broken = [f'line {i + 1}: {t}' for i, t in links
               if '{' not in t and not any((b / t).exists() for b in bases)]
-    rep.check(not broken, 'every link to an RSDC file resolves, from the skill\'s directory or a directory above it',
-              broken)
+    rep.check(not broken, 'rule 17: every link to an RSDC file resolves, from the skill\'s directory or a directory above it',
+              broken, fix='correct each path')
 
 
 # --------------------------------------------------------------------------- main
@@ -1658,10 +1816,12 @@ def check_version(standard: Doc, templates: list[tuple[str, Doc]], rep: Report) 
         sys.exit(2)
     for name, doc in templates:
         v = recorded_version(doc, name)
-        rep.check(v == at, f"the {name} records the standard's version, {at}", [f'it records {v}'])
+        rep.check(v == at, f"rule 4: the {name} records the standard's version, {at}", [f'it records {v}'],
+                  fix=f'bring the {name} in line with the standard, then write {at} after its **Version**')
         own = own_version(doc)
-        rep.check(own is not None, f'the {name} gives its own version in its header quote' + (f', {own}' if own else ''),
-                  ['its header quote opens with no > Version: line'])
+        rep.check(own is not None, f'rule 4: the {name} gives its own version in its header quote' + (f', {own}' if own else ''),
+                  ['its header quote opens with no > Version: line'],
+                  fix='open its header quote with a > Version: yymmdd line')
 
 
 # A template's links to the standard - its header quote, `> [[RSDC-Standard]]` and `> [[data-types]]` -
@@ -1736,9 +1896,10 @@ def check_pins(standard: Doc, templates: list[tuple[str, Doc]], rep: Report) -> 
                 print(f'the {name} {doc.path} links {f} but records no fingerprint after it', file=sys.stderr)
                 sys.exit(2)
             now = depends_on.fingerprint(here / f)
-            rep.check(e.sha == now, f'the {name} records {f} at its content now, {now}',
-                      [f'it records {e.sha}, of {e.date}: bring it in line with what changed in {f}, then record '
-                       f'it anew - depends_on.py record - in both the template and its twin'])
+            rep.check(e.sha == now, f'rule 5: the {name} records {f} at its content now, {now}',
+                      [f'it records {e.sha}, of {e.date}'],
+                      fix=f'bring it in line with what changed in {f}, then record it anew - depends_on.py record - '
+                          'in both the template and its twin')
 
 
 def main() -> None:
@@ -1747,6 +1908,10 @@ def main() -> None:
                     'template and its twin record its version, and pin its content')
     ap.add_argument('--rsdc', help='the English RSDC, <SystemName>-RSDC.md (required without --standard)')
     ap.add_argument('--skill-name', help='the skill the RSDC must never name')
+    ap.add_argument('--forbid', action='append', default=[], metavar='NAME',
+                    help='rule 1: a name that an app design pair must not have, such as a skill or a tool; repeat it')
+    ap.add_argument('--record-hash', metavar='FILE', help='rule 2: write the SHA-256 of the RSDC and of the twin into FILE, and do nothing else')
+    ap.add_argument('--verify-hash', metavar='FILE', help='rule 2: compare the RSDC and the twin with FILE, and do nothing else')
     ap.add_argument('--tw', help='the 繁體中文 twin, <SystemName>-RSDC-tw.md: check the pair')
     ap.add_argument('--keep', help='the keep-English list, tw-keep-english.md (with --tw)')
     ap.add_argument('--skill', help='the SKILL.md that cites the RSDC: check its citations')
@@ -1764,7 +1929,8 @@ def main() -> None:
                     'workspace root, removed when the check ends)')
     a = ap.parse_args()
     root = workspace_root(a.workspace)
-    for name in ('standard', 'rsdc', 'tw', 'keep', 'skill', 'template', 'tw_template', 'c4', 'work_dir'):
+    for name in ('standard', 'rsdc', 'tw', 'keep', 'skill', 'template', 'tw_template', 'c4', 'work_dir',
+                 'record_hash', 'verify_hash'):
         setattr(a, name, from_root(getattr(a, name), root))
     if a.standard and (a.rsdc or a.skill_name or a.tw or a.keep or a.skill):
         ap.error('--standard goes alone, or with --template and --tw-template')
@@ -1772,6 +1938,17 @@ def main() -> None:
         ap.error('--rsdc is required, unless --standard is given')
     if a.keep and not a.tw:
         ap.error('--keep goes with --tw')
+    if a.record_hash or a.verify_hash:
+        if a.record_hash and a.verify_hash:
+            ap.error('give --record-hash or --verify-hash, not both')
+        if a.standard or not a.rsdc or a.skill or a.forbid or a.skill_name:
+            ap.error('--record-hash and --verify-hash go with --rsdc, and --tw, alone')
+        paths = [Path(a.rsdc)] + ([Path(a.tw)] if a.tw else [])
+        for p in paths:
+            if not p.is_file():
+                print(f'cannot read {p}', file=sys.stderr)
+                sys.exit(2)
+        sys.exit(hash_mode(paths, a.record_hash, a.verify_hash))
 
     if a.standard:
         # before the shape is loaded: a template behind the standard is what this run looks for
@@ -1815,6 +1992,10 @@ def main() -> None:
         skill = load(a.skill, 'skill')
         print(f'== the skill: {skill.path} citing {rsdc.path.name}')
         check_skill(rsdc, skill, rep)
+        check_chapter_2(rsdc, skill, rep)
+    if a.forbid:
+        print(f'== the names the design pair must not have: {", ".join(a.forbid)}')
+        check_forbidden([rsdc] + ([tw] if a.tw else []), a.forbid, template, rep)
     if not a.tw and not a.skill:
         print(f'== the English RSDC: {rsdc.path.name}')
         global EXPORT_DIR
@@ -1828,6 +2009,7 @@ def main() -> None:
             atexit.register(shutil.rmtree, base, True)
         EXPORT_DIR = base / 'c4-export' / rsdc.path.stem
         check_rsdc(rsdc, rep, a.skill_name, template, Path(a.c4) if a.c4 else None)
+        check_ste(rsdc, rep, base / 'ste' / f'{rsdc.path.stem}.txt' if a.work_dir else None)
 
     verdict = 'FAIL' if rep.failed else 'PASS'
     print(f'verdict: {verdict} - {rep.passed} passed, {rep.failed} failed, {rep.warned} warnings')

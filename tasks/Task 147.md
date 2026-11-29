@@ -6,7 +6,7 @@
 **Goal**：
 - `check_tasks.py` 與 `check_chores.py` 不再掃描整個硬碟：
   - `--vault` 一定要給，沒給或不是資料夾時以 exit 2 結束。
-  - 產生 AGENTS.md 的 template、規則檔與 Forge 的設定都照著給 `--vault`。
+  - 產生 AGENTS.md 的 template、rule doc 與 Forge 的設定都照著給 `--vault`。
 
 **Raised**：
 - 2026-11-19，把 task-summary.md 分成三節時，在 scratchpad 放一份摘要檔測試 `check_tasks.py`，沒給 `--vault`，結果印出 traceback 中止；使用者決定開 task。
@@ -24,7 +24,8 @@
   `check_tasks.py` 在第 10 項檢查（references）印出 traceback：`PermissionError: [Errno 13] Permission denied: '/usr/sbin/weakpass_edit'`。
 - 原因有兩層，都在 [check_tasks.py](../skill-groups/common/scripts/check_tasks.py)：
   - `vault_root()`：沒有 `--vault`，摘要檔的上層也沒有 `.obsidian` 時，取摘要檔資料夾與 tasks 資料夾的共同上層；兩者在不同的地方時，共同上層是 `/`。
-  - `known_names()`：先跑 `git -C <vault> ls-files`；`/` 不是 git repository，git 以 128 結束，於是改用 `root.rglob('*')` 掃 vault 下的每個檔，等於掃整個硬碟。`is_file()` 碰到沒有權限的檔，丟出 `PermissionError`，沒有人接住。
+  - `known_names()`：先跑 `git -C <vault> ls-files`；`/` 不是 git repository，git 以 128 結束，於是改用 `root.rglob('*')` 掃 vault 下的每個檔，等於掃整個硬碟。
+    `is_file()` 碰到沒有權限的檔，丟出 `PermissionError`，沒有人接住。
 - 實際的 workspace 不會遇到：摘要檔與 tasks 都在 repo 裡，共同上層是 repo，`git ls-files` 會成功。
 
 ## 2. 結論
@@ -67,7 +68,8 @@
 
 ### 使用者的回答
 
-- 使用者先問：測試時不要把摘要檔放在暫存資料夾，問題不就解了；寫進 memory 也不一定記得。結論是改程式最可靠。
+- 使用者先問：測試時不要把摘要檔放在暫存資料夾，問題不就解了；寫進 memory 也不一定記得。
+  結論是改程式最可靠。
 - `--vault` 改成必填，不只在猜不出來時才要求。
 - AGENTS-tmp.md 填 `--vault {vaultDir!q}`，`vaultDir` 是新的 config 值，預設 `.`。
 - `check_chores.py` 一起改；自己找 vault 的程式拿掉。
@@ -121,3 +123,14 @@
 - 沒給 `--vault` 或不是資料夾時，兩支 script 都以 exit 2 結束，不再掃整個硬碟；本 workspace 照新的指令跑都是 PASS。
 - 新的 config 值 `vaultDir` 預設 `.`；Forge 要做的寫在 CHANGES.md。
 - commit 是結案的這一個，只在本地。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——`check_tasks.py` 與 `check_chores.py` 一定要給 `--vault`，不再自己找 vault，也就不會掃整個硬碟

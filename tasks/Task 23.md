@@ -53,7 +53,7 @@
 
 ### 收集的資料
 
-**已決定（2026-10-11）**
+**已決定**
 
 - 輸出只有 `<name>-ste.md`，不寫 MD report。
   YAML checkpoint 是同一個 session 之後加上的，見本節最後一項。
@@ -95,7 +95,7 @@
   - 使用者之後決定刪除這兩份 MD，並移除查詢功能（`4c2ed8b`）。
     `convert_spec.py` 改為只產生字典 JSON，而且與先前的 JSON 逐位元組相同。
 - `910f3d8`：每個 step 把輸出存進 YAML checkpoint，決定見「已決定」的最後一項。
-  新增 [save_step.py](../skill-groups/common/skills/asd-ste/scripts/save_step.py)，把一個 step 的 group 合併進 `process.yaml`，並從系統時鐘取結束時間、算出耗時；`check_ste.py` 新增 `--report` 與 `--findings`，把完整輸出與 findings JSON 存在 checkpoint 旁。
+  新增 `save_step.py`，把一個 step 的 group 合併進 `process.yaml`，並從系統時鐘取結束時間、算出耗時；`check_ste.py` 新增 `--report` 與 `--findings`，把完整輸出與 findings JSON 存在 checkpoint 旁。
   在 DFD 上逐一實跑 `run step 0`、`1`、`3`、`4`，後面的 step 都從 checkpoint 讀到前面的輸出，Step 3 的結果是 PASS。
 - `2190697`：讓修改 skill 的 agent 先讀 README.md，加了三個指引：asd-ste 的 README.md 開頭一句、[skill-writing.md](../skill-groups/common/rules/skill-writing.md) 的第一條規則，以及新的 `CLAUDE.md`，各項決定記在 [[Task 20]]。
 - 2026-10-12，完成原本的待辦 1、2：
@@ -209,6 +209,28 @@
 - 改連結
   - 連到的 `skills/CLAUDE.md` 已刪除，內容搬進 `AGENTS-tmp.md` 的 Skills 一節；連結改成 inline code，字句沒有改（[[Task 97.2]]）。
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-12 待辦都做完或移出：STE 檔重驗與 RSDC-Standard-ste.md 重跑已完成，另兩項移到 [[Task 26]]、[[Task 27]]。
+
+### 2026-11-28
+
+#### 當天摘要
+
+- 改連結
+  - asd-ste 的 `save_step.py` 搬到 `common/scripts/`，日誌裡指向舊路徑的連結改成檔名（[[Task 158.9]]）。
 
 #### 當天成果
 

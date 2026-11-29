@@ -100,7 +100,8 @@ phrase 是一般語言裡的詞，不是某個主題的技術名詞（STE 規則
 - 建立
   - 建立：決定把 phrase 收進 ste-custom.md，兩份 STE 檔不再把它列為技術用字，草稿的定義改用 phrase。
 - 做完
-  - 做完：ste-custom、RSDC-Standard、tw-keep-english 草稿三對中英對照 `check_parity.py` 0 failure、警告和之前相同，`diff_md.py --verify` 都 PASS；宣告 `[[ste-custom]]` 的 10 對 `check_parity.py` 都是 0 failure。重記的 28 份 `depends_on.py check` 都是 UNCHANGED；兩份 RSDC 範本的 `check_rsdc.py --standard` 都是 8 項 PASS。
+  - 做完：ste-custom、RSDC-Standard、tw-keep-english 草稿三對中英對照 `check_parity.py` 0 failure、警告和之前相同，`diff_md.py --verify` 都 PASS；宣告 `[[ste-custom]]` 的 10 對 `check_parity.py` 都是 0 failure。
+    重記的 28 份 `depends_on.py check` 都是 UNCHANGED；兩份 RSDC 範本的 `check_rsdc.py --standard` 都是 8 項 PASS。
 
 #### 當天成果
 

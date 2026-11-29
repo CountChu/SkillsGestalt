@@ -9,10 +9,10 @@
 > [README-tmp.md]({COMMON_PATH}/templates/README-tmp.md)
 > [chinese/SKILL.md]({COMMON_PATH}/skills/chinese/SKILL.md)
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agent, black, blue, box, canonical skill invocation, content, cylinder, data file, diagram, document, dotted arrow, double-edged box, external input, file, flag, format, header, header quote, heading, hexagon, line, link, MD report, model, notation, one-run data, parallelogram, parse, path, record, run record, script, section, skill, step file, two-headed arrow, user, workflow, Working Dir, writer.
+> Technical words: black, blue, box, cylinder, dotted arrow, double-edged box, external input, flag, hexagon, model, notation, one-run data, parallelogram, run record, step file, two-headed arrow.
 
 This README.md tells about the parts of the {SKILL_NAME} skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -25,6 +25,25 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `{SKILL_NAME}/` is `{SKILL_DIR}/`, and `common/` is `{COMMON_DIR}/`.
 {MORE_PATH_ABBREVIATIONS}
+
+# Overview
+
+{WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | {STEP_0_DOES} | config.yaml | the step file: step_0.yaml |
+| Step 1 - {STEP_1_TITLE} | {STEP_1_DOES} | {STEP_1_READS} | {STEP_1_WRITES} |
+| Step 2 - {STEP_2_TITLE} | {STEP_2_DOES} | {STEP_2_READS} | {STEP_2_WRITES} |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `{SKILL_FILE}` — {WHAT_THE_FILE_IS_FOR}
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -79,7 +98,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step and the section of each step in the MD report.
   Each data file in the Working Dir is also a record.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also adds its time and its AI model to the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A double-edged box is a step that runs a program of an RSDC system.
   The RSDC of that system gives the data that the program reads and writes.
@@ -176,8 +195,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py {SKILL_NAME}`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill {SKILL_NAME}`: each check shows no problem, or you make a decision about each result.
 - {SKILL_REGRESSION_CHECK}
 

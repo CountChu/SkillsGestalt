@@ -60,7 +60,7 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
 - SKILL.md 與 SKILL-tw.md 的 Step 1 與 Step 3 跟著改；Step 1 的例子改成「把 *list* 當動詞」。
 - 掃了 SkillsGestalt 的 18 個英文 STE 檔：`Technical words:` 共 363 個字，字典不核准的有 25 個，見表 1；判定都還是 PASS，多出的警告見 [[Task 41.1]]。
 
-**表 1：列進 Technical words、字典不核准的字（2026-11-01）**
+**表 1：列進 Technical words、字典不核准的字**
 
 | 種類 | 程式怎麼報 | 字 |
 |---|---|---|
@@ -98,7 +98,7 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
 
 ### Sub task
 
-- [[Task 41.1]] ⬜ 處理現有 STE 檔裡字典不核准的技術用字與標題字
+- [[Task 41.1]] ✅ 處理現有 STE 檔裡字典不核准的技術用字與標題字
 
 ### 改 asd-ste 時
 
@@ -120,12 +120,12 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
 ### 適合寫成新 topic
 
 - **標題**：STE 的用字：核准字、不核准字與技術用字
-- **內容**：STE 的字典把每個字＋詞性分成三種，見表 1；表 2 的三種例外讓其中一些字仍可以用；技術名詞的類別見表 3。
+- **內容**：STE 的字典把每個字＋詞性分成三種，見表 2；表 3 的三種例外讓其中一些字仍可以用；技術名詞的類別見表 4。
   - **`Technical words:` 的用法**：文件開頭的 `Technical words:` 一行列出文件用到的技術名詞與技術動詞。
     不為了消掉警告而列；what 不是技術名詞，就把句子改寫。
 - **來源**：ASD-STE100 Issue 9，以及 asd-ste 的 [ste-rules.md](../skill-groups/common/skills/asd-ste/references/ste-rules.md)；topic 是白話版，細節以 ste-rules.md 為準。
 
-**表 1：字典怎麼看一個字**
+**表 2：字典怎麼看一個字**
 
 | 種類 | 字典寫什麼 | 數量 | 例子 |
 |---|---|---|---|
@@ -133,24 +133,24 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
 | 不核准字 | 不核准的詞性與替代字 | 1257 | capability（不核准名詞，替代字 FUNCTION、CAN）、check（不核准動詞，替代字 MAKE SURE、EXAMINE） |
 | 字典沒收的字 | 沒有 | — | what、understand、repository |
 
-表 1 是 partition：每個字＋詞性只落在一列。
+表 2 是 partition：每個字＋詞性只落在一列。
 以字計算時有 70 個字兩邊都有，例如 check 當名詞核准、當動詞不核准；所以 804 與 1257 是 [ste-dictionary.json](../skill-groups/common/skills/asd-ste/references/ste-dictionary.json) 依 Issue 9 整理的字數，字典換版時才會變。
-不屬於表 2 任何一種例外時，核准字只照字典的詞性用，例如不寫「test the valve」，寫「do a test of the valve」；不核准字改用替代字；字典沒收的字，把句子改寫。
+不屬於表 3 任何一種例外時，核准字只照字典的詞性用，例如不寫「test the valve」，寫「do a test of the valve」；不核准字改用替代字；字典沒收的字，把句子改寫。
 
-**表 2：讓字典沒核准的用法仍可以用的三種例外**
+**表 3：讓字典沒核准的用法仍可以用的三種例外**
 
-| 例外 | 條件 | 適用於表 1 的哪幾種 | 例子 | 怎麼處理 |
+| 例外 | 條件 | 適用於表 2 的哪幾種 | 例子 | 怎麼處理 |
 |---|---|---|---|---|
-| 技術名詞（Rule 1.5 到 1.11） | 歸得進表 3 的一個類別；不能當動詞用 | 不核准字、字典沒收的字；核准字用在字典沒給的技術意思時也算（Rule 1.3） | repository（沒收）、file（只有動詞不核准，當名詞用）、record（核准動詞，當名詞「系統保存的資料」用） | 列進 `Technical words:` |
+| 技術名詞（Rule 1.5 到 1.11） | 歸得進表 4 的一個類別；不能當動詞用 | 不核准字、字典沒收的字；核准字用在字典沒給的技術意思時也算（Rule 1.3） | repository（沒收）、file（只有動詞不核准，當名詞用）、record（核准動詞，當名詞「系統保存的資料」用） | 列進 `Technical words:` |
 | 技術動詞（Rule 1.12、1.13） | 電腦處理類的動作；不能當名詞用 | 不核准字、字典沒收的字 | parse、commit（沒收） | 列進 `Technical words:` |
 | ste-custom.md 核准的字 | SkillsGestalt 與各個 Forge 常用、又不適合當技術用字；ste-custom.md 在 `common` skill group，大家共用 | 不核准字、字典沒收的字 | capability、program（不核准名詞）、create（不核准動詞）、update（沒收） | 收進 [ste-custom.md](../skill-groups/common/skills/asd-ste/references/ste-custom.md) |
 
-表 2 的例外跨過表 1 的列：同一個字在表 1 落一列，在表 2 也可能落一列。
-
-**表 3：SkillsGestalt 的文件用得到的技術名詞類別**
+表 3 的例外跨過表 2 的列：同一個字在表 2 落一列，在表 3 也可能落一列。
 
 例子取自 2026-11-01 SkillsGestalt repo 裡 18 個英文 STE 檔的 `Technical words:`：16 個在 `common` skill group，Forge 也用；2 個是 SkillsGestalt 自己的 CLAUDE-local.md 與 CLAUDE.md。
 括號是列過它的檔案數。
+
+**表 4：SkillsGestalt 的文件用得到的技術名詞類別**
 
 | 編號 | 類別 | 例子 |
 |---|---|---|
@@ -224,11 +224,11 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
 - 寫知識的 topic
   - 「知識」一章加上一則新 topic：STE 怎麼管字，含核准字、不核准字與兩種技術用字。
   - 這則 topic 改用三個表：字的分類、字典的數量、技術名詞類別；表裡說過的條列刪掉。
-  - 三個表加上表號，表 1 到表 3，「內容」一行改成「見表 1 到表 3」。
+  - 三個表加上表號，表 2 到表 4，「內容」一行改成「見表 2 到表 4」。
 - 重整知識的表
-  - 原本的表 1 混了兩種分法，不是 partition：拆成表 1「字典怎麼看一個字」與表 2「讓字典沒核准的用法仍可以用的三種例外」；字典的數量併進新的表 1，技術名詞類別仍是表 3。
-  - 表 3 的例子換成專案 `Technical words:` 實際列過的字，並寫明來源與檔案數。
-  - 「這個專案」改寫成 SkillsGestalt：表 3 的標題與來源說明寫出 repo 名與 `common` 的檔數；表 2 的「專案核准詞」改稱「ste-custom.md 核准的字」。
+  - 原本的表 2 混了兩種分法，不是 partition：拆成表 2「字典怎麼看一個字」與表 3「讓字典沒核准的用法仍可以用的三種例外」；字典的數量併進新的表 2，技術名詞類別仍是表 4。
+  - 表 4 的例子換成專案 `Technical words:` 實際列過的字，並寫明來源與檔案數。
+  - 「這個專案」改寫成 SkillsGestalt：表 4 的標題與來源說明寫出 repo 名與 `common` 的檔數；表 3 的「專案核准詞」改稱「ste-custom.md 核准的字」。
 
 #### 當天成果
 
@@ -242,6 +242,20 @@ program 也是這樣：RSDC-Standard、tw-keep-english 與 skill-writing 的草�
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
 - Task 41.1 的決定
   - [[Task 41.1]] 依使用者「所有標題不歸 STE 管」的決定，拿掉本 task 加的「標題裡字典沒收的字」警告與 Step 1 的標題字 `[TODO]`。
+
+#### 當天成果
+
+- 狀態：完成——`check_ste.py` 會提醒字典不核准的技術用字，標題的兩個落差已補，Step 1 的例子已換；現有 STE 檔留下的警告由 [[Task 41.1]] 處理。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+  - 表 4 的說明移到它的名稱行之前（[[Task 158.4]]）。
+  - sub task 清單裡 [[Task 41.1]] 的 icon 從 ⬜ 改成 ✅，與它的 Status 一致（[[Task 158.4]]）。
 
 #### 當天成果
 

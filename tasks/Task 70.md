@@ -35,12 +35,12 @@ check-skill 只拿 template 的標題比對，所以這些舊句子不會被報�
 ## 2. 結論
 
 - 2026-11-16 照 commit `51007b8` 的 SKILL-tmp.md 重列了清單，SKILL.md 都還沒改；細節在「收集的資料」的「受影響的句子：重列」。
-- common 有 24 份 SKILL.md 要改，表 1 是各類句子的數量與處理。
-- 2026-11-17 到 11-18 分 6 批與 gen-skill 改完，每份 skill 一個 commit，中文版在同一個 commit 跟著改；表 12 是各批的份數，細節在「收集的資料」的「第 1 批」到「gen-skill」各節。
+- common 有 24 份 SKILL.md 要改，表 2 是各類句子的數量與處理。
+- 2026-11-17 到 11-18 分 6 批與 gen-skill 改完，每份 skill 一個 commit，中文版在同一個 commit 跟著改；表 1 是各批的份數，細節在「收集的資料」的「第 1 批」到「gen-skill」各節。
 - 沒有做的驗證：`/check-skill`、各 README 要求的 skill 實際執行與 scan_skill.py，以及 `diff_md.py --verify`；使用者決定只跑 check_parity 與 reformat_md.py，check-rsdc 另外跑了 check_ste.py。
 - 不在本 task 的：Dataflow、Steps at a Glance、Purpose 與已移到 skill-writing.md 的規則留給 [[Task 24]]；各 README 的共用句子在 [[Task 66]]。
 
-**表 12：各批**
+**表 1：各批**
 
 | 批 | skill | commit 的表 |
 | --- | --- | --- |
@@ -52,12 +52,12 @@ check-skill 只拿 template 的標題比對，所以這些舊句子不會被報�
 | 6 | imp-app、imp-home、gen-imp-app | 表 10 |
 | 最後 | gen-skill | 表 11 |
 
-**表 1：重列的結果**
+**表 2：重列的結果**
 
 | 項目 | 數量 | 處理 |
 | --- | --- | --- |
-| template 舊版的句子 | 177 行 | 列進表 3，要改 |
-| 舊寫法 | 147 行 | 列進表 3，要改 |
+| template 舊版的句子 | 177 行 | 列進表 4，要改 |
+| 舊寫法 | 147 行 | 列進表 4，要改 |
 | skill 照自己需要改寫的句子 | 68 行 | 不改 |
 | 只是剛好像 template 的句子 | 8 行 | 不改 |
 | skill 自己的 Run the script 與 Example 指令 | 9 行 | 不改，參數是 skill 自己的 |
@@ -118,7 +118,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 
 #### 受影響的句子：重列
 
-- 對照的是 commit `51007b8` 的 SKILL-tmp.md，也就是 [[Task 135]] 之後的 template；表 3 的 template 行都指這一版的行號。
+- 對照的是 commit `51007b8` 的 SKILL-tmp.md，也就是 [[Task 135]] 之後的 template；表 4 的 template 行都指這一版的行號。
   10-19 之後 template 又改了好幾次，例如 [[Task 100.3]] 照 run-data-rules 改，[[Task 115]] 與 [[Task 135]] 修正沙盒測試看到的問題，所以 10-19 的清單對不上了。
   working tree 裡另有別的 session 還沒 commit 的 3 行改動，在 MUST FOLLOW 與 Step 0，本清單不算。
 - 對象是 common 的 25 份 SKILL.md。
@@ -131,15 +131,15 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
     其中不少只換了幾個字，例如 [[Task 100.4]] 照 run-data-rules 改 skill 時把 YAML checkpoint 換成 step file。
   - **skill 照自己需要改寫的句子**：不改。
     例如沒有 MD report 的 skill 只寫「show the path of the run record」，c4 寫「writes the full **model file** again」，或在句尾加上自己的原因，例如「the scripts need `PyYAML`」。
-- 不列的項目，數量見表 1：
+- 不列的項目，數量見表 2：
   - `# Dataflow` 與 `# Steps at a Glance`（check-md-deps、chinese、gen-rsdc-app、gen-rsdc-skill）、各 step 的 Purpose，以及已移到 skill-writing.md 的規則，例如「must not be scripted」那一條：[[Task 24]] 要把它們從 SKILL.md 拿掉。
   - chinese、asd-ste、gen-imp-app 照 template 舊版的樣子寫的 Run the script 與 Example 指令：參數是 skill 自己的，不是共用句子。
   - check-wiki-doc：SKILL.md 用中文寫，標題是 `##` 層級，要先改成新格式。
   - 只是剛好像 template 的句子，例如 gen-skill 說明 template 怎麼用的句子。
-- 表 2 是各 skill 要改的行數，表 3 依 template 行列出舊句子與舊寫法；各檔的行號做每一批時再算。
-  表 3 的「舊版」指 template 舊版的句子，「同上」指同一個 template 行的上一列。
+- 表 3 是各 skill 要改的行數，表 4 依 template 行列出舊句子與舊寫法；各檔的行號做每一批時再算。
+  表 4 的「舊版」指 template 舊版的句子，「同上」指同一個 template 行的上一列。
 
-**表 2：各 skill 要改的行數**
+**表 3：各 skill 要改的行數**
 
 | skill | template 舊版的句子 | 舊寫法 | 合計 |
 | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 | c4 | 3 | 1 | 4 |
 | 合計 | 177 | 147 | 324 |
 
-**表 3：要改的句子**
+**表 4：要改的句子**
 
 | template 行 | 舊句子或舊寫法 | 行數 | skill |
 | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 
 - 先改 add-tags 給使用者看。
   template 的連結用 `{skillGroups.common}`，add-tags 的 Step 0 原本只找 `wikiDir`，連結裡的 placeholder 不會被換掉；使用者決定 Step 0 也找 `skillGroups`，和 template 一樣。
-- 其餘 6 份照同樣的改法改，write-topic 另外改了表 3 的第 58、62、65、241 行與 Follow。
+- 其餘 6 份照同樣的改法改，write-topic 另外改了表 4 的第 58、62、65、241 行與 Follow。
   第 241 行在第一個 commit 漏了，另外補一個 commit。
 - 7 份都沒有 README.md 與中文版，所以沒有要跟著改的檔；reformat_md.py 對每一份都沒有改動。
 
@@ -277,7 +277,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
   - clean-checkpoints 在 Step 1 說 `items.yaml` 不是 step file 的那一句，照 template 移到 MUST FOLLOW。
   - 最後一個 step 寫進 run record 的那一句改成自己一項。
 - c4 的中文版照 SKILL-tmp-tw.md 的譯法改；check_parity 0 failure，唯一的警告在 HEAD 就有。
-- reformat-md 的 Step 0 前兩行也是舊寫法，表 3 沒抓到，和第 3 行一起照 template 改了。
+- reformat-md 的 Step 0 前兩行也是舊寫法，表 4 沒抓到，和第 3 行一起照 template 改了。
 
 **表 6：第 2 批的 commit**
 
@@ -293,11 +293,11 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 - check-rsdc 的 SKILL.md 與中文版已經由別的 session commit，使用者決定把它併進這一批；它的 README 仍有別的 session 的改動，本 task 不動。
 - 使用者的決定：
   - 中文版照 SKILL-tmp-tw.md 的譯法改，再跑 check_parity。
-  - Step 0 讀 config.yaml 的那一段，整段照 template 的形狀改，表 3 沒抓到的舊寫法也一起改；skill 自己的 key 與說明留著。
+  - Step 0 讀 config.yaml 的那一段，整段照 template 的形狀改，表 4 沒抓到的舊寫法也一起改；skill 自己的 key 與說明留著。
   - check-rsdc 是 STE 檔，改完跑 check_ste.py。
   - check-rsdc 說「the last step removes the data of the other step」的那一句，換成 template 的「the first step erases the data of the other steps when it runs again」與它的例子。
   - 檢查範圍和第 2 批一樣，README 也不動。
-- ask-note 整份只用 `-`，沒有 `—`，所以表 3 第 19、29、50、62 行只差破折號的地方沒有改。
+- ask-note 整份只用 `-`，沒有 `—`，所以表 4 第 19、29、50、62 行只差破折號的地方沒有改。
 - chinese、check-md-deps、ask-note 的 Purpose 與「must not be scripted」那一條，留給 [[Task 24]]。
 - 每份的 check_parity 都是 0 failure；有警告的只有 check-rsdc，那個警告在 HEAD 就有。
   check-rsdc 的 check_ste.py 是 PASS，和 HEAD 相同。
@@ -356,7 +356,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
   - imp-app 的 6 行、imp-home 的 4 行「Add this step to the run record, … because it is the last step of …」改成自己一項，句尾保留。
   - 改 gen-imp-app 之前先查 check_owner_skill.py：它只檢查 owner skill 的結構（frontmatter、章節、placeholder），不比對共用句子，所以不必改。
   - gen-skill 的 SKILL.md 與中文版還有別的 session 沒 commit 的改動，繼續等；Task 70 維持進行中。
-- 同一個 skill 裡沒被表 3 抓到、但寫法相同的句子也一起改了：imp-home 另外 3 個「Append and display … section」，imp-app 用 inline code 寫的 report-md-rules 那一句，以及三份 skill 裡其他寫成 `skill-groups/common/` 的 run-data-rules 連結。
+- 同一個 skill 裡沒被表 4 抓到、但寫法相同的句子也一起改了：imp-home 另外 3 個「Append and display … section」，imp-app 用 inline code 寫的 report-md-rules 那一句，以及三份 skill 裡其他寫成 `skill-groups/common/` 的 run-data-rules 連結。
 - imp-app 與 imp-home 的 check_parity 都是 0 failure；新出現的警告是「link target」這個普通詞，中文版譯成「連結目標」是對的。
 
 **表 10：第 6 批的 commit**
@@ -371,8 +371,8 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 
 - gen-skill 的 SKILL.md 與中文版原本有 [[Task 135]] 的改動沒有 commit，2026-11-18 由 [[Task 128]] 的 commit `33ea0be` 一起 commit 之後才做。
 - 使用者的決定：
-  - gen-skill 自己不寫 step file，所以 run-data-rules 那一句只列 Run Number、run record 與 Working Dir 是對的；表 3 第 78 行把它算成「少了 the step files」是誤判，這一行不改，表 3 也不改。
-  - TERMINOLOGY 只改表 3 列的幾項；Run record、Temp Dir、Checkpoint Dir 寫成路徑，是 gen-skill 自己的寫法，保留。
+  - gen-skill 自己不寫 step file，所以 run-data-rules 那一句只列 Run Number、run record 與 Working Dir 是對的；表 4 第 78 行把它算成「少了 the step files」是誤判，這一行不改，表 4 也不改。
+  - TERMINOLOGY 只改表 4 列的幾項；Run record、Temp Dir、Checkpoint Dir 寫成路徑，是 gen-skill 自己的寫法，保留。
   - Step 0 照 template 的形狀改，保留它對 skills 根目錄與「Never hardcode」的說明。
   - 結束前顯示路徑的那一段改成 template 的分項，只有 run record 一個路徑。
   - 檢查和前幾批一樣：check_parity 0 failure，reformat_md.py 沒有改動；/check-skill gen-skill 與 /gen-skill 的試寫沒有跑。
@@ -393,7 +393,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 
 ## 4. 要做的
 
-- ✅ Step 1 - 2026-11-17 使用者決定分 6 批，見表 4；每個 skill 一個 commit，SKILL-tw.md 照 chinese skill 在同一個 commit 跟著改。
+- ✅ Step 1 - 2026-11-17 使用者決定分 6 批，見表 12；每個 skill 一個 commit，SKILL-tw.md 照 chinese skill 在同一個 commit 跟著改。
 - ✅ Step 2 - 照新 template 改這些 SKILL.md 的句子，placeholder 的位置換成各 skill 自己的值；Honour 標籤改成 Honor。
 - ✅ Step 3 - 改每個 skill 之前，先讀它的 README.md（有的話）與 [skill-writing.md](../skill-groups/common/rules/skill-writing.md)，照 README 的 When the Skill Is Changed 改，並跑它列出的檢查；中文版照 chinese skill 跟著改。
 - ✅ Step 4 - 清單在 2026-11-16 照 commit `51007b8` 的 template 重列過，見「受影響的句子：重列」；做每一批之前，再拿那時的 template 對一次，並算各檔的行號。
@@ -401,7 +401,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 - ✅ Step 6 - 別的 session 還沒 commit 的 SKILL.md，等它 commit 之後再做，排到後面。
 - ✅ Step 7 - 第 1 批先改 add-tags，使用者看過 diff 之後，再照同樣的改法做其餘 6 份。
 
-**表 4：分批**
+**表 12：分批**
 
 | 批 | skill | 行數 |
 | --- | --- | --- |
@@ -436,9 +436,9 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 
 ### 不算知識
 
-- 表 3 有誤判也有漏抓：gen-skill 的 run-data-rules 那一行不是舊寫法；reformat-md 的 Step 0 前兩行、imp-home 另外 3 個「Append and display」沒有被抓到，都在各批改的時候補上。
+- 表 4 有誤判也有漏抓：gen-skill 的 run-data-rules 那一行不是舊寫法；reformat-md 的 Step 0 前兩行、imp-home 另外 3 個「Append and display」沒有被抓到，都在各批改的時候補上。
 - 跨天之後 scratchpad 會被清掉，比對用的 script 要重建。
-- 本 task 的表號依建立的先後編，不是依在檔案中的位置：表 4 在「4. 要做的」，表 11、表 12 是最後加的。
+- 本 task 的表號原本依建立的先後編，不是依在檔案中的位置；[[Task 158.4]] 改成依在檔案中的位置。
 
 ## 7. 日誌
 
@@ -481,7 +481,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 #### 當天摘要
 
 - 重列清單
-  - 照 commit `51007b8` 的 template 重列清單：「3. 過程」加上「受影響的句子（2026-11-16）」與表 2、表 3，「2. 結論」加上表 1；Status 改成進行中，「4. 要做的」第 4 項與「6. 與其他 task 的關係」跟著改。
+  - 照 commit `51007b8` 的 template 重列清單：「3. 過程」加上「受影響的句子（2026-11-16）」與表 3、表 4，「2. 結論」加上表 2；Status 改成進行中，「4. 要做的」第 4 項與「6. 與其他 task 的關係」跟著改。
 
 #### 當天成果
 
@@ -492,7 +492,7 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 #### 當天摘要
 
 - 分批
-  - 使用者決定分 6 批：「4. 要做的」第 1 項改寫，加上第 5 到第 7 項與表 4。
+  - 使用者決定分 6 批：「4. 要做的」第 1 項改寫，加上第 5 到第 7 項與表 12。
 - 改第 1 到第 3 批
   - 第 1 批的 7 份改好並各自 commit：「3. 過程」加上「第 1 批（2026-11-17）」與表 5，Status 跟著改。
   - 第 2 批的 c4、clean-checkpoints、set-tag-status、reformat-md 改好並各自 commit，check-rsdc 往後排：「3. 過程」加上「第 2 批（2026-11-17）」與表 6，Status 跟著改。
@@ -513,7 +513,19 @@ InvestForge 的 SKILL.md 也照抄了舊 template，例如 Honour 標籤有 6 �
 - 改 gen-skill
   - gen-skill 改好並 commit：「3. 過程」加上「gen-skill（2026-11-18）」與表 11。
 - 結案
-  - 結案：Status 改成完成，「2. 結論」加上三項與表 12，「5. 驗證」記下跑了與沒跑的檢查，「7. 知識」寫了三節。
+  - 結案：Status 改成完成，「2. 結論」加上三項與表 1，「5. 驗證」記下跑了與沒跑的檢查，「7. 知識」寫了三節。
+
+#### 當天成果
+
+- 狀態：完成——24 份 SKILL.md 的共用句子都換成 template 的寫法，每份一個 commit；check-skill 沒有跑。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
+  - 「不算知識」裡說明表號的那一句，改成表號已照位置重編（[[Task 158.4]]）。
 
 #### 當天成果
 

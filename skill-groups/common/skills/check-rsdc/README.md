@@ -1,23 +1,23 @@
 # check-rsdc
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-14`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-16`  `cfc7079a7135`
-> [data-types.md](../../references/data-types.md)  `2026-11-16`  `fd7ca95c5d9f`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-19`  `6de66c784fed`
-> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-11-18`  `4299e32fad27`
-> [RSDC-Skill-System-tmp.md](../gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)  `2026-11-18`  `27204a60ce67`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-16`  `60699073ee87`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-28`  `ff9f1b920853`
+> [data-types.md](../../references/data-types.md)  `2026-11-26`  `8517344bb56a`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
+> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-11-27`  `7659efa1392b`
+> [RSDC-Skill-System-tmp.md](../gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)  `2026-11-26`  `90da18f8ef10`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agent, black, blue, box, card, chat, checked RSDC, checker, chinese, choice, citation, click, commit, comment, configuration, content, cylinder, data file, defect, diagram, document, entries file, external input, file, findings, flag, format, forward reference, git history, header quote, heading, hexagon, keep-English list, layout, line, line reference, link, model, notation, one-run data, option, page, parallelogram, path, review builder, review page, review server, root, RSDC, RSDC Standard, run settings, script, section, sentence, server, session, skill, status file, style, template, term, text, twin, two-headed arrow, user, workspace, writer
+> Technical words: black, blue, box, card, checked RSDC, checker, chinese, choice, comment, cylinder, entries file, external input, findings, flag, forward reference, git history, hexagon, keep-English list, line reference, model, notation, one-run data, option, parallelogram, review builder, review page, review server, RSDC, RSDC Standard, run settings, status file, two-headed arrow.
 
 This README.md tells about the parts of the check-rsdc skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -32,6 +32,32 @@ The paths in the diagrams are short: `check-rsdc/` is `skill-groups/common/skill
 `<rsdc>` is a checked RSDC, `X-RSDC.md`, and its twin `X-RSDC-tw.md` is adjacent to it.
 Usually, `<rsdc>` is not in this workspace.
 `checkpoints/` and `database/` are at the root of the workspace.
+
+# Overview
+
+The check-rsdc skill examines an RSDC against RSDC-Standard.md and its RSDC template.
+Use it after a person or a skill writes or changes an RSDC.
+A program does the checks that it can do, and the agent reads the RSDC for the other checks.
+Then the user selects the entries to apply on a review page.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds each RSDC and starts the run | config.yaml | the run record |
+| Step 1 - Resolve the RSDC Template | finds the template of each RSDC from its header quote | the header quote of each RSDC | step_1.yaml |
+| Step 2 - Run the RSDC Checker | runs the shared RSDC Checker on each RSDC and its twin | each RSDC and its twin | the checker output |
+| Step 3 - Apply the Checks | does the checks that a program cannot do | RSDC-Standard.md, the checker output, each RSDC | the findings |
+| Step 4 - Report the Findings | builds the review page of the findings | the findings | entries.json, review.html |
+| Step 5 - Apply the Selected Entries | applies the entries that the user selects | review-status.json, each RSDC | each RSDC and its twin |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/make_review.py` — the review page of the findings, and the selections of the user
+- `scripts/review_server.js` — the review server, which keeps the choices of the user
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -62,6 +88,7 @@ flowchart TB
     SETTINGS>"Run settings"]
     TPLSEL>"Template of each RSDC"]
     CKOUT[("checker output")]
+    HASH[("hash record")]
     FINDINGS>"Findings"]
     REPORT>"Report"]
     RSDC[("checked RSDC and twin")]
@@ -124,8 +151,10 @@ flowchart TB
     S5 <--> GIT
     MODEL --> S2
     MODEL --> S5
+    S1 --> HASH
+    HASH --> S4
 
-    linkStyle 6,8,11,12,14,15,16,18,19,20,23,24,26,27,28,30,33,34,35,36,39,40,41,42,48,49,50 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 6,8,11,12,14,15,16,18,19,20,23,24,26,27,28,30,33,34,35,36,39,40,41,42,48,49,50,51 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -154,6 +183,7 @@ How to read the diagram:
   - The Choices: the choice and the comment that the user sets on each card of the review page.
 - A cylinder is a record:
   - The checker output that Step 2 writes, `checker-<n>.txt` and `checker-<n>-tw.txt`.
+  - The hash record, `rsdc-hashes-<n>.json`, that Step 1 writes and Step 4 compares with the RSDC and its twin.
   - The checker output that Step 5 writes after the change, `checker-<n>-after.txt` and `checker-<n>-tw-after.txt`.
   - The checked RSDC, `X-RSDC.md`, and its twin, `X-RSDC-tw.md`.
   - The entries file, `entries.json`, and the review page, `review.html`, that Step 4 writes.
@@ -161,8 +191,8 @@ How to read the diagram:
   - The keep-English list, `tw-keep-english.md`, to which the chinese skill can add a term in Step 5.
   - The git history, to which the chinese skill adds a commit in Step 5 when the user agrees.
 
-  The checker output, the entries file, the review page and the status file are data files in the Working Dir.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  The checker output, the hash record, the entries file, the review page and the status file are data files in the Working Dir.
+  Each step also updates the run record, and the diagram does not show this record.
 - A rounded box is a step.
 - A hexagon is a role external to the skill:
   - The user, who supplies the prompt, the Answers and the Choices, and reads the report and the review page.
@@ -177,6 +207,7 @@ How to read the diagram:
   Thus, their arrows into Step 2 and Step 5 are blue.
   The corrections of the report become the new text of the RSDC.
   Thus, the arrow from Step 4 to the report and the arrow from the report into Step 5 are blue.
+  Step 1 writes the hashes of the RSDC and its twin into the hash record, so its arrow is blue; Step 4 only compares them, so the arrow into Step 4 is black.
 - These arrows are also blue:
   - The findings and the lines of the RSDC become the entries file and the review page.
     Thus, their arrows into Step 4 and the arrow from Step 3 to the findings are blue.
@@ -222,7 +253,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
   Thus, each check of Step 3 reads the same checker output.
   Also, a defect of the checker shows as a line that you can compare with the RSDC.
 - Step 3 - Apply the Checks
-  Apply all seven checks in one loop, after you read the RSDC Standard one time.
+  Apply all eight checks in one loop, after you read the RSDC Standard one time.
   Thus, a rule that two checks apply gets one result.
   Also, the other checks know each checker defect that you find for one check.
 - Step 4 - Report the Findings
@@ -238,6 +269,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Steps 2, 4 and 5 run a script, and Steps 0, 1 and 3 do not**, for these causes:
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 - The shape of a template and a section citation with a number are accurate work.
   A program does this work, and it examines each line.
 - Only the agent can make a decision about these items:
@@ -267,6 +300,8 @@ Step 0 - Warmup
 Step 1 - Resolve the RSDC Template
   reads   the header quote of each <rsdc>
   asks    the user app or skill system, when the header quote names no template
+  runs    common/scripts/check_rsdc.py --rsdc --tw --record-hash, once for each <rsdc>
+          └─ writes the SHA-256 of X-RSDC.md and X-RSDC-tw.md into checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json
 
 Step 2 - Run the RSDC Checker
   runs    common/scripts/check_rsdc.py --rsdc --work-dir, once for each <rsdc>
@@ -274,6 +309,8 @@ Step 2 - Run the RSDC Checker
           ├─ reads the RSDC template that Step 1 resolved
           ├─ reads <rsdc>/c4/workspace.dsl through structurizr export, when it is there
           ├─ writes the exports into checkpoints/check-rsdc/{yymmdd}.{N}/c4-export/<RSDC name>/
+          ├─ runs common/skills/asd-ste/scripts/check_ste.py --ste on <rsdc>/X-RSDC.md,
+          │  and writes its output into checkpoints/check-rsdc/{yymmdd}.{N}/ste/<RSDC name>.txt
           └─ prints what is saved as checkpoints/check-rsdc/{yymmdd}.{N}/checker-<n>.txt
   runs    common/scripts/check_rsdc.py --rsdc --tw, once for each <rsdc> with a twin
           ├─ reads <rsdc>/X-RSDC.md and X-RSDC-tw.md
@@ -292,6 +329,8 @@ Step 4 - Report the Findings
           ├─ reads entries.json, each <rsdc>/X-RSDC.md and X-RSDC-tw.md,
           │  and review-status.json when it exists
           └─ writes checkpoints/check-rsdc/{yymmdd}.{N}/review.html
+  runs    common/scripts/check_rsdc.py --rsdc --tw --verify-hash, once for each <rsdc>, at the end of the step
+          └─ reads rsdc-hashes-<n>.json, and stops the run when X-RSDC.md or X-RSDC-tw.md changed
   runs    check-rsdc/scripts/review_server.js --probe, and starts the review server when none answers
           └─ the review server serves checkpoints/check-rsdc/ on http://127.0.0.1:8791/,
              and writes review-status.json when the user changes a choice
@@ -306,7 +345,7 @@ Step 5 - Apply the Selected Entries
           └─ prints what is saved as checker-<n>-after.txt and checker-<n>-tw-after.txt
 ```
 
-Each step also adds its item to the run record, and Step 4 writes `result: completed` in it.
+Each step also updates the run record, and Step 4 writes `result: completed` in it.
 No run reads SKILL-tw.md, this README.md or README-tw.md.
 
 # When the Skill Is Changed
@@ -324,8 +363,10 @@ check-rsdc/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ common/scripts/check_rsdc.py
  │     what Step 2 says the RSDC Checker does, its arguments, its exit status,
- │     and which of the seven checks of Step 3 read its output
- ├─▶ common/references/RSDC-Standard.md: the rules that checks 1 to 6 apply;
+ │     and which of the eight checks of Step 3 read its output
+ ├─▶ common/skills/asd-ste/scripts/check_ste.py: the STE check that the RSDC Checker runs for check 8,
+ │     its --ste option, its verdict and its [FAIL] lines
+ ├─▶ common/references/RSDC-Standard.md: the rules that checks 1 to 6 and check 8 apply;
  │     a new rule of the RSDC Standard can be a new check, or a new line in the table of Step 3
  ├─▶ common/references/data-types.md: the types of data and the two defects
  │     that the RSDC Checker finds in the read/write table for check 1
@@ -363,10 +404,9 @@ the templates and the tools
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py check-rsdc`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill check-rsdc`: each check shows no problem, or you make a decision about each result.
-- `/check-rsdc` on `InvFinSight/docs/InvFinSight-RSDC.md` of InvestForge: the seven checks run, and the review page shows each entry.
+- `/check-rsdc` on `InvFinSight/docs/InvFinSight-RSDC.md` of InvestForge: the eight checks run, and the review page shows each entry.
   Step 5 applies the entries that the user selects on that page.
   Task 24 of InvestForge records the result of each run.
 

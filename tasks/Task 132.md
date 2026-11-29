@@ -132,7 +132,7 @@ Sub task：
 | compile-skill README | 13 | 36 | — |
 | clean-checkpoints README | 12 | 21 | 4 |
 
-- DFD.md 的規則是為檢查設計的：每一筆讀寫的資料都要畫，包括 step file、`config.yaml` 與規則檔，才能找出「record 有多個 writer」與「資料沒有來源」。
+- DFD.md 的規則是為檢查設計的：每一筆讀寫的資料都要畫，包括 step file、`config.yaml` 與 rule doc，才能找出「record 有多個 writer」與「資料沒有來源」。
 - 藍線與黑線、三種資料的形狀與雙向箭頭，也是為了讓 criterion 6.5 與 check_rsdc.py 能機械地檢查。
 - 所以 DFD 越完整，檢查越有效，人越難一眼看出架構。
 - C4 分層縮放，每張圖只看一層：System Context 通常不到 10 個方塊，再往下是 Container、Component，Dynamic 一次只畫一個功能。
@@ -294,7 +294,8 @@ Sub task：
 - 使用者看過 InvFinSight 試做的圖，判斷理解用的圖看得懂，不另外訂節點數。
 - 讀寫表讓 check_rsdc.py 找得出 record 有多個 writer 與資料沒有來源。
 - 對一個 app 跑完 `reverse` 或 `update` 後，check-rsdc 比對 RSDC 與 `docs/c4/workspace.dsl` 的差異是 0。
-  - 結果（2026-11-18）：Home、ReviewPage 與 SkillCompiler 三份 RSDC 是手動轉成新格式，不是 `reverse` 或 `update` 產生；`check_rsdc.py --c4` 都是 0 FAIL，留下的 WARN 都已接受（見 [[Task 132.10]]）。以 `reverse` 產生的 RSDC，留到之後真的跑時再看。
+  - 結果（2026-11-18）：Home、ReviewPage 與 SkillCompiler 三份 RSDC 是手動轉成新格式，不是 `reverse` 或 `update` 產生；`check_rsdc.py --c4` 都是 0 FAIL，留下的 WARN 都已接受（見 [[Task 132.10]]）。
+    以 `reverse` 產生的 RSDC，留到之後真的跑時再看。
 - 每項決定與理由記在「結論」一章。
 
 ## 6. 知識
@@ -344,12 +345,15 @@ Sub task：
 - Task 132.1 完成
   - [[Task 132.1]] 完成：RSDC-Standard.md 與 tw-keep-english.md 換成 261116 版，兩個 template 照著改；新開 [[Task 132.5]] 處理舊格式的 RSDC。
 - System Context 自成 2.3
-  - 討論 Specification 的結構：使用者決定 System Context 自成 2.3、放在 Artifact Types 後，Dataflow 不改名；理由與數字記在「System Context 自成 2.3」一節（表 7）。新開 [[Task 132.6]] 改標準、template 與節號並寫改號 script，新版取代 261116；[[Task 132.2]] 與 [[Task 132.4]] 改成也等 132.6，132.2 加上沒寫節名的 § 引用判 FAIL；[[Task 132.5]] 加上引用舊 RSDC 的 skill 跟著改節號。
-  - [[Task 132.6]] 完成：System Context 成為 2.3，新增 renumber_rsdc.py；使用者決定 System Context 圖的名稱和 Terminology、Artifact Types 一致，對名稱的步驟放在 [[Task 132.4]]。check-stop-price 沒寫節名的 § 引用照 check_rsdc.py 的規則算，是 20 個，2.3 到 2.10 的有 11 個；表 7 與「與其他 task 的關係」的數字跟著更正。
+  - 討論 Specification 的結構：使用者決定 System Context 自成 2.3、放在 Artifact Types 後，Dataflow 不改名；理由與數字記在「System Context 自成 2.3」一節（表 7）。
+    新開 [[Task 132.6]] 改標準、template 與節號並寫改號 script，新版取代 261116；[[Task 132.2]] 與 [[Task 132.4]] 改成也等 132.6，132.2 加上沒寫節名的 § 引用判 FAIL；[[Task 132.5]] 加上引用舊 RSDC 的 skill 跟著改節號。
+  - [[Task 132.6]] 完成：System Context 成為 2.3，新增 renumber_rsdc.py；使用者決定 System Context 圖的名稱和 Terminology、Artifact Types 一致，對名稱的步驟放在 [[Task 132.4]]。
+    check-stop-price 沒寫節名的 § 引用照 check_rsdc.py 的規則算，是 20 個，2.3 到 2.10 的有 11 個；表 7 與「與其他 task 的關係」的數字跟著更正。
 - 照 tw-keep-english.md 改詞
   - 照 [tw-keep-english.md](../skill-groups/common/references/tw-keep-english.md)，「模板」改成 template、「步驟」改成 step，「號碼過期的引用」改寫成「號碼已經不對的引用」；[[Task 132.1]]、[[Task 132.2]]、[[Task 132.4]]、[[Task 132.5]] 的「模板」與「步驟」也照樣改。
 - 新開 Task 132.7
-  - 使用者說 Dataflow 這一節不應出現 DFD：新開 [[Task 132.7]]，三種資料改由標準的 Artifact Types、缺陷改由讀寫表定義，DFD.md 改成引用標準，template 拿掉 DFD；更正「結論」裡讀寫表引用 DFD.md 的那一項。[[Task 132.2]] 與 [[Task 132.4]] 也等 132.7。
+  - 使用者說 Dataflow 這一節不應出現 DFD：新開 [[Task 132.7]]，三種資料改由標準的 Artifact Types、缺陷改由讀寫表定義，DFD.md 改成引用標準，template 拿掉 DFD；更正「結論」裡讀寫表引用 DFD.md 的那一項。
+    [[Task 132.2]] 與 [[Task 132.4]] 也等 132.7。
   - 使用者指出 DFD.md 引用標準會有成環的風險：[[Task 132.7]] 改成把三種資料與缺陷放在新的 data-types.md，標準與 DFD.md 都引用它、互不引用；「結論」的那一項跟著改。
 - Task 132.2 完成
   - [[Task 132.2]] 完成：check_rsdc.py 改讀讀寫表、System Context 與第 3 章的 view，`--skill` 把沒寫節名的 § 引用判 FAIL；以檔案路徑比對 `workspace.dsl` 拆成新開的 [[Task 132.8]]，等 [[Task 132.3]]。
@@ -396,6 +400,17 @@ Sub task：
   - [[Task 132.10]] 完成：check_rsdc.py 比對嵌入的圖與現在的 export，並雙向比對讀寫表與 relationship；所有 sub task 都已完成。
 - 結案
   - 完成：使用者決定結案；skill README 的 Dataflow 怎麼寫移到新開的 [[Task 143]]。
+
+#### 當天成果
+
+- 狀態：完成——11 個 sub task 都已完成：RSDC 用 System Context、讀寫表與 C4 view 取代 DFD，c4 只讀 app，check-rsdc 比對 RSDC 與 `c4/workspace.dsl`；skill README 的 Dataflow 怎麼寫移到 [[Task 143]]。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

@@ -1,10 +1,10 @@
 # Tool Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: alias, binary, block, byte, call, command, content, default, definition, directory, false negative, field, file, filter, flag, glossary, harness, hit, line, macOS, path, pattern, prefix, preview, project, query, scope, separator, skill, string, term, token, verification.
+> Technical words: alias, binary, byte, false negative, filter, flag, harness, preview, verification.
 
 These rules tell which command-line tools to use in all skills.
 These rules are for **a smaller number of tokens**, not for one binary that is better than a different binary.

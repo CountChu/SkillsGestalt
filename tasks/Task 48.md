@@ -108,7 +108,8 @@
 - 建立
   - 建立：決定這次一起改，規則同 role、system 的轉換，「術語表」與 MermaidView 的標籤先不動。
 - 做完
-  - 做完：22 份、88 處；`check_parity.py` 與 `check_rsdc.py` 的結果都和改之前相同。發現 `scan_md.py` 讀清單時跳過 term 那一列，記在「現況」一章，待決定。
+  - 做完：22 份、88 處；`check_parity.py` 與 `check_rsdc.py` 的結果都和改之前相同。
+    發現 `scan_md.py` 讀清單時跳過 term 那一列，記在「現況」一章，待決定。
 
 #### 當天成果
 

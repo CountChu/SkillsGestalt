@@ -52,7 +52,7 @@ InvestForge 透過 `config.yaml` 的 `skillGroups.common` 使用 SkillsGestalt �
 
 ### 收集的資料
 
-- 名稱已定（2026-10-30）：
+- 名稱已定：
   - **Agency**：一個 repo 加上它自己的 wiki，裡面的 skills 與 agents 共同完成工作；SkillsGestalt 與 InvestForge 都是一個 agency。
     Agency 是一種類別，不是整個組織。
   - **Gestalt**：主題是 skill 本身的 agency，提供 `common` skill group，規定每個 skill 的形態；SkillsGestalt 是它，只有一個。
@@ -126,6 +126,17 @@ InvestForge 透過 `config.yaml` 的 `skillGroups.common` 使用 SkillsGestalt �
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 寫好 [glossary.md](../skill-groups/common/references/glossary.md) 與中文版；workspace 保留，定義成 agency 的 repository 根目錄；README 與中文版加上一節；agency、Forge、Gestalt 加進 keep-English list。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

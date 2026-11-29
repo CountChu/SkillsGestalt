@@ -108,7 +108,7 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
 | 2 | `scan_skill.py:73` 的 `TITLE_NAME`，準則 4.7 | 只找每個字都大寫開頭的名稱，含小寫字的粗體名稱從不檢查 | compile-skill SKILL.md:214 的 **Classification table**、:266 的 **Result table** |
 | 3 | 準則 4.3、4.4 與 4.6 | 同一個東西的另一個名稱沒有準則判；本 task 給 4.4 加的那行還說重述的定義「不含 term 的任何字詞」，照字面讀，含 skill 一字的 selected skill 就不算 | check-skill SKILL.md:232 的 "selected skill"，這次以 4.4 的理由判出 |
 
-- 報告也列出幾個判斷，供使用者參考：3.1 依準則 3.2 判出，但 working data 對選 skill 沒有幫助，不修也可以；4.4 只判以別的說法代替 term 的文字，glossary 與 MUST FOLLOW 之間重複、但用了 term 的規則不算；compile SOP 是 step 遵守的規則檔，所以它的箭頭維持黑色。
+- 報告也列出幾個判斷，供使用者參考：3.1 依準則 3.2 判出，但 working data 對選 skill 沒有幫助，不修也可以；4.4 只判以別的說法代替 term 的文字，glossary 與 MUST FOLLOW 之間重複、但用了 term 的規則不算；compile SOP 是 step 遵守的 rule doc，所以它的箭頭維持黑色。
 
 #### 使用者的決定與 4.4 的修正
 
@@ -171,7 +171,8 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
 - 提出
   - 提出：[[Task 116]] 重新檢查（run 261113.3）時找到，使用者決定另開 task。
 - 改名
-  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 107 改成 Task 117；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。在這之前的 commit 以 `task 107:` 開頭。
+  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 107 改成 Task 117；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
+    在這之前的 commit 以 `task 107:` 開頭。
 - 修三個缺陷
   - 開始：使用者確認了 3 個缺陷的修法與措辭；改好掃描器、SKILL.md、準則、README、三份 twin 與 CHANGES.md，check-skill README 重新 record `depends_on.py`；開始重新檢查，還沒 commit；見第 3 章。
 - 重新檢查
@@ -188,6 +189,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
 - 結案
   - 使用者決定：表 3 全修，check-skill 3.1 選 (a)；表 4 第 3 項在本 task 修，第 1、2 項另開新 task；修好 4.4 的措辭，commit 掃描器、準則、SKILL.md、README、三份 twin 與 CHANGES.md；見第 3 章。
   - 結案：照 Step 6 修好表 3 的 7 個 item，見表 5；表 4 第 1、2 項另開 [[Task 118]]；Skills Dashboard 上三個 skill 標著 needs check。
+
+#### 當天成果
+
+- 狀態：完成——3 個 checker 缺陷修好了，表 3 的 7 個 item 照 Step 6 修好了，表 4 第 1、2 項另開 [[Task 118]]；使用者決定不再重新檢查就結案。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

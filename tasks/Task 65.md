@@ -32,7 +32,8 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
 - [[Task 32.10]] 已完成，README-tmp 已是 STE 版。
 - [[Task 132.7]] 之後，三種資料與兩種缺陷改由 [data-types.md](../skill-groups/common/references/data-types.md) 定義，DFD.md 引用它，只說明形狀、線與圖例。
 - common 有 19 個 skill 的 README 有 `## Dataflow`，都照 README-tmp 畫；template 的落差會帶到這些 README，但它們仍不在本 task 的範圍內。
-- [[Task 132]] 讓 RSDC 改用讀寫表與 C4 圖；[[Task 143]] 要決定 README 的 Dataflow 是否繼續用 DFD。若不再用 DFD，本 task 對照 DFD.md 的檢查就沒有意義，所以等它的決定。
+- [[Task 132]] 讓 RSDC 改用讀寫表與 C4 圖；[[Task 143]] 要決定 README 的 Dataflow 是否繼續用 DFD。
+  若不再用 DFD，本 task 對照 DFD.md 的檢查就沒有意義，所以等它的決定。
 
 ## 2. 結論
 
@@ -54,7 +55,7 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
 #### 已決定
 
 - 範圍：README-tmp 的 `## Dataflow` 一節，也就是說明文字、mermaid 範例圖與圖例，以及 [README-tmp-tw.md](../skill-groups/common/templates/README-tmp-tw.md) 對應的一節；照 template 寫成的各 skill README 不在範圍內。
-- 依據：DFD.md 的記法，也就是五種形狀、線的種類與兩種顏色、圖例；以及 data-types.md 定義的三種資料與兩種缺陷（2026-11-18 改）。
+- 依據：DFD.md 的記法，也就是五種形狀、線的種類與兩種顏色、圖例；以及 data-types.md 定義的三種資料與兩種缺陷。
 - 時機：等 [[Task 32.10]] 取代原檔之後，對 STE 版查。
 - 產出：列出每個發現，寫明行號、依據與建議，由使用者逐項決定；決定要改的，在本 task 改原文、中文版與受影響的檔。
 
@@ -74,14 +75,17 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
 
 ## 4. 要做的
 
-- ⊘ Step 1 - 確認 [[Task 143]] 決定 README 的 Dataflow 繼續用 DFD；若不再用 DFD，照它的決定改本 task 的範圍。（task 取消）
+- ⊘ Step 1 - 確認 [[Task 143]] 決定 README 的 Dataflow 繼續用 DFD；若不再用 DFD，照它的決定改本 task 的範圍。
+  （task 取消）
 - ⊘ Step 2 - 對照 DFD.md 與 data-types.md 檢查 README-tmp 的 Dataflow 一節：（task 取消）
   - 說明文字：三種資料、step 的名稱、只畫執行時讀寫的資料，說法和 DFD.md、data-types.md 一致。
   - 範例圖：每個節點的形狀合它的種類；每條線的種類與顏色，包括 `linkStyle` 列出的藍線，合 DFD.md 的規則；role 畫出了它讀與供給的資料；圖裡沒有 DFD.md 列的缺陷。
   - 圖例：每種形狀與每種線都說到，說法和 DFD.md 一致。
   - 雙邊框：判斷 DFD.md 或 README-tmp 的圖例要不要加上跑 RSDC 系統程式的 step。
-- ⊘ Step 3 - 中文版對應的一節照 chinese skill 的做法比對：圖照抄，文字照英文。（task 取消）
-- ⊘ Step 4 - 列出發現，交給使用者逐項決定。（task 取消）
+- ⊘ Step 3 - 中文版對應的一節照 chinese skill 的做法比對：圖照抄，文字照英文。
+  （task 取消）
+- ⊘ Step 4 - 列出發現，交給使用者逐項決定。
+  （task 取消）
   要改的，STE 版照 asd-ste 的規則改，中文版照 chinese skill 跟著改；記錄 README-tmp.md 的文件讀過改動之後重記。
 
 ## 5. 驗證
@@ -125,6 +129,17 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
   - 更新內容：[[Task 32.10]] 已完成；改成等 [[Task 143]] 的決定，依據加上 data-types.md，雙邊框納入範圍，背景記下 19 個有 Dataflow 的 README。
 - 取消
   - 取消：使用者決定併入 [[Task 143]]；「過程」的決定搬過去，檢查成為它「要做的」一項。
+
+#### 當天成果
+
+- 狀態：取消——改由 [[Task 143]] 處理：兩者改的是 README-tmp 的同一節，本 task 的決定與檢查都併入它。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

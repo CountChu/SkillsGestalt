@@ -1,10 +1,10 @@
 # Glossary
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-30`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agency, AI assistant, chore, directory, document, domain, file, Forge, Gestalt, glossary, investment, note, Obsidian, path, report, repository, root, rule, script, session, setting, skill, skill group, SkillsGestalt, subject, summary, table, target, template, term, vault, wiki, wikilink, workspace.
+> Technical words: AI assistant, domain, investment, Obsidian, rule doc, rule script, setting, skill group, SkillsGestalt, target.
 
 This glossary gives the terms that tell how the skills, the agents and the wikis operate together.
 Each term has the same sense in each document of each agency.
@@ -32,9 +32,9 @@ Each term has the same sense in each document of each agency.
   When a document gives a path "from the root of the workspace", the path starts at this directory.
   The `config.yaml` at this root gives the settings of the agency.
   A VS Code workspace, which is a `.code-workspace` file, is a different item.
-- **wiki** — the Obsidian vault of an agency, where its skills write notes and reports.
-  The `wikiDir` setting of `config.yaml` gives its path.
-  Each agency has its own wiki, for example SkillsLlmWiki and InvLlmWiki.
+- **wiki** — the Obsidian vault where the skills of many agencies write notes.
+  The `llmWikiDir` setting of `config.yaml` gives its path.
+  The agencies use one wiki together, for example LlmWiki, and each section in it tells the agency that wrote it.
 - **knowledge-base root** — the directory that contains the wikis of all the agencies.
   A wikilink can go to a note in each wiki in this root.
   Thus, to find the target of a wikilink, a check must examine all of the root.
@@ -55,3 +55,10 @@ Each term has the same sense in each document of each agency.
 - **chore** — work that an agent must do again each time that a condition occurs.
   The chores of an agency are in `chores/`, and their summary table is `dashboard/chore-summary.md`.
   [chore-rules.md](../rules/chore-rules.md) tells how to write a chore.
+- **rule doc** — a Markdown file that gives a set of rules.
+  Each rule has a number, its cause, its exceptions, and examples of correct and incorrect text.
+  An agent reads a rule doc only when it changes a rule or a skill.
+  Each file in [rules/](../rules/) is a rule doc.
+- **rule script** — a script that examines a file against the rules of a rule doc, or that makes a file that obeys these rules.
+  When a file does not obey a rule, the rule script gives the number of the rule, the line, and how to correct the line.
+  When a rule script has no rule doc, its rule doc is adjacent to it, for example `depends_on.md` adjacent to `depends_on.py`.

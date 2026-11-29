@@ -1,11 +1,11 @@
 # write-note-new-files
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the write-note-new-files skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -17,7 +17,24 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `write-note-new-files/` is `skill-groups/common/skills/write-note-new-files/`, and `common/` is `skill-groups/common/`.
-`wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+
+# Overview
+
+The write-note-new-files skill writes the "New Notes" section of the daily note.
+It reads the list of the new files from the data file of the Obsidian plugin for recently added files.
+Use it to put a link to each new note of the wiki into the daily note of the day.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the data file, the date and the Forge name | config.yaml, the prompt |  |
+| Step 1 - Read newFiles | reads the list of the new files | the data file |  |
+| Step 2 - Write the "New Notes" Section | writes a link to each new file into the daily note | the daily note, the wiki | the daily note |
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -43,7 +60,7 @@ flowchart TB
     DATAJSON[/"Recently-added-files data: wiki/.obsidian/plugins/recently-added-files/data.json"/]
     VAULT[/"Wiki files: wiki/**/*.md"/]
     DAILY[("Daily note: wiki/write-note/note-yyMMdd-day.md")]
-    INPUTS>"Data file path, date and time"]
+    INPUTS>"Data file path, date, time and Forge name"]
     NEWFILES>"New files that exist"]
 
     USER --> PROMPT
@@ -71,7 +88,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The data file of the Obsidian plugin and the wiki files are external inputs: the skill only reads them.
   The record is the daily note, which Step 2 makes when it is not there.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the list of Step 1 and the section of Step 2.
   When the prompt has a `tags:` line, Step 0 tells the user that the skill does not support tags.
@@ -101,10 +118,13 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **No step runs a script: Step 0, Step 1 and Step 2 do not**, because each step reads a short list or a Markdown note that a person also changes, and merges lines by their meaning, such as a wikilink and a Markdown link to the same file.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups
+  reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the path of the data file and the date, when it gives them
   checks  that wiki/.obsidian/plugins/recently-added-files/data.json, or the path of the prompt, exists
 
@@ -154,7 +174,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py write-note-new-files`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill write-note-new-files`: each check shows no problem, or you make a decision about each result.
 - Make a vault in the temporary directory of the system, with a `data.json` that lists three files, two of them with the same basename, and run the skill two times, the second time with a `tags:` line.
   Make sure that the first file gets a wikilink, the two others a Markdown link, that the second run adds no line and tells the user that tags are not supported, and that the daily note itself is not in the section.

@@ -8,10 +8,10 @@ description: >-
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：absolute、analysis、app、author、background、backslash、block quote、boundary、browser、call、canonical skill invocation、card、chapter、chat、checked RSDC、checker、chinese、choice、citation、click、column、comma、command、comment、consequence、content、cost、decision entry、defect、definition、design document、diagram、direct fix、directory、document、efficiency、element、entries file、file、finding、flag、format、forward reference、forward slash、goal、header quote、heading、inline code、inline-code span、issue、JSON、keep-English list、key、label、language、letter、line、line reference、link、link target、list、load、macOS、map、model、natural language、Node.js、note、option、page、panel、parity、parse、path、pending、port、PowerShell、probe、quote、recommendation、relationship、requirement、review builder、review page、review server、root、RSDC Standard、scope、script、second、section、selector、sentence、separator、server、session、severity、shared、shell、skill、specification、status、status file、tab、table、target、template、term、text、title、twin、user、verdict、version、word、workflow、working data、workspace
+> 技術用字：absolute、author、background、backslash、block quote、browser、card、checked RSDC、checker、chinese、choice、comma、comment、consequence、cost、decision entry、direct fix、element、entries file、finding、flag、forward reference、forward slash、inline-code span、issue、JSON、keep-English list、language、letter、line reference、map、model、natural language、Node.js、option、panel、parity、pending、port、PowerShell、probe、recommendation、relationship、requirement、review builder、review page、review server、RSDC Standard、selector、severity、shared、status file、tab、target。
 
 # TERMINOLOGY
 
@@ -23,7 +23,7 @@ description: >-
   在本 skill 中，它是 Checkpoint Dir，由 **CONFIGURATION** 給出。
   skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 中的 Working Dir。
-- **Run record** — 記錄一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析 skill 的效率時會用到它。
 
 # DEDICATED TERMINOLOGY
@@ -49,9 +49,9 @@ description: >-
 - **skill template** — `gen-rsdc-skill` skill 的 `RSDC-Skill-System-tmp.md`，用於 skill 系統的 RSDC。
 - **RSDC Checker** — 共用的 `check_rsdc.py`：程式能對 RSDC 做的檢查。
 - **checker output** — **RSDC Checker** 一次執行所顯示的文字，執行會把它存在 **Working Dir** 中。
-- **check** — 本 skill 的七項測試之一：
-  `1` `Template shape and tables`、`2` `Forward references`、`3` `Requirements boundary`、`4` `Rule consequences`、`5` `Specification scope`、`6` `Goals and rules`、`7` `Twin parity`。
-  每次執行都套用全部七項。
+- **check** — 本 skill 的八項測試之一：
+  `1` `Template shape and tables`、`2` `Forward references`、`3` `Requirements boundary`、`4` `Rule consequences`、`5` `Specification scope`、`6` `Goals and rules`、`7` `Twin parity`、`8` `STE`。
+  每次執行都套用全部八項。
 - **finding** — 一個位於某個檔案某一行的缺陷，附上那一行的文字。
   在某一行上找不到的缺陷不算 finding，報告也不顯示它。
 - **issue** — 不遵守 **RSDC Standard** 某條規則、**RSDC template** 的形狀或 **twin** 定義的 finding。
@@ -112,6 +112,7 @@ description: >-
 最後的輸出，由人、另一個 skill 或後續分析讀取：
 
 - **Run record** — `database\skill-runs\check-rsdc\{yymmdd}.{N}.yaml`。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **checked RSDC** 與它的 **twin** — prompt 給出的每個 `X-RSDC.md`，以及它旁邊的 `X-RSDC-tw.md`。
 
 # MUST FOLLOW
@@ -124,15 +125,16 @@ description: >-
   Step 5 也不是 step selector：只有在使用者選定報告中的 entry 時才會執行。
 - **在使用者選定 entry 之前只做檢查。**
   Step 0-4 不修改 **checked RSDC** 或它的 **twin**。
-  不要改文字、名稱、格式，連一個空白都不改。
+  **RSDC Checker** 在 Step 1 記下它們的 hash，在 Step 4 比對，如 [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 的規則 2 所說。
   Step 5 只為使用者在 **review page** 上或以編號選定的 **entries** 修改它們。
   使用者也要選定每一個 **direct fix**。
 - **本 skill 不產生 MD report，也不產生 step 檔。**
   它在對話中與 **review page** 上呈現報告。
   它在 **Working Dir** 中寫 **checker output**、**entries file** 與 **review page**，並寫 **Run record**。
   在 Step 5，它也寫 **checked RSDC** 與它的 **twin**。
-- 遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) 處理一次執行的 Run Number、run record 與 Working Dir。
-  如果一次執行在 Step 4 結束前停下，它要在 run record 中寫入 `result: stopped` 與 `stopped_at`。
+  `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
+- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   Step 2 與 Step 5 各自寫自己的 **checker output**。
   Step 4 寫 **entries file**，並以 **review builder** 寫 **review page**。
@@ -228,12 +230,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - 保存 canonical skill invocation，讓之後的 step 可以引用。
 
-- 照 run-data-rules.md 的說明取得 Run Number，並寫下本次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
   建立 Working Dir。
 
 - 顯示 Run Number，以及一張表，欄位為 **#**、**RSDC**（連到該檔案的連結）與 **Twin**（yes 或 no）。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 1 - Resolve the RSDC Template
@@ -249,7 +251,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - 顯示一張表，欄位為 **#**、**RSDC**、**Template** 與 **From**（`header quote` 或 `user`）。
 
-- 把這個 step 加進 run record。
+- 對每份 **checked RSDC**，用 **RSDC Checker** 與 `--record-hash` 記下它與它的 **twin** 的 hash，存成 Working Dir 中的 `rsdc-hashes-<n>.json`。
+  Step 4 會再比對一次：Step 5 之前的 step 不改這些檔。
+  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --record-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
+
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 2 - Run the RSDC Checker
@@ -268,32 +274,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   - `--keep`：**keep-English list** 的路徑。
   - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --template "<template path>" --tw-template "<template twin path>" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
-- **RSDC Checker**：
-  1. 從 **RSDC template** 讀出形狀。
-  2. 拿 **checked RSDC** 比對這個形狀。
-     它找出每個引用編號更大之章或節的節引用，例如 `2.1` 或 `chapter 3`。
-     它依標題的編號找出每一行屬於哪一章哪一節，不論標題層級。
-     因此，不用 template 標題的 RSDC，例如 `## 1 Requirements`，它也讀得出來。
-  3. 以 `[WARN]` 顯示第 1 章中的每個 inline code、URL 路徑、檔名與命令列旗標。
-  4. 拿 Invariants 結尾的 goals table 比對第 1 章的 goal。
-  5. 照 **RSDC Standard** 的 Dataflow 所說，檢視 Dataflow 的讀寫表。
-     它也找出 **RSDC Standard** 為這張表給出的兩種缺陷。
-     Data Read/Write Rules 寫出的缺陷是 `[WARN]`，沒有寫出的缺陷是 `[FAIL]`。
-  6. 照 **RSDC Standard** 的 System Context、Containers、Components 與 Core Component Responsibilities 所說，檢視 C4 model 的圖。
-     System Context、Containers 與 Components 每一部分的圖，都必須是 `structurizr export -f mermaid` 寫出的 view。
-     它也拿 RSDC 比對它的 C4 model，也就是 RSDC 旁的 `c4/workspace.dsl`：
-     - 每個 component 的檔，以及 RSDC 寫出的 view。
-     - RSDC 裡的每一張圖，比對 `structurizr export -f mermaid` 現在寫出的 view。
-     - 讀寫表，比對 model 的關係。
-       表上的每一份 external input 與每一份 record，都必須在 model 裡有同名的元素。
-       做完整個 stage 的 component，必須和這個 stage 讀寫的每一份資料都有關係。
-       model 裡 component 與一份資料之間的關係，必須對得上這個 component 做的某個 stage。
-
-     沒有 model 或沒有 `structurizr` 指令時，它給 `[WARN]`，不做比對。
-  7. 加上 `--tw` 時，拿 **twin** 與 **checked RSDC** 逐行比對。
-  8. 每一個條件顯示一行 `[PASS]`、`[FAIL]` 或 `[WARN]`，附上造成它的各行。
-     最後一行是 `verdict: PASS` 或 `verdict: FAIL`，附上每種結果的行數。
-     沒有任何一行的結果是 `[FAIL]` 時，exit status 為 `0`；有一行是這個結果時為 `1`；無法執行時為 `2`。
+- **RSDC Checker** 拿 **checked RSDC** 比對 **RSDC template** 的形狀、**RSDC Standard**、與它相鄰的 C4 model `c4/workspace.dsl`，加上 `--tw` 時也比對它的 **twin**。
+  [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 寫出它的每一條規則與結果。
+  沒有 C4 model 或沒有 `structurizr` 指令時，它給出 `[WARN]`，不拿 RSDC 比對 model，如規則 42 所說。
+  它執行 asd-ste skill 的 `check_ste.py --ste`，完整的輸出是 Working Dir 中的 `ste/<RSDC name>.txt`。
+  它對每個條件給出一行 `[PASS]`、`[FAIL]` 或 `[WARN]`，附上造成它的那些行，最後一行是 `verdict: PASS` 或 `verdict: FAIL`。
+  沒有一行的結果是 `[FAIL]` 時，exit status 是 `0`；有一行是這個結果時是 `1`；無法執行時是 `2`。
 
 - 如果 exit status 是 `2`，表示指令或某個檔案不正確。
   這時顯示輸出，並且在 Step 3 不檢視這份 RSDC。
@@ -302,7 +288,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   這一行給出每份 **checker output** 的 `[PASS]`、`[FAIL]` 與 `[WARN]` 行數。
   它也給出連到每份 **checker output** 的連結。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 3 - Apply the Checks
@@ -334,6 +320,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   | 5 | Specification scope | 讀第 2 章的每一句，套用最後一欄的測試 | **RSDC Standard** 第 2 章的測試 |
   | 6 | Goals and rules | goals table 看 **checker output**；再讀第 1 章的每個 goal，以及它那一列中的規則，套用最後一欄的規則 | 「Each system goal must have a related rule in chapter 2」，以及 goals table |
   | 7 | Twin parity | 這兩份檔案的 **checker output**；RSDC 沒有 **twin** 時為 ➖ | **twin** 的定義 |
+  | 8 | STE | **checker output** 中的 STE 檢查：`check_ste.py --ste` 的 verdict、它的 `[FAIL]` 行與字的警告數；讀它指出的完整輸出 | 「Write the RSDC in STE」 |
 
 - **為報告記下每一項 finding**，依 check 與 RSDC 分開：
   - 它的 severity，**issue** 或 **recommendation**。
@@ -357,7 +344,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - 把每一個 **checker defect** 記在與 finding 不同的地方。
   附上它造成的那一行 **checker output**。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 4 - Report the Findings
@@ -426,7 +413,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
     - `n`、`rsdc` 與 `twin`：它的編號，以及 RSDC 與它的 **twin** 的絕對路徑。
       RSDC 沒有 **twin** 時，`twin` 是 `null`。
     - `template`、`verdict` 與 `totals`：它的 template、它的 **verdict** 與總數。
-    - `checks`：七項 check，依編號順序。
+    - `checks`：八項 check，依編號順序。
       每項 check 有 `check`、`name`、`verdict`、`notes` 與 `entries`。
   - 每個 entry 有 `id`（`<check>.<n>`）、`severity`（`issue` 或 `recommendation`）、`title` 與 `problem`。
     - direct fix 另有 `fix`，沒有 `options`：有 `options` 的 entry 是 decision entry。
@@ -464,7 +451,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - 以 Markdown 連結顯示 review page 的連結 `http://127.0.0.1:8791/{yymmdd}.{N}/`，沒有 review server 運作時則顯示它的路徑。
   agent 有瀏覽器面板時，也在那裡開啟這個連結。
 
-- 把這個 step 加進 run record，並寫入 `result: completed`。
+- 這個 step 結束之前，用 **RSDC Checker** 與 `--verify-hash`，把每份 **checked RSDC** 與它的 **twin** 和 Step 1 的紀錄比對。
+  有檔改了，就停下，並說出哪個檔改了：Step 5 之前的 step 不改它。
+  - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --verify-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
+
+- 以 **step saver** 更新 run record，加上 `--last`。
 
 - 以 Markdown 連結顯示 run record 的路徑。
 
@@ -501,6 +492,6 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - 顯示你套用的 entry，每一個附上改動的檔案與行。
 
-- 把這個 step 加進 run record，並再寫一次 `result: completed`。
+- 以 **step saver** 更新 run record，加上 `--last`。
 
 - 以 Markdown 連結顯示 run record 的路徑。

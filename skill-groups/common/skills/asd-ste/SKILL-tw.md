@@ -1,13 +1,13 @@
 ---
 name: asd-ste
 description: >-
-  把一份英文 Markdown 檔改寫成 ASD-STE100 Simplified Technical English（STE，Issue 9）的 draft，寫在它旁邊，使用者核准之後再讓 draft 取代那個檔案。標題、fenced block、inline code、連結目標、placeholder 與來源檔自己的 header quote 都維持不變，每一項陳述也都保留；散文依 STE 寫作規則與字典改寫，每行一句。script 檢查 kept span、句子的上限與每一個詞；執行時會提議 commit draft、請 chinese skill 寫出它的繁體中文 twin，並產生一份由本機 Node.js review server 提供的 HTML review page。使用者核准後，它取代 source file 與它的 twin，在每一份仍成立的 dependent 中重新記錄 source file，並檢查結果。每個 step 把輸出存在這次執行的 step file，供 run step N 讀回，而 run record 記下每個 step 的 model 與時間。它拒絕 -tw.md twin、STE file，以及非英文的來源檔。觸發語："rewrite in STE"、"Simplified Technical English"、"ASD-STE100"。
+  把一份英文 Markdown 檔改寫成 ASD-STE100 Simplified Technical English（STE，Issue 9）的 draft，寫在它旁邊，使用者核准之後再讓 draft 取代那個檔案。標題、fenced block、inline code、連結目標、placeholder 與來源檔自己的 header quote 都維持不變，每一項陳述也都保留；散文依 STE 寫作規則與字典改寫，每行一句。script 檢查 kept span、句子的上限與每一個詞；執行時會提議 commit draft、請 chinese skill 寫出它的繁體中文 twin，並產生一份由本機 Node.js review server 提供的 HTML review page。使用者核准後，它取代 source file 與它的 twin，在每一份仍成立的 dependent 中重新記錄 source file，並檢查結果。每個 step 把輸出存在這次執行的 step file，供 run step N 讀回，而 run record 記下每個 prompt 與 model。它拒絕 -tw.md twin、STE file，以及非英文的來源檔。觸發語："rewrite in STE"、"Simplified Technical English"、"ASD-STE100"。
 ---
 
 本文件為 [SKILL.md](skill-groups/common/skills/asd-ste/SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
-> [ste-rules.md](references/ste-rules.md)  `2026-11-15`  `ba5ca88464fe`
+> [ste-rules.md](references/ste-rules.md)  `2026-11-21`  `95af3501355c`
 
 # TERMINOLOGY
 
@@ -23,14 +23,14 @@ description: >-
 - **Step file** — Working Dir 內的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記下一次執行每個 step 的時間與模型，以及這次執行如何結束的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
 
 只有本 skill 使用的 term。
 
-- **source file** — 本次執行所改寫的英文 Markdown 檔：一份參考文件、一份規則檔、一份 template、一個 skill 的 `SKILL.md`——任何 `.md` 都可以。
+- **source file** — 本次執行所改寫的英文 Markdown 檔：一份參考文件、一份 rule doc、一份 template、一個 skill 的 `SKILL.md`——任何 `.md` 都可以。
 - **draft** — 本次執行寫在 source file 旁邊、給使用者審核的檔案，位於 **draft tool** 所給的路徑。
   它是用 STE 重新說一遍的 source file：同樣的標題、fenced block、連結與 placeholder，同樣的陳述，只有散文經過改寫。
   使用者核准它之後，Step 7 就讓它取代 source file。
@@ -68,12 +68,12 @@ description: >-
 - **findings file** — `check_ste.py` 以 `--findings` 寫出的 JSON 檔：它回報的每一項發現，完整不截斷，即使印出的報告縮短了清單。
   Step 1 寫出 `step_1-findings.json`，Step 3 寫出 `step_3-findings.json`，都在 Working Dir 中。
   該 step 的 step file 指名它並給出它的 verdict，但不複製它。
-- **step saver** — 本 skill 的 `save_step.py`：在 Step 0 取得 Run Number 並寫出 run record；每個 step 則由它寫出 step file——step 給的值，以及 findings file 的路徑與 verdict——並把這個 step 連同標題、model 與時間加進 run record。
+- **step saver** — `common/scripts` 中共用的 `save_step.py`，每個 skill 都執行它：在 Step 0 取得 Run Number 並寫出 run record；每個 step 則由它寫出 step file——step 給的值，以及 findings file 的路徑與 verdict——並更新 run record。
 - **TW twin** — 一份檔案的繁體中文版，由 `chinese` skill 寫在它旁邊。
 - **pairing line** — TW twin 中位於第一個標題之上、連回它的英文檔的那一行；`chinese` skill 會在 frontmatter 底下加上一行。
 - **review page** — Step 6 為審核 draft 的使用者產生的 HTML 頁面：source file 與 draft 左右並排，各在一欄、各自捲動；兩份 **TW twin** 以同樣的方式並排；以及 draft 與它的 TW twin 逐行並排。
   它們上方列出 STE check 的結果、留下的警告、technical word 與保留原文措辭的陳述，接著是 **review notes**；頁面上的標籤是繁體中文。
-  review notes 的每一項，以及它底下的每一項，開頭都是它的 **review status**。
+  review notes 中底下沒有其他項的每一項，開頭都是它的 **review status**；底下有其他項的那一項只是它們的標題，沒有 review status。
 - **review notes** — review page 中由 Step 6 自己寫的部分：審核者應該對照的每一處，以及原因。
 - **line reference** — review notes 標示一行的方式：`{{en-o:N}}` 是 source file 的第 N 行，`{{en-d:N}}` 是 draft 的，`{{tw-o:N}}` 是 source file 的 TW twin 的，`{{tw-d:N}}` 是 draft 的 TW twin 的；`N-M` 是一段範圍，`N,M` 是一份清單。
   **review builder** 把每一個都變成連結，點了就打開它那一行。
@@ -105,7 +105,7 @@ description: >-
   在 SkillsGestalt workspace 中，它是 `external\ASD-STE100_ISSUE9.pdf`。
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`。
 - **draft tool** — `{skillGroups.common}\skills\asd-ste\scripts\draft.py`。
-- **step saver** — `{skillGroups.common}\skills\asd-ste\scripts\save_step.py`。
+- **step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **review builder** — `{skillGroups.common}\skills\asd-ste\scripts\make_review.py`。
 - **review server** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`，位於 `http://127.0.0.1:8790/`，執行 `{yymmdd}.{N}` 的 review page 在 `http://127.0.0.1:8790/{yymmdd}.{N}/`。
 - **parity check** — `chinese` skill 的 `{skillGroups.common}\skills\chinese\scripts\check_parity.py`，搭配 keep-English list `{skillGroups.common}\references\tw-keep-english.md`。
@@ -135,27 +135,26 @@ description: >-
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
   不要執行後續的 step。
-  Step N 在 prompt 指名的 source file 最新的那一次執行中執行，並把自己加進那次執行的 run record；`run step 0` 則開始一次新的執行。
+  Step N 在 prompt 指名的 source file 最新的那一次執行中執行，並更新那次執行的 run record：它第一次存檔時給 `--prompt` 與 `--model`；`run step 0` 則開始一次新的執行。
   以 draft tool 找到那次執行：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`，給它路徑、檔名或去掉 `.md` 的名稱，它就由新到舊列出 `step_0.yaml` 指名相符 source file 的各次執行；它們指名的 source file 不只一份時，列給使用者選。
   從那次執行的 step file 讀取 Step 0 解析出的路徑，以及先前每一個 step 的輸出。
   Step N 需要的 step file 不存在時，說明要先執行哪一個 step，然後停止。
 - **本 skill 不產出 MD report，但會寫 run record。**
   draft 是它的輸出，Working Dir 則記錄每一次執行如何產出它，並存放 Step 6 為使用者產生的 review page。
   它其他的寫入，是 Step 4 所做的 commit，以及 Step 5 請 `chinese` skill 寫出的 TW twin，兩者都只在使用者答應時才做；還有 Step 7 所做的取代與記錄，只在使用者核准時才做。
-- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
-- **以 step saver 存每個 step 的 step file，並把這個 step 加進 run record，絕不手寫。**
-  每個 step 開始時，在 macOS/Linux 上以 `date '+%Y-%m-%d %H:%M:%S'`、在 PowerShell 中以 `Get-Date -Format "yyyy-MM-dd HH:mm:ss"` 從系統時鐘讀取開始時間，並在 step 結束時連同執行這個 step 的 model 交給 step saver：step saver 會讀取結束時間並算出耗時，所以沒有任何時間是估計的。
+  `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **以 step saver 存每個 step 的 step file，並更新 run record，絕不手寫。**
   手抄進 YAML 的清單，會在毫無提示的情況下漏掉項目。
-  最後一個 step，Step 7，以 `--last` 存檔，它會在 run record 寫入 `result: completed`。
+  最後一個 step，Step 7，以 `--last` 存檔。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   Step 1 寫 `step_1-inventory.txt` 與 `step_1-findings.json`，Step 3 寫 `step_3-check.txt` 與 `step_3-findings.json`，Step 6 寫 `step_6-notes.html`，並透過 review builder 寫 `step_6-review.html`；Step 6 啟動的 review server 寫 `step_6-status.json`；每個 step 寫自己的 step file；其他 step 都不改動它們。
-  唯一的例外是 ste-custom.md 說每天執行一次的 `draft.py recheck`：它像 Step 3 一樣再檢查一次 draft，並在 draft 的 source file 最新的那一次執行中寫出 Step 3 的檔案——`step_3-check.txt`、`step_3-findings.json` 與 `step_3.yaml`——就像在 `run step 3` 底下重跑 Step 3 一樣，再把這個 step 加進那次執行的 run record。
-  每一次執行都有自己的 Working Dir，所以一次執行絕不會把自己的檔案和先前執行的混在一起；本 skill 一個也不刪除。
+  唯一的例外是 ste-custom.md 說每天執行一次的 `draft.py recheck`：它像 Step 3 一樣再檢查一次 draft，並在 draft 的 source file 最新的那一次執行中寫出 Step 3 的檔案——`step_3-check.txt`、`step_3-findings.json` 與 `step_3.yaml`——就像在 `run step 3` 底下重跑 Step 3 一樣，再更新那次執行的 run record。
 - **review status 會從同一份 source file 的一次執行延續到下一次。**
   它們是使用者的審核，由 review server 在執行結束之後寫入；沒有別的 skill 讀它們，所以它們不是 handoff file。
   一次執行還沒有自己的 `step_6-status.json` 時，Step 6 以同一份 source file 較早、且有這個檔案的最新一次執行的 Working Dir 中的那一份產生 review page，並說明是哪一次執行；審核者接著設定的第一個 review status，會把它們全部存進這次執行自己的 `step_6-status.json`。
 - **提早停止的執行，仍要存下它停在的那一個 step 的 step file**，加上 `--stopped` 與原因：被拒絕的來源檔、`NOT-ENGLISH` 或 `SOURCE-FIRST` verdict、不同意覆寫、無法通過的檢查、缺少的 TW twin、draft tool 拒絕的取代。
-  這樣 step file 就說明了為什麼那次執行沒有留下 draft、沒有留下 review page，或讓 source file 保持原樣，而 run record 會記下 `result: stopped` 與它停在的 step。
 - **使用者核准 draft 之前，source file 是唯讀的。**
   絕不編輯、重新排版或「修正」它——即使改寫暴露出它真正的缺陷也一樣。
   回報缺陷，留給使用者處理。
@@ -170,14 +169,14 @@ description: >-
   丟掉一個條件的改寫讀起來更順，但它是錯的，而且沒有任何 script 找得到。
   一項無法在不改變其主張的情況下用 STE 說出的陳述，就保留它的 technical word 或它在來源中的措辭，並由 Step 2 列出它。
 - **絕不手寫 header quote 裡的日期或指紋。**
-  `depends_on.py record` 會在 STE check 通過後寫入它們；手打的指紋，等於為一次沒有人執行過的檢查背書。
+  commit 時 `depends_on.py check` 沒有把 header quote 的每一個 dependency 判為 `UNCHANGED`，`hooks.md` 的規則 8 就給出 warning。
 - **以不含 BOM 的 UTF-8 寫入 draft**，使用檔案建立工具——或在修正時使用檔案編輯工具。
   絕不透過 shell 字串輸出它：文字中的反引號或 `$` 會在毫無提示的情況下被改寫。
 - **只在使用者答應時 commit，而且只 commit draft。**
-  沒有詢問就做的 commit，會把使用者尚未完成的編輯放進歷史，而別人暫存的檔案也不屬於這個 commit。
+  commit 的 step 前面沒有關卡時，`lint_skill.py` 的 rule 12 讓它 FAIL。
   Step 7 什麼都不 commit：取代與記錄涉及的檔案，由使用者在各個 workspace 中 commit。
 - **skill 結束前，顯示 draft 的路徑、Step 6 產生 review page 之後它在 review server 上的連結——沒有 review server 執行時改為它的路徑——以及 run record 的路徑**——Step 7 之後改為顯示 source file 的路徑，取代 draft 的——只顯示路徑，絕不顯示內容，並呈現為可點擊的 Markdown 連結，絕不用 inline code 或純文字。
-  run record 以相對於 workspace、使用正斜線的目標連結，例如 `[{yymmdd}.{N}.yaml](database/skill-runs/asd-ste/{yymmdd}.{N}.yaml)`。
+  每個檔以 `{python} {skillGroups.common}/scripts/obsidian_link.py <path> --md` 印出的 Markdown 連結顯示，review page 以它的 `http://` 連結顯示。
   每一次執行都要這樣做，只有一個 step 的執行也一樣。
 
 # Prompt Examples
@@ -254,7 +253,7 @@ run step 7
 - 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\draft.py`
-  - `{skillGroups.common}\skills\asd-ste\scripts\save_step.py`
+  - `{skillGroups.common}\scripts\save_step.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\make_review.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`
   - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
@@ -284,7 +283,7 @@ run step 7
 
 - 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
-- 依 run-data-rules.md 所述取得 Run Number，並以 step saver 寫出這次執行的 run record：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --new-run --prompt "<canonical skill invocation>"`。
+- 依 run-data-rules.md 所述取得 Run Number，並以 step saver 寫出這次執行的 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
   它以 JSON 印出 Run Number、它建立的 Working Dir 與 run record。
   找不到的 source file 還沒有執行：使用者指名那份檔案之後，執行才開始。
 
@@ -301,8 +300,8 @@ run step 7
 - 顯示解析出的 source file 路徑、draft 路徑與 Run Number。
 
 - 以 step saver 存 `step_0.yaml`：`source_file`、`source_twin`、`draft`、`draft_exists` 與 `draft_twin`，每一項都照 draft tool 印出的值。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 0 --title "Warmup" --model "<model>" --begin "<begin>" --set source_file="skill-groups/common/references/DFD.md" --set source_twin="skill-groups/common/references/DFD-tw.md" --set draft="<draft>" --json draft_exists=true --set draft_twin="<draft's TW twin>"`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 0 --set source_file="skill-groups/common/references/DFD.md" --set source_twin="skill-groups/common/references/DFD-tw.md" --set draft="<draft>" --json draft_exists=true --set draft_twin="<draft's TW twin>"`
 
 
 ## Step 1 - Inventory the Source
@@ -326,6 +325,7 @@ run step 7
   6. source file 自己的 header quote，逐行列出。
   7. STE 的問題，各標為 `[TODO]`：超過上限的句子、含有不只一句的行、超過六句的段落、分號與縮約形、每一個非核准詞及其替換詞、字典沒有收錄的每一個詞、看起來是被動語態的句子、每一個雙重否定、每一個拉丁縮寫、每一個後面沒接 *that* 的 *make sure*，以及每一個英式拼法與它的美式拼法。
      project-approved word 不算問題：一行 `[INFO]` 列出散文用到的每一個。
+     RSDC 定義的 term 也不算：檔中有 2.1 Terminology 與 2.2 Artifact Types 兩節時，這兩節每個 list item 開頭的粗體 term 都當作 technical word，開頭的 *The* 拿掉，並以一行 `[INFO]` 列出它們。
      kept span 裡的英式拼法自成一個 `[TODO]`，要先改 source file：draft 原樣照抄那個 span。
      標題的詞不算問題：STE 不管標題，draft 原樣照抄它。
   8. 散文中 CJK 字元所佔的比例，以及 **verdict**：`rewritable`、kept span 裡有英式拼法時的 `SOURCE-FIRST`，或 `NOT-ENGLISH`。
@@ -343,8 +343,8 @@ run step 7
 - 顯示清冊的簡短摘要：標題、fence、連結與表格的數量，有多少句子超過上限，散文用了多少個非核准詞、字典外的詞與英式拼法，以及 kept span 裡的每一個英式拼法。
 
 - 以 step saver 存 `step_1.yaml`：以 `--summary` 放入 findings file 的檔名與它的 verdict——不放它的發現，那些留在 findings file 裡；以及 `report_file`，清冊檔的檔名。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 1 --title "Inventory the Source" --model "<model>" --begin "<begin>" --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_1-findings.json" --set report_file=step_1-inventory.txt`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 1 --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_1-findings.json" --set report_file=step_1-inventory.txt`
 
 
 ## Step 2 - Rewrite in STE
@@ -380,8 +380,8 @@ run step 7
 - 顯示 draft 的路徑、technical word 的數量，以及每一項保留來源措辭的陳述與原因。
 
 - 以 step saver 存 `step_2.yaml`：`overwrite`，是否覆寫了已存在的 draft；`technical_words`，header note 列出的清單；以及 `kept_wording`，每一項保留來源措辭的陳述，附上它在 draft 中的行號、內容與原因——清單以 `--json` 傳入。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 2 --title "Rewrite in STE" --model "<model>" --begin "<begin>" --json overwrite=true --json technical_words='["caller", "query"]' --json kept_wording='[]'`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 2 --json overwrite=true --json technical_words='["caller", "query"]' --json kept_wording='[]'`
 
 
 ## Step 3 - STE Check
@@ -419,6 +419,7 @@ run step 7
   字典只不核准當動詞用的 technical word，由一行 `[INFO]` 列出：draft 只能把它們當名詞用（STE rule 1.7）。
   header note 列為 technical word 的詞不會被回報，它的複數形與動詞形也不會；只在標題用到的 technical word 也算用到。
   project-approved word 也不會被回報：一行 `[INFO]` 列出散文用到的每一個。
+  RSDC 在 2.1 Terminology 或 2.2 Artifact Types 定義的 term 也不會被回報，如 Step 1 所說：一行 `[INFO]` 列出它們，而且它們都不算「列出但沒用到」的 technical word。
 
 - 如果 script 以 `1` 結束，就針對每一個 `[FAIL]` 修正 draft，並再次執行本 step 的指令，直到它以 `0` 結束。
   **修正 draft，絕不修正 source file。**
@@ -444,9 +445,9 @@ run step 7
 - 顯示檢查結果：每一項檢查的通過或失敗，以及每一個留下的警告與它留下的原因。
 
 - 以 step saver 存 `step_3.yaml`：以 `--summary` 放入最後一次檢查的 findings file 的檔名與 verdict；`report_file`，檢查報告的檔名；`check_runs`，檢查執行的次數；`warnings_left`，每一個留下的警告與它留下的原因；以及 `fingerprint`，Dependency Checker 記錄的日期與指紋，或是 `fingerprint_not_recorded` 加上原因；還有 `custom_fingerprint`，同樣記下 ste-custom.md 的日期與指紋。
-  step saver 也會把這個 step 加進 run record。
+  step saver 也會更新 run record。
   `draft.py recheck` 以同樣的方式，在 draft 的 source file 最新的那一次執行中存這個 step。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 3 --title "STE Check" --model "<model>" --begin "<begin>" --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_3-findings.json" --set report_file=step_3-check.txt --json check_runs=2 --json warnings_left='[]' --json fingerprint='{"date": "2026-10-11", "fingerprint": "d1f4ea9e7cd6"}' --json custom_fingerprint='{"date": "2026-10-11", "fingerprint": "<fingerprint>"}'`
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 3 --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_3-findings.json" --set report_file=step_3-check.txt --json check_runs=2 --json warnings_left='[]' --json fingerprint='{"date": "2026-10-11", "fingerprint": "d1f4ea9e7cd6"}' --json custom_fingerprint='{"date": "2026-10-11", "fingerprint": "<fingerprint>"}'`
 
 
 ## Step 4 - Offer to Commit
@@ -470,8 +471,8 @@ run step 7
 - 顯示 commit 的 hash 與主旨，或說明沒有 commit 任何東西。
 
 - 以 step saver 存 `step_4.yaml`：略過本 step 時，存 `skipped` 與原因；否則存 `answer`，yes 或 no，以及有 commit 時的 `commit`，即它的 hash 與主旨。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 4 --title "Offer to Commit" --model "<model>" --begin "<begin>" --set answer=yes --json commit='{"hash": "5c98468", "subject": "<subject>"}'`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 4 --set answer=yes --json commit='{"hash": "5c98468", "subject": "<subject>"}'`
 
 
 ## Step 5 - Offer the TW Twin
@@ -487,8 +488,8 @@ run step 7
 - 回答 no 時，說明沒有寫出任何 twin。
 
 - 以 step saver 存 `step_5.yaml`：略過本 step 時，存 `skipped` 與原因；否則存 `answer`，yes 或 no，以及寫出 TW twin 時的 `twin_file`，即它的路徑。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 5 --title "Offer the TW Twin" --model "<model>" --begin "<begin>" --set answer=no`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 5 --set answer=no`
 
 
 ## Step 6 - Build the Review Page
@@ -514,6 +515,9 @@ run step 7
   - 一段 HTML 片段，分成兩部分，各是一個 `<h3>` 標題，後面接一份 `<ol>` 清單：先是 draft 要看的地方，再是它的 TW twin 要看的地方。
   - 每一項指出一處要對照的地方，以及審核者為什麼該看它。
     這樣的地方包括：主張可能在改寫中跑掉的句子，並與來源的句子並列；一件東西有兩個名稱，或兩件東西共用一個名稱；draft 的 TW twin 譯得和 source file 的 TW twin 不同的 term；形狀改變了的清單或段落；以及 header quote 與 header note。
+  - 每一項只寫一個短標題，底下接一份清單，每個 sub-item 一句：review builder 給每個 sub-item 一個狀態方框，標題則沒有。
+    一句裡並列不只一組來源與 draft 的行時，每一組各成一個 sub-item；說明審核者為什麼該看的句子也是一個 sub-item，而只有一句的項目，仍然有它的標題與一個 sub-item。
+    每一段引用 source file 或 draft 的英文，即使只有一個字，後面都緊接括號，寫出它的繁體中文：source file 的 TW twin 或 draft 的 TW twin 給它的譯法。
   - 每一行都以 **line reference** 標示，絕不寫成單純的數字，讓 review builder 能為它加上連結；在 review notes 中，`{{` 與 `}}` 不作其他用途。
   - 不要再列一次 review builder 自己會列出的項目——STE check 的結果、留下的警告、technical word 與保留原文措辭的陳述——但其中某一項引起需要審核者判斷的問題時，就指名它。
 
@@ -545,8 +549,8 @@ run step 7
   agent 有瀏覽器面板時，也在那裡打開這個連結。
 
 - 以 step saver 存 `step_6.yaml`：`notes_file` 與 `review_file` 這兩個檔名；`notes`，review notes 的項目數；`line_references`，review builder 印出的數目；`status_from`，頁面一開始的 review status 來自另一次執行時，它的路徑；以及 `review_url`，review page 的連結，或是 `review_server` 加上沒有 review server 執行的原因。
-  step saver 也會把這個 step 加進 run record。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 6 --title "Build the Review Page" --model "<model>" --begin "<begin>" --set notes_file=step_6-notes.html --set review_file=step_6-review.html --json notes=12 --json line_references=42 --set review_url=http://127.0.0.1:8790/{yymmdd}.{N}/`
+  step saver 也會更新 run record。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 6 --set notes_file=step_6-notes.html --set review_file=step_6-review.html --json notes=12 --json line_references=42 --set review_url=http://127.0.0.1:8790/{yymmdd}.{N}/`
 
 - 最後以可點擊的 Markdown 連結列出 draft 的路徑、存在的 TW twin 路徑、本 step 產生 review page 時它的連結——或它的路徑——以及 run record 的路徑。
 
@@ -567,8 +571,9 @@ run step 7
   接著它刪除 draft 與它的 TW twin，並印出它做了什麼。
   當 source file 有 TW twin、而 draft 的 TW twin 不存在，某個 header note 不符合 House Rule 5 給出的形式，或 draft 的 TW twin 有 frontmatter、卻沒有連到 draft 的 pairing line 時，它以 `1` 結束，什麼都不寫：說明是哪一種，並停止。
 
-- 找出 dependent：執行 `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py dependents "<source file>" --root <folder>`，每一個 workspace 資料夾與每一個 `skillGroups` 根目錄各給一個 `--root`。
-  詢問使用者還有哪些 workspace 使用本 workspace 的 skill group——例如 `config.yaml` 在 `skillGroups` 中指名它的 workspace——並把每一個的資料夾再加一個 `--root`。
+- 找出 dependent：執行 `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py dependents "<source file>" --root .`，本 workspace 的每一個 `skillGroups` 根目錄再各加一個 `--root`。
+  不要加別的 workspace 的資料夾：使用本 workspace 的 skill group 的 workspace，自己重記它的 dependent。
+  - source file 在 `{skillGroups.common}` 裡時，告訴使用者在這個 commit 往 `{skillGroups.common}` 的 `CHANGES.md` 加一筆：這一筆告訴每個 Forge 去讀這個改動，並在它自己的 dependent 重記 source file，就像它的 follow-gestalt chore 所做的。
 
 - 對每一個 dependent，閱讀 source file 改了什麼——它的 `git diff`——以及這個 dependent 引用它的每一處。
   - dependent 仍然成立時，重新記錄 source file：`{python} {skillGroups.common}/scripts/depends_on.py record "<dependent>" --target "<link>"`，並在 dependent 所在的 workspace 有這個設定檔時加上 `--config config.yaml`。
@@ -583,7 +588,7 @@ run step 7
   說明什麼都沒有 commit：由使用者在各個 workspace 中 commit 這些修改。
 
 - 以 step saver 存 `step_7.yaml`，並加上 `--last`，因為這是最後一個 step：略過本 step 時，`skipped` 與原因；否則 `answer`，使用者的回答；取代之後再加上 `replaced`，draft tool 印出的那幾行；`dependents`，每一個 dependent 與它的連結、是否重新記錄；以及 `checks`，每一項檢查與它的結果。
-  step saver 會把這個 step 加進 run record，並寫入 `result: completed`。
-  - 範例：`{python} {skillGroups.common}/skills/asd-ste/scripts/save_step.py --run "{yymmdd}.{N}" --step 7 --title "Replace the Source" --model "<model>" --begin "<begin>" --last --set answer=pass --json replaced='[]' --json dependents='[]' --json checks='[]'`
+  step saver 會更新 run record，並寫入 `result: completed`。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 7 --last --set answer=pass --json replaced='[]' --json dependents='[]' --json checks='[]'`
 
 - 最後以可點擊的 Markdown 連結列出 source file 的路徑、它的 TW twin 的路徑，以及 run record 的路徑。

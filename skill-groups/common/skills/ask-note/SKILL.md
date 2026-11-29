@@ -17,14 +17,14 @@ Each skill uses these terms with the same definition.
 
 - **Run Number** - the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Run record** - the file that records the time and the model of each step of one run.
+- **Run record** - the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
 
 The terms that only this skill uses.
 
-- **Notes Dir** - the one directory of the vault this run reads, `{wikiDir}\{notesDir}\`.
+- **Notes Dir** - the one directory of the vault this run reads, `{llmWikiDir}\{notesDir}\`.
   Parsed from the prompt; `write-note` when the prompt names none.
   Nothing outside it is read.
 - **Question** - the natural-language question the run answers.
@@ -47,13 +47,14 @@ The values that this skill uses in a run.
 The inputs and tools, which the run reads or runs:
 
 - **Workspace configuration** - the [config.yaml](config.yaml) at the root of the workspace.
-- **Notes Dir** - `{wikiDir}\{notesDir}\`, where `wikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line, defaulting to `write-note`.
+- **Notes Dir** - `{llmWikiDir}\{notesDir}\`, where `llmWikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line, defaulting to `write-note`.
   Never hardcode the vault root.
 - **Scripts** - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`.
 
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** - `database\skill-runs\ask-note\{yymmdd}.{N}.yaml`.
+- **Step saver** - `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -71,8 +72,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   A statement no row supports must be cut or rewritten until a row supports it.
 - **The Evidence Table is the last thing the run displays, except the link to the run record.**
   Nothing else follows it.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
-- A run that stops before Step 4 writes `result: stopped` and `stopped_at` - the step that did not complete, for example `step_2` - into its run record.
+- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the path of the run record.**
   Show the path only, never its contents, as a clickable Markdown link - never as inline code or plain text.
   Its link target starts at the workspace and uses the forward slash: `[{yymmdd}.{N}.yaml](database/skill-runs/ask-note/{yymmdd}.{N}.yaml)`.
@@ -115,37 +115,37 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`wikiDir`**: the vault root - the **Notes Dir** is a directory directly under it.
-  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
-    It is the name of the Obsidian vault, and the `obsidian://` links in Step 4 use it.
+  - **`llmWikiDir`**: the root of the shared LLM wiki, which many workspaces write into - the **Notes Dir** is a directory directly under it, and it holds the notes of every workspace.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\ask-note\`.
-  - Replace each `{python}`, `{wikiDir}`, `{vaultName}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+  - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
+  - If `llmWikiDir` is not in `config.yaml`, stop.
+    Tell the user that this skill reads the shared LLM wiki: set `llmWikiDir` in `config.local.yaml` to that vault, and run `gen_config.py`.
 
-- Save the canonical skill invocation, for the `prompt` field of the run record.
+- Save the canonical skill invocation, for the `prompts` of the run record.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill ask-note --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Before you run the workflow, make sure that the script that follows is there.
   - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
-  - **Notes Dir**: the line after the command, *only when* it names an existing directory under `{wikiDir}`.
+  - **Notes Dir**: the line after the command, *only when* it names an existing directory under `{llmWikiDir}`.
     Otherwise there is no such line - the notes directory is `write-note` and that line is part of the **Question**.
     Resolve this by testing the path, never by guessing from the wording.
   - **Question**: everything after the command that is not the **Notes Dir** line, joined into one question.
 
 - Verify the resolved **Notes Dir** exists and report how many `.md` files it holds.
-  If it does not exist, stop and list the directories that are directly under `{wikiDir}` so the user can pick one.
+  If it does not exist, stop and list the directories that are directly under `{llmWikiDir}` so the user can pick one.
 
 - If the **Question** is empty, ask the user for it.
 
 - Display the resolved **Notes Dir**, its `.md` count, and the **Question**.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 1 - Derive the Search Terms
@@ -165,13 +165,13 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Display the **Search Terms**, grouped by what each is standing in for, so the user can add one before the scan.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Scan the notes for the Search Terms
 
 - Run the script `search_notes.py` with the **Notes Dir** and the **Search Terms**.
-  - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{wikiDir}/write-note" --terms X750 passed succeeded buildId`
+  - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{llmWikiDir}/write-note" --terms X750 passed succeeded buildId`
 
 - The script:
   1. Reads every `*.md` directly in the **Notes Dir** (non-recursive).
@@ -189,7 +189,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - If there are no **Hits** at all, return to Step 1 once with broader **Search Terms** and scan again before concluding the notes do not answer the **Question**.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 3 - Read the Hits and answer the Question
@@ -212,14 +212,14 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Display the answer and the **Coverage** line.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 4 - Display the Evidence Table
 
 - Display a final section holding the **Evidence Table**, one row per **Surviving Hit**, newest note first, with columns:
-  - **Note** - the note's basename without `.md`, rendered as a clickable `obsidian://open?vault={vaultName}&file={notesDir}/<basename>.md` link.
-    The vault is outside the workspace, so a workspace-relative target cannot resolve to it.
+  - **Note** - the note's basename without `.md`, as the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "{llmWikiDir}/{notesDir}/<basename>.md" --md --text <basename>` prints; show any warning the script writes.
+    If the script exits 1, show the path of the file as plain text instead, and after the output tell the user one time that `{llmWikiDir}` is not in an Obsidian vault: copy `templates/forge/obsidian/` of the `common` skill group into it as `.obsidian/`, and open it in Obsidian one time.
   - **Section** - `<number>. <heading>`, or `(header)` for **Section** 0.
   - **Lines** - the **Hit**'s `startLine`-`endLine` from Step 2.
   - **Date** - the note's date from Step 2.
@@ -231,7 +231,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - If any **Search Term** matched nothing in Step 2, restate that here in one line - it bounds what this answer could have found.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step.
+- Update the run record with the **step saver**, with `--last`, because it is the last step.
 
 - This table is the last thing the run displays, except the link to the run record.
   Nothing else follows it.

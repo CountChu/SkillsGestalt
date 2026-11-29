@@ -109,7 +109,9 @@ RSDC 第 2 章的第一項叫 Terms，寫出後面各項會用到的名詞；ski
 - 建立
   - 建立：決定把 RSDC 的 Terms 改名為 Terminology，換成 261016，工具只認新名稱。
 - 做完
-  - 做完：RSDC-Standard 的 `check_ste.py --ste` PASS，只有原本的 4 個被動句警告；兩份範本的 `check_rsdc.py --standard` 都是 8 項 PASS，記的標準版本是 261016。InvCov 與 StopPriceChecker 的 `check_rsdc.py --rsdc` 與中英對照都 PASS，「Terminology 定義的名詞在中文版都有用到」照樣在檢查；chinese 的 `scan_md.py` 在 InvCov-RSDC 的 Terminology 一節讀到 8 個 glossary term。改到的中英對照 `check_parity.py` 都是 0 failure、警告和之前相同，`diff_md.py --verify` 都 PASS；重記的 20 份 `depends_on.py check` 都是 UNCHANGED。
+  - 做完：RSDC-Standard 的 `check_ste.py --ste` PASS，只有原本的 4 個被動句警告；兩份範本的 `check_rsdc.py --standard` 都是 8 項 PASS，記的標準版本是 261016。
+    InvCov 與 StopPriceChecker 的 `check_rsdc.py --rsdc` 與中英對照都 PASS，「Terminology 定義的名詞在中文版都有用到」照樣在檢查；chinese 的 `scan_md.py` 在 InvCov-RSDC 的 Terminology 一節讀到 8 個 glossary term。
+    改到的中英對照 `check_parity.py` 都是 0 failure、警告和之前相同，`diff_md.py --verify` 都 PASS；重記的 20 份 `depends_on.py check` 都是 UNCHANGED。
 
 #### 當天成果
 

@@ -9,7 +9,7 @@ Each skill uses these terms with the same definition.
 
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
@@ -57,6 +57,7 @@ The inputs and tools, which the run reads or runs:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-md-deps\{yymmdd}.{N}.yaml`.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **Target files** — the paths that the prompt gives, and the `<name>-tw.md` beside each.
 
 # MUST FOLLOW
@@ -66,11 +67,12 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   It keeps no step file for a step to read back, and a whole run costs one scan.
 - **This skill produces neither an MD report nor a step file.**
   Its product is the report in the conversation; besides its **run record**, the only files it changes are target files, in Step 3 alone — and a TW twin, only through the `chinese` skill, which Step 3 runs for a twin suggestion the user names.
+  `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
 - **Change no file but the run record before the user names the suggestions to apply.**
   The report is what a run is for; a fix made unasked hides the finding it fixes.
 - **Never suggest a record the run has not earned.**
   A `record` is suggested only for a dependency whose document has been read where it changed, and the target file found to still hold; a record made to silence a verdict vouches for a file nobody checked.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number and the run record of a run.
+- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the path of the run record** — at the end of Step 2, and again at the end of Step 3 when it runs.
   Show only the path, as a Markdown link whose target starts at the workspace and uses the forward slash — not as inline code or plain text: `[{yymmdd}.{N}.yaml](database/skill-runs/check-md-deps/{yymmdd}.{N}.yaml)`.
 
@@ -115,7 +117,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     The directory of this skill is `{skillGroups.common}\skills\check-md-deps\`, and the **Dependency Checker** is in `{skillGroups.common}\scripts\`.
   - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
-  - Without a `config.yaml`, take `{skillGroups.common}` to be the directory two levels above this skill's own — the one that holds `skills\` — and run without `--config`: a dependency whose link names a value of `config.yaml`, such as `{wikiDir}`, then shows as `UNRESOLVED`, and a `[[Name]]` link to a note outside the target file's vault — the RSDC standard, for a document written in another workspace — shows as `MISSING`; the report says why.
+  - Without a `config.yaml`, take `{skillGroups.common}` to be the directory two levels above this skill's own — the one that holds `skills\` — and run without `--config`: a dependency whose link names a value of `config.yaml`, such as `{llmWikiDir}`, then shows as `UNRESOLVED`, and a `[[Name]]` link to a note outside the target file's vault — the RSDC standard, for a document written in another workspace — shows as `MISSING`; the report says why.
 
 - Check the **Dependency Scanner** and the **Dependency Checker** exist before running the workflow.
   Without the **Twin Differ**, every TW twin shows as `UNCHECKED`.
@@ -128,8 +130,8 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Display the target paths.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with the canonical skill invocation as its `prompt`.
-  Add this step to the run record.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-md-deps --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+  Update the run record with the **step saver**.
 
 
 ## Step 1 - Scan the Dependencies
@@ -151,7 +153,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Display, for each target file, its dependencies with their verdicts, its count of format problems, and its twin verdict when it has a TW twin.
 
-- Add this step to the run record.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Write the Suggestions
@@ -176,7 +178,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - End the report by saying that no file has been changed, and that the user names the suggestions to apply by their numbers.
 
-- Add this step to the run record, and write `result: completed`: the report is what a run is for, and a run whose user names no suggestion ends here.
+- Update the run record with the **step saver**, with `--last`: the report is what a run is for, and a run whose user names no suggestion ends here.
 
 
 ## Step 3 - Apply the Named Suggestions
@@ -198,4 +200,4 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Report each named suggestion as done, with the verdicts the scan now gives, and say which suggestions remain unapplied.
 
-- Add this step to the run record, and write `result: completed` again, because it is the last step.
+- Update the run record with the **step saver**, with `--last` again, because it is the last step.

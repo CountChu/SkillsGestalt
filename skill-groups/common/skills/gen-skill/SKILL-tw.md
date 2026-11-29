@@ -1,7 +1,7 @@
 ---
 name: gen-skill
 description: >-
-  以 SKILL 與 README 兩份 template 建立一個新的 skill——從 prompt 解析 skill 名稱與描述，詢問 skill 產出哪些輸出、使用哪一個 Working Dir、是否要繁體中文 twin，把 SKILL template 複製進使用者確認的 skillGroups 根目錄，以它從 prompt 上方的對話推出的 workflow 取代每一個 placeholder，並為該 workflow 提到的每一個 script 或 reference 建立 stub。接著以 README template 寫出該 skill 的 README.md——它的 Dataflow、每個 step 的 Purpose、每個 step 用到的檔案、哪些檔案要一起改，以及它的 header quote 宣告的檔案，這些檔案的指紋由 depends_on.py 記錄。同名的 skill 只在使用者答應後才覆寫。使用者要了 twin 時，由 chinese skill 寫出 SKILL-tw.md 與 README-tw.md，它可能在 keep-English list 加入一個 term，並在使用者同意後 commit 這兩份 twin。最後，gen_config.py 把這個 skill 加進 AGENTS.md 的 skill 表。每次執行都會寫出它的 run record。
+  以 SKILL 與 README 兩份 template 建立一個新的 skill——從 prompt 解析 skill 名稱與描述，詢問 skill 產出哪些輸出、使用哪一個 Working Dir、是否要繁體中文 twin，把 SKILL template 複製進使用者確認的 skillGroups 根目錄，以它從 prompt 上方的對話推出的 workflow 取代每一個 placeholder，並為該 workflow 提到的每一個 script 或 reference 建立 stub。接著以 README template 寫出該 skill 的 README.md——它的 Dataflow、每個 step 的 Purpose、每個 step 用到的檔案、哪些檔案要一起改，以及它的 header quote 宣告的檔案，這些檔案的指紋由 depends_on.py 記錄。同名的 skill 只在使用者答應後才覆寫。使用者要了 twin 時，由 chinese skill 寫出 SKILL-tw.md 與 README-tw.md，它可能在 keep-English list 加入一個 term，並在使用者同意後 commit 這兩份 twin。最後，locate.py 確認 agent 找得到新 skill。每次執行都會寫出它的 run record。
 ---
 
 本文件為 [SKILL.md](skill-groups/common/skills/gen-skill/SKILL.md) 的繁體中文版。
@@ -20,8 +20,9 @@ description: >-
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`，一次執行每個 step 的時間與模型。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
+- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`，一次執行的 prompt、AI model、時間與結果。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
   它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
@@ -38,7 +39,7 @@ description: >-
 - **new skill directory** — 本 skill 建立並填寫的那個目錄：新 skill 的 `SKILL.md`、它的 `README.md`，以及旁邊的任何輔助檔。
 - **TW twins** — Step 6 請 `chinese` skill 寫在所產生之 `SKILL.md` 與 `README.md` 旁邊的 `SKILL-tw.md` 與 `README-tw.md`。
 - **Dependency Checker** — 共用的 `depends_on.py`：它讀取一個檔案的 header quote，為其宣告的檔案計算指紋，並記錄每一項的日期與指紋。
-- **Config generator** — 共用的 `gen_config.py`：它從 `config.shared.yaml` 與 `config.local.yaml` 重新產生 `config.yaml`，再產生 `AGENTS.md`，其中的 skill 表列出 `skillGroups` 各根目錄下的每一個 skill。
+- **Locator** — 共用的 `locate.py`：它從名稱，在 `skillGroups` 的各個 skill group 裡找出 skill 的 `SKILL.md`，就像 agent 找 skill 一樣。
 - **stub** — Step 4 為新 skill 某個 step 提到的 script 或參考檔寫出的檔案，讓這份檔案在有人寫好它之前就已經存在。
   script 的 stub 以一段註解開頭，寫出執行它的 step，以及那個 step 說它做什麼，然後以一個錯誤結束，說明這個 script 還沒寫。
   參考檔的 stub 有一個標題，以及一行說明：哪個 step 讀它，那個 step 又從它讀什麼。
@@ -53,7 +54,7 @@ description: >-
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`。
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`。
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`。
-- **Config generator** — `{skillGroups.common}\scripts\gen_config.py`。
+- **Locator** — `{skillGroups.common}\scripts\locate.py`。
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`。
 - **Types of data** — `{skillGroups.common}\references\data-types.md`。
 - **skill-writing rules** — `{skillGroups.common}\rules\skill-writing.md`。
@@ -65,7 +66,6 @@ description: >-
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`。
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`，其中 `<group>` 是 Step 0 選定的 **Skill group**。
 - **TW twins** — `SKILL-tw.md` 與 `README-tw.md`，位於 **new skill directory** 之中。
-- **Workspace instructions** — workspace 根目錄的 [AGENTS.md](AGENTS.md)。
 
 # MUST FOLLOW
 
@@ -75,9 +75,9 @@ description: >-
   絕不替它發明一個 step 選擇子。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它的產物是 **new skill directory**：Step 2 複製、Step 3 填寫的那份 `SKILL.md`、Step 4 在 `scripts\` 或 `references\` 建立的任何 **stub**、Step 5 寫出的 `README.md`，以及使用者在 Step 1 要求時的 **TW twins**。
-  除此之外，每一次執行都寫出自己的 **Run record**，**Config generator** 也會重新寫出 **Workspace instructions**。
-- 依 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) 處理一次執行的 Run Number、run record 與 Working Dir。
-  Step 0 寫出 run record 之後才停下的執行，依它所說，在其中寫入 `result: stopped` 與 `stopped_at`；在那之前就停下的執行什麼都不寫，只告訴使用者停在哪裡。
+  除此之外，每一次執行都寫出自己的 **Run record**。
+- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示這個路徑，不要顯示它的內容。
   把這個路徑寫成點一下就能開啟的 Markdown 連結。
@@ -91,11 +91,10 @@ description: >-
 - **新 skill 的 `SKILL.md` 與 `README.md` 不帶 template 的任何 STE 標記。**
   以 ASD-STE100 Simplified Technical English 寫成的 template，在 header quote 宣告 `[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]`，並有一段 header note，說明它是 STE 檔並列出它的技術用字。
   Step 2 與 Step 5 從複製來的檔案拿掉這兩行 header quote 與整段 header note：本 skill 寫進新檔案的內容從不經過 STE 檢查，留著這些標記，就等於宣稱做過一次沒有人做過的檢查。
+  Step 7 會再讀一次這四個新檔，刪掉留下的標記。
 - **絕不手寫 header quote 中的日期或指紋。**
   **Dependency Checker** 會在 Step 5 寫入它們，那時它所擔保的 `README.md` 已經寫好；手打的指紋，擔保的是一次沒有人做過的閱讀。
-- **絕不手寫 TW twins。**
-  Step 6 委派給 `chinese` skill，而該 skill 的 parity check 才是證明每一份 twin 保住了其來源檔之 headings、fences、tables、links 與 placeholders 的依據。
-  在這裡寫出來的 twin 會跳過那道檢查。
+- **絕不手寫 TW twins：Step 6 把它們委派給 `chinese` skill，而 `hooks.md` 的規則 13 會擋下不是 chinese 寫的 twin。**
 
 # Prompt Examples
 
@@ -126,7 +125,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 找出 `{python}`，也就是 workspace 根目錄的 `.venv` 裡的 Python。
   macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
-  後面 step 的每個 script 都以 `{python}` 執行：**Dependency Checker** 與 **Config generator** 需要 `PyYAML`。
+  後面 step 的每個 script 都以 `{python}` 執行：**Dependency Checker** 與 **Locator** 需要 `PyYAML`。
   每個指令都在新的 shell 裡執行，新的 shell 不會沿用另一個指令啟動的 `.venv`。
   workspace 沒有 `.venv` 時，停下來。
   請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
@@ -145,7 +144,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{skillGroups.common}\references\DFD.md`——Step 5 畫 Dataflow 所依的畫法。
   - `{skillGroups.common}\references\data-types.md`——Step 5 給 Dataflow 各項資料的種類。
   - `{skillGroups.common}\rules\skill-writing.md`——Step 3 與 Step 5 寫作所依的規則。
-  - **Dependency Checker** 與 **Config generator**。
+  - **Dependency Checker** 與 **Locator**。
 
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   依下列方式解析：
@@ -166,22 +165,22 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
     `{skillGroups.common}` 在 workspace 之外時，像在 Forge 裡那樣，改為提議一個根目錄在 workspace 裡的群組；只有使用者指名 `common` 時才用它：那時它的根目錄在另一個 repository 裡。
     絕不提議 `external`——那個根目錄保留給匯入的第三方 skill。
     請使用者確認這個群組，或說出另一個鍵。
-    若該群組不是 `skillGroups` 的鍵，就停下來：請使用者把它加進 `config.shared.yaml`（每一台電腦都用）或 `config.local.yaml`（只有這一台），再執行 **Config generator**，由它從這兩份檔案產生 `config.yaml`。
+    若該群組不是 `skillGroups` 的鍵，就停下來：請使用者把它加進 `config.shared.yaml`（每一台電腦都用）或 `config.local.yaml`（只有這一台），再執行 `{skillGroups.common}/scripts/gen_config.py`，由它從這兩份檔案產生 `config.yaml`。
   - **Workflow steps**：從 prompt 上方的對話脈絡推斷。
 
 - 檢查是否已有同名 skill 存在於任一 `skillGroups` 根目錄下（`{skillGroups[<group>]}\skills\<skill-name>\`）。
   若已存在，警告使用者並詢問是否覆寫。
 
-- 保留 canonical skill invocation，作為 run record 的 `prompt`。
+- 保留 canonical skill invocation，放進 run record 的 `prompts`。
 
-- 依 run-data-rules.md 所說取得 Run Number，並寫出這次執行的 run record。
-  把這個 step 加進 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+  以 **step saver** 更新 run record。
 
 
 ## Step 1 - Ask which output files the skill produces
 
 - 詢問使用者新 skill 產出下列哪些，並接受 `both`、`md`、`steps` 或 `none`：
-  - 位於 `{wikiDir}\<skill-name>\` 之下的一份 **MD report**。
+  - 位於 `{reportDir}\<skill-name>\` 之下的一份 **MD report**。
   - 位於它的 **Working Dir** 裡的 **step 檔**。
   每個 skill 都寫一份 **run record**，所以不必問。
 
@@ -200,14 +199,14 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   預設為 `no`——多一份 twin，日後每一次修改要動的範圍就加倍，因為任一份改了某節，另一份必須在同一次執行中一起改。
   這一題和輸出一起在這裡問，因為答案也決定 `README.md` 的內容：有 twin 的 skill 會把它們列在要一起改的檔案中，並宣告它所依賴的 `chinese` skill。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Copy the SKILL template
 
 - 把 **SKILL template** 複製到 **new skill directory** 的 `SKILL.md`，從複本拿掉 MUST FOLLOW 指明的 STE 標記，並顯示目的路徑。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Build SKILL.md
@@ -248,7 +247,8 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - Step 1 說沒有 MD report 時移除 report-md-rules 那一行，並讓顯示路徑那一行只顯示 run record。
   - 在資料檔那一行寫出一次執行的每一份資料檔；該 skill 不寫資料檔時移除那一行。
   - 沒有 Working Dir → 移除「每份檔案只有一個寫入者」那一項和緊接在後、說明其原因的那一項——沒有 Working Dir，它們就什麼也規範不到。
-  - 每個 skill 都保留 run-data-rules 那一行與顯示路徑那一行，因為每個 skill 都寫 run record。
+  - 每個 skill 都保留 step saver 那一行與顯示路徑那一行，因為每個 skill 都寫 run record；run-data-rules 那一行只在有 Working Dir 的 skill 保留。
+    step saver 那一行之後，不要加 save_step.md 已經寫了的條文，例如 `result: stopped`、`stopped_at` 或系統時鐘：`lint_skill.py` rule 14 會讓它 FAIL。
 
 - 在 CONFIGURATION 之後，把這個目錄稱為 Working Dir，絕不稱為 Temp Dir 或 Checkpoint Dir；其中的檔案寫成 Working Dir 中的 `step_3.yaml`，而不寫完整路徑。
 
@@ -258,7 +258,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 編輯 Step 0 - Warmup：
   - 若該 skill 沒有任何 step 執行 script，移除 `{python}` 那一條。
-  - 在 `config.yaml` 那一條中，只保留該 skill 實際需要的鍵（Step 1 說沒有 MD report 時就拿掉 `wikiDir` 與 `vaultName`）。
+  - 在 `config.yaml` 那一條中，只保留該 skill 實際需要的鍵（Step 1 說沒有 MD report 時就拿掉 `reportDir`）。
   - 若該 skill 不呼叫 Azure DevOps，移除 `ADO_PAT` 的解析與驗證兩條。
   - 移除 scripts／files 檢查區段，或以該 skill 的 script 取代 `{SCRIPT_PATH_1}`。
   - 把 `{INPUT_1}` / `{INPUT_2}` 換成該 skill 從其 prompt 解析的輸入；該 skill 保留 `run step N` 時，把這個選擇子也加進去。
@@ -272,7 +272,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   那些區段中的固定句子，只在對新 step 成立時才保留，不成立就改寫。
   只有在該 skill 產出 step 檔時才保留一個 step 的 `Save step_N.yaml` 那一行，只有在該 step 為 MD report 加一節時才保留它的 `Save the MD report file` 那一行；step 的 script 自己寫 step 檔時，在那一行的位置寫明這件事。
   第一個保留 `Save the MD report file` 那一行的 step，依 report-md-rules.md 建立 MD report 與它的表頭；在那個 step 裡寫明這一點。
-  保留每一個 `Add this step to the run record` 那一行。
+  保留每一行以 step saver 更新 run record 的句子。
 
 - 不要留下任何 **placeholder**——收尾前先掃過檔案，找出每一個 **placeholder**，不論在不在反引號裡。
   把 template 留下的每一個都取代掉。
@@ -280,7 +280,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 顯示產生出來的 SKILL.md 內容，並逐一列出掃描留下的 token 和它的行號。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 4 - Create the stubs
@@ -289,7 +289,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 若 Step 3 寫出的任何 step 需要參考檔，就在 **new skill directory** 的 `references\` 之下為它建立一個 **stub**。
 - 顯示已建立的檔案清單。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 5 - Build README.md
@@ -313,6 +313,10 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
     `config.yaml`、prompt 指名的輸入與 `.venv` 的 Python 不加行：它們的變更，不是 skill 必須跟著改的變更。
 
 - 沒有 **TW twins** 時，從複本中刪掉每一處提到 twin 的地方：fenced block 的樹中的 twin 那幾行、md-style 那一行的 `--twin` 說明、`check_parity.py` 那項檢查，以及其他每一處 `SKILL-tw.md` 或 `README-tw.md` 的名稱。
+
+- **Overview**：把 `{WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}` 換成一段短文：這個 skill 做什麼、何時用。
+  step 表每個 step 一列，名稱與它的標題完全相同，寫出這個 step 做什麼，以及它讀與寫的資料的名稱，與 Files Each Step Uses 的樹所列的相同。
+  列出 **new skill directory** 中各 step 用到的 script 與 reference，每個用一行說明它的用途；沒有就拿掉這個清單。
 
 - **Dataflow**：重畫 template 的圖，讓它畫的是新的 skill，而不是 template 的範例，畫法依 [DFD.md]({skillGroups.common}/references/DFD.md)，每項資料的種類依 [data-types.md]({skillGroups.common}/references/data-types.md)：每個 step 都是一個圓角方框，名稱與它的標題完全相同；每個 step 讀取的每一份輸入與寫出的每一個 record——prompt、`config.yaml`、讀取的每一份文件、Working Dir 中的每一份資料檔，以及每個 step 自己的 step 檔與在 MD report 中的那一節。
   也要畫出 step 只檢查在不在的每一份輸入，例如 prompt 指名的檔案，前提是沒有它時 step 會停下或改走別條路；Step 0 檢查的 skill 自己的 script 與 reference 不算這種輸入。
@@ -342,7 +346,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 以可點擊的 Markdown 連結顯示 `README.md` 的路徑。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 6 - Create the TW twins
@@ -356,17 +360,21 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 以可點擊的 Markdown 連結顯示 **TW twins** 的路徑。
 
-- 把這個 step 加進 run record。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 7 - Register the new skill
 
-- 在 workspace 根目錄執行 **Config generator**，讓 **Workspace instructions** 裡的 skill 表列出新 skill：agent 是在那張表裡找到 workspace 的 skill。
-  - 範例：`{python} {skillGroups.common}/scripts/gen_config.py`
-  - 若它以錯誤結束，就顯示它的輸出，然後停下來：**new skill directory** 已經完整，只是那張表還沒列出新 skill。
+- 在 workspace 根目錄以新 skill 的名稱執行 **Locator**：agent 就是用它找到 workspace 的 skill。
+  - 範例：`{python} {skillGroups.common}/scripts/locate.py check-stop-price`
+  - 若它印的不是 `skill <Skill group> <path of the new SKILL.md>`，就顯示它的輸出，然後停下來：**new skill directory** 已經完整，但 agent 找不到它，例如 **Skill group** 之前的某個 skill group 有同名的 skill。
 
-- 顯示那張表中 **Skill group** 的那一列，它現在列出了新 skill。
+- 顯示它印出的那一行。
 
-- 把這個 step 加進 run record，並寫入 `result: completed`，因為這是最後一個 step。
+- 讀新的 `SKILL.md`、`README.md` 與 **TW twins** 的開頭：標題與它下面第一個標題之間的行。
+  它們都不可以有 `[[ASD-STE100_ISSUE9.pdf]]`、`[[ste-custom]]`，或說這個檔以 STE 寫成的 header note，例如 `> This file is in ASD-STE100` 或 `> 本檔案以 ASD-STE100`。
+  - 某個檔有的話，刪掉那些行，顯示那個檔與刪掉的行，再讀一次它的開頭。
+
+- 以 **step saver** 更新 run record，加上 `--last`，因為這是最後一個 step。
 
 - 以可點擊的 Markdown 連結顯示 run record 的路徑作為結尾。

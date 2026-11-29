@@ -4,7 +4,7 @@
 - 完成——4 個問題都照使用者的決定修好了，兩份 STE 檔與兩份中文版的檢查都通過。
 
 **Goal**：
-- 修好 [[Task 115]] 的沙盒測試看到的 forge-setup.md 的 4 個問題（表 1），照使用者的決定改 forge-setup.md、config-forge-tmp.yaml 與 glossary.md。
+- 修好 [[Task 115]] 的沙盒測試看到的 forge-setup.md 的 4 個問題（表 2），照使用者的決定改 forge-setup.md、config-forge-tmp.yaml 與 glossary.md。
   - 兩份 STE 檔以 `check_ste.py --ste` 檢查，中文版以 chinese skill 更新。
   - CHANGES.md 加一筆。
 
@@ -23,16 +23,16 @@
 ## 1. 背景
 
 [[Task 115]] 2026-11-15 的沙盒測試，由 subagent 照 [forge-setup.md](../skill-groups/common/references/forge-setup.md) 的 step 1 到 5，在 scratchpad 建一個最小的 Forge，再在裡面跑 gen-skill 與 check-skill。
-建的過程看到 forge-setup.md 的 4 個問題，見表 1；它們和 gen-skill 無關，所以另開本 task。
+建的過程看到 forge-setup.md 的 4 個問題，見表 2；它們和 gen-skill 無關，所以另開本 task。
 
 ## 2. 結論
 
-- 表 1 的 4 個問題都照表 2 修好了，每一項改了哪裡見表 3；詳情見第 3 章的「修改」。
+- 表 2 的 4 個問題都照表 3 修好了，每一項改了哪裡見表 1；詳情見第 3 章的「修改」。
 - forge-setup.md 與 glossary.md 的 `check_ste.py --ste` 都是 PASS；兩份中文版以 chinese 的 run 261115.32 與 261115.33 更新，`check_parity.py` 都是 0 failure。
 - CHANGES.md 加了一筆，告訴已經建好的 Forge 補 `.gitignore`，`wikiRootDir` 可以刪。
 - 沒有留下的問題。
 
-**表 3：修改**
+**表 1：修改**
 
 | # | 問題 | 修法 | 改的檔 |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@
 
 #### 提出時的狀態
 
-**表 1：沙盒測試看到的 forge-setup.md 問題**
+**表 2：沙盒測試看到的 forge-setup.md 問題**
 
 | # | 問題 | 事實 |
 | --- | --- | --- |
@@ -66,21 +66,21 @@
 
 #### 使用者的決定
 
-- 開始修改之前，分兩輪問了使用者 7 個問題，每一題都選建議的做法，見表 2。
+- 開始修改之前，分兩輪問了使用者 7 個問題，每一題都選建議的做法，見表 3。
 
-**表 2：使用者的決定**
+**表 3：使用者的決定**
 
 | # | 問題 | 決定 |
 | --- | --- | --- |
-| 1 | 表 1 第 1 項 | 改檢查的寫法：`workBranches` 的那一項是這個 clone 的 work branch，不再是 `{WORK_BRANCH}`；註解裡的不算 |
-| 2 | 表 1 第 2 項 | Step 2 加上 `checkpoints/`、`temp/`、`database/` 與 `handoff/` 四行，和 config 那兩行寫在一起 |
-| 3 | 表 1 第 3 項 | 拿掉：forge-setup.md 不再要它，config-forge-tmp.yaml 刪掉那一行；glossary.md 的 knowledge-base root 留著 term，只刪設定那一句 |
-| 4 | 表 1 第 4 項 | Step 1 加一句：不相鄰時連結仍然正確，只是很長 |
+| 1 | 表 2 第 1 項 | 改檢查的寫法：`workBranches` 的那一項是這個 clone 的 work branch，不再是 `{WORK_BRANCH}`；註解裡的不算 |
+| 2 | 表 2 第 2 項 | Step 2 加上 `checkpoints/`、`temp/`、`database/` 與 `handoff/` 四行，和 config 那兩行寫在一起 |
+| 3 | 表 2 第 3 項 | 拿掉：forge-setup.md 不再要它，config-forge-tmp.yaml 刪掉那一行；glossary.md 的 knowledge-base root 留著 term，只刪設定那一句 |
+| 4 | 表 2 第 4 項 | Step 1 加一句：不相鄰時連結仍然正確，只是很長 |
 | 5 | CHANGES.md | 告訴 Forge：確認 `.gitignore` 有這四行，沒有就補上；`wikiRootDir` 可以刪，留著也不會出錯 |
 
 #### 修改
 
-- 照表 2 改了 forge-setup.md、config-forge-tmp.yaml 與 glossary.md。
+- 照表 3 改了 forge-setup.md、config-forge-tmp.yaml 與 glossary.md。
 - forge-setup.md 第一次 STE 檢查沒過：Step 2 第一段變成 8 句，超過一段 6 句的上限，而且 comment 不在字典裡；把三個值併成一句、刪掉說明註解的那一句之後，verdict 是 PASS。
   檢查只看 `workBranches` 的那一項，所以不必另外說註解裡的不算。
 - glossary.md 的 verdict 是 PASS；setting 這個 technical word 的 WARN 在改之前就有。
@@ -97,7 +97,7 @@
 
 ## 4. 要做的
 
-- ✅ Step 1 - 照表 2 改 forge-setup.md、config-forge-tmp.yaml 與 glossary.md；兩份 STE 檔以 `check_ste.py --ste` 檢查，中文版以 chinese skill 更新。
+- ✅ Step 1 - 照表 3 改 forge-setup.md、config-forge-tmp.yaml 與 glossary.md；兩份 STE 檔以 `check_ste.py --ste` 檢查，中文版以 chinese skill 更新。
   2026-11-15 做完。
 - ✅ Step 2 - 在 CHANGES.md 加一筆。
   2026-11-15 做完。
@@ -120,9 +120,20 @@
 #### 當天摘要
 
 - 提出
-  - 提出：[[Task 115]] 的沙盒測試看到 forge-setup.md 的 4 個問題；使用者決定在同一個 session 處理，問了 7 個問題，決定見表 2。
+  - 提出：[[Task 115]] 的沙盒測試看到 forge-setup.md 的 4 個問題；使用者決定在同一個 session 處理，問了 7 個問題，決定見表 3。
 - 結案
-  - 結案：表 1 的 4 個問題都修好了，STE 與 parity 的檢查都通過，CHANGES.md 加了一筆；見第 2 章。
+  - 結案：表 2 的 4 個問題都修好了，STE 與 parity 的檢查都通過，CHANGES.md 加了一筆；見第 2 章。
+
+#### 當天成果
+
+- 狀態：完成——4 個問題都照使用者的決定修好了，兩份 STE 檔與兩份中文版的檢查都通過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
 
 #### 當天成果
 

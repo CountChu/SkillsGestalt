@@ -54,7 +54,7 @@ technical term 和 technical word 只差一個字，中文的「技術詞」和�
 
 ### 收集的資料
 
-**已決定（2026-10-14）**
+**已決定**
 
 - **改兩個名稱**：
   - technical term 改稱 **term**，中文「術語」：清單的標題 Terms Kept in English 與表格的 Term 欄本來就這樣叫，文件在自己 glossary 定義的詞也叫 term；「術語」也是本 workspace 中文版裡 term 的慣用譯法。
@@ -189,6 +189,17 @@ chinese、write-note 與 write-topic 沒有 README.md：先讀 [skill-writing.md
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-14 建立，同日在建立它的 session 做完。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

@@ -1,7 +1,7 @@
 # Task 62.3 - 建立 InvestForge 的 task 與 chore
 
 **Status**：
-- 完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份規則檔寫進 `Task N @ <workspace>`；使用者看過。
+- 完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份 rule doc 寫進 `Task N @ <workspace>`；使用者看過。
 
 **Goal**：
 - 在 InvestForge 建好放 task 的地方，讓搬過去的 task 有地方放。
@@ -66,7 +66,7 @@
 - Tasks 一節放在 InvestForge 的 CLAUDE.md 的「繁體中文 twins」之後、「Python environment」之前。
 - 提到別的 workspace 的 task 時，寫成純文字 `Task N @ <workspace>`，例如 `Task 62 @ SkillsGestalt`，不加連結；這個寫法也寫進 task-rules.md 與 chore-rules.md 的 Links 一節，chore 是 `Chore N @ <workspace>`。
 - InvestForge 的 Task 1 在 `tasks/`、摘要表與 Tasks 一節建好時就完成。
-- 驗證只檢查內容：讀 InvestForge 的 CLAUDE.md，代換 `{skillGroups.common}` 之後規則檔存在，指令在 InvestForge 的根目錄跑得通。
+- 驗證只檢查內容：讀 InvestForge 的 CLAUDE.md，代換 `{skillGroups.common}` 之後 rule doc 存在，指令在 InvestForge 的根目錄跑得通。
 
 #### 結果
 
@@ -86,7 +86,7 @@
 
 ## 4. 要做的
 
-- ✅ Step 1 - 建 InvestForge 的 `tasks/` 與 `dashboard/task-summary.md`：開頭說明、表頭與圖例，照 [[Task 62.1]] 的規則檔；`tasks/` 裡是 Task 1。
+- ✅ Step 1 - 建 InvestForge 的 `tasks/` 與 `dashboard/task-summary.md`：開頭說明、表頭與圖例，照 [[Task 62.1]] 的 rule doc；`tasks/` 裡是 Task 1。
 - ✅ Step 2 - InvestForge 根目錄的 CLAUDE.md 加上 `## Tasks` 一節，用英文：照 task-rules.md 做，並寫出檢查指令。
   `tasks/` 裡不放 CLAUDE.md，和這裡一樣。
 - ✅ Step 3 - `dashboard/task-summary.md` 的開頭註明 commit 前綴的編號屬於哪一個 workspace。
@@ -113,14 +113,25 @@
 - 試跑檢查
   - 在 scratchpad 試過：兩支檢查遇到空的摘要表都 PASS。
 - 跟上 Task 62.1
-  - [[Task 62.1]] 決定根目錄的 CLAUDE.md 直接指向規則檔，所以 InvestForge 不建資料夾裡的 CLAUDE.md；第 3 章跟著改。
+  - [[Task 62.1]] 決定根目錄的 CLAUDE.md 直接指向 rule doc，所以 InvestForge 不建資料夾裡的 CLAUDE.md；第 3 章跟著改。
 - 開始
   - 開始：問了 10 個問題，見「已決定」。
 - 建 InvestForge 的 task
-  - 建好 InvestForge 的 `tasks/`、摘要表、Task 1 與 CLAUDE.md 的 Tasks 一節；兩份規則檔的 Links 一節寫進 `Task N @ <workspace>`。
+  - 建好 InvestForge 的 `tasks/`、摘要表、Task 1 與 CLAUDE.md 的 Tasks 一節；兩份 rule doc 的 Links 一節寫進 `Task N @ <workspace>`。
 - 結案
   - 使用者看過，同意 commit；本 task 完成。
 
 #### 當天成果
 
-- 狀態：完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份規則檔寫進 `Task N @ <workspace>`；使用者看過。
+- 狀態：完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份 rule doc 寫進 `Task N @ <workspace>`；使用者看過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，6 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 InvestForge 的 `tasks/`、摘要表與 Task 1、根目錄 CLAUDE.md 的 Tasks 一節都建好，兩份 rule doc 寫進 `Task N @ <workspace>`；使用者看過。

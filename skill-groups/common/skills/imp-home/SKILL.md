@@ -1,12 +1,12 @@
 ---
 name: imp-home
 description: >-
-  Carries a hub app through five commands in a target the prompt names. A hub is a Node
+  Carries a hub app through five commands in a named target. A hub is a Node
   server serving one page of buttons, one per link in its
   `app.config.json`. `setup` creates the target frame once, seeded from a
   hub the prompt names; `gen` writes the app from the design in the skill's references - an RSDC
   document and a wireframe, each with its 繁體中文 twin - and copies them and their C4 model into the target;
-  `update` changes the target's copy first and the code second; `test` serves the hub and reads it as a
+  `update` changes the target's copy first and the code second; `test` serves the hub, checks it and reads it as a
   reader would; `run` starts it and stops once it answers; both leave it running. `gen` and `update` never serve what they
   wrote, and `test` and `run` change nothing; off Windows, a `gen` or `update` that restructures code, or an `update`
   while the model lags, redraws it, leaving Structurizr local running. The first `update` closes `setup` and `gen` for good. An entry
@@ -28,9 +28,9 @@ Each skill uses these terms with the same definition.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
   Each step writes its outputs there.
   Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — the file that records the time and the model of each step of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
   The analysis of the efficiency of a skill uses it.
-- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
+- **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
   It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
@@ -41,30 +41,25 @@ The glossary owns each definition — a step uses the term rather than restating
 - **target** — the directory the prompt names on its second line, e.g. `artifacts/bios-home`, relative to the workspace root.
   It is where a hub lives, and from **setup** onward it is that hub's **source**, not a build product.
 - **command** — the word on the prompt's third line: **setup**, **gen**, **update**, **test** or **run**.
-  Exactly one per run, and it decides which steps execute.
-- **lifecycle** — the one-way order `setup` → `gen` → `update`, with **test** and **run** available at any point after there is code.
-- **lifecycle record** — `{target}\.imp-home.json`, carrying the **phase**, a `history` of every **command** run against this **target** with its timestamp, and `modelLags`, `true` while the **target model** lags the code.
+- **lifecycle** — the order `setup` → `gen` → `update` of the **commands** that change a **target**.
+- **lifecycle record** — `{target}\.imp-home.json`, carrying the **phase**, a `history` of each **command** that recorded itself, with its timestamp, and `modelLags`, `true` while the **target model** lags the code.
   It lives in the **target** rather than in a step file because the **lifecycle** spans sessions and a per-run file would forget it.
   The app never reads it.
 - **phase** — the last state-changing **command** the **lifecycle record** carries: `setup`, `gen` or `update`.
-- **setup** — the **command** that creates the **target frame** once.
-- **gen** — the **command** that writes the **target code** from the **seed documents** and then copies those documents into the **target**.
-  It runs as many times as it takes.
-- **update** — the **command** that changes an already-generated **target**: **target documents** first, **target code** second, as many times as it takes.
-- **test** — the **command** that serves the **target** and then reads it as a reader would, both halves.
-  It is for a reader who wants to know the hub is **right**, and it is the only **command** that inspects what was served.
+- **setup** — the **command** that creates the **target frame**.
+- **gen** — the **command** that produces the **target code**, the **target documents** and the **target model** of a **target**.
+- **update** — the **command** that changes an already-generated **target**.
+- **test** — the **command** that serves the **target**, checks it, and then reads it as a reader would.
 - **run** — the **command** that starts what is already in the **target**, confirms it answers, says where, and stops.
-  It is for a reader who wants to **use** the hub, so unlike **test** it checks nothing beyond the server being up and judges nothing at all.
 - **hub name** — which **seed entry** a **target** was seeded from.
 - **seed** — this skill's own `server\` and `references\`.
 - **seed documents** — the **seed**'s `references\Home-RSDC.md`, `Home-RSDC-tw.md`, `Wireframe.md` and `Wireframe-tw.md`.
-  `Home-RSDC.md` decides what a hub must **do**; `Wireframe.md` decides what its page must **contain**.
   Together they are what **gen** generates from.
 - **seed model** — the **seed**'s `references\c4\workspace.dsl` and its `views\`: the C4 model of the hub, which the c4 skill draws from `server\` and `Home-RSDC.md` embeds.
 - **seed entry** — the `homes.{hub name}` block of the **skill config**: the port, the title and the starting **link list**.
 - **skill config** — `config.yaml` at this skill's root, carrying `homes` and the **app registry**.
 - **app registry** — the `apps` key of the **skill config**: a **registry name** mapped to that app's `appDir`, the `skill` that owns it, and its default `label`, `href` and `note`.
-- **mount source** — a **registry name** on the prompt's `mounts:` line.
+- **mount source** — a name on the prompt's `mounts:` line, for the app that the hub is to mount.
 - **registry name** — the key of an **app registry** entry.
   A skill that assembles exactly one app is named by **itself**; a skill that assembles many — one per directory it is pointed at — has no single app dir to be named by, so each of its apps is named by **itself** instead.
   Which of the two a name is does not change how it resolves: both arrive at one reviewed entry.
@@ -77,13 +72,14 @@ The glossary owns each definition — a step uses the term rather than restating
 - **RSDC standard** — the chapter-responsibility rules `Home-RSDC.md` is written to: which question each of the four parts answers, and what each may not reach forward into.
 - **app config** — the `app.config.json` beside the **target**'s `server.js`: the configuration file that the hub reads.
 - **link entry** — one item of the **link list**: a `label`, an `href`, and an optional `note`.
-  Its order in the list is its order on the page.
+  The **target documents** say where the page shows it.
 - **link list** — the **app config**'s `links`.
 - **dead link** — a **link entry** that the page cannot navigate to; the **target documents** say which ones.
 - **mount** — a **link entry** carrying a `mount` field, which makes the hub serve that app itself instead of linking away to it.
-  Its `href` is then a path on the hub's own origin, from which the **target documents** derive its **mount prefix**.
+  Its `href` is then a path on the hub's own origin.
 - **mount prefix** — the path a **mount** answers under, which the **target documents** derive from its `href`.
 - **setup tool** — `setup_target.py`, this skill's own tool, which writes the **target frame**.
+- **Gate** — `gate.py`, this skill's own script, which stops a run in Step 0 when the **target** or the prompt breaks a rule of its rule doc, `gate.md`, and which the last step of each **command** runs again for the **seed**.
 
 # CONFIGURATION
 
@@ -98,7 +94,8 @@ The inputs and tools, which the run reads or runs:
 - **seed model** — `{skillGroups.common}\skills\imp-home\references\c4\workspace.dsl` and `views\` beside it.
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`, which draws a **target model** again, on macOS and Linux only, and needs the `structurizr` program, which the **RSDC Checker** also needs to read the **target model**.
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`, which with `--c4` compares the **target documents** with the **target model**.
-- **setup tool** — `{skillGroups.common}\skills\imp-home\setup_target.py`.
+- **setup tool** — `{skillGroups.common}\skills\imp-home\scripts\setup_target.py`.
+- **Gate** — `{skillGroups.common}\skills\imp-home\scripts\gate.py`.
 - **skill config** — `{skillGroups.common}\skills\imp-home\config.yaml`.
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
@@ -113,9 +110,10 @@ The working data of a run, which no person and no skill reads after the run:
 The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\imp-home\{yymmdd}.{N}.yaml`.
-- **MD report** — `{wikiDir}\imp-home\imp-home-{hub}-{command}-{yymmdd}.{N}.md`, carrying the **hub name**, the **command** and the Run Number, where `wikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) — never hardcode the wiki root.
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **MD report** — `{reportDir}\imp-home\imp-home-{hub}-{command}-{yymmdd}.{N}.md`, carrying the **hub name**, the **command** and the Run Number, where `reportDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) — never hardcode the report directory.
 - **target** — from the prompt's second line, relative to the workspace root.
-  It sits outside the wiki vault.
+  It sits outside the report directory.
 - **lifecycle record** — `{target}\.imp-home.json`.
 - **target documents** — `{target}\docs\`.
 - **target model** — `{target}\docs\c4\`.
@@ -129,20 +127,13 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **`gen` copies the documents it generated from, and the **seed model** they embed, into the target, in the same run.**
   Code without the design it came from is code nobody can check, and a design left only in the seed is one every later hub would silently share.
   If the copy did not happen, the **gen** did not finish.
-- **The lifecycle runs one way, and the first `update` closes the door behind it.**
-  Once the **lifecycle record** carries an `update`, the **commands** **setup** and **gen** are refused for that **target** for good.
-  A hub that has begun to diverge must not be regenerated back to the seed by a command that does not know what it is overwriting.
-  - **What that costs is worth naming.**
-    After the first **update** there is no regenerate-from-scratch path: every change, however small, is made against the **target**'s own files.
-    That is deliberate — regeneration is what **gen** was for, and it was available for exactly as long as the hub had nothing of its own to lose.
-- **`update` refuses documents older than the code.**
-  If a **gen** ran after the last change to the **target documents**, re-read them before changing anything: updating a design the code has already moved past writes the change into a document that was already wrong.
+- **The lifecycle runs one way, and the first `update` closes the door behind it: rule 1 of `gate.md`.**
+- **`update` re-reads documents older than the code: rule 2 of `gate.md`.**
 - **Every document is a pair, and both halves move together.**
   A section changed in `Home-RSDC.md` is changed in `Home-RSDC-tw.md` in the same run, under the same number; the wireframe pair carries the same rule.
-- **`setup` runs once per target.**
-  A **target** that already carries a **lifecycle record** is refused, naming the **phase** it is in and the **command** that follows it.
+  Step 3 checks `Home-RSDC.md` with `--tw` of the **RSDC Checker**, as rules 7 to 13 of `check_rsdc.md` tell, and the wireframe pair with `check_parity.py`.
+- **`setup` runs once per target: rule 1 of `gate.md`.**
 - **`test` and `run` change nothing.**
-  **test** starts what is there and then checks and reads it; **run** starts it and stops once it answers.
   Either one that finds a defect names it and stops; fixing it is a **gen** or an **update**, whichever the **phase** allows.
 - **`gen` and `update` do not serve what they wrote.**
   Writing and verifying are asked for separately, so an iteration is not charged the cost of a review nobody wanted yet.
@@ -153,8 +144,8 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
     Say so plainly rather than letting a clean-looking report imply otherwise.
 - **The setup tool belongs to `setup` alone.**
   No other **command** may invoke it.
-  It writes a **target frame** from the seed, so calling it later would revert whatever the **target** has become.
-- **The target owns its code and its design; the seed is only a starting point.**
+  It writes the **target frame** anew, so calling it later would revert whatever the **target** has become.
+- **The target owns its code and its design; the seed is only a starting point: rule 3 of `gate.md`.**
   No **command** after **setup** edits the **seed**, and two hubs are allowed to diverge — that is what makes them two hubs rather than one rendered twice.
   The cost is accepted: a later fix to the **seed documents** reaches no target already generated.
 - **Never hardcode a hub.**
@@ -165,9 +156,9 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   A run never works on two, and never falls back to "the only one" when the prompt named none — it asks.
 - **The hub name says what a target was seeded from, not what it is called.**
   **setup** takes it from the prompt and writes it into the **lifecycle record**; the **target** directory may be named anything.
-  Two targets may therefore be seeded from one **seed entry** — and if they are, both carry that entry's port, which two hubs cannot both bind.
-  Say so when it happens, rather than leaving it to whichever one starts second.
-- **Every command appends to the lifecycle record.**
+  Two targets may therefore be seeded from one **seed entry**.
+  Rule 4 of `gate.md` examines it in Step 0, and gives a WARN.
+- **Every command that changes the target appends to the lifecycle record.**
   A **command** that changed the **target** and did not record itself leaves the next run to guess the **phase**, and the gate above is only as good as what it reads.
 - **A mount is named by a registry entry, never by a path typed into the prompt.**
   A path in a prompt is unreviewed input that reaches the filesystem; the **app registry** is the reviewed list, and a **mount source** that is not in it is a stop that says what to add, not a guess.
@@ -180,18 +171,19 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Honor a `run step N` selector**: run Step N, and then stop.
   A `run step 0` starts a new run.
   Each other `run step N` continues the last run of the skill: it uses the Run Number, the Working Dir and the run record of that run, and reads the output of each previous step from its step file.
-  If the prompt also names a **target** or a **command**, they must be the same as in the `step_0.yaml` of the last run; if not, stop, and name the **target** and the **command** of the last run.
+  If the prompt also names a **target** or a **command**, they must be the same as in the `step_0.yaml` of the last run: rule 5 of `gate.md`.
   Do not run a subsequent step.
-  It is distinct from the **run** command — `run` alone on the third line is the command, while `run step` followed by a number is the selector, and a prompt may carry both.
+  It is distinct from the **run** command — only `run step` followed by a number is the selector, and a prompt may carry both.
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Run Number, the step files, the run record and the Working Dir of a run; **CONFIGURATION** gives what goes into the Working Dir.
+- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run; **CONFIGURATION** gives what goes into the Working Dir.
   A refusal by the gate stops the run at `step_0`, and the run record records it as run-data-rules.md tells.
-- Obey the **target documents** — on a **gen**, the **seed documents** it generates from — for what the hub does and what its page carries; a **change request** that departs from them is written into the **target documents** too, as Step 2 and Step 3 tell.
+- Obey the **target documents** — on a **gen**, the **seed documents** it generates from — for everything about the hub and its page; a **change request** that departs from them is written into the **target documents** too, as Step 2 and Step 3 tell.
 - **Before the skill ends, display the server origin, target, MD report and run record** — show only those four, and render each as a clickable Markdown link.
   If the MD report file is not there, for example after a `run step 0` or a refusal by the gate, do not show the MD report.
   If the run stops before it writes the run record, show no path, and tell the user where it stopped.
-  The **server origin** is an `http://` URL and links as itself, and is shown only by **test** and **run**, the two **commands** that start a server; **setup**, **gen** and **update** omit it, having left nothing running.
-  The MD report lives in the vault, outside this workspace, so link it with an `obsidian://open?vault={vaultName}&file=<vault-relative-path>` URI (e.g. `[imp-home-{hub}-{command}-{yymmdd}.{N}.md](obsidian://open?vault={vaultName}&file=imp-home/imp-home-{hub}-{command}-{yymmdd}.{N}.md)`); the **target** and the run record keep a workspace-relative, forward-slash target (e.g. `[{yymmdd}.{N}.yaml](database/skill-runs/imp-home/{yymmdd}.{N}.yaml)`).
+  The **server origin** is an `http://` URL and links as itself, and is shown only by **test** and **run**, the two **commands** that start a server; **setup**, **gen** and **update** omit it, having left no server of the hub running.
+  Link the MD report with the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/imp-home/imp-home-{hub}-{command}-{yymmdd}.{N}.md --md` prints, which opens it in Obsidian because the root of the workspace is an Obsidian vault, and show any warning the script writes; if the script exits 1, stop, and tell the user to make the root of the workspace an Obsidian vault, as step 8 of forge-setup.md in the `common` skill group tells; the **target** and the run record keep a workspace-relative, forward-slash target (e.g. `[{yymmdd}.{N}.yaml](database/skill-runs/imp-home/{yymmdd}.{N}.yaml)`).
   - Do this for each run, and also for a run of only one step.
 
 # Prompt Examples
@@ -285,13 +277,11 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   There is nothing to `npm install`.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`wikiDir`**: the root of the MD reports.
-    The report of this skill goes into `{wikiDir}\imp-home\`.
-  - **`vaultName`**: the last part of the path of `wikiDir`, for example `MyVault`.
-    It is the name of the Obsidian vault, and the `obsidian://` link uses it.
+  - **`reportDir`**: the root of the MD reports, from the root of the workspace.
+    The report of this skill goes into `{reportDir}\imp-home\`.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\imp-home\`.
-  - Replace each `{python}`, `{wikiDir}`, `{vaultName}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+  - Replace each `{python}`, `{reportDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
@@ -300,37 +290,30 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   - `{skillGroups.common}\skills\imp-home\scripts\test_hub.js`
   - the **seed documents** and the **seed model**
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run.
+- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill imp-home --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   It comes before the gate below, so a run the gate refuses still leaves its run record.
 
 - This skill calls no API and needs no credential of any kind.
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
-  - **target** — the second line, a directory path.
+  - **target**.
     If none is given, ask; never pick one.
-  - **command** — the third line: `setup`, `gen`, `update`, `test` or `run`.
-    Any other word, or none, is a stop that lists the five in **lifecycle** order.
-  - **hub name** — for **setup** only, the fourth line: which **seed entry** to seed this **target** from.
-  - **mount sources** — the comma-separated **registry names** on an optional `mounts:` line.
+  - **command**.
+    Any word that is not a **command**, or none, is a stop that lists the five **commands**.
+  - **hub name** — for **setup** only, the fourth line.
+  - **mount sources** — optional, and comma-separated.
   - **change requests** — for **gen** and **update**, every remaining prose line, each one a change the user is asking for.
     For **test**, any remaining prose line is instead a **review focus**: something to look at first.
     **run** takes none, and prose on a **run** is a stop that asks whether **test** was meant.
-  - an optional trailing **`run step N`** selector.
-    `run` on the third line is the **command**; only `run step` followed by a number is the selector.
+  - an optional **`run step N`**.
 
-- **Read the lifecycle record and enforce the gate.**
-  This is the check the whole **lifecycle** rests on:
+- **Run the Gate**: `{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --target <target> --command <command>`, with `--run-step N` when the prompt has `run step N`.
+  This is the check the whole **lifecycle** rests on.
+  - If it exits `2`, show each `[FAIL]` line, and stop.
+  - Show each `[WARN]` line, and continue.
+  - Keep the fingerprint that the `[PASS]` line of its rule 3 gives, for `seedFingerprint`.
   - Read the **lifecycle record** if it is there, and take the **phase**, the `history` and `modelLags` from it; a record without `modelLags` gives `false`.
-    A **target** with no record has never been set up.
-  - **setup**: refused if a record exists.
-    Name the **phase** and the **command** that follows it.
-  - **gen**: refused if `update` appears anywhere in `history` — say that this target is past the point of no return and that **update** is how it changes now.
-    It also needs a record, so a **target** never set up is refused too.
-  - **update**: needs the **lifecycle record**, the **target code** and the **target documents**; with no record, say to run **setup** first, and if either of the other two is absent, say to run **gen** first.
-  - **test** and **run**: need the **lifecycle record** and the **target code**; with no record, say to run **setup** first.
-    Any **phase** that has it is fine.
-    Neither is ever refused for what the **lifecycle** has done — they change nothing, so there is nothing for the gate to protect.
   - A **setup** run against a **target** that already holds files but no record writes the **app config**, `start.cmd` and `README.txt` anew: say so whenever the gate asks for **setup**.
 
 - **Settle the hub name**, which comes from a different place depending on the **command**:
@@ -339,9 +322,9 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   - **gen**, **update**, **test**, **run**: the `hub` field of the **lifecycle record**, where **setup** wrote it.
     A record without one predates that field; say so and ask which **seed entry** the **target** came from rather than guessing.
 
-- **For `setup` only**, resolve the **seed entry** `homes.{hub name}` of the **skill config** for the port, the title and the starting **link list**.
+- **For `setup` only**, resolve the **seed entry** of the **hub name**.
   A **hub name** that is not a key of `homes` is a stop listing the keys that are.
-  Then resolve each **mount source** through the **app registry** into a complete **link entry**, in the order the prompt gave; a name that is not a key of `apps` is a stop naming what to add.
+  Then resolve each **mount source** through the **app registry** into a complete **link entry**, in the order the prompt gave; a name that is not a **registry name** is a stop naming what to add.
 
 - **For every other command**, read the **app config** in the **target** for the port and the current **link list**.
   A `mounts:` line is then a change request, resolved through the **app registry** the same way.
@@ -349,16 +332,16 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 - For each **mount** in the resolved **link list**, check whether its `appDir` holds an `app.js`.
   Record which do and which do not — one that does not is a pending run of its **owner skill**, not a fault here.
 
-- **For `setup` only**, check the ownership of the **target**: search the skills roots of `skillGroups` for another skill whose config claims the same directory.
+- **For `setup` only**, check the ownership of the **target**: search the **configs of other skills** for one that claims the same directory.
   If one does, stop and report both claimants and ask which owns it.
 
 - Check whether the port is already taken.
-  A live answer usually means an earlier run's server is still up, which is fine — say so, and either reuse it or stop it rather than starting a second one that cannot bind.
+  A live answer usually means an earlier run's server is still up, which is fine — say so, and save that it was in use, for **test** and **run** to stop it first.
 
 - Derive the path of the MD report from the **hub name**, the **command** and the Run Number.
 
-- Save `step_0.yaml`, with: the resolved `wikiDir`, the **target**, the **hub name** and where it came from, the **seed entry** for **setup**, the **command**, the **phase**, `history` and `modelLags` read from the **lifecycle record**, the gate verdict, the port and whether it was in use, the **link list** and its count, every **mount source** and what it resolved to, which mounts carry an `app.js`, any **change requests** or **review focus**, the Node version, the Run Number, the output paths, and the step selector.
-  Add this step to the run record.
+- Save `step_0.yaml`, with: the resolved `{python}`, `reportDir` and `skillGroups.common`, the **target**, the **hub name** and where it came from, the **seed entry** for **setup**, the **command**, the **phase**, `history` and `modelLags` read from the **lifecycle record**, the gate verdict, `seedFingerprint`, the port and whether it was in use, the **link list** and its count, every **mount source** and what it resolved to, which mounts carry an `app.js`, any **change requests** or **review focus**, the Node version, the Run Number, the output paths, and the step selector.
+  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 - Display the **target**, the **command**, the **phase** and what the gate decided.
   Creating the MD report file is optional in this step.
@@ -368,12 +351,12 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 - **Runs for the `setup` command only.**
   For any other **command**, skip to the step that command routes to.
 
-- Read the **target**, the **hub name**, the **seed entry** and the resolved **link list** back from `step_0.yaml`.
+- Read the **target**, the **hub name**, the **seed entry**, the resolved **link list** and each **mount source** back from `step_0.yaml`.
 
 - **Run the setup tool** to write the **target frame**:
   - Pass one `--mount` for each **mount source**, in the order the prompt gave; the tool resolves it through the **app registry**, rejects a name that is not in it, and adds nothing for one the **seed entry** already mounts.
-  - Example: `{python} {skillGroups.common}/skills/imp-home/setup_target.py --hub {hub name} --target {target} --mount {mount source}`
-  - It creates the **target** and its `public\`, and writes the **app config**, `start.cmd`, `README.txt` and the **lifecycle record** with **phase** `setup`.
+  - Example: `{python} {skillGroups.common}/skills/imp-home/scripts/setup_target.py --hub {hub name} --target {target} --mount {mount source}`
+  - The **lifecycle record** it writes carries **phase** `setup`.
   - **It writes no `server.js`.**
     A frame is not an app; producing one is what **gen** is for.
   - It rejects a **link list** that is missing, empty, or carries an entry without a `label` or an `href` — a blank button looks like something that ought to work.
@@ -385,7 +368,10 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 
 - Save `step_1.yaml`, with: the files written and their sizes, the **link list** carried across, each **mount**'s readiness, and the **lifecycle record** written.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step of a **setup**.
+- Run the **Gate**: `{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
+  If it exits `2`, write its `[FAIL]` line in the MD report, and show it to the user.
+
+- Update the run record with the **step saver**, with `--last`, because it is the last step of a **setup**.
 
 - Save the MD report file.
   Add a **Setup** section at the end of the file, and show it: the frame written with sizes, the buttons carried across, any mount reported as not yet ready, and the **phase** now recorded.
@@ -432,7 +418,10 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 
 - Save `step_2.yaml`, with: each **change request**, the seed document sections generated against, the code files written, the documents copied, every departure recorded, `c4` (whether the **c4 skill** drew the **target model** again, and why), and the **lifecycle record** appended.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step of a **gen**.
+- Run the **Gate**: `{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
+  If it exits `2`, write its `[FAIL]` line in the MD report, and show it to the user.
+
+- Update the run record with the **step saver**, with `--last`, because it is the last step of a **gen**.
 
 - Save the MD report file.
   Add a **Gen** section at the end of the file, and show it:
@@ -461,7 +450,7 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 - **Then change the target code to match**, editing the **target**'s own files:
   - `server.js` and `public\app.css` for behaviour and appearance, the **app config** for the **link list**, the port or the title.
   - **Never invoke the setup tool**, and never edit the **seed**.
-  - A `mounts:` change request is applied to the **app config**'s `links`, resolved through the **app registry**, each resolved `appDir` written as an absolute path, with each `\` in it turned into `/` first, and the entry's **owner skill** written beside it — the hub shows that owner on the page a failed mount serves, and without it a mount that cannot be prepared cannot say who to run.
+  - A `mounts:` change request is applied to the **link list**, resolved through the **app registry**, each resolved `appDir` written as an absolute path, with each `\` in it turned into `/` first, and the entry's **owner skill** written beside it — the hub shows that owner on the page a failed mount serves, and without it a mount that cannot be prepared cannot say who to run.
 
 - **Then draw the target model again, where this update changed the structure of the code** — a file, a store or a system it reaches added or removed — or where the `modelLags` read back from `step_0.yaml` is `true`:
   - Run the **c4 skill** on the **target**, and embed its views anew in the **target documents**:
@@ -477,8 +466,15 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   - A `[FAIL]` line is a place where the **target documents** and the **target model**, drawn from the **target code**, disagree.
     Correct the half that this update got wrong, and run the checker again until it gives no `[FAIL]` line; then set `modelLags` in the **lifecycle record** to `false`.
   - A `[WARN]` that the comparison is skipped is not a pass: `rsdcCheck` in `step_3.yaml` records it as skipped, with its reason.
-  - A change that touches only text, buttons or values leaves the **target model** as it is, and the checker does not run; say so in the report.
+  - A change that touches only text, buttons or values, with a `modelLags` of `false`, leaves the **target model** as it is, and the checker does not run; say so in the report.
   - Where a change in the structure of the code, or a `modelLags` of `true`, calls for the **c4 skill**: on Windows, run neither it nor the checker, and when it stops on macOS or Linux, for example for want of the `structurizr` program, do not run the checker either: the **target model** stays as it is, `c4` in `step_3.yaml` gives the reason, `modelLags` in the **lifecycle record** is set to `true`, and the report says that the **target model** and the views the **target documents** embed lag the code until an **update** on macOS or Linux draws it again.
+
+- **Then check the twins of the target documents** that this update changed:
+  - Run the **RSDC Checker** with `--tw` and `--keep` on `docs\Home-RSDC.md` and `docs\Home-RSDC-tw.md`, and save what it printed to `rsdc-check-tw.txt` in the Working Dir.
+    - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{target}/docs/Home-RSDC.md" --tw "{target}/docs/Home-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
+  - Run `check_parity.py` of the chinese skill on `docs\Wireframe.md` and `docs\Wireframe-tw.md`, and save what it printed to `parity-wireframe.txt` in the Working Dir.
+    - Example: `{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "{target}/docs/Wireframe.md" --tw "{target}/docs/Wireframe-tw.md"`
+  - Correct the twin for each `[FAIL]`, under the same number as its English half, and run the check again until it gives no `[FAIL]` line.
 
 - **Re-prove what the change could have broken**, on a spare port against a throwaway copy of the **target** — never the real port and never the **target** itself.
   Put the copy at `target-copy\` in the Working Dir; it stays there when the probes end.
@@ -497,7 +493,10 @@ The price is that a **gen** can finish without its `server.js` ever having been 
 
 - Save `step_3.yaml`, with: each **change request**, the document sections it changed, the code files it changed, `c4` (whether the **c4 skill** drew the **target model** again, and why), `rsdcCheck` (the **RSDC Checker**'s arguments and its passed and failed counts, or `—`), the probes re-run and their results, and the **lifecycle record** appended.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step of an **update**.
+- Run the **Gate**: `{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
+  If it exits `2`, write its `[FAIL]` line in the MD report, and show it to the user.
+
+- Update the run record with the **step saver**, with `--last`, because it is the last step of an **update**.
 
 - Save the MD report file.
   Add an **Update** section at the end of the file, and show it:
@@ -523,7 +522,7 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   **The checked half passing is not this step passing** — every check in it passes on a page nobody would want to use, which is the whole reason the judged half exists.
   A **test** that reports the first half and stops has not finished this step.
 
-- Read the **target**, the port and the **review focus** back from `step_0.yaml`.
+- Read the **target**, the **command**, the **phase**, the port and whether it was in use, the Node version, and the **review focus** back from `step_0.yaml`.
 
 ### The checked half
 
@@ -579,7 +578,10 @@ The price is that a **gen** can finish without its `server.js` ever having been 
   **A `test` records** the **server origin**, the port and host bound, the process id, the Node version, the `/healthz` response, the anchor comparison, each **mount**'s state, the buttons reviewed, the **dead link** count, what was looked at and what it showed, the wireframe reconciliation, the overall state, and the recommended next **command**.
   **A `run` records only the first five of those** — origin, port and host, process id, Node version, `/healthz` — because it saw nothing else.
 
-- Add this step to the run record, and write `result: completed`, because it is the last step of a **test** or a **run**.
+- Run the **Gate**: `{python} {skillGroups.common}/skills/imp-home/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
+  If it exits `2`, write its `[FAIL]` line in the MD report, and show it to the user.
+
+- Update the run record with the **step saver**, with `--last`, because it is the last step of a **test** or a **run**.
 
 - Save the MD report file.
   Add a **Serve and Review** section for a **test**, or a **Serve** section for a **run**, at the end of the file, and show it.

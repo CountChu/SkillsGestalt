@@ -1,11 +1,11 @@
 # Terms Kept in English in 繁體中文 Twins
 
-> Version: 261116
+> Version: 261127
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agency, agent, alias, app, argument, automated, baseline, bug, build, caller, canonical skill invocation, cell, character, checkpoint, class, clean mode, clock, cognitive, column, command, command line, commit, context, contract, data structure, delimiter, design document, diagram, diff, docstring, document, dynamic, element, epoch, exit status, external input, feature, fence, fenced block, file, fingerprint, flag, folded block scalar, Forge, frontmatter, Gestalt, glossary, handler, handoff, hard break, hash, heading, here-string, hexagon, hook, hunk, idempotent-only mode, identifier, import, inline code, inline-code span, interactive, interpolation, introspection, line, line break, link, link target, list, match, math, MD report, metadata, model, no-op, non-breaking space, null, one-run data, operating system, pairing line, parse, path, pattern, pipe, pipeline, placeholder, plain scalar, prose, pull request, raw mode, record, regular expression, rendering, repository, scalar, schema, script, second, section, section partial, sentence, separator, server, session, shell, skill, span, spelling, stale, statement, step, string, string literal, style, table, template, term, test case, text, token, traceback, twin, user, verdict, version, wiki, wireframe, word, word character, work item, workflow, working data, workspace.
+> Technical words: alias, automated, baseline, bug, build, checkpoint, class, clean mode, cognitive, context, data structure, delimiter, diff, docstring, dynamic, element, epoch, external input, feature, fenced block, flag, folded block scalar, handoff, hard break, here-string, hexagon, hook, idempotent-only mode, inline-code span, interactive, interpolation, introspection, line break, match, math, model, no-op, non-breaking space, null, one-run data, pairing line, pipe, pipeline, plain scalar, pull request, raw mode, regular expression, rendering, rule doc, rule script, scalar, schema, section partial, span, stale, statement, string literal, test case, traceback, wireframe, word character, work item.
 
 Each `-tw` twin keeps the terms of the list that follows in English in its prose.
 Examples of a twin are the `SKILL-tw.md` of a skill, the `-RSDC-tw.md` of a design document and the `-tw.md` of a wireframe.
@@ -81,6 +81,7 @@ Thus, a person reads each warning, and then makes a decision.
 | cognitive | 認知型, 認知性 | 認知型, 認知性 | It is the name of a type of step, and twins use two renderings for it. |
 | commit | 提交, 送交 | 提交 | It is the name of a record of `git`, and twins use more than one rendering for it. |
 | container | 容器 | 容器 | It is the name of a type of element in a C4 model: a program or a data file of a system. |
+| component | 元件, 組件 | 組件 | It is the name of a type of element in a C4 model: one part of a container that has one job. Twins use two renderings for it. |
 | context | 上下文, 前後文, 語境, 情境 | — | It is the name of the text that a pattern must find around a match, and twins use four renderings for it. All of them occur too frequently to flag. |
 | delimiter | 定界符, 分隔符號, 分隔符 | 定界符 | It is the name of a mark that opens or closes a span, for example a span of math, and twins use more than one rendering for it. 分隔符 occurs too frequently to flag, because it is also the name of a separator. |
 | deterministic | 確定性, 決定性 | 確定性, 決定性 | It is the name of a type of step, and twins use two renderings for it. |
@@ -97,6 +98,7 @@ Thus, a person reads each warning, and then makes a decision.
 | frontmatter | 前置資料, 頁首資訊, 前言 | 前置資料, 頁首資訊 | Twins use two renderings for it, and it is the name of a part of a file that the checks parse. |
 | Gestalt | 完形, 格式塔 | 格式塔 | It is the name of a type of agency in the glossary. Twins can use two renderings for it, and 完形 is correct in a sentence that gives the sense of the German word. |
 | glossary | 詞彙表, 術語表, 字彙表 | 詞彙表, 術語表, 字彙表 | Twins use four renderings for it: 詞彙表, 術語表, 字彙表, and the English word glossary. |
+| guard | 防護, 守衛, 檢查 | 守衛 | It is the name of a type of rule of an RSDC: a list of permitted values or a limit that a route enforces. |
 | handler | 處理器, 處理常式, 處理函式 | 處理器, 處理常式, 處理函式 | It is the name of the code that a program uses for one type of input or event, and twins use three renderings for it. |
 | handoff | 交棒 | 交棒 | It is the name of an outcome. |
 | hard break | 強制換行, 硬換行 | 強制換行, 硬換行 | It is the name of a line break that Markdown keeps at the end of a line, and twins use two renderings for it. |
@@ -111,6 +113,7 @@ Thus, a person reads each warning, and then makes a decision.
 | interactive | 互動 | — | It is the name of a type of step. |
 | interpolation | 內插, 插值, 插補 | 插補 | It is the name of the procedure that a shell uses to put the value of a variable into a string, and twins use three renderings for it. 內插 and 插值 occur too frequently to flag, because they are also the names of an interpolation between two numbers. |
 | introspection | 自省, 內省 | 自省, 內省 | It is the name of a contract, and twins use two renderings for it. |
+| kernel | 核心, 內核 | 內核 | It is the name of a role in an app: the Python that the server starts and that makes the decisions of the app. 核心 occurs too frequently to flag. |
 | MD report | MD 報告 | MD 報告 | It is the name of an output of a skill. |
 | metadata | 元數據, 元資料, 中繼資料, 詮釋資料 | 元數據, 中繼資料, 詮釋資料 | It is the name of data that gives information about other data, and twins use four renderings for it. 元資料 occurs too frequently to flag, for example in 單元資料 and 多元資料. |
 | no-op | 空操作, 無操作 | 空操作, 無操作 | It is the name of a run that makes no change, and it has no standard Chinese rendering. |
@@ -131,6 +134,8 @@ Thus, a person reads each warning, and then makes a decision.
 | repository | 儲存庫, 版本庫, 倉庫 | 儲存庫, 版本庫 | It is the name of a type in the system, and twins use three renderings for it. |
 | request | 請求, 要求 | — | It is the name of the one-run data that a caller supplies, and twins use two renderings for it. In an app, it is the data that a route receives. The two renderings occur too frequently to flag. |
 | role | 角色 | 角色 | It is the name of a person or a program that supplies data to the system or reads data from it. A DFD shows it as a hexagon external to the system. |
+| rule doc | 規則檔, 規則文件 | 規則檔, 規則文件 | It is the name of a type of file in the glossary: a Markdown file that gives a set of rules. |
+| rule script | 規則腳本, 規則程式, 規則 script | 規則腳本, 規則程式 | It is the name of a type of script in the glossary: a script that examines a file against the rules of a rule doc. |
 | schema | 綱要, 結構描述 | 綱要, 結構描述 | It is the name of the structure that a file or a record must agree with, and twins use more than one rendering for it. |
 | script | 腳本, 指令碼 | 腳本, 指令碼 | Twins use two renderings for it: 腳本, and the English word script. |
 | section partial | 章節片段, 局部檔 | 章節片段, 局部檔 | It is the name of a file that holds one section of the output of a run, and it has no standard Chinese rendering. The run writes it adjacent to its checkpoint. |
@@ -148,7 +153,7 @@ Thus, a person reads each warning, and then makes a decision.
 | twin | 孿生檔, 雙胞胎 | 孿生檔, 雙胞胎 | Twins use three renderings for it: 孿生檔, 雙胞胎, and the English word twin. |
 | verdict | 判定結果, 裁決 | — | It is the name of an outcome. |
 | view | 視圖, 檢視 | 視圖 | It is the name of a diagram of a C4 model, for example a Component view or a dynamic view. 檢視 occurs too frequently to flag, because it is also the word for "examine". |
-| wiki | 維基 | — | It is the name of the location where a skill writes its MD report, as `wikiDir` sets it. 維基 occurs too frequently to flag, for example in 維基百科. |
+| wiki | 維基 | — | It is the name of the location where the skills write their notes, as `llmWikiDir` sets it. 維基 occurs too frequently to flag, for example in 維基百科. |
 | wireframe | 線框圖, 線框稿 | 線框圖, 線框稿 | It is the name of a type of document in the system, and it has no standard Chinese rendering. |
 | word character | 文字字元, 單字字元 | 文字字元, 單字字元 | It is the name of a class of characters in a regular expression, and twins use two renderings for it. |
 | work item | 工作項目 | 工作項目 | It is the name of a type of item in Azure DevOps. |

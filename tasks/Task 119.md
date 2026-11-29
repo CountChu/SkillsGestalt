@@ -105,11 +105,16 @@
 
 ## 4. 要做的
 
-- ✅ Step 1 - ~~照 SKILL template 在 `skill-groups/common/skills/check-rsdc/` 寫 skill，含 README.md 與 SKILL-tw.md。~~ 已由 gen-skill 261114.1 完成。
-- ✅ Step 2 - ~~把 `check_rsdc.py` 搬到 `skill-groups/common/scripts/`，改各處路徑，在 CHANGES.md 加一筆。~~ 已完成。
-- ✅ Step 3 - ~~擴充 `check_rsdc.py`：認得不合 template 格式的章節標題；列出第 1 章的程式名稱。~~ 已完成。
-- ✅ Step 4 - ~~用 `/check-skill check-rsdc` 檢查新 skill。~~ 已完成，run 261115.11 六項全 ✅。
-- ✅ Step 5 - ~~用 InvestForge 的 InvFinSight-RSDC.md 驗證：應找到第 2 章那約 20 處 forward reference。~~ 已完成，check-rsdc run 261115.1 找到 25 處。
+- ✅ Step 1 - ~~照 SKILL template 在 `skill-groups/common/skills/check-rsdc/` 寫 skill，含 README.md 與 SKILL-tw.md。
+  ~~ 已由 gen-skill 261114.1 完成。
+- ✅ Step 2 - ~~把 `check_rsdc.py` 搬到 `skill-groups/common/scripts/`，改各處路徑，在 CHANGES.md 加一筆。
+  ~~ 已完成。
+- ✅ Step 3 - ~~擴充 `check_rsdc.py`：認得不合 template 格式的章節標題；列出第 1 章的程式名稱。
+  ~~ 已完成。
+- ✅ Step 4 - ~~用 `/check-skill check-rsdc` 檢查新 skill。
+  ~~ 已完成，run 261115.11 六項全 ✅。
+- ✅ Step 5 - ~~用 InvestForge 的 InvFinSight-RSDC.md 驗證：應找到第 2 章那約 20 處 forward reference。
+  ~~ 已完成，check-rsdc run 261115.1 找到 25 處。
 
 ## 5. 驗證
 
@@ -165,7 +170,8 @@
   - 同一份 README 的圖例在 standard、兩份 RSDC template、keep-English list、checker output 與 checked RSDC 後面補上它們的檔名，因為這些 term 只在 SKILL.md 定義；README-tw.md 由 chinese run 261114.12 更新。
 - README 改寫成 STE
   - asd-ste run 261114.1 審閱 README 的 STE draft 時，使用者決定 Step 5 改名為 Apply the Selected Items：check-rsdc 的 SKILL.md、README.md 與兩份 twin 把「使用者指名 item」都改成「選定」，因為 STE 字典不核准動詞 name；twin 由 chinese run 261114.14、261114.15 更新。
-  - asd-ste run 261114.1 把 check-rsdc 的 README.md 改寫成 STE，使用者審閱 15 項全部通過後取代原檔；README-tw.md 換成 draft 的 twin。forward reference 依審閱保留為技術用字，Step 5 的 Purpose 維持「a change that no person approved」。
+  - asd-ste run 261114.1 把 check-rsdc 的 README.md 改寫成 STE，使用者審閱 15 項全部通過後取代原檔；README-tw.md 換成 draft 的 twin。
+    forward reference 依審閱保留為技術用字，Step 5 的 Purpose 維持「a change that no person approved」。
 - 搬移 check_rsdc.py
   - `check_rsdc.py` 搬到 `skill-groups/common/scripts/`，依標題編號讀章節，並以 `[WARN]` 列出第 1 章的程式名稱；改 gen-rsdc-skill、gen-rsdc-app、check-rsdc、asd-ste、compile-skill 與 tw-keep-english.md 中的說法，CHANGES.md 加一筆。
 
@@ -178,14 +184,20 @@
 #### 當天摘要
 
 - SKILL.md 改寫成 STE
-  - asd-ste run 261114.2 審閱 check-rsdc 的 SKILL.md 的 STE draft 時，使用者把 own 的動詞與 responsibility 加進 ste-custom.md 的 Words 表，讓 draft 能寫回「the responsibilities of the four chapters」與「It owns the rules」；ste-custom-tw.md 由 chinese run 261115.1 更新。今天改完後要跑一次 `draft.py recheck`。
-  - 使用者決定不核准 reader：asd-ste run 261114.2 的 draft 用它同時指執行 skill 的 agent 與讀報告的使用者。ste-custom.md 拿掉 reader 那一列，新增「Words Not Approved」一節寫明改用哪些詞；其他 7 個 STE 檔共 37 處另開 [[Task 123]] 改寫。
-  - asd-ste run 261114.2 把 check-rsdc 的 SKILL.md 改寫成 STE，使用者審閱 18 項全部通過後取代原檔；SKILL-tw.md 換成 draft 的 twin。審閱中依使用者決定：用 own 的動詞與 responsibility 寫回 standard 的定義，RSDC template 的可選節寫成「the sections that are not necessary in the RSDC of a system」，主詞 reader 改成 the agent 或 the user。
+  - asd-ste run 261114.2 審閱 check-rsdc 的 SKILL.md 的 STE draft 時，使用者把 own 的動詞與 responsibility 加進 ste-custom.md 的 Words 表，讓 draft 能寫回「the responsibilities of the four chapters」與「It owns the rules」；ste-custom-tw.md 由 chinese run 261115.1 更新。
+    今天改完後要跑一次 `draft.py recheck`。
+  - 使用者決定不核准 reader：asd-ste run 261114.2 的 draft 用它同時指執行 skill 的 agent 與讀報告的使用者。
+    ste-custom.md 拿掉 reader 那一列，新增「Words Not Approved」一節寫明改用哪些詞；其他 7 個 STE 檔共 37 處另開 [[Task 123]] 改寫。
+  - asd-ste run 261114.2 把 check-rsdc 的 SKILL.md 改寫成 STE，使用者審閱 18 項全部通過後取代原檔；SKILL-tw.md 換成 draft 的 twin。
+    審閱中依使用者決定：用 own 的動詞與 responsibility 寫回 standard 的定義，RSDC template 的可選節寫成「the sections that are not necessary in the RSDC of a system」，主詞 reader 改成 the agent 或 the user。
 - check-skill 檢查
-  - check-skill run 261115.1 檢查 check-rsdc，6 項 check 共 2 項 issue、2 項 recommendation，使用者選了全部 4 項：description 從 1349 字元縮成 907 字元（上限 1024）；CONFIGURATION 的 checked RSDC 改給具體的值；Step 2 不再重列 RSDC template 的形狀；README 的 Dataflow 補上 Step 3、Step 4 讀的 template 與執行設定。另有一個 checker 缺陷：判準 1.12 的掃描只認粗體句裡有 script 這個字，沒認出「run the RSDC Checker」。要再跑一次 check-skill 確認。
+  - check-skill run 261115.1 檢查 check-rsdc，6 項 check 共 2 項 issue、2 項 recommendation，使用者選了全部 4 項：description 從 1349 字元縮成 907 字元（上限 1024）；CONFIGURATION 的 checked RSDC 改給具體的值；Step 2 不再重列 RSDC template 的形狀；README 的 Dataflow 補上 Step 3、Step 4 讀的 template 與執行設定。
+    另有一個 checker 缺陷：判準 1.12 的掃描只認粗體句裡有 script 這個字，沒認出「run the RSDC Checker」。
+    要再跑一次 check-skill 確認。
   - check-skill run 261115.2 在 run 261115.1 的 4 項套用後再查一次 check-rsdc；之後的 run 261115.5、261115.6、261115.11 由 [[Task 125]] 執行，最後六項全 ✅。
 - check-rsdc 檢查 InvFinSight
-  - check-rsdc run 261115.1 檢查 InvFinSight-RSDC.md，第 2 章找到 25 處 forward reference；使用者選了 1.1、1.2(a)、7.1，交給另一個 session 以 gen-rsdc-app 重寫，InvestForge `16768d0` 之後 checker 沒有 forward reference。之後的 check-rsdc run 261115.2 到 261115.5 屬於 InvestForge 的 Task 24。
+  - check-rsdc run 261115.1 檢查 InvFinSight-RSDC.md，第 2 章找到 25 處 forward reference；使用者選了 1.1、1.2(a)、7.1，交給另一個 session 以 gen-rsdc-app 重寫，InvestForge `16768d0` 之後 checker 沒有 forward reference。
+    之後的 check-rsdc run 261115.2 到 261115.5 屬於 InvestForge 的 Task 24。
 - 結案
   - 完成：補上「5. 驗證」的表 3，劃掉「4. 要做的」最後兩項，Status 改成完成。
 

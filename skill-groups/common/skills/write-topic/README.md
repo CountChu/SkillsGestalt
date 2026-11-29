@@ -1,12 +1,12 @@
 # write-topic
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-18`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-18`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [task-rules.md](../../rules/task-rules.md)  `2026-11-20`  `e1a8136a09cd`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-18`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
 
 This README.md tells about the parts of the write-topic skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -18,7 +18,27 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `write-topic/` is `skill-groups/common/skills/write-topic/`, and `common/` is `skill-groups/common/`.
-`wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives, and `WD/` is the Working Dir of a run, `checkpoints/write-topic/{yymmdd}.{N}/`.
+`wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives, and `WD/` is the Working Dir of a run, `checkpoints/write-topic/{yymmdd}.{N}/`.
+
+# Overview
+
+The write-topic skill makes a topic file in `wiki/write-topic/`, or adds a section to it.
+Use it to record a topic.
+It writes in English, or in Traditional Chinese when the prompt asks for `Chinese`.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the language, the title, the source, the author and the body | config.yaml, the prompt | wiki/write-topic/, when it is not there, step_0.yaml |
+| Step 1 - Create or Append Topic File | makes the topic file, or adds a section to it | step_0.yaml, the topic file | the topic file, step_1.yaml |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/gate.py` — stops a run in Step 0 when `llmWikiDir` is not there or the title has a forbidden title character
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -65,7 +85,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step and the topic file.
   The topic file is a wiki page that collects sections over many runs.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the new section.
   The user also answers the questions of Step 0, when the prompt gives no title or no body, or the title has a forbidden title character.
@@ -75,7 +95,7 @@ How to read the diagram:
   All the other arrows are black.
   Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, and the images directory, which only tells Step 1 whether an image gets an embed or a placeholder.
-- The step file of Step 0 gives Step 1 the output language, the title, the source, the author, the body, the topics directory and the header date-time.
+- The step file of Step 0 gives Step 1 the output language, the title, the source, the author, the body, the topics directory, the header date-time and the Forge name.
 
 ## Step Purposes
 
@@ -89,12 +109,16 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**No step runs a script: Step 0 and Step 1 do not**, because Step 1 translates the text and writes the headings of its sections, and Step 0 only parses the prompt for it.
+**Step 0 runs a script, the Gate, and Step 1 runs a script only for the link of the topic file**, because Step 1 translates the text and writes the headings of its sections, while examining `llmWikiDir` and the title is a fixed check, and an `obsidian://` link is a fixed computation from the path.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, vaultName, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups
+  reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the language, the title, the source, the author and the body
+  runs    write-topic/scripts/gate.py: llmWikiDir and the forbidden title characters, as gate.md gives them
   writes  wiki/write-topic/, when the directory is not there
   writes  the step file: step_0.yaml
 
@@ -102,6 +126,7 @@ Step 1 - Create or Append Topic File
   reads   the step file: step_0.yaml
   reads   the topic file, when it is there: its header and the number of its sections
   checks  that each image of the source is in wiki/images/
+  runs    common/scripts/obsidian_link.py: the link of the topic file
   writes  the topic file: its header, a new section, and the numbers of its sections
   writes  the step file: step_1.yaml
 ```
@@ -118,6 +143,9 @@ write-topic/SKILL.md
  ├─⇄ write-topic/README.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
+ ├─⇄ write-topic/scripts/gate.py, gate.md and gate-tw.md
+ │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     └─⇄ write-topic/scripts/test_gate.py: the cases that examine the script
  ├─▶ common/rules/task-rules.md: the same forbidden characters in the title of a new topic,
  │     because the title is the name of the file that an Obsidian link finds
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -140,7 +168,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py write-topic`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill write-topic`: each check shows no problem, or you make a decision about each result.
 - Make a vault in the temporary directory of the system, and run the skill three times: create a topic, add to it with `Chinese`, and give a title with `#`.
   Make sure that the second run adds section 2, keeps the Created field and does not translate the first section, and that the third run asks for a new title and writes no file.

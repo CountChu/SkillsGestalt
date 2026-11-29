@@ -52,13 +52,13 @@
 
 ### 收集的資料
 
-**已完成（2026-10-10）**：
+**已完成**：
 - 兩份 RSDC template，EN 與 tw：Skill-System 每份 182 個（tw 183 個——第 32 行把 EN 的 it 寫成 `{THE_SYSTEM}`），App 每份 96 個。
   template 區塊的說明改成「一份填好的文件若還留著任何一個，就有一部分沒有人寫」。
 - `check_rsdc.py` 的 `PLACEHOLDER_RE` 同時認 `{UPPER_SNAKE}` 與舊的 `___UPPER_SNAKE___`，不認小寫的 `{skillGroups.common}`。
 - gen-rsdc-skill 的 `SKILL.md` 與 tw 提到 placeholder 的那一句。
 
-**做了什麼（2026-10-11）**
+**做了什麼**
 
 使用者先選定的做法：
 - 沒填的 placeholder：任何大寫的 `{…}` 都算沒寫完，不論在不在反引號裡。
@@ -177,3 +177,14 @@ script：
 #### 當天成果
 
 - 狀態：完成——2026-10-11 其餘範本、規則與 skill 都改成 `{UPPER_SNAKE}`，兩件待決定的事也已決定並做完。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 2 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-11 其餘 template、規則與 skill 都改成 `{UPPER_SNAKE}`，兩件待決定的事也已決定並做完。

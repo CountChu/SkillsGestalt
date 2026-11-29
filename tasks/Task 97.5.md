@@ -65,11 +65,16 @@
 
 ## 4. 要做的
 
-- ⊘ Step 1 - 把三個 chore 的「怎麼做」寫成 `.github/common/skills/` 下的 skill，照 [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 與 SKILL template，各有 README 與中文版。（task 取消）
-- ⊘ Step 2 - 三個 chore 檔只留何時要做，並寫要執行哪個 skill；執行紀錄照舊寫在 `dashboard/chore-summary.md`。（task 取消）
-- ⊘ Step 3 - 改 [chore-rules.md](../skill-groups/common/rules/chore-rules.md) 與中文版：chore 的做法可以放在 skill；需要的話，`check_chores.py` 跟著改。（task 取消）
-- ⊘ Step 4 - 在 gestalt 加 SessionStart hook：跑一支 script，看各 chore 的條件是否成立，成立就提醒；先在 Claude Code 做，VS Code 是否支援 plugin 的 hook 要實測。（task 取消）
-- ⊘ Step 5 - 在 CHANGES.md 加一筆，讓 Forge 的 chore 檔也改成執行 skill。（task 取消）
+- ⊘ Step 1 - 把三個 chore 的「怎麼做」寫成 `.github/common/skills/` 下的 skill，照 [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 與 SKILL template，各有 README 與中文版。
+  （task 取消）
+- ⊘ Step 2 - 三個 chore 檔只留何時要做，並寫要執行哪個 skill；執行紀錄照舊寫在 `dashboard/chore-summary.md`。
+  （task 取消）
+- ⊘ Step 3 - 改 [chore-rules.md](../skill-groups/common/rules/chore-rules.md) 與中文版：chore 的做法可以放在 skill；需要的話，`check_chores.py` 跟著改。
+  （task 取消）
+- ⊘ Step 4 - 在 gestalt 加 SessionStart hook：跑一支 script，看各 chore 的條件是否成立，成立就提醒；先在 Claude Code 做，VS Code 是否支援 plugin 的 hook 要實測。
+  （task 取消）
+- ⊘ Step 5 - 在 CHANGES.md 加一筆，讓 Forge 的 chore 檔也改成執行 skill。
+  （task 取消）
 
 ## 5. 驗證
 

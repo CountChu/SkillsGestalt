@@ -6,7 +6,7 @@
 **Goal**：
 - work branch 不再寫死在 `AGENTS.shared.md`：`config.shared.yaml` 列出 `workBranches`，`config.local.yaml` 寫這台的 `workBranch`，每台產生的 `AGENTS.md` 都一樣。
 - `publish_snapshot.py` 沒有 `--work` 時用 `workBranch`，並檢查這個值。
-- [[clone-gestalt]]、[[publish-gestalt]]、[[pull-gestalt]] 改用 `workBranch`，`CHANGES.md` 記一筆。
+- [[install-gestalt]]、[[publish-gestalt]]、[[pull-gestalt]] 改用 `workBranch`，`CHANGES.md` 記一筆。
 
 **Raised**：
 - 2026-11-13，`AGENTS.shared.md` 寫著 `Do your work on m1.`，但這台的 work branch 是 `devbox`；使用者要分支清單放在 `config.shared.yaml`，各台的分支放在 `config.local.yaml`。
@@ -32,7 +32,7 @@
 - [config.shared.yaml](../config.shared.yaml) 加 `workBranches`（`m1`、`countdell`、`devbox`）與 `workBranch: "{workBranch}"`；這台的 `config.local.yaml` 加 `workBranch: devbox`（`3.1`）。
 - [AGENTS.shared.md](../AGENTS.shared.md) 說 work branch 是 `config.yaml` 的 `workBranch`，清單在 `config.shared.yaml`；`AGENTS.md` 每台都一樣（`3.1`）。
 - [publish_snapshot.py](../skill-groups/common/scripts/publish_snapshot.py) 沒有 `--work` 時用 `workBranch`，並檢查它和 `--work`、`workBranches`、`pushRemote no_push` 一致（`3.2`）。
-- [[clone-gestalt]]、[[publish-gestalt]]、[[pull-gestalt]] 改用 `workBranch`；`CHANGES.md` 記一筆，Forge 不必做（`3.3`）。
+- [[install-gestalt]]、[[publish-gestalt]]、[[pull-gestalt]] 改用 `workBranch`；`CHANGES.md` 記一筆，Forge 不必做（`3.3`）。
 
 **表 1：改的檔**
 
@@ -84,7 +84,8 @@
 #### 3.3 chore 與 CHANGES.md
 
 - clone-gestalt：新的 `<work>` 不能是清單裡已有的名稱；第 5 步的 `config.local.yaml` 寫 `wikiDir` 與 `workBranch`，並把 `<work>` 加進 `workBranches`，和第 11 步的紀錄一起 commit。
-- publish-gestalt：說明 `workBranch`、`workBranches` 與三個檢查。pull-gestalt：`<work>` 就是 `workBranch`。
+- publish-gestalt：說明 `workBranch`、`workBranches` 與三個檢查。
+  pull-gestalt：`<work>` 就是 `workBranch`。
 - `CHANGES.md`：沒有 `workBranch` 的 Forge 照舊，所以只說可以用。
 
 ### 要問使用者的問題
@@ -120,7 +121,8 @@
 #### 當天摘要
 
 - work branch 寫進設定
-  - 建立並做完：`workBranches` 與 `workBranch`（`3.1`），`publish_snapshot.py` 的檢查（`3.2`），chore 與 `CHANGES.md`（`3.3`）。Status 是完成；`4.` 第 4、5 項等別台 pull 與使用者同意發佈。
+  - 建立並做完：`workBranches` 與 `workBranch`（`3.1`），`publish_snapshot.py` 的檢查（`3.2`），chore 與 `CHANGES.md`（`3.3`）。
+    Status 是完成；`4.` 第 4、5 項等別台 pull 與使用者同意發佈。
 
 #### 當天成果
 

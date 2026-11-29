@@ -149,7 +149,8 @@ PDF 在 [external/ASD-STE100_ISSUE9.pdf](../external/ASD-STE100_ISSUE9.pdf)，�
 - Task 78 公開到 GitHub
   - [[Task 78]] 把 SkillsGestalt 公開到 GitHub 時，決定 PDF 不放進公開版；本機的 git 仍保留它，是否留在 git 中仍未決定。
 - 使用者的決定
-  - 使用者決定：PDF 留在 git，字典 JSON 維持公開。現況一章加上「已決定」與 2026-10-30 的狀況，舊的現況標成 2026-10-12；驗證一章寫上兩項檢查；[[publish-gestalt]] 第 5 章那一行改成已決定的寫法。
+  - 使用者決定：PDF 留在 git，字典 JSON 維持公開。
+    現況一章加上「已決定」與 2026-10-30 的狀況，舊的現況標成 2026-10-12；驗證一章寫上兩項檢查；[[publish-gestalt]] 第 5 章那一行改成已決定的寫法。
 - 改連結
   - [[Task 86]] 把 chore 改用名稱：本檔的 `[[Chore N]]` 連結改成新名稱。
 

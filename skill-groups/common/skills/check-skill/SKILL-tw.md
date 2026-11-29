@@ -21,8 +21,9 @@ description: >-
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`，一次執行每個 step 的時間與模型。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
+- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`，一次執行的 prompt、AI model、時間與結果。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
   它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
@@ -37,14 +38,14 @@ description: >-
 - **checking criteria** — 六項 check 所套用的判準：每一項 check 都遵循的規則，以及每一項各自的編號判準。
 - **facts file** — 掃描寫在本次執行 **Working Dir** 中的 YAML：每個 checked skill 一份 YAML 文件，只記事實、絕不記 verdict。
   它是每一項 check 的輸入：Step 3 給每項 check 它所讀的 fact group 或 fact。
+- **lint file** — **Skill Linter** 寫在本次執行 **Working Dir** 中的文字：每個 checked skill 的每條規則一行 `[PASS]`，或每個問題一行 `[FAIL]` 或 `[WARN]`，寫出檔案與行。
+  它是檢查 1、2 與 5 的輸入：**checking criteria** 說哪些 criteria 從它取得 finding。
 - **fact group** — 某個 checked skill 之 facts-file 文件的一個頂層鍵：`template_shape`、`config_shape`、`dir_config_shape`、`leftovers`、`readme_shape`、`terminology`、`dataflow`。
 - **region** — 某項事實被找到的 `SKILL.md` 區域：`frontmatter`、`prompt_examples` 或 `body`。
   來自 **skill directory** 其他位置的事實沒有 region，而 `readme_shape` 與 `dataflow` 事實屬於該 skill 的 `README.md`。
 - **finding** — 一項釘在特定檔案與行號上的缺陷，並引述違規文字。
-  無法釘到行號的缺陷不算 finding。
 - **issue** — 違反契約的 finding：checked skill 沒有做到它的 template、它的 `config.yaml`、它自己的 description 或它自己的 glossary 所承諾的事，或是超出了必須接受它的那個 skill loader 的限制。
 - **recommendation** — 照現況能運作、但偏離參考基準的 finding。
-  永不阻擋；作者可以拒絕。
 - **verdict** — 某一項 check 對某一個 checked skill 的結果：✅ 沒有 finding、⚠️ 只有 recommendation、❌ 至少一項 issue、➖ 不適用（對沒有 glossary 的 skill 所做的 check 4，以及對 `README.md` 中沒有 Dataflow 的 skill 所做的 check 6）。
 - **entry** — 報告中帶編號的一個部分 `<check>.<n>`，承載一項 finding 以及解決它的變更；它要不是 **direct fix**，就是 **decision entry**。
   使用者在 **review page** 上、或在對話中以編號指名 entry。
@@ -53,7 +54,7 @@ description: >-
 - **decision entry** — 由使用者決定如何解決的 entry：先是它的 Original 各行，再是它的 Problem，然後是以字母標示的各個選項。
 - **option** — 解決某個 decision entry 的一種以字母標示的方式，`(a)`、`(b)` 依此類推，套用時與其 entry 一起指名（`1.3(a)`）。
 - **checker defect** — `scan_skill.py` 或某項 check 自身指示中的誤報或盲點，而非 checked skill 的問題。
-- **Skills Dashboard** — wiki vault 的 `dashboard\` 資料夾中那份不帶戳記的 `skills.md`：每個 skill group 一個 section，其中每個 checked skill 一列，每項 check 一格，格中是該 check 最新的 verdict 與計數，外加最後一次檢查它的日期（寫成 `yyyy-mm-dd`），以及它此後是否被編輯過。
+- **Skills Dashboard** — workspace 的 `dashboard\` 資料夾中那份不帶戳記的 `skills.md`：每個 skill group 一個 section，其中每個 checked skill 一列，每項 check 一格，格中是該 check 最新的 verdict 與計數，外加最後一次檢查它的日期（寫成 `yyyy-mm-dd`），以及它此後是否被編輯過。
   它是現況檢視，絕不是歷史紀錄。
 - **needs check** — Step 6 在它編輯過的 skill 上所設的 dashboard 標記：那一列的各格描述的是該 skill 被編輯之前的樣子。
 - **entries file** — 以資料寫成的 Step 4 報告，位於 **Working Dir**，**Review Builder** 由它產生 **review page**。
@@ -78,6 +79,7 @@ description: >-
 - **Workspace instructions** — workspace 根目錄的 [AGENTS.md](AGENTS.md)。
 - **checking criteria** — [checking-criteria.md]({skillGroups.common}/skills/check-skill/references/checking-criteria.md)，位於 `{skillGroups.common}\skills\check-skill\references\` 之下。
 - **Skill Scanner** — `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`。
+- **Skill Linter** — `{skillGroups.common}\skills\check-skill\scripts\lint_skill.py`。
 - **Dashboard Updater** — `{skillGroups.common}\skills\check-skill\scripts\update_dashboard.py`。
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`。
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`。
@@ -90,9 +92,10 @@ description: >-
 
 一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
 
-- **Working Dir** — Checkpoint Dir，`checkpoints\check-skill\{yymmdd}.{N}\`，存放 **facts file**、**entries file**、**review page** 與 **status file**。
+- **Working Dir** — Checkpoint Dir，`checkpoints\check-skill\{yymmdd}.{N}\`，存放 **facts file**、**lint file**、**entries file**、**review page** 與 **status file**。
   **status file** 必須保留到 Step 6，而 Step 6 可能在 Step 4 之後的另一個 session 才做。
 - **facts file** — **Working Dir** 中的 `facts.yaml`。
+- **lint file** — **Working Dir** 中的 `lint.txt`。
 - **entries file** — **Working Dir** 中的 `entries.json`。
 - **review page** — **Working Dir** 中的 `review.html`。
 - **status file** — **Working Dir** 中的 `review-status.json`。
@@ -100,9 +103,7 @@ description: >-
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`，位於 workspace 根目錄之下。
-- **Skills Dashboard** — `{wikiDir}\dashboard\skills.md`。
-  `wikiDir` 來自 workspace 的 [config.yaml](config.yaml)，由 Step 0 找出它的值。
-  不要把 wiki 的根目錄寫死。
+- **Skills Dashboard** — `dashboard\skills.md`，位於 workspace 根目錄之下。
 - **Checked skill** — 每個 **checked skill** 的 **skill directory**，`{skillGroups[<group>]}\skills\<skill-name>\`。
 
 # MUST FOLLOW
@@ -118,16 +119,16 @@ description: >-
   修正再明顯，也仍是一個交給使用者選擇的 entry，絕不在沒被要求時自行套用。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它在對話中與 **review page** 上回報，而它保留的檔案是 **Skills Dashboard** 與每次執行的 **Run record**。
-  **facts file**、**entries file**、**review page** 與 **status file** 位於本次執行的 **Working Dir**，skill 不移除它們。
-  每一個都只有一個寫入者：Step 2 寫 **facts file**，Step 4 寫 **entries file** 與 **review page**，**status file** 則由不是 step 的 **Review Server** 寫。
+  **facts file**、**lint file**、**entries file**、**review page** 與 **status file** 位於本次執行的 **Working Dir**。
+  每一個都只有一個寫入者：Step 2 寫 **facts file** 與 **lint file**，Step 4 寫 **entries file** 與 **review page**，**status file** 則由不是 step 的 **Review Server** 寫。
   它開啟的其他每個檔案——每個 checked **skill directory** 中的每一份文字檔、SKILL 與 README 兩份 template、checked skill 的 header quote 宣告的檔案、checked skill 遵循、位在它之外的 reference（step 交出工作的 skill 的 `SKILL.md` 也在其中）、`DFD.md`、`data-types.md`、`config.yaml`、`AGENTS.md`——都只讀不寫，唯一的例外是 Step 6 為被指名的 entry 所編輯的檔案。
 - **Skills Dashboard 只合併寫入，絕不由單次執行整份重寫。**
   其形狀歸 `update_dashboard.py` 所有：本次執行沒有檢查的 skill 保留原樣的那一列，本次執行沒有套用的 check 保留它那一格，並標上最後一次套用它的那次執行的日期。
   絕不手動編輯 dashboard——不是由 script 寫出的列，就是下一次執行讀不懂的列。
-- 一次執行的 Run Number、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
-  在 Step 5 結束前就停下的執行，要在它的 run record 中寫入 `result: stopped` 與 `stopped_at`。
+- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **在 skill 結束前，顯示 Skills Dashboard 與 run record 的路徑**——只顯示路徑，絕不顯示其內容，並呈現為可點擊的 Markdown 連結，絕不用 inline code 或純文字。
-  - vault 位於本 workspace 之外，因此要用 `obsidian://open?vault={vaultName}&file=dashboard/skills.md` URI 連結 dashboard（例如 `[skills.md](obsidian://open?vault={vaultName}&file=dashboard/skills.md)`）。
+  - 用 `{python} {skillGroups.common}/scripts/obsidian_link.py dashboard/skills.md --md` 印出的 Markdown 連結連到 dashboard，因為 workspace 的根目錄是一個 Obsidian vault，這個連結會在 Obsidian 中開啟它，並顯示 script 寫出的任何警告；如果 script 以 1 結束，停下來，告訴使用者照 `common` skill group 的 forge-setup.md 的 step 8，把 workspace 的根目錄做成 Obsidian vault。
   - run record 則用從 workspace 起算、以正斜線分隔的目標連結（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/check-skill/{yymmdd}.{N}.yaml)`）。
   - 每次執行都要這麼做，包含因為沒有 skill 可解析或沒有選取任何 check 而提前停下的執行——並在那時說明 dashboard 沒有被更新。
 - **報告所引用的每一個檔案與行號都必須是可點擊的連結。**
@@ -182,11 +183,9 @@ report-pipeline
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔，並找出這些值：
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
     本 skill 能檢查的每個 skill 都在 `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`，本 skill 的目錄是 `{skillGroups.common}\skills\check-skill\`。
-  - **`wikiDir`**：wiki 的根目錄，**Skills Dashboard** 在 `{wikiDir}\dashboard\` 中。
-    它同時也是 config-conformance check 用來比對的值，因此能分辨出正確解析 `wikiDir` 的 skill 與寫死 wiki 路徑的 skill。
-  - **`vaultName`**：`wikiDir` 路徑的最後一段，例如 `MyVault`。
-    它是 Obsidian vault 的名稱，dashboard 的 `obsidian://` 連結會用到它。
-  - 把本 `SKILL.md` 中的每一個 `{python}`、`{skillGroups.common}`、`{wikiDir}` 與 `{vaultName}`，換成你找到的值。
+  - **`reportDir`** 與 **`llmWikiDir`**：MD report 的根目錄與 LLM wiki 的根目錄。
+    它們是 config-conformance check 用來比對的值，因此能分辨出正確解析它們的 skill 與寫死 report 或 wiki 路徑的 skill。
+  - 把本 `SKILL.md` 中的每一個 `{python}` 與 `{skillGroups.common}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 如果 `config.yaml` 不存在，或缺少必要的鍵，就停止，並請使用者提供。
 
@@ -195,6 +194,7 @@ report-pipeline
 
 - 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`
+  - `{skillGroups.common}\skills\check-skill\scripts\lint_skill.py`
   - `{skillGroups.common}\skills\check-skill\scripts\update_dashboard.py`
   - `{skillGroups.common}\skills\check-skill\scripts\make_review.py`
   - `{skillGroups.common}\skills\check-skill\scripts\review_server.js`
@@ -220,11 +220,11 @@ report-pipeline
 
 - 在此**只讀一次**時鐘，並在整次執行中沿用該 `{yymmdd-hh}` 戳記。
 
-- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
-- 顯示解析後的 `wikiDir`、解析出的 skill 名稱與 check 編號、`{yymmdd-hh}` 戳記，以及 **Run Number**。
+- 顯示解析後的 `reportDir` 與 `llmWikiDir`、解析出的 skill 名稱與 check 編號、`{yymmdd-hh}` 戳記，以及 **Run Number**。
 
-- 把本 step 加入 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 1 - Resolve Skills and Select Checks
@@ -253,7 +253,7 @@ report-pipeline
   - **Skills table**，欄位為 **Skill**、**Group**、**Path**。
   - **Notes**：每一個被捨棄的名稱；明確指名每一項**未**被選取的 check，因為沒跑過的 check 不等於一張健康證明；被縮小的 check 中所排除的每一條判準，同理也要指名。
 
-- 把本 step 加入 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 2 - Scan the Checked Skills
@@ -268,13 +268,12 @@ report-pipeline
   - `--depends-on`：`{skillGroups.common}\scripts\depends_on.py`，script 載入它，以 `depends_on.py check` 讀取的方式讀取每一份 `README.md` 的 header quote。
   - 範例：`{python} {skillGroups.common}/skills/check-skill/scripts/scan_skill.py --skill report-pipeline --skill triage-test-case --run-number {yymmdd}.{N} --template "{skillGroups.common}/templates/SKILL-tmp.md" --readme-template "{skillGroups.common}/templates/README-tmp.md" --depends-on "{skillGroups.common}/scripts/depends_on.py"`
   - script 把相對路徑視為從 workspace 根目錄起算，絕不從目前目錄起算，並把 `\` 與 `/` 同樣當作分隔字元。
-    它不移除 **Working Dir**。
 
 - 該 script **只蒐集事實、絕不下判定**——它記錄每個檔案含有什麼，把每一項判斷留給各項 check：
   1. 在 `skillGroups` 根目錄下解析每個 skill 並讀取其 `SKILL.md`。
   2. 記錄 **template-shape** 事實：YAML frontmatter 是否可解析且帶有 `name` / `description`、`name` 是否等於目錄名稱、`name` 與 `description` 的字元數（`name_chars`、`description_chars`）以及 `name` 是否只含小寫字母、數字與連字號（`name_charset_ok`）、SKILL template 自身所定義的頂層標題（`required_headings`，從 `--template` 檔案讀取，因此 template 一改參考基準就跟著改）、該 skill 具備其中哪些、缺少哪些（`missing_headings`）、既有的那些是否維持 template 的相對順序、找到的 `## Step N` 標題、是否從 0 開始連續、Step 0 是否命名為 `Warmup`、每一處指向後方的 step 參照——緊接在粗體名稱或 code span 之後的 `Step N`，例如 `**compile SOP** Step 2`，是那份文件的 step，另列一份清單（`other_document_steps`）——以及 **Working Dir** 事實（`working_dir`）：`# CONFIGURATION` 中每一行 Working Dir、Temp Dir 或 Checkpoint Dir，連同其路徑所示的種類與縮排在它底下的行（`configuration_lines`、`kinds`、`continuation`），以及 body 在它之後的每一處 `Temp Dir` 或 `Checkpoint Dir` 名稱與每一個 `temp\` 或 `checkpoints\` 路徑（`names_after_configuration`、`paths_after_configuration`），以及文字中寫出 `Step N` 的每一支 skill 的 script，連同每一行這樣的文字與在段落中寫出這支 script 的 step（`script_step_references`）。
-  3. 記錄該 `SKILL.md` 的 **config-shape** 事實：每一個字面上的 `wiki\` / `wiki/` 路徑、每一個 `{wikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder 及 Step 0 是否解析它、每一個機器專屬的絕對路徑——磁碟代號、home 或 volume 目錄，例如 `/Users/<name>` 或 `/home/<name>`，或是爬進這種目錄的 `../` 路徑——、每一個 UNC 分享路徑、每一個直接寫死而非透過 `skillGroups` 的 `skill-groups\...` 路徑，以及另列一份清單（`literal_group_links`）的、每一個把 skill group 根目錄寫死的 Markdown 連結。
-  4. 記錄 **dir-config-shape** 事實：對 **skill directory 下的每一份其他文字檔**——各個 script、各份 reference、繁體中文 twin、它自己的 `config.yaml`——蒐集同樣那組寫死路徑的事實，每一筆帶有所在檔案、該檔案的 `kind`（`script`、`reference`、`template`、`twin`、`skill config`、`doc`、`other`）、行號、該行是否為註解或 Python docstring（`commented`），以及該 skill 是否有自己的 `config.yaml`（`has_own_config`）。
+  3. 記錄該 `SKILL.md` 的 **config-shape** 事實：每一個字面上的 `wiki\` / `wiki/` 與 `report\` / `report/` 路徑、每一個 `{reportDir}` / `{llmWikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder 及 Step 0 是否解析它、每一個機器專屬的絕對路徑——磁碟代號、home 或 volume 目錄，例如 `/Users/<name>` 或 `/home/<name>`，或是爬進這種目錄的 `../` 路徑——、每一個 UNC 分享路徑、每一個直接寫死而非透過 `skillGroups` 的 `skill-groups\...` 路徑，以及另列一份清單（`literal_group_links`）的、每一個把 skill group 根目錄寫死的 Markdown 連結。
+  4. 記錄 **dir-config-shape** 事實：對 **skill directory 下的每一份其他文字檔**——各個 script、各份 reference、繁體中文 twin、它自己的 `config.yaml`——蒐集同樣那組寫死路徑的事實，每一筆帶有所在檔案、該檔案的 `kind`（`script`、`reference`、`template`、`twin`、`skill config`、`doc`、`other`）、行號、該行是否為註解或 Python docstring（`commented`），以及該 skill 是否有自己的 `config.yaml`，在它的根目錄或它的 `assets\` 裡（`has_own_config`）。
      它也會列出被略過的檔案與原因——二進位檔、超過掃描大小上限者，或它不進入的目錄（`__pycache__`、`.git`、`.venv`、`node_modules`、`temp`）——讓沒人檢查過的檔案永遠不會被誤認為乾淨的檔案。
   5. 記錄 **leftovers**：任何 `{PLACEHOLDER}` token、任何已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）、任何在磁碟上解析不到的 `skill-groups` 或 `{skillGroups.…}` 連結（後者先以 workspace 的 `config.yaml` 給的值取代名稱）、SKILL.md 指名、卻既不是該 skill 的 script（在它的 `scripts\` 底下，或直接在它的 **skill directory** 裡）也不在 skill group 的 `scripts\` 裡的任何 `*.py`、SKILL.md 從未指名的任何該 skill 的 script，以及該 skill 仍是 stub、內容說它還沒寫的任何 script。
   6. 為每一項事實標上它所在的 region、它是否位於 inline code 區段之內（`backticked`）或 fenced 區塊之內（`fenced`），以及它所在的整行原文（`line_text`）——字面路徑在 `frontmatter` 與 `prompt_examples` 中是預期之內的、只有在 `body` 中才可疑，被反引號包住或被 fence 包住的 token 是正在被*展示*而非被遺留，而那一行原文就是 finding 要引述的內容。
@@ -292,21 +291,24 @@ report-pipeline
   7. 記錄 **terminology** 事實：該 skill 是否有 glossary 區段（任何名稱含 `TERMINOLOGY` 的 `#` 標題）、它定義的每個 term、glossary 之外每一行使用該 term 之處（照原樣、用複數形、字首換成另一種大小寫，或在標題中寫成每個字大寫開頭都算）、每一行改以其大小寫或形態變體出現之處、每一行直接使用其定義開頭那個檔名之處、每一個定義在 `CONFIGURATION` 標題下而非 glossary 中的 term（`terms_defined_in_configuration`）、`# TERMINOLOGY` 的每個 term 連同 SKILL template 給它的定義，如果 template 有給（`shared_terms`），以及檔案用了、卻沒有任何一行 `- **Name** —` 定義它的每一個名稱——兩個以上大寫開頭的字組成的名稱，或 SKILL template 給每個 skill 定義的 term——連同用到它的每一行（`undefined_names`）。
      每一處使用都帶有第 6 項的 `backticked`、`fenced` 與 `line_text`；標籤加了反引號的 term，例如 `run step N`，只在 inline code 或 fenced 區塊中比對；其他 term 的字以另一種大小寫出現在 code 裡時，是 code identifier，絕不算變體；引號裡每個字大寫開頭的 term 也不算，那是另一份文件的標題。
      沒有 glossary 的 skill 會得到 `has_glossary: false`，而其 `CONFIGURATION` 中的定義仍會被記錄。
-  8. 記錄該 skill 之 `README.md` 的 **readme-shape** 事實：它是否有 `README.md`（`has_readme`），以及它與 `SKILL.md` 是否有繁體中文 twin；它的標題，以及 README template 定義的 `#` 與 `##` 標題（`required_headings`，從 `--readme-template` 檔案讀出）中缺少哪些（`missing_headings`）、現有的是否保持 template 的順序；它的 header quote 宣告的每一項依賴，以及 `depends_on.py check` 給它的狀態——`UNCHANGED`、`CHANGED`、`NO_RECORD`、`NOTHING_CITED` 或 `MISSING`——以及 skill 其他每個 Markdown 檔的 header quote 的同樣資訊（`other_header_quotes`）；對照 Workflow，它的 Step Purposes 漏掉、名稱不符或沒給 Purpose 的每一個 step，它的 Files Each Step Uses 之樹漏掉或名稱不符的每一個 step，連同樹上每個 step 自己執行的程式（`runs`），以及那一節回答「哪些 step 執行 script」那條規則的粗體句（`scripted_rule`）；其中的每一個 `{PLACEHOLDER}` token 與每一個已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）；以及 `SKILL.md` 中放著應屬於 `README.md` 之內容——`# Dataflow` 或 `# Steps at a Glance` 標題、`- **Purpose**:` 行、介紹 Purpose 的那一段、回答「哪些 step 執行 script」那條規則的粗體句——或連到它的每一行。
+  8. 記錄該 skill 之 `README.md` 的 **readme-shape** 事實：它是否有 `README.md`（`has_readme`），以及它與 `SKILL.md` 是否有繁體中文 twin；它的標題，以及 README template 定義的 `#` 與 `##` 標題（`required_headings`，從 `--readme-template` 檔案讀出）中缺少哪些（`missing_headings`）、現有的是否保持 template 的順序；它的 header quote 宣告的每一項依賴，以及 `depends_on.py check` 給它的狀態——`UNCHANGED`、`CHANGED`、`NO_RECORD`、`NOTHING_CITED` 或 `MISSING`——以及 skill 其他每個 Markdown 檔的 header quote 的同樣資訊（`other_header_quotes`）；對照 Workflow，它的 `# Overview` 之表漏掉或名稱不符的每一個 step，以及表是否保持 step 的順序，連同 Overview 的清單指名而不在磁碟上的每個檔，以及清單漏掉的 `scripts/`、`references/` 與 `assets/` 的每個檔（`overview`）；它的 Step Purposes 漏掉、名稱不符或沒給 Purpose 的每一個 step，它的 Files Each Step Uses 之樹漏掉或名稱不符的每一個 step，連同樹上每個 step 自己執行的程式（`runs`），以及那一節回答「哪些 step 執行 script」那條規則的粗體句（`scripted_rule`）；其中的每一個 `{PLACEHOLDER}` token 與每一個已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）；以及 `SKILL.md` 中放著應屬於 `README.md` 之內容——`# Dataflow` 或 `# Steps at a Glance` 標題、`- **Purpose**:` 行、介紹 Purpose 的那一段、回答「哪些 step 執行 script」那條規則的粗體句——或連到它的每一行。
   9. 記錄該 skill 之 `README.md` 中 `## Dataflow` 的 **dataflow** 事實，每一個行號都是那份檔案的行：它是否有 Dataflow（`has_dataflow`），以及其中有幾張 mermaid 圖；第一張圖中的每個節點及其所用的形狀、每一支箭頭及其是否為虛線、雙頭或藍色，以及圖後跟著幾行圖例；對照 Workflow，圖上漏掉或名稱不符的每一個 step；還有每一個被較後 step 覆寫的 record、每一個由好幾個 step 依序編輯的 record、每一份沒有任何東西提供的資料、每一支連接兩份資料的實線箭頭、每一次對較後 step 所寫之物的讀取，以及每一個在第一個寫入者之前的 step 讀到它原本樣子的 record。
   10. 把 facts file 寫在 `--run-number` 那次執行的 **Working Dir**——每個 skill 一份 YAML 文件——並將其絕對路徑與每個 skill 一列摘要印到 **stdout**。
 
 - 讀取 **Working Dir** 中的 **facts file**，路徑就是 script 印出的那一個。
   每一項事實都帶有行號，因此針對它回報 finding 時要引述那一行。
 
+- 對整個選擇執行一次 **Skill Linter**，給它每個 **checked skill** 的名稱，把它印出的內容存成 **lint file**。
+  - 例如：`{python} {skillGroups.common}/skills/check-skill/scripts/lint_skill.py report-pipeline triage-test-case > "checkpoints/check-skill/{yymmdd}.{N}/lint.txt"`
+  - 它找到 `[FAIL]` 時 exit `1`：那是關於 **checked skill** 的 finding，不是這次執行失敗，所以繼續。
+  - 它只對程式能判定的規則給出 verdict，每一行 `[FAIL]` 或 `[WARN]` 都寫出規則、檔案與行。
+
 - 每個 skill 顯示一行：其群組、行數與 step 數量、缺少的標題、它是否有 `README.md` 以及其中缺少的標題，以及其 **skill directory** 中被掃描讀取與略過的檔案數量——並連同原因指名每一份被略過的檔案，因為沒被讀過的檔案並不算合規。
 
-- 把本 step 加入 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 3 - Apply the Selected Checks
-
-- **本 step 不使用 script**——判定某處偏離究竟是真正的缺陷，還是刻意且有充分理由的例外，是程式做不到的閱讀與判斷，因此請自行依下列指示進行。
 
 - 依編號升冪走過 Step 1 納入範圍的每一項 check。
   每一項都是：讀它的輸入、判定、記錄，然後換下一項。
@@ -317,12 +319,14 @@ report-pipeline
 
   | # | Check | Input |
   |---|-------|-------|
-  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15 與 1.18 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15 與 1.18 使用的、每個 step 執行的每一支 script，以及供準則 1.4 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
+  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15、1.18、1.20 與 1.21 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15、1.18、1.20 與 1.21 使用的、每個 step 執行的每一支 script，以及供準則 1.4 與 1.21 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
   | 2 | Config conformance | workspace 的 [config.yaml](config.yaml)，外加 `config_shape` 與 `dir_config_shape` fact group、checked skill 自己的 `config.yaml`（如果有），以及判準 2.9 要讀的每個 **checked skill** 的**整份** `SKILL.md`，與它的 **skill directory** 裡 step 要 agent 遵循的每一份 reference |
   | 3 | Description accuracy | 每個 **checked skill** 的**整份** `SKILL.md`——它的 `description` 欄位、它的 `# MUST FOLLOW` 契約，以及每一個 step 區段——step 把 description 的某項主張交給它去做的每一個 reference 或 script，以及 `template_shape.frontmatter.description_chars` |
   | 4 | Terminology usage | `terminology` fact group、每個 **checked skill** 的**整份** `SKILL.md`——供準則 4.4、4.6 與 4.7 使用，因為重述的定義、glossary 重述的規則、同一個東西的另一個名稱、不含這個 term 的表格標頭或章節名稱，以及含小寫字的粗體名稱，都不在任何 fact 裡——以及 step 要 agent 遵循的每一份 reference，不論在它的 **skill directory** 裡或外、`# MUST FOLLOW` 的 Obey 行寫出名稱的每一個檔，與 step 交出工作的每個 skill 的 `SKILL.md`，供準則 4.4 使用。facts 顯示 `has_glossary: false` 的 skill 不在範圍內——它的 verdict 是 ➖ `no glossary — not applicable`，且不產生任何 finding，而不是替它捏造它從未主張過的 term；它缺少 glossary 是否為 issue，由準則 1.2 判斷 |
   | 5 | Cross-platform compatibility | 每個 **checked skill** 的**整份** `SKILL.md`、它的 **skill directory** 裡給 agent 一個指令去執行的每一份 reference，以及某個 step 執行的每一支 script：它 `scripts\` 底下的每一支、直接放在它的 **skill directory** 裡的每一支，以及 skill group 的 `scripts\` 裡、可由幾個 skill 共用的每一支——某個 step 要 agent 執行的指令、step 寫到的每個工具、每支 script 的子行程與平台專屬呼叫，以及它讀寫的路徑——還有供準則 5.6 使用的 workspace [AGENTS.md](AGENTS.md)，以及供準則 5.7 使用的 `template_shape.working_dir` |
   | 6 | Dataflow | `dataflow` fact group、[DFD.md]({skillGroups.common}/references/DFD.md)、[data-types.md]({skillGroups.common}/references/data-types.md)，以及每個 **checked skill** 的**整份** `SKILL.md` 與 `README.md`——每一個 step 區段，用來比對它讀寫的東西與 `README.md` 中 Dataflow 所畫的——以及供準則 6.5 使用、寫出某個 step 所用資料的每一支 script。facts 顯示 `has_dataflow: false` 的 skill 不在範圍內——它的 verdict 是 ➖ `no Dataflow — not applicable`；它缺少 `README.md` 或 Dataflow 是否為 issue，由準則 1.2 判斷 |
+
+- 檢查 1、2 與 5 也要讀 **lint file**：**checking criteria** 說某條 criterion 由 `lint_skill.py` 判定時，從它的那一行取得 finding，並引述它指名的檔案的那一行。
 
 - 依 **checking criteria** 判定每個 **checked skill**——先讀它的 `Rules that apply to every check` 一節，再讀當前所套用之 check 的那一節，且只限於 Step 1 納入範圍的那幾條判準。
   判定前兩節都要讀過；絕不憑記憶中的判準辦事。
@@ -330,25 +334,22 @@ report-pipeline
 - **為報告記錄每一項 finding**，逐項 check、逐個 skill：它的嚴重度——**issue** 或 **recommendation**——它違反的判準（`<check>.<criterion>`）、它的檔案與行號、取自 `line_text` 的整行違規原文、它為何違反契約或偏離基準，以及如何解決它。
   - 只有一個明顯變更的 finding 成為 **direct fix**；記錄那個變更，若是用字上的變更，連同替換文字一起記錄。
   - 有不只一種合理解決方式的 finding——通常是兩處彼此矛盾，必須由使用者說明哪一處為準——成為 **decision entry**；記錄它牽涉的每一行，以及每一個 **option**，連同該 option 會變更的行與檔案，以及它的代價。
-  - check 3 的 finding 要同時記錄 description 的主張，以及與之矛盾或遺漏它的那個 step，因為 workflow 才是權威，要改的是那個主張。
+  - check 3 的 finding 記錄 **checking criteria** 的 check 3 一節要它引述的內容。
 
 - **也要記錄每一項 check 查過而乾淨的部分**，供報告的 notes 使用——每一項都留下紀錄，而不是悄悄放過：
   - Check 1 — 通過的判準，以及每一個被該 check 判定為正當省略的 template 區段。
   - Check 2 — 通過的判準；每一個被判定為刻意為之的字面路徑，連同其 region——若來自 `SKILL.md` 以外則連同其檔案與類別——一併指名，讓刻意的字面路徑不會被誤認為未經審視的；以及掃描所略過的每一份檔案，因為沒被讀過的檔案並不算合規。
   - Check 3 — 通過的判準，以及每一項被記為 `unknown` 的主張，因為 workflow 既無法確認也無法否定的主張並不算通過。
   - Check 4 — 檢視了多少個 term、其中有多少被使用，以及每一個因為沒有 glossary 而被略過的 skill，明確指名，因為被略過的 skill 並不等於一致的 skill。
-  - Check 5 — 通過的判準、每一個被判定為只是展示而非執行的指令，以及該 skill 所聲明的每一個平台，因為已聲明的平台不算缺陷。
+  - Check 5 — 通過的判準、每一個被判定為只是展示而非執行的指令，以及該 skill 所聲明的每一個平台，**checking criteria** 的 check 5 一節不把它算成缺陷。
   - Check 6 — 通過的判準、比對了多少個 step、多少份資料與多少支箭頭，以及每一個因為沒有 Dataflow 而被略過的 skill，明確指名，因為被略過的 skill 並不等於合規的 skill。
 
 - 在每一項 finding 之外，另行記錄判定過程中暴露出的每一個 **checker defect**，連同誤導它的那一行。
 
-- 把本 step 加入 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 4 - Report the Findings
-
-- **報告與 entries file 由你來寫，不由 script 寫**——把論證鋪陳到讀者能據以行動，是寫作而非計算。
-  **Review Builder** 只檢查 **entries file**，並把它排成 **review page**。
 
 - **在對話中回報**，然後把同一份報告寫成 **entries file**，再由它產生 **review page**。
 
@@ -474,7 +475,7 @@ report-pipeline
 - 以可點擊的 Markdown 連結顯示 **review page** 的連結 `http://127.0.0.1:8792/{yymmdd}.{N}/`，沒有 **Review Server** 運作時則顯示它的路徑。
   agent 有瀏覽器面板時，也在那裡開啟這個連結。
 
-- 把本 step 加入 run record。
+- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 5 - Update the Skills Dashboard
@@ -489,7 +490,7 @@ report-pipeline
   - `--skill`、`--group`、`--path`：該 skill、它的群組與它的絕對 `SKILL.md` 路徑，皆依 Step 1 所解析。
     群組決定那一列歸在哪個 section 底下。
   - `--result`：每一項跑過的 check 各一次，依 Step 3 的計數寫成 `<check>:<issues>:<recommendations>`；縮到部分判準的 check 則寫成 `<check>:<issues>:<recommendations>:<criteria>`，判準之間以 `+` 相連（例如 `1:0:1:1.3+1.5`）；沒有 glossary 的 skill 則寫成 `4:na`，沒有 Dataflow 的 skill 則寫成 `6:na`。
-  - 範例：`{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard "{wikiDir}/dashboard/skills.md" --run {yymmdd-hh} --skill report-pipeline --group dedi-triage-pipeline --path "<absolute SKILL.md path>" --result 1:1:5 --result 2:0:0 --result 3:0:2 --result 4:na`
+  - 範例：`{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard dashboard/skills.md --run {yymmdd-hh} --skill report-pipeline --group dedi-triage-pipeline --path "<absolute SKILL.md path>" --result 1:1:5 --result 2:0:0 --result 3:0:2 --result 4:na`
 
 - 該 script：
   1. dashboard 還不存在時連同表頭一起建立它，否則讀回它的表格。
@@ -502,7 +503,7 @@ report-pipeline
 - 逐個 skill 顯示其呼叫所變更的各格，寫成 `old -> new`，讓使用者看到 dashboard 動了、以及怎麼動的。
   只有當某一格從先前某次執行留下的值降下來時，才說某項 finding 已經不在了——那個下降才是證據，單憑本次執行則不是。
 
-- 把本 step 加入 run record，並在其中寫入 `result: completed`。
+- 以 **step saver** 更新 run record，加上 `--last`。
 
 
 ## Step 6 - Apply the Named Entries
@@ -510,8 +511,7 @@ report-pipeline
 - **只有當使用者回覆報告時才執行**——在 **review page** 上設定 choice 之後寫 `apply`，或指名 entry。
   使用者沒有回覆報告的那次執行，在 Step 5 就已完成。
 
-- **本 step 的工作不由任何 script 來做**——解決一項 finding 意味著改寫行文、同時保住它的意思，這需要判斷。
-  **Review Builder** 只把 choice 讀回來，**Dashboard Updater** 只標記該 skill。
+- **本 session 沒有跑那次執行的 Step 0–5 時**，從使用者的回答取它的 **Run Number**——**review page** 的連結帶著它——沒有就問使用者；並照 Step 0 找出 `{python}` 與 `{skillGroups.common}`：`{python}` 在 `.venv` 裡，`{skillGroups.common}` 在 [config.yaml](config.yaml) 裡。
 
 - **收到 `apply` 時，讀 status file 的 choice**：`{python} {skillGroups.common}/skills/check-skill/scripts/make_review.py selections --dir "checkpoints/check-skill/{yymmdd}.{N}"`。
   - 它印出每個有 **choice** 或 **comment** 的 entry、下面那種形式的選取行（例如 `fix 1.1, 4.3(a)`）、標為 `?` 的 entry，以及有多少是待定的。
@@ -539,9 +539,9 @@ report-pipeline
     **checker defect** 只有在使用者另外要求時，才在 check-skill 本身中修正。
 
 - **套用完最後一個 entry 之後，在 dashboard 上設定該 skill 的 needs check 標記**，讓它那一列不會被誤認為是對已編輯之 skill 的檢查結果：
-  - 範例：`{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard "{wikiDir}/dashboard/skills.md" --skill imp-app --mark-modified`
+  - 範例：`{python} {skillGroups.common}/skills/check-skill/scripts/update_dashboard.py --dashboard dashboard/skills.md --skill imp-app --mark-modified`
 
-- 把本 step 加入使用者所回覆之報告的那次執行的 run record。
+- 以 **step saver** 更新使用者所回覆之報告的那次執行的 run record。
   它的 `result` 維持 `completed`。
 
 - 最後列出已套用的 entry、任何被略過的 entry 及原因，並說明對該 skill 重跑 `/check-skill` 才能確認這些修正。

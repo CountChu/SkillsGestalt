@@ -43,7 +43,8 @@
 - SkillsGestalt 沒有 `publish:`：改前改後的 `check` 與 `incoming` 輸出一字不差（`3.3`）。
 - 用那個 Forge 的設定，在 scratch 的 clone 與 bare repo 上做完一整輪：`check --orphan`、`publish --orphan`（force push，換掉 215 個 commit）、DevBox 發佈、`incoming`、stale 的 force push 被拒絕（`3.3`）。
 - 順手修了兩個問題：push 失敗時快照分支留在沒推出去的快照上；`sk-` 在字中間也被當成 token（`3.2`）。
-- chore 仍是 Private；Forge 照它們寫自己的 chore。`CHANGES.md` 記了一筆「Forge 要做的」（`3.4`）。
+- chore 仍是 Private；Forge 照它們寫自己的 chore。
+  `CHANGES.md` 記了一筆「Forge 要做的」（`3.4`）。
 - 那個 Forge 的真實掃描結果（email 的誤報與真的 email）留給它的 Task 24 處理（`3.3`）。
 
 ## 3. 規劃
@@ -80,7 +81,8 @@
 - `config_section()` 用手讀 `config.yaml` 的一節（script 不用 YAML 套件）：一層 key，值是一個字、`[a, b]`，或下面每行一個 `- item`；`identity:` 也改用它讀。
 - `configure()` 照 `publish:` 改這些值：`name`、`chore`、`branch`、`remote`、`remoteBranch`、`excluded`、`privatePaths`、`scans`、`keywords`、`emailAllowed`。
   不認得的 key、值的形式不對（例如 `branch: [a, b]`、`excluded: one`）、不認得的掃描、同一個 key 寫兩次，都以 `2` 結束。
-- 掃描照 `scans` 做；沒有 `keyword` 就不讀關鍵字檔。有 `publish:` 時，email 只放過快照自己的 `identity`。
+- 掃描照 `scans` 做；沒有 `keyword` 就不讀關鍵字檔。
+  有 `publish:` 時，email 只放過快照自己的 `identity`。
 - 根目錄：`--workspace`，或從目前的目錄往上、最近一個 `config.yaml` 有 `skillGroups` 的目錄；script 在那裡執行，命令列給的路徑先從目前的目錄解析。
 - `--orphan`（`check` 與 `publish`）：快照沒有 parent；`check` 印出 push 會換掉遠端幾個 commit；push 用 `--force-with-lease=refs/heads/<remoteBranch>:<上次 fetch 看到的 commit>`。
 - push 失敗時，快照分支移回原位、工作分支不動，以 `2` 結束，並說要先 fetch、必要時先 pull。
@@ -94,7 +96,8 @@
   改之前的 `check` 就對本 task 報了 16 個 keyword：初稿寫了那個 Forge 的名稱，所以改寫成現在的樣子。
 - 那個 Forge 的設定（`scans: [email, token]`、`excluded: []`、公司身分），在 scratch 裡的 clone 與 bare repo 上，真的 repo 與遠端都沒動：
   - `check --orphan`：737 個檔，印出 push 會換掉遠端的 215 個 commit。
-  - 掃描有 20 個 finding：Redfish 的欄位名（一個字後面接 `@odata.count` 一類）被當成 email、`sk-` 在字中間（已修），以及兩三個檔裡真的公司 email。測試時以 `emailAllowed` 放過，真的設定由那個 Forge 決定。
+  - 掃描有 20 個 finding：Redfish 的欄位名（一個字後面接 `@odata.count` 一類）被當成 email、`sk-` 在字中間（已修），以及兩三個檔裡真的公司 email。
+    測試時以 `emailAllowed` 放過，真的設定由那個 Forge 決定。
   - `publish --orphan`：遠端只剩 1 個快照，作者是公司身分；工作分支從快照重新開始，舊歷史在 `archive/countdell-261110`；之後的 `check` 印出 `no change`，`incoming` 印出 `nothing to pull`。
   - 從 bare repo clone 一份當 DevBox，工作分支 `devbox`：一般的 `publish` 接在快照後面；回到第一份 fetch 後，`incoming` 列出那個快照與它加的檔。
   - 第一份沒 fetch 就 `publish --orphan`：push 因 stale info 被拒絕，快照分支與工作分支都留在原位，以 `2` 結束。
@@ -144,7 +147,8 @@
 - 改 publish_snapshot.py
   - 做完：改 `publish_snapshot.py`、`config.example.yaml`、兩個 chore 與 `CHANGES.md`；在 SkillsGestalt 比對改前改後的輸出，在 scratch 用那個 Forge 的設定做完一整輪（`3.3`）。
 - 拿掉 Forge 的名稱
-  - 拿掉那個 Forge 的名稱與分支名稱：改之前的 `check` 對本 task 報了 keyword。表 1 加上找到的其他寫死的值，`3.2` 改成「改了什麼」，`2. 結論`、`3.3`、`3.4`、`7. 知識` 寫上結果。
+  - 拿掉那個 Forge 的名稱與分支名稱：改之前的 `check` 對本 task 報了 keyword。
+    表 1 加上找到的其他寫死的值，`3.2` 改成「改了什麼」，`2. 結論`、`3.3`、`3.4`、`7. 知識` 寫上結果。
 
 #### 當天成果
 

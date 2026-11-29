@@ -26,8 +26,10 @@
 
 ## 1. 背景
 
-- [[Task 108]] 的 `gen_config.py` 用 `config-tmp.yaml` 與 `config.local.yaml` 產生 `config.yaml`；[[Task 109]] 把 SkillsGestalt 的 `config.example.yaml` 改名為 `config-tmp.yaml`。兩個 task 已經在快照 `8e9e9d1` 發佈。
-- `AGENTS-local.md` 是每個 agency 自己的規則，進 git；但 `config.local.yaml`、`publish-keywords.local.txt` 的 `.local.` 是只屬於這台電腦、不進 git。兩種 local 意思衝突。
+- [[Task 108]] 的 `gen_config.py` 用 `config-tmp.yaml` 與 `config.local.yaml` 產生 `config.yaml`；[[Task 109]] 把 SkillsGestalt 的 `config.example.yaml` 改名為 `config-tmp.yaml`。
+  兩個 task 已經在快照 `8e9e9d1` 發佈。
+- `AGENTS-local.md` 是每個 agency 自己的規則，進 git；但 `config.local.yaml`、`publish-keywords.local.txt` 的 `.local.` 是只屬於這台電腦、不進 git。
+  兩種 local 意思衝突。
 
 **表 1：使用者定的命名規則**
 
@@ -75,12 +77,14 @@
 
 - 開始做的時候，工作目錄已經有一半的改動：`git mv` 已經 staged，`.gitignore`、兩個 README、`clean-checkpoints`、`pull-gestalt`、clean-checkpoints 的 README 與 10 個舊 task 的連結已改；這些照原樣留下。
 - 接著改其餘的檔：`gen_config.py`、`gen_agents_md.py`、`AGENTS-tmp.md`、`AGENTS-local.md`、`clone-gestalt`、`publish-gestalt`、`CHANGES.md`，以及 [[Task 108]]、[[Task 109]] 的連結。
-- 產生的 `config.yaml` 只有第一行的註解改成新名稱。commit `46e1952`。
+- 產生的 `config.yaml` 只有第一行的註解改成新名稱。
+  commit `46e1952`。
 
 #### 3.2 歷史紀錄
 
 - `tasks/` 的文字、`dashboard/` 的紀錄與 `CHANGES.md` 的舊條目是過去的事，照舊寫舊名稱；只有連結的目標改成新名稱，讓 `check_tasks.py` 的連結檢查通過。
-- 連到 `config-tmp.yaml` 的：Task 78、84、88.1、90、91、97.7、100.1、102、104、108、109。連到 `AGENTS-local.md` 的：Task 84、88.3、91、92、97.2、99。
+- 連到 `config-tmp.yaml` 的：Task 78、84、88.1、90、91、97.7、100.1、102、104、108、109。
+  連到 `AGENTS-local.md` 的：Task 84、88.3、91、92、97.2、99。
 - [[Task 108]]、[[Task 109]] 的標題照舊，摘要表也照舊。
 
 #### 3.3 AGENTS-local.md 改名
@@ -138,7 +142,8 @@
 - config-tmp.yaml 改名
   - 建立並做完 `config-tmp.yaml` 的改名：接著工作目錄裡已有的一半改動（`3.1`），歷史紀錄只改連結（`3.2`）。
 - AGENTS-local.md 改名
-  - 使用者決定 `AGENTS-local.md` 也改名，並寫下命名規則：改了 `AGENTS-local.md` 與 slot（`3.3`），`AGENTS-tmp.md` 加 File Names（`3.4`）；標題改成兩個改名。Status 是完成；`4.` 第 5 項等使用者同意發佈。
+  - 使用者決定 `AGENTS-local.md` 也改名，並寫下命名規則：改了 `AGENTS-local.md` 與 slot（`3.3`），`AGENTS-tmp.md` 加 File Names（`3.4`）；標題改成兩個改名。
+    Status 是完成；`4.` 第 5 項等使用者同意發佈。
 
 #### 當天成果
 

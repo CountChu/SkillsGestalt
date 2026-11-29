@@ -61,7 +61,7 @@ ENTRIES = 'entries.json'
 PAGE = 'review.html'
 STATUS = 'review-status.json'
 REF_RE = re.compile(r'\{\{(en|tw):([0-9][0-9,\-]*)\}\}')
-ID_RE = re.compile(r'^([1-7])\.([1-9][0-9]*)$')
+ID_RE = re.compile(r'^([1-8])\.([1-9][0-9]*)$')
 LETTERS = 'abcdefghij'
 VERDICTS = {'✅', '⚠️', '❌', '➖'}
 SEVERITIES = {'issue', 'recommendation'}
@@ -185,8 +185,8 @@ def validate(data: dict) -> tuple[list[str], dict]:
         if r.get('verdict') not in VERDICTS:
             fails.append(f'{where}: verdict {r.get("verdict")!r} is not one of ✅ ⚠️ ❌ ➖')
         checks = r.get('checks')
-        if not isinstance(checks, list) or [c.get('check') for c in checks] != list(range(1, 8)):
-            fails.append(f'{where}: checks must be the seven checks 1 to 7, in sequence')
+        if not isinstance(checks, list) or [c.get('check') for c in checks] != list(range(1, 9)):
+            fails.append(f'{where}: checks must be the eight checks 1 to 8, in sequence')
             continue
         for c in checks:
             cn = c['check']

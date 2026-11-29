@@ -1,23 +1,23 @@
 # check-rsdc
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-14`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-16`  `cfc7079a7135`
-> [data-types.md](../../references/data-types.md)  `2026-11-16`  `fd7ca95c5d9f`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-19`  `6de66c784fed`
-> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-11-18`  `4299e32fad27`
-> [RSDC-Skill-System-tmp.md](../gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)  `2026-11-18`  `27204a60ce67`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-16`  `60699073ee87`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-28`  `ff9f1b920853`
+> [data-types.md](../../references/data-types.md)  `2026-11-26`  `8517344bb56a`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
+> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-11-27`  `7659efa1392b`
+> [RSDC-Skill-System-tmp.md](../gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)  `2026-11-26`  `90da18f8ef10`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agent、black、blue、box、card、chat、checked RSDC、checker、chinese、choice、citation、click、commit、comment、configuration、content、cylinder、data file、defect、diagram、document、entries file、external input、file、findings、flag、format、forward reference、git history、header quote、heading、hexagon、keep-English list、layout、line、line reference、link、model、notation、one-run data、option、page、parallelogram、path、review builder、review page、review server、root、RSDC、RSDC Standard、run settings、script、section、sentence、server、session、skill、status file、style、template、term、text、twin、two-headed arrow、user、workspace、writer
+> 技術用字：black、blue、box、card、checked RSDC、checker、chinese、choice、comment、cylinder、entries file、external input、findings、flag、forward reference、git history、hexagon、keep-English list、line reference、model、notation、one-run data、option、parallelogram、review builder、review page、review server、RSDC、RSDC Standard、run settings、status file、two-headed arrow。
 
 本 README.md 說明 check-rsdc skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行都會讀完整份 SKILL.md。
@@ -32,6 +32,32 @@ skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writin
 `<rsdc>` 是一份 checked RSDC `X-RSDC.md`，它的 twin `X-RSDC-tw.md` 就在它旁邊。
 `<rsdc>` 通常不在本 workspace 中。
 `checkpoints/` 與 `database/` 位於 workspace 根目錄。
+
+# Overview
+
+check-rsdc skill 依 RSDC-Standard.md 與它的 RSDC template 檢查一份 RSDC。
+人或 skill 寫出或修改 RSDC 之後，使用它。
+程式做它能做的檢查，agent 讀 RSDC 做其他的檢查。
+接著使用者在審核頁上選擇要套用的項目。
+
+[SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
+表中也寫出每個 step 的工作，以及它讀與寫的資料：
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | 找出每一份 RSDC 並開始這次執行 | config.yaml | run record |
+| Step 1 - Resolve the RSDC Template | 從每一份 RSDC 的 header quote 找出它的 template | 每一份 RSDC 的 header quote | step_1.yaml |
+| Step 2 - Run the RSDC Checker | 對每一份 RSDC 與它的 twin 執行共用的 RSDC Checker | 每一份 RSDC 與它的 twin | checker 的輸出 |
+| Step 3 - Apply the Checks | 做程式做不了的檢查 | RSDC-Standard.md、checker 的輸出、每一份 RSDC | 發現 |
+| Step 4 - Report the Findings | 建出各項發現的審核頁 | 發現 | entries.json、review.html |
+| Step 5 - Apply the Selected Entries | 套用使用者選擇的項目 | review-status.json、每一份 RSDC | 每一份 RSDC 與它的 twin |
+
+除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
+
+- `scripts/make_review.py` —— 各項發現的審核頁，以及使用者的選擇
+- `scripts/review_server.js` —— 審核伺服器，保存使用者的選擇
+
+「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
 # When the Skill Runs
 
@@ -62,6 +88,7 @@ flowchart TB
     SETTINGS>"Run settings"]
     TPLSEL>"Template of each RSDC"]
     CKOUT[("checker output")]
+    HASH[("hash record")]
     FINDINGS>"Findings"]
     REPORT>"Report"]
     RSDC[("checked RSDC and twin")]
@@ -124,8 +151,10 @@ flowchart TB
     S5 <--> GIT
     MODEL --> S2
     MODEL --> S5
+    S1 --> HASH
+    HASH --> S4
 
-    linkStyle 6,8,11,12,14,15,16,18,19,20,23,24,26,27,28,30,33,34,35,36,39,40,41,42,48,49,50 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 6,8,11,12,14,15,16,18,19,20,23,24,26,27,28,30,33,34,35,36,39,40,41,42,48,49,50,51 stroke:#2563eb,stroke-width:2.5px
 ```
 
 怎麼讀這張圖：
@@ -154,6 +183,7 @@ flowchart TB
   - Choices：使用者在 review page 每張卡片上設定的 choice 與 comment。
 - 圓柱是 record：
   - Step 2 寫的 checker output，`checker-<n>.txt` 與 `checker-<n>-tw.txt`。
+  - Step 1 寫、Step 4 拿來與 RSDC 及它的 twin 比對的 hash record，`rsdc-hashes-<n>.json`。
   - Step 5 在修改之後寫的 checker output，`checker-<n>-after.txt` 與 `checker-<n>-tw-after.txt`。
   - checked RSDC `X-RSDC.md`，以及它的 twin `X-RSDC-tw.md`。
   - Step 4 寫的 entries file `entries.json` 與 review page `review.html`。
@@ -161,8 +191,8 @@ flowchart TB
   - keep-English list `tw-keep-english.md`，chinese skill 在 Step 5 可能在其中加入一個 term。
   - git history，chinese skill 在 Step 5 經使用者同意後在其中加入一個 commit。
 
-  checker output、entries file、review page 與 status file 是 Working Dir 中的資料檔。
-  每個 step 也會把自己的時間與模型加進 run record，圖中不畫這份 record。
+  checker output、hash record、entries file、review page 與 status file 是 Working Dir 中的資料檔。
+  每個 step 也會更新 run record，圖中不畫這份 record。
 - 圓角方框是 step。
 - 六角形是 skill 外部的 role：
   - 使用者，提供 prompt、Answers 與 Choices，並閱讀報告與 review page。
@@ -177,6 +207,7 @@ flowchart TB
   因此，它們進入 Step 2 與 Step 5 的箭頭是藍色。
   報告中的修正會成為 RSDC 的新文字。
   因此，從 Step 4 到報告的箭頭，以及從報告進入 Step 5 的箭頭，是藍色。
+  Step 1 把 RSDC 與它的 twin 的 hash 寫進 hash record，所以它的箭頭是藍色；Step 4 只比對它們，所以進入 Step 4 的箭頭是黑色。
 - 下列箭頭也是藍色：
   - finding 與 RSDC 的各行會成為 entries file 與 review page。
     因此，它們進入 Step 4 的箭頭，以及從 Step 3 到 finding 的箭頭，是藍色。
@@ -222,7 +253,7 @@ flowchart TB
   因此，Step 3 的每項 check 都讀同一份 checker output。
   此外，checker 的缺陷會以一行可以拿來對照 RSDC 的文字出現。
 - Step 3 - Apply the Checks
-  讀過一次 RSDC Standard 之後，在同一個迴圈裡套用全部七項 check。
+  讀過一次 RSDC Standard 之後，在同一個迴圈裡套用全部八項 check。
   因此，兩項 check 都套用的規則只會得到一個結果。
   此外，為某項 check 發現的每個 checker defect，其他 check 也都知道。
 - Step 4 - Report the Findings
@@ -238,6 +269,8 @@ flowchart TB
 
 本 README.md 在這裡一次說明本 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Steps 2、4 與 5 執行 script，Steps 0、1 與 3 不執行**，原因如下：
+每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+這是程式就能做的固定寫入。
 - template 的形狀與帶編號的節引用是精確的工作。
   程式能做這項工作，而且會檢查每一行。
 - 只有 agent 能對下列項目做決定：
@@ -267,6 +300,8 @@ Step 0 - Warmup
 Step 1 - Resolve the RSDC Template
   reads   the header quote of each <rsdc>
   asks    the user app or skill system, when the header quote names no template
+  runs    common/scripts/check_rsdc.py --rsdc --tw --record-hash, once for each <rsdc>
+          └─ writes the SHA-256 of X-RSDC.md and X-RSDC-tw.md into checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json
 
 Step 2 - Run the RSDC Checker
   runs    common/scripts/check_rsdc.py --rsdc --work-dir, once for each <rsdc>
@@ -274,6 +309,8 @@ Step 2 - Run the RSDC Checker
           ├─ reads the RSDC template that Step 1 resolved
           ├─ reads <rsdc>/c4/workspace.dsl through structurizr export, when it is there
           ├─ writes the exports into checkpoints/check-rsdc/{yymmdd}.{N}/c4-export/<RSDC name>/
+          ├─ runs common/skills/asd-ste/scripts/check_ste.py --ste on <rsdc>/X-RSDC.md,
+          │  and writes its output into checkpoints/check-rsdc/{yymmdd}.{N}/ste/<RSDC name>.txt
           └─ prints what is saved as checkpoints/check-rsdc/{yymmdd}.{N}/checker-<n>.txt
   runs    common/scripts/check_rsdc.py --rsdc --tw, once for each <rsdc> with a twin
           ├─ reads <rsdc>/X-RSDC.md and X-RSDC-tw.md
@@ -292,6 +329,8 @@ Step 4 - Report the Findings
           ├─ reads entries.json, each <rsdc>/X-RSDC.md and X-RSDC-tw.md,
           │  and review-status.json when it exists
           └─ writes checkpoints/check-rsdc/{yymmdd}.{N}/review.html
+  runs    common/scripts/check_rsdc.py --rsdc --tw --verify-hash, once for each <rsdc>, at the end of the step
+          └─ reads rsdc-hashes-<n>.json, and stops the run when X-RSDC.md or X-RSDC-tw.md changed
   runs    check-rsdc/scripts/review_server.js --probe, and starts the review server when none answers
           └─ the review server serves checkpoints/check-rsdc/ on http://127.0.0.1:8791/,
              and writes review-status.json when the user changes a choice
@@ -306,7 +345,7 @@ Step 5 - Apply the Selected Entries
           └─ prints what is saved as checker-<n>-after.txt and checker-<n>-tw-after.txt
 ```
 
-每個 step 也會把它的項目加進 run record，而 Step 4 在其中寫入 `result: completed`。
+每個 step 也會更新 run record，而 Step 4 在其中寫入 `result: completed`。
 沒有任何一次執行會讀 SKILL-tw.md、本 README.md 或 README-tw.md。
 
 # When the Skill Is Changed
@@ -324,8 +363,10 @@ check-rsdc/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ common/scripts/check_rsdc.py
  │     what Step 2 says the RSDC Checker does, its arguments, its exit status,
- │     and which of the seven checks of Step 3 read its output
- ├─▶ common/references/RSDC-Standard.md: the rules that checks 1 to 6 apply;
+ │     and which of the eight checks of Step 3 read its output
+ ├─▶ common/skills/asd-ste/scripts/check_ste.py: the STE check that the RSDC Checker runs for check 8,
+ │     its --ste option, its verdict and its [FAIL] lines
+ ├─▶ common/references/RSDC-Standard.md: the rules that checks 1 to 6 and check 8 apply;
  │     a new rule of the RSDC Standard can be a new check, or a new line in the table of Step 3
  ├─▶ common/references/data-types.md: the types of data and the two defects
  │     that the RSDC Checker finds in the read/write table for check 1
@@ -363,10 +404,9 @@ the templates and the tools
 
 修改之後，做適用於這次修改的檢查：
 
-- 對 SKILL.md 與 SKILL-tw.md、README.md 與 README-tw.md 各跑一次 `check_parity.py`：兩次檢查都沒有 `[FAIL]` 行。
-- 對本 README.md 跑 `depends_on.py check`：header quote 中的每個檔案都是 UNCHANGED，否則就讀過變更、再重新記錄該檔案。
+- `run_skill_checks.py check-rsdc`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill check-rsdc`：每項 check 都沒有問題，否則就對每項結果做出決定。
-- 對 InvestForge 的 `InvFinSight/docs/InvFinSight-RSDC.md` 跑 `/check-rsdc`：七項 check 都執行，review page 顯示每個 entry。
+- 對 InvestForge 的 `InvFinSight/docs/InvFinSight-RSDC.md` 跑 `/check-rsdc`：八項 check 都執行，review page 顯示每個 entry。
   Step 5 套用使用者在那個頁面上選的 entry。
   InvestForge 的 Task 24 記錄每一次執行的結果。
 

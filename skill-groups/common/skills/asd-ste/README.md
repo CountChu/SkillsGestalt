@@ -1,14 +1,14 @@
 # asd-ste
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
 > [us-spelling.json](../../references/us-spelling.json)  `2026-10-13`  `8871984ff0d8`
-> [md-style.md](../../rules/md-style.md)  `2026-11-02`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-15`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-16`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-15`  `55b7607994bd`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
 
 This README.md tells about the parts of the asd-ste skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -22,7 +22,41 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 The paths in the diagrams are short: `asd-ste/` is `skill-groups/common/skills/asd-ste/`, `common/` is `skill-groups/common/`, and `external/` is at the workspace root.
 `<name>.md` is the file a run rewrites, and the draft is its rewrite, at the path the draft tool gives beside it.
 `checkpoints/asd-ste/{yymmdd}.{N}/`, also at the workspace root, is the Working Dir of one run, its Checkpoint Dir, named by its Run Number: it holds the step files, `step_0.yaml` to `step_7.yaml`, the files Steps 1, 3 and 6 write, and the `recheck/` of the draft tool.
-The run record of the run, `database/skill-runs/asd-ste/{yymmdd}.{N}.yaml`, is not drawn: each step adds its title, model and time to it.
+The run record of the run, `database/skill-runs/asd-ste/{yymmdd}.{N}.yaml`, is not drawn: each step updates it.
+
+# Overview
+
+The asd-ste skill writes one English Markdown file again in ASD-STE100 Simplified Technical English (STE), as a draft adjacent to it.
+Use it when a reference, a rule or a template must be in STE.
+The user examines the draft on a review page, and when the user approves it, the draft replaces the file.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the source file and starts the run | config.yaml, the source file | step_0.yaml, the run record |
+| Step 1 - Inventory the Source | lists the kept spans and the STE findings of the source file | the source file | step_1-inventory.txt, step_1-findings.json |
+| Step 2 - Rewrite in STE | writes the draft in STE | ste-rules.md, the source file, the inventory | the draft |
+| Step 3 - STE Check | compares the draft with the source file, and records the two STE links | the source file, the draft | step_3-check.txt, step_3-findings.json, the header quote of the draft |
+| Step 4 - Offer to Commit | commits the draft on the user's yes | step_3.yaml | a commit |
+| Step 5 - Offer the TW Twin | has the chinese skill write the TW twin of the draft | the draft | the TW twin of the draft |
+| Step 6 - Build the Review Page | builds the review page and starts the review server | the four files, step_2.yaml, step_3.yaml | step_6-notes.html, step_6-review.html |
+| Step 7 - Replace the Source | puts the approved draft in the place of the source file, and records it again in each dependent | the draft and its TW twin, the dependents | the source file and its TW twin, the dependents |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/check_ste.py` — the STE check
+- `scripts/draft.py` — the paths of a run, the replacement of the source file and the list of the dependents
+- `scripts/make_review.py` — the review page
+- `scripts/review_server.js` — the review server, which keeps the review statuses
+- `scripts/convert_spec.py` — the STE dictionary from the STE specification, for maintenance only
+- `references/ste-rules.md` — the STE rules digest
+- `references/ste-dictionary.json` — the STE dictionary
+- `references/ste-custom.md` — the project-approved words and the project rules
+- `references/ReviewPage-RSDC.md` — the design of the review page and the review server
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -224,7 +258,7 @@ This README.md tells one time how the skill obeys the "scripted-versus-not" rule
 **Steps 1, 3, 6 and 7 run a script for their work, Step 0 runs one for its paths, and Steps 2, 4 and 5 do not**, because the inventory and the check are exact comparisons that a program makes faster and without missing one, the review page lays out four files and links every line reference the same way each time, and the replacement cuts the header note, points the TW twin's pairing line back at the source file and finds the dependents the same way each time, whereas Step 0 has to decide which file the user meant, Step 2 is the rewrite itself — a judgement about meaning that no program can make — and Steps 4 and 5 turn on the user's answers.
 Step 6 writes its review notes itself, because what a reviewer should compare is a reading of the rewrite, and leaves the layout and the check of every line reference to its script.
 Step 7 reads each dependent itself, because whether it still holds after the change is a reading, and leaves the replacement and the search to the draft tool.
-Every step also runs the step saver, `save_step.py`, to write its step file and to add itself to the run record: copying a long list into YAML is work a program does without missing an entry.
+Every step also runs the step saver, the shared `save_step.py` of `common/scripts`, to write its step file and to update the run record: copying a long list into YAML is work a program does without missing an entry.
 Under `run step N`, the draft tool's `runs` reads the `step_0.yaml` of each run, to find the newest run of the source file.
 
 ```
@@ -234,7 +268,7 @@ Step 0 - Warmup
   checks  that these exist:
           asd-ste/scripts/check_ste.py
           asd-ste/scripts/draft.py
-          asd-ste/scripts/save_step.py
+          common/scripts/save_step.py
           asd-ste/scripts/make_review.py
           asd-ste/scripts/review_server.js
           asd-ste/references/ste-rules.md
@@ -372,8 +406,9 @@ asd-ste/SKILL.md
  │     in the newest run of a draft's source file, as Step 3 does, and adds the step to its run record
  │     └─▶ common/skills/chinese/scripts/check_parity.py: replace finds the TW twin's pairing line
  │           as the parity check does, and points it back at the source file
- ├─⇄ asd-ste/scripts/save_step.py
- │     its options, the keys each step saves with it, the Run Number and the fields of the run record
+ ├─▶ common/scripts/save_step.py and save_step.md: the step saver, its options and the keys each step saves with it;
+ │     its rules and test_save_step.py are of common/scripts
+ ├─▶ common/scripts/obsidian_link.py: the Markdown link of each file that the skill shows before it ends
  ├─⇄ asd-ste/scripts/make_review.py
  │     what Step 6 says the script takes, prints and exits with, the line references of the review notes,
  │     and the keys of step_2.yaml and step_3.yaml it lists on the review page
@@ -396,9 +431,8 @@ asd-ste/SKILL.md
 
 asd-ste/README.md
  ├─⇄ asd-ste/README-tw.md: line for line, through the chinese skill
- ├─▶ common/references/DFD.md: how the Dataflow is drawn
- │     a step or a piece of data added or removed redraws the DFD and renumbers its blue arrows
- └─ README.mermaid.html, README-tw.mermaid.html: the views mermaid-view writes when it shows them
+ └─▶ common/references/DFD.md: how the Dataflow is drawn
+       a step or a piece of data added or removed redraws the DFD and renumbers its blue arrows
 
 asd-ste/references/ste-rules.md
  ├─▶ external/ASD-STE100_ISSUE9.pdf (header quote)
@@ -474,22 +508,26 @@ outputs already written (after a rule, the dictionary, or the project-approved w
 
 After a change, do the checks that apply to it:
 
+- `run_skill_checks.py asd-ste`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `check_ste.py`, with `--custom` and `--spelling`, on DFD.md and its draft as commit `1710643` holds them — DFD.md before Step 7 replaced it, and the draft the user approved — written out with `git show` to a directory outside the repository: on DFD.md alone, for the inventory, and on the two, for the check: both pass.
 - `check_ste.py`, with `--spelling`, on DFD.md and its draft as commit `ed0076e` holds them, written out the same way: the check fails on `Catalogue` in the diagram, and says to change the source file first; the inventory of that DFD.md exits `3` with the verdict `SOURCE-FIRST`, and does not ask about *Kinds*, a word of a heading.
-- `check_ste.py --ste` on `skill-groups/common/references/DFD.md`, which Step 7 replaced: it passes.
 - `draft.py`: `paths` on `skill-groups/common/references/DFD.md` says that `ste` is true; `replace`, on copies of DFD.md, DFD-tw.md and their drafts as commit `1710643` holds them, writes each draft over its copy with a header note of two lines and deletes the drafts, and a second run exits `1`; `dependents` of `skill-groups/common/references/DFD.md`, with this workspace and InvestForge as the roots, lists the documents whose header quote records it.
   `replace`, on copies of SKILL-tmp.md, SKILL-tmp-tw.md and their drafts as commit `9722c0f` holds them, points the pairing line of the TW twin back at SKILL-tmp.md, and `check_parity.py` on the two finds no failure; with that line taken out of the draft's TW twin, it exits `1` and writes nothing.
 - `draft.py recheck`, on a copy of `skill-groups`, `config.yaml`, `checkpoints/asd-ste` and `database/skill-runs/asd-ste` in a directory outside the workspace, with a `.git` directory of its own and one more row in the copy's ste-custom.md: `--dry-run` lists every file that records ste-custom.md, with the check each one would get; a draft given a semicolon keeps its old record, and so does its TW twin, and `recheck` exits `1`; a word outside the dictionary added to another draft is listed as a new warning, and that draft is recorded, with `step_3-check.txt`, `step_3-findings.json` and `step_3.yaml` written again in the newest run of its source file and one more step in that run's run record; once the semicolon is gone, `recheck` exits `0`, and `--dry-run` lists none; the check of each draft writes its two files in `checkpoints/asd-ste/{yymmdd}.{N}/recheck/` of the copy, in the Working Dir of the newest run of its source file, and moves them from there into that Working Dir.
-- `save_step.py`: `--new-run` twice on one day gives `{yymmdd}.{N}` and `{yymmdd}.{N+1}`, each with its run record and its Working Dir; a save of Step 0 and of Step 1, with `--summary`, writes `step_0.yaml` and `step_1.yaml` with only their outputs — the findings file's name and verdict, not its findings — and adds two items, each with its `title`, `model` and `time`, to the run record; `--stopped` writes `result: stopped` and `stopped_at`, and `--last` writes `result: completed`; a save to a Run Number with no run record exits `2`.
   Remove each file and directory the check made, by its full name.
 - `draft.py runs`, with a path and with a bare name: it lists the runs whose `step_0.yaml` names the source file, newest first, with the `step_6-status.json` of each.
-- `check_parity.py` for SKILL.md with SKILL-tw.md, for README.md with README-tw.md, and for ste-custom.md with ste-custom-tw.md: the three checks show no `[FAIL]` line.
-- `depends_on.py check` on SKILL.md and on this README.md: it gives UNCHANGED for each file in the header quotes, or you read the change and record the file again.
+- `depends_on.py check` on SKILL.md: it gives UNCHANGED for each file in its header quote, or you read the change and record the file again.
 - `/check-skill asd-ste`: each check shows no problem, or you make a decision about each result.
-- A run of Steps 0, 1, 3, 4 and 6 on DFD.md as commit `1710643` holds it, written out with `git show`, with its TW twin and the two drafts, to a directory named `test` outside the workspace — a second DFD.md under the workspace makes `[[DFD]]` name two files, and `depends_on.py` refuses to record it — and run from the workspace root: its Working Dir, `checkpoints/asd-ste/{yymmdd}.{N}/`, holds `step_0.yaml`, `step_1.yaml`, `step_3.yaml`, `step_4.yaml` and `step_6.yaml`, its run record holds the five steps, each with its `title`, `model` and `time`, and `step_6-review.html` opens on the review notes, with every line reference a link.
+- A run of Steps 0, 1, 3, 4 and 6 on DFD.md as commit `1710643` holds it, written out with `git show`, with its TW twin and the two drafts, to a directory named `test` outside the workspace — a second DFD.md under the workspace makes `[[DFD]]` name two files, and `depends_on.py` refuses to record it — and run from the workspace root: its Working Dir, `checkpoints/asd-ste/{yymmdd}.{N}/`, holds `step_0.yaml`, `step_1.yaml`, `step_3.yaml`, `step_4.yaml` and `step_6.yaml`, its run record has `stopped_at: step_7` and no list of the steps, and `step_6-review.html` opens on the review notes, with every line reference a link.
 - `make_review.py` with review notes that name a line past the end of the draft: it exits `1` and writes no page.
 - `review_server.js` on a free port, started from a directory below the workspace root, with the page of that run: `--probe` exits `0` there and `1` on a port nothing uses; `/` lists the run, `{yymmdd}.{N}`, with its source file; a `PUT /{yymmdd}.{N}/status` with one key of the page is written to `step_6-status.json` and read back, and one with a key the page does not hold is refused with `400`; a page built with the `step_6-status.json` of an earlier run, served while its own run has none, keeps those review statuses.
-- `check_rsdc.py --rsdc references/ReviewPage-RSDC.md --tw references/ReviewPage-RSDC-tw.md --c4 references/c4/workspace.dsl`: no failure.
+
+`run_skill_checks.py` also runs each command of this checks block:
+
+```checks
+{python} {skill}/scripts/check_ste.py --ste {skill}/../../references/DFD.md --dict {skill}/references/ste-dictionary.json --custom {skill}/references/ste-custom.md --spelling {skill}/../../references/us-spelling.json
+{python} {skill}/../../scripts/check_rsdc.py --rsdc {skill}/references/ReviewPage-RSDC.md --tw {skill}/references/ReviewPage-RSDC-tw.md --c4 {skill}/references/c4/workspace.dsl
+```
 
 # Tracked Dependencies
 

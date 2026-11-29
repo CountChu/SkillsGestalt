@@ -1,12 +1,12 @@
 # ArtifactFlowAgent: The Responsibilities of the Four RSDC Chapters
 
-> Version: 261116
+> Version: 261121
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-15`  `d7c1ecdbb1c5`
-> [[data-types]]  `2026-11-16`  `fd7ca95c5d9f`
+> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[data-types]]  `2026-11-26`  `8517344bb56a`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: address, agent, answer, app, architecture, argument, authorization, boundary, branch, button, call, caller, chapter, checklist, code label, column, command, configuration, constraining rule, container, content, contract, cost, coverage, Dataflow, day, decimal, default, defect, derived value, description, development, diagram, directory, document, dynamic, endpoint, environment, exception path, field, file, file-locking mechanism, flag, flowchart, git, goal, granting rule, guideline, heading, hint, history, import, kernel, key, label, layout, legend, library, line, link, list, logic, mapping, mermaid, metadata, model, module, network, noun, operating system, orphan, parallelogram, parameter, parse, path, pathlib, platform, project, proof, query, question, record, refactor, researcher, response, retries, retrieval, rounding, runtime, schema, scope, screen, script, section, separator, server, skill, specification, spelling, standard, status, style, subsection, syntax, table, task runner, template, term, terminology, text, title, topic, twin, user, verdict, verification, version, viewer, vocabularies, word, writer.
+> Technical words: authorization, button, checklist, code label, constraining rule, cost, coverage, Dataflow, decimal, derived value, description, development, dynamic, endpoint, exception path, file-locking mechanism, flag, flowchart, granting rule, header note, hint, history, kernel, mapping, mermaid, model, orphan, parallelogram, parameter, pathlib, proof, refactor, researcher, response, rounding, schema, subsection, syntax, task runner, technical word, terminology, topic, verification, viewer, vocabularies.
 
 RSDC is the short name for **Requirements**, **Specification**, **Design** and **Coding**.
 An RSDC has four **chapters**, one for each of these four items.
@@ -20,7 +20,7 @@ Parts below a section do not have a number.
 RSDC-Standard.md uses the RSDC of the ArtifactFlowAgent project as its example.
 It gives the standard that applies to all RSDCs that you write after this time.
 
-This version replaces 261016.
+This version replaces 261116.
 The git history keeps the previous versions.
 The section "Changes in This Version" at the end of RSDC-Standard.md gives the changes and their causes.
 The section "Versioning", also at the end, gives the rules for a new version.
@@ -54,6 +54,15 @@ They also keep the logic of each layer isolated from the other layers.
   But the person or the agent that reads the document then cannot read the section without the other section.
   If section A is not complete without the content of section B, put that content in section A.
   Or, put section A after section B.
+- **Write the RSDC in STE**: Write the English RSDC in ASD-STE100 Simplified Technical English (STE), Issue 9.
+  RSDC-Standard.md is also in STE.
+  The header quote of the RSDC must give the STE specification and `[[ste-custom]]`, as each STE file of this project does.
+  Its header note must have a `Technical words:` line.
+
+  Each term of the Terminology and the Artifact Types is a technical word, but you do not put it on this line.
+  The TW twin gives the English RSDC in Chinese, and it is not in STE.
+  If the RSDC is not in STE, two persons or agents can read one rule differently.
+  Then the TW twin can also tell a different rule.
 
 # 1. Requirements — "What problem does this solve?"
 
@@ -451,6 +460,17 @@ When you change only the words or the layout of RSDC-Standard.md, do not change 
 Tell about the change in the subsection of that version.
 
 # Changes in This Version
+
+## 261121
+
+The section "Core Writing Principle: One-way Dependency" has a new rule: write the English RSDC in STE.
+
+RSDC-Standard.md is in STE, but the RSDCs and their templates were not in STE.
+If the text is not in STE, two persons can read one rule differently.
+`check_ste.py` now accepts each term of the Terminology and the Artifact Types as a technical word.
+`check_rsdc.py` now does the STE check on an RSDC.
+First, `check_rsdc.py` gave a `[WARN]` if an RSDC was not in STE, because the RSDCs of this project were not in STE at that time.
+Now all the RSDCs of this project are in STE, and `check_rsdc.py` gives a `[FAIL]` if an RSDC is not in STE.
 
 ## 261116
 

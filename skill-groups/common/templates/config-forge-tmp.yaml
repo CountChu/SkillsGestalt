@@ -6,18 +6,38 @@
 # Keep the quotes around a value that starts with {: without them, YAML reads it as a mapping.
 # The terms agency, Gestalt, Forge, wiki and skill group are in {skillGroups.common}/references/glossary.md.
 
-wikiDir: "{wikiDir}"              # the Obsidian vault of this agency, where its skills write notes and reports
+reportDir: report                 # the directory of the MD reports of the skills, in git; relative to the root of the workspace
+llmWikiDir: "{llmWikiDir}"        # the Obsidian vault of the knowledge skills: notes, topics and answers
 skillGroups:
   common: "{gestaltRoot}/skill-groups/common"    # the common skill group of SkillsGestalt: skills, rules, templates and scripts
   dedi: .claude                             # the skills of this agency only, in .claude/skills/
   external:                                 # skills from outside the agencies, if any
 agencies:
   SkillsGestalt: "{gestaltRoot}"            # the root of SkillsGestalt: check_chores.py finds there the chores this agency does
-# tasksDir: "{wikiDir}/tasks"                         # set only if the tasks are not in tasks/ at the root, for example in the vault
-# taskSummary: "{wikiDir}/dashboard/task-summary.md"  # set only if the summary table is not dashboard/task-summary.md at the root; it does not have to be beside tasksDir
-# choreSummary: "{wikiDir}/dashboard/chore-summary.md" # set only if the chore summary table is not dashboard/chore-summary.md at the root
-# vaultDir: "{wikiDir}"                               # set only if the tasks or the chores are in a vault whose root is not the root of the workspace
+# tasksDir: "{llmWikiDir}/tasks"                         # set only if the tasks are not in tasks/ at the root, for example in the vault
+# taskSummary: "{llmWikiDir}/dashboard/task-summary.md"  # set only if the summary table is not dashboard/task-summary.md at the root; it does not have to be beside tasksDir
+# choreSummary: "{llmWikiDir}/dashboard/chore-summary.md" # set only if the chore summary table is not dashboard/chore-summary.md at the root
+# spikesDir: "{llmWikiDir}/spikes"                     # set only if the spikes are not in spikes/ at the root
+# vaultDir: "{llmWikiDir}"                               # set only if the tasks or the chores are in a vault whose root is not the root of the workspace
 workBranches:                             # the work branch of each clone of this agency; a new clone adds its own, never a computer name
   - "{WORK_BRANCH}"
 workBranch: "{workBranch}"                # the work branch of this clone, from config.local.yaml; gen_agents_md.py stops without it
 keepEnglishChore: keep-english              # the chore that audits the 繁體中文 twins when tw-keep-english.md changes; AGENTS.md links it. Remove the line if this agency does not do it
+# A Forge with a remote publishes snapshots with the chores install-forge, publish-forge and pull-forge of SkillsGestalt,
+# and {skillGroups.common}/scripts/publish_snapshot.py reads these values. Without a remote, leave them out.
+# publish:
+#   name: MyForge                   # the first word of the subject of a snapshot
+#   chore: publish-forge            # the chore that the commit that starts the work branch again names
+#   branch: main                    # the local branch of the snapshots; do not commit on it
+#   remote: origin
+#   remoteBranch: main              # the branch of the remote that gets the snapshots
+#   excluded: []                    # the paths that a snapshot leaves out
+#   privatePaths: ['^checkpoints/', '^temp/', '^config\.yaml$', 'config\.local\.yaml$', '^AGENTS\.md$', '^CLAUDE\.md$']   # a path that must not be in a snapshot
+#   scans: [email, privateIP, home, token, keyword]   # some of email, privateIP, ado, home, token, keyword
+#   keywords: publish-keywords.local.txt              # the names that must not be published, one on each line; not in git
+#   emailAllowed: []                # more domains whose email addresses are not a finding
+#   singleBranch: false             # install-forge clones only remoteBranch: true for a remote with very many branches
+#   bundle: ../MyForge.bundle       # publish-forge and pull-forge back up the repository here, for a .git that is not backed up; leave it out for none
+# identity:                         # the author and committer of each snapshot
+#   name: My Name
+#   email: me@example.com

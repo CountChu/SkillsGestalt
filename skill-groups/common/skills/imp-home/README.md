@@ -1,15 +1,15 @@
 # imp-home
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-19`  `334c73d8f31e`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-19`  `27ad1a84b385`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-19`  `6de66c784fed`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
 
 This README.md tells about the parts of the imp-home skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -21,7 +21,36 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `imp-home/` is `skill-groups/common/skills/imp-home/`, and `common/` is `skill-groups/common/`.
-`{target}/` is the target directory that the prompt names, and `wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`{target}/` is the target directory that the prompt names, and `report/` is `{reportDir}/`, the report directory that `config.yaml` gives.
+
+# Overview
+
+The imp-home skill keeps a hub app in a named target, through five commands.
+A hub is a Node server that shows one page with one button for each link in its `app.config.json`.
+Use it to make the target, or to write, change, test or run the hub.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the target and the command, and checks the order of the commands | config.yaml, the prompt, .imp-home.json, imp-home/config.yaml, app.config.json | step_0.yaml |
+| Step 1 - Setup the Target | makes the frame of the target one time, from a seed hub (setup) | step_0.yaml | the target frame, step_1.yaml, the MD report |
+| Step 2 - Generate the App | writes the app from the RSDC and the wireframe, and copies the documents (gen) | step_0.yaml, Home-RSDC.md, Wireframe.md | server.js, app.css, the documents, the C4 model, .imp-home.json, step_2.yaml, the MD report |
+| Step 3 - Update the Target | changes the documents first and the code second (update) | step_0.yaml, imp-home/config.yaml | the documents, the code, .imp-home.json, step_3.yaml, the MD report |
+| Step 4 - Serve and Review the Target | starts the hub, and checks it and reads it (test), or only starts it (run) | step_0.yaml, the page, Home-RSDC.md, Wireframe.md | step_4.yaml, the MD report |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `config.yaml` — the seed entry and the registry of the apps
+- `scripts/setup_target.py` — makes the frame of the target
+- `scripts/gate.py` — stops a run that the lifecycle or the prompt does not allow, and checks that the run did not change the seed
+- `scripts/test_hub.js` — the tests of the hub
+- `references/Home-RSDC.md` — the design of the hub, with its twin
+- `references/Wireframe.md` — the wireframe of the page, with its twin
+- `server/` — the code of the hub that gen copies into the target
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -56,7 +85,7 @@ flowchart TB
     TCODE[("target code: server.js, public/app.css")]
     TDOCS[("target documents: docs/")]
     TMODEL[("target model: docs/c4/")]
-    WD[("Working Dir: probes, target-copy/, test-hub/, c4-check/")]
+    WD[("Working Dir: probes, target-copy/, test-hub/, c4-check/, the twin checks")]
     CK0[("Step file: step_0.yaml")]
     CK1[("Step file: step_1.yaml")]
     CK2[("Step file: step_2.yaml")]
@@ -132,7 +161,7 @@ How to read the diagram:
   The external inputs are `config.yaml`, the skill config, the configs of other skills, the seed documents, the seed model, and the `app.js` of each mounted app.
   The one-run data is the prompt, the answers of the user, and the server origin that Step 4 shows.
   The records are the step file of each step, the section of each step in the MD report, the files of the target, and the probes and the copies in the Working Dir.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   The diagram also does not show the server that Step 4 starts: it is a process that runs, not data.
   A rounded box is a step.
   A double-edged box is a step that runs a program of an RSDC system: Step 3 and Step 4 run the hub, and the Read/Write Table of `docs/Home-RSDC.md` in the target gives the data that it reads and writes.
@@ -170,12 +199,14 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**Step 1 runs a script, Step 3 runs two — one to compare the target documents with the target model, and one only to prove a change again on a throwaway copy — Step 0 and Step 2 do not, and Step 4 is half of each**, because to write a frame, to compare a design with a model, to start a server and to run a probe are deterministic, while to decide what a prompt asks for, to generate an app from a design, to change a design and the code that it governs, and to read a page as a reader reads it are judgement, and a program asked to generate the app can only say that it did.
+**Step 0 runs the Gate, Step 1 runs a script, Step 3 runs two — one to compare the target documents with the target model, and one only to prove a change again on a throwaway copy — Step 2 runs only the Gate again at its end, as each command does, and Step 4 is half of each**, because to examine the lifecycle and the seed, to write a frame, to compare a design with a model, to start a server and to run a probe are deterministic, while to decide what a prompt asks for, to generate an app from a design, to change a design and the code that it governs, and to read a page as a reader reads it are judgement, and a program asked to generate the app can only say that it did.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 Step 4 has both halves because they are two questions about one running page, and it names them as halves, thus the judged half cannot be lost behind the checked half.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, vaultName, skillGroups
+  reads   config.yaml: reportDir, skillGroups
   reads   the prompt: the target, the command, the hub name, the mounts, the change requests,
           and run step N
   checks  that node answers
@@ -183,17 +214,20 @@ Step 0 - Warmup
   reads   imp-home/config.yaml: the seed entry and the app registry
   reads   {target}/app.config.json: the port and the link list, for each command but setup
   checks  that the app.js of each mount exists, and that the target code and the target documents exist
-  checks  that imp-home/setup_target.py, scripts/test_hub.js, the seed documents and the seed model exist
+  checks  that imp-home/scripts/setup_target.py, scripts/test_hub.js, the seed documents and the seed model exist
   reads   the configs of other skills, for setup: a claim on the target
   checks  whether the port is taken
+  runs    imp-home/scripts/gate.py: the lifecycle, the age of the target documents, the seed, the seed entry
+          and the port of other targets, and run step N, as gate.md gives them
   writes  the step file: step_0.yaml
 
 Step 1 - Setup the Target
   reads   the step file: step_0.yaml
-  runs    imp-home/setup_target.py --hub --target --mount
+  runs    imp-home/scripts/setup_target.py --hub --target --mount
           ├─ reads imp-home/config.yaml: the seed entry, and the app registry for each --mount
           ├─ checks that the app.js of each mount exists, and writes how many have none into README.txt
           └─ writes {target}/public/, app.config.json, start.cmd, README.txt and .imp-home.json
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_1.yaml
   writes  the MD report: the Setup section
 
@@ -205,6 +239,7 @@ Step 2 - Generate the App
   writes  {target}/docs/c4/: workspace.dsl and views/ of the seed model
   runs    /c4 on the target, only when the structure of the code departed from the seed
   writes  {target}/.imp-home.json: a gen entry, and modelLags: true when the c4 skill should have run and did not, false otherwise
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_2.yaml
   writes  the MD report: the Gen section
 
@@ -217,10 +252,13 @@ Step 3 - Update the Target
           └─ writes {target}/docs/c4/: workspace.dsl and views/
   runs    common/scripts/check_rsdc.py --rsdc --c4 --work-dir, after /c4
           └─ reads docs/Home-RSDC.md and docs/c4/workspace.dsl, and writes its exports in c4-check/ of the Working Dir
+  runs    common/scripts/check_rsdc.py --rsdc --tw --keep, and common/skills/chinese/scripts/check_parity.py, on the pairs this update changed
+          └─ reads docs/Home-RSDC.md, docs/Wireframe.md and their twins, and writes rsdc-check-tw.txt and parity-wireframe.txt in the Working Dir
   writes  the Working Dir: the probes, and target-copy/, a throwaway copy of the whole target, target frame included
   runs    node imp-home/scripts/test_hub.js --run, on target-copy/, for an obligation that names it
           └─ writes its hub copy in test-hub/ of the Working Dir
   writes  {target}/.imp-home.json: an update entry, and modelLags
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_3.yaml
   writes  the MD report: the Update section
 
@@ -230,6 +268,7 @@ Step 4 - Serve and Review the Target
           └─ reads app.config.json, and loads the app.js of each mount
   reads   {server origin}/healthz, and for test: the page, and each mount prefix
   reads   {target}/docs/Home-RSDC.md and Wireframe.md, for test
+  runs    imp-home/scripts/gate.py --compare: the seed against seedFingerprint of step_0.yaml
   writes  the step file: step_4.yaml
   writes  the MD report: the Serve and Review section, or the Serve section for run
 ```
@@ -249,13 +288,17 @@ imp-home/SKILL.md
  ├─⇄ imp-home/README.md and README-tw.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
- ├─⇄ imp-home/setup_target.py: the target frame, the lifecycle record and the checks of Step 1
+ ├─⇄ imp-home/scripts/gate.py, gate.md and gate-tw.md: the rules that Step 0 and the last step of each command run,
+ │     their messages and their exit codes, and seedFingerprint of step_0.yaml
+ │     └─⇄ imp-home/scripts/test_gate.py: the cases that examine the script
+ ├─⇄ imp-home/scripts/setup_target.py: the target frame, the lifecycle record and the checks of Step 1
+ │     └─⇄ imp-home/scripts/test_setup_target.py: the cases that examine the script
  ├─⇄ imp-home/config.yaml: the seed entries and the app registry that Step 0 and Step 1 read
  ├─⇄ imp-home/server/ and imp-home/references/: the seed, the seed documents and the seed model
  │     that Step 2 generates from; Home-RSDC.md and its twin record the RSDC standard and RSDC-App-tmp
  ├─⇄ imp-home/scripts/test_hub.js: the obligations of the documents that Step 3 proves again
  ├─▶ common/skills/c4/SKILL.md: the target model that Step 2 and Step 3 have it draw again
- ├─▶ common/scripts/check_rsdc.py: the comparison of Step 3, with --rsdc, --c4 and --work-dir
+ ├─▶ common/scripts/check_rsdc.py: the comparison of Step 3, with --rsdc, --c4 and --work-dir, and the twin check, with --tw and --keep
  ├─▶ common/skills/imp-app: the app.js of a mount, which it makes; its key in the app registry
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/report-md-rules.md: the MD report's header and shape
@@ -279,10 +322,9 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py imp-home`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill imp-home`: each check shows no problem, or you make a decision about each result.
-- Run the skill on a target in the temporary directory of the system, once for each command in the order of the lifecycle: make sure that setup and gen are refused after the first update, and that test shows each button of the link list.
+- Run the skill on a target in the temporary directory of the system, once for each command, setup, gen and update in the order of the lifecycle and then test and run: make sure that test shows each button of the link list; `test_gate.py` examines that gen is refused after the first update.
 
 # Tracked Dependencies
 

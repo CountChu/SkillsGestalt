@@ -14,11 +14,15 @@
 >
 > **This document never names the skill, the command or the tool that produced it.**
 >
+> **A chapter with nothing to list stays.** When the page has no table, chapter 2 keeps its heading
+> and holds only the line `The page has no table.`, so every chapter after it keeps its number.
+> When the scan found no defect, chapter 6 holds only the line `The page has no defect.`
+>
 > Delete this block when the document is written.
 
 - **App**: {APP}
 - **Page**: {URL_PATH}, served by {WHICH_FILE}
-- **Scanned**: {WHEN}, in {WHICH_BROWSER}, at {WHICH_WINDOW_WIDTH}
+- **Scanned**: {WHEN}, in {WHICH_BROWSER}, at {WHICH_WINDOW_SIZE}
 - **Authority**: any page disagreeing with this inventory is what changes.
 
 # 1 Page structure
@@ -61,7 +65,9 @@ Each with what it carries.
 # 6 Defects
 
 What the scan found that the page should not do, or does wrongly.
+A request that the browser makes by itself, as for `/favicon.ico`, is not a defect of the page; a console error that the page's own script causes is.
 An element that shows a wrong value is still an element: it is listed in 1 **and** here, and the same defect is written into the design document's Defects.
+Any other defect stays in this table only.
 
 | Defect | Where | Observed | Which document must change |
 |--------|-------|----------|----------------------------|

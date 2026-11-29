@@ -21,7 +21,7 @@ description: >-
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
   每個 step 都把它的輸出寫在那裡。
   因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — 記下一次執行每個 step 的時間與模型的檔案。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
   分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
@@ -52,6 +52,7 @@ description: >-
 - **finding** — `structurizr inspect` 的一行：一個等級、一條規則與一則訊息，例如 `ERROR | model.relationship.technology | …`。
 - **changes** — **DSL Checker** 找到的、相對於 **previous workspace file** 的變更：新增、刪除與改名的 element，以及新增與刪除的 relationship。
 - **Viewer Opener** — script `open_viewer.py`，在 Structurizr local 中開啟 **C4 Dir**。
+- **Gate** — script `gate.py`，這台電腦不合它的 rule doc `gate.md` 的規則時，在 Step 0 讓 run 停下。
 
 # CONFIGURATION
 
@@ -62,6 +63,7 @@ description: >-
 - **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **DSL Checker** — `{skillGroups.common}\skills\c4\scripts\check_dsl.py`。
 - **Viewer Opener** — `{skillGroups.common}\skills\c4\scripts\open_viewer.py`。
+- **Gate** — `{skillGroups.common}\skills\c4\scripts\gate.py`。
 - **modeling rules** — `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`。
 - **structurizr** — `structurizr` 指令，以 Homebrew 的 `brew install structurizr` 安裝；它需要 Java。
 - **process tools** — **Viewer Opener** 執行的 `ps` 與 `lsof`；macOS 內建，Linux 需要安裝 `lsof` 套件。
@@ -75,6 +77,7 @@ description: >-
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\c4\{yymmdd}.{N}.yaml`。
+- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **workspace file** — **C4 Dir** 中的 `workspace.dsl`。
 - **view files** — **C4 Dir** 中的 `views\`。
 
@@ -84,11 +87,11 @@ description: >-
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
   從每一個先前 step 的 step 檔讀取它的輸出。
   不要執行後續的 step。
-- **本 skill 只在 macOS 與 Linux 上執行。**
-  **Viewer Opener** 以 **process tools** 找出執行中的伺服器，並在獨立的 session 中啟動伺服器，而 Windows 沒有這種 session。
+- **本 skill 只在 macOS 與 Linux 上執行：照 `gate.md` 的規則 1，Gate 在 Windows 上讓它停下。**
 - **本 skill 不產出 MD report。**
   它的產物是 **workspace file**、**view files**，以及 Structurizr local 顯示的圖。
-- 一次執行的 Run Number、step 檔、run record 與 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
   後續做出決定的 step，把決定寫進它自己的 step 檔。
@@ -174,9 +177,11 @@ skill-groups/common/skills/imp-home/references/c4
 - 執行 workflow 之前，確認下列 script 與檔案都在。
   - `{skillGroups.common}\skills\c4\scripts\check_dsl.py`
   - `{skillGroups.common}\skills\c4\scripts\open_viewer.py`
+  - `{skillGroups.common}\skills\c4\scripts\gate.py`
   - `{skillGroups.common}\skills\c4\references\c4-modeling-rules.md`
 
-- 在 Windows 上，停止，並告訴使用者本 skill 只在 macOS 與 Linux 上執行。
+- 執行 **Gate**：`{python} {skillGroups.common}/skills/c4/scripts/gate.py`。
+  它以 `2` 結束時，顯示它的 `[FAIL]` 行，並停止。
   確認 **process tools** 能運作：`lsof -v` 會印出版本。
   如果不能，停止，並請使用者安裝 `lsof` 套件。
 
@@ -194,16 +199,16 @@ skill-groups/common/skills/imp-home/references/c4
 - 如果 **app** 不是一個目錄，告訴使用者，並停止。
   如果它有 `SKILL.md`，它就是一個 skill，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `references\c4\`。
   如果沒有，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `docs\c4\`。
-  prompt 指名的 **C4 Dir** 不存在時，建立這個目錄。
+  **C4 Dir** 不存在時，建立這個目錄。
 
 - 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
-- 照 run-data-rules.md 取得 Run Number，並寫出這次執行的 run record。
+- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill c4 --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 如果 **workspace file** 在 **C4 Dir** 中，把它複製到 Working Dir，作為 **previous workspace file**。
 
 - 保存 `step_0.yaml`，內含：`app`，**app** 的絕對路徑；`kind`，`app` 或 `skill`；`c4_dir`，**C4 Dir** 的絕對路徑；`workspace_file`，**workspace file** 的絕對路徑；`previous`，**previous workspace file** 的絕對路徑，或 `null`；以及 `prompt`，canonical skill invocation。
-  把這個 step 加進 run record。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 1 - Read the source into a model
@@ -219,6 +224,7 @@ skill-groups/common/skills/imp-home/references/c4
   2. `containers`：每個執行期與每個資料儲存各一個，連同 **modeling rules** 所說的 component。
   3. `relationships`：程式碼做的各次呼叫、讀取與寫入。
   4. `flows`：person 啟動的每個動作各一個 flow，連同它的各個 step，照 **modeling rules** 所說；沒有 flow 的動作寫進 step 檔的 `no_flow`。
+     照 **modeling rules** 所說與另一個動作是同一個動作的動作，有那個動作的 flow，不寫進 `no_flow`。
   5. `deployment`：原始碼說了 app 在哪裡執行時，`found: true`，連同各個 environment 與它們的 node；否則 `found: false`。
 
 - **model file** 的每個字串都加上雙引號。
@@ -227,8 +233,8 @@ skill-groups/common/skills/imp-home/references/c4
 - 給使用者看 model 的表：每個 container 一列，附它的 technology、它的 component 與它的 `source`。
   在表下，顯示 people、external system、relationship 與 flow 的數目，以及原始碼是否給出部署。
 
-- 保存 `step_1.yaml`，內含：`model`（**model file** 的路徑）、`counts`（model 每個鍵的數目）、`no_flow`（每一個沒有 flow 的動作，附原因），以及 `deployment_found`（true 或 false）。
-  把這個 step 加進 run record。
+- 保存 `step_1.yaml`，內含：`model`（**model file** 的路徑）、`counts`（model 每個鍵的數目）、`no_flow`（每一個沒有 flow 的動作，附原因）、`merged`（每一個與另一個動作是同一個動作的動作，附它有的那個 flow），以及 `deployment_found`（true 或 false）。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 2 - Write the workspace file
@@ -250,7 +256,7 @@ skill-groups/common/skills/imp-home/references/c4
 - 跑完 `run step 2` 之後，再跑一次 Step 4：本 step 寫出的 **workspace file** 不含 Step 4 的修正。
 
 - 保存 `step_2.yaml`，內含：`workspace_file`（它的絕對路徑）、`updated`（`step_0.yaml` 給出 **previous workspace file** 時為 true）、`kept_names`（名稱取自本 step 找到的 **workspace file**、而且和 **model file** 的名稱不同的每一個 element，附兩個名稱），以及 `views`（每個 view 的 key）。
-  把這個 step 加進 run record。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 3 - Get the deployment
@@ -274,7 +280,7 @@ skill-groups/common/skills/imp-home/references/c4
   不要把答案寫進 **model file**，因為那個檔案是 Step 1 的檔案。
 
 - 保存 `step_3.yaml`，內含：`deployment`（`source`、`kept`、`one-computer`、`cloud` 或 `none`）、`cloud`（使用者的雲端，或 `null`），以及 `nodes`（使用者給的 environment 與 node，形狀同 **model file** 的 `deployment`，或 `null`）。
-  把這個 step 加進 run record。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 4 - Check the workspace file
@@ -294,7 +300,7 @@ skill-groups/common/skills/imp-home/references/c4
 
 - 如果 script 以 `1` 結束，依 validate 的錯誤修正 **workspace file**，再執行一次 script。
   最多這樣做三次。
-  如果第三次之後 DSL 仍然無效，顯示錯誤，在 run record 中寫 `result: stopped`，並停止。
+  如果第三次之後 DSL 仍然無效，顯示錯誤，以 **step saver** 更新 run record，加上 `--stopped "<why>"`，並停止。
 
 - 讀取 `check.json` 的每一項 **finding**，並決定怎麼處理：
   - **fix**：**model file** 給出了缺少的值，例如一個描述或一個 technology。
@@ -309,7 +315,7 @@ skill-groups/common/skills/imp-home/references/c4
   把其中每一個 element 寫成一個問題：**model file** 有它，但沒有任何 view 顯示它。
 
 - 保存 `step_4.yaml`，內含：`rounds`（script 執行的次數）、`valid`（true）、`findings`（每一項 **finding**，附 `fix` 或 `keep` 與原因）、`views`（`check.json` 中每個 view 的數目）、`not_shown`（沒有任何 view 顯示的 element），以及 `changes`（`check.json` 的 `diff`）。
-  把這個 step 加進 run record。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 5 - Export the views
@@ -317,14 +323,17 @@ skill-groups/common/skills/imp-home/references/c4
 - 讀取 `step_0.yaml` 與 `step_4.yaml`。
 
 - 刪除 **view files** 中的每一個 `.mmd` 檔，讓 **workspace file** 不再有的 view 不留下檔案。
+  用一個沒有 `.mmd` 檔時也不出錯的命令，例如第一次執行時：在 zsh 中，`rm -f views/*.mmd` 會以 `no matches found` 停下，串在它後面的命令也不會執行。
+  - 範例：`mkdir -p views && find views -maxdepth 1 -name '*.mmd' -delete`，在 **workspace file** 的目錄中
+
   然後在 **workspace file** 自己的目錄中，對它執行 `structurizr export`：
   - 範例：`structurizr export -workspace workspace.dsl -format mermaid -output views`
 
 - `step_4.yaml` 的每個 view 都有一個檔案，`structurizr-<key>.mmd`。
-  如果少了一個檔案，顯示這個指令的輸出，在 run record 中寫 `result: stopped`，並停止。
+  如果少了一個檔案，顯示這個指令的輸出，以 **step saver** 更新 run record，加上 `--stopped "<why>"`，並停止。
 
 - 保存 `step_5.yaml`，內含：`views_dir`（**view files** 的絕對路徑），以及 `files`（每個 view 的 key，附它的檔案）。
-  把這個 step 加進 run record。
+  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 
 ## Step 6 - Open the diagrams
@@ -356,6 +365,6 @@ skill-groups/common/skills/imp-home/references/c4
 
 - 保存 `step_6.yaml`，內含：取自 `viewer.json` 的 `url`、`port`、`pid` 與 `reused`。
 
-- 把這個 step 加進 run record，並寫出 `result: completed`，因為它是最後一個 step。
+- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。
 
 - 最後以可點擊的 Markdown 連結顯示 run record 的路徑。

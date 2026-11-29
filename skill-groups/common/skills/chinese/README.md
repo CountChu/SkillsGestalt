@@ -1,13 +1,13 @@
 # chinese
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-19`  `60699073ee87`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-19`  `55b7607994bd`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 
 This README.md tells about the parts of the chinese skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -19,6 +19,31 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `chinese/` is `skill-groups/common/skills/chinese/`, and `common/` is `skill-groups/common/`.
+
+# Overview
+
+The chinese skill translates one English Markdown file into Traditional Chinese, as its twin adjacent to it.
+Use it each time that an English file with a twin changes, and for a new twin.
+It translates only the text that changed after the last commit of the twin, and then compares the two files.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the source file and its twin | config.yaml, the prompt | the run record |
+| Step 1 - Inventory the Kept-English Spans and the Changes | lists the spans that stay English, and the text that changed | the source file, the twin, the keep-English list | the inventory, the change set |
+| Step 2 - Translate into the TW Twin | translates the change set, or the full file | the source file, the inventory, the change set, the keep-English list | the TW twin |
+| Step 3 - Parity Check | compares the twin with the source file | the source file, the TW twin | the corrections of the TW twin |
+| Step 4 - Offer to Commit | commits the twin on the user's yes | the TW twin | a commit |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `scripts/scan_md.py` — the inventory of the spans that stay English
+- `scripts/diff_md.py` — the change set of the twin, from git
+- `scripts/check_parity.py` — the parity check of the twin
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -91,7 +116,7 @@ flowchart TB
     TMPL --> S1
     TMPL --> S3
 
-    linkStyle 16,18,19,20,25,30,31,32,33,36 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 13,16,18,19,20,22,25,30,31,32,33,36,37 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -100,14 +125,14 @@ How to read the diagram:
   The external inputs are `config.yaml`, the source file, and the template that its header quote names, with the template's twin: no step writes them.
   The one-run data is the prompt and the answers of the user, the paths that Step 0 resolves, the inventory and the change set that Step 1 prints, and the parity result that Step 3 prints.
   The records are the TW twin, the keep-English list and the git history.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the answers, and reads the parity result and the TW twin.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  The template's twin goes into the TW twin through the inventory: Step 1 prints how the template's twin words each shared line, and Step 2 copies it, thus those two arrows are blue; Step 3 only compares with it.
+  The template's twin goes into the TW twin through the inventory: Step 1 prints how the template's twin words each shared line, and Step 2 copies it, thus the three arrows from the template to Step 1, from Step 1 to the inventory and from the inventory to Step 2 are blue; when Step 3 corrects the TW twin, it also copies the template twin's wording and the kept-English spans of the source file, thus the two arrows from the template and from the source file to Step 3 are blue too.
   Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the paths that Step 0 resolves, the change set, and the baseline that Step 1 and Step 3 read from the git history.
 - The steps change the three records in turn, and each writer also reads the record that it changes.
@@ -136,6 +161,8 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 3 run a script, and Step 0, Step 2 and Step 4 do not**, because the inventory, the change set and the checks are exact comparisons that a program makes faster and without a miss, while Step 0 decides what the user meant, Step 2 is the translation itself, a judgement about meaning that no program can make, and Step 4 depends on the answer of the user, its commit being one `git` command.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 ```
 Step 0 - Warmup
@@ -192,6 +219,7 @@ chinese/SKILL.md
  ├─⇄ chinese/scripts/scan_md.py, diff_md.py and check_parity.py
  │     what Step 1 and Step 3 say each script does, its arguments, its output and its exit status;
  │     check-md-deps runs diff_md.py too
+ │     └─⇄ chinese/scripts/test_check_parity.py: the cases that examine check_parity.py and diff_md.py
  ├─▶ common/references/tw-keep-english.md: the terms that stay English, and the rule for a new term
  ├─▶ common/scripts/depends_on.py: the header quote that scan_md.py and check_parity.py read
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -219,10 +247,9 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py chinese`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill chinese`: each check shows no problem, or you make a decision about each result.
-- Run the skill on a copy of a small English file and its twin in the temporary directory of the system, once with no twin and once after one line of the source changed: make sure that Step 1 gives `FULL` and then `INCREMENTAL`, and that Step 3 gives no `[FAIL]` line.
+- `run_skill_checks.py chinese` also runs `test_check_parity.py`: `diff_md.py` gives `FULL` and then `INCREMENTAL`, and each check of `check_parity.py` passes a correct example and stops an incorrect one.
 
 # Tracked Dependencies
 

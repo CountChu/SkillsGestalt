@@ -20,7 +20,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 82]] - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份規則檔 | 建立 agency-rules.md 與 `@` import；本 task 完成後它們退場。 |
+| [[Task 82]] - 把每個 agency 共通的 CLAUDE.md 規則抽成 common 的一份 rule doc | 建立 agency-rules.md 與 `@` import；本 task 完成後它們退場。 |
 | [[Task 83]] - CLAUDE.md 裡 common 的路徑要和 config.yaml 一致 | 建立 `check_claude_md.py`；本 task 以 `gen_claude_md.py --check` 取代它。 |
 | [[Task 81]] - glossary：Agency、Gestalt 與 Forge | glossary 定義了 agency、Gestalt 與 Forge；template 用這些名稱。 |
 
@@ -182,3 +182,14 @@
 #### 當天成果
 
 - 狀態：完成——2026-10-30 寫好 CLAUDE-tmp.md、本 repo 的 CLAUDE-local.md 與 gen_claude_md.py，CLAUDE.md 由它產生；重新打開之後，keep-English chore 改由 `config.yaml` 的 `keepEnglishChore` 填入。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 寫好 [CLAUDE-tmp.md](../skill-groups/common/templates/AGENTS-tmp.md)、本 repo 的 [CLAUDE-local.md](../AGENTS.shared.md) 與 [gen_claude_md.py](../skill-groups/common/scripts/gen_agents_md.py)，CLAUDE.md 由它產生；重新打開之後，keep-English chore 改由 `config.yaml` 的 `keepEnglishChore` 填入。

@@ -28,7 +28,9 @@
 - 一個 Forge 根目錄的 `config.yaml` 進 git，裡面的路徑都寫死這台的 home 目錄：`wikiDir`、`skillGroups`、`wikiRootDir`、`agencies`、`tasksDir`、`taskSummary`、`choreSummary`。
 - [gen_agents_md.py](../skill-groups/common/scripts/gen_agents_md.py) 用 template `AGENTS-tmp.md`、`AGENTS-local.md` 與 `config.yaml` 產生 `AGENTS.md`，路徑原樣寫進去；那個 Forge 的 `AGENTS.md` 也進 git。
 - 帳號或目錄不同的兩台電腦，`config.yaml` 與 `AGENTS.md` 本來就該不同；但兩個檔都在 git，一台發佈之後，另一台 pull 就被蓋掉。
-- 起因：在 Windows 上 clone 那個 Forge 時，`gen_agents_md.py` 產生的 `AGENTS.md` 和 commit 裡的不同。Git for Windows 預設 `core.autocrlf=true`，`AGENTS-local.md` checkout 成 CRLF；`gen_agents_md.py` 用 `read_bytes().decode()` 讀、用 `'\n'` 切行，分隔行讀成 `{AGENTS-local}\r`，找不到。[[Task 105]] 讓 SkillsGestalt 的 clone 設 `core.autocrlf=false` 繞過，script 本身還沒改。
+- 起因：在 Windows 上 clone 那個 Forge 時，`gen_agents_md.py` 產生的 `AGENTS.md` 和 commit 裡的不同。
+  Git for Windows 預設 `core.autocrlf=true`，`AGENTS-local.md` checkout 成 CRLF；`gen_agents_md.py` 用 `read_bytes().decode()` 讀、用 `'\n'` 切行，分隔行讀成 `{AGENTS-local}\r`，找不到。
+  [[Task 105]] 讓 SkillsGestalt 的 clone 設 `core.autocrlf=false` 繞過，script 本身還沒改。
 - 那個 Forge 查過：沒有 script 或 skill step 寫入根目錄的 `config.yaml`，只有讀；所以改成產生出來的檔，不會掉資料。
 
 **表 1：那個 Forge 決定的檔案分工**
@@ -121,7 +123,8 @@
 #### 3.5 SkillsGestalt 自己
 
 - SkillsGestalt 的 `config.yaml` 本來就不在 git，template 是 `config.example.yaml`，[[Task 109]] 改名為 [config-tmp.yaml](../config.shared.yaml)。
-- 它的 `AGENTS.md` 只有相對路徑，例如 `skill-groups/common`，每台都一樣，可以留在 git。所以不改。
+- 它的 `AGENTS.md` 只有相對路徑，例如 `skill-groups/common`，每台都一樣，可以留在 git。
+  所以不改。
 - 之後使用者要它也用 `config-tmp.yaml`，好讓 template 新的 key 跟到各台；由 [[Task 109]] 做。
 
 ### 要問使用者的問題
@@ -169,9 +172,12 @@
 #### 當天摘要
 
 - 提出
-  - 建立。一個 Forge 決定 `config.yaml` 與 `AGENTS.md` 由 script 產生、不進 git，需要 SkillsGestalt 提供產生 `config.yaml` 的 script 與 `gen_agents_md.py` 的 CRLF 修正。Status 是尚未開始。
+  - 建立。
+    一個 Forge 決定 `config.yaml` 與 `AGENTS.md` 由 script 產生、不進 git，需要 SkillsGestalt 提供產生 `config.yaml` 的 script 與 `gen_agents_md.py` 的 CRLF 修正。
+    Status 是尚未開始。
 - 加 gen_config.py
-  - 開始做：定了 `config.local.yaml` 的格式（`3.1`），寫了 `gen_config.py` 並試跑（`3.2`），修了 `gen_agents_md.py` 的 CRLF（`3.3`），改了模板與 `CHANGES.md`（`3.4`）；SkillsGestalt 自己不改（`3.5`）。Status 改成完成。
+  - 開始做：定了 `config.local.yaml` 的格式（`3.1`），寫了 `gen_config.py` 並試跑（`3.2`），修了 `gen_agents_md.py` 的 CRLF（`3.3`），改了模板與 `CHANGES.md`（`3.4`）；SkillsGestalt 自己不改（`3.5`）。
+    Status 改成完成。
 - 開 Task 109
   - 使用者要 SkillsGestalt 自己也用 `config-tmp.yaml`，開 [[Task 109]]；`3.5` 加一行。
 

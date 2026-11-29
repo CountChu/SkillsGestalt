@@ -387,7 +387,8 @@ check-skill 不寫 MD report，兩次的報告只留在那次對話裡。
   - 使用者決定：表 11 全部修，gen-skill 6.1 選 (a)；表 12 照建議的去處；修完 commit 之後結案，不再重新檢查。
   - 結案：照 Step 6 修好表 11 的 9 個 item，表 12 的第 1、2、4、5 項記進 [[Task 116]]；見第 3 章。
 - 改名
-  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 104 改成 Task 114；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。在這之前的 commit 以 `task 104:` 開頭。
+  - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 104 改成 Task 114；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
+    在這之前的 commit 以 `task 104:` 開頭。
 
 #### 當天成果
 

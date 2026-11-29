@@ -1,18 +1,20 @@
 # gen-rsdc-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-19`  `f56fa30aed3c`
-> [md-style.md](../../rules/md-style.md)  `2026-11-19`  `639a95083dd2`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-19`  `6481aa909f83`
-> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-19`  `334c73d8f31e`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-19`  `ea531d6111dc`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-19`  `a9b7c9c0176e`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-19`  `1e7522f7a2b1`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-19`  `f8b850e8c038`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-19`  `27ad1a84b385`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-19`  `6de66c784fed`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-19`  `55b7607994bd`
+> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
+> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
+> [embed_views.py](../../scripts/embed_views.py)  `2026-11-28`  `acf0ffecb8ea`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
 > [scan_source.py](../compile-skill/scripts/scan_source.py)  `2026-11-19`  `d3b3632e36a8`
-> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-11-19`  `1b6548729469`
+> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-11-28`  `92c1d6289d1f`
 
 This README.md tells about the parts of the gen-rsdc-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time a skill runs, it reads all of its SKILL.md.
@@ -24,7 +26,39 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 [skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `gen-rsdc-skill/` is `skill-groups/common/skills/gen-rsdc-skill/`, and `common/` is `skill-groups/common/`.
-`{target}/` is the directory of the target skill, and `wiki/` is `{wikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`{target}/` is the directory of the target skill, and `report/` is `{reportDir}/`, the report directory that `config.yaml` gives.
+
+# Overview
+
+The gen-rsdc-skill skill writes the RSDC of a system of skills, and makes the skill cite it.
+Use it when the scripts of a skill become a system that needs its own design document.
+The c4 skill draws the C4 model, and the user reviews the RSDC before the skill cites it.
+
+Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
+The table also gives the task of each step, and the data that it reads and writes:
+
+| Step | Does | Reads | Writes |
+|---|---|---|---|
+| Step 0 - Warmup | finds the target skill and starts the run | config.yaml, the prompt | step_0.yaml |
+| Step 1 - Locate the Skill Source and Its RSDC | finds the SKILL.md, the RSDC and their twins | the target skill | step_1.yaml |
+| Step 2 - Check the RSDC Template Against the Standard | checks that the template agrees with the standard | RSDC-Standard.md, the template | step_2.yaml |
+| Step 3 - Scan the Skill Source | lists the steps of the skill and the programs that they run | the SKILL.md | step_3.yaml |
+| Step 4 - Delimit the System | finds which scripts and data are the system | the SKILL.md, the scripts and data of the target | step_4.yaml |
+| Step 5 - Have c4 Draw the C4 Model | has the c4 skill draw the C4 model of the system | step_1.yaml | the C4 model, step_5.yaml |
+| Step 6 - Match the Context Names | gives the model the names of the RSDC | the C4 model, the RSDC | the C4 model, step_6.yaml |
+| Step 7 - Write the RSDC | writes the RSDC from the template | the standard, the template, the STE rules, the scripts, the C4 model | the RSDC, step_7.yaml |
+| Step 8 - Review the RSDC | shows the findings of a review to the user, and applies the changes that the user selects | the RSDC | the RSDC, step_8.yaml |
+| Step 9 - Check the RSDC | runs the RSDC Checker, and brings the RSDC into STE | the RSDC, the STE output | the RSDC, step_9.yaml |
+| Step 10 - Make the Skill Cite the RSDC | makes the SKILL.md and the README.md cite the RSDC | the SKILL.md, the README.md, the RSDC | the SKILL.md, the README.md, step_10.yaml |
+| Step 11 - Check the Skill's Citations | checks the citations, and records the RSDC | step_3.yaml, the SKILL.md, the README.md, the RSDC | the corrections, step_11.yaml |
+| Step 12 - Write the MD Report | writes the MD report of the run | the step files | the MD report, step_12.yaml |
+
+The files in the directory of the skill that a step uses, other than SKILL.md:
+
+- `assets/RSDC-Skill-System-tmp.md` — the RSDC template of a system of skills, with its twin
+- `scripts/gate.py` — records the fingerprints of the guarded files in Step 0, and compares them in Step 12
+
+"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
 # When the Skill Runs
 
@@ -49,6 +83,7 @@ flowchart TB
     ANS>"Answers"]
     CONFIG[/"config.yaml"/]
     STD[/"RSDC standard"/]
+    STER[/"STE rules"/]
     TMPL[/"RSDC template"/]
     SKTMPL[/"README template"/]
     CODE[/"target scripts and data"/]
@@ -72,6 +107,7 @@ flowchart TB
     MD[("MD report")]
     DT[/"data-types.md"/]
     EXP[("C4 exports: c4-export/")]
+    STEOUT[("STE check: ste/")]
     SKREAD[("Skill README")]
 
     USER --> PROMPT
@@ -162,18 +198,20 @@ flowchart TB
     S10 <--> SKREAD
     S11 <--> SKREAD
     SKREAD --> USER
+    STER --> S7
+    S9 <--> STEOUT
 
-    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,78,79,83,85,86 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,78,79,83,85,86,89 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
-  The external inputs are `config.yaml`, the RSDC standard, `data-types.md`, the RSDC template, the README template, and the target scripts and data.
+  The external inputs are `config.yaml`, the RSDC standard, `data-types.md`, the STE rules, the RSDC template, the README template, and the target scripts and data.
   The one-run data is the prompt and the Answers.
-  The records are the step file of each step, the MD report, the Skill Source, the Skill README, the RSDC, the C4 model and its view files, and the exports of the C4 model in `c4-export/` of the Working Dir.
+  The records are the step file of each step, the MD report, the Skill Source, the Skill README, the RSDC, the C4 model and its view files, the exports of the C4 model in `c4-export/` of the Working Dir, and what the STE check prints in `ste/`.
   Step 1 reads the RSDC and the Skill README only to find them and their twins, and Step 2 reads `data-types.md` only for its fingerprint, which the RSDC template records.
-  Each step also adds its time and model to the run record, and the diagram does not show this record.
+  Each step also updates the run record, and the diagram does not show this record.
   The diagram also does not show Structurizr local, which the c4 skill opens on the C4 model: it is a server that runs, not data.
   A rounded box is a step.
 - A double-edged box is a step that runs a program of an RSDC system.
@@ -185,7 +223,7 @@ How to read the diagram:
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   Data that only controls how a step operates has a black arrow, although that step writes a record.
-  Examples are `config.yaml`, the RSDC standard, and the paths that Step 0 and Step 1 resolve.
+  Examples are `config.yaml`, the RSDC standard, the STE rules, and the paths that Step 0 and Step 1 resolve.
 - The C4 model and its view files have two writers: the c4 skill writes them in Step 5, and Step 6 changes only the names that the user settled, removes the components that the system does not hold, and exports the views again.
   Step 6 reads the view files that it exports again, to remove each one.
 
@@ -194,7 +232,7 @@ How to read the diagram:
 Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
-  It sets the run up: its config, which skill it designs for, a whole run or one step, and the run whose Working Dir each step saves into and whose run record each step adds itself to, thus no subsequent step finds again where its files go.
+  It sets the run up: its config, which skill it designs for, a whole run or one step, and the run whose Working Dir each step saves into and whose run record each step updates, thus no subsequent step finds again where its files go.
 - Step 1 - Locate the Skill Source and Its RSDC
   It fixes the files that this run designs from and writes into, because a run that guesses writes into the `references/` of a different skill, and each subsequent step checks only the files that it gets.
 - Step 2 - Check the RSDC Template Against the Standard
@@ -206,7 +244,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 - Step 5 - Have c4 Draw the C4 Model
   It has the skill that owns the C4 model draw it from the source of the programs, before the RSDC is written, because each diagram of the RSDC is a view of this model, and a diagram drawn here is a second copy of it.
 - Step 6 - Match the Context Names
-  It settles with the user, before the RSDC names anything, the name of each person and each external system, which components of the C4 model the system holds, and the system name of the software system, because the view `SystemContext` and the Terminology and Artifact Types of the RSDC all name them, a name that differs between them is two names for one thing, and a component of the model that the RSDC does not have fails the check of Step 9.
+  It settles with the user, before the RSDC names anything, the name of each person, each external system and each store, which components of the C4 model the system holds, and the system name of the software system, its workspace and its views, because the view `SystemContext` and the Terminology and Artifact Types of the RSDC all name them, a name that differs between them is two names for one thing, and a component of the model that the RSDC does not have fails the check of Step 9.
 - Step 7 - Write the RSDC
   It writes the design itself: the one part of this workflow that is authorship, and the cause to have the skill.
 - Step 8 - Review the RSDC
@@ -223,14 +261,16 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 ## Files Each Step Uses
 
 This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
-**Steps 2, 3, 6, 9 and 11 run a script, Step 7 and Step 10 run one only to record a header quote, Steps 0, 1, 4, 8 and 12 do not, and Step 5 hands its work to the c4 skill**, because the scripted steps compare text with fixed rules — a version, the numbering, the citations, a model renamed — which a program checks completely, while the other steps decide what the user meant, where the system ends, what the design says and how a run is told to its reader, which only reading can do; the c4 skill runs its own scripts.
+**Steps 2, 3, 6, 9 and 11 run a script, Steps 0 and 12 run one only for the Gate, Step 7 runs one only to put in the views and to record a header quote, Step 10 runs one only to record a header quote, Steps 1, 4 and 8 do not, and Step 5 hands its work to the c4 skill**, because the scripted steps compare text with fixed rules — a version, the numbering, the citations, a model renamed — which a program checks completely, while the other steps decide what the user meant, where the system ends, what the design says and how a run is told to its reader, which only reading can do; the c4 skill runs its own scripts.
+Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+A program does this fixed write.
 
 Step N writes `step_{N}.yaml`, and no other step changes it.
 Each step file can also have the key `stopped`, when that step stopped the skill.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: wikiDir, vaultName, skillGroups
+  reads   config.yaml: reportDir, skillGroups
   reads   the prompt: the target skill, and run step N
   checks  that these exist:
           common/references/RSDC-Standard.md and data-types.md
@@ -240,7 +280,8 @@ Step 0 - Warmup
           common/skills/compile-skill/scripts/scan_source.py
           common/skills/c4/SKILL.md
   reads   checkpoints/gen-rsdc-skill/*/step_0.yaml, for a run step N
-  writes  the step file: step_0.yaml: runNumber, targetSkill, runStep, checkpointDir, mdReport
+  runs    gen-rsdc-skill/scripts/gate.py --record: the fingerprints of the guarded files, as gate.md gives them
+  writes  the step file: step_0.yaml: runNumber, targetSkill, runStep, checkpointDir, mdReport, fingerprints
 
 Step 1 - Locate the Skill Source and Its RSDC
   reads   the step file: step_0.yaml
@@ -281,9 +322,13 @@ Step 6 - Match the Context Names
 
 Step 7 - Write the RSDC
   reads   the step files: step_4.yaml, step_5.yaml and step_6.yaml
-  reads   the RSDC standard, the RSDC template, the target scripts and data, the C4 model and the view files
+  reads   the RSDC standard, the RSDC template, the STE rules, the target scripts and data, the C4 model
+          and the view files
   writes  {target}/references/<system name>-RSDC.md
+  runs    common/scripts/embed_views.py --doc --views: it puts the view files in the RSDC
   runs    common/scripts/depends_on.py record --target "[[RSDC-Skill-System-tmp]]" --config
+  runs    common/scripts/depends_on.py record --target "[[ASD-STE100_ISSUE9.pdf]]" --config,
+          and again with --target "[[ste-custom]]"
   writes  the step file: step_7.yaml: rsdc, lines, outcome, templateRecorded, views
 
 Step 8 - Review the RSDC
@@ -294,9 +339,11 @@ Step 8 - Review the RSDC
 Step 9 - Check the RSDC
   runs    common/scripts/check_rsdc.py --rsdc --skill-name --c4 --work-dir
           ├─ reads the RSDC, the RSDC template and the C4 model
-          └─ writes the exports of the C4 model in c4-export/ of the Working Dir
-  writes  the RSDC: the corrections of each [FAIL]
-  writes  the step file: step_9.yaml: verdict, runs, warningsLeft
+          ├─ writes the exports of the C4 model in c4-export/ of the Working Dir
+          └─ writes what its STE check prints in ste/<system name>-RSDC.txt of the Working Dir
+  reads   ste/<system name>-RSDC.txt
+  writes  the RSDC: the corrections of each [FAIL], and of each STE finding
+  writes  the step file: step_9.yaml: verdict, runs, warningsLeft, ste, steLeft
 
 Step 10 - Make the Skill Cite the RSDC
   reads   the Skill Source, the Skill README when it exists, chapters 1 and 2 of the RSDC,
@@ -319,7 +366,8 @@ Step 11 - Check the Skill's Citations
 
 Step 12 - Write the MD Report
   reads   the step files of the run, and the MD report for a run step N
-  writes  the MD report: wiki/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md
+  runs    gen-rsdc-skill/scripts/gate.py --compare: the fingerprints of step_0.yaml against the files now
+  writes  the MD report: report/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md
   writes  the step file: step_12.yaml: mdReport, sections
 ```
 
@@ -338,15 +386,20 @@ gen-rsdc-skill/SKILL.md
  ├─⇄ gen-rsdc-skill/README.md and README-tw.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
+ ├─⇄ gen-rsdc-skill/scripts/gate.py, gate.md and gate-tw.md
+ │     what Steps 0 and 12 say the Gate does, the files it guards, its messages and its exit codes
+ │     └─⇄ gen-rsdc-skill/scripts/test_gate.py: the cases that examine the script
  ├─⇄ gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md and RSDC-Skill-System-tmp-tw.md
  │     the sections that Step 7 writes; the template records the RSDC standard, which Step 2 checks
  │     └─▶ common/references/RSDC-Standard.md and data-types.md
  ├─⇄ common/scripts/check_rsdc.py: the checks of Step 2, Step 9 and Step 11, and their exit status;
  │     --skill reads the Dataflow from the README.md beside the SKILL.md that Step 10 edits;
  │     gen-rsdc-app and check-rsdc run it too
+ ├─▶ common/skills/asd-ste/references/ste-rules.md: the STE rules by which the skill writes the RSDC
  ├─▶ common/skills/compile-skill/scripts/scan_source.py: the step inventory and the exit status
  │     of Step 3 and Step 11; this README.md records SkillCompiler-RSDC.md, which its Dataflow cites
  ├─▶ common/scripts/depends_on.py: record, which Step 7 and Step 11 run
+ ├─▶ common/scripts/embed_views.py: the {VIEW:<key>} lines that Step 7 writes, and its exit status
  ├─▶ common/skills/c4/SKILL.md: the C4 model, the view files and Structurizr local that Step 5
  │     gets, and the export that Step 6 does as the c4 skill does it
  ├─▶ common/skills/chinese/SKILL.md: the RSDC twin and the SKILL twin, which this skill leaves stale
@@ -376,8 +429,7 @@ outputs already written
 
 After a change, do the checks that apply to it:
 
-- `check_parity.py` for SKILL.md with SKILL-tw.md, and for README.md with README-tw.md: the two checks show no `[FAIL]` line.
-- `depends_on.py check` on this README.md: it gives UNCHANGED for each file in the header quote, or you read the change and record the file again.
+- `run_skill_checks.py gen-rsdc-skill`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill gen-rsdc-skill`: each check shows no problem, or you make a decision about each result.
 - Run the skill on a copy of a small skill that runs one script, in the temporary directory of the system: make sure that Step 9 and Step 11 give no `[FAIL]` line.
 
@@ -399,7 +451,9 @@ gen-rsdc-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
   ─▶ common/skills/c4/SKILL.md
   ─▶ common/scripts/check_rsdc.py
+  ─▶ common/scripts/embed_views.py
   ─▶ common/scripts/depends_on.py
+  ─▶ common/skills/asd-ste/references/ste-rules.md
   ─▶ common/skills/compile-skill/scripts/scan_source.py
   ─▶ common/skills/compile-skill/references/SkillCompiler-RSDC.md, the sections that the Dataflow cites
 ```

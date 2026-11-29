@@ -116,7 +116,7 @@
   - C2：SKILL-tmp 對 Checkpoint Dir 的「一個 writer」比 DFD.md 嚴（後面的 step 不改前一個 step 的檔），是 template 選的較嚴做法，不矛盾。
   - C3–C5：SKILL-tmp 重述 report-yaml-rules 與 report-md-rules 的 step_N 組、MD report 的五個欄位與 report 的位置，當作 template 的重述。
   - C6、C8、C10：README-tmp 重述 skill-writing、DFD.md 與 CLAUDE.md 的規則，當作 template 的重述。
-  - C6、C9、C11：skills/CLAUDE.md 第 6、8 行與根目錄 CLAUDE.md 的 task、chore 位置與 md-style 範圍，是把人帶到規則檔的指標。
+  - C6、C9、C11：skills/CLAUDE.md 第 6、8 行與根目錄 CLAUDE.md 的 task、chore 位置與 md-style 範圍，是把人帶到 rule doc 的指標。
   - C7：ste-rules 的 1.14 是 STE 自己的規則，不是重述 md-style。
   - C12：tw-keep-english 的 Why 欄是保留英文的理由，不是規則；DFD.md 若換掉 role 的形狀，第 125 行要跟著改。
 - 改了的：
@@ -194,7 +194,7 @@
 
 #### 當天成果
 
-- 狀態：尚未開始——2026-10-18 記下：快速掃描 18 份定規則的 md，列出 65 組候選，其中四組值得處理；還沒改任何規則檔。
+- 狀態：尚未開始——2026-10-18 記下：快速掃描 18 份定規則的 md，列出 65 組候選，其中四組值得處理；還沒改任何 rule doc。
 
 ### 2026-10-30
 
@@ -235,6 +235,17 @@
 
 - 改連結
   - [[Task 100.4]] 刪掉 scratch-rules.md 與 report-yaml-rules.md，本檔連到它們的連結改成純文字的檔名。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-30 重複的規則照使用者的決定改完；之後的重複檢查併進 [[Task 56]]。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，2 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
 
 #### 當天成果
 

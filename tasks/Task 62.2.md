@@ -1,12 +1,12 @@
 # Task 62.2 - 檢查 script 允許空號，只掃 git 追蹤的檔
 
 **Status**：
-- 完成——2026-10-18 兩支檢查 script 允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+- 完成——2026-10-18 兩支檢查 script 允許空號、check 10 改看 git 的檔案清單，rule doc 與中文版加上空號那一行的規則；使用者看過。
 
 **Goal**：
 - 讓 `check_tasks.py` 與 `check_chores.py` 允許空號：空號記在摘要表的空號那一行，check 1 照它檢查，sub task 也一樣。
 - check 10 在 git repo 裡只在 git 追蹤或沒被忽略的檔裡找 wikilink 的目標，不再對整個 vault 做 `rglob`。
-- 規則檔與 twin 加上空號那一行的規則；使用者看過之後 commit。
+- rule doc 與 twin 加上空號那一行的規則；使用者看過之後 commit。
 
 **Raised**：
 - 2026-10-18，[[Task 62]] 拆出的第 2 步：搬走 task 之後這裡會有空號，而在 InvestForge 跑一次檢查要 20 秒。
@@ -39,7 +39,7 @@
   代價是連到被忽略資料夾的 wikilink 會報成斷掉。
 - task-rules.md、chore-rules.md 與 twin 的 Numbers 一節加上空號那一行的規則，`check_ste.py --ste` PASS，`check_parity.py` 0 failure。
 - 驗證：在 scratchpad 的 12 個副本上跑 check 1，結果都和預期相同；以 `--vault ../InvestForge` 跑，新版 0.2 秒、舊版 20.7 秒，兩邊找到的 859 個斷掉的連結相同。
-- 兩份規則檔的 ste-custom 紀錄不在本 task 重記，留給同時在改的 session 與 [[rerecord-ste-custom]]。
+- 兩份 rule doc 的 ste-custom 紀錄不在本 task 重記，留給同時在改的 session 與 [[rerecord-ste-custom]]。
 - 來源：Status、「收集的資料」的「已決定」「結果」、「驗證」的結果與日誌；commit `23bd632`（只在本地的 tag `archive/master`）改了 10 個檔。
 
 ## 3. 規劃
@@ -87,10 +87,10 @@
 ## 4. 要做的
 
 - ✅ Step 1 - check 1：允許空號，空號記在摘要表的空號那一行；sub task 也一樣。
-- ✅ Step 2 - 新 task 的號碼是用過的最大號碼加 1，最大的可能在空號那一行；規則檔寫明。
+- ✅ Step 2 - 新 task 的號碼是用過的最大號碼加 1，最大的可能在空號那一行；rule doc 寫明。
 - ✅ Step 3 - check 10：vault 是 git repo 時，只在 git 追蹤或沒被忽略的檔裡找 wikilink 的目標（`git ls-files --cached --others --exclude-standard`）；不是 git repo 時照舊 `rglob`。
-- ✅ Step 4 - 兩支 script 的 docstring 跟著改；[[Task 62.1]] 的規則檔寫的檢查項目也一致。
-- ✅ Step 5 - 使用者看過之後 commit，前綴 `task 62.2`；兩份規則檔照規則只 stage 自己的修改。
+- ✅ Step 4 - 兩支 script 的 docstring 跟著改；[[Task 62.1]] 的 rule doc 寫的檢查項目也一致。
+- ✅ Step 5 - 使用者看過之後 commit，前綴 `task 62.2`；兩份 rule doc 照規則只 stage 自己的修改。
 
 ## 5. 驗證
 
@@ -98,7 +98,7 @@
 - 以 `--vault` 指向 InvestForge 跑一次，幾秒內跑完，找到的斷掉的連結和 `rglob` 的結果相同。
 - 這裡的 `check_tasks.py` 與 `check_chores.py` 照舊 PASS。
 
-### 結果（2026-10-18）
+### 結果
 
 - 在 scratchpad 的 12 個副本上跑 check 1，結果都和預期相同：
   - 刪掉 28、29、18.1，沒有空號那一行：FAIL，列出 28、29 與 18.1；加上 `空號：18.1、28、29。`：PASS。
@@ -130,17 +130,17 @@
 - 量時間
   - 在 InvestForge 量了 `rglob` 的時間：53.8 萬個檔，19.9 秒。
 - 記下背景
-  - [[Task 62.1]] 的規則檔已寫好改過之後的編號規則，背景記下這一點：腳本要跟上。
+  - [[Task 62.1]] 的 rule doc 已寫好改過之後的編號規則，背景記下這一點：腳本要跟上。
 - 開始
   - 開始：問了 8 個問題，見「已決定」。
-- 改 script 與規則檔
-  - 改好兩支腳本、兩份規則檔與中文版，在 scratchpad 驗證過，結果見第 4 章。
+- 改 script 與 rule doc
+  - 改好兩支腳本、兩份 rule doc 與中文版，在 scratchpad 驗證過，結果見第 4 章。
 - 結案
   - 使用者看過，同意 commit；本 task 完成。
 
 #### 當天成果
 
-- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，rule doc 與中文版加上空號那一行的規則；使用者看過。
 
 ### 2026-10-30
 
@@ -151,7 +151,7 @@
 
 #### 當天成果
 
-- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，rule doc 與中文版加上空號那一行的規則；使用者看過。
 
 ### 2026-11-02
 
@@ -162,4 +162,17 @@
 
 #### 當天成果
 
-- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，規則檔與中文版加上空號那一行的規則；使用者看過。
+- 狀態：完成——2026-10-18 兩支檢查腳本允許空號、check 10 改看 git 的檔案清單，rule doc 與中文版加上空號那一行的規則；使用者看過。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改用語
+  - 照 keep-English list，12 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+- 改格式
+  - 拿掉一個 topic 標題裡的日期，日期已在 day section 的標題裡（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 兩支檢查 script 允許空號、check 10 改看 git 的檔案清單，rule doc 與中文版加上空號那一行的規則；使用者看過。

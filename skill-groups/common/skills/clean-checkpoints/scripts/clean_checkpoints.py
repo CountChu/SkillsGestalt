@@ -13,7 +13,8 @@ recycle  reads the confirmed list of step_2.yaml in the same Working Dir, classi
          It never removes an item permanently.
 
 The settings are the cleanCheckpoints block of config.yaml at the root, and the top-level keys
-tasksDir and taskSummary. Without a key, the default applies: maxSizeGB 10, keepDays 60, keep [].
+tasksDir and taskSummary. Without a key, the default applies: maxSizeGB 10, keepDays 60, keep [],
+tasksDir tasks and taskSummary dashboard/task-summary.md, as in task-rules.md.
 Only the Python standard library is used, so the script runs without a .venv.
 
 Exit codes: 0 done; 2 a usage, root or config problem; 3 no recycle bin on this system; 4 a move failed.
@@ -32,6 +33,7 @@ from pathlib import Path
 
 SKILL = 'clean-checkpoints'
 DEFAULTS = {'maxSizeGB': 10.0, 'keepDays': 60, 'keep': []}
+TASK_DEFAULTS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md'}  # as task-rules.md and hooks.py
 OPEN_ICONS = ('⬜', '🔄')
 TASK_LINK_RE = re.compile(r'\[\[(Task [0-9.]+)\]\]')
 NUMBER_RE = re.compile(r'\d{7,}')  # 7 or more: a 6-digit number is frequently a date, yymmdd
@@ -121,10 +123,8 @@ def read_config(root: Path) -> dict:
     settings = {**DEFAULTS, **found}
     settings['defaults'] = sorted(k for k in DEFAULTS if k not in found)
 
-    def path_of(key: str) -> Path | None:
-        if not top.get(key):
-            return None
-        p = Path(os.path.expanduser(top[key]))
+    def path_of(key: str) -> Path:
+        p = Path(os.path.expanduser(top.get(key) or TASK_DEFAULTS[key]))
         return p if p.is_absolute() else root / p
 
     settings['tasksDir'] = path_of('tasksDir')

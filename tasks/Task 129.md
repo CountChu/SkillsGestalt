@@ -37,11 +37,11 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以重點寫�
 ## 2. 結論
 
 - 3 個 checker 缺陷都已改（表 2 到表 4），每個缺陷一個 commit，CHANGES.md 各加一條。
-- check-skill run 261118.20（2026-11-18）以 6 個 check 重新檢查 c4、check-skill 與 gen-skill：3 個缺陷都沒有再出現（表 5）；細節在「收集的資料」的「2026-11-18 重新檢查」。
+- check-skill run 261118.20（2026-11-18）以 6 個 check 重新檢查 c4、check-skill 與 gen-skill：3 個缺陷都沒有再出現（表 1）；細節在「收集的資料」的「2026-11-18 重新檢查」。
 - 那次 run 的 Step 5 更新了 vault 的 Skills Dashboard，c4 這次有了結果。
 - 三個 skill 的 entry 只報告，沒有套用；這次另找到 7 個 checker 缺陷（表 6），由 [[Task 145]] 修。
 
-**表 5：run 261118.20 重新檢查的結果**
+**表 1：run 261118.20 重新檢查的結果**
 
 | Skill | Verdict | Task 129 的 3 個缺陷 | 主要的 entry |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以重點寫�
 
 #### 提出時的狀態
 
-**表 1：run 261115.7 找到的 checker 缺陷**
+**表 5：run 261115.7 找到的 checker 缺陷**
 
 | # | 在哪裡 | 缺陷 | 例子 |
 | --- | --- | --- | --- |
@@ -149,7 +149,7 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以重點寫�
 
 - check-skill README 列的檢查都通過：`check_parity.py` 沒有 `[FAIL]`，`depends_on.py check` 都是 UNCHANGED，掃描器的檢查都過。
 - 掃描 c4 時，`terms_defined_in_configuration` 列出 RSDC 與 RSDC twin 兩個 term。
-- 重新檢查的報告沒有再列出表 1 的缺陷，Skills Dashboard 有 c4 這次的結果。
+- 重新檢查的報告沒有再列出表 5 的缺陷，Skills Dashboard 有 c4 這次的結果。
   結果：run 261118.20 的三份 subagent 報告都說 3 個缺陷沒有再出現；缺陷 2 由 gen-skill 的 subagent 直接以 `term_def` 測過；Dashboard 的 c4 列日期是 2026-11-18。
 
 ## 6. 知識
@@ -204,9 +204,20 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以重點寫�
 #### 當天摘要
 
 - 結案
-  - 「4. 要做的」第 5 項打勾：記下 check-skill run 261118.20 的結果（表 5、表 6），寫結論、驗證與知識三章，Status 改成完成。
+  - 「4. 要做的」第 5 項打勾：記下 check-skill run 261118.20 的結果（表 1、表 6），寫結論、驗證與知識三章，Status 改成完成。
 - 開 Task 145
   - 開 [[Task 145]] 修表 6 的 7 個 checker 缺陷，表 6 與相關的句子改成「由 Task 145 修」。
+
+#### 當天成果
+
+- 狀態：完成——3 個缺陷都已改；check-skill run 261118.20 重新檢查 c4、check-skill 與 gen-skill，3 個缺陷都沒有再出現，Skills Dashboard 有三個 skill 這次的結果；這次另找到的 checker 缺陷記在表 6，由 [[Task 145]] 修。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 表號照表格在檔案中的位置重編，內文引用的表號跟著改（[[Task 158.4]]）。
 
 #### 當天成果
 

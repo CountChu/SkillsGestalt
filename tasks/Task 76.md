@@ -81,7 +81,7 @@
 
 #### RSDC 的行號往後移一行
 
-beaac7d（2026-11-12）在 SkillCompiler-RSDC 的 2.7 CLI 加了一行，上一節的第 593、604 與 567 行，現在是第 594、605 與 568 行，句子沒有變。
+beaac7d在 SkillCompiler-RSDC 的 2.7 CLI 加了一行，上一節的第 593、604 與 567 行，現在是第 594、605 與 568 行，句子沒有變。
 
 #### 做法與結果
 
@@ -169,6 +169,17 @@ gen-skill 寫 skill 時會讀整份 skill-writing.md，所以不用改；它 Ste
   - 開始做：使用者回答了兩輪共 8 個問題，決定與結果寫在「過程」的「做法與結果（2026-11-15）」。
 - 加規則並結案
   - skill-writing.md 與中文版加上規則，check-skill 加準則 1.18，記錄 skill-writing.md 的 15 份檔重記，CHANGES.md 記一筆；完成。
+
+#### 當天成果
+
+- 狀態：完成——2026-11-15 skill-writing.md 多了「skill 執行的程式不使用 LLM」，check-skill 加準則 1.18 檢查它；SkillCompiler-RSDC 3.1 那兩句不改。
+
+### 2026-11-27
+
+#### 當天摘要
+
+- 改格式
+  - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
 
 #### 當天成果
 

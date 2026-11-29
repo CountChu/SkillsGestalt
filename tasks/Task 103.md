@@ -25,7 +25,8 @@
 ## 1. 背景
 
 - [run-data-rules.md](../skill-groups/common/rules/run-data-rules.md) 規定 Checkpoint Dir 是 `checkpoints\{skill}\{yymmdd}.{N}\`，也寫明 `temp\` 與 `checkpoints\` 的每個項目都可以在你想要的時候手動移除；但沒有 skill 或 chore 告訴你何時、怎麼移除。
-- `common` 沒有清理用的 skill。SkillsGestalt 自己的 `checkpoints\` 只有 1 個資料夾，問題出在 Forge。
+- `common` 沒有清理用的 skill。
+  SkillsGestalt 自己的 `checkpoints\` 只有 1 個資料夾，問題出在 Forge。
 - 那個 Forge 的情形：
   - 清理前約 18 GB、62 個資料夾；九成以上是同一個 skill 的資料夾，每次執行會多一個大資料夾。
   - 手動清理後約 5.8 GB、10 個資料夾。
@@ -73,7 +74,8 @@
 
 #### 3.3 細節（與使用者決定）
 
-- 設定：Forge 根目錄 `config.yaml` 的 `cleanCheckpoints` 區段。沒有這個區段或少了 key 時，用預設值：`maxSizeGB: 10`、`keepDays: 60`、`keep: []`。
+- 設定：Forge 根目錄 `config.yaml` 的 `cleanCheckpoints` 區段。
+  沒有這個區段或少了 key 時，用預設值：`maxSizeGB: 10`、`keepDays: 60`、`keep: []`。
 
   ```yaml
   cleanCheckpoints:
@@ -82,9 +84,13 @@
     keep: [some-skill] # checkpoints\ 底下不清的 skill 資料夾
   ```
 
-- 項目的單位：`checkpoints\{skill}\` 底下的每一個資料夾或檔案各算一項。資料夾的日期是它裡面最新的檔案的日期。
-- 出現在 task 裡：讀 `config.yaml` 的 `taskSummary`，找 ⬜／🔄 的 task，開 `tasksDir` 裡的 task 檔；項目的名稱，或名稱裡任一段 6 位以上的數字（例如 `build_1234567_x` 的 `1234567`），出現在檔裡就保留。2026-11-12 改成 7 位以上，見 `3.6`。沒有 `tasksDir` 或 `taskSummary` 時，跳過這項檢查，並在清單上說明。
-- 資源回收筒：Windows 用 PowerShell 的 `Microsoft.VisualBasic.FileIO.FileSystem` 送到資源回收筒；macOS／Linux 用 Python 的 `send2trash`，沒有安裝就停下來告訴使用者。絕不直接刪除。
+- 項目的單位：`checkpoints\{skill}\` 底下的每一個資料夾或檔案各算一項。
+  資料夾的日期是它裡面最新的檔案的日期。
+- 出現在 task 裡：讀 `config.yaml` 的 `taskSummary`，找 ⬜／🔄 的 task，開 `tasksDir` 裡的 task 檔；項目的名稱，或名稱裡任一段 6 位以上的數字（例如 `build_1234567_x` 的 `1234567`），出現在檔裡就保留。
+  2026-11-12 改成 7 位以上，見 `3.6`。
+  沒有 `tasksDir` 或 `taskSummary` 時，跳過這項檢查，並在清單上說明。
+- 資源回收筒：Windows 用 PowerShell 的 `Microsoft.VisualBasic.FileIO.FileSystem` 送到資源回收筒；macOS／Linux 用 Python 的 `send2trash`，沒有安裝就停下來告訴使用者。
+  絕不直接刪除。
 
 #### 3.4 寫好的檔
 
@@ -101,8 +107,11 @@
 - SkillsGestalt：`checkpoints\` 只有 `chores\keep-english`，0.00 GB，沒超過門檻；沒有 `tasksDir`，所以清單說沒比對 task。
 - 一個 Forge（只跑 `list`，沒有移任何東西）：5.68 GB，沒超過 10 GB；777 項，可以清的 567 項只有 0.17 GB（多半是零散的小檔），42 項因為 ⬜／🔄 task 提到而保留。
 - 假的 workspace（scratchpad，有舊的、新的、新舊混合、空資料夾、`keep`、`chores\`、task 與子 task 提到、已完成的 task 提到、根目錄的散檔）：每一項的判斷都對；`recycle` 送了 3 項到資源回收筒，略過 3 項（Step 1 之後變新、task 提到、不存在）。
-- 發現：6 位以上的數字也會比對到日期。例如那個 Forge 的 `check-skill/check-260806-11`，名稱裡的 `260806` 出現在一個 🔄 task 的另一個項目名稱裡，就被保留。結果是多留，不會多清；使用者決定改成 7 位以上，見 `3.6`。
-- check-skill：SkillsGestalt 沒有 `.venv`，所以借 Forge 的 `.venv` 只跑了 `scan_skill.py`。facts 裡的問題只有 Step 0 提到 Step 2（forward reference），已改掉；沒有照 checking-criteria 做完整的 `/check-skill`。
+- 發現：6 位以上的數字也會比對到日期。
+  例如那個 Forge 的 `check-skill/check-260806-11`，名稱裡的 `260806` 出現在一個 🔄 task 的另一個項目名稱裡，就被保留。
+  結果是多留，不會多清；使用者決定改成 7 位以上，見 `3.6`。
+- check-skill：SkillsGestalt 沒有 `.venv`，所以借 Forge 的 `.venv` 只跑了 `scan_skill.py`。
+  facts 裡的問題只有 Step 0 提到 Step 2（forward reference），已改掉；沒有照 checking-criteria 做完整的 `/check-skill`。
 
 #### 3.6 數字改成 7 位以上（與使用者決定）
 
@@ -127,7 +136,8 @@
   - 先讀 [skill-writing.md](../skill-groups/common/rules/skill-writing.md) 與 template [SKILL-tmp.md](../skill-groups/common/templates/SKILL-tmp.md)。
   - script 只列出可以清的項目，不刪；另一個 step 在使用者確認後送到資源回收筒。
   - 加 `README.md`，寫明改 skill 時要一起改的地方與檢查。
-- ✅ Step 3 - ✅ 2026-11-12 寫 chore `chores/clean-checkpoints.md`，照 [chore-rules.md](../skill-groups/common/rules/chore-rules.md)；不是 Private，Forge 也能做。在本 repo 的摘要表加一列。
+- ✅ Step 3 - ✅ 2026-11-12 寫 chore `chores/clean-checkpoints.md`，照 [chore-rules.md](../skill-groups/common/rules/chore-rules.md)；不是 Private，Forge 也能做。
+  在本 repo 的摘要表加一列。
 - ✅ Step 4 - ✅ 2026-11-12 在 `CHANGES.md` 記一筆「Forge 要做」：在 `config.yaml` 加設定、在摘要表加一列。
 - ✅ Step 5 - ✅ 2026-11-12 用 SkillsGestalt 自己的 `checkpoints\` 試跑；再用一份假的 `checkpoints\`（有舊的、新的、要留的與 task 提到的項目）確認清單正確。
 - ✅ Step 6 - ✅ 跑 `/check-skill clean-checkpoints`、`check_tasks.py` 與 `check_chores.py`： `check_tasks.py` 與 `check_chores.py` PASS；`/check-skill` 只跑了 `scan_skill.py`（`3.5`），使用者決定不做完整的檢查。
@@ -151,7 +161,8 @@
 #### 當天摘要
 
 - 提出
-  - 建立 task：一個 Forge 的 `checkpoints\` 太大，要一個通用的清理做法。記下和使用者定好的拆法（`3.1`）與規則（`3.2`）。
+  - 建立 task：一個 Forge 的 `checkpoints\` 太大，要一個通用的清理做法。
+    記下和使用者定好的拆法（`3.1`）與規則（`3.2`）。
 - 定設定
   - 和使用者定 `3.3` 的 4 件事：設定的格式與預設值、項目的單位、怎麼比對 task、Windows 以外的資源回收筒；第 1 項標完成，Status 改為進行中。
 - 寫 skill 與 chore

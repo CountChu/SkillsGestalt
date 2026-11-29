@@ -1,6 +1,6 @@
 r"""Merge one check-skill run's result for one skill into the Skills Dashboard.
 
-The dashboard is the unstamped dashboard\skills.md under the wiki root: one section per skill group,
+The dashboard is the unstamped dashboard\skills.md under the workspace root: one section per skill group,
 holding one row per checked skill and one cell per check. A run replaces the cells of the checks it
 applied and leaves every other cell - and every other skill's row - as it was, so a cell it did not
 touch keeps the date of the run that last applied it. Dates are yyyy-mm-dd: --run takes the run's
@@ -19,14 +19,15 @@ whose config.yaml has skillGroups, as the Skill Scanner finds it. It is never fo
 which can be in a different workspace. Only a relative path needs the root, and PyYAML to find it.
 
 Examples:
-  python update_dashboard.py --dashboard "<wikiDir>\dashboard\skills.md" --run 260927-17
+  python update_dashboard.py --dashboard dashboard\skills.md --run 260927-17
       --skill imp-app --group common --path "<skillGroups.common>\skills\imp-app\SKILL.md"
       --result 1:3:1 --result 2:0:1 --result 3:1:4 --result 4:0:2
-  python update_dashboard.py --dashboard "<wikiDir>\dashboard\skills.md" --skill imp-app --mark-modified
+  python update_dashboard.py --dashboard dashboard\skills.md --skill imp-app --mark-modified
 """
 
 import argparse
 import io
+import os
 import re
 import sys
 from datetime import datetime
@@ -263,7 +264,7 @@ def parse_results(specs, ap):
 def workspace_path(value, workspace=None):
     """A path argument with either separator; a relative one is taken from the workspace root.
 
-    On macOS and Linux a backslash is an ordinary character, so `{wikiDir}\\dashboard\\skills.md`
+    On macOS and Linux a backslash is an ordinary character, so `dashboard\\skills.md`
     would name one file with backslashes in it; every backslash becomes a forward slash, which
     Windows reads as a separator too. The current directory is never the base: the root is the one
     the Skill Scanner's workspace_root finds, never one found from this file.
@@ -275,20 +276,26 @@ def workspace_path(value, workspace=None):
     return workspace_root(workspace) / path
 
 
-def vscode_url(skill_md, workspace=None):
+def skill_url(skill_md, dashboard, workspace=None):
+    """The link of a row: the path of its SKILL.md from the folder of the dashboard, with / and each
+    space as %20. A relative link carries no home directory, so the dashboard can go into git and into
+    a snapshot; a SKILL.md of a different workspace, as the common group of a Forge, is reached with ../."""
     target = workspace_path(skill_md, workspace)
     if not target.is_file():
         sys.exit(f"--path is not a file: {skill_md}")
-    # One slash after the authority: a POSIX path keeps its leading slash, so it is stripped here,
-    # and the link names the file the same way on every platform.
-    return "vscode://file/" + quote(str(target.resolve()).replace("\\", "/").lstrip("/"), safe="/:")
+    try:
+        rel = os.path.relpath(target.resolve(), dashboard.resolve().parent)
+    except ValueError:
+        # On Windows, two drives have no relative path; the row then has no link, never an absolute one.
+        return None
+    return quote(rel.replace("\\", "/"), safe="/")
 
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dashboard", required=True, help="the Skills Dashboard, dashboard/skills.md under the wiki root")
+    ap.add_argument("--dashboard", required=True, help="the Skills Dashboard, dashboard/skills.md under the workspace root")
     ap.add_argument("--skill", required=True, help="the checked skill's name")
     ap.add_argument("--group", help="its skillGroups group, which names the section its row is filed under")
     ap.add_argument("--path", help="its SKILL.md, which the row links to")
@@ -323,7 +330,7 @@ def main():
         if run_date is None:
             ap.error("--run must be a {yymmdd-hh} stamp, e.g. 260927-17")
         results = parse_results(args.result, ap)
-        url = vscode_url(args.path, args.workspace) if args.path else None
+        url = skill_url(args.path, path, args.workspace) if args.path else None
         if row is None:
             row = Row(args.skill, None, None, None, {n: Cell("never") for n in CHECKS}, False)
             rows[args.skill] = row

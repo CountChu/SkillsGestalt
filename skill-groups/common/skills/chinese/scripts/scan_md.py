@@ -1,8 +1,12 @@
 """Print the kept-English inventory of an English Markdown file: headings, fences, code spans, links, tokens, tables,
-and the lines it shares with the template its header quote names."""
+and the lines it shares with the template its header quote names.
+
+A relative path is read from the workspace root: the nearest directory, from the current directory up, whose
+config.yaml has skillGroups. A \\ and a / are both read as a separator."""
 
 import argparse
 import io
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,6 +37,32 @@ RULE_ROW_RE = re.compile(r"^\|[\s:|-]+\|$")
 COMMON = Path(__file__).resolve().parents[3]
 # The script that converts each placeholder in the retired form to {UPPER_SNAKE}, in a file and its twin.
 PLACEHOLDERS_PY = COMMON / "scripts" / "placeholders.py"
+
+
+def workspace_root():
+    """The nearest directory, from the current directory up, whose config.yaml has skillGroups, or None."""
+    here = Path.cwd().resolve()
+    for folder in (here, *here.parents):
+        try:
+            text = (folder / "config.yaml").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if re.search(r"^skillGroups:", text, re.M):
+            return folder
+    return None
+
+
+def from_root(path):
+    """A relative path read from the workspace root; an absolute one, or any path when there is no root, as given.
+    Where the separator is /, a \\ in the path is read as one too."""
+    if path is None:
+        return path
+    if os.sep == "/":
+        path = path.replace("\\", "/")
+    root = workspace_root()
+    if root is None or Path(path).is_absolute():
+        return path
+    return str(root / path)
 
 
 def split_frontmatter(text):
@@ -236,13 +266,15 @@ def main():
     ap.add_argument("--file", required=True, help="path to the source Markdown file")
     ap.add_argument("--keep", help="path to the shared keep-English list; lists the listed terms the prose uses")
     args = ap.parse_args()
+    shown = args.file
+    args.file, args.keep = from_root(args.file), from_root(args.keep)
 
     text = io.open(args.file, encoding="utf-8-sig").read()
     fm, _body, _offset = split_frontmatter(text)
     lines = text.splitlines()
     marks, inside = fence_spans(lines)
 
-    print(f"file: {args.file}")
+    print(f"file: {shown}")
     print(f"lines: {len(lines)}")
     if fm is None:
         print("frontmatter: none")
