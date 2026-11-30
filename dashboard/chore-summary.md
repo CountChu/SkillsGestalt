@@ -12,7 +12,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-13 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-20 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-30 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -101,6 +101,17 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-11-30
+
+- 先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`。
+- 第一次 `check` 有 3 筆 `[FIND]`：`hooks.md`、它的 twin 與 `test_hooks.py` 裡 rule 2 的錯例 `noreply@anthropic.com`，是公開的 no-reply 地址，屬於誤報。
+  照第 2 步改允許清單、不改內容：`publish_snapshot.py` 的 email 掃描以 `NOREPLY` 跳過 `noreply@` 或 `no-reply@` 開頭的地址（`ebbeb97`），再跑 `check` 是 `nothing found`。
+- 以 `m1` 的 `ebbeb97` 做出快照 `1789fbb`，接在 `d172df6` 之後，推到 `main`；變動 525 個檔，新增 240、修改 274、刪除 8、改名 3，約 500 個 commit。
+  主要是規則盤點與改成 script 的 check（[[Task 158]]）、hook 搬到 `skill-groups/common/hooks`、`locate.py` 取代 AGENTS.md 的 skill 表（[[Task 181]]）、新的 spike（[[Task 178]]）與 reduce-md skill（[[Task 182]]）、imp-app 的四次試跑與 History.md（[[Task 162]]），以及 Forge 的三個 chore（[[Task 166]]）。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有五段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `1789fbb` 重新開始（`f9320e0`），舊的在 tag `archive/m1-261130`。
+  GitHub 上確認：`main` 有 24 個 commit，最新的是 `1789fbb`，tree 是本機做出的 `d800572`，664 個檔裡沒有排除的路徑。
 
 #### 2026-11-20
 

@@ -359,7 +359,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Update the run record with the **step saver**.
 
 
-## Step 7 - Register the new skill
+## Step 7 - Make sure an agent finds the new skill
 
 - Run the **Locator** from the root of the workspace with the name of the new skill: an agent finds a skill of the workspace with it.
   - Example: `{python} {skillGroups.common}/scripts/locate.py check-stop-price`

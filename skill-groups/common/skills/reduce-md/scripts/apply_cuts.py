@@ -5,7 +5,10 @@ It reads lines.json, the marks files and review-status.json of the Working Dir, 
 make_review.py selections gives - each ticked line that can be ticked, and the lines below a ticked
 first line of an item -, and deletes them from the target file. It refuses, and changes nothing, when
 a line to delete is not a markable line of the line list, or when its text in the file is not the text
-that Step 1 listed: the file changed after Step 1, and the line numbers no longer hold.
+that Step 1 listed: the file changed after Step 1, and the line numbers no longer hold. A tick on the first
+line of an item with a fix-conflict line below it is left out, as make_review.py selections leaves it out. A blank line
+that a cut puts directly after a different blank line also goes, so that a cut leaves no run of
+blank lines that the file did not have.
 
 The Working Dir is checkpoints/reduce-md/{run}/ under the workspace root: the directory --root names,
 or else the nearest directory, from the current directory up, whose config.yaml has skillGroups.
@@ -24,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from list_lines import workspace_root  # noqa: E402
-from make_review import load, tickable  # noqa: E402
+from make_review import allowed, load  # noqa: E402
 
 
 def cuts(wd: Path) -> tuple[dict, list[int]]:
@@ -33,8 +36,23 @@ def cuts(wd: Path) -> tuple[dict, list[int]]:
         raise ValueError('the marks files break a rule: run make_review.py build first')
     status = json.loads((wd / 'review-status.json').read_text(encoding='utf-8'))
     rows = {r['n']: r for r in data['lines']}
-    good = [n for n in status.get('ticks') or [] if n in marks and tickable(marks[n])]
+    ok = allowed(data, marks)
+    good = [n for n in status.get('ticks') or [] if n in ok]
     return data, sorted({n for t in good for n in [t, *rows[t]['below']]})
+
+
+def join_blanks(text: list[str], drop: set[int]) -> list[str]:
+    """The lines that stay: a blank line goes too when a cut put it directly after a blank line."""
+    kept, cut_since = [], False
+    for i, line in enumerate(text, 1):
+        if i in drop:
+            cut_since = True
+            continue
+        if not line.strip() and cut_since and kept and not kept[-1].strip():
+            continue
+        kept.append(line)
+        cut_since = False
+    return kept
 
 
 def main(argv=None) -> int:
@@ -74,9 +92,11 @@ def main(argv=None) -> int:
     if a.dry_run:
         print(f'apply_cuts.py: --dry-run, {len(lines)} line(s) would go')
         return 0
-    drop = set(lines)
-    target.write_text('\n'.join(l for i, l in enumerate(text, 1) if i not in drop), encoding='utf-8')
-    print(f"apply_cuts.py: {len(lines)} line(s) deleted from {data['file']}")
+    kept = join_blanks(text, set(lines))
+    target.write_text('\n'.join(kept), encoding='utf-8')
+    extra = len(text) - len(lines) - len(kept)
+    print(f"apply_cuts.py: {len(lines)} line(s) deleted from {data['file']}"
+          + (f', and {extra} blank line(s) that the cut put after a blank line' if extra else ''))
     return 0
 
 

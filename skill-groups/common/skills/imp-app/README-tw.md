@@ -1,17 +1,17 @@
 # imp-app
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
-> [gen-rsdc-app/SKILL.md](../gen-rsdc-app/SKILL.md)  `2026-11-29`  `91e254ad03d7`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
-> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-28`  `ff9f1b920853`
-> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
+> [DFD.md](../../references/DFD.md)  `2026-11-30`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-11-30`  `09d3f11aa502`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-30`  `0a599cb8b96c`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-30`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `68b1183c10fb`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `d286787c0562`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `25ddbe2ce01e`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-30`  `ec84e3cb2c6f`
+> [gen-rsdc-app/SKILL.md](../gen-rsdc-app/SKILL.md)  `2026-11-30`  `0c02d3b189b6`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-30`  `0ec31c6eeea5`
+> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-30`  `ff9f1b920853`
+> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-30`  `95af3501355c`
 
 這份 README.md 說明 imp-app skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
 skill 每次執行時，都會讀取整份 SKILL.md。

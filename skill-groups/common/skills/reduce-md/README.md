@@ -46,7 +46,7 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `scripts/list_lines.py` — lists the markable lines, the items, the parts and the named files
 - `scripts/make_review.py` — builds the review page, and shows the ticks
-- `scripts/review_server.js` — gives the review pages on port 8792, and writes the ticks
+- `scripts/review_server.js` — gives the review pages and the files of their panel on port 8793, and writes the ticks
 - `scripts/apply_cuts.py` — deletes the ticked lines from the target file
 - `scripts/test_reduce_md.py` — the test of the four scripts
 
@@ -150,6 +150,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
   A mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
 - Step 3 - Review the Marks
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
+  The subagents mark the parts apart, so a program finds what no single part shows: two lines that each give the other as the source, and a fix-conflict line that a tick on its item would delete.
 - Step 4 - Cut the Lines
   It changes the file only after the user has ticked, and it deletes by the line list, so a file that changed after Step 1 is not cut at the wrong lines.
 
@@ -224,6 +225,7 @@ reduce-md/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ reduce-md/scripts/list_lines.py, make_review.py, review_server.js and apply_cuts.py
  │     what each step says that each script does, its arguments, its files and its exit status
+ │     and the meaning of each mark and confidence, which make_review.py writes on the review page
  │     └─⇄ reduce-md/scripts/test_reduce_md.py: the cases that examine the scripts
  ├─▶ common/skills/chinese/SKILL.md: how Step 4 has the twin changed
  ├─▶ common/scripts/save_step.md: the step saver, which each step runs

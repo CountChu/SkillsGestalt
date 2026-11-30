@@ -363,7 +363,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 以 **step saver** 更新 run record。
 
 
-## Step 7 - Register the new skill
+## Step 7 - Make sure an agent finds the new skill
 
 - 在 workspace 根目錄以新 skill 的名稱執行 **Locator**：agent 就是用它找到 workspace 的 skill。
   - 範例：`{python} {skillGroups.common}/scripts/locate.py check-stop-price`

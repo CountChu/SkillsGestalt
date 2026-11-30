@@ -294,7 +294,7 @@ skill 本身，以及它的 step、reference 與 Python script 所叫用的工�
    這是 issue：其他 agent 都找不到這個工具，因此這個 step 會失敗或被略過。
    被當作「不要這麼做」的範例而引用的工具名稱不算 finding；只是前綴相同的函式或 URL scheme 也不算，例如 script 的 `vscode_url`。
    因為某個 agent 或編輯器會自己做某個動作，step 就省略這個動作，這也是 issue：在其他每個 agent 上，都沒有東西會做這個動作。
-   例如一個 step 說不必登記，因為 VS Code 經由 `chat.agentSkillsLocations` 找到每個 skill；工作區的 `AGENTS.md` 卻要 agent 只用 `locate.py` 找 skill，而 `locate.py` 讀的是 `config.yaml` 的 `skillGroups`。
+   例如一個 step 說不必登記，因為 VS Code 經由 `chat.agentSkillsLocations` 找到每個 skill，而那個 skill 放在 `chat.agentSkillsLocations` 有、`config.yaml` 的 `skillGroups` 沒有的目錄；工作區的 `AGENTS.md` 卻要 agent 只用 `locate.py` 找 skill，而 `locate.py` 只讀 `skillGroups`。
    請讀整份 `SKILL.md` 與工作區的 `AGENTS.md`：對某個 agent 的假設不寫工具名稱，所以沒有任何 fact 會顯示它。
 7. **Working data outside the Working Dir** — step 或 skill 所寫明的 script，是否把暫存檔、step 檔或資料檔寫在 `# CONFIGURATION` 所給、本次執行唯一的 Working Dir 之外，而 [run-data-rules.md](../../../rules/run-data-rules.md) 規定一次執行的所有 working data 都放在那裡？
    系統暫存目錄、沒刪掉的暫存目錄與 scratchpad 由 `lint_skill.py` 的 rule 3、5 與 7 判定：**lint file** 裡這些 rule 的每一行 `[FAIL]` 都是 issue。

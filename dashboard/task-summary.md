@@ -12,8 +12,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 182]] | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | 🔄 | — |
-| [[Task 181]] | 用 script 找 skill 與 chore 的位置 | 🔄 | — |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
 | [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
@@ -24,6 +22,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
 | [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
 | [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
 | [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ⬜ | — |
@@ -32,62 +31,45 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 144]] | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⬜ | — |
 | [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
 | └─ [[Task 62.7]] | asd-ste 的 Step 7 只重記本 workspace 的依賴方 | ✅ | [[Task 62.5]] ✅ |
 | [[Task 57]] | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
 | [[Task 56]] | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
 | [[Task 55]] | 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | ⬜ | — |
 | [[Task 54]] | 建立 Chore 3：定期以 check-skill 檢查每個 skill | ⬜ | [[Task 165.2]] ✅ |
+| [[Task 144]] | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⊘ | — |
 
-**表 2.3：skill 的格式與 template**
-
-| Task | Title | Status | Depends on |
-| --- | --- | --- | --- |
-| [[Task 169]] | 檢討 run record 的欄位，每一步的時間拿掉或由 script 記 | ✅ | — |
-| [[Task 157]] | skill 的 README 開頭加上概述 | ✅ | — |
-
-**表 2.4：imp-app 與 RSDC**
+**表 2.3：imp-app 與 RSDC**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 182]] | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | 🔄 | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
 | [[Task 162]] | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
 | └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ⬜ | [[Task 162]] ✅ |
-| [[Task 161]] | 評估把 RSDC 的兩份 template 與填好的 RSDC 改成 STE | ✅ | — |
-| └─ [[Task 161.5]] | SkillsGestalt 的 4 份 RSDC 改成 STE | ✅ | [[Task 161.4]] ✅ |
-| [[Task 141]] | 決定 mermaid-view mod 的去留與 source 的位置 | ✅ | — |
 
-**表 2.5：task 與發佈的 script**
+**表 2.4：task 與發佈的 script**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 181]] | 用 script 找 skill 與 chore 的位置 | 🔄 | — |
 | [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
+| [[Task 181]] | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 179]] | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
 | [[Task 178]] | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
 
-**表 2.6：keep-English 與中文版**
+**表 2.5：keep-English 與中文版**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 63]] | 決定 task、chore 等新詞是否加進 keep-English list | ⬜ | — |
 
-**表 2.7：新工具**
+**表 2.6：新工具**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
 | [[Task 72]] | 建 Agentic Panel | ⬜ | — |
 
-**表 2.8：規則改成 deterministic check**
-
-| Task | Title | Status | Depends on |
-| --- | --- | --- | --- |
-| [[Task 176]] | hook 的規則 1 接受 agencies 的 chore，pull-forge 的 template 寫 step | ✅ | — |
-
-**表 2.9：縮短 AGENTS**
+**表 2.7：縮短 AGENTS**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
@@ -100,9 +82,10 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
 | [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ⬜ | — |
-| [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | 🔄 | — |
-| [[Task 181]] | 2026-11-29 | 用 script 找 skill 與 chore 的位置 | 🔄 | — |
+| [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | ✅ | — |
+| [[Task 181]] | 2026-11-29 | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 180]] | 2026-11-29 | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
 | [[Task 179]] | 2026-11-29 | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
 | [[Task 178]] | 2026-11-29 | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
@@ -170,7 +153,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 147]] | 2026-11-19 | 修正 check_tasks.py 在 vault 外掃描整個硬碟時的 PermissionError | ✅ | — |
 | [[Task 146]] | 2026-11-19 | check_rsdc.py 的 C4 export 改寫進 Working Dir | ✅ | — |
 | [[Task 145]] | 2026-11-19 | 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷 | ✅ | — |
-| [[Task 144]] | 2026-11-19 | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⬜ | — |
+| [[Task 144]] | 2026-11-19 | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⊘ | — |
 | [[Task 143]] | 2026-11-18 | 決定 skill README 的 Dataflow 怎麼寫，並檢查 README-tmp | ✅ | [[Task 132]] ✅ |
 | [[Task 142]] | 2026-11-18 | task-summary 分成進行中、尚未開始與所有 task 三張表 | ✅ | — |
 | [[Task 141]] | 2026-11-18 | 決定 mermaid-view mod 的去留與 source 的位置 | ✅ | — |

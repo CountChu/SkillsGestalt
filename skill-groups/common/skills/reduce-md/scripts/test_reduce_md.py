@@ -12,7 +12,7 @@ Every case prints one line, [PASS] or [FAIL], each failure followed by what the 
 It writes only into the temporary directories it makes.
 Exit status: 0 every case passed; 1 a case failed.
 """
-import json, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import json, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -97,7 +97,9 @@ def case_build_and_cut(d):
     sel = json.loads(o2) if c2 == 0 else {}
     c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
     left = (d / 'demo.md').read_text(encoding='utf-8')
-    ok = (c1 == 0 and (wd / 'review.html').is_file() and sel.get('cut') == [9, 10] and sel.get('refused') == [11]
+    page = (wd / 'review.html').read_text(encoding='utf-8') if (wd / 'review.html').is_file() else ''
+    ok = (c1 == 0 and all(f"'{k}'" in page for k in ('cut-restated', 'cut-enforced', 'cut-idle', 'keep-rule', 'keep-reason',
+                                                     'keep-example', 'fix-conflict')) and 'id="legend"' in page and sel.get('cut') == [9, 10] and sel.get('refused') == [11]
           and c3 == 0 and 'Keep the file short' not in left and 'A long file' not in left and 'one sentence' in left)
     return ok, o1 + o2 + o3
 
@@ -111,6 +113,53 @@ def case_cut_refused(d):
     (d / 'demo.md').write_text(DOC.replace('Keep the file short', 'Keep it short'), encoding='utf-8')
     code, out = run(d, 'apply_cuts.py', '--run', '261129.1')
     return code == 1 and 'not the line that Step 1 listed' in out and 'Keep it short' in (d / 'demo.md').read_text(encoding='utf-8'), out
+
+
+def case_blank_lines(d):
+    _, _, data = listed(d)
+    marks(d, data, {22: {'mark': 'cut-idle', 'source': ''}})
+    run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [22]}), encoding='utf-8')
+    code, out = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = (d / 'demo.md').read_text(encoding='utf-8')
+    return code == 0 and left.endswith('## Steps\n') and '\n\n\n' not in left, out + repr(left[-40:])
+
+
+def page_data(wd):
+    h = (wd / 'review.html').read_text(encoding='utf-8')
+    return json.loads(re.search(r'const DATA = (.*?);\n', h).group(1))
+
+
+def case_pairs(d):
+    _, _, data = listed(d)
+    marks(d, data, {11: {'mark': 'cut-restated', 'source': 'demo.md:22'}, 22: {'mark': 'cut-restated', 'source': 'demo.md:11'}})
+    c1, o1 = run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    page = page_data(wd) if c1 == 0 else {}
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [11, 22]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    ok = (c1 == 0 and page.get('pairs') == [[11, 22]] and 11 not in page['defaults'] and 22 in page['defaults']
+          and sel.get('both_cut') == [[11, 22]])
+    return ok, o1 + o2
+
+
+def case_fix_below(d):
+    _, _, data = listed(d)
+    marks(d, data, {10: {'mark': 'fix-conflict', 'source': 'demo.md:22'}})
+    c1, o1 = run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    page = page_data(wd) if c1 == 0 else {}
+    first = next((r for r in page.get('rows', []) if r['n'] == 9), {})
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [9]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = (d / 'demo.md').read_text(encoding='utf-8')
+    ok = (c1 == 0 and first.get('tickable') is False and 9 not in page['defaults'] and sel.get('refused') == [9]
+          and sel.get('cut') == [] and c3 == 1 and left == DOC)
+    return ok, o1 + o2 + o3
 
 
 def case_server(d):
@@ -143,8 +192,18 @@ def case_server(d):
         except urllib.error.HTTPError as e:
             refused = e.code == 400
         status = json.loads((d / 'checkpoints/reduce-md/261129.1/review-status.json').read_text(encoding='utf-8'))
-        ok = 'reduce-md' in page and saved.get('saved') == 1 and refused and status['ticks'] == [9]
-        return ok, json.dumps([saved, status])
+        shown = json.loads(urllib.request.urlopen(base + 'file?path=demo.md').read())
+        codes = []
+        for q in ('/etc/hosts', '../outside.md', 'checkpoints/reduce-md/261129.1/review.html'):
+            try:
+                urllib.request.urlopen(base + 'file?path=' + urllib.parse.quote(q))
+                codes.append(200)
+            except urllib.error.HTTPError as e:
+                codes.append(e.code)
+        ok = ('reduce-md' in page and '"file": "demo.md"' in page and 'id="panel"' in page and saved.get('saved') == 1
+              and refused and status['ticks'] == [9] and shown.get('path') == 'demo.md' and shown['lines'][8].startswith('- **Keep')
+              and codes == [403, 404, 403])
+        return ok, json.dumps([saved, status, codes])
     finally:
         p.terminate()
         p.wait(timeout=5)
@@ -155,7 +214,10 @@ CASES = [
     ('make_review.py build: a cut-restated mark without a source fails', case_build_fail),
     ('make_review.py and apply_cuts.py: a ticked item goes with its line, a keep line is refused', case_build_and_cut),
     ('apply_cuts.py: a line that changed after Step 1 stops the cut', case_cut_refused),
-    ('review_server.js: it serves the page, saves the ticks, and refuses a line that is not markable', case_server),
+    ('apply_cuts.py: a cut leaves no run of blank lines', case_blank_lines),
+    ('make_review.py: of two cut lines that give each other as the source, one is ticked first, and a cut of both is shown', case_pairs),
+    ('make_review.py and apply_cuts.py: the first line of an item with a fix-conflict line below it cannot be ticked', case_fix_below),
+    ('review_server.js: it serves the page, saves the ticks, refuses a line that is not markable, and gives only a text file of the workspace', case_server),
 ]
 
 failed = 0

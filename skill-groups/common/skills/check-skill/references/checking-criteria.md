@@ -294,7 +294,7 @@ Its steps must also run on every agent: a step names the action, never a tool th
    It is an issue: every other agent finds no such tool, so the step fails or is skipped.
    A tool name quoted as an example of what not to do is not a finding, and neither is a function or a URL scheme that only shares the prefix, such as a script's `vscode_url`.
    A step that leaves out an action because one agent or editor does it by itself is an issue too: on every other agent, nothing does the action.
-   An example is a step that needs no registration because VS Code finds each skill through `chat.agentSkillsLocations`, while the workspace's `AGENTS.md` tells an agent to find a skill only with `locate.py`, which reads the `skillGroups` of `config.yaml`.
+   An example is a step that needs no registration because VS Code finds each skill through `chat.agentSkillsLocations`, for a skill in a directory that `chat.agentSkillsLocations` gives and the `skillGroups` of `config.yaml` does not, while the workspace's `AGENTS.md` tells an agent to find a skill only with `locate.py`, which reads only `skillGroups`.
    Read the whole `SKILL.md` and the workspace's `AGENTS.md`: an assumption about one agent names no tool, so no fact shows it.
 7. **Working data outside the Working Dir** — does a step, or a script the skill names, write a temporary file, a step file or a data file outside the one Working Dir of the run that `# CONFIGURATION` gives, where [run-data-rules.md](../../../rules/run-data-rules.md) puts all the working data of a run?
    `lint_skill.py` rules 3, 5 and 7 decide the system temporary directory, a temporary directory that is not removed and a scratchpad: each `[FAIL]` line of these rules in the **lint file** is an issue.

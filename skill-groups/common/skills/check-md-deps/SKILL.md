@@ -5,17 +5,10 @@ description: Checks the dependencies a Markdown file declares in its header quot
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
-Define every noun the steps rely on, then **use the term** below instead of restating what it means — the glossary owns the definition, and a step that repeats it will drift from it.
 
 - **target file** — a Markdown file this run checks, named on the prompt by its path; a directory named there stands for every `.md` file under it.
 - **header quote** — the `>` lines at the head of a **target file**, under its frontmatter, its title or a twin's pairing line: the target file's own version first, when it gives one — `> Version: 261010` — then one **dependency** on each line: a link to the document depended on, then `cited` when only the sections the target file cites count, then the date it was confirmed and that document's **fingerprint** then, each in inline code of its own — `` > [[RSDC-Standard]]  `2026-10-10`  `a6b1c2712472` ``.
@@ -24,7 +17,6 @@ Define every noun the steps rely on, then **use the term** below instead of rest
 - **fingerprint** — the first 12 hex digits of the SHA-256 of the linked document's content, as the **Dependency Checker** computes it, narrowed to the sections the target file cites when the line says `cited`.
 - **verdict** — what the **Dependency Scanner** finds of one dependency: `UNCHANGED`; `CHANGED` — the document changed since the target file was confirmed against it, so the target file may no longer hold; `NO_RECORD`; `NOTHING_CITED`; `MISSING`; or `UNRESOLVED`.
 - **TW twin** — the `<name>-tw.md` beside a **target file**: its 繁體中文 translation, which the `chinese` skill writes.
-  A target file whose own name ends in `-tw.md` is a twin, and is not checked for one.
 - **twin verdict** — what the **Twin Differ** finds of a TW twin, from git: `UNCHANGED`; `INCREMENTAL` — the target file changed since the commit that last changed its twin, and the change set names what to translate again; `FULL` — no baseline the twin can be updated from, with the reason, such as a twin never committed or one with uncommitted changes of its own; or `UNCHECKED`, when the comparison could not run.
 - **format problem** — a line the **Dependency Checker** cannot take as a dependency where one belongs: malformed, misplaced outside the header quote, or declaring a document a second time.
 - **criteria** — the four things a run checks, each the heading of one part of the report:
@@ -36,29 +28,17 @@ Define every noun the steps rely on, then **use the term** below instead of rest
 - **report format** — the shape of check-wiki-doc's report, which this skill's report takes: a verdict for each criterion, every finding linked as `file:line` with its original line, the suggestions numbered under the finding they answer, and those that need the user's decision set out as original lines, problem, then options.
 - **Dependency Checker** — the shared `depends_on.py`: it reads a header quote, computes fingerprints, and records them anew (`record`).
 - **Dependency Scanner** — this skill's `scan_md_deps.py`: everything a program can find about the target files' header quotes — each dependency's verdict, each format problem, and, for a `CHANGED` dependency whose document is in git, the commits since its date, the commit whose content it was confirmed against, and the diff since then — and, for a target file with a TW twin, its twin verdict and change set, as one JSON.
-  It writes nothing.
 - **Twin Differ** — the `chinese` skill's `diff_md.py`, which the **Dependency Scanner** runs as a command: from git, what changed in a file since the commit that last changed its TW twin.
-  This skill never edits it.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`.
 - **Dependency Scanner** — `{skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py`.
 - **Twin Differ** — `{skillGroups.common}/skills/chinese/scripts/diff_md.py`.
 - **report format** — Step 4 - Report the Results of [check-wiki-doc](../check-wiki-doc/SKILL.md).
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **chinese skill** — `{skillGroups.common}/skills/chinese/SKILL.md`.
 
-The last outputs, which a person, a different skill or a subsequent analysis reads:
-
-- **Run record** — `database\skill-runs\check-md-deps\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
-- **Target files** — the paths that the prompt gives, and the `<name>-tw.md` beside each.
 
 # MUST FOLLOW
 
@@ -67,12 +47,10 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   It keeps no step file for a step to read back, and a whole run costs one scan.
 - **This skill produces neither an MD report nor a step file.**
   Its product is the report in the conversation; besides its **run record**, the only files it changes are target files, in Step 3 alone — and a TW twin, only through the `chinese` skill, which Step 3 runs for a twin suggestion the user names.
-  `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
 - **Change no file but the run record before the user names the suggestions to apply.**
   The report is what a run is for; a fix made unasked hides the finding it fixes.
 - **Never suggest a record the run has not earned.**
   A `record` is suggested only for a dependency whose document has been read where it changed, and the target file found to still hold; a record made to silence a verdict vouches for a file nobody checked.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the path of the run record** — at the end of Step 2, and again at the end of Step 3 when it runs.
   Show only the path, as a Markdown link whose target starts at the workspace and uses the forward slash — not as inline code or plain text: `[{yymmdd}.{N}.yaml](database/skill-runs/check-md-deps/{yymmdd}.{N}.yaml)`.
 
@@ -114,13 +92,9 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, if it is there, and find this value:
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
-    The directory of this skill is `{skillGroups.common}\skills\check-md-deps\`, and the **Dependency Checker** is in `{skillGroups.common}\scripts\`.
   - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - Without a `config.yaml`, take `{skillGroups.common}` to be the directory two levels above this skill's own — the one that holds `skills\` — and run without `--config`: a dependency whose link names a value of `config.yaml`, such as `{llmWikiDir}`, then shows as `UNRESOLVED`, and a `[[Name]]` link to a note outside the target file's vault — the RSDC standard, for a document written in another workspace — shows as `MISSING`; the report says why.
-
-- Check the **Dependency Scanner** and the **Dependency Checker** exist before running the workflow.
-  Without the **Twin Differ**, every TW twin shows as `UNCHECKED`.
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
@@ -138,13 +112,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Run the **Dependency Scanner** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
   - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
-
-- The script:
-  1. Finds each target file's **header quote**, reads each **dependency** on it, and lists every **format problem** — malformed, misplaced or a second declaration.
-  2. Resolves each link, computes the **fingerprint** now, and gives each dependency its **verdict**; a `cited` dependency also names the sections its fingerprint covers.
-  3. For each `CHANGED` dependency whose document is in git: lists the commits since the dependency's date, finds the baseline — the newest commit whose content has the recorded fingerprint, or failing that the last commit on or before that date, marked approximate — and gives the diff of the fingerprinted text from the baseline to now.
-  4. For each target file with a **TW twin** beside it, runs the **Twin Differ** and gives the twin its **twin verdict**, with the baseline and the change set it prints.
-  5. Prints it all as one JSON, and writes nothing.
 
 - Act on its exit status:
   - `0`: every dependency and every TW twin is `UNCHANGED`, and there is no format problem; continue.
@@ -167,7 +134,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     Leave out check-wiki-doc's write-back to its architecture document: this step writes nothing but the run record.
   - Base every finding on the JSON and on what was read above — invent no change and no line.
     When it cannot be decided from them whether the target file still holds, make it a decision for the user, and say what is unknown.
-  - Quote every line in full, as check-wiki-doc does, never cut short.
   - A suggestion to record names the target file and the link — what the **Dependency Checker**'s `record` takes — and is made only as MUST FOLLOW allows.
 
 - Report the four **criteria** in order, each with its verdict, its findings and their **suggestions**:
@@ -192,7 +158,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     When a twin sits beside the target file, `<name>-tw.md`, record it the same way: the `chinese` skill copies the header quote into the twin unchanged, so the two must keep the same record.
     - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
   - a twin: run the `chinese` skill on the target file — e.g. `/chinese skill-groups\common\skills\compile-skill\SKILL.md`.
-    It translates only the change set when the twin has a baseline, and the whole file when it has none; it asks before it writes, and commits the pair on the user's yes.
     A twin updated and not committed shows as `FULL` in the scan that follows, its changes being uncommitted, until the pair is committed.
 
 - Run the **Dependency Scanner** again on the target files changed, as Step 1 does.

@@ -60,8 +60,8 @@ description: >-
 - **line lister** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`。
 - **review builder** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`。
   `build` 從 **marks files** 做出 **review page**，`selections` 顯示 **status file** 中的勾選。
-- **review server** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`，在 port 8792。
-  它在 `http://127.0.0.1:8792/` 提供 workspace 的每一個 **review page**，並寫出 **status file**。
+- **review server** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`，在 port 8793。
+  它在 `http://127.0.0.1:8793/` 提供 workspace 的每一個 **review page**，並寫出 **status file**。
 - **cut tool** — `{skillGroups.common}\skills\reduce-md\scripts\apply_cuts.py`。
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
 - **Skill checks** — `{skillGroups.common}\scripts\run_skill_checks.py`。
@@ -220,6 +220,7 @@ run step 3
   - 以 `<file>:<line>` 給每一個 `cut-restated` 與 `cut-enforced` mark 它的來源。
     給 `fix-conflict` mark 它不同意的那一行。
   - 某一行只有一半被重述時，給 `medium` 或 `low`，並在 note 中說明原因。
+  - 一行定義了一個粗體 term，而 **target file** 的另一行還在用它時，給這一行 `keep-rule`：刪了它，那個 term 就沒有定義。
   - 把 **marks file** 寫成 `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}` 的 JSON 清單。
     不要修改其他檔案。
 
@@ -243,7 +244,11 @@ run step 3
 - **review page** 勾選每一個 `high` **confidence** 的 `cut-*` 行，不勾選 `medium` **confidence** 的 `cut-*` 行。
   使用者不能勾選 `low` **confidence** 的行或 `keep-*` 行。
   勾選一個 **item** 的第一行，也會勾選它下方的各行。
+  一個 **item** 的下方有 `fix-conflict` 行時，使用者不能勾選它的第一行；勾選第一行會一起刪掉的每一個 `keep-*` 行，頁面都會列出。
+  兩個 `cut-*` 行互以對方為出處時，頁面只勾選其中一行：留下 `# MUST FOLLOW` 中的那一行，沒有時留下 TERMINOLOGY 一節中的那一行，再沒有時留下前面的那一行。
+  使用者兩行都勾選時，頁面把這兩行標成紅色，並在頂端列出它們。
   它把每一個 `fix-conflict` 行列在一份自己的清單中，附上它不同意的那一行。
+  點一行的行號，或點一個 `<file>:<line>` 來源，會在頁面底部的面板中顯示那個檔，並跳到那一行。
 
 - **確認 review server 在執行。**
   它提供啟動它時所在的 workspace 根目錄之下 `checkpoints/reduce-md` 中的每一個 **review page**。
@@ -252,14 +257,14 @@ run step 3
   - 結束碼 `0`：有 review server 在執行。
     確認它顯示的根目錄是本 workspace 的 `checkpoints/reduce-md`。
     若不是，告訴使用者，並給出 review page 的路徑，而不是它的連結。
-  - 結束碼 `1`：port 8792 上沒有程式。
+  - 結束碼 `1`：port 8793 上沒有程式。
     在背景啟動一個 review server，然後再做一次 probe。
     在 macOS 與 Linux 上，執行 `nohup node {skillGroups.common}/skills/reduce-md/scripts/review_server.js > /dev/null 2>&1 &`。
     在 PowerShell 中，執行 `Start-Process node -ArgumentList '{skillGroups.common}/skills/reduce-md/scripts/review_server.js' -WindowStyle Hidden`。
-  - 結束碼 `2`：另一個程式使用 port 8792。
+  - 結束碼 `2`：另一個程式使用 port 8793。
     告訴使用者，並給出 review page 的路徑，而不是它的連結。
 
-- 以 Markdown 連結顯示 review page 的連結 `http://127.0.0.1:8792/{yymmdd}.{N}/`，沒有 review server 在執行時則顯示它的路徑。
+- 以 Markdown 連結顯示 review page 的連結 `http://127.0.0.1:8793/{yymmdd}.{N}/`，沒有 review server 在執行時則顯示它的路徑。
   agent 有瀏覽器面板時，也在那裡開啟這個連結。
 
 - 請使用者勾選要刪的行，並在對話中寫 `done`。

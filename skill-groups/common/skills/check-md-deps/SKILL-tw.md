@@ -9,17 +9,10 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
-定義各個 step 所倚賴的每一個名詞，然後在下方**使用該 term**，而不是重述它的意思——定義歸 glossary 所有，重述它的 step 終將與它偏離。
 
 - **target file** — 本次執行所檢查的 Markdown 檔，在 prompt 中以路徑指名；在那裡指名的目錄，代表其下的每一個 `.md` 檔。
 - **header quote** — 一份 **target file** 開頭的 `>` 行，位於它的 frontmatter、文件標題或 twin 的 pairing line 之下：target file 有自己的版本時，第一行就是它——`> Version: 261010`——其餘每一行一個 **dependency**：先是連到所依賴文件的連結，只有 target file 引用的各節才算數時接著寫 `cited`，然後是確認的日期，以及那份文件當時的 **fingerprint**，各自放在自己的 inline code 中——`` > [[RSDC-Standard]]  `2026-10-10`  `a6b1c2712472` ``。
@@ -28,7 +21,6 @@ description: >-
 - **fingerprint** — 所連結文件內容之 SHA-256 的前 12 個十六進位數字，照 **Dependency Checker** 的算法計算；該行寫著 `cited` 時，只涵蓋 target file 引用的各節。
 - **verdict** — **Dependency Scanner** 對一個 dependency 的發現：`UNCHANGED`；`CHANGED`——自 target file 上一次與那份文件確認以來，那份文件改了，所以 target file 可能不再成立；`NO_RECORD`；`NOTHING_CITED`；`MISSING`；或 `UNRESOLVED`。
 - **TW twin** — **target file** 旁邊的 `<name>-tw.md`：它的繁體中文翻譯，由 `chinese` skill 撰寫。
-  檔名本身以 `-tw.md` 結尾的 target file 就是 twin，不再檢查它的 twin。
 - **twin verdict** — **Twin Differ** 依 git 對一份 TW twin 的發現：`UNCHANGED`；`INCREMENTAL`——自最後一次改動 twin 的 commit 以來，target file 改了，change set 列出要重新翻譯的部分；`FULL`——沒有可以據以更新 twin 的 baseline，並附上原因，例如 twin 從沒 commit 過，或 twin 自己有尚未 commit 的修改；或 `UNCHECKED`，表示比對無法執行。
 - **format problem** — **Dependency Checker** 在本該是 dependency 的地方，無法當成 dependency 讀取的一行：格式錯誤、放在 header quote 之外，或第二次宣告同一份文件。
 - **criteria** — 一次執行要檢查的四件事，每一件都是報告中某一部分的標題：
@@ -40,29 +32,17 @@ description: >-
 - **report format** — check-wiki-doc 報告的形狀，本 skill 的報告採用它：每一個 criterion 一個 verdict，每一項發現都以 `file:line` 連結並附上原文行，suggestion 編在它所回應的發現之下，需要使用者決定的，則依序寫出原文行、問題，再列出選項。
 - **Dependency Checker** — 共用的 `depends_on.py`：它讀取 header quote、計算 fingerprint，並重新記下它們（`record`）。
 - **Dependency Scanner** — 本 skill 的 `scan_md_deps.py`：程式能找到的、關於 target file 之 header quote 的一切——每一個 dependency 的 verdict、每一個 format problem，以及對於文件在 git 中的 `CHANGED` dependency：自它的日期以來的各個 commit、它當初據以確認之內容所在的 commit，以及從那之後的 diff——還有，對於旁邊有 TW twin 的 target file，它的 twin verdict 與 change set，全部輸出為一份 JSON。
-  它不寫任何東西。
 - **Twin Differ** — `chinese` skill 的 `diff_md.py`，由 **Dependency Scanner** 以命令執行：依 git 找出一份檔案自最後一次改動它的 TW twin 的 commit 以來改了什麼。
-  本 skill 絕不編輯它。
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`。
 - **Dependency Scanner** — `{skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py`。
 - **Twin Differ** — `{skillGroups.common}/skills/chinese/scripts/diff_md.py`。
 - **report format** — [check-wiki-doc](../check-wiki-doc/SKILL.md) 的 Step 4 - Report the Results。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **chinese skill** — `{skillGroups.common}/skills/chinese/SKILL.md`。
 
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
-
-- **Run record** — `database\skill-runs\check-md-deps\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
-- **Target files** — prompt 給的路徑，以及各自旁邊的 `<name>-tw.md`。
 
 # MUST FOLLOW
 
@@ -71,12 +51,10 @@ description: >-
   它不保留 step 檔讓 step 讀回，而一次完整的執行只花一次掃描。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它的產出是對話中的報告；除了它的 **run record**，它唯一會改動的檔案是 target file，而且只在 Step 3——TW twin 則只透過 `chinese` skill 改動，Step 3 在使用者指名 twin 的 suggestion 時執行它。
-  `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
 - **在使用者指名要套用的 suggestion 之前，除了 run record，不改動任何檔案。**
   報告才是一次執行的目的；沒被要求就做的修正，會把它所修正的發現藏起來。
 - **絕不建議本次執行還沒資格提出的 record。**
   只有在讀過一個 dependency 的文件改動之處、並確認 target file 仍然成立之後，才建議對它 `record`；為了讓 verdict 安靜下來而做的 record，是在替一份沒人檢查過的檔案背書。
-- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - **在 skill 停止之前，顯示 run record 的路徑**——在 Step 2 結尾，以及 Step 3 有執行時，在它的結尾再顯示一次。
   只顯示路徑，寫成連結目標從 workspace 起算、以正斜線分隔的 Markdown 連結——不寫成 inline code 或純文字：`[{yymmdd}.{N}.yaml](database/skill-runs/check-md-deps/{yymmdd}.{N}.yaml)`。
 
@@ -118,13 +96,9 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔（有的話），並找出這個值：
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
-    本 skill 的目錄是 `{skillGroups.common}\skills\check-md-deps\`，**Dependency Checker** 在 `{skillGroups.common}\scripts\` 中。
   - 把本 `SKILL.md` 中的每一個 `{python}` 與 `{skillGroups.common}`，換成你找到的值。
     指令中與每一個連結目標中也要這樣做。
   - 沒有 `config.yaml` 時，把 `{skillGroups.common}` 當成本 skill 自己的目錄往上兩層——放著 `skills\` 的那一層——並且不帶 `--config` 執行：連結中用到 `config.yaml` 某個值（例如 `{llmWikiDir}`）的 dependency，就會顯示為 `UNRESOLVED`；連到 target file 所在 vault 之外的 `[[Name]]`——例如寫在其他 workspace 的文件連到 RSDC standard——則顯示為 `MISSING`；報告也會說明原因。
-
-- 執行 workflow 前，先確認 **Dependency Scanner** 與 **Dependency Checker** 存在。
-  沒有 **Twin Differ** 時，每一份 TW twin 都會顯示為 `UNCHECKED`。
 
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   解析它，並找出這些項目：
@@ -142,13 +116,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 對 Step 0 的 target file 路徑執行 **Dependency Scanner**；Step 0 找到 `config.yaml` 時，加上 `--config`。
   - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
-
-- script：
-  1. 找出每一份 target file 的 **header quote**，讀取其中的每一個 **dependency**，並列出每一個 **format problem**——格式錯誤、位置錯誤，或第二次宣告。
-  2. 解析每一個連結，計算現在的 **fingerprint**，並給每一個 dependency 它的 **verdict**；`cited` 的 dependency 還會列出它的 fingerprint 涵蓋哪些節。
-  3. 對於文件在 git 中的每一個 `CHANGED` dependency：列出自該 dependency 的日期以來的各個 commit，找出 baseline——內容帶有記下之 fingerprint 的最新 commit，找不到時，就取那個日期當天或之前的最後一個 commit，並標為近似——再給出被計算 fingerprint 的文字從 baseline 到現在的 diff。
-  4. 對旁邊有 **TW twin** 的每一份 target file，執行 **Twin Differ**，給 twin 它的 **twin verdict**，並附上它印出的 baseline 與 change set。
-  5. 把這一切輸出為一份 JSON，不寫任何東西。
 
 - 依它的 exit status 行事：
   - `0`：每一個 dependency 與每一份 TW twin 都是 `UNCHANGED`，也沒有 format problem；繼續。
@@ -171,7 +138,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     不做 check-wiki-doc 回寫架構文件的那一步：這個 step 除了 run record，不寫任何東西。
   - 每一項發現都以 JSON 與上面讀到的內容為依據——不捏造任何改動，也不捏造任何一行。
     無法從中判斷 target file 是否仍然成立時，就把它列為使用者的決定，並說明哪裡不明。
-  - 每一行都完整引用，就像 check-wiki-doc 那樣，絕不截短。
   - 建議 record 的 suggestion，要寫出 target file 與連結——也就是 **Dependency Checker** 的 `record` 所需的參數——而且只在 MUST FOLLOW 允許時才提出。
 
 - 依序回報四項 **criteria**，每一項附上它的 verdict、它的發現，以及這些發現的 **suggestion**：
@@ -196,7 +162,6 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     target file 旁邊有 twin（`<name>-tw.md`）時，也以同樣方式 record 它：`chinese` skill 會把 header quote 原封不動複製到 twin，所以兩者必須保持同一份 record。
     - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
   - twin：對 target file 執行 `chinese` skill——例如 `/chinese skill-groups\common\skills\compile-skill\SKILL.md`。
-    twin 有 baseline 時，它只翻譯 change set；沒有時，翻譯整份檔案；它在寫入前會先詢問，並在使用者同意時把兩份一起 commit。
     更新了卻沒有 commit 的 twin，在接下來的掃描中會顯示為 `FULL`——它的修改尚未 commit——直到兩份一起 commit 為止。
 
 - 對改動過的 target file 再執行一次 **Dependency Scanner**，做法與 Step 1 相同。

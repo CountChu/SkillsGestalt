@@ -41,7 +41,7 @@ gen-skill skill 依 SKILL 與 README template 做出一個新的 skill。
 | Step 4 - Create the stubs | 為 step 提到的每一個 script 與 reference 做出 stub | SKILL.md | stub |
 | Step 5 - Build README.md | 依 template 填好 README.md | README-tmp.md、skill-writing.md、DFD.md、SKILL.md | README.md |
 | Step 6 - Create the TW twins | 使用者同意時，讓 chinese skill 寫出 twin | SKILL.md、README.md | SKILL-tw.md、README-tw.md |
-| Step 7 - Register the new skill | 確認 locate.py 找得到新 skill | config.yaml、已經寫好的 skill | — |
+| Step 7 - Make sure an agent finds the new skill | 確認 locate.py 找得到新 skill，並刪掉複製時留下的 STE 標記 | config.yaml、已經寫好的 skill、SKILL.md、README.md、TW twins | SKILL.md、README.md、TW twins |
 
 「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
 
@@ -122,7 +122,7 @@ flowchart TB
     INPUTS --> S1
     INPUTS --> S4
     INPUTS --> S6
-    CONFIG --> S7(["Step 7 - Register the new skill"])
+    CONFIG --> S7(["Step 7 - Make sure an agent finds the new skill"])
     SKILLS --> S7
     S7 <--> SKILLMD
     INPUTS --> S7
@@ -130,7 +130,7 @@ flowchart TB
     S7 <--> READMEMD
     S7 <--> TWINS
 
-    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35,42 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
@@ -153,7 +153,7 @@ flowchart TB
   Step 2 整份寫出 `SKILL.md`，Step 3 填寫它，並讀取它所填寫的內容；本 skill 沒有 `run step N`，所以 Step 2 只會在新的一次執行中重跑，而那次執行要等使用者同意覆寫之後，才會重新寫出這個 skill。
   Step 6 透過 `chinese` skill，在使用者答應時，於先前的執行與使用者留下的 git history 上加一個 commit。
   Step 6 也會讀取先前的執行留下的 keep-English list，而 `chinese` skill 可能在其中加入一個 term。
-  Step 7 最後讀 `SKILL.md`、`README.md` 與 TW twins，刪掉複製時留下的 STE 標記；它不加任何內容，所以它連到 `README.md` 與 TW twins 的箭頭是黑色。
+  Step 7 最後讀 `SKILL.md`、`README.md` 與 TW twins，刪掉複製時留下的 STE 標記；它不加任何內容，所以它連到 `SKILL.md`、`README.md` 與 TW twins 的箭頭是黑色。
 
 ## Step Purposes
 
@@ -173,7 +173,7 @@ flowchart TB
   趁理由還在手邊時，寫下修改 skill 需要、執行時用不到的內容——Dataflow、每個 step 的 Purpose、每個 step 用到的檔案，以及哪些檔案要一起改——而且寫在每次執行都會整份載入的 SKILL.md 之外。
 - Step 6 - Create the TW twins
   讓 chinese skill 寫出 twin，由它的 parity check 證明它們——在這裡翻譯的 twin，會跳過唯一能抓到漏掉的標題或遺失的連結的那道檢查。
-- Step 7 - Register the new skill
+- Step 7 - Make sure an agent finds the new skill
   確認 agent 找得到新 skill——agent 用 `locate.py` 找 skill，被排在它前面的 skill group 蓋住的 skill 永遠不會被執行；它自成一個 step，因為每一次執行都要做它，Step 6 不寫 twin 時也一樣，而且要等 new skill directory 完整之後才做。
 
 ## Files Each Step Uses
@@ -228,7 +228,7 @@ Step 6 - Create the TW twins
           ├─ runs scan_md.py, diff_md.py, check_parity.py
           └─ writes <skill>/SKILL-tw.md and <skill>/README-tw.md, and offers its own commit
 
-Step 7 - Register the new skill
+Step 7 - Make sure an agent finds the new skill
   runs    locate.py <new skill>, from the workspace root
           └─ reads config.yaml and the skills/ of each skillGroups root: it gives the new SKILL.md
   reads   <new skill>/SKILL.md, README.md and their twins: no STE mark is left, or Step 7 removes it

@@ -56,8 +56,8 @@ The inputs and tools, which the run reads or runs:
 - **line lister** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`.
 - **review builder** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`.
   `build` makes the **review page** from the **marks files**, and `selections` shows the ticks of the **status file**.
-- **review server** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`, on port 8792.
-  It gives each **review page** of the workspace at `http://127.0.0.1:8792/`, and writes the **status file**.
+- **review server** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`, on port 8793.
+  It gives each **review page** of the workspace at `http://127.0.0.1:8793/`, and writes the **status file**.
 - **cut tool** — `{skillGroups.common}\skills\reduce-md\scripts\apply_cuts.py`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 - **Skill checks** — `{skillGroups.common}\scripts\run_skill_checks.py`.
@@ -216,6 +216,7 @@ run step 3
   - Give each `cut-restated` and `cut-enforced` mark its source, as `<file>:<line>`.
     Give a `fix-conflict` mark the line that it does not agree with.
   - Give `medium` or `low` to a line of which only one half is restated, and say why in the note.
+  - Give `keep-rule` to a line that defines a bold term that a different line of the **target file** still uses: a cut takes the definition from that term.
   - Write the **marks file** as a JSON list of `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}`.
     Change no other file.
 
@@ -239,7 +240,11 @@ run step 3
 - The **review page** ticks each `cut-*` line of `high` **confidence**, and does not tick a `cut-*` line of `medium` **confidence**.
   The user cannot tick a line of `low` **confidence** or a `keep-*` line.
   A ticked first line of an **item** also ticks the lines below it.
+  The user cannot tick the first line of an **item** with a `fix-conflict` line below it, and the page names each `keep-*` line that a tick on a first line deletes with it.
+  Of two `cut-*` lines that each give the other as the source, the page ticks only one: the line in `# MUST FOLLOW` stays, or else the line in a TERMINOLOGY section, or else the earlier line.
+  When the user ticks both, the page shows the two lines in red and names them at the top.
   It shows each `fix-conflict` line in a list of its own, with the line that it does not agree with.
+  A click on the number of a line, or on a `<file>:<line>` source, shows that file in a panel at the bottom of the page, at that line.
 
 - **Make sure that the review server runs.**
   It gives each **review page** of `checkpoints/reduce-md` below the root of the workspace in which you start it.
@@ -248,14 +253,14 @@ run step 3
   - Exit `0`: a review server runs.
     Make sure that the root that it shows is the `checkpoints/reduce-md` of this workspace.
     If it is not, tell the user, and give the path of the review page, and not its link.
-  - Exit `1`: no program is on port 8792.
+  - Exit `1`: no program is on port 8793.
     Start a review server in the background, then do the probe again.
     On macOS and Linux, run `nohup node {skillGroups.common}/skills/reduce-md/scripts/review_server.js > /dev/null 2>&1 &`.
     In PowerShell, run `Start-Process node -ArgumentList '{skillGroups.common}/skills/reduce-md/scripts/review_server.js' -WindowStyle Hidden`.
-  - Exit `2`: a different program uses port 8792.
+  - Exit `2`: a different program uses port 8793.
     Tell the user, and give the path of the review page, and not its link.
 
-- Show the link of the review page, `http://127.0.0.1:8792/{yymmdd}.{N}/`, as a Markdown link, or its path when no review server runs.
+- Show the link of the review page, `http://127.0.0.1:8793/{yymmdd}.{N}/`, as a Markdown link, or its path when no review server runs.
   When the agent has a browser panel, also open the link there.
 
 - Tell the user to tick the lines to delete, and to write `done` in the chat.

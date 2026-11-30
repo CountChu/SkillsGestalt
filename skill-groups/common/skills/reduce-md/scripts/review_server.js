@@ -10,18 +10,23 @@
  * is the one writer of that file, and Step 4 of reduce-md reads it. A tick on a line that the line list,
  * lines.json, does not hold is refused. A page opened as a file cannot save, and says so.
  *
+ * GET /<dir>/file?path=<file> gives the lines of a text file of the workspace as JSON, {path, lines}:
+ * the page shows the target file, or the file of a source, in its panel. The path is read from the
+ * workspace root, and else from the directory of the target file of that run. Only a .md, .py, .js,
+ * .yaml, .yml or .json file below the workspace root, of at most 2 MiB, is given; any other is refused.
+ *
  * The review root is checkpoints/reduce-md under the workspace root, and a relative --root is read
  * from the workspace root as well. The workspace root is the directory --workspace names, or else the
  * nearest directory, from the current directory up, whose config.yaml has skillGroups. It is never
  * found from this file: a workspace can read this skill group in place from a different workspace.
  *
- * Loopback only (127.0.0.1), port 8792 unless --port says otherwise - the review servers of asd-ste and
- * check-rsdc use 8790 and 8791. Node stdlib only - no npm install, no CDN, works offline. It runs until it
+ * Loopback only (127.0.0.1), port 8793 unless --port says otherwise - the review servers of asd-ste,
+ * check-rsdc and check-skill use 8790, 8791 and 8792. Node stdlib only - no npm install, no CDN, works offline. It runs until it
  * is stopped: kill <pid> on macOS and Linux, Stop-Process -Id <pid> in PowerShell; /healthz gives the pid.
  *
  * Usage:
- *   node review_server.js [--workspace DIR] [--root checkpoints/reduce-md] [--port 8792] [--host 127.0.0.1]
- *   node review_server.js --probe [--port 8792] [--host 127.0.0.1]
+ *   node review_server.js [--workspace DIR] [--root checkpoints/reduce-md] [--port 8793] [--host 127.0.0.1]
+ *   node review_server.js --probe [--port 8793] [--host 127.0.0.1]
  *
  * --probe asks whether a reduce-md review server answers at host:port, and exits 0 when one does, 1
  * when nothing answers there, and 2 when something else does; it prints the review root of a review
@@ -40,6 +45,8 @@ const STATUS = 'review-status.json';
 const LINES = 'lines.json';
 const DIR_RE = /^[A-Za-z0-9._-]+$/;
 const MAX_BODY = 1024 * 1024;
+const MAX_FILE = 2 * 1024 * 1024;
+const TEXT_EXT = new Set(['.md', '.py', '.js', '.yaml', '.yml', '.json']);
 
 // The workspace configuration: a config.yaml with a top-level skillGroups mapping. Node has no YAML
 // parser, so the one key is read as text: a line `skillGroups:` with nothing after it but a comment,
@@ -76,7 +83,7 @@ function workspaceRoot(explicit) {
 }
 
 function parseArgs(argv) {
-  const opt = { workspace: null, root: 'checkpoints/reduce-md', port: 8792, host: '127.0.0.1', probe: false };
+  const opt = { workspace: null, root: 'checkpoints/reduce-md', port: 8793, host: '127.0.0.1', probe: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--probe') opt.probe = true;
@@ -87,7 +94,7 @@ function parseArgs(argv) {
     } else throw new Error(`unknown argument: ${a}`);
   }
   if (!Number.isInteger(opt.port) || opt.port < 0 || opt.port > 65535) throw new Error(`not a port: ${opt.port}`);
-  if (!opt.probe) opt.root = path.resolve(workspaceRoot(opt.workspace), opt.root);
+  if (!opt.probe) { opt.ws = workspaceRoot(opt.workspace); opt.root = path.resolve(opt.ws, opt.root); }
   return opt;
 }
 
@@ -189,6 +196,25 @@ async function saveStatus(req, res, dir) {
   return json(res, 200, { saved: record.ticks.length, updated: record.updated });
 }
 
+// A text file of the workspace, for the panel of the page: from the workspace root, and else from the
+// directory of the target file. The real path must stay below the workspace root.
+function giveFile(res, opt, dir, rel) {
+  if (!rel) return json(res, 400, { error: 'no path' });
+  let target = '';
+  try { target = markable(dir).file; } catch (e) { /* no line list: only the workspace root is tried */ }
+  const bases = [opt.ws, ...(target ? [path.join(opt.ws, path.dirname(target))] : [])];
+  for (const base of bases) {
+    let real;
+    try { real = fs.realpathSync(path.resolve(base, rel)); } catch (e) { continue; }
+    if (!real.startsWith(opt.ws + path.sep)) return json(res, 403, { error: 'not a file of the workspace' });
+    if (!TEXT_EXT.has(path.extname(real).toLowerCase())) return json(res, 403, { error: 'not a text file that the page shows' });
+    const st = fs.statSync(real);
+    if (!st.isFile() || st.size > MAX_FILE) return json(res, 403, { error: 'not a file of at most 2 MiB' });
+    return json(res, 200, { path: path.relative(opt.ws, real).split(path.sep).join('/'), lines: fs.readFileSync(real, 'utf8').split(/\r?\n/) });
+  }
+  return json(res, 404, { error: `no such file: ${rel}` });
+}
+
 function handler(opt) {
   return (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -205,6 +231,10 @@ function handler(opt) {
       if (!url.pathname.endsWith('/')) return send(res, 301, 'text/plain; charset=utf-8', '', { Location: `/${encodeURIComponent(name)}/` });
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'GET only\n');
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(dir, PAGE)));
+    }
+    if (parts[1] === 'file') {
+      if (req.method !== 'GET') return send(res, 405, 'text/plain; charset=utf-8', 'GET only\n');
+      return giveFile(res, opt, dir, url.searchParams.get('path'));
     }
     if (parts[1] !== 'status') return send(res, 404, 'text/plain; charset=utf-8', 'not found\n');
     if (req.method === 'GET') return json(res, 200, readStatus(dir));

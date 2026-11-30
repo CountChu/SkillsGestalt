@@ -1,7 +1,7 @@
 # Task 181 - 用 script 找 skill 與 chore 的位置
 
 **Status**：
-- 進行中——Step 1、2 完成：使用者答了 8 題，`locate.py` 與它的 rule doc、twin、test 已寫好，AGENTS-tmp.md、gen-skill、imp-app 與 check-skill 的 criteria 都改成用它，hook 的規則 6 不再看 `SKILL.md`，CHANGES.md 有一則；剩下 Step 6 的試跑與 `/check-skill`。
+- 完成——`locate.py` 以名稱找出 skill 的 `SKILL.md` 或 chore 的檔；AGENTS-tmp.md 拿掉 skill 表，Skills 與 Chores 兩節改成跑它；hook 的規則 6 不再看 `SKILL.md`；gen-skill 的 Step 7 改名，改成以它確認新 skill；試跑與 check-skill 找到的既有問題交給 [[Task 184]]。
 
 **Goal**：
 - agent 用一支 script，以名稱找出 skill 的目錄或 chore 的檔，不必讀 AGENTS.md 的 skill 表。
@@ -33,7 +33,14 @@
 
 ## 2. 結論
 
-—
+- 做到的：
+  - `skill-groups/common/scripts/locate.py`、`locate.md` 與 twin、`test_locate.py` 的 15 個 case：skill 依 `skillGroups` 的順序找，chore 先找本 workspace 的 `chores/`，再找 `agencies` 裡不是私有、而且摘要表有文字列的；同名時 skill 優先；印一行或 `--json`。
+  - AGENTS-tmp.md 的 Skills 一節拿掉 skill 表，改成跑 `locate.py`；Chores 一節也指向它；開頭的 L16 拿掉，L17 保留；`gen_agents_md.py` 不再產生 `{skillGroupRoots}`。
+  - hook 的規則 6 改名為 AGENTS.md Is Not Stale，加減 `SKILL.md` 不再觸發它。
+  - gen-skill 的 Step 7 改名為 Make sure an agent finds the new skill，以 `locate.py` 確認新 skill；imp-app 與 check-skill 的 criteria 不再提到 skill 表。
+  - CHANGES.md 有一則。
+- 沒做的：
+  - 試跑與 check-skill 找到、在本 task 之前就有的問題，交給 [[Task 184]]，包括 imp-app 的 description 超過 1024 字元。
 
 ## 3. 規劃
 
@@ -78,12 +85,12 @@
 - ✅ Step 3.1 - 提到 skill 表的三處：gen-skill 的 Step 7 改成跑 `locate.py` 確認新 skill，SKILL pair 與 README pair 跟著改；imp-app 的 SKILL pair L455 拿掉跑 `gen_config.py` 那半句；check-skill 的 `checking-criteria.md` pair L297 換一個仍成立的例子。
 - ✅ Step 4 - hook 的規則 6 拿掉加減 `SKILL.md` 的觸發：`hooks.py`、`hooks.md` 與 twin、`test_hooks.py`。
 - ✅ Step 5 - CHANGES.md 加一則。
-- ⬜ Step 6 - README 要求、還沒跑的檢查：gen-skill 寫一個用過即丟的 skill 試跑一次；對 gen-skill、imp-app 與 check-skill 各跑一次 `/check-skill`。
+- ✅ Step 6 - README 要求、還沒跑的檢查：gen-skill 寫一個用過即丟的 skill 試跑一次；對 gen-skill、imp-app 與 check-skill 各跑一次 `/check-skill`。
 
 ## 5. 驗證
 
-- test 對 skill、本 workspace 的 chore、別的 agency 的 chore、私有 chore、同名與找不到各有對錯的例子，都通過。
-- 在 SkillsGestalt 與一個 Forge 跑一次，spike 261129.6 的 11 個名稱都給出相同的結果。
+- ✅ test 對 skill、本 workspace 的 chore、別的 agency 的 chore、私有 chore、同名與找不到各有對錯的例子，都通過：`test_locate.py` 15 個 case。
+- ✅ 在 SkillsGestalt 與一個 Forge 跑一次，spike 261129.6 的 11 個名稱都給出相同的結果：SkillsGestalt 與 InvestFeed。
 
 ## 6. 知識
 
@@ -103,50 +110,44 @@
 
 ### 2026-11-29
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 建立 task
+- 建立 task
+  - 使用者要為 spike 261129.6 開 task；問了 5 題：標題、放表 2.5 的獨立 task、範圍是正式的 script 與 AGENTS-tmp、⬜、Related 列 [[Task 176]] 與 [[Task 158.5]]。
+  - [[Task 180]] 把 AGENTS-tmp.md L17 的修正移到本 task。
+- Step 1 收集資料與問使用者
+  - 讀了找 skill 與 chore 的 script 與 AGENTS-tmp.md 的兩節；分三輪問了使用者 8 題，「要做的」寫成 Step 2 到 5。
+- Step 2 與 3：script 與 AGENTS
+  - `locate.py`、`locate.md` 與 twin、`test_locate.py` 15 個 case；SkillsGestalt 與 InvestFeed 的結果與 spike 相同。
+  - AGENTS-tmp.md 拿掉 skill 表，Skills 與 Chores 兩節改成跑 `locate.py`；`gen_agents_md.py` 不再產生表。
+- Step 3.1 與 4：連帶的檔與 hook
+  - gen-skill 的 Step 7 改成跑 `locate.py`，README pair 的 DFD 拿掉 AGENTS 的節點；imp-app 與 check-skill 的 criteria 跟著改；問了使用者 3 題。
+  - hook 的規則 6 不再看 `SKILL.md`，`test_hooks.py` 57 個 case 都通過。
+  - commit 一度被 [[Task 182]] 還沒寫好 twin 的 reduce-md 擋下，等它的 twin 出現後才 commit。
+- Step 5 CHANGES.md
+  - CHANGES.md 加一則；三份 `AGENTS.shared.md` 都沒有提到 skill 表。
 
-- 使用者要為 spike 261129.6 開 task；問了 5 題：標題、放表 2.5 的獨立 task、範圍是正式的 script 與 AGENTS-tmp、⬜、Related 列 [[Task 176]] 與 [[Task 158.5]]。
+#### 當天成果
 
-#### 從 Task 180 移來 L17
+- 狀態：進行中——Step 1 到 5 完成；剩下 Step 6 的試跑與 check-skill。
+- 這一天的 commit：`1746ba8a`、`0cf59052`、`3e1a2c20`、`92179fe7`、`8ae370fb`、`34948703`。
 
-- [[Task 180]] 把 L17 的修正移到本 task：L17 說 rule 6 擋下 `AGENTS.md` 已經 stale 的 commit，但 rule 6 只在 commit 加了或刪了 `SKILL.md`，或改了 `config.shared.yaml`、`AGENTS.shared.md` 或 `AGENTS-tmp.md` 時才查；本 task 若不留 skill 表，這幾種 commit 也會變。
+### 2026-11-30
 
-#### Step 1 收集資料與問使用者
+#### 當天摘要
 
-- 讀了找 skill 與 chore 的 script 與 AGENTS-tmp.md 的 Skills 與 Chores 兩節，寫成「收集的資料」。
-- [[Task 180]] 已把 L17 的問題寫進本 task；分三輪問了使用者 8 題，決定寫在「使用者的回答」；「要做的」寫成 Step 2 到 5。
+- Step 6 試跑與 check-skill
+  - 一個 subagent 在 clone 裡用 gen-skill 寫出 zz-trial：Step 7 以 `locate.py` 印出 `skill common skill-groups/common/skills/zz-trial/SKILL.md`，所有檢查都 PASS；clone 已刪除。
+  - 另一個 subagent 對 gen-skill、imp-app 與 check-skill 跑 check-skill，run 261129.1、261130.1 與 261130.2；Task 181 造成的有四項。
+  - 使用者答了 7 題：四項都修，既有的問題另開 [[Task 184]]，review server 關掉，dashboard 一起 commit。
+- 修 Task 181 造成的四項
+  - gen-skill 的 Step 7 改名為 Make sure an agent finds the new skill；README pair 的 Overview 那一列補上 Reads 與 Writes，DFD 的 S7 到 SKILL.md 的箭頭改成黑色。
+  - check-skill 的 criteria L297 的例子寫明那個 skill 放在 `skillGroups` 以外。
+  - 三份 twin 經 chinese 的 run 261130.3、.4 與 .5，parity 與 `--verify` 0 failure。
+- 開 [[Task 184]]
+  - 收試跑的 6 處、check-skill 既有的 recommendation、checker defect，與 imp-app 的 description 超過 1024 字元；[[Task 162]] 已完成，所以最後一項不記在它那裡。
 
-#### Step 2 locate.py
+#### 當天成果
 
-- `skill-groups/common/scripts/locate.py`：7 條規則，名稱、`config.yaml`、skill、本 workspace 的 chore、別的 agency 的 chore、skill 優先、找不到；印一行或 `--json`，結束碼 0、1、2。
-- `test_locate.py` 有 15 個 case，包括收集時找到的四個：兩個 skill group 同名、沒有 `SKILL.md` 的目錄、沒有 `config.yaml`、名稱帶路徑；15 個都通過。
-- 在 SkillsGestalt 與 InvestFeed 跑 spike 261129.6 的名稱，結果相同。
-- `locate.md` 的 STE 是 PASS；twin 經 chinese 的 run 261129.105，FULL，parity 0 failure。
-
-#### Step 3 AGENTS-tmp.md 改成跑 locate.py
-
-- Skills 一節拿掉 skill 表，改成跑 `locate.py <name>`，三種結果各一句；Chores 一節加兩句，說 `locate.py` 也找別的 agency 的 chore；開頭的 L16 拿掉，L17 保留。
-- `gen_agents_md.py` 拿掉 `{skillGroupRoots}` 與 `skill_names()`；`gen_config.py` 重產 AGENTS.md，少了 5 行。
-- AGENTS-tmp.md 的 STE 是 PASS，WARN 從 9 個降到 8 個。
-- 找到另外三處提到 skill 表：gen-skill 的 Step 7、imp-app 的 L455 與 check-skill 的 criteria L297；問了使用者 3 題，寫成 Step 3.1。
-
-#### Step 3.1 提到 skill 表的三處
-
-- gen-skill：Step 7 改成以新 skill 的名稱跑 `locate.py`，它沒給出新的 `SKILL.md` 就停下；**Config generator** 這個 term 換成 **Locator**，**Workspace instructions** 拿掉，description 的最後一句跟著改；README pair 的 Overview、Dataflow、Step Purposes、Files Each Step Uses、相依樹、檢查與檔頭引用區跟著改，DFD 拿掉 AGENTS 的兩個節點與兩個箭頭，藍色箭頭重新編號。
-- imp-app 的 L455 拿掉跑 `gen_config.py` 那半句；L452 留著，因為改了 `config.shared.yaml` 之後仍要重產 `config.yaml`。
-- check-skill 的 `checking-criteria.md` L297 換成 `AGENTS.md` 只用 `locate.py` 找 skill 的例子。
-- 五份 twin 經 chinese 的 run 261129.106、.107、.110 與 .111，都是 INCREMENTAL，parity 與 `--verify` 0 failure。
-- `run_skill_checks.py` 的 FAIL 都是 reduce-md 還沒進 repository 的兩份 twin，是 [[Task 182]] 的工作；gen-skill 的試跑與 `/check-skill` 還沒做。
-
-#### Step 4 hook 的規則 6
-
-- `hooks.py` 的規則 6 只在 `config.shared.yaml`、`AGENTS.shared.md` 或 AGENTS-tmp.md 改動時跑 `gen_config.py --check`；加減 `SKILL.md` 不再觸發它。
-- hooks.md 與 twin 的規則 6 改名為 AGENTS.md Is Not Stale，例子改成 AGENTS-tmp.md；STE 是 PASS，twin 經 chinese 的 run 261129.113。
-- `test_hooks.py`：錯的例子改成改了 AGENTS-tmp.md 而沒重產，另加一個「只加 skill 不觸發」的 case，57 個都通過。
-
-#### Step 5 CHANGES.md
-
-- CHANGES.md 加一則：Forge 跑 `gen_config.py`，加減自己的 skill 不必再重產 AGENTS.md；InvestFeed、InvestForge 與本 workspace 的 `AGENTS.shared.md` 都沒有提到 skill 表。
-- gen-skill 的試跑與三個 skill 的 `/check-skill` 還沒做，寫成 Step 6。
+- 狀態：完成——`locate.py` 以名稱找出 skill 的 `SKILL.md` 或 chore 的檔；AGENTS-tmp.md 拿掉 skill 表，Skills 與 Chores 兩節改成跑它；hook 的規則 6 不再看 `SKILL.md`；gen-skill 的 Step 7 改名，改成以它確認新 skill；試跑與 check-skill 找到的既有問題交給 [[Task 184]]。
+- commit 只在本機。

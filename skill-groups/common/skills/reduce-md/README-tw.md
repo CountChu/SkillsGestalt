@@ -46,7 +46,7 @@ skill 目錄裡 SKILL.md 以外、會被 step 用到的檔案：
 
 - `scripts/list_lines.py` —— 列出可標記的行、項目、分段與指名的檔案
 - `scripts/make_review.py` —— 建立審查頁面，並顯示勾選
-- `scripts/review_server.js` —— 在 port 8792 提供審查頁面，並寫入勾選
+- `scripts/review_server.js` —— 在 port 8793 提供審查頁面與其面板中的檔，並寫入勾選
 - `scripts/apply_cuts.py` —— 從目標檔刪除勾選的行
 - `scripts/test_reduce_md.py` —— 這四個 script 的測試
 
@@ -150,6 +150,7 @@ flowchart TB
   標記是一種需要整份檔案與它所指名之檔案的判斷，而分段讓多個 subagent 能同時進行。
 - Step 3 - Review the Marks
   由使用者決定刪掉什麼，而一個可以勾選的頁面能呈現數百行的標記，這是對話做不到的。
+  各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：互以對方為出處的兩行，以及勾選它的 item 就會被刪掉的 fix-conflict 行。
 - Step 4 - Cut the Lines
   它只在使用者勾選之後才修改檔案，而且依行清單刪除，所以在 Step 1 之後改過的檔案不會在錯的行被刪。
 
@@ -224,6 +225,7 @@ reduce-md/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ reduce-md/scripts/list_lines.py, make_review.py, review_server.js and apply_cuts.py
  │     what each step says that each script does, its arguments, its files and its exit status
+ │     and the meaning of each mark and confidence, which make_review.py writes on the review page
  │     └─⇄ reduce-md/scripts/test_reduce_md.py: the cases that examine the scripts
  ├─▶ common/skills/chinese/SKILL.md: how Step 4 has the twin changed
  ├─▶ common/scripts/save_step.md: the step saver, which each step runs

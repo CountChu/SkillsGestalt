@@ -41,7 +41,7 @@ The table also gives the task of each step, and the data that it reads and write
 | Step 4 - Create the stubs | makes a stub for each script and reference that a step names | SKILL.md | the stubs |
 | Step 5 - Build README.md | fills the README.md from the template | README-tmp.md, skill-writing.md, DFD.md, SKILL.md | README.md |
 | Step 6 - Create the TW twins | has the chinese skill write the twins, on the user's yes | SKILL.md, README.md | SKILL-tw.md, README-tw.md |
-| Step 7 - Register the new skill | makes sure that locate.py finds the new skill | config.yaml, the skills already written | — |
+| Step 7 - Make sure an agent finds the new skill | makes sure that locate.py finds the new skill, and removes an STE mark that a copy left | config.yaml, the skills already written, SKILL.md, README.md, the TW twins | SKILL.md, README.md, the TW twins |
 
 "Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
 
@@ -122,7 +122,7 @@ flowchart TB
     INPUTS --> S1
     INPUTS --> S4
     INPUTS --> S6
-    CONFIG --> S7(["Step 7 - Register the new skill"])
+    CONFIG --> S7(["Step 7 - Make sure an agent finds the new skill"])
     SKILLS --> S7
     S7 <--> SKILLMD
     INPUTS --> S7
@@ -130,7 +130,7 @@ flowchart TB
     S7 <--> READMEMD
     S7 <--> TWINS
 
-    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35,42 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -153,7 +153,7 @@ How to read the diagram:
   Step 2 writes `SKILL.md` whole and Step 3 fills it in, reading what it fills; the skill has no `run step N`, so Step 2 runs again only in a new run, which writes the skill afresh once the user has said to overwrite it.
   Step 6 adds a commit to the git history, through the `chinese` skill and on the user's yes, as earlier runs and the user left it.
   Step 6 also reads the keep-English list as earlier runs left it, and the `chinese` skill can add a term to it.
-  Step 7 reads `SKILL.md`, `README.md` and the TW twins last, and removes an STE mark that a copy left; it adds no content, so its arrows to `README.md` and the TW twins are black.
+  Step 7 reads `SKILL.md`, `README.md` and the TW twins last, and removes an STE mark that a copy left; it adds no content, so its arrows to `SKILL.md`, `README.md` and the TW twins are black.
 
 ## Step Purposes
 
@@ -173,7 +173,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
   Write down what a change to the skill needs and a run does not — the Dataflow, the Purpose of each step, the files each step uses and what changes together — while the reasons are at hand, and outside SKILL.md, which every run loads whole.
 - Step 6 - Create the TW twins
   Have the chinese skill write the twins, so that its parity check proves them — a twin translated here would skip the one check that catches a dropped heading or a lost link.
-- Step 7 - Register the new skill
+- Step 7 - Make sure an agent finds the new skill
   Make sure that an agent finds the new skill — an agent finds a skill with `locate.py`, so a skill that a skill group before its own hides is never run; it is a step of its own because it runs in every run, also when Step 6 writes no twin, and only once the new skill directory is complete.
 
 ## Files Each Step Uses
@@ -228,7 +228,7 @@ Step 6 - Create the TW twins
           ├─ runs scan_md.py, diff_md.py, check_parity.py
           └─ writes <skill>/SKILL-tw.md and <skill>/README-tw.md, and offers its own commit
 
-Step 7 - Register the new skill
+Step 7 - Make sure an agent finds the new skill
   runs    locate.py <new skill>, from the workspace root
           └─ reads config.yaml and the skills/ of each skillGroups root: it gives the new SKILL.md
   reads   <new skill>/SKILL.md, README.md and their twins: no STE mark is left, or Step 7 removes it

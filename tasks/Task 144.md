@@ -1,7 +1,7 @@
 # Task 144 - 用 check-md-deps 重記 common 裡 stale 的相依記錄
 
 **Status**：
-- 尚未開始——已記下 2026-11-19 掃到的 6 筆 stale 的記錄，還沒跑 `/check-md-deps`
+- 取消——併入 [[Task 55]]：它建立依賴巡檢的 chore，第一次巡檢處理本 task 要重記的記錄。
 
 **Goal**：
 - skill-groups/common 裡每一筆相依記錄都是 UNCHANGED：
@@ -18,7 +18,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 55]] - 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | 55 建立定期巡檢的 chore；本 task 一次處理現在已 stale 的記錄，其中 check-md-deps → check-wiki-doc 也是 55 留作第一次巡檢的那一筆 |
+| [[Task 55]] - 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | 本 task 併入它；55 建立定期巡檢的 chore，第一次巡檢處理本 task 要重記的記錄 |
 
 ## 1. 背景
 
@@ -38,7 +38,13 @@
 
 ## 2. 結論
 
-—
+- 做了什麼
+  - 沒有做：使用者在 2026-11-30 把本 task 併入 [[Task 55]]。
+- 怎麼驗證
+  - —
+- 沒做的
+  - 表 1 的 6 筆到 2026-11-30：checking-criteria.md 與中文版已重記，UNCHANGED；check-md-deps 的檔頭已不再記 check-wiki-doc；asd-ste 的 README 與中文版 2026-11-28 重記過，又因 chinese 的 SKILL.md 改了而 CHANGED。
+  - 2026-11-30 的掃描與第一次巡檢，在 [[Task 55]]。
 
 ## 3. 規劃
 
@@ -88,6 +94,23 @@
 
 ### 2026-11-19
 
-#### 建立 task
+#### 當天摘要
 
-- 掃描結果與 6 筆 stale 的記錄寫進「1. 背景」的表 1。
+- 建立 task
+  - 掃描結果與 6 筆 stale 的記錄寫進「1. 背景」的表 1。
+
+#### 當天成果
+
+- 狀態：尚未開始——已記下 2026-11-19 掃到的 6 筆 stale 的記錄，還沒跑 `/check-md-deps`。
+
+### 2026-11-30
+
+#### 當天摘要
+
+- 併入 Task 55
+  - 使用者決定把本 task 併入 [[Task 55]]：兩個 task 處理同一件事，[[Task 55]] 的第一次巡檢就是本 task 要做的。
+  - 表 1 的 6 筆的現況寫進「2. 結論」；重掃的結果記在 [[Task 55]]。
+
+#### 當天成果
+
+- 狀態：取消——併入 [[Task 55]]：它建立依賴巡檢的 chore，第一次巡檢處理本 task 要重記的記錄。

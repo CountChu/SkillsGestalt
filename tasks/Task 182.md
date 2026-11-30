@@ -1,7 +1,7 @@
 # Task 182 - reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md
 
 **Status**：
-- 進行中——Step 2 完成：reduce-md 建好，4 支 script 的 test 5 個 case 都過；Step 3 在 imp-app 試跑還沒開始。
+- 完成——reduce-md skill 建好：逐行標記、review page 勾選、刪行並改 twin；check-md-deps 的 `SKILL.md` 從 204 行刪到 169 行，imp-app 的從 966 行刪到 674 行，spike 找到的 L392 矛盾已改；兩次試跑找到的 5 個缺口都在 reduce-md 裡修好。
 
 **Goal**：
 - 新的 skill `reduce-md`：`/reduce-md imp-app/SKILL.md` 逐行標記一份 md 能不能刪，開一個 review page 讓使用者勾要刪的行，再刪掉、改 twin、跑檢查，問了再 commit。
@@ -39,7 +39,11 @@
 
 ## 2. 結論
 
-—
+- reduce-md skill 建好：`list_lines.py` 列行，subagent 分段標記，review page 讓使用者勾，`apply_cuts.py` 刪行，chinese skill 改 twin。
+- check-md-deps 的 `SKILL.md` 204 → 169 行；imp-app 的 `SKILL.md` 966 → 674 行，twin 968 → 676 行。
+- 標記的時間：2 段約 1.5 分鐘；imp-app 的 12 段一次最多 8 個 subagent，約 10 分鐘標完。
+- 兩次試跑找到 5 個缺口，都修好：port 衝突、刪掉還在用的粗體 term 的定義、刪行留下連續空行、互為出處的兩行都被預先勾、item 首行帶走底下的 fix-conflict 行。
+- spike 找到的矛盾已改：L392 現在和 L135、L452 一樣，說 test 與 deploy 會寫 prompt log。
 
 ## 3. 規劃
 
@@ -118,8 +122,11 @@
   - script：切行並列候選出處的 `list_lines.py`、從標記 JSON 做 `review.html` 並讀出勾選的 `make_review.py`、`review_server.js`（port 8792）、刪掉勾的行的 `apply_cuts.py`，各附 test。
   - SKILL.md 的 Step：Step 0 解析參數、跑 step saver；Step 1 列行與出處；Step 2 開 subagent 分段標記；Step 3 做 review page、開 server；Step 4 讀勾選、刪行、改 twin、跑檢查、問了再 commit。
   - 檢查：`run_skill_checks.py reduce-md` 0 failure，`lint_skill.py` 0 FAIL，twin 的 `check_parity.py` 0 failure；用 `commit_own.py` commit；結果寫進「7. 日誌」。
-- ⬜ Step 3 - 用 `/reduce-md imp-app/SKILL.md` 跑一次，使用者在 review page 勾選，刪掉並改 twin，改掉 spike 找到的矛盾。
-- ⬜ Step 4 - 驗證並結案。
+- ✅ Step 3 - 用 `/reduce-md imp-app/SKILL.md` 跑一次，使用者在 review page 勾選，刪掉並改 twin，改掉 spike 找到的矛盾。
+- ✅ Step 4 - 修 Step 3 找到的 3 個 reduce-md 缺口，再驗證並結案。
+  - 互為出處的兩行都被預先勾。
+  - fix-conflict 表沒有對不上那行的句子，也沒有改後的句子。
+  - 勾了 item 的首行，底下的 fix-conflict 行跟著刪掉。
 
 ## 5. 驗證
 
@@ -140,32 +147,52 @@
 
 ### 不算知識
 
-—
+- 分段標記看不到互為出處的兩行、item 首行會帶走底下的行：這兩點已寫進 reduce-md 的 `make_review.py` 與 SKILL pair，不必另寫 topic。
 
 ## 7. 日誌
 
 ### 2026-11-29
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 開 task
+- 開 task
+  - Spike 261129.7 試出逐行標記可行；使用者分兩輪答了 6 題，開成本 task。
+- 改成做 reduce-md skill
+  - 使用者決定把逐行標記做成 skill：`/reduce-md imp-app/SKILL.md` 開一個 review page；又答了 6 題，Goal、回答與「要做的」照它改。
+- Step 1 完成
+  - imp-app 的 `SKILL.md` 966 行，全檔約 5 到 6 小時的 subagent 時間；現有 review page 的做法見表 1。
+  - 使用者又答了 6 題：server 用 port 8792，只標文字行與清單行，粗體行連續行一起勾，照章節分段最多 8 個並行，也找矛盾，Working Dir 是 Checkpoint Dir。
+- Step 2 完成
+  - gen-skill run 261129.1 建出 `reduce-md`：SKILL pair、README pair、4 支 script 與 `test_reduce_md.py`，5 個 case 都過。
+  - 兩個 twin 由 chinese run 261129.108 與 261129.109 翻好，parity 都是 0 failure；`run_skill_checks.py reduce-md` 0 failure。
+  - `locate.py reduce-md` 找得到它，不必跑 `gen_config.py`，所以 Forge 不必做事。
 
-- Spike 261129.7 試出逐行標記可行；使用者分兩輪答了 6 題，開成本 task。
+#### 當天成果
 
-#### 改成做 reduce-md skill
+- 狀態：進行中——Step 2 完成：reduce-md 建好，4 支 script 的 test 5 個 case 都過；Step 3 在 imp-app 試跑還沒開始。
+- reduce-md skill 建好；在 imp-app 的 `SKILL.md` 上，`list_lines.py` 列出 709 行可標的行、12 段。
 
-- 使用者決定把逐行標記做成 skill：`/reduce-md imp-app/SKILL.md` 開一個 review page；分兩輪又答了 6 題，Goal、回答與「要做的」照它改。
+### 2026-11-30
 
-#### Step 1 完成
+#### 當天摘要
 
-- imp-app 的 `SKILL.md` 966 行，全檔約 5 到 6 小時的 subagent 時間；現有 review page 的做法見表 1。
-- 使用者又答了 6 題：server 用 port 8792，只標文字行與清單行，粗體行連續行一起勾，照章節分段最多 8 個並行，也找矛盾，Working Dir 是 Checkpoint Dir。
-- Step 2 寫出要做的 script 與 SKILL.md 的 Step。
+- 試跑 check-md-deps
+  - 使用者決定先用較小、有 twin 的 check-md-deps 的 `SKILL.md` 試跑，run 261130.1：121 行、2 段，約 1.5 分鐘標完。
+  - port 8792 已由 check-skill 使用，reduce-md 改用 8793；review page 的行號與出處可點，在視窗底部的面板顯示原文；頁面加上標記與信心的說明。
+  - Step 4 刪出兩個問題，使用者答了 4 題：定義還在用的粗體 term 的行是 keep-rule；`apply_cuts.py` 把刪行造成的連續空行併成一個。
+  - check-md-deps 的 `SKILL.md` 從 204 行變成 169 行，commit 1d28b7f5 與 c367bdec。
+- 試跑 imp-app
+  - run 261130.2：709 行、12 段；cut 246、keep 458、fix-conflict 5。
+  - 使用者勾了 245 行，分兩輪答了 8 題，取消 14 個勾：12 對互為出處的行各留一行，L725 與 L752 不刪；L392 照 L242 改，L170 加上 C4 草稿的例外，L617 跟著 L613 的 item 刪掉。
+  - chinese run 261130.9 改 twin，parity 0 failure；commit 23637a1c。
+- 修 3 個缺口
+  - 使用者分兩輪答了 6 題：互為出處的兩行只預先勾一行，留 MUST FOLLOW、再是術語、再是前面那行，兩行都勾時標紅並在頂端列出；fix-conflict 表照舊，Step 4 在 chat 處理；底下有 fix-conflict 的 item 首行不能勾，底下的 keep 行列出。
+  - `test_reduce_md.py` 加 2 個 case，8 個都過；SKILL pair 與 README pair 一起改，chinese run 261130.10 與 261130.11；commit bad5e4a8。
+- 結案
+  - 「5. 驗證」4 條都過；imp-app README 的 7 個 dependency 由 subagent 逐一看過都還成立，用 `depends_on.py record` 重記；review server 停掉。
 
-#### Step 2 完成
+#### 當天成果
 
-- gen-skill run 261129.1 建出 `reduce-md`：SKILL pair、README pair、`list_lines.py`、`make_review.py`、`review_server.js`、`apply_cuts.py` 與 `test_reduce_md.py`。
-- `test_reduce_md.py` 的 5 個 case 都過；在 imp-app 的 `SKILL.md` 上，`list_lines.py` 列出 709 行可標的行、12 段、17 個提到的檔。
-- 兩個 twin 由 chinese run 261129.108 與 261129.109 翻好，`check_parity.py` 都是 0 failure。
-- `run_skill_checks.py reduce-md` 是 0 failure、1 個 WARN：SKILL-tw.md 的 item 與 mark 各有一處當一般字詞翻譯，是對的。
-- `locate.py reduce-md` 找得到它，不必跑 `gen_config.py`，所以 Forge 不必做事。
+- 狀態：完成——reduce-md skill 建好：逐行標記、review page 勾選、刪行並改 twin；check-md-deps 的 `SKILL.md` 從 204 行刪到 169 行，imp-app 的從 966 行刪到 674 行，spike 找到的 L392 矛盾已改；兩次試跑找到的 5 個缺口都在 reduce-md 裡修好。
+- check-md-deps 的 `SKILL.md` 204 → 169 行；imp-app 的 `SKILL.md` 966 → 674 行。
+- reduce-md 修好 5 個缺口，`test_reduce_md.py` 8 個 case 都過。
