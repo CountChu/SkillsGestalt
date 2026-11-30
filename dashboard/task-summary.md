@@ -82,6 +82,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |
 | [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
 | [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ⬜ | — |
 | [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | ✅ | — |

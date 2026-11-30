@@ -81,7 +81,7 @@ with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
 os.chdir(cwd)
 results.append(('rule 4 incorrect: the file is there', code == 1 and '[FAIL] rule 4: tasks/Task 7.md is there already: a different session made it - run the script again' in err.getvalue()
                 and (w / 'tasks/Task 7.md').read_text(encoding='utf-8') == '# Task 7 - 別的 session\n', err.getvalue()))
-shutil.rmtree(top)
+shutil.rmtree(top, ignore_errors=True)
 
 bad = 0
 for name, ok, out in results:

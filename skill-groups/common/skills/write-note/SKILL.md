@@ -184,16 +184,16 @@ Pipeline 觸發後 結果會 mail 給我
   - Code, identifiers, file paths, and command names: wrap in backticks.
 
 - Auto-add references:
-  - If the note's content was moved or copied from another wiki MD file, or the user explicitly cites a source MD, add a `> Note: [<title>](<relative-path>)` blockquote line immediately after the section heading.
+  - If the note's content was moved or copied from another wiki MD file, or the user explicitly cites a source MD, add a `>Note: [<title>](<relative-path>)` blockquote line immediately after the section heading.
   - The path must be relative to the note's location (e.g., from `{llmWikiDir}\write-note\` use `../topics/<file>.md`).
   - URL-encode spaces in the link target (` ` -> `%20`); keep the display text human-readable.
-  - If multiple sources apply, list each on its own `> Note:` line.
+  - If multiple sources apply, list each on its own `>Note:` line.
   - Skip this step if no source MD is known.
 
 - Add the `notes:` line (only if a **Note reference** was parsed in Step 0):
   - Append a plain (non-blockquote) `Note: [<name>](<relative-path>)` line at the end of the section body (before the next `## ` heading or EOF), using the resolved MD path as a **vault-root-relative** link (from the `{llmWikiDir}\` vault root use `/<dir>/<name>.md`, e.g. `/triage-test-case/<name>.md`; URL-encode spaces `%20`).
   - Idempotency: if a plain `Note:` line — or a legacy `Notes:` line — for the same `<name>` already exists in the section, do not duplicate it.
-    The `> Note:` blockquote added by **Auto-add references** is a separate form and does not count.
+    The `>Note:` blockquote added by **Auto-add references** is a separate form and does not count.
 
 - Save the file.
 

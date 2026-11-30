@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-27`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: bold, check box, date stamp, dependency, icon, list marker, log, rendering, rule doc, rule script, scheme, subtable, target, topic, tree line, URI.
+> Technical words: bold, check box, date stamp, dependency, icon, list marker, log, rendering, rule doc, rule script, scheme, snapshot, subtable, target, topic, tree line, URI.
 
 These rules tell how `check_tasks.py` examines the task files and the summary of a workspace.
 `check_tasks.py` is the rule script of these rules, and this file is its rule doc.
@@ -155,6 +155,8 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 - **Exceptions**:
   - The script does not examine a link in a fenced block or in inline code.
   - It does not examine a Markdown link that starts with a scheme, `#` or `/`, or that contains `<` or `{`.
+  - A snapshot of publish-gestalt does not include some paths, for example `skill-groups/archived/`.
+    When the workspace does not have such a path, as a clone of the public repository does not, the script does not examine a relative Markdown link into it.
   - `--obsidian-config` gives a different list of vaults.
 - **Result**: FAIL.
 - **Correct**: `[[Task 1]]`, and the file `Task 1.md` is in the vault.

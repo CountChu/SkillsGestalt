@@ -11,7 +11,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-13 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-30 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-30 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
@@ -37,7 +37,26 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 ### pull-gestalt
 
+#### 2026-11-30
+
+- 在 `countdell` 做：拿進 `m1` 發佈的 `d172df6`、`1789fbb` 與 `0e74642`，變動 650 個檔，作者與 committer 是 CountChu。
+  `incoming` 有 4 筆 `[FIND]`，都是 hook 規則 2 的錯例 `noreply@anthropic.com`；新版 `publish_snapshot.py` 跳過 no-reply 地址，經使用者同意當誤報。
+  舊的 `countdell`（`00bb1c1`）存成 tag `archive/countdell-261130-pull`；本機 `main` 從 `09705e3` 移到 `0e74642`；5 個 commit rebase 上去，最後是 `9b75000`。
+- 衝突：`chore-summary.md` 的 [[publish-gestalt]] 2026-11-13，新快照把 `[[clone-gestalt]]` 改名為 `[[install-gestalt]]`；用新名稱，留下 `countdell` 發佈 `2f07db8` 那筆。
+  write-note 的 `SKILL.md`：本機的 `00bb1c1` 把 `> Note:` 改成 `>Note:`，新快照改了同幾行（`{llmWikiDir}`，拿掉 Tags 那一步）；經使用者同意用新版內容，再套上 `>Note:`。
+- `config.local.yaml` 的 `wikiDir` 改名為 `llmWikiDir`，值不變；`gen_config.py` 重新產生 `config.yaml`，並設了 `core.hooksPath`。
+  `gen_config.py --check` 與 `check_chores.py` 是 PASS；`check_tasks.py` 只有 rule 10 FAIL，是 [[Task 159]] 與 [[Task 163]] 連到 `skill-groups/archived/` 與 `skill-groups/external/`，這兩個目錄不在公開的快照裡。
+
 #### 2026-11-13
+
+- 在 `countdell` 的第三次：拿進 `m1` 發佈的快照 `09705e3`（[[Task 114]] 到 [[Task 117]]：check-skill 的缺陷，與用 `{python}` 執行 script），變動 48 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  開始之前發現 22:06 有程式把 pull 之前的 `dashboard/task-summary.md`（`b4f6f6b`）存回磁碟，少了 [[Task 108]] 到 [[Task 113]] 的列；Obsidian 把這個 repo 當成 vault，開著這個檔，應是它存回舊內容。
+  經使用者同意以 git 還原。
+  今天的 `archive/countdell-261113-pull` 原本指的 `19808ad` 沒有別的 ref，先另存成 `archive/countdell-261113-pull-2`；這個 tag 改指舊的 `countdell`（`07f8fda`）。
+  本機 `main` 從 `49cf1fc` 移到 `09705e3`；`countdell` 的 3 個 commit rebase 上去，成為 `17daa2d`、`fd45f27` 與 `b648476`。
+- 衝突：本節 2026-11-13 兩邊都加了紀錄；兩邊都留，`m1` 那筆在上面。
+- `gen_config.py` 印出 unchanged；`gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS。
+  這個 clone 沒有 `.venv`，所以新快照以 `{python}` 執行的 script 還不能在這裡跑；系統的 Python 有 click 8.3.0，`requirements.txt` 要的是 8.4.2。
 
 - `m1` 這台：拿進 `countdell` 的 8 個快照，`04a90cc` 到 `49cf1fc`（[[Task 103]] 到 [[Task 113]]），變動 57 個檔，掃描 `nothing found`。
   舊的 `m1`（`470e461`）存成 tag `archive/m1-261113-pull`；本機 `main` 從 `593cb10` 移到 `49cf1fc`。
@@ -46,6 +65,13 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   衝突都兩邊留：`chore-summary.md` 2026-11-10 的兩筆發佈紀錄，`1cd81c2` 之後的 `593cb10` 在前；`CHANGES.md` 合成一節 2026-11-13 與一節 2026-11-12，`countdell` 的條目在前；`task-summary.md` 的 117 到 114 放在 113 之上。
   新快照改用 `gen_config.py`：建了本機的 `config.local.yaml`（`wikiDir` 照舊、`workBranch: m1`），重新產生的 `config.yaml` 只多了註解與 `workBranches`、`workBranch`。
   `gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS，`incoming` 印出 `nothing to pull`。
+- 在 `countdell` 的第二次：拿進 `devbox` 發佈的三個快照 `8e9e9d1`（[[Task 108]]、[[Task 109]]）、`b16b300`（[[Task 110]]、[[Task 111]]、[[Task 112]]）與 `49cf1fc`（[[Task 113]]），變動 50 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  開始之前，經使用者同意還原 `dashboard/task-summary.md` 在 16:42 只補空白的表格對齊（`git diff -w` 沒有別的差異），它不是 commit 的改動。
+  經使用者同意，舊的 `countdell`（`19808ad`）存成 tag `archive/countdell-261113-pull`；這個 tag 原本指的 `1a26674` 沒有別的 ref，下面那筆紀錄引用它，所以另存成 `archive/countdell-261113-pull-1`。
+  本機 `main` 從 `2f07db8` 移到 `49cf1fc`；`countdell` 的 2 個 commit rebase 上去，成為 `dfad4d2` 與 `ec47bbb`。
+- 衝突：`### publish-gestalt` 的 2026-11-13 兩邊又都加了紀錄；照上次使用者的決定兩邊都留，`countdell` 發佈 `2f07db8` 那筆照時間放在 `devbox` 的第三次與第二次發佈之間。
+- 照 [[clone-gestalt]] 第 5 步寫這台的 `config.local.yaml`：`wikiDir` 與原本的 `config.yaml` 相同，`workBranch` 是 `countdell`，它已經在 `config.shared.yaml` 的 `workBranches`；`gen_config.py` 重新產生 `config.yaml`。
+  `gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - 在 DevBox 的 `devbox` 做：拿進 `countdell` 發佈的快照 `2f07db8`（SkillsGestalt 2026-11-13），變動 1 個檔，是 `chore-summary.md` 的執行紀錄；作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
   經使用者同意，舊的 `devbox`（`44a3890`）存成 tag `archive/devbox-261113-pull`；本機 `main` 從 `5e7a102` 移到 `2f07db8`；`devbox` 的 2 個 commit rebase 上去，沒有衝突，成為 `1b10a06` 與 `fd9a3e7`。
   `### publish-gestalt` 的 2026-11-13 自動合併：`devbox` 的 2 筆在上面，`countdell` 發佈 `9b7b872` 那 1 筆在下面。
@@ -140,6 +166,10 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   發佈後把 `31e193e` 存成 tag `archive/devbox-261113-2`，因為下面一筆與 `fd9a3e7` 的訊息引用它。
   用 git 確認：`git ls-remote` 的 `main` 是 `8e9e9d1`；`origin/main` 的 tree 沒有排除的路徑，有 `config-tmp.yaml`；快照沒有 `Co-Authored-By`。
   別台下次 [[pull-gestalt]] 第 9 步要先照 [[install-gestalt]] 第 5 步寫自己的 `config.local.yaml`（[[Task 109]]）。
+- 在 `countdell` 的第二次：以 `countdell` 的 `1d9fc17` 做出快照 `2f07db8`，接在 `5e7a102` 之後，推到 `main`；變動 1 個檔，是 `9b7b872` 的發佈紀錄與本日 [[pull-gestalt]] 的執行紀錄。
+  先做 [[pull-gestalt]]，拿進 `devbox` 的 `7f62c8a` 與 `5e7a102`；只有執行紀錄，使用者仍決定發佈；`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`，快照與重新開始的 commit 都沒有 `Co-Authored-By`。
+  `countdell` 跟著從 `2f07db8` 重新開始（`11d4e68`），`archive/countdell-261113` 從 `7c80e47` 改指 `1d9fc17`；`7c80e47` 沒有別的 ref，下面那筆紀錄引用它，所以先另存成 tag `archive/countdell-261113-1`。
+  這台沒有 `gh`，改用 git 確認：`git ls-remote` 的 `main` 是 `2f07db8`，只比 `5e7a102` 多 1 個 commit，作者是 `CountChu`；`origin/main` 的 tree 沒有排除的路徑。
 - 第二次發佈：以 `devbox` 的 `31e193e` 做出快照 `5e7a102`，接在 `7f62c8a` 之後，推到 `main`；變動 8 個檔，是 [[Task 106]]、[[Task 107]] 與第一次發佈的執行紀錄。
   先做 [[pull-gestalt]]：`git fetch` 之後 `incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`。
   照 [[Task 106]] 改過的第 4 步，不加 `--co-author`。

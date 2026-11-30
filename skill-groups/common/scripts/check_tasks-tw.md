@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-27`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：bold、check box、date stamp、dependency、icon、list marker、log、rendering、rule doc、rule script、scheme、subtable、target、topic、tree line、URI。
+> 技術用字：bold、check box、date stamp、dependency、icon、list marker、log、rendering、rule doc、rule script、scheme、snapshot、subtable、target、topic、tree line、URI。
 
 這些規則說明 `check_tasks.py` 怎麼檢查一個 workspace 的 task 檔與摘要。
 `check_tasks.py` 是這些規則的 rule script，本檔是它的 rule doc。
@@ -155,6 +155,8 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 - **例外**：
   - script 不檢查 fenced block 或 inline code 裡的 link。
   - 它不檢查以 scheme、`#` 或 `/` 開頭，或含有 `<` 或 `{` 的 Markdown link。
+  - publish-gestalt 的 snapshot 不包含某些 path，例如 `skill-groups/archived/`。
+    workspace 沒有這樣的 path 時（公開 repository 的 clone 就沒有），script 不檢查連進這個 path 的相對路徑 Markdown link。
   - `--obsidian-config` 給另一份 vault 清單。
 - **結果**：FAIL。
 - **對**：`[[Task 1]]`，vault 裡有 `Task 1.md`。

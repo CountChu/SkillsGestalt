@@ -117,7 +117,7 @@ def main(argv=None):
         if a.why:
             text = text.replace('{WHY_RAISED}', a.why.strip())
         if a.dry_run:
-            print(f'new_task.py: --dry-run, nothing written - Task {name} at {path}')
+            print(f'new_task.py: --dry-run, nothing written - Task {name} at {path.as_posix()}')
             return 0
 
         # rule 4: make the file only if no file has its path, as cp -n does, and read it back
@@ -125,12 +125,12 @@ def main(argv=None):
         try:
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         except FileExistsError:
-            raise Stop(4, f'{path} is there already: a different session made it - run the script again') from None
+            raise Stop(4, f'{path.as_posix()} is there already: a different session made it - run the script again') from None
         with os.fdopen(fd, 'wb') as f:
             f.write(data)
         if path.read_bytes() != data:
-            raise Stop(4, f'{path} does not hold the text that the script wrote: examine it')
-        print(f'Task {name}: {path}')
+            raise Stop(4, f'{path.as_posix()} does not hold the text that the script wrote: examine it')
+        print(f'Task {name}: {path.as_posix()}')
         print('new_task.py: fill the other placeholders, which rule 25 of check_tasks.md finds, '
               'and add the rows of the task to the summary')
         return 0

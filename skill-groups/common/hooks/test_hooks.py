@@ -55,7 +55,10 @@ def setup():
     for f in ('config.yaml', 'config.local.yaml'):
         if (ROOT / f).is_file():
             shutil.copy2(ROOT / f, C / f)
-    (C / '.venv').symlink_to(ROOT / '.venv')
+    try:
+        (C / '.venv').symlink_to(ROOT / '.venv')
+    except OSError:
+        pass  # Windows without the symlink privilege: the hooks then find a python on the PATH
     for d in ('hooks', 'scripts'):
         shutil.copytree(COMMON / d, C / REL / d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
     git('config', 'user.name', 't'); git('config', 'user.email', 't@t')
@@ -68,6 +71,7 @@ try:
     BASE = setup()
 except subprocess.CalledProcessError as e:
     print(f'[FAIL] the clone: {e.stderr}'); shutil.rmtree(TOP, ignore_errors=True); sys.exit(1)
+PY = next((str(p) for p in (C / '.venv/bin/python', C / '.venv/Scripts/python.exe') if p.exists()), sys.executable)
 
 
 def reset():
@@ -85,7 +89,7 @@ def commit(*msgs, verify=True):
 
 def write(path, data):
     p = C / path; p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(data) if isinstance(data, bytes) else p.write_text(data, encoding='utf-8')
+    p.write_bytes(data) if isinstance(data, bytes) else p.write_text(data, encoding='utf-8', newline='\n')
 
 
 def append(path, s='\n'):
@@ -202,7 +206,7 @@ case('hooks 8 correct', True, [], lambda: (staged(G), commit(SUBJECT, FORGE, NO_
 
 def h8i():
     p = C / G
-    p.write_text(re.sub(r'(> \[\[ste-custom\]\]  `[^`]+`  `)[0-9a-f]{12}`', r'\g<1>111111111111`', p.read_text(encoding='utf-8'), count=1), encoding='utf-8')
+    p.write_text(re.sub(r'(> \[\[ste-custom\]\]  `[^`]+`  `)[0-9a-f]{12}`', r'\g<1>111111111111`', p.read_text(encoding='utf-8'), count=1), encoding='utf-8', newline='\n')
     git('add', G)
     return commit(SUBJECT, FORGE)
 
@@ -240,7 +244,7 @@ case('hooks 10: a commit with no task file does not operate it', True, [],
 
 def h11():
     p = CHORE; first = p.read_text(encoding='utf-8').split('\n', 1)[0]
-    p.write_text(p.read_text(encoding='utf-8').replace(first, first + ' X', 1), encoding='utf-8')
+    p.write_text(p.read_text(encoding='utf-8').replace(first, first + ' X', 1), encoding='utf-8', newline='\n')
     rel = p.relative_to(C).as_posix(); git('add', rel)
     return commit(f'chore {p.stem}: a test')
 
@@ -274,7 +278,7 @@ AG_CHORE = '# zz-agency - a chore of another agency\n\n**Status**：使用中—
 def agency(row=True, private=False):
     """A commit with no hooks gives the summary a row of text for zz-agency; Other has chores/zz-agency.md."""
     (AG / 'chores').mkdir(parents=True, exist_ok=True)
-    (AG / 'chores' / 'zz-agency.md').write_text(AG_CHORE + ('**Private**：only Other does it.\n' if private else ''), encoding='utf-8')
+    (AG / 'chores' / 'zz-agency.md').write_text(AG_CHORE + ('**Private**：only Other does it.\n' if private else ''), encoding='utf-8', newline='\n')
     if row:
         append(CSUM, '| zz-agency | 2026-11-28 | a test | — | — | 🔁 |\n')
         git('add', CSUM); commit(f'{SUBJECT} - the row', verify=False)
@@ -283,12 +287,12 @@ def agency(row=True, private=False):
 def agency_commit(subject):
     """The commit of zz-note.txt with the subject, with agencies set in config.yaml for this commit only."""
     p = C / 'config.yaml'; old = p.read_text(encoding='utf-8')
-    p.write_text(old + f'\nagencies:\n  Other: {AG}\n', encoding='utf-8')
+    p.write_text(old + f'\nagencies:\n  Other: {AG}\n', encoding='utf-8', newline='\n')
     try:
         write('zz-note.txt', 'x\n'); git('add', 'zz-note.txt')
         return commit(subject)
     finally:
-        p.write_text(old, encoding='utf-8')
+        p.write_text(old, encoding='utf-8', newline='\n')
 
 
 case('hooks 1 correct: a chore of another agency, with its row', True, [],
@@ -333,7 +337,7 @@ def empty_group():
     old = cfg.read_bytes()
     data = yaml.safe_load(old.decode('utf-8')) or {}
     data.setdefault('skillGroups', {})['zz-empty'] = None
-    cfg.write_text(yaml.safe_dump(data, allow_unicode=True), encoding='utf-8')
+    cfg.write_text(yaml.safe_dump(data, allow_unicode=True), encoding='utf-8', newline='\n')
     try:
         return (staged(T), commit(SUBJECT))[-1]
     finally:
@@ -372,7 +376,7 @@ def co(*a):
 
 
 def edits(obj):
-    EJ.write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
+    EJ.write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8', newline='\n')
     return str(EJ)
 
 
@@ -389,7 +393,7 @@ case('commit_own 2 incorrect', False, [f'[FAIL] rule 2: the branch is main, not 
 
 def o3c():
     t = (C / SUM).read_text(encoding='utf-8')
-    (C / SUM).write_text(t.replace(line, NEW, 1) + '| other session row |\n', encoding='utf-8')
+    (C / SUM).write_text(t.replace(line, NEW, 1) + '| other session row |\n', encoding='utf-8', newline='\n')
     return co('-m', SUBJECT, '--edits', edits({SUM: [[line, NEW]]}))
 
 
@@ -397,7 +401,7 @@ case('commit_own 3 correct', True, [], o3c, index_empty=True)
 shown = git('show', 'HEAD:' + SUM).stdout
 rows.append(('commit_own 3 correct: the row of the other session is not committed', '| other session row |' not in shown and NEW in shown, ''))
 case('commit_own 3 incorrect', False, [f'[FAIL] rule 3: {SUM}: give a path with --file or with --edits, not with the two'],
-     lambda: ((C / SUM).write_text((C / SUM).read_text(encoding='utf-8').replace(line, NEW, 1), encoding='utf-8'),
+     lambda: ((C / SUM).write_text((C / SUM).read_text(encoding='utf-8').replace(line, NEW, 1), encoding='utf-8', newline='\n'),
               co('-m', SUBJECT, '--file', SUM, '--edits', edits({SUM: [[line, NEW]]})))[-1])
 case('commit_own 4 incorrect', False, [f'[FAIL] rule 4: {SUM}: edit 1: its first text is', 'times in the file at HEAD, not once: give more of the text around it'],
      lambda: co('-m', SUBJECT, '--edits', edits({SUM: [['⬜', '🔄']]})))

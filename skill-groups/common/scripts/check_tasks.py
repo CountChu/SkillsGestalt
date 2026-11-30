@@ -279,6 +279,16 @@ def known_names(root: Path) -> set[str]:
     return {Path(p).name for p in out.decode('utf-8', 'replace').split('\0') if p and (root / p).is_file()}
 
 
+def left_out(root: Path) -> list[str]:
+    """The paths that a snapshot of publish-gestalt leaves out (EXCLUDED of publish_snapshot.py, or the "publish:" section
+    of config.yaml) and that the workspace does not have: a clone of the public repository has none of them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import publish_snapshot
+    if (root / publish_snapshot.CONFIG).is_file():
+        publish_snapshot.configure(root / publish_snapshot.CONFIG)
+    return [p for p in publish_snapshot.EXCLUDED if not (root / p).exists()]
+
+
 def links_outside_code(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
     """The Markdown link targets, the wikilink names and the obsidian:// link targets of a file, leaving out fenced
     blocks and inline code. An obsidian:// target is taken whole, a space in it too, so that the space can be reported."""
@@ -569,6 +579,7 @@ def main() -> None:
     broken = []
     root = a.vault
     known = known_names(root)
+    absent = left_out(root)
     vault_list: list = []
 
     def vaults():
@@ -584,8 +595,11 @@ def main() -> None:
         for tg in md_links:
             if re.match(r'[A-Za-z][A-Za-z0-9+.-]*:|#|/', tg) or '<' in tg or '{' in tg:
                 continue
-            if not (folder / unquote(tg.split('#')[0])).exists():
-                broken.append(f'Task {n}: {tg[:70]}')
+            target = (folder / unquote(tg.split('#')[0])).resolve()
+            if not target.exists():
+                inside = target.relative_to(root.resolve()).as_posix() if target.is_relative_to(root.resolve()) else ''
+                if not any(inside == p or inside.startswith(p + '/') for p in absent):
+                    broken.append(f'Task {n}: {tg[:70]}')
         for u in uris:
             if problem := obsidian_problem(u, vaults):
                 broken.append(f'Task {n}: {u[:70]} - {problem}')

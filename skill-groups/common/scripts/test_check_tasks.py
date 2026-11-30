@@ -128,7 +128,7 @@ def run(files):
     cfg.write_text(json.dumps({'vaults': {}}), encoding='utf-8')
     r = subprocess.run([PY, str(SCRIPT), '--summary', str(d / 'dashboard/task-summary.md'), '--tasks-dir', str(d / 'tasks'),
                         '--vault', str(d), '--obsidian-config', str(cfg)], capture_output=True, text=True, encoding='utf-8')
-    shutil.rmtree(d)
+    shutil.rmtree(d, ignore_errors=True)
     return r.returncode, r.stdout
 
 
@@ -148,7 +148,7 @@ def run_git(files, new_name, new_text):
     cfg.write_text(json.dumps({'vaults': {}}), encoding='utf-8')
     r = subprocess.run([PY, str(SCRIPT), '--summary', str(d / 'dashboard/task-summary.md'), '--tasks-dir', str(d / 'tasks'),
                         '--vault', str(d), '--obsidian-config', str(cfg)], capture_output=True, text=True, encoding='utf-8')
-    shutil.rmtree(d)
+    shutil.rmtree(d, ignore_errors=True)
     return r.returncode, r.stdout
 
 
@@ -196,6 +196,11 @@ cases = [
     (8, 'incorrect', edit(B, SUM, '| 2026-11-02 | 第二個 | 🔄 |', '| 2026-11-02 | 第二個 | ⬜ |'), '[FAIL] rule 8:', 'Task 2: row ⬜, Status "進行中"'),
     (9, 'incorrect', edit(B, SUM, '## 4. 圖例\n\n', '## 4. 圖例\n\n空號：2。\n\n'), '[FAIL] rule 9:', 'found: 空號：2。'),
     (10, 'incorrect', edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [[Task 9]]。'), '[FAIL] rule 10:', 'Task 2: [[Task 9]]'),
+    (10, 'correct: a path that a snapshot leaves out',
+     edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [README](../skill-groups/archived/README.md)。'), None, None),
+    (10, 'incorrect: the left-out path is here',
+     {**edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [README](../skill-groups/archived/README.md)。'),
+      'skill-groups/archived/other.md': 'x\n'}, '[FAIL] rule 10:', 'Task 2: ../skill-groups/archived/README.md'),
     (11, 'incorrect', edit(B, T2, '- [[Task 1]]\n', '- [[Task 1]] 先做完\n'), '[FAIL] rule 11:', 'Task 2: [[Task 1]] 先做完'),
     (12, 'incorrect', edit(B, SUM, ROW2, '| [[Task 2]] | 2026-11-02 | 第二個 | 🔄 | — |'), '[FAIL] rule 12:', "Task 2: row —, file ['1']"),
     (13, 'incorrect', edit(edit(B, 'tasks/Task 1.md', '**Depends on**：\n- —', '**Depends on**：\n- [[Task 2]]'),

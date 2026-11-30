@@ -115,9 +115,10 @@ def rule6(root, changes, rep):
     if not any(touches(s, p) for s, p in changes):
         return
     gen = COMMON / 'scripts' / 'gen_config.py'
-    r = subprocess.run([sys.executable, str(gen), '--root', str(root), '--check'], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(gen), '--root', str(root), '--check'],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
-        rep.fail(6, f'AGENTS.md is stale: do "python {gen.relative_to(root) if gen.is_relative_to(root) else gen}", then add AGENTS.md')
+        rep.fail(6, f'AGENTS.md is stale: do "python {(gen.relative_to(root) if gen.is_relative_to(root) else gen).as_posix()}", then add AGENTS.md')
 
 
 def rule7(root, changes, rep):
@@ -138,7 +139,7 @@ def rule8(root, changes, rep):
     cmd = [sys.executable, str(dep), 'check', *[str(root / p) for p in mds]]
     if (root / 'config.yaml').is_file():
         cmd += ['--config', str(root / 'config.yaml')]
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=root)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=root)
     current = None
     for line in r.stdout.splitlines():
         if line.startswith('== '):
@@ -174,7 +175,8 @@ def run_check(root, rep, rule, script, args):
     """Operate a check of the common skill group on the index, and give its FAIL lines, each named by the rule of
     its own rule doc, with the lines of the problems below them."""
     doc = script.with_suffix('.md').name
-    r = subprocess.run([sys.executable, str(script), *args, '--index'], capture_output=True, text=True, cwd=root)
+    r = subprocess.run([sys.executable, str(script), *args, '--index'],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=root)
     keep = False
     for line in r.stdout.splitlines():
         if line.startswith('[FAIL]'):
@@ -262,7 +264,8 @@ def rule14(root, changes, rep):
     if not any(st != 'D' and p.endswith('.md') for st, p in changes):
         return
     script = COMMON / 'scripts' / 'check_md_style.py'
-    r = subprocess.run([sys.executable, str(script), '--index'], capture_output=True, text=True, cwd=root)
+    r = subprocess.run([sys.executable, str(script), '--index'],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=root)
     for line in r.stdout.splitlines():
         kind = line[1:5]
         if kind in ('FAIL', 'WARN'):
@@ -454,7 +457,7 @@ def rule3(root, changes, lines, rep):
 def rule4(root, message_file, rep):
     script = COMMON / 'scripts' / 'check_change_tree.py'
     r = subprocess.run([sys.executable, str(script), '--root', str(root), '--message', str(message_file)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
     for line in r.stdout.splitlines():
         level = line[1:5]
         if level in ('FAIL', 'WARN'):
