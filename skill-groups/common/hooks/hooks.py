@@ -410,6 +410,22 @@ def spike_subject(root, config, no, spike, rep):
                     f'{", ".join(other[:3])}: commit a change of the repository with "task N: "')
 
 
+def task_subject(root, config, no, task, rep):
+    """Rule 1 for a task: the task file of tasksDir is in the index; when tasksDir is outside the repository, as the
+    vault of a Forge, the task file exists there."""
+    folder = (config or {}).get('tasksDir', 'tasks')
+    name = f'Task {task}.md'
+    rel = inside(root, folder)
+    if rel is None:
+        path = (root / folder / name).as_posix()
+        if not Path(path).is_file():
+            rep.fail(1, f'commit message L{no} - {path} does not exist: give a task or a chore that has a file')
+        return
+    path = f'{rel}/{name}'
+    if git(root, 'cat-file', '-e', f':{path}', ok=True).returncode:
+        rep.fail(1, f'commit message L{no} - {path} is not in the index: give a task or a chore that has a file')
+
+
 def rule1(root, config, lines, rep):
     subject = next(((i, l) for i, l in lines if l.strip()), None)
     if subject is None:
@@ -423,13 +439,13 @@ def rule1(root, config, lines, rep):
     if m.group('spike'):
         spike_subject(root, config, no, m.group('spike'), rep)
         return
-    path = f'tasks/Task {m.group("task")}.md' if m.group('task') else f'chores/{m.group("chore")}.md'
+    if m.group('task'):
+        task_subject(root, config, no, m.group('task'), rep)
+        return
+    path = f'chores/{m.group("chore")}.md'
     if git(root, 'cat-file', '-e', f':{path}', ok=True).returncode == 0:
         return
-    if m.group('task'):
-        rep.fail(1, f'commit message L{no} - {path} is not in the index: give a task or a chore that has a file')
-    else:
-        agency_chore(root, config, no, m.group('chore'), rep)
+    agency_chore(root, config, no, m.group('chore'), rep)
 
 
 def rule2(lines, rep):

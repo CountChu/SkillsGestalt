@@ -32,7 +32,7 @@ The terms that only this skill uses.
   An item is old when its date is more than this number of days before today.
 - **Keep list** — the names of the skill folders in `checkpoints\` that the skill never cleans, `cleanCheckpoints.keep` in `config.yaml`, empty if it is not there.
   A different skill reads the data in these folders after the run that wrote it.
-- **Open task** — a task with ⬜ or 🔄 in the task summary table, `taskSummary` in `config.yaml`, whose file is in `tasksDir`.
+- **Open task** — a task with ⬜, 🔄 or ⏸ in the task summary table, `taskSummary` in `config.yaml`, whose file is in `tasksDir`.
   Without these keys, the summary table is `dashboard/task-summary.md` and the task files are in `tasks/`, as task-rules.md tells.
 - **Clean item** — an item that the script lists for removal: it is old, its skill folder is not in the keep list, it is not in `checkpoints\chores\`, and no open task contains its name, for a file its name without the extension, or a number of 7 or more digits in its name.
   The skill does not use a number of 6 digits, because such a number is frequently a date, `yymmdd`, that the names of many items contain.

@@ -37,6 +37,7 @@ cleanCheckpoints:
 '''
 SUMMARY = '''| Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 6]] | 2026-11-01 | waits | ⏸ | — |
 | [[Task 5]] | 2026-11-01 | open | 🔄 | — |
 | [[Task 4]] | 2026-11-01 | done | ✅ | — |
 '''
@@ -59,11 +60,13 @@ def setup():
     (root / 'tasks').mkdir(); (root / 'dashboard').mkdir()
     (root / 'dashboard/task-summary.md').write_text(SUMMARY, encoding='utf-8')
     (root / 'tasks/Task 5.md').write_text('# Task 5 - open\n\nThe run 1234567 is in checkpoints.\n', encoding='utf-8')
+    (root / 'tasks/Task 6.md').write_text('# Task 6 - waits\n\nThe run 2345678 waits for a BMC.\n', encoding='utf-8')
     (root / 'tasks/Task 4.md').write_text('# Task 4 - done\n\nasd/done-7654321\n', encoding='utf-8')
     item(root, 'asd/old', True)
     item(root, 'asd/new', False)
     item(root, 'asd/run-1234567', True)
     item(root, 'asd/done-7654321', True)
+    item(root, 'asd/wait-2345678', True)
     item(root, 'imp-app/old', True)
     item(root, 'chores/old', True)
     item(root, 'top.log', True, folder=False)
@@ -115,11 +118,12 @@ got = {i['path']: (i['verdict'], i['reason']) for i in data.get('items') or []}
 results.append(('list ends with exit 0 and writes items.yaml', code == 0 and bool(data), out))
 results.append(('list reads the settings and gives the defaults that apply',
                 data.get('keepDays') == 30 and data.get('keep') == ['imp-app'] and data.get('defaults') == ['maxSizeGB']
-                and data.get('openTasks') == 1, out))
+                and data.get('openTasks') == 2, out))
 expect = {
     'asd/old': ('clean', 'newest file is 100 days old, more than 30'),
     'asd/new': ('keep', 'newest file is 0 days old'),
     'asd/run-1234567': ('keep', 'in an open task: Task 5'),
+    'asd/wait-2345678': ('keep', 'in an open task: Task 6'),
     'asd/done-7654321': ('clean', 'newest file is 100 days old, more than 30'),
     'imp-app/old': ('keep', 'imp-app is in keep'),
     'chores/old': ('keep', 'checkpoints\\chores\\ is for the chores'),
@@ -138,7 +142,7 @@ except (OSError, yaml.YAMLError):
     data2 = {}
 got2 = {i['path']: i['reason'] for i in data2.get('items') or []}
 results.append(('list without tasksDir and taskSummary reads tasks\\ and dashboard\\task-summary.md',
-                code2 == 0 and data2.get('openTasks') == 1 and got2.get('asd/run-1234567') == 'in an open task: Task 5', out2))
+                code2 == 0 and data2.get('openTasks') == 2 and got2.get('asd/run-1234567') == 'in an open task: Task 5', out2))
 shutil.rmtree(root2, ignore_errors=True)
 
 (wd / 'step_2.yaml').write_text('confirmed:\n  - "asd/old"\n  - "top.log"\n  - "asd/new"\n  - "asd/gone"\n', encoding='utf-8')

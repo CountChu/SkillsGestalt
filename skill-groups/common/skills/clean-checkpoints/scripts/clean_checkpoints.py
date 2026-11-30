@@ -34,7 +34,7 @@ from pathlib import Path
 SKILL = 'clean-checkpoints'
 DEFAULTS = {'maxSizeGB': 10.0, 'keepDays': 60, 'keep': []}
 TASK_DEFAULTS = {'tasksDir': 'tasks', 'taskSummary': 'dashboard/task-summary.md'}  # as task-rules.md and hooks.py
-OPEN_ICONS = ('⬜', '🔄')
+OPEN_ICONS = ('⬜', '🔄', '⏸')
 TASK_LINK_RE = re.compile(r'\[\[(Task [0-9.]+)\]\]')
 NUMBER_RE = re.compile(r'\d{7,}')  # 7 or more: a 6-digit number is frequently a date, yymmdd
 RUN_RE = re.compile(r'^\d{6}\.\d+$')
@@ -133,7 +133,7 @@ def read_config(root: Path) -> dict:
 
 
 def open_task_texts(settings: dict) -> tuple[dict[str, str] | None, str]:
-    """The text of each task with ⬜ or 🔄 in the summary table, or None and the cause."""
+    """The text of each task with ⬜, 🔄 or ⏸ in the summary table, or None and the cause."""
     tasks_dir, summary = settings['tasksDir'], settings['taskSummary']
     if tasks_dir is None or summary is None:
         return None, 'config.yaml has no tasksDir or no taskSummary'

@@ -143,6 +143,10 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `countdell` 的第二次：以 `34c39b9` 做出快照 `287419e`，接在 `f8cab8e` 之後，推到 `main`；變動 29 個檔，是 [[Task 188]] 與執行紀錄。
+  第一次 `check` 有 25 筆 `[FIND]`，都是關鍵字檔裡一個 Forge 的名稱，在 Task 188、它在摘要表的列與 CHANGES.md 的一則；照第 2 步改成「一個 Forge」或「那個 Forge」並 commit（`34c39b9`），再跑 `check` 是 `nothing found`。
+  發佈前把 `a6a4d64` 另存成 tag `archive/countdell-261130-1`，因為下面一筆引用它；發佈後 `archive/countdell-261130` 改指 `34c39b9`，`countdell` 從 `287419e` 重新開始（`5581fa8`）。
+  用 git 確認：`git ls-remote` 的 `main` 是 `287419e`，只比 `f8cab8e` 多 1 個 commit；`origin/main` 的 tree 沒有排除的路徑，也沒有那個名稱。
 - 在 `countdell` 做：以 `a6a4d64` 做出快照 `d5cee9d`，接在 `0e74642` 之後，推到 `main`；變動 12 個檔，是 [[Task 185]]、write-note 的 `>Note:` 與執行紀錄。
   先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
   `countdell` 跟著從 `d5cee9d` 重新開始（`60a1278`），舊的在 tag `archive/countdell-261130`。

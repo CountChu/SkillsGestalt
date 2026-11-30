@@ -2,7 +2,7 @@
 
 跨 session 的待辦工作。
 每個 task 是 `tasks/Task N.md` 一個檔案。
-本檔有三張摘要表：「正在進行的」一節的表 1 只列正在進行的 task；「尚未完成的」一節的表 2 列出尚未完成的 task（⬜ 與 🔄），分成表 2.1、表 2.2 等子表；「所有 Task」一節的表 3 列出所有 task；「圖例」一節說明圖示與空號。
+本檔有三張摘要表：「正在進行的」一節的表 1 只列正在進行的 task；「尚未完成的」一節的表 2 列出尚未完成的 task（⬜、🔄 與 ⏸），分成表 2.1、表 2.2 等子表；「所有 Task」一節的表 3 列出所有 task；「圖例」一節說明圖示與空號。
 先讀表 1 與表 2，再只開需要的那個 task。
 task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-groups/common/rules/task-rules.md)；檢查指令見根目錄的 [AGENTS.md](../AGENTS.md)。
 
@@ -55,6 +55,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | --- | --- | --- | --- |
 | [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
 | [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
+| [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
+| [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
 | [[Task 181]] | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 179]] | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
 | [[Task 178]] | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
@@ -85,6 +87,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 190]] | 2026-11-30 | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
+| [[Task 189]] | 2026-11-30 | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
 | [[Task 188]] | 2026-11-30 | 每個 task 都要有白話說明：把一個 Forge 的規則改成所有 agency 共用 | ✅ | — |
 | [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
 | [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | 🔄 | — |
@@ -359,7 +363,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 ## 4. 圖例
 
-Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。
+Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。
 每一項的細節（例如「尚未決定」）寫在它自己的 **Status** 行。
 Depends on：這個 task 開始之前要先完成的 task，後面的圖示是那個 task 現在的狀態；— 表示沒有。
 空號：18.1、18.3、18.4、18.5、18.6、28、29、30、37。

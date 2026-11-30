@@ -123,7 +123,7 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 ## 8. Each Row Has the Icon of Its Status
 
 - **Rule**: The Status cell of each row is the icon of the word of the Status item.
-  The words and the icons are 尚未開始 ⬜, 進行中 🔄, 完成 ✅ and 取消 ⊘.
+  The words and the icons are 尚未開始 ⬜, 進行中 🔄, 等待中 ⏸, 完成 ✅ and 取消 ⊘.
 - **Cause**: Table 1 and table 2 use the icons to find the tasks that are not complete.
 - **Exceptions**: None.
 - **Result**: FAIL.
@@ -135,12 +135,14 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 
 - **Rule**: The first line after table 3 that is not empty starts with `Status：⬜ 尚未開始`.
   When that line is the heading `## 4. 圖例`, the line after the heading starts with the legend.
+  The legend gives each icon and its word: `⬜ 尚未開始`, `🔄 進行中`, `⏸ 等待中`, `✅ 完成` and `⊘ 取消`.
 - **Cause**: The legend tells what each icon is.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `## 4. 圖例`, and below it, `Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。`.
+- **Correct**: `## 4. 圖例`, and below it, `Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。`.
 - **Incorrect**: `## 4. 圖例`, and below it, `空號：2。` before the legend.
 - **The message**: `[FAIL] rule 9: …`, and below it, `found: 空號：2。`.
+  For a legend with no `⏸ 等待中`, the line is `the legend has no "⏸ 等待中": add it`.
 
 ## 10. Each Link Finds a File
 
@@ -254,8 +256,9 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 
 - **Rule**: Table 1, table 2 and table 3 are in this sequence.
   - Table 1 is after its bold line `**表 1：正在進行的 task**`, and gives the rows of table 3 that have 🔄.
+    It does not give a row that has ⏸.
   - Table 2 is a set of subtables, each after its bold line `**表 2.N：<title>**`, with the numbers 2.1, 2.2 and more.
-    It gives the rows of table 3 that have ⬜ or 🔄.
+    It gives the rows of table 3 that have ⬜, 🔄 or ⏸.
     Each subtable has one or more rows.
   - A row of table 1 or of table 2 is the row of table 3 without the Raised cell.
     The rows are in the sequence of table 3, and table 2 puts them by subtable first.
@@ -316,7 +319,7 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 ## 22. No List Item Starts with a Check Box
 
 - **Rule**: No list item of a task file starts with `[ ]` or `[x]`.
-  Start an item with ⬜, 🔄, ✅ or ⊘.
+  Start an item with ⬜, 🔄, ⏸, ✅ or ⊘.
 - **Cause**: Obsidian shows such an item as a check box, and it shows a completed item with a line through it.
 - **Exceptions**: The script does not examine a fenced block.
   It permits `[ ]` or `[x]` in inline code, or after the start of an item.
@@ -368,12 +371,15 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 ## 26. The Status Item Gives the State of the Work
 
 - **Rule**: After the word of the status and `——`, the Status item gives the state of the work.
+  For the status 等待中, the state of the work is `等 <who>：<what>`: the person or the thing that the task waits for, and the action that it waits for.
 - **Cause**: The state of the work tells a different session where to continue.
+  A task that waits must tell whom to ask, and what to ask.
 - **Exceptions**: None.
 - **Result**: FAIL.
 - **Correct**: `- 進行中——Step 1 完成。`.
 - **Incorrect**: `- 進行中——`.
 - **The message**: `[FAIL] rule 26: …`, and below it, `Task 2: the Status item is "進行中——": write the state of the work after ——`.
+  For `- 等待中——PM 還沒回。`, the line is `Task 2: the Status item is "等待中——PM 還沒回。": write "等待中——等 <who>：<what>"`.
 
 ## 27. A Date Is Only in the Heading of a Day Section
 
@@ -418,7 +424,7 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 
 ## 30. An Open Task Ends 1. 背景 with Its Plain Explanation
 
-- **Rule**: A task with the status 尚未開始 or 進行中 ends `1. 背景` with the section `### 白話說明`.
+- **Rule**: A task with the status 尚未開始, 進行中 or 等待中 ends `1. 背景` with the section `### 白話說明`.
   The section has text, and its last line starts with `一句話：`.
   The script does not see the difference between `一句話：`, `- 一句話：` and `**一句話**：`.
 - **Cause**: A reader who does not know the field can then read what the task is about and the state of its work, as task-rules.md tells.

@@ -1,7 +1,7 @@
 # Task {N} - {TITLE}
 
 **Status**：
-- {尚未開始|進行中|完成|取消}——{PROGRESS}
+- {尚未開始|進行中|等待中|完成|取消}——{PROGRESS}
 
 **Goal**：
 - {GOAL}

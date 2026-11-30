@@ -124,7 +124,7 @@ SUMMARY = '''# Tasks
 
 ## 4. 圖例
 
-Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。
+Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。
 '''
 
 
@@ -188,6 +188,11 @@ T2 = 'tasks/Task 2.md'
 SUM = 'dashboard/task-summary.md'
 three = renumber_three(B)
 three_gap = edit(three, SUM, '⊘ 取消。\n', '⊘ 取消。\n\n空號：2。\n空號是移出本 workspace 的 task 留下的號碼，不再使用。\n')
+# Task 2.1 waits for a different person: ⏸ in table 2 and table 3, not in table 1
+T21 = 'tasks/Task 2.1.md'
+WAIT = '等待中——等 PM：新版韌體何時支援這個功能。'
+wait = edit(edit(edit(B, T21, '- 尚未開始——還沒做。', '- ' + WAIT), SUM, '| └─ [[Task 2.1]] | 子項 | ⬜ | — |', '| └─ [[Task 2.1]] | 子項 | ⏸ | — |'),
+            SUM, '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⬜ | — |', '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⏸ | — |')
 
 cases = [
     # rule, name, files, expected status line, expected detail (or None)
@@ -204,6 +209,21 @@ cases = [
     (7, 'incorrect', edit(B, SUM, '| [[Task 2]] | 2026-11-02 |', '| [[Task 2]] | 2026-11-03 |'), '[FAIL] rule 7:', 'Task 2: row 2026-11-03, file 2026-11-02'),
     (8, 'incorrect', edit(B, SUM, '| 2026-11-02 | 第二個 | 🔄 |', '| 2026-11-02 | 第二個 | ⬜ |'), '[FAIL] rule 8:', 'Task 2: row ⬜, Status "進行中"'),
     (9, 'incorrect', edit(B, SUM, '## 4. 圖例\n\n', '## 4. 圖例\n\n空號：2。\n\n'), '[FAIL] rule 9:', 'found: 空號：2。'),
+    (9, 'incorrect: the earlier legend, with no 等待中', edit(B, SUM, '　⏸ 等待中', ''), '[FAIL] rule 9:', 'the legend has no "⏸ 等待中": add it'),
+    (8, 'correct: a task that waits', wait, None, None),
+    (8, 'incorrect: 等待中 with 🔄', edit(wait, SUM, '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⏸ | — |', '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | 🔄 | — |'),
+     '[FAIL] rule 8:', 'Task 2.1: row 🔄, Status "等待中"'),
+    (18, 'incorrect: a task that waits is not in table 2', edit(wait, SUM, '| └─ [[Task 2.1]] | 子項 | ⏸ | — |\n', ''),
+     '[FAIL] rule 18:', 'table 2 has 1 rows, table 3 gives 2'),
+    (18, 'incorrect: a task that waits is in table 1', edit(wait, SUM, '| [[Task 2]] | 第二個 | 🔄 | [[Task 1]] ✅ |\n\n## 2',
+                                                            '| [[Task 2]] | 第二個 | 🔄 | [[Task 1]] ✅ |\n| └─ [[Task 2.1]] | 子項 | ⏸ | — |\n\n## 2'),
+     '[FAIL] rule 18:', 'table 1 has 2 rows, table 3 gives 1'),
+    (26, 'incorrect: 等待中 with no 等 <who>：<what>', edit(wait, T21, WAIT, '等待中——PM 還沒回。'), '[FAIL] rule 26:',
+     'Task 2.1: the Status item is "等待中——PM 還沒回。": write "等待中——等 <who>：<what>"'),
+    (26, 'incorrect: 等待中 with no <what>', edit(wait, T21, WAIT, '等待中——等 PM：'), '[FAIL] rule 26:',
+     'Task 2.1: the Status item is "等待中——等 PM：": write "等待中——等 <who>：<what>"'),
+    (30, 'incorrect: a task that waits, with no section', edit(wait, T21, '### 白話說明\n\n這是一個例子。\n一句話：一個例子。\n\n', ''), '[FAIL] rule 30:',
+     'Task 2.1: 1. 背景 does not end with "### 白話說明": add it, as Task-tmp.md shows'),
     (10, 'incorrect', edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [[Task 9]]。'), '[FAIL] rule 10:', 'Task 2: [[Task 9]]'),
     (10, 'correct: a path that a snapshot leaves out',
      edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [README](../skill-groups/archived/README.md)。'), None, None),

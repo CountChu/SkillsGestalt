@@ -32,7 +32,7 @@ WARN 不擋 commit，FAIL 擋下 commit。
 
 - **規則**：commit message 的第一行以下面其中一種開頭：
   - task 用 `task N: `，sub task 用 `task N.M: `。
-    `tasks/Task N.md` 或 `tasks/Task N.M.md` 在 index 裡。
+    `tasksDir` 的 `Task N.md` 或 `Task N.M.md` 在 index 裡。
   - chore 的一次執行用 `chore <name>: `。
     `chores/<name>.md` 在 index 裡。
   - spike 用 `spike {yymmdd}.{N}: `。
@@ -48,13 +48,20 @@ WARN 不擋 commit，FAIL 擋下 commit。
     - 有一個、而且只有一個 agency 有 `chores/<name>.md`。
     - 那個檔沒有 `**Private**：` 這一行。
     - index 裡的 chore 摘要表有一列以文字寫出 `<name>`。
-  - task 沒有例外。
-    `mods/` 的工作，以及其他不在 task 裡的工作，也要開 task。
+  - `config.yaml` 的 `tasksDir` 給出 task 的目錄。
+    `tasksDir` 在 repository 裡時，task 檔在 index 裡。
+    `tasksDir` 不在 repository 裡時，例如在 Forge 的 vault 裡，task 檔不在 git 裡。
+    這時 hook 只檢查 `<tasksDir>/Task N.md` 這個檔存在。
+  - `mods/` 的工作，以及其他不在 task 裡的工作，也要開 task。
 - **結果**：FAIL。
 - **對**：`task 158.6: Step 2, the rule doc of the hooks`、`spike 261129.1: diff_md 的增量模式`，以及在 `agencies` 有 SkillsGestalt 的 Forge 裡的 `chore follow-gestalt: the entries of 2026-11-28`。
+  還有在 `tasksDir` 位於 vault 的 Forge 裡、vault 有 `Task 35.md` 時的 `task 35: suts.yaml after the lab IP change`。
 - **錯**：`mods: task-band shows the full title`、`task 165, task 163: back in table 2`，以及 `chore no-such-chore: a test`。
+  還有在 `tasksDir` 位於 vault 的 Forge 裡、vault 沒有 `Task 99999.md` 時的 `task 99999: x`。
 - **訊息**：
   - `[FAIL] rule 1: commit message L1 - the subject does not start with "task N: ", "task N.M: ", "chore <name>: " or "spike yymmdd.N: ": start it with the primary task`。
+  - `[FAIL] rule 1: commit message L1 - tasks/Task 99999.md is not in the index: give a task or a chore that has a file`。
+  - `[FAIL] rule 1: commit message L1 - C:/Vault/tasks/Task 99999.md does not exist: give a task or a chore that has a file`。
   - `[FAIL] rule 1: commit message L1 - spikes/261129.md in the index has no heading "## 261129.2 - ": give the number of the spike that the commit records`。
   - `[FAIL] rule 1: commit message L1 - a spike commit has only the files of spikes/, and this one also has tasks/Task 5.md: commit a change of the repository with "task N: "`。
   - `[FAIL] rule 1: commit message L1 - chores/no-such-chore.md is not in the index, and no agency of config.yaml has it: give a task or a chore that has a file`。

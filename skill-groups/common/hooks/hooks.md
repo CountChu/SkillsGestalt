@@ -32,7 +32,7 @@ Use it only when the user tells you to use it.
 
 - **Rule**: The first line of the commit message starts with one of these:
   - `task N: ` for a task, or `task N.M: ` for a sub task.
-    The file `tasks/Task N.md` or `tasks/Task N.M.md` is in the index.
+    The file `Task N.md` or `Task N.M.md` of `tasksDir` is in the index.
   - `chore <name>: ` for a run of a chore.
     The file `chores/<name>.md` is in the index.
   - `spike {yymmdd}.{N}: ` for a spike.
@@ -48,13 +48,20 @@ Use it only when the user tells you to use it.
     - One agency, and only one, has `chores/<name>.md`.
     - That file does not have a `**Private**：` line.
     - The chore summary in the index has a row that gives `<name>` as text.
-  - There is no exception for a task.
-    The work in `mods/` and other work that is not in a task also gets a task.
+  - The `tasksDir` of `config.yaml` gives the directory of the tasks.
+    When `tasksDir` is in the repository, the task file is in the index.
+    When `tasksDir` is not in the repository, for example the vault of a Forge, the task file is not in git.
+    Then the hook examines only that the file `<tasksDir>/Task N.md` exists.
+  - The work in `mods/` and other work that is not in a task also gets a task.
 - **Result**: FAIL.
 - **Correct**: `task 158.6: Step 2, the rule doc of the hooks`, `spike 261129.1: diff_md 的增量模式`, and `chore follow-gestalt: the entries of 2026-11-28` in a Forge whose `agencies` gives SkillsGestalt.
+  Also `task 35: suts.yaml after the lab IP change` in a Forge whose `tasksDir` is in its vault, and the vault has `Task 35.md`.
 - **Incorrect**: `mods: task-band shows the full title`, `task 165, task 163: back in table 2`, and `chore no-such-chore: a test`.
+  Also `task 99999: x` in a Forge whose `tasksDir` is in its vault, and the vault does not have `Task 99999.md`.
 - **The message**:
   - `[FAIL] rule 1: commit message L1 - the subject does not start with "task N: ", "task N.M: ", "chore <name>: " or "spike yymmdd.N: ": start it with the primary task`.
+  - `[FAIL] rule 1: commit message L1 - tasks/Task 99999.md is not in the index: give a task or a chore that has a file`.
+  - `[FAIL] rule 1: commit message L1 - C:/Vault/tasks/Task 99999.md does not exist: give a task or a chore that has a file`.
   - `[FAIL] rule 1: commit message L1 - spikes/261129.md in the index has no heading "## 261129.2 - ": give the number of the spike that the commit records`.
   - `[FAIL] rule 1: commit message L1 - a spike commit has only the files of spikes/, and this one also has tasks/Task 5.md: commit a change of the repository with "task N: "`.
   - `[FAIL] rule 1: commit message L1 - chores/no-such-chore.md is not in the index, and no agency of config.yaml has it: give a task or a chore that has a file`.

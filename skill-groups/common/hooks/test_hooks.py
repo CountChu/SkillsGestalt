@@ -58,7 +58,15 @@ def setup():
     try:
         (C / '.venv').symlink_to(ROOT / '.venv')
     except OSError:
-        pass  # Windows without the symlink privilege: the hooks then find a python on the PATH
+        # Windows without the symlink privilege: a junction needs no privilege. Without it the hooks find a python
+        # on the PATH, which can be a slow shim (pyenv-win: 1.4 s for each start), and each commit starts it 4 times.
+        # shutil.rmtree removes a junction and does not go into it.
+        if os.name == 'nt' and (ROOT / '.venv').is_dir():
+            import _winapi
+            try:
+                _winapi.CreateJunction(str(ROOT / '.venv'), str(C / '.venv'))
+            except OSError:
+                pass
     for d in ('hooks', 'scripts'):
         shutil.copytree(COMMON / d, C / REL / d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
     git('config', 'user.name', 't'); git('config', 'user.email', 't@t')
@@ -306,6 +314,30 @@ case('hooks 1 incorrect: a chore of another agency, without its row', False,
 case('hooks 1 incorrect: a private chore of another agency', False,
      ['[FAIL] rule 1: commit message L1 - chores/zz-agency.md of the agency Other is private: only Other does it'],
      lambda: agency_commit('chore zz-agency: a test'), before=lambda: agency(private=True))
+
+# ---- hooks.md, rule 1: tasksDir outside the repository, as the vault of a Forge
+VAULT_TASKS = TOP / 'Vault' / 'tasks'
+
+
+def vault_commit(subject):
+    """The commit of zz-note.txt with the subject, with tasksDir set to VAULT_TASKS in config.yaml for this commit
+    only; VAULT_TASKS has Task 7.md."""
+    VAULT_TASKS.mkdir(parents=True, exist_ok=True)
+    (VAULT_TASKS / 'Task 7.md').write_text('# Task 7 - a test\n', encoding='utf-8', newline='\n')
+    p = C / 'config.yaml'; old = p.read_text(encoding='utf-8')
+    p.write_text(old + f'\ntasksDir: {VAULT_TASKS.as_posix()}\n', encoding='utf-8', newline='\n')
+    try:
+        write('zz-note.txt', 'x\n'); git('add', 'zz-note.txt')
+        return commit(subject)
+    finally:
+        p.write_text(old, encoding='utf-8', newline='\n')
+
+
+case('hooks 1 correct: a task of a tasksDir outside the repository', True, [],
+     lambda: vault_commit('task 7: a test'))
+case('hooks 1 incorrect: a task of a tasksDir outside the repository, with no file', False,
+     [f'[FAIL] rule 1: commit message L1 - {VAULT_TASKS.as_posix()}/Task 8.md does not exist'],
+     lambda: vault_commit('task 8: a test'))
 
 # ---- hooks.md, rule 12
 Z = f'{REL}/skills/zz-twin'

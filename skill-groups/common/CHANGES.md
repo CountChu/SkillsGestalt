@@ -7,6 +7,20 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 
 ### 2026-11-30
 
+- **task 的第五種狀態：⏸ 等待中，用在只等別人的 task**（Task 190）：
+  [task-rules.md](rules/task-rules.md) 與中文版加了狀態「等待中」，圖示 ⏸：工作停下來，要等別人或別的東西（例如某人的回覆、硬體、別的版本），而這個 task 自己沒有能做的事時才用；還有能做的事就是進行中。
+  Status 項寫成 `等待中——等 <who>：<what>`，例如 `等待中——等 PM：新版韌體何時支援這個功能`。
+  摘要表的表 1 不列 ⏸ 的 task，表 2 列 ⬜、🔄 與 ⏸ 的 task；父 task 有一個未完成的 sub task 是進行中時是進行中，未完成的 sub task 全是等待中、自己也沒有能做的事時才是等待中。
+  `4. 要做的` 裡在等別人的 step 也可以用 ⏸。
+  [check_tasks.py](scripts/check_tasks.py)：規則 8 認得「等待中 ⏸」；規則 9 要求圖例寫出五種圖示，少了 `⏸ 等待中` 就 FAIL；規則 18 把 ⏸ 列進表 2、不列進表 1；規則 26 要求等待中的 Status 項是 `等 <who>：<what>`；規則 30 也檢查等待中的 task 有沒有白話說明。
+  [check_tasks.md](scripts/check_tasks.md) 與中文版、[Task-tmp.md](templates/Task-tmp.md)、`templates/forge/task-summary-tmp.md` 的圖例，以及 clean-checkpoints 的 open task（⏸ 的 task 的 checkpoint 也保留）一起改了。
+  Forge 要做的：
+  - 把摘要表 `## 4. 圖例` 的圖例改成 `Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。`；沒改之前，check_tasks 的規則 9 報 FAIL，hook 的規則 10 也會擋下改到 task 的 commit。
+  - 摘要表開頭說明表 2 的那一句若寫了「（⬜ 與 🔄）」，改成「（⬜、🔄 與 ⏸）」。
+  - 找出只在等別人的 task，把 Status 改成 `等待中——等 <who>：<what>`，表 3 與表 2 的圖示改成 ⏸，並從表 1 拿掉；它的父 task 照上面的規則改。
+    例如一個 Forge 有 4 個 task 在等一位同事回覆：新版韌體何時支援一個功能。
+  - 記錄 task-rules.md 或 check_tasks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
 - **每個未完成的 task 都有白話說明**（Task 188）：
   [task-rules.md](rules/task-rules.md) 與中文版的 `1. 背景` 一節加一條：`1. 背景` 的最後一節是 `### 白話說明`，寫給不懂這個領域的讀者，最後一行以 `一句話：` 開頭；開 task 時寫，`2. 結論` 改變時也改它。
   [Task-tmp.md](templates/Task-tmp.md) 的 `1. 背景` 多了這一節與 `{PLAIN_EXPLANATION}`、`{ONE_SENTENCE}`，所以 `new_task.py` 開的 task 沒填時，check_tasks 的規則 25 報 FAIL。
@@ -16,6 +30,14 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   - 跑 `check_tasks.py`，規則 30 列出的每個 task，在 `1. 背景` 的最後補上 `### 白話說明`；補完之前，hook 的規則 10 會擋下改到 task 的 commit。
   - 原本有白話說明規則的 Forge：拿掉 `AGENTS.shared.md` 的「Tasks of This Agency」裡白話說明那一條，現在由 task-rules.md 規定；已有的 21 個白話說明不必改，其中 9 個是未完成的 task，規則 30 都通過；還要補 8 個（Task 7、8、25、29、31、33、36、37）。
   - 記錄 task-rules.md 或 check_tasks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **hook 的規則 1 讀 `tasksDir`：task 在 vault 的 Forge 也能用 `task N: ` commit**（Task 189）：
+  [hooks.py](hooks/hooks.py) 的規則 1 不再把 task 檔寫死成 `tasks/Task N.md`，改讀 `config.yaml` 的 `tasksDir`。
+  `tasksDir` 在 repository 裡時，照舊要求 task 檔在 index 裡；在 repository 外時，例如在 Obsidian vault 裡，只要求 `<tasksDir>/Task N.md` 存在，FAIL 的訊息是 `<path> does not exist`。
+  [hooks.md](hooks/hooks.md) 與中文版寫了這個例外；`test_hooks.py` 多 2 個 case。
+  Forge 要做的：
+  - 不用做事；`tasksDir` 在 vault 的 Forge 現在可以用 `task N: ` commit，不再被規則 1 擋下。
+  - 記錄 hooks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
 
 ### 2026-11-29
 

@@ -79,7 +79,7 @@ def head_match(lines: list[str], label: str, pat: re.Pattern) -> str | None:
     m = pat.match(v) if v else None
     return m.group(1) if m else None
 FILE_DEP_RE = re.compile(rf'\[\[Task ({ID})\]\]')
-ROW_DEP_RE = re.compile(rf'^\[\[Task ({ID})\]\] (⬜|🔄|✅|⊘)$')
+ROW_DEP_RE = re.compile(rf'^\[\[Task ({ID})\]\] (⬜|🔄|⏸|✅|⊘)$')
 WIKI_RE = re.compile(r'!?\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]')
 DAY_RE = re.compile(r'^### (\d{4}-\d{2}-\d{2})\s*$')
 LOG_RE = re.compile(r'^## \d+\. 日誌\s*$')
@@ -88,9 +88,12 @@ RELATED = '**Related**：'
 RELATED_HEADER = '| Task | Reason |'
 MD_LINK_RE = re.compile(r'\]\(([^)\s]+)\)')
 OBSIDIAN_RE = re.compile(r'\]\((obsidian://(?:[^()\n]|\([^()\n]*\))*)\)')
-ICONS = {'尚未開始': '⬜', '進行中': '🔄', '完成': '✅', '取消': '⊘'}
+ICONS = {'尚未開始': '⬜', '進行中': '🔄', '等待中': '⏸', '完成': '✅', '取消': '⊘'}
+OPEN = ('尚未開始', '進行中', '等待中')   # the statuses of a task that is not complete
+WAIT_RE = re.compile(r'^等 ?[^：\s][^：]*：\s*\S')   # 等待中——等 <who>：<what> (rule 26)
 PLAIN = '白話說明'   # the last section of 1. 背景 in a task that is not complete (rule 30)
 LEGEND = 'Status：⬜ 尚未開始'
+LEGEND_ITEMS = [f'{icon} {word}' for word, icon in ICONS.items()]   # each one is in the legend (rule 9)
 GAP_PREFIX = '空號：'
 GAP_ITEM_RE = re.compile(r'^[1-9]\d*(?:\.[1-9]\d*)?$')
 
@@ -569,12 +572,16 @@ def main() -> None:
     rep.check(5, not titles, "each row's Title is its file's title", titles)
     rep.check(6, not missing, 'each file has a Status line and a Raised line with a date, and a Status list has one item', missing)
     rep.check(7, not dates, "each row's Raised is its file's", dates)
-    rep.check(8, not icons, "each row's icon is its Status line's word: 尚未開始 ⬜, 進行中 🔄, 完成 ✅, 取消 ⊘", icons)
+    rep.check(8, not icons, "each row's icon is its Status line's word: 尚未開始 ⬜, 進行中 🔄, 等待中 ⏸, 完成 ✅, 取消 ⊘", icons)
 
     # 9. legend, below the heading of its section when the summary has its sections
     rest = [l for l in lines[after:] if l.strip()]
     tail = rest[1] if rest[:1] == [SECTIONS[3]] and len(rest) > 1 else (rest[0] if rest else '')
-    rep.check(9, tail.startswith(LEGEND), 'the legend of the icons follows the table', [f'found: {tail[:60]}'])
+    if not tail.startswith(LEGEND):
+        legend = [f'found: {tail[:60]}']
+    else:
+        legend = [f'the legend has no "{x}": add it' for x in LEGEND_ITEMS if x not in tail]
+    rep.check(9, not legend, 'the legend of the icons follows the table, and gives each icon: ' + '　'.join(LEGEND_ITEMS), legend)
 
     # 10. references
     broken = []
@@ -778,7 +785,7 @@ def main() -> None:
             return (0, False)
         root = str(parts(lk.group(2))[0])
         return (cls.get(root, 0), icon_of.get(root) in ('✅', '⊘'))
-    compare(2, got2, sorted(open_rows(rows, linked, ('⬜', '🔄'), done), key=key))
+    compare(2, got2, sorted(open_rows(rows, linked, ('⬜', '🔄', '⏸'), done), key=key))
     since = (date.today() - timedelta(days=1)).isoformat()
     stale = []
     for i in sorted(done, key=parts):
@@ -790,7 +797,7 @@ def main() -> None:
         for x in stale:
             print(f'         {x}')
         late_rows[0] = len(stale)
-    rep.check(18, not off, "table 1 (🔄) and table 2 (⬜, 🔄) come above table 3 - table 1 after its name line, table 2 as a set "
+    rep.check(18, not off, "table 1 (🔄) and table 2 (⬜, 🔄, ⏸) come above table 3 - table 1 after its name line, table 2 as a set "
               'of subtables, each after its "**表 2.N：<title>**" line, numbered from 2.1 - and list table 3\'s rows of their icons, '
               'the task above each sub task, by subtable and then in order, cell for cell, the tree lines counted again', off)
 
@@ -902,7 +909,7 @@ def main() -> None:
                 continue
             if not fenced and BOX_RE.match(l):
                 boxes.append(f'Task {n}: line {i} starts its list item with a check box: {l.strip()[:60]}')
-    rep.check(22, not boxes, 'no list item of a task file starts with [ ] or [x]: it starts with ⬜, 🔄, ✅ or ⊘', boxes)
+    rep.check(22, not boxes, 'no list item of a task file starts with [ ] or [x]: it starts with ⬜, 🔄, ⏸, ✅ or ⊘', boxes)
 
     planned = [n for n in order if '## 3. 規劃' in files[n]]
 
@@ -940,7 +947,9 @@ def main() -> None:
         v = head_value(files[n], 'Status')
         if v and re.match(r'^[^—]+——\s*$', v):
             bare.append(f'Task {n}: the Status item is "{v}": write the state of the work after ——')
-    rep.check(26, not bare, 'each Status item gives the state of the work after ——', bare)
+        elif v and v.startswith('等待中——') and not WAIT_RE.match(v[len('等待中——'):]):
+            bare.append(f'Task {n}: the Status item is "{v[:50]}": write "等待中——等 <who>：<what>"')
+    rep.check(26, not bare, 'each Status item gives the state of the work after ——; 等待中 gives "等 <who>：<what>"', bare)
 
     # 27. no date stamp in 3. 規劃, and no date in the heading of a topic
     stamps = []
@@ -993,7 +1002,7 @@ def main() -> None:
     # 30. an open task ends 1. 背景 with ### 白話說明, whose last line starts with 一句話：
     plain = []
     for n in order:
-        if head_match(files[n], 'Status', STATUS_VAL_RE) not in ('尚未開始', '進行中'):
+        if head_match(files[n], 'Status', STATUS_VAL_RE) not in OPEN:
             continue
         body = files[n]
         start = next((i for i, l in enumerate(body) if l.strip() == '## 1. 背景'), None)
@@ -1009,7 +1018,7 @@ def main() -> None:
             plain.append(f'Task {n}: line {subs[-1] + 1} - "### {PLAIN}" is empty: write the explanation')
         elif not re.sub(r'^(?:- |\*\*)+', '', text[-1][1]).startswith('一句話'):
             plain.append(f'Task {n}: line {text[-1][0]} - the last line of "### {PLAIN}" does not start with 一句話：: add the summary in one sentence')
-    rep.check(30, not plain, f'each task that is 尚未開始 or 進行中 ends 1. 背景 with "### {PLAIN}", whose last line starts with 一句話：', plain)
+    rep.check(30, not plain, f'each task that is 尚未開始, 進行中 or 等待中 ends 1. 背景 with "### {PLAIN}", whose last line starts with 一句話：', plain)
 
     print(f'\nverdict: {"PASS" if not rep.failed else "FAIL"} - {rep.passed} passed, {rep.failed} failed'
           + (f', {late_rows[0]} warning(s)' if late_rows[0] else ''))

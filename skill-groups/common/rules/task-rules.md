@@ -87,10 +87,11 @@ Work that you must do again each time that a condition occurs is a chore, not a 
 ## The Summary Table
 
 - **The summary file has three tables.**
-  Table 1 gives the tasks that have 🔄, table 2 the tasks that have ⬜ or 🔄, and table 3 all the tasks.
+  Table 1 gives the tasks that have 🔄, table 2 the tasks that have ⬜, 🔄 or ⏸, and table 3 all the tasks.
+  Table 1 does not give a task that has ⏸, because nobody does work on it now.
   Rules 2, 8, 9, 12, 14, 18 and 20 of [check_tasks.md](../scripts/check_tasks.md) give the sections, the columns and the bold lines.
   They also give the sequence of the rows, the icons and the tree line of each sub task.
-- **The status icons are ⬜ for 尚未開始, 🔄 for 進行中, ✅ for 完成, and ⊘ for 取消.**
+- **The status icons are ⬜ for 尚未開始, 🔄 for 進行中, ⏸ for 等待中, ✅ for 完成, and ⊘ for 取消.**
 - **Table 2 puts the tasks into groups, with one subtable for each group.**
   A sub task is in the subtable of its task.
 - **When you add a row to table 2, examine all the subtables again.**
@@ -113,6 +114,17 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Keep the file of the task and its row in the table.
   Examine each task that has a link to it in its Depends on item.
   If you cannot do that task now, change its Depends on item.
+- **Use 等待中 when the work stops until a different person or a different thing does an action, and you can do no work on the task.**
+  For example, the task waits for an answer from a person, for hardware, or for a version of a different software.
+  If you can do work on the task, its status is 進行中, not 等待中.
+  In the Status item, write `等待中——等 <who>：<what>`, for example `等待中——等 PM：新版韌體何時支援這個功能`.
+  Rule 26 of check_tasks.md examines this format.
+  When the wait stops, change the status to 進行中.
+- **The status of a task agrees with its sub tasks that are not complete.**
+  If one of these sub tasks is 進行中, the task is 進行中.
+  If all of these sub tasks are 等待中, and you can do no work on the task, the task is 等待中.
+  Then its Status item gives each person or thing that the sub tasks wait for.
+  The script does not examine this rule.
 
 ## The Task File
 
@@ -165,7 +177,7 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Explain each term the first time that it occurs, for example `BMC（主機板上管開關機、監控的小電腦）`.
   The last line starts with `一句話：` and gives the summary in one sentence.
   Write the section when you make the task, and change it each time that `2. 結論` changes.
-  Rule 30 of check_tasks.md finds a task with the status 尚未開始 or 進行中 that does not have the section.
+  Rule 30 of check_tasks.md finds a task with the status 尚未開始, 進行中 or 等待中 that does not have the section.
 
 ### `2. 結論`
 
@@ -195,6 +207,7 @@ Work that you must do again each time that a condition occurs is a chore, not a 
 
 - **In `4. 要做的`, write each item as `- ⬜ Step N - <work>`, with the steps in their sequence.**
   When you start a step and do not complete it, change ⬜ to 🔄.
+  When a step waits for a different person or a different thing, change the icon to ⏸, and write what it waits for after the step.
   When a step is complete, change the icon to ✅.
   When the user cancels a step, change the icon to ⊘, and write the reason after the step.
   Use these icons, not `[ ]` or `[x]`, as rule 22 of check_tasks.md tells.

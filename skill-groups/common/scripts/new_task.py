@@ -113,7 +113,7 @@ def main(argv=None):
         today = date.today().isoformat()
         text = TEMPLATE.read_text(encoding='utf-8')
         text = text.replace('{N}', name).replace('{TITLE}', title).replace('{YYYY-MM-DD}', today)
-        text = text.replace('{尚未開始|進行中|完成|取消}', '尚未開始')
+        text = text.replace('{尚未開始|進行中|等待中|完成|取消}', '尚未開始')
         if a.why:
             text = text.replace('{WHY_RAISED}', a.why.strip())
         if a.dry_run:

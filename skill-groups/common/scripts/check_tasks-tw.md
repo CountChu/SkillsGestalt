@@ -123,7 +123,7 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 ## 8. Each Row Has the Icon of Its Status
 
 - **規則**：每列的 Status 格，是 Status 項那個字的 icon。
-  字與 icon 是：尚未開始 ⬜、進行中 🔄、完成 ✅、取消 ⊘。
+  字與 icon 是：尚未開始 ⬜、進行中 🔄、等待中 ⏸、完成 ✅、取消 ⊘。
 - **原因**：表 1 與表 2 用 icon 找出還沒完成的 task。
 - **例外**：無。
 - **結果**：FAIL。
@@ -135,12 +135,14 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 
 - **規則**：表 3 之後第一個不是空的行，開頭是 `Status：⬜ 尚未開始`。
   那一行是標題 `## 4. 圖例` 時，標題的下一行以圖例開頭。
+  圖例寫出每個 icon 與它的字：`⬜ 尚未開始`、`🔄 進行中`、`⏸ 等待中`、`✅ 完成` 與 `⊘ 取消`。
 - **原因**：圖例說明每個 icon 是什麼。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`## 4. 圖例`，下面是 `Status：⬜ 尚未開始　🔄 進行中　✅ 完成　⊘ 取消。`。
+- **對**：`## 4. 圖例`，下面是 `Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。`。
 - **錯**：`## 4. 圖例`，下面在圖例之前先有 `空號：2。`。
 - **訊息**：`[FAIL] rule 9: …`，下面是 `found: 空號：2。`。
+  圖例沒有 `⏸ 等待中` 時，那一行是 `the legend has no "⏸ 等待中": add it`。
 
 ## 10. Each Link Finds a File
 
@@ -254,8 +256,9 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 
 - **規則**：表 1、表 2 與表 3 照這個順序。
   - 表 1 在它的粗體行 `**表 1：正在進行的 task**` 之後，列出表 3 裡是 🔄 的列。
+    它不列是 ⏸ 的列。
   - 表 2 是一組 subtable，每個在它的粗體行 `**表 2.N：<title>**` 之後，編號是 2.1、2.2 等。
-    它列出表 3 裡是 ⬜ 或 🔄 的列。
+    它列出表 3 裡是 ⬜、🔄 或 ⏸ 的列。
     每個 subtable 有一列以上。
   - 表 1 或表 2 的一列，是表 3 那一列去掉 Raised 格。
     列照表 3 的順序，表 2 先按 subtable 分。
@@ -316,7 +319,7 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 ## 22. No List Item Starts with a Check Box
 
 - **規則**：task 檔的 list item 不以 `[ ]` 或 `[x]` 開頭。
-  用 ⬜、🔄、✅ 或 ⊘ 開頭。
+  用 ⬜、🔄、⏸、✅ 或 ⊘ 開頭。
 - **原因**：Obsidian 把這種項目顯示成 check box，完成的項目還會畫上一條刪除線。
 - **例外**：script 不檢查 fenced block。
   它允許 inline code 裡，或項目開頭之後的 `[ ]` 或 `[x]`。
@@ -368,12 +371,15 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 ## 26. The Status Item Gives the State of the Work
 
 - **規則**：在狀態的字與 `——` 之後，Status 項寫出工作的進度。
+  狀態是等待中時，工作的進度是 `等 <who>：<what>`：task 在等的人或東西，以及在等的動作。
 - **原因**：工作的進度告訴別的 session 從哪裡接著做。
+  在等的 task 要說出該問誰、問什麼。
 - **例外**：無。
 - **結果**：FAIL。
 - **對**：`- 進行中——Step 1 完成。`。
 - **錯**：`- 進行中——`。
 - **訊息**：`[FAIL] rule 26: …`，下面是 `Task 2: the Status item is "進行中——": write the state of the work after ——`。
+  對 `- 等待中——PM 還沒回。`，那一行是 `Task 2: the Status item is "等待中——PM 還沒回。": write "等待中——等 <who>：<what>"`。
 
 ## 27. A Date Is Only in the Heading of a Day Section
 
@@ -418,7 +424,7 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 
 ## 30. An Open Task Ends 1. 背景 with Its Plain Explanation
 
-- **規則**：狀態是尚未開始或進行中的 task，`1. 背景` 的最後一節是 `### 白話說明`。
+- **規則**：狀態是尚未開始、進行中或等待中的 task，`1. 背景` 的最後一節是 `### 白話說明`。
   這一節有文字，最後一行以 `一句話：` 開頭。
   script 不分 `一句話：`、`- 一句話：` 與 `**一句話**：`。
 - **原因**：這樣，不懂這個領域的讀者也看得懂 task 在做什麼、做到哪裡，如 task-rules.md 所說。
