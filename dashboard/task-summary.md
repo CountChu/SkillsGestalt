@@ -12,6 +12,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | 🔄 | — |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
 | [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
@@ -43,6 +44,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | 🔄 | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
 | [[Task 162]] | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
 | └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ⬜ | [[Task 162]] ✅ |
@@ -51,6 +53,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
 | [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
 | [[Task 181]] | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 179]] | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
@@ -82,6 +85,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
+| [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | 🔄 | — |
 | [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |
 | [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
 | [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ⬜ | — |

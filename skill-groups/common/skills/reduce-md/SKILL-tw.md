@@ -223,6 +223,8 @@ run step 3
   - 一行定義了一個粗體 term，而 **target file** 的另一行還在用它時，給這一行 `keep-rule`：刪了它，那個 term 就沒有定義。
   - 把 **marks file** 寫成 `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}` 的 JSON 清單。
     不要修改其他檔案。
+  - 每一個 note 都用繁體中文寫，因為使用者在 **review page** 上讀它。
+    路徑、**mark**、程式碼與 [tw-keep-english.md]({skillGroups.common}/references/tw-keep-english.md) 的每一個 term 保留英文。
 
 - 每個子 agent 停止時，確認它的 **marks file** 存在。
   對沒有 **marks file** 的 part，再啟動一次它的子 agent。

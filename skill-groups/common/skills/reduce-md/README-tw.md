@@ -148,6 +148,7 @@ flowchart TB
   由程式每次以同樣的方式找出行、項目與分段，所以 Step 2 的各個 subagent 標記的是同一批行，兩段之間也不會漏掉任何一行。
 - Step 2 - Mark the Lines
   標記是一種需要整份檔案與它所指名之檔案的判斷，而分段讓多個 subagent 能同時進行。
+  note 用繁體中文寫，因為使用者在 review page 上讀它。
 - Step 3 - Review the Marks
   由使用者決定刪掉什麼，而一個可以勾選的頁面能呈現數百行的標記，這是對話做不到的。
   各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：互以對方為出處的兩行，以及勾選它的 item 就會被刪掉的 fix-conflict 行。

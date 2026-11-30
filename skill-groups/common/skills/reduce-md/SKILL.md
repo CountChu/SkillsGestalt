@@ -219,6 +219,8 @@ run step 3
   - Give `keep-rule` to a line that defines a bold term that a different line of the **target file** still uses: a cut takes the definition from that term.
   - Write the **marks file** as a JSON list of `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}`.
     Change no other file.
+  - Write each note in Traditional Chinese, because the user reads it on the **review page**.
+    Keep a path, a **mark**, code and each term of [tw-keep-english.md]({skillGroups.common}/references/tw-keep-english.md) in English.
 
 - When each subagent stops, make sure that its **marks file** is there.
   For a part without a **marks file**, start its subagent again.

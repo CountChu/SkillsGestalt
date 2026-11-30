@@ -148,6 +148,7 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
   A program finds the lines, the items and the parts the same way each time, so the subagents of Step 2 mark the same lines and no line is left out between two parts.
 - Step 2 - Mark the Lines
   A mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
+  The notes are in Traditional Chinese, because the user reads them on the review page.
 - Step 3 - Review the Marks
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
   The subagents mark the parts apart, so a program finds what no single part shows: two lines that each give the other as the source, and a fix-conflict line that a tick on its item would delete.

@@ -39,6 +39,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `m1` 做：拿進 `countdell` 發佈的 `d5cee9d`，變動 12 個檔，有 [[Task 185]]「hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出」；`incoming` 的掃描是 `nothing found`。
+  舊的 `m1` 存成 tag `archive/m1-261130-pull`；本機 `main` 從 `0e74642` 移到 `d5cee9d`。
+  `0e74642` 發佈時 `m1` 沒有重新開始，所以先補一個重新開始的 commit `bd4d701`，把不公開的路徑放回，再把它與之後的 11 個 commit rebase 上去。
+  工作區 `imp-home/config.yaml` 有 11/26 起的本機修改，經使用者同意以 `--autostash` 暫存再放回。
+- 衝突：本機原本的 Task 185（reduce template）與 `countdell` 的 [[Task 185]] 同號；照使用者的決定，`countdell` 的取代本機的。
+  本機的 reduce template 從第一個 commit 起就寫成 [[Task 186]]，統一換行寫成 [[Task 187]]；摘要表三張表的列照它改，185 不再列在空號，拿掉說明 185 改號的那一句。
+- `gen_config.py` 沒有改變；`check_tasks.py` 與 `check_chores.py` 是 PASS；`git diff main m1` 有 `external/`、`skill-groups/external/` 與 `skill-groups/archived/`。
+
 - 在 `countdell` 做：拿進 `m1` 發佈的 `d172df6`、`1789fbb` 與 `0e74642`，變動 650 個檔，作者與 committer 是 CountChu。
   `incoming` 有 4 筆 `[FIND]`，都是 hook 規則 2 的錯例 `noreply@anthropic.com`；新版 `publish_snapshot.py` 跳過 no-reply 地址，經使用者同意當誤報。
   舊的 `countdell`（`00bb1c1`）存成 tag `archive/countdell-261130-pull`；本機 `main` 從 `09705e3` 移到 `0e74642`；5 個 commit rebase 上去，最後是 `9b75000`。
@@ -138,6 +146,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `check` 與 `publish` 的掃描都是 `nothing found`；訊息有五段英文摘要，沒有 `Co-Authored-By`。
   `m1` 跟著從 `1789fbb` 重新開始（`f9320e0`），舊的在 tag `archive/m1-261130`。
   GitHub 上確認：`main` 有 24 個 commit，最新的是 `1789fbb`，tree 是本機做出的 `d800572`，664 個檔裡沒有排除的路徑。
+- 同一天第二次發佈：`incoming` 又印出 `nothing to pull`。
+- 以 `m1` 的 `9791307` 做出快照 `0e74642`，接在 `1789fbb` 之後，推到 `main`；變動 28 個檔，新增 1、修改 27，12 個 commit。
+  主要是 reduce-md 的兩次試跑：check-md-deps 的 `SKILL.md` 204 → 169 行，imp-app 的 966 → 674 行，以及試跑找到的缺口（[[Task 182]]）；另有 [[Task 181]] 結案與 [[Task 144]] 併入 [[Task 55]]。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，沒有 `Co-Authored-By`。
+  `publish` 時另一個 session 已在 `m1` 加了 `2266497`（[[Task 185]]），所以 `m1` 不重新開始，留著原本的歷史，到下次發佈再重新開始。
+  GitHub 上確認：`main` 有 25 個 commit，最新的是 `0e74642`，766 個檔裡沒有排除的路徑。
 
 #### 2026-11-20
 
