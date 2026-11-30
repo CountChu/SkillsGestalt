@@ -16,26 +16,16 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  For this skill it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
 
-The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
 - **target** — the directory the prompt names on its second line, e.g. `artifacts/bios-home`, relative to the workspace root.
@@ -83,12 +73,8 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
 Every path below is a constant of the skill; everything about the hub being worked on is read from the **target** the prompt names.
 
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **seed** — `{skillGroups.common}\skills\imp-home\server\` and `{skillGroups.common}\skills\imp-home\references\`.
 - **seed documents** — [Home-RSDC.md]({skillGroups.common}/skills/imp-home/references/Home-RSDC.md), `Home-RSDC-tw.md`, [Wireframe.md]({skillGroups.common}/skills/imp-home/references/Wireframe.md) and `Wireframe-tw.md`.
 - **seed model** — `{skillGroups.common}\skills\imp-home\references\c4\workspace.dsl` and `views\` beside it.
@@ -98,16 +84,11 @@ The inputs and tools, which the run reads or runs:
 - **Gate** — `{skillGroups.common}\skills\imp-home\scripts\gate.py`.
 - **skill config** — `{skillGroups.common}\skills\imp-home\config.yaml`.
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **configs of other skills** — the config of each skill under the roots of `skillGroups`, which **setup** searches for a claim on the **target**.
 - **Node** — `node`, on `PATH`, which starts the hub.
 - **server origin** — `http://127.0.0.1:{port}`, where the port is the **app config**'s `port`.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\imp-home\{yymmdd}.{N}\`: the step files, the probes, Step 3's throwaway copy of the **target** at `target-copy\` in it, the hub copy of `test_hub.js` at `test-hub\` in it, and the exports of the **target model** that the **RSDC Checker** saves in `c4-check\` in it.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\imp-home\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -172,7 +153,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
   A `run step 0` starts a new run.
   Each other `run step N` continues the last run of the skill: it uses the Run Number, the Working Dir and the run record of that run, and reads the output of each previous step from its step file.
   If the prompt also names a **target** or a **command**, they must be the same as in the `step_0.yaml` of the last run: rule 5 of `gate.md`.
-  Do not run a subsequent step.
   It is distinct from the **run** command — only `run step` followed by a number is the selector, and a prompt may carry both.
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
 - The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.

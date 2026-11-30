@@ -4,23 +4,17 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-30`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-30`  `0a599cb8b96c`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-30`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `68b1183c10fb`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `25ddbe2ce01e`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [c4/SKILL.md](../c4/SKILL.md)  `2026-11-30`  `ec84e3cb2c6f`
 > [gen-rsdc-app/SKILL.md](../gen-rsdc-app/SKILL.md)  `2026-11-30`  `0c02d3b189b6`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-30`  `0ec31c6eeea5`
 > [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-30`  `ff9f1b920853`
 > [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-30`  `95af3501355c`
 
-這份 README.md 說明 imp-app skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行時，都會讀取整份 SKILL.md。
-因此，執行時不需要的部分都放在這份 README.md。
-SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
-
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
-skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`imp-app/` 指 `skill-groups/common/skills/imp-app/`，`common/` 指 `skill-groups/common/`。
 `{appDir}/` 指 prompt 指名的 app dir，`work/` 指這次執行的 Working Dir，`wiki/` 指 `{llmWikiDir}/`，也就是 `config.yaml` 給出的 LLM wiki。
@@ -32,7 +26,6 @@ imp-app skill 依使用者的文字做出一個本機的 web app，並以七個�
 指令的順序只往一個方向走，由 app dir 裡的 `.imp-app.json` 檔記錄。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
-表中也寫出每個 step 的工作，以及它讀與寫的資料：
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -56,23 +49,15 @@ imp-app skill 依使用者的文字做出一個本機的 web app，並以七個�
 - `assets/Wireframe-tmp.md` —— wireframe template
 - `assets/config.yaml` —— target 的清單
 
-「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
-
 # When the Skill Runs
 
 ## Dataflow
 
-本節說明一次執行如何把它的 prompt 變成它的輸出。
-它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
-SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
-因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
 讀取後續 step 所寫資料的 step，也一樣看得出來。
 
 每個 step 的名稱都和它的標題相同，連編號一起。
 因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
-圖中只畫出 step 在執行時讀寫的資料。
-step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -211,10 +196,8 @@ flowchart TB
   圓角方框是 step。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與回答，並閱讀 prompt log 與 app documents。
 - 實線箭頭沿著資料移動的方向搬移資料。
-  雙頭箭頭是某個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-  只決定某個 step 如何運作的資料，箭頭是黑色，即使那個 step 會寫 record。
   例如 `config.yaml`、其他 skill 的 config、`step_0.yaml` 交給 Step 2 的路徑，以及只決定 Step 3 怎麼做的回答。
 - command 決定這次執行怎麼走：Step 0 每次都執行，之後只執行其他 step 中的一個。
   Step 1 在 vibe 時執行，Step 2 在 reverse，Step 3 在 update，Step 4 在 test，Step 5 在 start，Step 6 在 deploy，Step 7 在 doc。
@@ -227,8 +210,6 @@ flowchart TB
   Step 2 只在使用者同意時，經 gen-rsdc-app 的 chinese skill 寫它，並婉拒 chinese skill 為 wireframe pair 提議的 commit；Step 7 婉拒 chinese skill 提議的 commit。
 
 ## Step Purposes
-
-每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   它確定這次執行要處理哪一個 app dir、適用哪一個 command，以及 lifecycle 是否允許，因為閘門必須在執行寫入任何東西之前擋下它：之後就沒有東西可以拒絕了。
@@ -249,7 +230,6 @@ flowchart TB
 
 ## Files Each Step Uses
 
-這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 0、1、3、4、6 與 7 執行 script，Step 2 與 5 不執行**，因為檢查 lifecycle、target 與 platform、取得一次執行的 Run Number、拿程式碼比對它的 hash、找出並執行測試，以及把一棵目錄樹複製到審閱過的目的地都是確定的，而從散文寫出 app、從原始碼推導設計、把程式碼改成一行需求、把改動寫進文件，以及以使用者的方式閱讀頁面都是判斷；被要求寫 app 或推導設計的程式只能宣稱它做了，Step 2 把 design pair 交給 gen-rsdc-app，Step 5 則是一道指令與一個請求，包成程式只會把它們藏起來。
 `lifecycle.py` 把一個 step 的指令記進 lifecycle record，`save_step.py` 存每個 step file。
 這兩個 script 保存記錄，不做 step 的工作。
@@ -431,8 +411,6 @@ outputs already written
 
 # Tracked Dependencies
 
-header quote 列出一個檔案所依賴的檔案。
-`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
 為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的檔案。
 
 ```
@@ -451,5 +429,5 @@ imp-app/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/asd-ste/references/ste-rules.md
 ```
 
-如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
-讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md 與這份 README.md 跟那個改動一致。
+然後以 `depends_on.py record` 重新記錄那個檔案。

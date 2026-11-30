@@ -28,6 +28,8 @@ description: {SKILL_DESCRIPTION}
 
 # CONFIGURATION
 
+- **{TOOL_1}** — `{TOOL_1_PATH}`.
+
 - **Working Dir** — the Temp Dir, `temp\{SKILL_NAME}\{yymmdd}.{N}\`.
 - **Working Dir** — the Checkpoint Dir, `checkpoints\{SKILL_NAME}\{yymmdd}.{N}\`.
 
@@ -127,6 +129,8 @@ run step 0
 
 - Run the script `{SCRIPT_PATH_1}` with the `{STEP_1_ARG_1}` and `--run` arguments.
   - Example: `{python} {skillGroups.{SKILL_GROUP}}/skills/{SKILL_NAME}/scripts/{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} --run {yymmdd}.{N}`
+
+- The script saves its results as `{STEP_1_OUTPUT}` in the Working Dir.
 
 - Save `step_1.yaml`, with: {STEP_1_CHECKPOINT_FIELDS}.
 

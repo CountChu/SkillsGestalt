@@ -5,20 +5,14 @@
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
 
-This README.md tells about the parts of the imp-home skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
-
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `imp-home/` is `skill-groups/common/skills/imp-home/`, and `common/` is `skill-groups/common/`.
 `{target}/` is the target directory that the prompt names, and `report/` is `{reportDir}/`, the report directory that `config.yaml` gives.
@@ -30,7 +24,6 @@ A hub is a Node server that shows one page with one button for each link in its 
 Use it to make the target, or to write, change, test or run the hub.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -50,23 +43,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 - `references/Wireframe.md` — the wireframe of the page, with its twin
 - `server/` — the code of the hub that gen copies into the target
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -167,10 +152,8 @@ How to read the diagram:
   A double-edged box is a step that runs a program of an RSDC system: Step 3 and Step 4 run the hub, and the Read/Write Table of `docs/Home-RSDC.md` in the target gives the data that it reads and writes.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the answers, and reads the MD report and the server origin.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the configs of other skills, which Step 0 searches for a claim on the target, the target code and the target documents, which Step 0 only checks are there, and the target documents that Step 4 compares the page with.
   The inputs that Step 0 gets when it parses the prompt, and the phase, the seed entry, the link list and the mounts that it reads, have a blue arrow, because Step 0 writes them into its step file.
 - The command routes the run: Step 0 runs each time, and then only one of the other steps runs.
@@ -182,8 +165,6 @@ How to read the diagram:
   After the first update, Step 0 refuses setup and gen, thus Step 1 and Step 2 do not write again over what Step 3 changed.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It settles which target the run works on, which command applies, and whether the lifecycle permits it, because the gate must stop a run before it writes anything: afterwards, there is nothing to refuse.
@@ -198,7 +179,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 0 runs the Gate, Step 1 runs a script, Step 3 runs two — one to compare the target documents with the target model, and one only to prove a change again on a throwaway copy — Step 2 runs only the Gate again at its end, as each command does, and Step 4 is half of each**, because to examine the lifecycle and the seed, to write a frame, to compare a design with a model, to start a server and to run a probe are deterministic, while to decide what a prompt asks for, to generate an app from a design, to change a design and the code that it governs, and to read a page as a reader reads it are judgement, and a program asked to generate the app can only say that it did.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -328,8 +308,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -346,5 +324,5 @@ imp-home/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/scripts/check_rsdc.py
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

@@ -5,20 +5,14 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 > [locate.py](../../scripts/locate.py)  `2026-11-29`  `191df5c83719`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
-
-This README.md tells about the parts of the gen-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `gen-skill/` is `skill-groups/common/skills/gen-skill/`, and `common/` is `skill-groups/common/`.
 `<skill>/` is the new skill directory a run creates, `{skillGroups[<group>]}/skills/<skill-name>/`.
@@ -30,7 +24,6 @@ Use it when a workflow in the conversation must become a skill.
 It writes the SKILL.md, a stub for each script or reference, the README.md and, on the user's yes, their twins.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -43,23 +36,15 @@ The table also gives the task of each step, and the data that it reads and write
 | Step 6 - Create the TW twins | has the chinese skill write the twins, on the user's yes | SKILL.md, README.md | SKILL-tw.md, README-tw.md |
 | Step 7 - Make sure an agent finds the new skill | makes sure that locate.py finds the new skill, and removes an STE mark that a copy left | config.yaml, the skills already written, SKILL.md, README.md, the TW twins | SKILL.md, README.md, the TW twins |
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -142,7 +127,6 @@ How to read the diagram:
   A rounded box is a step.
 - A hexagon is a role outside the skill: the user, who supplies the prompt, the conversation and the Answers, and reads the new `SKILL.md` and `README.md`.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   The new skill's name, description and steps, and the answers that shape its sections, become the content of `SKILL.md` and `README.md`, so their arrows are blue.
@@ -156,8 +140,6 @@ How to read the diagram:
   Step 7 reads `SKILL.md`, `README.md` and the TW twins last, and removes an STE mark that a copy left; it adds no content, so its arrows to `SKILL.md`, `README.md` and the TW twins are black.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   Settle the name, the description, the group and the steps of the new skill before any file is written — a skill written under a guessed name or group lands where nobody looks for it, or over a skill that already exists.
@@ -178,7 +160,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 5 and Step 7 run a script each — the Dependency Checker, to record the header quote, and the Locator, to find the new skill as an agent does; Steps 0 to 4 and Step 6 run none of their own**, because inferring the steps of a skill, writing them and their Purposes, and drawing their Dataflow are judgements about the skill being made, copying a template is a single file copy, and Step 6 hands its work to the chinese skill, which runs its own scripts.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -253,7 +234,6 @@ gen-skill/SKILL.md
  ├─⇄ common/templates/SKILL-tmp.md and SKILL-tmp-tw.md
  │     Step 3 names the template's placeholders and the sections it edits or removes:
  │     a placeholder or a section added, renamed or removed there changes Step 3 with it
- │     Step 3 quotes the template's notes to the writer that it removes: a note reworded there changes Step 3 with it
  │     a template in STE: MUST FOLLOW drops its STE header-quote lines and its header note from the copy
  ├─⇄ common/templates/README-tmp.md and README-tmp-tw.md
  │     Step 5 names the template's placeholders, its header quote lines and its sections
@@ -293,8 +273,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -311,5 +289,5 @@ gen-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

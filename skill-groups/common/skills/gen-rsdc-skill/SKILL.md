@@ -16,26 +16,16 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
 
-The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
 - **target skill** — the skill this run designs for, named on the prompt by its directory name or by the path of its `SKILL.md`.
@@ -88,11 +78,6 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **RSDC standard** — `{skillGroups.common}/references/RSDC-Standard.md`.
 - **STE rules** — `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`.
 - **RSDC template** — [RSDC-Skill-System-tmp.md](assets/RSDC-Skill-System-tmp.md) and its twin [RSDC-Skill-System-tmp-tw.md](assets/RSDC-Skill-System-tmp-tw.md), in `{skillGroups.common}/skills/gen-rsdc-skill/assets/`.
@@ -107,11 +92,7 @@ The inputs and tools, which the run reads or runs:
 - **shared report rules** — `{skillGroups.common}/rules/report-md-rules.md` and `{skillGroups.common}/rules/run-data-rules.md`.
 - **target scripts and data** — the scripts of the target skill and their data, which Step 4 reads whole.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`, holding one step file per step, and the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\` in Step 9, and what its STE check printed on the RSDC in `ste\`; a `run step N` uses the Working Dir of the run Step 0 finds for it.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\gen-rsdc-skill\{yymmdd}.{N}.yaml`, with the same Run Number as the Working Dir.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -170,10 +151,7 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Before the skill stops, show the paths of the MD report, the run record, the RSDC, the Skill Source and the Skill README.**
   Show only the paths, and do not show their contents.
   Write the paths as Markdown links that open with a click.
-  Do not write them as inline code or as plain text.
   - For the **MD report**, show the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md --md` prints.
-    The link opens the report in Obsidian, because the root of the workspace is an Obsidian vault.
-    If the script writes a warning, show the warning to the user.
     If the script exits 1, stop, and tell the user to make the root of the workspace an Obsidian vault.
     Step 8 of forge-setup.md in the `common` skill group tells how.
   - For the **run record**, use a link target that starts at the workspace.
@@ -270,7 +248,7 @@ run step 11
   - `mdReport`
   - `fingerprints`: the JSON of the **Gate**.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - `step_0.yaml` holds the latest invocation of its run: a `run step N` writes it again.
 
@@ -303,7 +281,7 @@ run step 11
   - `readmeTwin`: whether it exists.
   - `rsdcTwin`: whether it exists.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - `step_1.yaml` holds the latest invocation of its run, like `step_0.yaml`: a `run step N` writes it again.
 
@@ -333,7 +311,7 @@ run step 11
   - `pins`: for each file of the standard the template links, the fingerprint the template and its twin record, and the file's fingerprint now
   - `exitStatus`
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the three versions and each file's fingerprint, recorded and now, and whether they agree.
 
@@ -356,7 +334,7 @@ run step 11
   - `exitStatus`
   - `stepInventory`: each step's number and title, and the programs it runs, each marked as inside the target skill's directory or not.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the step inventory as a table with columns **Step**, **Title** and **Programs**, each program marked as inside the target skill's directory or not.
 
@@ -407,7 +385,7 @@ run step 11
   - `corrections`: the changes the user made before confirming.
   - `disagreements`
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 5 - Have c4 Draw the C4 Model
@@ -434,7 +412,7 @@ run step 11
   - `deployment`: where the deployment comes from.
   - `structurizr`: the URL of Structurizr local and the PID of its server, or that it did not open.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the C4 model path, the number of views, and the URL and the PID of Structurizr local.
 
@@ -476,7 +454,7 @@ run step 11
   - `removed`: each component removed, with its id and its `source`.
   - `exported`: true when the views were exported again.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the names as settled, the components removed, and whether the views were exported again.
 
@@ -529,7 +507,7 @@ run step 11
   - `templateRecorded`: the fingerprint and date recorded after the link to the RSDC template — absent when the user kept the existing RSDC.
   - `views`: the key of each view embedded, with its section — absent when the user kept the existing RSDC.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the RSDC path and its line count, whether it is new, rewritten or kept, and the template fingerprint recorded.
 
@@ -556,7 +534,7 @@ run step 11
   - `applied`: the items the user chose, and every contradiction.
   - `lines`
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display how many changes were made, and the new line count.
 
@@ -593,7 +571,7 @@ run step 11
   - `ste`: the verdict of the STE check.
   - `steLeft`: each word warning that stays in a line that this skill wrote, with its line and its cause.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the verdict line, each warning left with the reason it stays, and the STE verdict with each STE word warning that stays.
 
@@ -640,7 +618,7 @@ run step 11
   - `findings`: the repetition findings.
   - `applied`: the findings applied.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display the paths of the Skill Source and the Skill README, and what changed, part by part.
 
@@ -670,7 +648,7 @@ run step 11
   - `contractsAdded`: the names added to chapter 2 of the RSDC, if any.
   - `dependencyRecorded`: the fingerprint recorded in the Skill Source, and its date.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 - Display both verdicts, the fingerprint recorded, and the contracts added, if any.
 

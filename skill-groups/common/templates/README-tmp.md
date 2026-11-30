@@ -12,16 +12,10 @@
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: black, blue, box, cylinder, dotted arrow, double-edged box, external input, flag, hexagon, model, notation, one-run data, parallelogram, run record, step file, two-headed arrow.
-
-This README.md tells about the parts of the {SKILL_NAME} skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
+> Technical words: black, blue, box, cylinder, external input, flag, hexagon, model, notation, one-run data, parallelogram, run record, step file.
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md]({COMMON_PATH}/rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `{SKILL_NAME}/` is `{SKILL_DIR}/`, and `common/` is `{COMMON_DIR}/`.
 {MORE_PATH_ABBREVIATIONS}
@@ -31,7 +25,6 @@ The paths in the diagrams are short: `{SKILL_NAME}/` is `{SKILL_DIR}/`, and `com
 {WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -43,23 +36,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `{SKILL_FILE}` — {WHAT_THE_FILE_IS_FOR}
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md]({COMMON_PATH}/references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -100,28 +85,19 @@ How to read the diagram:
   Each data file in the Working Dir is also a record.
   Each step also adds its time and its AI model to the run record, and the diagram does not show this record.
   A rounded box is a step.
-- A double-edged box is a step that runs a program of an RSDC system.
-  The RSDC of that system gives the data that the program reads and writes.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the MD report.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
-  A dotted arrow moves no data: it is a sequence, or a change that a person makes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
-  An example is `config.yaml`.
   The inputs that Step 0 gets when it parses the prompt have a blue arrow, because Step 0 writes them into its step file.
 - The arrows from the input into Step 1 and from the output of Step 1 into Step 2 are blue.
   Each of these steps makes its records from that data.
-  An input that a step only reads, and does not make into a record, has a black arrow.
 - The step file of Step 0 gives the subsequent steps these inputs, the canonical skill invocation, the Run Number and the values of `config.yaml`.
   Thus, each step that uses them has an arrow from that step file.
   The arrow into Step 1 is blue.
   Step 1 writes the canonical skill invocation and the path of the run record into the header of the MD report.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   {STEP_0_PURPOSE}
@@ -132,7 +108,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **{WHICH_STEPS_ARE_SCRIPTED} run a script, and {WHICH_STEPS_ARE_NOT_SCRIPTED} do not**, because {WHY_THOSE_STEPS_NEED_JUDGMENT}.
 
 ```
@@ -201,8 +176,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -217,5 +190,5 @@ To keep SKILL.md short, this README.md gives the files external to the skill tha
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

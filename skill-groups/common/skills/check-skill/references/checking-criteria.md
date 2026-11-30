@@ -33,7 +33,7 @@ Each check carries a number, and each of its criteria is addressed as `<check>.<
 **Why it exists** — it isolates the one question the template can answer, shape, so a structural defect is still reported in a skill whose prose reads faultlessly.
 
 The two templates are the reference — `SKILL-tmp.md` for `SKILL.md`, `README-tmp.md` for `README.md` — **not a straitjacket**.
-A skill may legitimately omit a template section it does not need — an `ADO_PAT` bullet in a skill that calls no API, a `.venv` line in a skill that runs no script.
+A skill may legitimately omit a template section it does not need — a Handoff file line in a skill whose output no other skill reads, a `.venv` line in a skill that runs no script.
 Report a missing section only when the skill plainly needs it.
 
 1. **Frontmatter** — does it parse as YAML, does `name` match the directory name, is a non-empty `description` present, and does each stay within the limits the skill loader documents ([VS Code: Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)) — `name` at most 64 characters of lowercase letters, digits and hyphens, `description` at most 1024 characters?
@@ -52,7 +52,7 @@ Report a missing section only when the skill plainly needs it.
    `# CONFIGURATION` carries concrete values; the glossary owns definitions.
    A `- **X** — <path>` line is correct there; a `- **X** — <what X means>` line belongs in `# TERMINOLOGY` or `# DEDICATED TERMINOLOGY`.
    Such a definition is a recommendation: the skill runs the same, but the glossary owns definitions, and a second one drifts from the first.
-   `# CONFIGURATION` has at most three groups, in the template's order: the inputs and tools the run reads or runs, the working data of a run, and the last outputs; a line in the wrong group, such as a template among the outputs, is a recommendation.
+   `# CONFIGURATION` gives its lines in the template's order: the tools that two or more steps use, then the Working Dir line, then the last outputs; a line out of that order, such as a template among the outputs, is a recommendation.
    The Working Dir lines of the working-data group are criterion 15's to judge.
 4. **MUST FOLLOW contract** — does it declare the step-by-step rule, its `run step N` rule — how the selector behaves, or an explicit statement that the skill has none — and its output contract (MD report / step files, or an explicit statement that it produces neither)?
    Does it also give an Obey line, in the form of SKILL-tmp.md, for each reference whose rules hold across the run, as `Obey [run-data-rules.md](…) for the Run Number, …`?

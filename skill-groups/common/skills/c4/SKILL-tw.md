@@ -9,24 +9,14 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
-  在本 skill 中，它是 Checkpoint Dir，由 **CONFIGURATION** 給出。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **app** — prompt 指名的目錄：一個 app 的根目錄，例如 `InvFinSight`，或一個 skill 的目錄，裡面有它的 `SKILL.md`。
   model 畫的是它的原始碼：對 skill 而言，是 skill 執行的程式，而不是它的 step。
@@ -56,11 +46,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **DSL Checker** — `{skillGroups.common}\skills\c4\scripts\check_dsl.py`。
 - **Viewer Opener** — `{skillGroups.common}\skills\c4\scripts\open_viewer.py`。
 - **Gate** — `{skillGroups.common}\skills\c4\scripts\gate.py`。
@@ -69,12 +54,8 @@ description: >-
 - **process tools** — **Viewer Opener** 執行的 `ps` 與 `lsof`；macOS 內建，Linux 需要安裝 `lsof` 套件。
 - **app** — prompt 指名的目錄，以及它的原始碼。
 
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\c4\{yymmdd}.{N}\`。
   它存放 step 檔、**model file**、**previous workspace file**、附有每個 structurizr 指令輸出的 `check.json`，以及 `viewer.json` 與 `viewer.log`。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\c4\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -85,8 +66,6 @@ description: >-
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  從每一個先前 step 的 step 檔讀取它的輸出。
-  不要執行後續的 step。
 - **本 skill 只在 macOS 與 Linux 上執行：照 `gate.md` 的規則 1，Gate 在 Windows 上讓它停下。**
 - **本 skill 不產出 MD report。**
   它的產物是 **workspace file**、**view files**，以及 Structurizr local 顯示的圖。
@@ -95,7 +74,6 @@ description: >-
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
   後續做出決定的 step，把決定寫進它自己的 step 檔。
-  它不在另一個 step 寫的檔案中新增、修改或刪除任何鍵。
   即使後續 step 的決定取代了那份檔案中的資料，這條規則也同樣適用。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
   例如，一次 `run step 1` 會把整份 **model file** 重寫一次。
@@ -200,8 +178,6 @@ skill-groups/common/skills/imp-home/references/c4
   如果它有 `SKILL.md`，它就是一個 skill，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `references\c4\`。
   如果沒有，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `docs\c4\`。
   **C4 Dir** 不存在時，建立這個目錄。
-
-- 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
 - 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill c4 --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 

@@ -4,9 +4,9 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-28`  `ff9f1b920853`
 > [data-types.md](../../references/data-types.md)  `2026-11-26`  `8517344bb56a`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
@@ -19,14 +19,8 @@
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：black、blue、box、card、checked RSDC、checker、chinese、choice、comment、cylinder、entries file、external input、findings、flag、forward reference、git history、hexagon、keep-English list、line reference、model、notation、one-run data、option、parallelogram、review builder、review page、review server、RSDC、RSDC Standard、run settings、status file、two-headed arrow。
 
-本 README.md 說明 check-rsdc skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行都會讀完整份 SKILL.md。
-因此，執行時用不到的部分放在本 README.md。
-SKILL.md 不連到本 README.md，所以沒有任何一次執行會讀它。
-
 修改本 skill 之前先讀本 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做它列出的檢查。
-skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`check-rsdc/` 指 `skill-groups/common/skills/check-rsdc/`，`common/` 指 `skill-groups/common/`。
 `<rsdc>` 是一份 checked RSDC `X-RSDC.md`，它的 twin `X-RSDC-tw.md` 就在它旁邊。
@@ -41,7 +35,6 @@ check-rsdc skill 依 RSDC-Standard.md 與它的 RSDC template 檢查一份 RSDC�
 接著使用者在審核頁上選擇要套用的項目。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
-表中也寫出每個 step 的工作，以及它讀與寫的資料：
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -57,23 +50,15 @@ check-rsdc skill 依 RSDC-Standard.md 與它的 RSDC template 檢查一份 RSDC�
 - `scripts/make_review.py` —— 各項發現的審核頁，以及使用者的選擇
 - `scripts/review_server.js` —— 審核伺服器，保存使用者的選擇
 
-「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
-
 # When the Skill Runs
 
 ## Dataflow
 
-本節畫出一次執行如何把它的 prompt 變成它的輸出。
-它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
-SKILL.md 的各個 step 寫明自己讀寫哪些資料，而這張圖把這些資料畫出來。
-因此，有不只一個 writer 的 record、沒有來源的資料，在圖上一眼就看得出來。
 讀取較後 step 所寫資料的 step，也一樣看得出來。
 
 每個 step 的名稱與它的標題相同、連編號一起。
 因此，讀文件的人或 agent 就知道一個方框指的是哪一個 step。
-圖中只畫 step 在執行時讀寫的資料。
-step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -200,7 +185,6 @@ flowchart TB
     它讀 review page，確認每個 choice 都是該頁上某個 entry 的 choice。
     它不是 step：執行結束後它仍繼續運作，並提供每次執行的 review page。
 - 實線箭頭搬移資料，方向就是資料移動的方向。
-  雙頭箭頭是一個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會寫進某份 record，或成為某份 record 的內容。
   其他箭頭都是黑色。
   RSDC Checker 會把 RSDC 的各行、template 的標題與 C4 model 的 component 寫進 checker output。
@@ -239,8 +223,6 @@ flowchart TB
 
 ## Step Purposes
 
-每個 step，名稱與它在 SKILL.md 中的標題相同，以及它的 Purpose：設這個 step 的原因。
-
 - Step 0 - Warmup
   在同一處找出設定、檔案與 Run Number。
   因此，錯誤的路徑會在 RSDC Checker 讀任何檔案之前就讓執行停下。
@@ -267,7 +249,6 @@ flowchart TB
 
 ## Files Each Step Uses
 
-本 README.md 在這裡一次說明本 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Steps 2、4 與 5 執行 script，Steps 0、1 與 3 不執行**，原因如下：
 每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
@@ -412,8 +393,6 @@ the templates and the tools
 
 # Tracked Dependencies
 
-header quote 列出一個檔案所依賴的檔案。
-`depends_on.py check` 指出這些檔案中，有哪些在 `depends_on.py record` 記錄之後改過。
 為了讓 SKILL.md 保持精簡，由本 README.md 列出 SKILL.md 所依賴、位於本 skill 之外的檔案。
 
 ```
@@ -433,5 +412,5 @@ check-rsdc/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/references/tw-keep-english.md
 ```
 
-如果 `depends_on.py check` 顯示其中某個檔案為 CHANGED，就去讀那項變更。
-讓 SKILL.md 與本 README.md 與它一致，再以 `depends_on.py record` 重新記錄它。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md 與這份 README.md 跟那個改動一致。
+然後以 `depends_on.py record` 重新記錄那個檔案。

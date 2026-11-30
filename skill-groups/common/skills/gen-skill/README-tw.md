@@ -5,20 +5,14 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 > [locate.py](../../scripts/locate.py)  `2026-11-29`  `191df5c83719`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
-
-這份 README.md 說明 gen-skill skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行時，都會讀取整份 SKILL.md。
-因此，執行時不需要的部分都放在這份 README.md。
-SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
-skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`gen-skill/` 指 `skill-groups/common/skills/gen-skill/`，`common/` 指 `skill-groups/common/`。
 `<skill>/` 是一次執行所建立的 new skill directory，即 `{skillGroups[<group>]}/skills/<skill-name>/`。
@@ -30,7 +24,6 @@ gen-skill skill 依 SKILL 與 README template 做出一個新的 skill。
 它寫出 SKILL.md、每個 script 或 reference 的 stub、README.md，使用者同意時也寫出它們的 twin。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
-表中也寫出每個 step 的工作，以及它讀與寫的資料：
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -43,23 +36,15 @@ gen-skill skill 依 SKILL 與 README template 做出一個新的 skill。
 | Step 6 - Create the TW twins | 使用者同意時，讓 chinese skill 寫出 twin | SKILL.md、README.md | SKILL-tw.md、README-tw.md |
 | Step 7 - Make sure an agent finds the new skill | 確認 locate.py 找得到新 skill，並刪掉複製時留下的 STE 標記 | config.yaml、已經寫好的 skill、SKILL.md、README.md、TW twins | SKILL.md、README.md、TW twins |
 
-「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
-
 # When the Skill Runs
 
 ## Dataflow
 
-本節說明一次執行如何把它的 prompt 變成它的輸出。
-它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
-SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
-因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
 讀取後續 step 所寫資料的 step，也一樣看得出來。
 
 每個 step 的名稱都和它的標題相同，連編號一起。
 因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
-圖中只畫出 step 在執行時讀寫的資料。
-step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -142,7 +127,6 @@ flowchart TB
   圓角方框是 step。
 - 六角形是 skill 之外的 role：使用者，提供 prompt、對話與 Answers，並閱讀新的 `SKILL.md` 與 `README.md`。
 - 實線箭頭沿著資料移動的方向搬移資料。
-  雙頭箭頭是某個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   新 skill 的名稱、描述與各個 step，以及決定其章節的回答，都成為 `SKILL.md` 與 `README.md` 的內容，所以它們的箭頭是藍色。
@@ -156,8 +140,6 @@ flowchart TB
   Step 7 最後讀 `SKILL.md`、`README.md` 與 TW twins，刪掉複製時留下的 STE 標記；它不加任何內容，所以它連到 `SKILL.md`、`README.md` 與 TW twins 的箭頭是黑色。
 
 ## Step Purposes
-
-每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   在寫入任何檔案之前，先確定新 skill 的名稱、描述、群組與各個 step——以猜測的名稱或群組寫出的 skill，會落在沒有人會去找的地方，或蓋掉一個已經存在的 skill。
@@ -178,7 +160,6 @@ flowchart TB
 
 ## Files Each Step Uses
 
-這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 5 與 Step 7 各執行一個 script——Dependency Checker 用來記錄 header quote，Locator 用來像 agent 一樣找到新 skill；Step 0 到 Step 4 與 Step 6 都不執行自己的 script**，因為推斷一個 skill 的各個 step、寫出它們與它們的 Purpose、畫出它們的 Dataflow，都是對所建立之 skill 的判斷，複製 template 只是一次檔案複製，而 Step 6 把工作交給 chinese skill，由它執行自己的 script。
 每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
@@ -253,7 +234,6 @@ gen-skill/SKILL.md
  ├─⇄ common/templates/SKILL-tmp.md and SKILL-tmp-tw.md
  │     Step 3 names the template's placeholders and the sections it edits or removes:
  │     a placeholder or a section added, renamed or removed there changes Step 3 with it
- │     Step 3 quotes the template's notes to the writer that it removes: a note reworded there changes Step 3 with it
  │     a template in STE: MUST FOLLOW drops its STE header-quote lines and its header note from the copy
  ├─⇄ common/templates/README-tmp.md and README-tmp-tw.md
  │     Step 5 names the template's placeholders, its header quote lines and its sections
@@ -293,8 +273,6 @@ outputs already written
 
 # Tracked Dependencies
 
-header quote 列出一個檔案所依賴的檔案。
-`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
 為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的檔案。
 
 ```
@@ -311,5 +289,5 @@ gen-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
-讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md 與這份 README.md 跟那個改動一致。
+然後以 `depends_on.py record` 重新記錄那個檔案。

@@ -4,23 +4,17 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
 > [embed_views.py](../../scripts/embed_views.py)  `2026-11-28`  `acf0ffecb8ea`
 > [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
 
-這份 README.md 說明 gen-rsdc-app skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行時，都會讀取整份 SKILL.md。
-因此，執行時不需要的部分都放在這份 README.md。
-SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
-
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
-skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`gen-rsdc-app/` 指 `skill-groups/common/skills/gen-rsdc-app/`，`common/` 指 `skill-groups/common/`。
 `{app dir}/` 指 prompt 指名的 app 所在的目錄，`{output dir}/` 指 design pair 寫入的目錄。
@@ -32,7 +26,6 @@ app 沒有 RSDC，或它的程式碼改變時，使用它。
 c4 skill 先畫出 C4 model，最後由 chinese skill 寫出 twin。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
-表中也寫出每個 step 的工作，以及它讀與寫的資料：
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -46,23 +39,15 @@ c4 skill 先畫出 C4 model，最後由 chinese skill 寫出 twin。
 
 - `assets/RSDC-App-tmp.md` —— app 的 RSDC template，連同它的 twin
 
-「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
-
 # When the Skill Runs
 
 ## Dataflow
 
-本節說明一次執行如何把它的 prompt 變成它的輸出。
-它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
-SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
-因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
 讀取後續 step 所寫資料的 step，也一樣看得出來。
 
 每個 step 的名稱都和它的標題相同，連編號一起。
 因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
-圖中只畫出 step 在執行時讀寫的資料。
-step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -168,7 +153,6 @@ flowchart TB
   圓角方框是 step。
 - 六角形是 skill 外部的 role：caller，也就是一個人或執行本 skill 的 skill，提供 prompt 與三個回答，並閱讀 design pair、C4 model 與 handoff file。
 - 實線箭頭沿著資料移動的方向搬移資料。
-  雙頭箭頭是某個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   prompt 進入 `step_0.yaml`。
@@ -179,15 +163,12 @@ flowchart TB
   `step_1.yaml`、`step_2.yaml` 與 `step_3.yaml` 進入 handoff file。
   英文半邊與 template 的 twin 成為 twin；chinese skill 保留英文的 term 進入它的清單，這一對進入 git history，chinese skill 回報的內容進入 `step_4.yaml`。
   RSDC Checker 對 twin 印出的內容進入 `rsdc-check-tw.txt`。
-  只決定某個 step 如何運作的資料，箭頭是黑色，即使那個 step 會寫 record。
   例如 `config.yaml`、RSDC standard、STE rules、`step_0.yaml` 裡的輸入、`step_1.yaml` 裡的 view key、已經存在的 design pair 的名稱，以及對 commit 的回答。
 - 每個 record 都只有一個 writer，只有 C4 model 與它的 view files 例外：c4 skill 在 Step 1 寫它們，Step 2 只改使用者改名的每個 element 的名稱，並重新 export 各個 view。
   c4 skill 在之後的執行更新 model 時，會保留那個名稱。
   Step 1 讀它要更新的 C4 model；Step 2 讀它重新 export 的 view files，以移除每一個檔，並確認每個 view 又有了它的檔，也讀 Step 3 要取代的英文半邊，只為了取得名稱；Step 3 讀它要取代的英文半邊，以說明原本有什麼；Step 4 讀它要更新的 twin、它要加入內容的清單，以及它從中找出 twin 的 baseline、並向其 commit 的 history。
 
 ## Step Purposes
-
-每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   它在讀原始碼之前，確定要為哪一個 app 寫文件、它的 design pair 寫到哪裡，以及 design template 是否仍是 standard 的形狀，因為照過時的形狀寫成的設計，會遵守 standard 已經拿掉的規則。
@@ -202,7 +183,6 @@ flowchart TB
 
 ## Files Each Step Uses
 
-這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 0 執行 script，Step 1 不執行自己的 script，Step 2 只為了重新 export 各個 view 而執行 structurizr，Step 3 與 Step 4 只為了放進各個 view，以及記錄與檢查它們寫的內容而執行 script**，因為比對並記錄一份文件為它所指名的檔案保留的 fingerprint、拿文件比對它的 template 的形狀與 C4 model，以及 export 一個 view，都是確定的，而從原始碼推導設計、畫出 component 的邊界，以及和使用者定下名稱都是判斷，被要求推導設計的程式只能宣稱它做了；Step 1 與 Step 4 把畫圖與翻譯交給 c4 skill 與 chinese skill，由它們執行自己的 script。
 每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
@@ -329,8 +309,6 @@ outputs already written
 
 # Tracked Dependencies
 
-header quote 列出一個檔案所依賴的檔案。
-`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
 為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的檔案。
 
 ```
@@ -349,5 +327,5 @@ gen-rsdc-app/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/asd-ste/references/ste-rules.md
 ```
 
-如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
-讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md 與這份 README.md 跟那個改動一致。
+然後以 `depends_on.py record` 重新記錄那個檔案。

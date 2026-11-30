@@ -16,28 +16,18 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
-- **Handoff file** — the Markdown file a run writes for a different skill to read, in `handoff\{skill}\`, named by the **Run Number**.
-- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
+- **Handoff file** — a file that a run makes for a different skill, in `handoff\`.
 
 # DEDICATED TERMINOLOGY
 
-The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
+- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
 - **the app** — what this skill documents: a self-contained directory started with `node server.js`, whose real work is done by the **python kernel**, both standard library only.
   Node serves and spawns; Python decides.
 - **app dir** — the directory the prompt names on its second line, holding the source of **the app**.
@@ -81,12 +71,8 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
 Every path below is a constant of the skill; everything about the app being documented is read from what the prompt names.
 
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **design template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, with its twin `RSDC-App-tmp-tw.md` beside it.
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **STE rules** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`.
@@ -96,15 +82,10 @@ The inputs and tools, which the run reads or runs:
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`.
 - **structurizr** — the `structurizr` command, which the **c4 skill** also runs; Step 2 runs it to export the views again.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **app source** — the whole source of the **app dir** that the prompt names: `server.js`, `app.js`, `public\`, `scripts\`, the **app config** and `tests\`.
 - **requirements record** — the file that the prompt names, or `none`.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-app\{yymmdd}.{N}\`: the step files, the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\`, what its STE check printed on the English half in `ste\`, and `rsdc-check-tw.txt`, what it printed on the twin.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\gen-rsdc-app\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.

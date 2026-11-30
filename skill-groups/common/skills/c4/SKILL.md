@@ -5,24 +5,14 @@ description: Draws the C4 model of an app from its source code, never from its R
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **app** — the directory that the prompt names: the root of an app, for example `InvFinSight`, or the directory of a skill, which holds its `SKILL.md`.
   The model shows its source: for a skill, the programs that the skill runs, and not its steps.
@@ -52,11 +42,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **DSL Checker** — `{skillGroups.common}\skills\c4\scripts\check_dsl.py`.
 - **Viewer Opener** — `{skillGroups.common}\skills\c4\scripts\open_viewer.py`.
 - **Gate** — `{skillGroups.common}\skills\c4\scripts\gate.py`.
@@ -65,12 +50,8 @@ The inputs and tools, which the run reads or runs:
 - **process tools** — `ps` and `lsof`, which the **Viewer Opener** runs; macOS has them, and Linux needs the `lsof` package.
 - **app** — the directory that the prompt names, and its source.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\c4\{yymmdd}.{N}\`.
   It holds the step files, the **model file**, the **previous workspace file**, `check.json` with the output of each structurizr command, and `viewer.json` with `viewer.log`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\c4\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -81,8 +62,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Read the output of each previous step from its step file.
-  Do not run a subsequent step.
 - **This skill runs on macOS and Linux only: the Gate stops it on Windows, as rule 1 of `gate.md` tells.**
 - **This skill produces no MD report.**
   Its products are the **workspace file**, the **view files**, and the diagrams that Structurizr local shows.
@@ -91,7 +70,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
-  It does not add, change or remove a key in a file that a different step wrote.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
   For example, a `run step 1` writes the full **model file** again.
@@ -196,8 +174,6 @@ skill-groups/common/skills/imp-home/references/c4
   If it holds a `SKILL.md`, it is a skill, and the **C4 Dir** is its `references\c4\`, when the prompt names no **C4 Dir**.
   If not, the **C4 Dir** is its `docs\c4\`, when the prompt names no **C4 Dir**.
   If the **C4 Dir** is not there, make the directory.
-
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill c4 --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 

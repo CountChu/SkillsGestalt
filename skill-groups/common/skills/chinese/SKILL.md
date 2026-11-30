@@ -5,17 +5,11 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **source file** — the English Markdown file this run translates: a skill's `SKILL.md`, a template, a reference, a rule doc — any `.md`.
   It is read and never written.
@@ -50,11 +44,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **source file** — the `.md` path the prompt gives, workspace-relative or absolute; or `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md` when the prompt names a skill instead.
   Resolved in Step 0.
 - **keep-English list** — `{skillGroups.common}\references\tw-keep-english.md`.
@@ -62,8 +51,6 @@ The inputs and tools, which the run reads or runs:
   Step 1 and Step 3 compare the source file against them.
 - **Scripts** — `{skillGroups.common}\skills\chinese\scripts\scan_md.py`, `{skillGroups.common}\skills\chinese\scripts\diff_md.py` and `{skillGroups.common}\skills\chinese\scripts\check_parity.py`.
 - **Header-quote script** — `{skillGroups.common}\scripts\depends_on.py`, which `scan_md.py` and `check_parity.py` load; Step 0 checks that it exists.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **TW twin** — `<name>-tw.md`, in the source file's own directory, where `<name>` is the source file's name without `.md`.
 - **Run record** — `database\skill-runs\chinese\{yymmdd}.{N}.yaml`.
@@ -73,7 +60,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Do not run a subsequent step.
   This skill writes no step file, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the source file, the TW twin and their git history are the only state any step needs.
   A `run step N` run still gets its Run Number and writes its run record first, as Step 0 does; Step N is then its last step.
 - **This skill produces no MD report and no step file.**
@@ -131,7 +117,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Before the skill stops, show the paths of the TW twin and of the run record.**
   Show only the two paths, and do not show their contents.
   Write the two paths as Markdown links that open with a click.
-  Do not write them as inline code or as plain text.
   - For the **run record**, use a link target that starts at the workspace.
     Use the forward slash as the separator in it.
     For example: `[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`.
@@ -213,8 +198,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - Derive the TW twin path: the source file's own directory, and its name with `-tw` inserted before `.md`.
   If it already exists, say so; whether it is updated in place or overwritten is Step 1's to settle.
-
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 

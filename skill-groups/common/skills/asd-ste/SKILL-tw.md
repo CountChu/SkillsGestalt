@@ -11,24 +11,14 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號，`{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
-  它是 Checkpoint Dir，**CONFIGURATION** 列出它。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 內的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **source file** — 本次執行所改寫的英文 Markdown 檔：一份參考文件、一份 rule doc、一份 template、一個 skill 的 `SKILL.md`——任何 `.md` 都可以。
 - **draft** — 本次執行寫在 source file 旁邊、給使用者審核的檔案，位於 **draft tool** 所給的路徑。
@@ -90,11 +80,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **source file** — prompt 給出的 `.md` 路徑，或在 Step 0 找到的、名稱與 prompt 所給相同的那一個檔案。
 - **STE rules digest** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`。
 - **STE dictionary** — `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json`。
@@ -110,20 +95,15 @@ description: >-
 - **review server** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`，位於 `http://127.0.0.1:8790/`，執行 `{yymmdd}.{N}` 的 review page 在 `http://127.0.0.1:8790/{yymmdd}.{N}/`。
 - **parity check** — `chinese` skill 的 `{skillGroups.common}\skills\chinese\scripts\check_parity.py`，搭配 keep-English list `{skillGroups.common}\references\tw-keep-english.md`。
 - **STE checker** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **Markdown style rules** — `{skillGroups.common}\rules\md-style.md`。
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
 - **Node.js** — `node` 程式，用來執行 review server。
 - **ripgrep** — `rg` 程式，依名稱找出 source file；沒有它時，改用 agent 的檔案搜尋工具。
 
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\asd-ste\{yymmdd}.{N}\`，每一次執行一個，以它的 Run Number 命名。
   其中的 `step_0.yaml` 指名這次執行的 source file，讓 `run step N` 與後來的執行找得到它：draft tool 的 `runs` 由新到舊列出一份 source file 的各次執行。
   裡面有 step file `step_0.yaml` 到 `step_7.yaml`，以及 Step 1、Step 3 與 Step 6 寫出的檔案：`step_1-inventory.txt`、`step_1-findings.json`、`step_3-check.txt`、`step_3-findings.json`、`step_6-notes.html`、`step_6-review.html` 與 `step_6-status.json`。
   它也有 `recheck\`，即 draft tool 的 `recheck` 再檢查一次 draft 的目錄，位在 draft 的 source file 最新的那一次執行的 Working Dir 中，之後它把這次檢查的兩份檔案從那裡移進那個 Working Dir。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\asd-ste\{yymmdd}.{N}.yaml`。
 - **draft** — draft tool 所給的路徑，位於 source file 自己的目錄。
@@ -134,7 +114,6 @@ description: >-
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  不要執行後續的 step。
   Step N 在 prompt 指名的 source file 最新的那一次執行中執行，並更新那次執行的 run record：它第一次存檔時給 `--prompt` 與 `--model`；`run step 0` 則開始一次新的執行。
   以 draft tool 找到那次執行：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`，給它路徑、檔名或去掉 `.md` 的名稱，它就由新到舊列出 `step_0.yaml` 指名相符 source file 的各次執行；它們指名的 source file 不只一份時，列給使用者選。
   從那次執行的 step file 讀取 Step 0 解析出的路徑，以及先前每一個 step 的輸出。
@@ -280,8 +259,6 @@ run step 7
 - 在 workspace 根目錄對 source file 執行 draft tool：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py paths "<source file>"`。
   它以 JSON 印出 source file 的 TW twin、它的 draft 與 draft 的 TW twin，每個檔案是否存在，以及 source file 是不是 TW twin（`twin`）或 STE file（`ste`）。
   無法讀取 source file 時，它以 `2` 結束。
-
-- 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
 - 依 run-data-rules.md 所述取得 Run Number，並以 step saver 寫出這次執行的 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
   它以 JSON 印出 Run Number、它建立的 Working Dir 與 run record。

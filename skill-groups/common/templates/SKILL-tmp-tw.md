@@ -31,6 +31,8 @@ description: {SKILL_DESCRIPTION}
 
 # CONFIGURATION
 
+- **{TOOL_1}** — `{TOOL_1_PATH}`。
+
 - **Working Dir** — Temp Dir，`temp\{SKILL_NAME}\{yymmdd}.{N}\`。
 - **Working Dir** — Checkpoint Dir，`checkpoints\{SKILL_NAME}\{yymmdd}.{N}\`。
 
@@ -130,6 +132,8 @@ run step 0
 
 - 以 `{STEP_1_ARG_1}` 與 `--run` 引數執行 script `{SCRIPT_PATH_1}`。
   - 範例：`{python} {skillGroups.{SKILL_GROUP}}/skills/{SKILL_NAME}/scripts/{SCRIPT_PATH_1} {STEP_1_ARG_1} {STEP_1_ARG_1_VALUE} --run {yymmdd}.{N}`
+
+- script 把結果以 `{STEP_1_OUTPUT}` 存進 Working Dir。
 
 - 保存 `step_1.yaml`，內容為：{STEP_1_CHECKPOINT_FIELDS}。
 

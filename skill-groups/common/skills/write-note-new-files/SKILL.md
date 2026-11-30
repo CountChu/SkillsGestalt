@@ -12,16 +12,10 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **Daily note** — the note of one day that the write-note skill writes, and that this skill makes when it is not there.
 - **Recently-added-files data** — the `data.json` of the recently-added-files plugin of Obsidian, which lists the files that were added to the wiki vault.
@@ -29,14 +23,7 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Recently-added-files data** — `{llmWikiDir}\.obsidian\plugins\recently-added-files\data.json`, or the path that the prompt gives.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\write-note-new-files\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.

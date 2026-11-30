@@ -5,19 +5,13 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
-
-這份 README.md 說明 check-skill skill 由哪些部分組成，以及它的 [SKILL.md](SKILL.md) 依賴哪些檔案。
-skill 每次執行時，都會讀取整份 SKILL.md。
-因此，執行時不需要的部分都放在這份 README.md。
-SKILL.md 沒有連到這份 README.md 的連結，所以沒有任何一次執行會讀它。
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
-skill 的各個 step 怎麼寫，見 [skill-writing.md](../../rules/skill-writing.md)。
 
 圖中的路徑都用簡寫：`check-skill/` 指 `skill-groups/common/skills/check-skill/`，`common/` 指 `skill-groups/common/`。
 `<skill>/` 是某個 checked skill 的目錄，`checkpoints/`、`database/`、`dashboard/` 與 `AGENTS.md` 位於 workspace 根目錄。
@@ -30,7 +24,6 @@ check-skill skill 檢查 prompt 指名的每一個 skill 的 SKILL.md 與 README
 它在審核頁上列出每一個問題與它的修正，由使用者指名要套用的項目。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
-表中也寫出每個 step 的工作，以及它讀與寫的資料：
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -51,23 +44,15 @@ check-skill skill 檢查 prompt 指名的每一個 skill 的 SKILL.md 與 README
 - `scripts/update_dashboard.py` —— skills dashboard
 - `references/checking-criteria.md` —— 各項檢查與它們的判準
 
-「Step Purposes」寫出每個 step 的原因，「Files Each Step Uses」寫出每個 step 用到的每一個檔。
-
 # When the Skill Runs
 
 ## Dataflow
 
-本節說明一次執行如何把它的 prompt 變成它的輸出。
-它畫出 [SKILL.md](SKILL.md) 中 Workflow 的每一個 step，以及每個 step 讀寫的資料。
 它是以 [DFD.md](../../references/DFD.md) 的畫法畫成的 DFD。
-SKILL.md 的各個 step 寫明每個 step 讀寫哪些資料，這張圖則把這些資料畫出來。
-因此，有不只一個 writer 的 record，以及沒有來源的資料，在圖上一眼就看得出來。
 讀取後續 step 所寫資料的 step，也一樣看得出來。
 
 每個 step 的名稱都和它的標題相同，連編號一起。
 因此，讀文件的人或 agent 都知道一個方框指的是哪一個 step。
-圖中只畫出 step 在執行時讀寫的資料。
-step 只引用的文件不畫。
 
 ```mermaid
 flowchart TB
@@ -175,7 +160,6 @@ flowchart TB
   Review Server `review_server.js` 也是 role：它先讀 review page，確認每個 choice 都是該頁上某個 entry 的 choice，再把 Choices 寫進 status file；它不是 step，因為它在執行結束後仍繼續運作，並服務每一次執行的頁面。
   Step 4 讀它對 probe 的回答，也就是它所服務的 review 根目錄，以決定給出 review page 的連結還是路徑；這份回答只決定 Step 4 怎麼做，所以它的箭頭是黑色。
 - 實線箭頭沿著資料移動的方向搬移資料。
-  雙頭箭頭是某個 step 既讀又寫的資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   prompt 中的 skill 名稱、Step 1 解析出的路徑與這次執行的日期，會成為 Skills Dashboard 的列；finding 則成為它的計數，並透過報告成為 Step 6 所做的編輯，所以它們的箭頭是藍色。
@@ -191,8 +175,6 @@ flowchart TB
   checked skill 由 Step 1 到 Step 4 照它被找到時的樣子讀取，只有 Step 6 會依使用者指名的 entry 寫入它。
 
 ## Step Purposes
-
-每個 step，以它在 SKILL.md 中的標題為名，並附上它的 Purpose：要有這個 step 的原因。
 
 - Step 0 - Warmup
   在同一處把 config、兩份 template、時鐘與 Run Number 一次固定下來，讓後續每個 step 都以相同的解析值為依據，也讓一次執行不可能裂成兩個 `{yymmdd-hh}` 戳記。
@@ -211,7 +193,6 @@ flowchart TB
 
 ## Files Each Step Uses
 
-這份 README.md 只說明一次，這個 skill 如何遵守 skill-writing.md 的「scripted-versus-not」規則：
 **Step 2、Step 4 與 Step 5 以 script 完成自己的工作；Step 0、Step 1、Step 3 與 Step 6 不用**，因為蒐集事實、排出 review page 與合併 dashboard 都是精確的工作，程式做起來一行也不會漏；而解析 prompt 取決於使用者的用詞，判定一項偏差與撰寫報告是閱讀與判斷，處理一個 entry 則是改寫文字並保住它的意思。
 每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
@@ -365,8 +346,6 @@ outputs already written
 
 # Tracked Dependencies
 
-header quote 列出一個檔案所依賴的檔案。
-`depends_on.py check` 指出其中哪些檔案在 `depends_on.py record` 記錄之後改過。
 為了讓 SKILL.md 保持精簡，這份 README.md 列出 SKILL.md 在 skill 之外所依賴的檔案。
 
 ```
@@ -382,5 +361,5 @@ check-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/chinese/SKILL.md
 ```
 
-如果 `depends_on.py check` 把其中某個檔案顯示為 CHANGED，就讀它的改動。
-讓 SKILL.md 與這份 README.md 跟它一致，再以 `depends_on.py record` 重新記錄。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md 與這份 README.md 跟那個改動一致。
+然後以 `depends_on.py record` 重新記錄那個檔案。

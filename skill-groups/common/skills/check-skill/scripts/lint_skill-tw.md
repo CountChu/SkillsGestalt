@@ -198,13 +198,16 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **訊息**：`[FAIL] rule 14: skill-groups/common/skills/demo/SKILL.md:30 - MUST FOLLOW restates save_step.md (`stopped_at`): remove it, because the line of the step saver gives it`。
 
 
-## 15. A Skill With a Run Record Runs the Step Saver
+## 15. Each Skill Runs the Step Saver
 
-- **規則**：`# CONFIGURATION` 有 **Run record** 一項時，`SKILL.md` 指名 step saver `save_step.py`。
-- **原因**：照 `save_step.md`，step saver 取得 Run Number、寫出 step file 並更新 run record。
+- **規則**：`SKILL.md` 的 `# Workflow` 有一行指名 step saver，寫成 `save_step.py` 或 **step saver**。
+- **原因**：每個 skill 都寫 run record。
+  照 `save_step.md`，step saver 取得 Run Number、寫出 step file 並更新 run record。
   不用 script 寫 run record 的 agent 可能寫錯編號、欄位或時間。
+  `# CONFIGURATION` 或 `# MUST FOLLOW` 的一行不會執行 step saver。
+  因此，規則不算那一行。
 - **例外**：無。
 - **結果**：FAIL。
 - **對**：Step 0 有 `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``。
 - **錯**：Step 0 有 `- Get the Run Number, and write the run record of the run.`，而沒有任何一行指名 `save_step.py`。
-- **訊息**：`[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - CONFIGURATION gives a run record, and no step runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`。
+- **訊息**：`[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`。

@@ -33,7 +33,7 @@
 **Why it exists** — 把 template 能回答的那一個問題——形狀——單獨拉出來，讓行文讀起來無懈可擊的 skill 中的結構缺陷依然會被回報。
 
 兩份 template 是參考基準——`SKILL-tmp.md` 對應 `SKILL.md`，`README-tmp.md` 對應 `README.md`——**不是緊身衣**。
-skill 可以正當地省略它不需要的 template 區段——不呼叫任何 API 的 skill 中的 `ADO_PAT` 條目、不執行任何 script 的 skill 中的 `.venv` 行。
+skill 可以正當地省略它不需要的 template 區段——沒有別的 skill 讀它輸出的 skill 中的 Handoff file 行、不執行任何 script 的 skill 中的 `.venv` 行。
 只有在該 skill 明顯需要時，才回報缺少的區段。
 
 1. **Frontmatter** — 它是否能解析為 YAML、`name` 是否與目錄名稱相符、是否有非空的 `description`，以及兩者是否都在 skill loader 所載明的限制之內（[VS Code: Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)）——`name` 最多 64 個字元，且只能由小寫字母、數字與連字號組成；`description` 最多 1024 個字元？
@@ -52,7 +52,7 @@ skill 可以正當地省略它不需要的 template 區段——不呼叫任何 
    `# CONFIGURATION` 承載具體值；glossary 擁有定義。
    `- **X** — <path>` 這樣的行放在那裡是正確的；`- **X** — <what X means>` 這樣的行則屬於 `# TERMINOLOGY` 或 `# DEDICATED TERMINOLOGY`。
    這樣的定義是 recommendation：skill 照樣能執行，但定義歸 glossary 所有，第二份定義會和第一份漸行漸遠。
-   `# CONFIGURATION` 最多有三組，順序照 template：執行時讀取或執行的輸入與工具、一次執行的 working data、最後的輸出；放錯組的行，例如輸出那一組裡的 template，是 recommendation。
+   `# CONFIGURATION` 的各行照 template 的順序：兩個以上的 step 用到的工具、Working Dir 那一行、最後的輸出；順序不對的行，例如輸出之中的 template，是 recommendation。
    working data 那一組中的 Working Dir 行，由判準 15 判斷。
 4. **MUST FOLLOW contract** — 它是否宣告了逐步執行規則、它的 `run step N` 規則——選擇子的行為，或明確聲明本 skill 沒有這個選擇子——以及它的輸出契約（MD report / step 檔，或明確聲明兩者皆不產出）？
    它是否也以 SKILL-tmp.md 的形式，為規則適用於整次執行的每一份 reference 給出 Obey 行，例如 `Obey [run-data-rules.md](…) for the Run Number, …`？

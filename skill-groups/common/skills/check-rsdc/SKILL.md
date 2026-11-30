@@ -11,21 +11,13 @@ description: Examines an RSDC - the design document of an app or of a system of 
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Working Dir** — the directory for one run, which holds all the working data of the run: its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
 
-The terms that only this skill uses.
-
+- **Working Dir** — the directory for one run, which holds all the working data of the run: its data files and its temporary files.
 - **RSDC** — a design document in four chapters, Requirements, Specification, Design and Coding, which obeys the **RSDC Standard**.
   It is the `X-RSDC.md` of an app or of a system of skills.
 - **checked RSDC** — an **RSDC** that this run examines.
@@ -84,11 +76,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`.
 - **RSDC Standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **app template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, and its twin `RSDC-App-tmp-tw.md` adjacent to it.
@@ -97,15 +84,10 @@ The inputs and tools, which the run reads or runs:
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`, which Step 5 runs to change a **twin**.
 - **review builder** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`.
 - **review server** — `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`, on port 8791.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
-
-The working data of a run, which no person and no skill reads after the run:
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\check-rsdc\{yymmdd}.{N}\`.
   It holds the **checker output** of each **checked RSDC** and of its **twin**, the **entries file**, the **review page** and the **status file**.
   The **status file** must stay until Step 5, which can start in a different session from Step 4.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-rsdc\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -224,14 +206,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   If no path stays, stop, and tell the user to supply one.
   For each path that stays, record if its **twin** is adjacent to it.
 
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
-
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   Create the Working Dir.
 
 - Show the Run Number and a table with the columns **#**, **RSDC** (a link to the file) and **Twin** (yes or no).
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 1 - Resolve the RSDC Template
@@ -251,7 +231,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   Step 4 compares them again: the steps before Step 5 do not change these files.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --record-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Run the RSDC Checker
@@ -284,7 +264,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   The line gives the numbers of `[PASS]`, `[FAIL]` and `[WARN]` lines of each **checker output**.
   It also gives a link to each **checker output**.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 3 - Apply the Checks
@@ -340,7 +320,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - Record each **checker defect** in a different part from the findings.
   Give the line of the **checker output** that it caused.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 4 - Report the Findings

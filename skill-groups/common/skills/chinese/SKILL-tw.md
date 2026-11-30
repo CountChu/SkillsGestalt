@@ -9,17 +9,11 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時使用它。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **source file** — 本次執行所翻譯的英文 Markdown 檔：一個 skill 的 `SKILL.md`、一份 template、一份參考文件、一份 rule doc——任何 `.md` 都可以。
   它只讀、絕不寫入。
@@ -54,11 +48,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **source file** — prompt 給的 `.md` 路徑，相對於 workspace 或絕對路徑皆可；prompt 指名的是一個 skill 時，則是 `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`。
   於 Step 0 解析。
 - **keep-English list** — `{skillGroups.common}\references\tw-keep-english.md`。
@@ -66,8 +55,6 @@ description: >-
   Step 1 與 Step 3 拿 source file 和它們比對。
 - **Scripts** — `{skillGroups.common}\skills\chinese\scripts\scan_md.py`、`{skillGroups.common}\skills\chinese\scripts\diff_md.py` 與 `{skillGroups.common}\skills\chinese\scripts\check_parity.py`。
 - **Header-quote script** — `{skillGroups.common}\scripts\depends_on.py`，`scan_md.py` 與 `check_parity.py` 會載入它；Step 0 檢查它存在。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **TW twin** — `<name>-tw.md`，位於 source file 自己的目錄，其中 `<name>` 是 source file 去掉 `.md` 的檔名。
 - **Run record** — `database\skill-runs\chinese\{yymmdd}.{N}.yaml`。
@@ -77,7 +64,6 @@ description: >-
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  不要執行後續的 step。
   本 skill 不寫 step 檔，所以每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 source file、TW twin 與它們的 git history 是任何 step 唯一需要的狀態。
   `run step N` 的執行仍然先取得它的 Run Number 並寫出它的 run record，做法與 Step 0 相同；這時 Step N 就是它的最後一個 step。
 - **本 skill 不產出 MD report，也不產出 step 檔。**
@@ -135,7 +121,6 @@ description: >-
 - **在 skill 停止之前，顯示 TW twin 與 run record 的路徑。**
   只顯示這兩個路徑，不要顯示它們的內容。
   把這兩個路徑寫成點一下就能開啟的 Markdown 連結。
-  不要寫成 inline code 或純文字。
   - **run record** 要用從 workspace 起算的連結目標。
     以正斜線作為其中的分隔符號。
     例如：`[{yymmdd}.{N}.yaml](database/skill-runs/chinese/{yymmdd}.{N}.yaml)`。
@@ -217,8 +202,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 推導 TW twin 的路徑：source file 自己的目錄，加上在 `.md` 前面插入 `-tw` 的檔名。
   若該檔已存在，先說明；要就地更新還是覆寫，由 Step 1 決定。
-
-- 保存 canonical skill invocation，讓後續的 step 可以參照它。
 
 - 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 

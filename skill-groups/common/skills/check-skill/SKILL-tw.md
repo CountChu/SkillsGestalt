@@ -9,26 +9,16 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是本 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
-  在本 skill 中它是 Checkpoint Dir，由 CONFIGURATION 給出。
-  skill 不移除它。
 - **Temp Dir** — 位於 workspace 根目錄 `temp\` 中的 Working Dir。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 中的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`，一次執行的 prompt、AI model、時間與結果。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **`{yymmdd-hh}`** — 執行戳記：執行開始的日期與小時（例如 `260806-11`）。
 - **checked skill** — 本次執行所檢視的 skill。
@@ -71,11 +61,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **Workspace instructions** — workspace 根目錄的 [AGENTS.md](AGENTS.md)。
 - **checking criteria** — [checking-criteria.md]({skillGroups.common}/skills/check-skill/references/checking-criteria.md)，位於 `{skillGroups.common}\skills\check-skill\references\` 之下。
 - **Skill Scanner** — `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`。
@@ -86,11 +71,8 @@ description: >-
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`。
 - **Types of data** — `{skillGroups.common}\references\data-types.md`。
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`，由 **Skill Scanner** 載入。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **Review Builder** — `{skillGroups.common}\skills\check-skill\scripts\make_review.py`。
 - **Review Server** — `{skillGroups.common}\skills\check-skill\scripts\review_server.js`，位於 `http://127.0.0.1:8792/`。
-
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
 
 - **Working Dir** — Checkpoint Dir，`checkpoints\check-skill\{yymmdd}.{N}\`，存放 **facts file**、**lint file**、**entries file**、**review page** 與 **status file**。
   **status file** 必須保留到 Step 6，而 Step 6 可能在 Step 4 之後的另一個 session 才做。
@@ -99,8 +81,6 @@ description: >-
 - **entries file** — **Working Dir** 中的 `entries.json`。
 - **review page** — **Working Dir** 中的 `review.html`。
 - **status file** — **Working Dir** 中的 `review-status.json`。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`，位於 workspace 根目錄之下。
 - **Skills Dashboard** — `dashboard\skills.md`，位於 workspace 根目錄之下。
@@ -224,7 +204,7 @@ report-pipeline
 
 - 顯示解析後的 `reportDir` 與 `llmWikiDir`、解析出的 skill 名稱與 check 編號、`{yymmdd-hh}` 戳記，以及 **Run Number**。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 1 - Resolve Skills and Select Checks
@@ -253,7 +233,7 @@ report-pipeline
   - **Skills table**，欄位為 **Skill**、**Group**、**Path**。
   - **Notes**：每一個被捨棄的名稱；明確指名每一項**未**被選取的 check，因為沒跑過的 check 不等於一張健康證明；被縮小的 check 中所排除的每一條判準，同理也要指名。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Scan the Checked Skills
@@ -305,7 +285,7 @@ report-pipeline
 
 - 每個 skill 顯示一行：其群組、行數與 step 數量、缺少的標題、它是否有 `README.md` 以及其中缺少的標題，以及其 **skill directory** 中被掃描讀取與略過的檔案數量——並連同原因指名每一份被略過的檔案，因為沒被讀過的檔案並不算合規。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Apply the Selected Checks
@@ -346,7 +326,7 @@ report-pipeline
 
 - 在每一項 finding 之外，另行記錄判定過程中暴露出的每一個 **checker defect**，連同誤導它的那一行。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 4 - Report the Findings
@@ -475,7 +455,7 @@ report-pipeline
 - 以可點擊的 Markdown 連結顯示 **review page** 的連結 `http://127.0.0.1:8792/{yymmdd}.{N}/`，沒有 **Review Server** 運作時則顯示它的路徑。
   agent 有瀏覽器面板時，也在那裡開啟這個連結。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 5 - Update the Skills Dashboard

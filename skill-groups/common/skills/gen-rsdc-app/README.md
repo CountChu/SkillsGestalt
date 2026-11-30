@@ -4,23 +4,17 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-29`  `f1f7dbef6602`
 > [embed_views.py](../../scripts/embed_views.py)  `2026-11-28`  `acf0ffecb8ea`
 > [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
 
-This README.md tells about the parts of the gen-rsdc-app skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
-
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `gen-rsdc-app/` is `skill-groups/common/skills/gen-rsdc-app/`, and `common/` is `skill-groups/common/`.
 `{app dir}/` is the directory of the app that the prompt names, and `{output dir}/` is the directory where the design pair goes.
@@ -32,7 +26,6 @@ Use it when an app has no RSDC, or when its code changed.
 The c4 skill draws the C4 model first, and the chinese skill writes the twin last.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -46,23 +39,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `assets/RSDC-App-tmp.md` — the RSDC template of an app, with its twin
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -168,7 +153,6 @@ How to read the diagram:
   A rounded box is a step.
 - A hexagon is a role external to the skill: the caller, a person or a skill that runs this skill, who supplies the prompt and the three answers, and reads the design pair, the C4 model and the handoff file.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   The prompt goes into `step_0.yaml`.
@@ -179,15 +163,12 @@ How to read the diagram:
   `step_1.yaml`, `step_2.yaml` and `step_3.yaml` go into the handoff file.
   The English half and the template's twin become the twin; a term that the chinese skill keeps English goes into its list, the pair goes into the git history, and what the chinese skill reports goes into `step_4.yaml`.
   What the RSDC Checker prints on the twin goes into `rsdc-check-tw.txt`.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the RSDC standard, the STE rules, the inputs in `step_0.yaml`, the view keys in `step_1.yaml`, the names of a design pair that is already there, and the answer to the commit.
 - Each record has one writer, but for the C4 model and its view files: the c4 skill writes them in Step 1, and Step 2 changes only the name of each element that the user renamed, and exports the views again.
   The c4 skill keeps that name when it updates the model in a subsequent run.
   Step 1 reads the C4 model that it updates; Step 2 reads the view files that it exports again, to remove each one and to make sure that each view has its file again, and the English half that Step 3 replaces, for its names only; Step 3 reads the English half that it replaces, to tell what is there; Step 4 reads the twin that it updates, the list that it adds to, and the history in which it finds the baseline of the twin and to which it commits.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It settles which app is documented, where its design pair goes, and whether the design template still has the shape of the standard, before the source is read, because a design written to a stale shape follows rules that the standard has since dropped.
@@ -202,7 +183,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 0 runs a script, Step 1 runs none of its own, Step 2 runs structurizr only to export the views again, and Step 3 and Step 4 run scripts only to put in the views, and to record and check what they wrote**, because to compare and record the fingerprints that a document keeps of the files it names, to check a document against the shape of its template and against the C4 model, and to export a view are deterministic, while to derive a design from source code, to draw the boundaries of the components and to settle a name with the user are judgement, and a program asked to derive the design can only say that it did; Step 1 and Step 4 hand the drawing and the translation to the c4 skill and the chinese skill, which run their own scripts.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -329,8 +309,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -349,5 +327,5 @@ gen-rsdc-app/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/skills/asd-ste/references/ste-rules.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

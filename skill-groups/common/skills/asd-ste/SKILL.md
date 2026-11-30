@@ -7,24 +7,14 @@ description: Rewrites one English Markdown file in ASD-STE100 Simplified Technic
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  It is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **source file** — the English Markdown file this run rewrites: a reference, a rule doc, a template, a skill's `SKILL.md` — any `.md`.
 - **draft** — the file this run writes beside the source file, for the user to review, at the path the **draft tool** gives.
@@ -86,11 +76,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **source file** — the `.md` path the prompt gives, or the one file of the name it gives, found in Step 0.
 - **STE rules digest** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`.
 - **STE dictionary** — `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json`.
@@ -106,20 +91,15 @@ The inputs and tools, which the run reads or runs:
 - **review server** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`, at `http://127.0.0.1:8790/`, where the run `{yymmdd}.{N}` has its review page at `http://127.0.0.1:8790/{yymmdd}.{N}/`.
 - **parity check** — the `chinese` skill's `{skillGroups.common}\skills\chinese\scripts\check_parity.py`, with the keep-English list `{skillGroups.common}\references\tw-keep-english.md`.
 - **STE checker** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **Markdown style rules** — `{skillGroups.common}\rules\md-style.md`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 - **Node.js** — the `node` program, which runs the review server.
 - **ripgrep** — the `rg` program, which finds the source file by its name; without it, the agent's file-search tool.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\asd-ste\{yymmdd}.{N}\`, one for each run, named by its Run Number.
   Its `step_0.yaml` names the source file of the run, so that `run step N` and a later run find it: the draft tool's `runs` lists the runs of a source file, newest first.
   It holds the step files, `step_0.yaml` to `step_7.yaml`, and the files Steps 1, 3 and 6 write: `step_1-inventory.txt`, `step_1-findings.json`, `step_3-check.txt`, `step_3-findings.json`, `step_6-notes.html`, `step_6-review.html` and `step_6-status.json`.
   It also holds `recheck\`, the directory where the draft tool's `recheck` checks a draft again, in the Working Dir of the newest run of the draft's source file, before it moves the two files of the check from there into that Working Dir.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\asd-ste\{yymmdd}.{N}.yaml`.
 - **draft** — the path the draft tool gives, in the source file's own directory.
@@ -130,7 +110,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Do not run a subsequent step.
   Step N runs in the newest run of the source file the prompt names, and updates that run's run record: its first save gives `--prompt` and `--model`; `run step 0` starts a new run.
   Find that run with the draft tool: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`, with a path, a file name or a name without `.md`, lists the runs whose `step_0.yaml` names a matching source file, newest first; when they name more than one source file, list them for the user to choose from.
   Read the paths Step 0 resolved, and every earlier step's output, from the step files of that run.
@@ -276,8 +255,6 @@ run step 7
 - Run the draft tool on the source file, from the workspace root: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py paths "<source file>"`.
   It prints, as JSON, the source file's TW twin, its draft and the draft's TW twin, whether each file exists, and whether the source file is a TW twin (`twin`) or an STE file (`ste`).
   It exits `2` when the source file cannot be read.
-
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with the step saver: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   It prints, as JSON, the Run Number, the Working Dir it made and the run record.

@@ -4,17 +4,11 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-
-This README.md tells about the parts of the write-note-new-files skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `write-note-new-files/` is `skill-groups/common/skills/write-note-new-files/`, and `common/` is `skill-groups/common/`.
 `wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
@@ -26,7 +20,6 @@ It reads the list of the new files from the data file of the Obsidian plugin for
 Use it to put a link to each new note of the wiki into the daily note of the day.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -34,23 +27,15 @@ The table also gives the task of each step, and the data that it reads and write
 | Step 1 - Read newFiles | reads the list of the new files | the data file |  |
 | Step 2 - Write the "New Notes" Section | writes a link to each new file into the daily note | the daily note, the wiki | the daily note |
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -98,14 +83,11 @@ How to read the diagram:
   Step 1 reads the wiki files to keep only the entries that exist, and Step 2 reads them to count the files of each basename.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml` and the wiki files, which only select the form of each link.
 - The skill writes no step file.
   The agent keeps the inputs of Step 0 and the list of Step 1 during the run, thus the diagram shows them as one-run data.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It finds the data file and the date before the skill reads the list, thus a missing data file stops the run with no change.
@@ -116,7 +98,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **No step runs a script: Step 0, Step 1 and Step 2 do not**, because each step reads a short list or a Markdown note that a person also changes, and merges lines by their meaning, such as a wikilink and a Markdown link to the same file.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -181,8 +162,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -195,5 +174,5 @@ write-note-new-files/README.md
   ─▶ common/templates/README-tmp.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

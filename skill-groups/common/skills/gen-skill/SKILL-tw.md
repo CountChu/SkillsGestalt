@@ -9,25 +9,16 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是本 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
-  它是 Temp Dir 或 Checkpoint Dir，由 skill 的 CONFIGURATION 指明是哪一個。
-- **Temp Dir** — 位於 `temp\<skill-name>\{yymmdd}.{N}\` 的 Working Dir，在 workspace 根目錄之下。
-- **Checkpoint Dir** — 位於 `checkpoints\<skill-name>\{yymmdd}.{N}\` 的 Working Dir，在 workspace 根目錄之下。
+- **Temp Dir** — 位於 workspace 根目錄 `temp\` 的 Working Dir。
+- **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
-- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`，一次執行的 prompt、AI model、時間與結果。
+- **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **SKILL template** — Step 2 複製成新 skill 之 `SKILL.md` 的那個 template 檔案。
   它的 placeholder 就是 Step 3 要取代的對象，因此它的形狀就是每一份被產出的 `SKILL.md` 的起點。
@@ -46,11 +37,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`。
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`。
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`。
@@ -58,10 +44,7 @@ description: >-
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`。
 - **Types of data** — `{skillGroups.common}\references\data-types.md`。
 - **skill-writing rules** — `{skillGroups.common}\rules\skill-writing.md`。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`。
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`，其中 `<group>` 是 Step 0 選定的 **Skill group**。
@@ -220,14 +203,8 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{NATURAL_LANGUAGE_PROMPT}` → 一個實際可用的自然語言範例 prompt。
   - `{REPORT_FILENAME}` → Step 1 得到的 MD report 檔名樣式。
 
-- 移除 template 中寫給 skill 作者看的說明，新 skill 的執行用不到它們：
-  - TERMINOLOGY 中，"Each skill uses these terms with the same definition." 之後的兩句。
-  - CONFIGURATION 中，"The values that this skill uses in a run." 之後的兩句。
-  - Step 0 中，"Write only the files that the development of the skill added to the directory of the skill." 這一句。
-
 - 依 Step 1 的回答編輯 TERMINOLOGY：
   - 保留 Working Dir 這個 term 與 Step 1 選定的那一種的 term，並移除另一種。
-    在 Working Dir 這個 term 中，把「它是 Temp Dir 或 Checkpoint Dir，**CONFIGURATION** 列出是哪一個。」改成寫出選定的那一種，例如「在本 skill 中，它是 Checkpoint Dir，**CONFIGURATION** 列出它。」
     選 `none` 時三個都移除，Step file 這個 term 也移除。
   - Step 1 說沒有 MD report 時移除 MD report 這個 term；該 skill 不產出 step 檔時移除 `run step N` 這個 term。
   - 移除新 skill 用不到的其他每一個 term。
@@ -235,11 +212,12 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 編輯 DEDICATED TERMINOLOGY：在 `{TERM_1}` 與 `{TERM_2}` 那兩行的位置，為新 skill 的 step 用到、它自己領域的每一個名詞寫出定義，例如 prompt 指名的輸入，一個一行；該 skill 沒有自己的 term 時，移除這一節。
 
 - 依 Step 1 的回答編輯 CONFIGURATION：
-  - 在「The inputs and tools」一組，列出 skill 讀取的每一個固定路徑的檔案、它執行的每一個 script 與它使用的其他程式，例如 template、reference 或另一個 skill。
+  - 在 `{TOOL_1}` 那一行的位置，為兩個以上的 step 用到的每一個工具寫一行，例如 script、reference 或另一個 skill，寫成 `- **<name>** — <path>`，並在那些 step 中使用這個粗體名稱；沒有工具被兩個以上的 step 用到時，移除那一行。
+    skill 讀取的其他每一個檔案，以及只有一個 step 執行的每一個 script，都在那個 step 中寫出它的路徑。
+    Step 0 的檢查清單仍寫出每一個 script 的路徑，因為它檢查那個檔案在不在。
     skill 寫出的東西都不放在這裡，prompt 指名的輸入也不放：那個輸入由 glossary 定義，由 Step 0 解析。
   - 只保留 Step 1 回答的那一行 Working Dir，即 Temp Dir 那一行或 Checkpoint Dir 那一行，並移除另一行；選 `none` 時兩行都移除。
-  - 在 Scripts 那一行，把 `{SCRIPT_PATH_1}` 換成該 skill 的每一個 script，一個一行；沒有任何 step 執行 script 時，移除那一行。
-  - 沒有別的 skill 讀它的輸出就移除 Handoff file 那一行；Step 1 說沒有 MD report 時，移除 MD report 那一行與 Report rules 那一行。
+  - 沒有別的 skill 讀它的輸出就移除 Handoff file 那一行；Step 1 說沒有 MD report 時，移除 MD report 那一行。
 
 - 依 Step 1 的回答編輯 MUST FOLLOW：
   - 只有在該 skill 產出 step 檔時才保留 `run step N` 那一項：`run step N` 從 step 檔讀取先前 step 的輸出。
@@ -259,7 +237,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 編輯 Step 0 - Warmup：
   - 若該 skill 沒有任何 step 執行 script，移除 `{python}` 那一條。
   - 在 `config.yaml` 那一條中，只保留該 skill 實際需要的鍵（Step 1 說沒有 MD report 時就拿掉 `reportDir`）。
-  - 若該 skill 不呼叫 Azure DevOps，移除 `ADO_PAT` 的解析與驗證兩條。
   - 移除 scripts／files 檢查區段，或以該 skill 的 script 取代 `{SCRIPT_PATH_1}`。
   - 把 `{INPUT_1}` / `{INPUT_2}` 換成該 skill 從其 prompt 解析的輸入；該 skill 保留 `run step N` 時，把這個選擇子也加進去。
     每一個輸入，都要說明它在每一種 Prompt 範例裡的位置，自然語言的 Prompt 3 也算在內。

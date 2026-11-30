@@ -5,16 +5,10 @@ description: The skill creates a daily note Markdown file in wiki/write-note, or
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **Daily note** — the note of one day, which this skill makes and adds sections to, and which other skills read and change.
 - **Referenced note** — the wiki Markdown file that the `notes:` line of the prompt names.
@@ -22,15 +16,8 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Referenced note** — in `{llmWikiDir}\`.
 - **Gate** — `{skillGroups.common}\skills\write-note\scripts\gate.py`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\write-note\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.

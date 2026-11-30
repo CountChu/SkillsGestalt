@@ -162,6 +162,36 @@ def named_files(text: str, target: Path, root: Path) -> list[str]:
     return found
 
 
+PLACEHOLDER = re.compile(r'\{[A-Z][A-Z0-9_]*\}')
+
+
+def template_of(target: Path, root: Path) -> Path | None:
+    """SKILL-tmp.md for the SKILL.md of a skill, README-tmp.md for its README.md, else None."""
+    if target.name not in ('SKILL.md', 'README.md') or target.parent.parent.name != 'skills':
+        return None
+    cfg = yaml.safe_load((root / 'config.yaml').read_text(encoding='utf-8')) or {}
+    common = (cfg.get('skillGroups') or {}).get('common')
+    if not common:
+        return None
+    base = Path(str(common))
+    tmp = (base if base.is_absolute() else root / base) / 'templates' / (target.stem + '-tmp.md')
+    return tmp if tmp.is_file() and tmp.resolve() != target else None
+
+
+def template_lines(tmp: Path) -> list[tuple[int, re.Pattern]]:
+    """A pattern for each template line with enough words of its own: a placeholder agrees with any text."""
+    out = []
+    for i, line in enumerate(tmp.read_text(encoding='utf-8').split('\n'), 1):
+        s = line.strip()
+        if not s or s.startswith(('#', '>', '```', '|')):
+            continue
+        parts = PLACEHOLDER.split(s)
+        if len(re.sub(r'[^A-Za-z]', '', ''.join(parts))) < 12:
+            continue
+        out.append((i, re.compile('^' + '.+'.join(re.escape(x) for x in parts) + '$')))
+    return out
+
+
 def build(target: Path, root: Path, size: int) -> dict:
     text = target.read_text(encoding='utf-8')
     lines = text.split('\n')
@@ -182,6 +212,14 @@ def build(target: Path, root: Path, size: int) -> dict:
         n = i + 1
         rows.append({'n': n, 'text': line, 'kind': kind, 'heading': heading, 'part': part_of[n],
                      'item': owner.get(n, n), 'below': below.get(n, [])})
+    tmp = template_of(target, root)
+    if tmp:
+        pats = template_lines(tmp)
+        where = tmp.resolve().relative_to(root).as_posix() if tmp.resolve().is_relative_to(root) else str(tmp)
+        for r in rows:
+            hit = next((n for n, pat in pats if pat.match(r['text'].strip())), None)
+            if hit:
+                r['template'] = f'{where}:{hit}'
     twin = target.with_name(target.stem + '-tw.md')
     return {'file': target.relative_to(root).as_posix(), 'twin': twin.relative_to(root).as_posix() if twin.is_file() else None,
             'line_count': len(lines), 'parts': plist, 'lines': rows, 'named': named_files(text, target, root)}
@@ -205,8 +243,9 @@ def main(argv=None) -> int:
     wd.mkdir(parents=True, exist_ok=True)
     (wd / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     n_items = sum(1 for r in data['lines'] if r['kind'] == 'list')
+    n_tmp = sum(1 for r in data['lines'] if r.get('template'))
     print(f"list_lines.py: {len(data['lines'])} markable lines, {n_items} items, {len(data['parts'])} parts, "
-          f"{len(data['named'])} named files -> {(wd / 'lines.json').relative_to(root).as_posix()}")
+          f"{len(data['named'])} named files, {n_tmp} template lines -> {(wd / 'lines.json').relative_to(root).as_posix()}")
     for p in data['parts']:
         print(f"  part {p['n']}: L{p['first']}-L{p['last']}")
     return 0

@@ -41,7 +41,7 @@ ASK = re.compile(r'^\s*-\s+Ask the user\b.*\bcommit', re.I)
 ON_YES = re.compile(r'^\s*-\s+On a yes\b', re.I)
 SAVE_WRITE = re.compile(r'^\s*-\s+(?:Save|Write)s?\b')
 OBEY_RUN_DATA = re.compile(r'run-data-rules\.md|save_step\.md')
-RUN_RECORD_ITEM = re.compile(r'^\s*-\s+\*\*Run record\*\*', re.I)
+STEP_SAVER = re.compile(r'save_step\.py|\bstep saver\b', re.I)
 RESTATED = re.compile(r'`result: stopped`|`stopped_at`|`result: completed`|`prompts`|`time\.(?:begin|end|taken)`|\bsystem clock\b|系統時鐘', re.I)
 
 
@@ -254,12 +254,12 @@ def lint(run, skill_md, root):
                      for i in range(s + 1, e) if not in_fence[i] and (m := RESTATED.search(lines[i]))]
     run.rule(14, name, found)
 
-    # rule 15: a skill whose CONFIGURATION gives a run record runs the step saver
-    conf = next(((i, next((j for j in range(i + 1, len(lines)) if ss.TOP_HEAD.match(lines[j])), len(lines)))
-                 for i, ln in enumerate(lines) if re.match(r'^#\s+CONFIGURATION\s*$', ln)), None)
-    records = conf and any(RUN_RECORD_ITEM.match(lines[i]) for i in range(conf[0], conf[1]) if not in_fence[i])
-    found = [] if not records or any('save_step.py' in ln for ln in lines) else [
-        f'{where} - CONFIGURATION gives a run record, and no step runs the step saver, save_step.py: '
+    # rule 15: each skill writes a run record, so a line of its Workflow runs the step saver
+    flow = next(((i, next((j for j in range(i + 1, len(lines)) if ss.TOP_HEAD.match(lines[j])), len(lines)))
+                 for i, ln in enumerate(lines) if re.match(r'^#\s+Workflow\s*$', ln)), None)
+    runs = flow and any(STEP_SAVER.search(lines[i]) for i in range(flow[0], flow[1]) if not in_fence[i])
+    found = [] if runs else [
+        f'{where} - no step of the Workflow runs the step saver, save_step.py: '
         'get the Run Number with it in Step 0, and update the run record with it in each step']
     run.rule(15, name, found)
 

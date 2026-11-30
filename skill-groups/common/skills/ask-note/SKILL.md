@@ -13,16 +13,11 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** - the number of one run, `{yymmdd}.{N}`.
   `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Run record** - the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **Notes Dir** - the one directory of the vault this run reads, `{llmWikiDir}\{notesDir}\`.
   Parsed from the prompt; `write-note` when the prompt names none.
@@ -42,16 +37,10 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
 - **Workspace configuration** - the [config.yaml](config.yaml) at the root of the workspace.
 - **Notes Dir** - `{llmWikiDir}\{notesDir}\`, where `llmWikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line, defaulting to `write-note`.
   Never hardcode the vault root.
 - **Scripts** - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** - `database\skill-runs\ask-note\{yymmdd}.{N}.yaml`.
 - **Step saver** - `{skillGroups.common}\scripts\save_step.py`.

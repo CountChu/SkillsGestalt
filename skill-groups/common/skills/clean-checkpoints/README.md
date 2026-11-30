@@ -6,17 +6,11 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
 > [chore-rules.md](../../rules/chore-rules.md)  `2026-11-27`  `51ecd7ca5e96`
 > [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-
-This README.md tells about the parts of the clean-checkpoints skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `clean-checkpoints/` is `skill-groups/common/skills/clean-checkpoints/`, and `common/` is `skill-groups/common/`.
 `WD/` is the Working Dir of a run, `temp/clean-checkpoints/{yymmdd}.{N}/`.
@@ -28,7 +22,6 @@ It shows the items to the user, and moves only the items that the user selects t
 Use it when `checkpoints/` becomes too large; it never removes an item permanently.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -41,19 +34,14 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `scripts/clean_checkpoints.py` — lists the old items, and moves them to the recycle bin
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
 
 ```mermaid
 flowchart TB
@@ -110,8 +98,6 @@ How to read the diagram:
 
 ## Step Purposes
 
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
-
 - Step 0 - Warmup
   It finds the settings and the Run Number before the script runs, thus a stop for a missing `config.yaml` occurs before any measurement.
 - Step 1 - List the items
@@ -123,7 +109,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 3 run a script, and Step 0 and Step 2 do not**, because the measurement, the verdicts and the moves are deterministic, but Step 2 shows a list and records the decision of the user.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -203,8 +188,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -219,5 +202,5 @@ clean-checkpoints/README.md
   ─▶ common/templates/README-tmp.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

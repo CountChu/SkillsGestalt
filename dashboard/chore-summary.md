@@ -39,6 +39,17 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `m1` 的第二次：拿進 `countdell` 發佈的 `3910171`（[[Task 190]] 的狀態等待中、[[Task 189]] 的 hook 規則 1 讀 `tasksDir`）與 `441db91`（[[Task 191]] 的第一部分、[[Task 192]]），變動 24 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  經使用者同意，舊的 `m1`（`903ff66`）存成 tag `archive/m1-261130-pull-2`；本機 `main` 從 `287419e` 移到 `441db91`；`m1` 的 14 個 commit rebase 上去。
+- 衝突：`dashboard/task-summary.md` 的表 1，快照加了 [[Task 191]]，`m1` 的 [[Task 186]] 完成時把它移出表 1；留 [[Task 191]]，拿掉 [[Task 186]]。
+  `CHANGES.md`、`chore-summary.md` 與 clean-checkpoints、write-note 的 `SKILL.md` 自動合併。
+  另一個 session 還沒 commit 的 `skill-groups/common/skills/imp-home/config.yaml` 以 `git rebase --autostash` 保留，沒有 commit。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS，`git diff main m1` 仍有 `external/` 與 `skill-groups/external/`。
+- 在 `m1` 做：拿進 `countdell` 發佈的 `287419e`（[[Task 188]]：未完成的 task 在 `1. 背景` 最後加 `### 白話說明`，check_tasks 的規則 30），變動 29 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  經使用者同意，舊的 `m1`（`be6848c`）存成 tag `archive/m1-261130-pull-1`，因為 `archive/m1-261130-pull` 已經有了；本機 `main` 從 `f8cab8e` 移到 `287419e`；`m1` 的 13 個 commit rebase 上去。
+- 衝突：`skill-groups/common/CHANGES.md` 的 `### 2026-11-30` 兩邊各加一筆，[[Task 188]] 與 [[Task 186]]；兩筆都留，[[Task 188]] 在前，和快照的順序相同。
+  工作區有另一個 session 還沒 commit 的 `skill-groups/common/skills/imp-home/config.yaml`；以 `git rebase --autostash` 保留它，沒有 commit。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS，`git diff main m1` 仍有 `external/` 與 `skill-groups/external/`。
 - 在 `countdell` 的第二次：拿進 `m1` 發佈的 `f8cab8e`（[[Task 186]] 的第一步、[[Task 187]] 與 spike 261130），變動 11 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
   今天的 `archive/countdell-261130-pull` 原本指的 `00bb1c1` 沒有別的 ref，先另存成 `archive/countdell-261130-pull-1`；這個 tag 改指舊的 `countdell`（`63f226a`）。
   本機 `main` 從 `d5cee9d` 移到 `f8cab8e`；`countdell` 的 2 個 commit rebase 上去，沒有衝突，成為 `42044bb` 與 `39ca1cb`。
@@ -170,6 +181,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，沒有 `Co-Authored-By`。
   `publish` 時另一個 session 已在 `m1` 加了 `2266497`（[[Task 185]]），所以 `m1` 不重新開始，留著原本的歷史，到下次發佈再重新開始。
   GitHub 上確認：`main` 有 25 個 commit，最新的是 `0e74642`，766 個檔裡沒有排除的路徑。
+- 同一天第三次發佈：先做 [[pull-gestalt]]，拿進 `countdell` 的 `d5cee9d`。
+- 以 `m1` 的 `1577016` 做出快照 `f8cab8e`，接在 `d5cee9d` 之後，推到 `main`；變動 11 個檔，新增 3、修改 8，12 個 commit。
+  主要是 [[Task 186]] 的 Step 2：`SKILL-tmp.md` 從 245 行縮到 171 行；以及檢查換行的 spike 261130.1 與 [[Task 187]]。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 從 `f8cab8e` 重新開始（`872f1cc`），tag `archive/m1-261130` 改指這次的舊歷史；它原本指的 `ebbeb97` 另存成 tag `archive/m1-261130-1`，git gc 才不會清掉。
+  GitHub 上確認：`main` 有 27 個 commit，最新的是 `f8cab8e`，770 個檔裡沒有排除的路徑。
 
 #### 2026-11-20
 

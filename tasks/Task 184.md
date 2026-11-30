@@ -42,6 +42,15 @@
 | 11 | checker defect | 沒有判準比對 step 的標題與它做的事 |
 | 12 | checker defect | imp-app 的 `lint_skill.py` 規則 13 把 `reverse-K-…` 寫法的兩個檔誤報；`__init__.py` 被列成缺少的 script |
 | 13 | script 缺陷 | check-skill 的 `update_dashboard.py` 把 `dashboard/skills.md` 的圖例寫成一行，md-style 的規則 1 會擋下；[[Task 181]] commit 前用 `reformat_md.py` 改回四行 |
+| 14 | [[Task 186]] 試寫 gen-skill | `SKILL-tmp.md` 的 Step 0 有 `{skillGroups.common}` 與 `{skillGroups.{SKILL_GROUP}}`，group 是 common 時變成重複的兩個，gen-skill 沒說要合併 |
+| 15 | [[Task 186]] 試寫 gen-skill | gen-skill 的 header quote「Always」清單沒有 `save_step.md`，但每個 skill 的 MUST FOLLOW 都連到它，也執行 `obsidian_link.py`；reduce-md 有記，c4 沒有 |
+| 16 | [[Task 186]] 試寫 gen-skill | gen-skill 的 Step 5 說刪「the `check_parity.py` check」，但 `README-tmp.md` 只有樹中 SKILL-tw 那一行提到它 |
+| 17 | [[Task 186]] 試寫 gen-skill | `README-tmp.md` 的「It also shows a step that reads the data that a subsequent step writes.」，圖中沒有這種箭頭時 gen-skill 沒說要刪；TERMINOLOGY 的 Handoff file 也沒有點名 |
+| 18 | [[Task 186]] 試寫 gen-skill | README 的 header quote 用 Markdown 連結，chinese 的 `scan_md.py` 找不到 template 的固定譯句，`README-tmp-tw.md` 的譯句要手動照抄 |
+| 19 | [[Task 186]] check-skill run 261130.3 | 既有 skill 的 CONFIGURATION 仍列只有一個 step 用的工具（gen-skill、reduce-md，其他 skill 多半也是）；判準 1.3 是否要補「只有一個 step 用的工具不放這裡」一起決定 |
+| 20 | [[Task 186]] check-skill run 261130.3 | gen-skill：Step saver 放在 TERMINOLOGY；沒有 Working Dir 卻有 run-data-rules 的 Obey 行；Step 3 與 5 照 skill-writing.md 卻沒有 Obey 行；CONFIGURATION 的四個名稱 step 不用 |
+| 21 | [[Task 186]] check-skill run 261130.3 | reduce-md：Dataflow 的 `S4 --> TWIN` 應是雙向（issue）；「target file 與 twin」那一行是定義；Step 4 不用 **Skill checks** 名稱；`test_reduce_md.py` 沒在 SKILL.md 提到 |
+| 22 | [[Task 186]] check-skill run 261130.3 | checker 缺陷：`unused_terms` 不看 CONFIGURATION 的名稱（同第 10 項）；判準 1.16 沒把 `test_*.py` 當例外；check-skill 說不產出 step file，`save_step.py` 卻寫了 |
 
 ### 白話說明
 
@@ -107,3 +116,8 @@
 #### 建立 task
 
 - 由 [[Task 181]] 的 Step 6 開出：使用者決定既有的問題另開本 task；imp-app 的 description 原本要記在 [[Task 162]]，但它已完成，所以記在本 task。
+
+#### 收到 Task 186 的項目
+
+- [[Task 186]] 的 Step 8 試寫 gen-skill 並對 gen-skill 與 reduce-md 跑 check-skill，把不是它造成的問題記成表 1 的第 14 到 22 項。
+- [[Task 186]] 縮短了 gen-skill 的 Step 3 並改了 `SKILL-tmp.md`，第 3 到 8 項的行號與內容要重看。

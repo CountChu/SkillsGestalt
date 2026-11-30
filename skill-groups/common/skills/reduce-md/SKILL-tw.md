@@ -1,7 +1,7 @@
 ---
 name: reduce-md
 description: >-
-  逐行標記一份 Markdown 檔的每一行能不能刪，附上已經給出它的地方與一個 confidence，並開啟一個 review page，讓使用者在上面勾選要刪的行。一個 script 列出這些行與它們的 candidate source，多個子 agent 一個 part 接一個 part 地標記這些行，一個本機的 review server 保存勾選。接著本 skill 刪掉勾選的行，請 chinese skill 修改 twin，執行各項檢查，並只在使用者答應後 commit。它只標記文字行與清單行，從不標記標題、fenced block、表格、frontmatter 或 header quote。用它把一份 SKILL.md、一份 rule doc 或一份 README 變短，例如 /reduce-md imp-app/SKILL.md。
+  逐行標記一份 Markdown 檔的每一行能不能刪，附上已經給出它的地方與一個 confidence，並開啟一個 review page，讓使用者在上面勾選要刪的行。一個 script 列出這些行與它們的 candidate source，多個子 agent 一個 part 接一個 part 地標記這些行，一個本機的 review server 保存勾選。接著本 skill 刪掉勾選的行，請 chinese skill 修改 twin，執行各項檢查，並只在使用者答應後 commit。它只標記文字行與清單行，從不標記標題、fenced block、表格、frontmatter 或 header quote。在 skill 的 SKILL.md 或 README.md 中，它不刪 template 也有的行。用它把一份 SKILL.md、一份 rule doc 或一份 README 變短，例如 /reduce-md imp-app/SKILL.md。
 ---
 
 本文件為 [SKILL.md](skill-groups/common/skills/reduce-md/SKILL.md) 的繁體中文版。
@@ -9,24 +9,14 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — prompt 結尾的一個選擇子，指出一個 step。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是本 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step file、資料檔與暫存檔。
-  在本 skill 中，它是 Checkpoint Dir，由 **CONFIGURATION** 給出。
-  本 skill 不會移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 中的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記錄一次執行的 prompt、AI model、時間與結果的檔案。
-  分析 skill 的效率時會用到它。
 
 # DEDICATED TERMINOLOGY
-
-只有本 skill 使用的 term。
 
 - **target file** — prompt 指名的 Markdown 檔，寫成 `<skill>/<file>` 或 workspace 中的一個路徑。
 - **twin** — **target file** 旁邊的 `-tw.md`，若有的話。
@@ -37,6 +27,8 @@ description: >-
 - **part** — 兩個標題之間約 120 行的一段，由一個子 agent 標記。
 - **candidate source** — 已經能給出某一行之規則的地方：同一份檔案中的一行，或 **target file** 指名的一份檔案，例如 rule doc 或 script。
 - **line list** — Working Dir 中的 `lines.json`：每一個 **markable line**，附上它的行號、文字、**item** 與 **part**，以及 **target file** 指名的檔案。
+- **template line** — skill 的 `SKILL.md` 或 `README.md` 中，它的 template `SKILL-tmp.md` 或 `README-tmp.md` 也有的 **markable line**。
+  template 的 placeholder，例如 `{SKILL_NAME}`，可以對上任何文字。
 - **mark** — 一個 **markable line** 的結果：
   - `cut-restated`：一次執行會讀的某個地方已經給出相同的規則。
   - `cut-enforced`：有 script 或 hook 擋下這個錯誤，所以 agent 不可能做錯。
@@ -52,11 +44,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **line lister** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`。
 - **review builder** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`。
   `build` 從 **marks files** 做出 **review page**，`selections` 顯示 **status file** 中的勾選。
@@ -67,11 +54,7 @@ description: >-
 - **Skill checks** — `{skillGroups.common}\scripts\run_skill_checks.py`。
 - **Commit tool** — `{skillGroups.common}\scripts\commit_own.py`。
 
-一次執行的 working data，執行之後沒有人、也沒有 skill 會讀：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\reduce-md\{yymmdd}.{N}\`。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\reduce-md\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -83,9 +66,6 @@ description: >-
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
   `run step 0` 開始一次新的執行。
   其他每一個 `run step N` 都接續本 skill 的上一次執行。
-  它使用那次執行的 Run Number、Working Dir 與 run record。
-  從每個先前 step 的 step file 讀取它的輸出。
-  不要執行後續的 step。
 - **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **一次執行的資料檔是 line list、marks file 與 review page，都在 Working Dir 中。**
@@ -93,7 +73,6 @@ description: >-
 - **Working Dir 中的每個檔案只有一個寫入它的 step。**
   做出某個資料檔的 step 寫出整份檔案，也只有那個 step 修改它。
   後續做出決定的 step，把決定寫進它自己的 step file。
-  它不在另一個 step 寫的檔案中新增、修改或移除任何鍵。
   後續 step 的決定取代該檔案中的資料時，這條規則也適用。
   沒有一個 step 寫 **status file**：只有 **review server** 寫它。
 - 若有多於一個 step 寫進同一份資料檔，第一個 step 再次執行時，會抹掉其他 step 的資料。
@@ -159,7 +138,6 @@ run step 3
   - 如果 `config.yaml` 不存在，或缺少某個必要的鍵，就停止，並請使用者提供。
 
 - 執行 workflow 之前，確認下列 script 與檔案都在。
-  這些檔案在本 skill 的目錄中，就在這份 `SKILL.md` 旁邊。
   - `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`
   - `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`
   - `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`
@@ -176,32 +154,28 @@ run step 3
 
 - 找出 **target file** 的 **twin**，以及 **target file** 在某個 skill 中時，持有它的 skill。
 
-- 保留 canonical skill invocation，讓後續的 step 可以參照它。
-
 - 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill reduce-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 儲存 `step_0.yaml`，內含 **target file**、它的 **twin**、它的 skill、canonical skill invocation 與 Run Number。
-  後續的 step 從 `step_0.yaml` 讀取這些值。
-  因此，`run step N` 可以使用它們，而不必再執行 Step 0。
 
-- 以 **step saver** 更新 run record，它也會從 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 1 - List the Lines
 
 - 以 `--file` 與 `--run` 引數執行 **line lister**。
-  - `--run`：本次執行的 Run Number，script 從它做出 Working Dir 的路徑。
   - 例如：`{python} {skillGroups.common}/skills/reduce-md/scripts/list_lines.py --file skill-groups/common/skills/imp-app/SKILL.md --run {yymmdd}.{N}`
 
 - 這個 script：
   1. 找出每一個 **markable line**、它的 **item**，以及它上方的標題。
   2. 在標題處把檔案分成多個 **parts**，每個 part 約 120 行，而且絕不在一個 **item** 之中切開。
   3. 找出 **target file** 在連結或 inline code 中指名、而且存在的檔案。
-  4. 把結果存成 Working Dir 中的 **line list** `lines.json`，並顯示行數、item 數與 part 數。
+  4. 為每一個 **template line** 寫出它對上的 template 行，寫成 `<template>:<line>`。
+  5. 把結果存成 Working Dir 中的 **line list** `lines.json`，並顯示行數、item 數、part 數與 **template line** 數。
 
-- 儲存 `step_1.yaml`，內含 **markable lines** 的數目、各個 **parts** 及其第一行與最後一行，以及 **target file** 指名的檔案。
+- 儲存 `step_1.yaml`，內含 **markable lines** 與 **template lines** 的數目、各個 **parts** 及其第一行與最後一行，以及 **target file** 指名的檔案。
 
-- 以 **step saver** 更新 run record，它也會從 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Mark the Lines
@@ -221,6 +195,7 @@ run step 3
     給 `fix-conflict` mark 它不同意的那一行。
   - 某一行只有一半被重述時，給 `medium` 或 `low`，並在 note 中說明原因。
   - 一行定義了一個粗體 term，而 **target file** 的另一行還在用它時，給這一行 `keep-rule`：刪了它，那個 term 就沒有定義。
+  - 標記 **template line** 和其他行一樣，並在 note 寫出它的 template 行：這個 mark 告訴你 template 能不能刪掉這一行。
   - 把 **marks file** 寫成 `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}` 的 JSON 清單。
     不要修改其他檔案。
   - 每一個 note 都用繁體中文寫，因為使用者在 **review page** 上讀它。
@@ -231,7 +206,7 @@ run step 3
 
 - 儲存 `step_2.yaml`，內含各個 **marks files** 與每一種 **mark** 的數目。
 
-- 以 **step saver** 更新 run record，它也會從 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Review the Marks
@@ -246,6 +221,8 @@ run step 3
 - **review page** 勾選每一個 `high` **confidence** 的 `cut-*` 行，不勾選 `medium` **confidence** 的 `cut-*` 行。
   使用者不能勾選 `low` **confidence** 的行或 `keep-*` 行。
   勾選一個 **item** 的第一行，也會勾選它下方的各行。
+  使用者不能勾選 **template line**，也不能勾選下方有 **template line** 的 **item** 的第一行，因為這一行要先從 template 刪，再從每個 skill 刪。
+  頁面在頂端列出每一個 `cut-*` 的 **template line**，附上它的 template 行。
   一個 **item** 的下方有 `fix-conflict` 行時，使用者不能勾選它的第一行；勾選第一行會一起刪掉的每一個 `keep-*` 行，頁面都會列出。
   兩個 `cut-*` 行互以對方為出處時，頁面只勾選其中一行：留下 `# MUST FOLLOW` 中的那一行，沒有時留下 TERMINOLOGY 一節中的那一行，再沒有時留下前面的那一行。
   使用者兩行都勾選時，頁面把這兩行標成紅色，並在頂端列出它們。
@@ -273,7 +250,7 @@ run step 3
 
 - 儲存 `step_3.yaml`，內含 **review page** 的路徑與它的連結。
 
-- 以 **step saver** 更新 run record，它也會從 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 4 - Cut the Lines
@@ -286,6 +263,7 @@ run step 3
 - 以 **cut tool** 刪除勾選的行：`{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`。
   - 它從 **target file** 刪除每一個勾選的行，以及每一個勾選的 **item** 第一行下方的每一行。
   - 它拒絕不是 **markable line** 的行，以及在 Step 1 之後改過的行，這時它什麼都不改。
+  - 它不刪使用者不能勾選的行，例如 **template line**。
   - 它顯示它刪除的行。
 
 - 對每一個 `fix-conflict` 行，顯示這兩行，並詢問使用者要改哪一行、怎麼改。

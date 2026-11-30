@@ -43,6 +43,7 @@ description: A skill of the lint test.
 
 - Read the output of Step 0.
 - Write `out.txt` into the Working Dir.
+- Update the run record with the step saver, `save_step.py`.
 '''
 README = '''# demo
 
@@ -212,8 +213,6 @@ case('rule 13 exception: no tree', lambda s: (s / 'README.md').write_text('# dem
 
 MUST = '# MUST FOLLOW\n\n- The step saver gets the Run Number and writes the run record, as [save_step.md](x) tells.\n'
 SAVER = '- Get the Run Number and update the run record with the step saver, `save_step.py`.\n'
-RECORD = '- **Run record** — `database\\\\skill-runs\\\\demo\\\\{yymmdd}.{N}.yaml`.\n'
-MUST_ONLY = MUST
 MUST = MUST + SAVER
 case('rule 14 correct: only the Obey line', lambda s: edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n'), 0, '[PASS] rule 14: demo')
 case('rule 14 incorrect: a restatement after the Obey line',
@@ -222,11 +221,11 @@ case('rule 14 incorrect: a restatement after the Obey line',
 case('rule 14 incorrect: a copy of the time of each step',
      lambda s: edit(s / 'SKILL.md', '# Workflow\n', MUST + '- Read `time.begin` from the clock.\n\n# Workflow\n'),
      1, f'[FAIL] rule 14: {S}/SKILL.md:16 - MUST FOLLOW restates save_step.md (`time.begin`): remove it, because the line of the step saver gives it')
-case('rule 15 correct: a step runs the step saver', lambda s: (edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n'),
-                                                                edit(s / 'SKILL.md', '# MUST FOLLOW', RECORD + '\n# MUST FOLLOW')), 0, '[PASS] rule 15: demo')
-case('rule 15 incorrect: no step runs the step saver',
-     lambda s: (edit(s / 'SKILL.md', '# Workflow\n', MUST_ONLY + '\n# Workflow\n'), edit(s / 'SKILL.md', '# MUST FOLLOW', RECORD + '\n# MUST FOLLOW')),
-     1, f'[FAIL] rule 15: {S}/SKILL.md - CONFIGURATION gives a run record, and no step runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step')
+case('rule 15 correct: a step runs the step saver', lambda s: None, 0, '[PASS] rule 15: demo')
+case('rule 15 incorrect: no step of the Workflow runs the step saver',
+     lambda s: (edit(s / 'SKILL.md', '- Update the run record with the step saver, `save_step.py`.\n', ''),
+                edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n')),
+     1, f'[FAIL] rule 15: {S}/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step')
 case('rule 14 exception: a step that writes the words', lambda s: (edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n'),
                                                                    edit(s / 'SKILL.md', '- Read the prompt.', '- On a no, write `result: stopped`.')),
      0, '[PASS] rule 14: demo')

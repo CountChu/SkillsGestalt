@@ -5,25 +5,16 @@ description: Creates a new skill from the SKILL and README templates - it parses
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  It is the Temp Dir or the Checkpoint Dir, and the CONFIGURATION of a skill gives which one.
-- **Temp Dir** — a Working Dir at `temp\<skill-name>\{yymmdd}.{N}\`, under the workspace root.
-- **Checkpoint Dir** — a Working Dir at `checkpoints\<skill-name>\{yymmdd}.{N}\`, under the workspace root.
+- **Temp Dir** — a Working Dir in `temp\` at the root of the workspace.
+- **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — `database\skill-runs\<skill-name>\{yymmdd}.{N}.yaml`, the prompt, the AI model, the time and the result of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **SKILL template** — the template file Step 2 copies into the new skill's `SKILL.md`.
   Its placeholders are what Step 3 replaces, so its shape is the shape every generated `SKILL.md` starts from.
@@ -42,11 +33,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **SKILL template** — `{skillGroups.common}\templates\SKILL-tmp.md`.
 - **README template** — `{skillGroups.common}\templates\README-tmp.md`.
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`.
@@ -54,10 +40,7 @@ The inputs and tools, which the run reads or runs:
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`.
 - **Types of data** — `{skillGroups.common}\references\data-types.md`.
 - **skill-writing rules** — `{skillGroups.common}\rules\skill-writing.md`.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`.
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`, where `<group>` is the **Skill group** chosen in Step 0.
@@ -216,14 +199,8 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{NATURAL_LANGUAGE_PROMPT}` → a realistic natural-language example prompt.
   - `{REPORT_FILENAME}` → the MD report filename pattern from Step 1.
 
-- Remove the template's notes to the writer of a skill, which a run of the new skill does not need:
-  - In TERMINOLOGY, the two sentences after "Each skill uses these terms with the same definition."
-  - In CONFIGURATION, the two sentences after "The values that this skill uses in a run."
-  - In Step 0, the sentence "Write only the files that the development of the skill added to the directory of the skill."
-
 - Edit TERMINOLOGY according to the Step 1 answers:
   - Keep the Working Dir term and the term of the one kind Step 1 chose, and remove the other kind.
-    In the Working Dir term, change "It is the Temp Dir or the Checkpoint Dir, and **CONFIGURATION** gives which one." to name the chosen kind, for example "In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it."
     With `none`, remove all three and the Step file term.
   - Remove the MD report term when Step 1 said no MD report, and the `run step N` term when the skill produces no step files.
   - Remove each other term that the new skill does not use.
@@ -231,11 +208,12 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Edit DEDICATED TERMINOLOGY: in place of the `{TERM_1}` and `{TERM_2}` lines, define each noun of the new skill's own domain that its steps use, such as an input that the prompt names, one line for each; remove the section when the skill has no term of its own.
 
 - Edit CONFIGURATION according to the Step 1 answers:
-  - List under "The inputs and tools" each file at a fixed path that the skill reads, each script it runs and each other program it uses, such as a template, a reference or another skill.
+  - In place of the `{TOOL_1}` line, write one line for each tool that two or more steps use, such as a script, a reference or another skill, as `- **<name>** — <path>`, and use the bold name in those steps; remove the line when no tool is used by two or more steps.
+    Name each other file that the skill reads, and each script that only one step runs, in that step, with its path.
+    The check list of Step 0 still gives the path of each script, because it checks that the file is there.
     Nothing the skill writes goes there, and neither does an input that the prompt names: the glossary defines that input, and Step 0 parses it.
   - Keep only the Working Dir line of the Step 1 answer, the Temp Dir line or the Checkpoint Dir line, and remove the other; with `none`, remove both.
-  - In the Scripts line, replace `{SCRIPT_PATH_1}` with each script of the skill, one line for each, or remove the line when no step runs a script.
-  - Remove the Handoff file line if no other skill reads its output, and the MD report line and the Report rules line when Step 1 said no MD report.
+  - Remove the Handoff file line if no other skill reads its output, and the MD report line when Step 1 said no MD report.
 
 - Edit MUST FOLLOW according to the Step 1 answers:
   - Keep the `run step N` item only when the skill produces step files: a `run step N` reads the outputs of the earlier steps from them.
@@ -255,7 +233,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Edit Step 0 - Warmup:
   - Remove the `{python}` bullet if no step of the skill runs a script.
   - In the `config.yaml` bullet, keep only the keys the skill actually needs (drop `reportDir` when Step 1 said no MD report).
-  - Remove the `ADO_PAT` resolution and validation bullets if the skill does not call Azure DevOps.
   - Remove the scripts/files check section, or list the skill's scripts in place of `{SCRIPT_PATH_1}`.
   - Replace `{INPUT_1}` / `{INPUT_2}` with the inputs the skill parses from its prompt, and add the `run step N` selector to them when the skill keeps it.
     For each input, say where it is in each Prompt Example, the natural-language Prompt 3 among them.

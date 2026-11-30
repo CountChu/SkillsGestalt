@@ -9,26 +9,16 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號，`{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天執行的序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step file、資料檔與暫存檔。
-  在本 skill 中，它是 Checkpoint Dir，**CONFIGURATION** 列出它。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時會用到它。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
 
-只有本 skill 使用的 term。
 每一個定義都由 glossary 擁有——step 使用 term，而不重述它的意思。
 
 - **target skill** — 本次執行為其撰寫設計的 skill，在 prompt 上以其目錄名稱或其 `SKILL.md` 的路徑指名。
@@ -81,11 +71,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **RSDC standard** — `{skillGroups.common}/references/RSDC-Standard.md`。
 - **STE rules** — `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`。
 - **RSDC template** — [RSDC-Skill-System-tmp.md](assets/RSDC-Skill-System-tmp.md) 及其 twin [RSDC-Skill-System-tmp-tw.md](assets/RSDC-Skill-System-tmp-tw.md)，位於 `{skillGroups.common}/skills/gen-rsdc-skill/assets/`。
@@ -100,11 +85,7 @@ description: >-
 - **shared report rules** — `{skillGroups.common}/rules/report-md-rules.md` 與 `{skillGroups.common}/rules/run-data-rules.md`。
 - **target scripts and data** — target skill 的 script 及其資料，Step 4 會整份讀過。
 
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`，每個 step 在其中各有一份 step file，Step 9 的 **RSDC Checker** 也把 **C4 model** 的 export 存在其中的 `c4-export\`，並把它的 STE 檢查對 RSDC 印出的內容存在 `ste\`；`run step N` 使用 Step 0 為它找到的那次執行的 Working Dir。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\gen-rsdc-skill\{yymmdd}.{N}.yaml`，與 Working Dir 帶有相同的 Run Number。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -163,10 +144,7 @@ description: >-
 - **在 skill 停止之前，顯示 MD report、run record、RSDC、Skill Source 與 Skill README 的路徑。**
   只顯示這些路徑，不要顯示它們的內容。
   把這些路徑寫成點一下就能開啟的 Markdown 連結。
-  不要寫成 inline code 或純文字。
   - **MD report** 要顯示 `{python} {skillGroups.common}/scripts/obsidian_link.py {reportDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md --md` 印出的 Markdown 連結。
-    這個連結在 Obsidian 中開啟報告，因為 workspace 的根目錄是一個 Obsidian vault。
-    如果 script 寫出警告，把警告顯示給使用者。
     如果 script 以 1 結束，停下來，告訴使用者把 workspace 的根目錄做成 Obsidian vault。
     `common` skill group 的 forge-setup.md 的 step 8 說明怎麼做。
   - **run record** 要用從 workspace 起算的連結目標。
@@ -263,7 +241,7 @@ run step 11
   - `mdReport`
   - `fingerprints`：**Gate** 的 JSON。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - `step_0.yaml` 記的是它那次執行最近一次的叫用：`run step N` 會再寫一次。
 
@@ -296,7 +274,7 @@ run step 11
   - `readmeTwin`：是否存在。
   - `rsdcTwin`：是否存在。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - `step_1.yaml` 和 `step_0.yaml` 一樣，記的是它那次執行最近一次的叫用：`run step N` 會再寫一次。
 
@@ -326,7 +304,7 @@ run step 11
   - `pins`：template 所連到的每一個 standard 檔案，template 與它的 twin 記下的指紋，以及該檔案現在的指紋
   - `exitStatus`
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示三個版本與每個檔案的指紋（記下的與現在的），以及它們是否一致。
 
@@ -349,7 +327,7 @@ run step 11
   - `exitStatus`
   - `stepInventory`：每個 step 的編號與標題，以及它執行的程式，並標明每支程式是否位於 target skill 的目錄內。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 以一張欄位為 **Step**、**Title** 與 **Programs** 的表格顯示 step inventory，並標明每支程式是否位於 target skill 的目錄內。
 
@@ -400,7 +378,7 @@ run step 11
   - `corrections`：使用者在確認前做的更正。
   - `disagreements`
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 5 - Have c4 Draw the C4 Model
@@ -427,7 +405,7 @@ run step 11
   - `deployment`：deployment 從哪裡來。
   - `structurizr`：Structurizr local 的 URL 與它的伺服器的 PID，或它沒有打開這件事。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示 C4 model 的路徑、view 的數量，以及 Structurizr local 的 URL 與 PID。
 
@@ -469,7 +447,7 @@ run step 11
   - `removed`：移除的每一個 component，連同它的 id 與 `source`。
   - `exported`：各個 view 重新 export 時為 true。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示定下的名稱、移除的 components，以及各個 view 有沒有重新 export。
 
@@ -522,7 +500,7 @@ run step 11
   - `templateRecorded`：記在 RSDC template 連結後面的指紋與日期——使用者保留既有的 RSDC 時沒有這一項。
   - `views`：嵌入的每個 view 的 key，連同它的那一節——使用者保留既有的 RSDC 時沒有這一項。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示 RSDC 的路徑與行數、它是新寫的、改寫的還是保留原樣，以及記下的 template 指紋。
 
@@ -549,7 +527,7 @@ run step 11
   - `applied`：使用者選定的項目，以及每一處矛盾。
   - `lines`
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示做了幾處修改，以及新的行數。
 
@@ -586,7 +564,7 @@ run step 11
   - `ste`：STE 檢查的 verdict。
   - `steLeft`：這個 skill 寫的一行裡留下的每一個用字警告，連同它的行號與原因。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示 verdict 那一行、每一個保留下來的警告與保留的理由，以及 STE 的 verdict 與留下的每一個 STE 用字警告。
 
@@ -633,7 +611,7 @@ run step 11
   - `findings`：重複內容的發現。
   - `applied`：已套用的發現。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示 Skill Source 與 Skill README 的路徑，並逐部分列出改了什麼。
 
@@ -663,7 +641,7 @@ run step 11
   - `contractsAdded`：加進 RSDC 第 2 章的名稱（若有）。
   - `dependencyRecorded`：記進 Skill Source 的指紋，以及日期。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 - 顯示兩個 verdict、記下的指紋，以及加進去的契約（若有）。
 

@@ -99,9 +99,12 @@ def tickable(m: dict) -> bool:
 
 def allowed(data: dict, marks: dict[int, dict]) -> set[int]:
     """The lines that can be ticked: a cut-* line that is sure enough, and not the first line of an item with a
-    fix-conflict line below it, because a tick on it would delete the fix-conflict line."""
-    return {r['n'] for r in data['lines'] if r['n'] in marks and tickable(marks[r['n']])
-            and not any(marks.get(b, {}).get('mark') == 'fix-conflict' for b in r['below'])}
+    fix-conflict line below it, because a tick on it would delete the fix-conflict line, and not a line that the
+    template of the target gives, or the first line of an item with such a line below it: such a line goes from
+    the template first, and then from each skill."""
+    tmp = {r['n'] for r in data['lines'] if r.get('template')}
+    return {r['n'] for r in data['lines'] if r['n'] in marks and tickable(marks[r['n']]) and r['n'] not in tmp
+            and not any(marks.get(b, {}).get('mark') == 'fix-conflict' or b in tmp for b in r['below'])}
 
 
 RANK = {'# MUST FOLLOW': 0, '# TERMINOLOGY': 1, '# DEDICATED TERMINOLOGY': 1}
@@ -158,11 +161,12 @@ details.legend summary{cursor:pointer;font-weight:600} details.legend table{widt
 details.legend code{font-family:ui-monospace,Menlo,monospace} td.m{cursor:help}
 .sl.off .tx{text-decoration:line-through;opacity:.6} .sl.here{outline:2px solid #2563eb;outline-offset:-2px}
 tr.both td{background:var(--cut)!important;box-shadow:inset 3px 0 0 #d1242f} #both{color:#d1242f;font-weight:600} #both:empty{display:none}
+#tmpl{color:#9a6700;font-weight:600} #tmpl:empty{display:none} .also.tmpl{color:#9a6700}
 .also{display:block;font-family:-apple-system,"PingFang TC",sans-serif;font-size:12px;color:var(--muted);margin-top:2px} .also.warn{color:#d1242f}
 </style></head><body>
 <div class="bar"><h1>reduce-md · __FILE__</h1>
 <span class="muted">run __RUN__ · 勾 = 要刪；「高」的 cut 預設勾、「中」的不勾；「低」、keep 與 fix-conflict 不能勾；勾了清單項的第一行，底下的行一起刪；底下有 fix-conflict 的第一行不能勾。</span><br>
-<span id="count"></span> · <span id="state"></span><div id="both"></div></div>
+<span id="count"></span> · <span id="state"></span><div id="both"></div><div id="tmpl"></div></div>
 <details class="legend" id="legend" open><summary>標記與信心的意思</summary>
 <table id="marks"></table>
 <p class="muted">「別處」只算這次執行會讀到的地方：同一份檔的另一行、step 叫它讀的檔、script 的輸出；README.md 與 -tw.md 不會被讀，不算。</p>
@@ -271,10 +275,14 @@ for(const r of DATA.rows){
   const fx=(r.below||[]).filter(b=>byN[b]&&byN[b].mark==='fix-conflict'), kp=(r.below||[]).filter(b=>byN[b]&&byN[b].mark.startsWith('keep-'));
   if(r.mark.startsWith('cut-')&&fx.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='不能勾：底下有 fix-conflict '+fx.map(b=>'L'+b).join('、'); tt.appendChild(s); }
   else if(r.tickable&&kp.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='勾了會一起刪：'+kp.map(b=>'L'+b+'（'+byN[b].mark+'）').join('、'); tt.appendChild(s); }
+  if(r.template){ const s=document.createElement('span'); s.className='also tmpl'; s.append('template 行 '); link(s, r.template, ()=>{ const m=r.template.match(/^(.*):(\d+)$/); openFile(m[1], +m[2], +m[2]); }); s.append('：不能勾，要刪請先改 template'); tt.appendChild(s); }
+  else if(r.mark.startsWith('cut-')&&!r.tickable&&(r.below||[]).some(b=>byN[b]&&byN[b].template)){ const s=document.createElement('span'); s.className='also tmpl'; s.textContent='不能勾：底下有 template 行'; tt.appendChild(s); }
   const mate=DATA.pairs.find(p=>p.includes(r.n)); if(mate){ const s=document.createElement('span'); s.className='also'; s.textContent='互為出處：L'+mate.find(x=>x!==r.n)+(mate[0]===r.n?'，預設留這行':''); tt.appendChild(s); }
   cell(tr,r.mark,'m').title=(MEANING[r.mark]||['',''])[1]; cell(tr,r.confidence); sourceCell(tr,r.source||''); cell(tr,r.note||'');
   tb.appendChild(tr);
 }
+(()=>{ const t=DATA.rows.filter(r=>r.template&&r.mark.startsWith('cut-')); const bx=document.getElementById('tmpl'); if(!t.length) return;
+  bx.append(`${t.length} 行 cut 是 template 的行，不能在這裡刪，要先改 template：`); t.forEach((r,i)=>{ if(i) bx.append('、'); link(bx, 'L'+r.n, ()=>{ const tr=document.querySelector('#rows tr[data-n="'+r.n+'"]'); if(tr) tr.scrollIntoView({block:'center'}); }); }); })();
 const fb=document.querySelector('#fix tbody');
 for(const r of DATA.rows.filter(r=>r.mark==='fix-conflict')){ const tr=document.createElement('tr'); lineCell(tr,r.n); cell(tr,r.text,'t'); sourceCell(tr,r.source||''); cell(tr,r.note||''); fb.appendChild(tr); }
 if(!fb.children.length){ const tr=document.createElement('tr'); const td=cell(tr,'沒有'); td.colSpan=4; fb.appendChild(tr); }

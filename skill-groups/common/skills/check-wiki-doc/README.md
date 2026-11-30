@@ -4,19 +4,13 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [scan_md_deps.py](../check-md-deps/scripts/scan_md_deps.py)  `2026-11-18`  `b90193939912`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 
-This README.md tells about the parts of the check-wiki-doc skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
-
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `check-wiki-doc/` is `skill-groups/common/skills/check-wiki-doc/`, and `common/` is `skill-groups/common/`.
 `wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives, and `arch` is the name of the architecture document.
@@ -28,7 +22,6 @@ An architecture document gives the documents that it manages and their dependenc
 Use it when the user gives the architecture document, the document to check and the numbers of the criteria.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -46,23 +39,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 - `references/dependency-graph.md` — how to make the dependency graph
 - `assets/dependency-graph.html` — the template of the dependency graph
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -124,14 +109,12 @@ How to read the diagram:
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt, reads the report, and approves the changes of Step 5 by their numbers.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
   Step 4 and Step 5 change the architecture document and the managed documents in turn.
   Step 4 writes the results of the check: the status tables, the header records and the mermaid graph.
   Step 5 changes the content, only after the user approves, and then runs the scan of Step 1 again.
   Step 1 reads the headers of the managed documents through `scan_md_deps.py`, and Step 3 reads their text.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the criteria, the graph rules, the lists of Step 2, and the approval of the user.
   The page template is blue: the script copies it into the HTML graph.
   Step 4 and Step 5 both write the HTML graph without reading it, because the script makes the whole file again from the architecture document each time, thus the second write loses no data.
@@ -139,8 +122,6 @@ How to read the diagram:
   The agent keeps the data of each step during the run, thus the diagram shows it as one-run data.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It settles the three inputs and the two scopes, the vault and the managed documents, before a file is read, because a check that mixes the two scopes reports false findings or misses some.
@@ -157,7 +138,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1, Step 4 and Step 5 run a script, and Step 0, Step 2 and Step 3 do not**, because the fingerprints, the header records and the HTML graph are deterministic, while finding the documents, judging them against the criteria and writing the report are readings of meaning.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -242,8 +222,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -258,5 +236,5 @@ check-wiki-doc/README.md
   ─▶ common/scripts/depends_on.py
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

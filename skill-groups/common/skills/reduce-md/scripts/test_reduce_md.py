@@ -209,6 +209,54 @@ def case_server(d):
         p.wait(timeout=5)
 
 
+TMP = """# TERMINOLOGY
+
+- **{TERM_1}** — {TERM_1_DEFINITION}
+
+# MUST FOLLOW
+
+- Run the workflow one step at a time, and show the number of each step.
+- Run the script `{SCRIPT_PATH_1}` with the `--run` argument.
+"""
+SKILL = """# demo
+
+## Rules
+
+- Run the workflow one step at a time, and show the number of each step.
+- Run the script `go.py` with the `--run` argument.
+- **term** — a word.
+- Write one sentence on each line.
+"""
+
+
+def case_template(d):
+    (d / 'skill-groups/common/templates').mkdir(parents=True)
+    (d / 'skill-groups/common/templates/SKILL-tmp.md').write_text(TMP, encoding='utf-8')
+    (d / 'skill-groups/common/skills/demo').mkdir(parents=True)
+    target = d / 'skill-groups/common/skills/demo/SKILL.md'
+    target.write_text(SKILL, encoding='utf-8')
+    c0, o0 = run(d, 'list_lines.py', '--file', 'skill-groups/common/skills/demo/SKILL.md', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    data = json.loads((wd / 'lines.json').read_text(encoding='utf-8'))
+    tmpl = {r['n']: r.get('template') for r in data['lines']}
+    (wd / 'marks-1.json').write_text(json.dumps([{'line': r['n'], 'mark': 'cut-idle', 'source': '', 'confidence': 'high', 'note': ''}
+                                                 for r in data['lines']]), encoding='utf-8')
+    c1, o1 = run(d, 'make_review.py', 'build', '--run', '261129.1')
+    page = page_data(wd) if c1 == 0 else {'defaults': [], 'rows': []}
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [5, 6, 8]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = target.read_text(encoding='utf-8')
+    _, _, other = listed(d)
+    ok = (c0 == 0 and tmpl == {5: 'skill-groups/common/templates/SKILL-tmp.md:7', 6: 'skill-groups/common/templates/SKILL-tmp.md:8', 7: None, 8: None}
+          and page['defaults'] == [7, 8] and 'template 行' in (wd / 'review.html').read_text(encoding='utf-8')
+          and sel.get('refused') == [5, 6] and sel.get('cut') == [8] and c3 == 0
+          and 'one step at a time' in left and 'one sentence' not in left
+          and not any(r.get('template') for r in other['lines']))
+    return ok, o0 + o1 + o2 + o3
+
+
 CASES = [
     ('list_lines.py: only text and list lines, and the line below an item', case_list),
     ('make_review.py build: a cut-restated mark without a source fails', case_build_fail),
@@ -217,6 +265,7 @@ CASES = [
     ('apply_cuts.py: a cut leaves no run of blank lines', case_blank_lines),
     ('make_review.py: of two cut lines that give each other as the source, one is ticked first, and a cut of both is shown', case_pairs),
     ('make_review.py and apply_cuts.py: the first line of an item with a fix-conflict line below it cannot be ticked', case_fix_below),
+    ('list_lines.py, make_review.py and apply_cuts.py: a line of a skill that its template gives cannot be ticked, and a different file is not compared', case_template),
     ('review_server.js: it serves the page, saves the ticks, refuses a line that is not markable, and gives only a text file of the workspace', case_server),
 ]
 

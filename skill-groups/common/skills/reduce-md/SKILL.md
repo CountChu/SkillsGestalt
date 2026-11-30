@@ -1,28 +1,18 @@
 ---
 name: reduce-md
-description: Marks each line of a Markdown file as deletable or not, with the place that already gives it and a confidence, and opens a review page on which the user ticks the lines to delete. A script lists the lines and their candidate sources, subagents mark the lines part by part, and a local review server keeps the ticks. Then the skill deletes the ticked lines, has the chinese skill change the twin, runs the checks, and commits only on the user's yes. It marks only text and list lines, never a heading, a fenced block, a table, a frontmatter or a header quote. Use it to make a SKILL.md, a rule file or a README shorter, for example /reduce-md imp-app/SKILL.md.
+description: Marks each line of a Markdown file as deletable or not, with the place that already gives it and a confidence, and opens a review page on which the user ticks the lines to delete. A script lists the lines and their candidate sources, subagents mark the lines part by part, and a local review server keeps the ticks. Then the skill deletes the ticked lines, has the chinese skill change the twin, runs the checks, and commits only on the user's yes. It marks only text and list lines, never a heading, a fenced block, a table, a frontmatter or a header quote. In the SKILL.md or the README.md of a skill, it does not delete a line that the template also gives. Use it to make a SKILL.md, a rule file or a README shorter, for example /reduce-md imp-app/SKILL.md.
 ---
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **target file** — the Markdown file that the prompt names, as `<skill>/<file>` or as a path in the workspace.
 - **twin** — the `-tw.md` beside the **target file**, when there is one.
@@ -33,6 +23,8 @@ The terms that only this skill uses.
 - **part** — a range of lines between two headings, about 120 lines, that one subagent marks.
 - **candidate source** — a place that can already give the rule of a line: a line of the same file, or a file that the **target file** names, such as a rule doc or a script.
 - **line list** — `lines.json` in the Working Dir: each **markable line** with its number, its text, its **item** and its **part**, and the files that the **target file** names.
+- **template line** — a **markable line** of the `SKILL.md` or the `README.md` of a skill that its template, `SKILL-tmp.md` or `README-tmp.md`, also gives.
+  A placeholder of the template, such as `{SKILL_NAME}`, agrees with any text.
 - **mark** — the result of one **markable line**:
   - `cut-restated`: a place that a run reads already gives the same rule.
   - `cut-enforced`: a script or a hook stops the error, so the agent cannot do it wrong.
@@ -48,11 +40,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **line lister** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`.
 - **review builder** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`.
   `build` makes the **review page** from the **marks files**, and `selections` shows the ticks of the **status file**.
@@ -63,11 +50,7 @@ The inputs and tools, which the run reads or runs:
 - **Skill checks** — `{skillGroups.common}\scripts\run_skill_checks.py`.
 - **Commit tool** — `{skillGroups.common}\scripts\commit_own.py`.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\reduce-md\{yymmdd}.{N}\`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\reduce-md\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -79,9 +62,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Honor a `run step N` selector**: run Step N, and then stop.
   A `run step 0` starts a new run.
   Each other `run step N` continues the last run of the skill.
-  It uses the Run Number, the Working Dir and the run record of that run.
-  Read the output of each previous step from its step file.
-  Do not run a subsequent step.
 - The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data files of a run are the line list, the marks files and the review page, in the Working Dir.**
@@ -89,7 +69,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
-  It does not add, change or remove a key in a file that a different step wrote.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
   No step writes the **status file**: only the **review server** writes it.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
@@ -155,7 +134,6 @@ run step 3
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
 
 - Before you run the workflow, make sure that the scripts and files that follow are there.
-  These files are in the directory of the skill, adjacent to this `SKILL.md`.
   - `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`
   - `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`
   - `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`
@@ -172,32 +150,28 @@ run step 3
 
 - Find the **twin** of the **target file**, and the skill that holds the **target file**, when it is in a skill.
 
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
-
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill reduce-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with the **target file**, its **twin**, its skill, the canonical skill invocation and the Run Number.
-  The subsequent steps read these values from `step_0.yaml`.
-  Thus, a `run step N` can use them, and does not run Step 0 again.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 1 - List the Lines
 
 - Run the **line lister** with the `--file` and `--run` arguments.
-  - `--run`: the Run Number of this run, from which the script makes the path of the Working Dir.
   - Example: `{python} {skillGroups.common}/skills/reduce-md/scripts/list_lines.py --file skill-groups/common/skills/imp-app/SKILL.md --run {yymmdd}.{N}`
 
 - The script:
   1. Finds each **markable line**, its **item** and the heading above it.
   2. Divides the file into **parts** at headings, each part about 120 lines, and never inside an **item**.
   3. Finds the files that the **target file** names in a link or in inline code, and that are there.
-  4. Saves the results as the **line list**, `lines.json`, in the Working Dir, and shows the number of lines, items and parts.
+  4. Gives each **template line** the line of the template that it agrees with, as `<template>:<line>`.
+  5. Saves the results as the **line list**, `lines.json`, in the Working Dir, and shows the number of lines, items, parts and **template lines**.
 
-- Save `step_1.yaml`, with the number of **markable lines**, the **parts** with their first and last line, and the files that the **target file** names.
+- Save `step_1.yaml`, with the number of **markable lines** and of **template lines**, the **parts** with their first and last line, and the files that the **target file** names.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Mark the Lines
@@ -217,6 +191,7 @@ run step 3
     Give a `fix-conflict` mark the line that it does not agree with.
   - Give `medium` or `low` to a line of which only one half is restated, and say why in the note.
   - Give `keep-rule` to a line that defines a bold term that a different line of the **target file** still uses: a cut takes the definition from that term.
+  - Mark a **template line** as each other line, and give its line of the template in the note: the mark tells whether the template can lose the line.
   - Write the **marks file** as a JSON list of `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}`.
     Change no other file.
   - Write each note in Traditional Chinese, because the user reads it on the **review page**.
@@ -227,7 +202,7 @@ run step 3
 
 - Save `step_2.yaml`, with the **marks files** and the number of each **mark**.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 3 - Review the Marks
@@ -242,6 +217,8 @@ run step 3
 - The **review page** ticks each `cut-*` line of `high` **confidence**, and does not tick a `cut-*` line of `medium` **confidence**.
   The user cannot tick a line of `low` **confidence** or a `keep-*` line.
   A ticked first line of an **item** also ticks the lines below it.
+  The user cannot tick a **template line**, or the first line of an **item** with a **template line** below it, because the line goes from the template first, and then from each skill.
+  The page names each `cut-*` **template line** at the top, with its line of the template.
   The user cannot tick the first line of an **item** with a `fix-conflict` line below it, and the page names each `keep-*` line that a tick on a first line deletes with it.
   Of two `cut-*` lines that each give the other as the source, the page ticks only one: the line in `# MUST FOLLOW` stays, or else the line in a TERMINOLOGY section, or else the earlier line.
   When the user ticks both, the page shows the two lines in red and names them at the top.
@@ -269,7 +246,7 @@ run step 3
 
 - Save `step_3.yaml`, with the path of the **review page** and its link.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 4 - Cut the Lines
@@ -282,6 +259,7 @@ run step 3
 - Delete the ticked lines with the **cut tool**: `{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`.
   - It deletes from the **target file** each ticked line, and each line below a ticked first line of an **item**.
   - It refuses a line that is not a **markable line**, and a line that changed after Step 1, and changes nothing then.
+  - It does not delete a line that the user cannot tick, such as a **template line**.
   - It shows the lines that it deleted.
 
 - For each `fix-conflict` line, show the two lines, and ask the user which one to change and how.

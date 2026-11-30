@@ -15,28 +15,18 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **Run Number** — 一次執行的編號，`{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天執行的序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step file、資料檔與暫存檔。
-  在本 skill 中，它是 Checkpoint Dir，**CONFIGURATION** 列出它。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時會用到它。
-- **Handoff file** — 一次執行寫給另一個 skill 讀的 Markdown 檔，放在 `handoff\{skill}\` 裡，以 **Run Number** 命名。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
+- **Handoff file** — 一次執行為另一個 skill 產生的檔案，放在 `handoff\`。
 
 # DEDICATED TERMINOLOGY
 
-只有本 skill 使用的 term。
 glossary 擁有每一個定義——step 使用這個詞，而不重述它的意思。
 
+- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
 - **the app** — 這個 skill 寫文件的對象：一個以 `node server.js` 啟動、自我完備的目錄，它真正的工作由 **python kernel** 完成，兩邊都只用標準函式庫。
   Node 提供服務並衍生行程；Python 做決定。
 - **app dir** — prompt 第二行指名的目錄，放著 **the app** 的原始碼。
@@ -80,12 +70,8 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
 下面每一條路徑都是這個 skill 的常數；被寫文件的那個 app 的一切，都從 prompt 指名的東西讀取。
 
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **design template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`，它的 twin `RSDC-App-tmp-tw.md` 就在旁邊。
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
 - **STE rules** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`。
@@ -95,15 +81,10 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
 - **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`。
 - **structurizr** — `structurizr` 指令，**c4 skill** 也執行它；Step 2 執行它來重新 export 各個 view。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **app source** — prompt 指名的 **app dir** 的整份來源：`server.js`、`app.js`、`public\`、`scripts\`、**app config** 與 `tests\`。
 - **requirements record** — prompt 指名的檔案，或 `none`。
 
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-app\{yymmdd}.{N}\`：step file、**RSDC Checker** 存在 `c4-export\` 的 **C4 model** export、它的 STE 檢查對英文半邊印在 `ste\` 的內容，以及 `rsdc-check-tw.txt`，也就是它對 twin 印出的內容。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\gen-rsdc-app\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。

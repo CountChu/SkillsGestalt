@@ -30,6 +30,18 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   - 跑 `check_tasks.py`，規則 30 列出的每個 task，在 `1. 背景` 的最後補上 `### 白話說明`；補完之前，hook 的規則 10 會擋下改到 task 的 commit。
   - 原本有白話說明規則的 Forge：拿掉 `AGENTS.shared.md` 的「Tasks of This Agency」裡白話說明那一條，現在由 task-rules.md 規定；已有的 21 個白話說明不必改，其中 9 個是未完成的 task，規則 30 都通過；還要補 8 個（Task 7、8、25、29、31、33、36、37）。
   - 記錄 task-rules.md 或 check_tasks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **SKILL 與 README 兩份 template 變短，skill 刪掉同樣的句子；reduce-md 標出 template line**（Task 186）：
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 從 245 行刪到 173 行：給寫 skill 的人的說明、`ADO_PAT` 那段、各段的引言、共用 term 的第二句、CONFIGURATION 的輸入那一組與 Run record 那一行，以及 rule doc 已講的句子；CONFIGURATION 改成三組：兩個以上 step 用的工具（新的 `{TOOL_1}` 那一行）、Working Dir、最後的輸出。
+  [README-tmp.md](templates/README-tmp.md) 從 221 行刪到 194 行：開頭與各段的引言、DFD.md 已講的 Dataflow 與圖例說明、`depends_on.py` 已講的 header quote 說明；Tracked Dependencies 的最後一句改成兩句。
+  [gen-skill](skills/gen-skill/SKILL.md) 的 Step 3 照新的 SKILL-tmp.md 改：只用一個 step 的檔寫在那個 step。
+  [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的規則 15 改成每個 skill 的 `# Workflow` 要有一行執行 step saver；check-skill 判準 1.3 改成新的 CONFIGURATION 順序。
+  common 的 20 個 skill 的 SKILL.md、README.md 與 twin 都刪掉了這些句子，共用 term 的定義與 template 一字不差。
+  [reduce-md](skills/reduce-md/SKILL.md) 的 Step 1 找出 skill 的 SKILL.md 與 README.md 中 template 也有的行，review page 不讓勾，要先改 template。
+  commit：`b3de04b3`、`392449c8`、`59d99ab9`、`92ba6ad0`、`b1deeec8`、`32844876`；Step 2 的 commit 在 `archive/m1-261130-pull`。
+  Forge 要做的：
+  - Forge 自己的 skill 仍有舊 template 的句子：用 reduce-md 跑它的 SKILL.md 或 README.md，template line 會標出來；刪法照 Task 186 的 Step 5 與 Step 6，共用 term 改成 template 的字。
+  - check-skill 會因 TERMINOLOGY 與 template 的字不同而報 recommendation，lint 的規則 15 會擋 Workflow 沒有執行 step saver 的 skill。
+  - 記錄 SKILL-tmp.md、README-tmp.md、gen-skill、lint_skill.md 或 checking-criteria.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
 
 - **hook 的規則 1 讀 `tasksDir`：task 在 vault 的 Forge 也能用 `task N: ` commit**（Task 189）：
   [hooks.py](hooks/hooks.py) 的規則 1 不再把 task 檔寫死成 `tasks/Task N.md`，改讀 `config.yaml` 的 `tasksDir`。

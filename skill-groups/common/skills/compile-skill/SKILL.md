@@ -16,22 +16,16 @@ description: >-
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
-- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
-- **Step file** — the `step_{N}.yaml` in the Working Dir of a run, where a step writes its outputs so a later step reads them back instead of recomputing them.
+- **Step file** — the `step_{N}.yaml` in the Working Dir.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
 
-The terms that only this skill uses.
 The glossary owns each definition — a step uses the term rather than restating what it means.
 
+- **MD report** — the Markdown report that a skill writes into the wiki vault, in a folder that has the name of that skill.
 - **compile SOP** — `SKILL-Compile.md`, in this skill's `references\`: the agent's judgments in a compile, Step 1 to Step 4 after its *Terms and Rules* — classifying the **Step Actions**, writing the **Compiled Script**, correcting it, and judging what its runs produced.
   It decides what a **Compiled Script** must be, and each of its steps opens with the input it works from.
   A step of it is cited here by number and heading, e.g. **compile SOP** Step 1 *Classify the Step Actions*, so that it is never mistaken for a step of this skill.
@@ -56,18 +50,10 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **compile SOP** — [SKILL-Compile.md](skill-groups/common/skills/compile-skill/references/SKILL-Compile.md), in `{skillGroups.common}\skills\compile-skill\references\`.
 - **Skill Source** — `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`, resolved in Step 0 from the name or path the prompt gives.
 - **Source Scanner** — `{skillGroups.common}\skills\compile-skill\scripts\scan_source.py`.
 - **Contract Checker** — `{skillGroups.common}\skills\compile-skill\scripts\check_compiled.py`.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\compile-skill\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -77,7 +63,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Do not run a subsequent step.
   Each run, a `run step N` among them, does Step 0 first and gets a Run Number of its own, so it starts a new run.
   This skill writes no step files, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the **Skill Source** and the **Compiled Script** are the only state any step needs.
 - **This skill produces neither an MD report nor step files.**
@@ -99,7 +84,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 - **Before the skill stops, show the paths of the Compiled Script and of the run record.**
   Show only the two paths, and do not show their contents.
   Write the two paths as Markdown links that open with a click.
-  Do not write them as inline code or as plain text.
   - For the **run record**, use a link target that starts at the workspace.
     Use the forward slash as the separator in it.
     For example: `[{yymmdd}.{N}.yaml](database/skill-runs/compile-skill/{yymmdd}.{N}.yaml)`.

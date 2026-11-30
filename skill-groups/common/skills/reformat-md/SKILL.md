@@ -5,44 +5,25 @@ description: "Write a reformatted copy of a user-specified Markdown file, and of
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Checkpoint Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **`#v1` copy** — the reformatted copy of one half of the pair, `<name>#v1.md` for the English file and `<name>-tw#v1.md` for the twin, in the Working Dir.
   The original stays as it was; the run reformats only the copies.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Scripts** — `{skillGroups.common}\skills\reformat-md\scripts\reformat_md.py` and `{skillGroups.common}\skills\reformat-md\scripts\check_reformat.py`.
 - **MD style rules** — `{skillGroups.common}\rules\md-style.md`.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Checkpoint Dir, `checkpoints\reformat-md\{yymmdd}.{N}\`.
 - **`#v1` copies** — `checkpoints\reformat-md\{yymmdd}.{N}\<name>#v1.md` and `checkpoints\reformat-md\{yymmdd}.{N}\<name>-tw#v1.md`, the data files of the run.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\reformat-md\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -51,8 +32,6 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Read the output of each previous step from its step file.
-  Do not run a subsequent step.
 - Never modify the user-specified MD file or its twin — `<name>-tw.md` beside it, or the English file when the given one is the twin.
   The run writes only its `#v1` copies, its step files and its run record.
   Do NOT modify any other files.
@@ -140,8 +119,6 @@ skill-groups\common\skills\check-skill\SKILL.md
   Those rules change words, which this skill never does, and each one names what checks it instead.
   If a rule has no matching transform — or the script enforces a rule not in the **MD style rules** — stop and surface the gap before running Step 1.
   Do not edit the script in this skill; flag it for a separate change.
-
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill reformat-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 

@@ -8,26 +8,16 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是這個 skill 在那一天的執行序號，從 1 開始。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step file、資料檔與暫存檔。
-  這個 skill 的 Working Dir 是 Checkpoint Dir，**CONFIGURATION** 列出它。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 裡的 `step_{N}.yaml`。
-  每個 step 都把它的輸出寫在那裡。
-  因此，後續的 step 讀取這些輸出，而不必再算一次。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析一個 skill 的效率時會用到它。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 
 # DEDICATED TERMINOLOGY
 
-只有本 skill 使用的 term。
 定義由 glossary 擁有——step 使用 term，而不是把它的意思重述一遍。
 
 - **target** — prompt 在第二行指名的目錄，例如 `artifacts/bios-home`，相對於工作區根目錄。
@@ -75,12 +65,8 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
 底下每一條路徑都是這個 skill 的常數；關於正在處理的那個 hub 的一切，都是從 prompt 指名的那個 **target** 讀出來的。
 
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **seed** — `{skillGroups.common}\skills\imp-home\server\` 與 `{skillGroups.common}\skills\imp-home\references\`。
 - **seed documents** — [Home-RSDC.md]({skillGroups.common}/skills/imp-home/references/Home-RSDC.md)、`Home-RSDC-tw.md`、[Wireframe.md]({skillGroups.common}/skills/imp-home/references/Wireframe.md) 與 `Wireframe-tw.md`。
 - **seed model** — `{skillGroups.common}\skills\imp-home\references\c4\workspace.dsl` 與它旁邊的 `views\`。
@@ -90,16 +76,11 @@ description: >-
 - **Gate** — `{skillGroups.common}\skills\imp-home\scripts\gate.py`。
 - **skill config** — `{skillGroups.common}\skills\imp-home\config.yaml`。
 - **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
 - **configs of other skills** — `skillGroups` 各根目錄底下每個 skill 的 config，**setup** 會搜尋其中是否有對 **target** 的宣告。
 - **Node** — `PATH` 上的 `node`，用來啟動 hub。
 - **server origin** — `http://127.0.0.1:{port}`，其中 port 是 **app config** 的 `port`。
 
-一次執行的 working data，執行結束後沒有人、也沒有 skill 讀它：
-
 - **Working Dir** — Checkpoint Dir，`checkpoints\imp-home\{yymmdd}.{N}\`：step file、探測、Step 3 在其中 `target-copy\` 的拋棄式 **target** 副本，`test_hub.js` 在其中 `test-hub\` 的 hub 複本，以及 **RSDC Checker** 存在其中 `c4-check\` 的 **target model** 匯出檔。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\imp-home\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -164,7 +145,6 @@ description: >-
   `run step 0` 開始一次新的執行。
   其他每一個 `run step N` 接續這個 skill 的上一次執行：使用它的 Run Number、Working Dir 與 run record，並從各 step file 讀先前 step 的輸出。
   prompt 若也寫了 **target** 或 **command**，它們必須與上一次執行的 `step_0.yaml` 相同：`gate.md` 的規則 5。
-  不要執行後續的 step。
   它與 **run** 這個 command 不同——只有 `run step` 後面接一個數字才是選擇子，一個 prompt 可以同時帶有兩者。
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
 - **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。

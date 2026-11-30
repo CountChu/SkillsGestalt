@@ -5,26 +5,16 @@ description: Checks named skills' SKILL.md and README.md against the SKILL and R
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill it is the Checkpoint Dir, and CONFIGURATION gives it.
-  The skill does not remove it.
 - **Temp Dir** — a Working Dir in `temp\` at the root of the workspace.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
-- **Run record** — `database\skill-runs\<skill>\{yymmdd}.{N}.yaml`, the prompt, the AI model, the time and the result of one run.
+- **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
-  It has the standard header (Skill, Run record, Created, Updated, Prompt) above its sections of results.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **`{yymmdd-hh}`** — the run stamp: the date and the hour the run started (e.g. `260806-11`).
 - **checked skill** — a skill this run examines.
@@ -67,11 +57,6 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
-- **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace.
 - **Workspace instructions** — the [AGENTS.md](AGENTS.md) at the root of the workspace.
 - **checking criteria** — [checking-criteria.md]({skillGroups.common}/skills/check-skill/references/checking-criteria.md), under `{skillGroups.common}\skills\check-skill\references\`.
 - **Skill Scanner** — `{skillGroups.common}\skills\check-skill\scripts\scan_skill.py`.
@@ -82,11 +67,8 @@ The inputs and tools, which the run reads or runs:
 - **DFD notation** — `{skillGroups.common}\references\DFD.md`.
 - **Types of data** — `{skillGroups.common}\references\data-types.md`.
 - **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`, which the **Skill Scanner** loads.
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`.
 - **Review Builder** — `{skillGroups.common}\skills\check-skill\scripts\make_review.py`.
 - **Review Server** — `{skillGroups.common}\skills\check-skill\scripts\review_server.js`, on `http://127.0.0.1:8792/`.
-
-The working data of a run, which no person and no skill reads after the run:
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\check-skill\{yymmdd}.{N}\`, which holds the **facts file**, the **lint file**, the **entries file**, the **review page** and the **status file**.
   The **status file** has to last until Step 6, which can come in a later session than Step 4.
@@ -95,8 +77,6 @@ The working data of a run, which no person and no skill reads after the run:
 - **entries file** — `entries.json` in the **Working Dir**.
 - **review page** — `review.html` in the **Working Dir**.
 - **status file** — `review-status.json` in the **Working Dir**.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`, under the workspace root.
 - **Skills Dashboard** — `dashboard\skills.md`, under the workspace root.
@@ -220,7 +200,7 @@ report-pipeline
 
 - Display the resolved `reportDir` and `llmWikiDir`, the parsed skill names and check numbers, the `{yymmdd-hh}` stamp and the **Run Number**.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 1 - Resolve Skills and Select Checks
@@ -249,7 +229,7 @@ report-pipeline
   - **Skills table** with columns **Skill**, **Group**, **Path**.
   - **Notes**: every name that was dropped; every check that was **not** selected, named explicitly, since an unrun check is not a clean bill of health; and every criterion left out of a narrowed check, for the same reason.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 2 - Scan the Checked Skills
@@ -301,7 +281,7 @@ report-pipeline
 
 - Display one line per skill: its group, its line and step count, its missing headings, whether it has a `README.md` and the headings missing from it, and how many files in its **skill directory** the scan read and skipped — naming every skipped file with its reason, since an unread file is not a conformant one.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 3 - Apply the Selected Checks
@@ -342,7 +322,7 @@ report-pipeline
 
 - Record, apart from every finding, each **checker defect** the judging exposed, with the line that misled it.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 4 - Report the Findings
@@ -471,7 +451,7 @@ report-pipeline
 - Display the link of the **review page**, `http://127.0.0.1:8792/{yymmdd}.{N}/`, as a clickable Markdown link, or its path when no **Review Server** runs.
   When the agent has a browser panel, open the link there as well.
 
-- Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Update the run record with the **step saver**.
 
 
 ## Step 5 - Update the Skills Dashboard

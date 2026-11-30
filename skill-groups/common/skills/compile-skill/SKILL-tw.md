@@ -9,22 +9,16 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同的定義使用這些 term。
-
 - **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
-- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
-  它在各節結果之上帶有標準表頭（Skill、Run record、Created、Updated、Prompt）。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是本 skill 在該日期的執行序號，從 1 開始。
-- **Step file** — 一次執行之 Working Dir 中的 `step_{N}.yaml`，step 把輸出寫在其中，讓後續 step 讀回而不必重算。
+- **Step file** — Working Dir 中的 `step_{N}.yaml`。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  skill 效率的分析會用到它。
 
 # DEDICATED TERMINOLOGY
 
-只有本 skill 使用的 term。
 每一個定義都由 glossary 擁有——step 使用 term，而不重述它的意思。
 
+- **MD report** — skill 寫進 wiki vault 的 Markdown 報告，放在以該 skill 命名的資料夾中。
 - **compile SOP** — 本 skill `references\` 中的 `SKILL-Compile.md`：一次編譯中 agent 所做的判斷，也就是它的 *Terms and Rules* 之後的 Step 1 到 Step 4——為 **Step Action** 分類、寫出 **Compiled Script**、修正它，以及判斷它的執行產出了什麼。
   它決定一份 **Compiled Script** 必須是什麼，它的每個 step 都以所依據的輸入開頭。
   本文件以編號加上標題引用它的 step，例如 **compile SOP** Step 1 *Classify the Step Actions*，讓它絕不會被誤認為本 skill 的 step。
@@ -49,18 +43,10 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中所使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **compile SOP** — [SKILL-Compile.md](skill-groups/common/skills/compile-skill/references/SKILL-Compile.md)，位於 `{skillGroups.common}\skills\compile-skill\references\`。
 - **Skill Source** — `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`，於 Step 0 依 prompt 給出的名稱或路徑解析。
 - **Source Scanner** — `{skillGroups.common}\skills\compile-skill\scripts\scan_source.py`。
 - **Contract Checker** — `{skillGroups.common}\skills\compile-skill\scripts\check_compiled.py`。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
-
-最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record** — `database\skill-runs\compile-skill\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -70,7 +56,6 @@ description: >-
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  不要執行後續的 step。
   每一次執行，包括 `run step N`，都先做 Step 0，取得自己的 Run Number，所以它會開始一次新的執行。
   本 skill 不寫 step file，因此每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 **Skill Source** 與 **Compiled Script** 是任何 step 唯一需要的狀態。
 - **本 skill 既不產出 MD report，也不產出 step file。**
@@ -92,7 +77,6 @@ description: >-
 - **在 skill 停止之前，顯示 Compiled Script 與 run record 的路徑。**
   只顯示這兩個路徑，不要顯示它們的內容。
   把這兩個路徑寫成點一下就能開啟的 Markdown 連結。
-  不要寫成 inline code 或純文字。
   - **run record** 要用從 workspace 起算的連結目標。
     以正斜線作為其中的分隔符號。
     例如：`[{yymmdd}.{N}.yaml](database/skill-runs/compile-skill/{yymmdd}.{N}.yaml)`。

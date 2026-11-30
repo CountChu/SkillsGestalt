@@ -15,21 +15,13 @@ description: >-
 
 # TERMINOLOGY
 
-每個 skill 都以相同定義使用這些 term。
-
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
-  `{N}` 是本 skill 在那一天的執行序號，從 1 開始。
-- **Working Dir** — 一次執行的目錄，存放這次執行的所有 working data：它的資料檔與暫存檔。
-  在本 skill 中，它是 Checkpoint Dir，由 **CONFIGURATION** 給出。
-  skill 不移除它。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 中的 Working Dir。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-  分析 skill 的效率時會用到它。
 
 # DEDICATED TERMINOLOGY
 
-只有本 skill 使用的 term。
-
+- **Working Dir** — 一次執行的目錄，存放這次執行的所有 working data：它的資料檔與暫存檔。
 - **RSDC** — 分為 Requirements、Specification、Design 與 Coding 四章、遵守 **RSDC Standard** 的設計文件。
   它是一個 app 或一個 skill 系統的 `X-RSDC.md`。
 - **checked RSDC** — 本次執行所檢視的 **RSDC**。
@@ -88,11 +80,6 @@ description: >-
 
 # CONFIGURATION
 
-本 skill 在一次執行中使用的值。
-
-執行時讀取或執行的輸入與工具：
-
-- **Workspace configuration** — workspace 根目錄的 [config.yaml](config.yaml)。
 - **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`。
 - **RSDC Standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
 - **app template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`，以及它旁邊的 twin `RSDC-App-tmp-tw.md`。
@@ -101,15 +88,10 @@ description: >-
 - **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`，Step 5 執行它來修改 **twin**。
 - **review builder** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`。
 - **review server** — `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`，使用 port 8791。
-- **Run data rules** — `{skillGroups.common}\rules\run-data-rules.md`。
-
-一次執行的 working data，執行結束後沒有人、也沒有 skill 會讀：
 
 - **Working Dir** — Checkpoint Dir `checkpoints\check-rsdc\{yymmdd}.{N}\`。
   它存放每份 **checked RSDC** 及其 **twin** 的 **checker output**、**entries file**、**review page** 與 **status file**。
   **status file** 必須保留到 Step 5，而 Step 5 可能在 Step 4 之外的另一個 session 開始。
-
-最後的輸出，由人、另一個 skill 或後續分析讀取：
 
 - **Run record** — `database\skill-runs\check-rsdc\{yymmdd}.{N}.yaml`。
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
@@ -228,14 +210,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   如果一個路徑都不剩，就停止，並請使用者提供一個。
   對每個剩下的路徑，記錄它旁邊有沒有 **twin**。
 
-- 保存 canonical skill invocation，讓之後的 step 可以引用。
-
 - 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
   建立 Working Dir。
 
 - 顯示 Run Number，以及一張表，欄位為 **#**、**RSDC**（連到該檔案的連結）與 **Twin**（yes 或 no）。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 1 - Resolve the RSDC Template
@@ -255,7 +235,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   Step 4 會再比對一次：Step 5 之前的 step 不改這些檔。
   - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --record-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 2 - Run the RSDC Checker
@@ -288,7 +268,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   這一行給出每份 **checker output** 的 `[PASS]`、`[FAIL]` 與 `[WARN]` 行數。
   它也給出連到每份 **checker output** 的連結。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 3 - Apply the Checks
@@ -344,7 +324,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - 把每一個 **checker defect** 記在與 finding 不同的地方。
   附上它造成的那一行 **checker output**。
 
-- 以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 以 **step saver** 更新 run record。
 
 
 ## Step 4 - Report the Findings

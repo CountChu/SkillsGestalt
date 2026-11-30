@@ -2,7 +2,7 @@
 
 - **Skill**: check-skill
 - **Created**: 2026-11-02 08:49
-- **Updated**: 2026-11-30 00:09
+- **Updated**: 2026-11-30 20:18
 
 One section per skill group, one row per skill `check-skill` has checked in it, and one cell per check holding that check's newest result as `<verdict> <issues> · <recommendations>`.
 A cell older than its row's **Checked** date carries its own date, and a check narrowed to some criteria names them.
@@ -26,9 +26,10 @@ Written by `update_dashboard.py` on every `/check-skill` run, and merged into ra
 | [compile-skill](../skill-groups/common/skills/compile-skill/SKILL.md) | 2026-11-18 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ❌ 4 · 2 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 4 · 3 |  |
 | [gen-rsdc-app](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) | 2026-11-27 | ⚠️ 0 · 5 | ✅ 0 · 0 | ⚠️ 0 · 1 | ❌ 4 · 0 | ❌ 1 · 1 | ⚠️ 0 · 1 | ❌ 5 · 8 |  |
 | [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) | 2026-11-27 | ⚠️ 0 · 2 | ✅ 0 · 0 | ⚠️ 0 · 1 | ❌ 3 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 3 · 3 |  |
-| [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md) | 2026-11-29 | ⚠️ 0 · 5 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ⚠️ 0 · 1 | ⚠️ 0 · 7 |  |
+| [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md) | 2026-11-30 | ⚠️ 0 · 6 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 7 |  |
 | [imp-app](../skill-groups/common/skills/imp-app/SKILL.md) | 2026-11-30 | ❌ 1 · 4 | ✅ 0 · 0 | ⚠️ 0 · 1 | ❌ 1 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 2 · 5 |  |
 | [imp-home](../skill-groups/common/skills/imp-home/SKILL.md) | 2026-11-27 | ⚠️ 0 · 2 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 2 |  |
+| [reduce-md](../skill-groups/common/skills/reduce-md/SKILL.md) | 2026-11-30 | ⚠️ 0 · 4 | ✅ 0 · 0 | ⚠️ 0 · 1 | ⚠️ 0 · 1 | ✅ 0 · 0 | ❌ 1 · 0 | ❌ 1 · 6 |  |
 | [reformat-md](../skill-groups/common/skills/reformat-md/SKILL.md) | 2026-11-18 | ❌ 1 · 1 | ⚠️ 0 · 1 | ❌ 1 · 0 | ⚠️ 0 · 1 | ⚠️ 0 · 1 | ⚠️ 0 · 1 | ❌ 2 · 5 | ✓ |
 | [write-note](../skill-groups/common/skills/write-note/SKILL.md) | 2026-11-27 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 1 · 0 | ❌ 1 · 0 |  |
 | [write-note-new-files](../skill-groups/common/skills/write-note-new-files/SKILL.md) | 2026-11-27 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 1 · 0 | ❌ 1 · 1 |  |

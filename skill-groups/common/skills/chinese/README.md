@@ -4,19 +4,13 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
 
-This README.md tells about the parts of the chinese skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
-
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `chinese/` is `skill-groups/common/skills/chinese/`, and `common/` is `skill-groups/common/`.
 
@@ -27,7 +21,6 @@ Use it each time that an English file with a twin changes, and for a new twin.
 It translates only the text that changed after the last commit of the twin, and then compares the two files.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -43,23 +36,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 - `scripts/diff_md.py` — the change set of the twin, from git
 - `scripts/check_parity.py` — the parity check of the twin
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -129,11 +114,9 @@ How to read the diagram:
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the answers, and reads the parity result and the TW twin.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   The template's twin goes into the TW twin through the inventory: Step 1 prints how the template's twin words each shared line, and Step 2 copies it, thus the three arrows from the template to Step 1, from Step 1 to the inventory and from the inventory to Step 2 are blue; when Step 3 corrects the TW twin, it also copies the template twin's wording and the kept-English spans of the source file, thus the two arrows from the template and from the source file to Step 3 are blue too.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the paths that Step 0 resolves, the change set, and the baseline that Step 1 and Step 3 read from the git history.
 - The steps change the three records in turn, and each writer also reads the record that it changes.
   Step 1 reads the keep-English list as earlier runs left it, before Step 2 adds a term to it.
@@ -143,8 +126,6 @@ How to read the diagram:
 - The skill writes no step file: each step gets its inputs again from the prompt and from the files on the disk.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It settles which file the run translates and where its twin goes before the translation starts, because a run that guesses writes the twin into the directory of a different skill, and no later step finds that.
@@ -159,7 +140,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 3 run a script, and Step 0, Step 2 and Step 4 do not**, because the inventory, the change set and the checks are exact comparisons that a program makes faster and without a miss, while Step 0 decides what the user meant, Step 2 is the translation itself, a judgement about meaning that no program can make, and Step 4 depends on the answer of the user, its commit being one `git` command.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -253,8 +233,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -269,5 +247,5 @@ chinese/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/scripts/depends_on.py
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

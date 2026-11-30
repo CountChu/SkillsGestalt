@@ -4,19 +4,17 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-28`  `b9bf318ac24f`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
 > [[SkillCompiler-RSDC]]  `cited`  `2026-11-28`  `71fc4adea4d1`
 
-This README.md tells about the parts of the compile-skill skill, and about the files that its [SKILL.md](SKILL.md) depends on.
 Each time the skill runs, it reads all of its SKILL.md, and its compile SOP, [SKILL-Compile.md](references/SKILL-Compile.md).
 Thus, the parts that a run does not need are in this README.md, and so is how the compile SOP relates to the design document it is written from, [SkillCompiler-RSDC.md](references/SkillCompiler-RSDC.md).
 SKILL.md does not have a link to this README.md or to the design document, thus no run reads them.
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `compile-skill/` is `skill-groups/common/skills/compile-skill/`, and `common/` is `skill-groups/common/`.
 `<target>/` is the directory of the skill a run compiles, `{skillGroups[<group>]}/skills/<skill-name>/`.
@@ -28,7 +26,6 @@ Use it when a skill runs again and again, and its workflow does not change.
 Then the steps that a program can do run without an LLM, and the Cognitive steps go back to the user or an agent.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -45,23 +42,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 - `references/SKILL-Compile.md` — the compile SOP
 - `references/SkillCompiler-RSDC.md` — the design of the Source Scanner and the Contract Checker
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -131,16 +120,12 @@ How to read the diagram:
   A two-headed arrow is data that one step reads and also writes: Step 2 reads an existing Compiled Script for the decisions its docstring records, and writes the script again; Step 4's runs find the target skill's earlier outputs and write new ones.
   Step 3 and Step 4 also run the Compiled Script, and write it again, whole, when compile SOP Step 3 corrects it.
   Step 0 reads only whether the Compiled Script is there: a `run step 3` or `run step 4` stops without it.
-  A dotted arrow moves no data: it is a sequence, or a change that a person makes.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   The Skill Source — whole in Step 2, and in Step 1 through the step inventory and the source fingerprint it yields — and the Answers become the content of the Compiled Script, which Step 3 and Step 4 write again when it is corrected, and Step 4's runs write the target skill's outputs.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the paths Step 0 resolved and whether the prompt gave `--force`, and the compile SOP.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   Pin down **which** file the prompt means and where its script would go — a run that guesses compiles the wrong skill, or writes into another skill's directory, and no later step can notice, because each one checks only the file it is handed.
@@ -155,7 +140,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Steps 1 and 3 run a script, and Steps 0, 2 and 4 do not**, because Step 0 decides what the user meant, which no script can, and Steps 2 and 4 are the judgment a compile needs: classifying the steps, writing the script, and judging what its runs produced.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -272,8 +256,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md and the compile SOP short, and to keep the design document out of a run, this README.md gives the files that they depend on.
 
 ```
@@ -288,5 +270,5 @@ compile-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ compile-skill/references/SkillCompiler-RSDC.md: only the sections the compile SOP is written from
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md, the compile SOP and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md, the compile SOP and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

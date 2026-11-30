@@ -198,13 +198,16 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **The message**: `[FAIL] rule 14: skill-groups/common/skills/demo/SKILL.md:30 - MUST FOLLOW restates save_step.md (`stopped_at`): remove it, because the line of the step saver gives it`.
 
 
-## 15. A Skill With a Run Record Runs the Step Saver
+## 15. Each Skill Runs the Step Saver
 
-- **Rule**: When `# CONFIGURATION` has a **Run record** item, `SKILL.md` names the step saver, `save_step.py`.
-- **Cause**: The step saver gets the Run Number, writes the step files and updates the run record, as `save_step.md` tells.
+- **Rule**: A line of the `# Workflow` of `SKILL.md` names the step saver, as `save_step.py` or as **step saver**.
+- **Cause**: Each skill writes a run record.
+  The step saver gets the Run Number, writes the step files and updates the run record, as `save_step.md` tells.
   An agent that writes the run record without the script can give an incorrect number, field or time.
+  A line of `# CONFIGURATION` or of `# MUST FOLLOW` does not run the step saver.
+  Thus, the rule does not count that line.
 - **Exceptions**: None.
 - **Result**: FAIL.
 - **Correct**: Step 0 has `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``.
 - **Incorrect**: Step 0 has `- Get the Run Number, and write the run record of the run.`, and no line names `save_step.py`.
-- **The message**: `[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - CONFIGURATION gives a run record, and no step runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`.
+- **The message**: `[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`.

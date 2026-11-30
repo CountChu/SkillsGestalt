@@ -1,7 +1,7 @@
 # Task 186 - reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句
 
 **Status**：
-- 進行中——Step 2 完成：`SKILL-tmp.md` 從 245 行刪到 171 行，twin 跟著改；接著做 Step 3，讓 gen-skill 與 check-skill 跟著新的 template。
+- 完成——`SKILL-tmp.md` 從 245 行縮到 175 行、`README-tmp.md` 從 221 行縮到 194 行，17 份 `SKILL.md` 與 20 份 README 清掉同樣的句子，gen-skill、check-skill 與 reduce-md 跟著改；試寫與 check-skill 找到的其他問題記進 Task 184。
 
 **Goal**：
 - 用 reduce-md 縮短 `SKILL-tmp.md` 與 `README-tmp.md`，再把勾掉的句子從其他 skill 的 `SKILL.md` 拿掉，讓每個 skill 不必各刪一次。
@@ -44,7 +44,12 @@
 
 ## 2. 結論
 
-—
+- `SKILL-tmp.md` 245 → 175 行，`README-tmp.md` 221 → 194 行；兩份都由 reduce-md 標記、使用者勾選，給寫 skill 的人的說明與 `ADO_PAT` 那段直接刪。
+- 17 份 `SKILL.md` 刪掉 202 行，共用 term 的定義與 template 一字不差；20 份 README 刪掉同樣的句子並重記兩份 template；24 份 twin 經 chinese run 跟著改。
+- gen-skill 的 Step 3 照新 template 寫：只用一個 step 的檔寫在那個 step，兩個以上 step 用的工具在 `{TOOL_1}` 那一行給粗體名稱。
+- `lint_skill.py` 的規則 15 改成每個 skill 的 Workflow 要執行 step saver；check-skill 判準 1.3 改成新的 CONFIGURATION 順序。
+- reduce-md 的 note 用繁體中文；它找出 skill 中 template 也有的行，review page 不讓勾，要先改 template。
+- 試寫與 check-skill 找到的其他問題記成 Task 184 表 1 的第 14 到 22 項。
 
 ## 3. 規劃
 
@@ -122,24 +127,26 @@
   - 標記時要問的是「生成的 skill 需不需要這行」，出處也看 rule doc、gen-skill 的 Step 2 與表 1 的保留數。
   - twin 經 chinese run 改；md-style 與 `check_parity.py` 0 failure。
   - ✅ reduce-md 的 Step 2 規定 note 用繁體中文：這次 run 的 note 是英文，因為給 subagent 的指示是英文；README 的 Step Purposes 跟著寫，twin 經 chinese run 261130.12 與 261130.13。
-- ⬜ Step 3 - gen-skill 與 check-skill 跟著新的 `SKILL-tmp.md` 改。
+- ✅ Step 3 - gen-skill 與 check-skill 跟著新的 `SKILL-tmp.md` 改。
   - gen-skill 的 Step 2 拿掉刪已不存在的句子的指示，其他指示照新的句子改。
+  - ✅ gen-skill：Step 3 拿掉給寫 skill 的人的說明、Working Dir term 的改句與 `ADO_PAT` 的指示；CONFIGURATION 的指示改成兩個以上 step 用的工具才在 `{TOOL_1}` 那一行給粗體名稱，其他檔寫在用它的 step；template 的 CONFIGURATION 加上 `{TOOL_1}` 那一行。
   - `scan_skill.py` 與 `checking-criteria.md` 中提到 template 句子或 term 的地方跟著改。
-  - `lint_skill.py` 的規則 15 改成看 CONFIGURATION 的 **Step saver** 那一行：template 已沒有 **Run record** 那一行，規則 15 原本只在有它時才檢查；test 跟著改。
+  - ✅ `lint_skill.py` 的規則 15 改成每個 skill 的 `# Workflow` 都要有一行指名 step saver：template 已沒有 **Run record** 那一行，規則 15 原本只在有它時才檢查；看 **Step saver** 那一行會永遠通過，使用者改選這個做法；test 跟著改。
+  - ✅ `checking-criteria.md` 的判準 1.3 改成新 template 的順序：兩個以上 step 用的工具、Working Dir、最後的輸出；省略區段的例子把 `ADO_PAT` 換成 Handoff file。
   - 照兩個 skill README 的 When the Skill Is Changed，`run_skill_checks.py` 0 failure；twin 經 chinese run 改。
-- ⬜ Step 4 - 縮短 `README-tmp.md` 與 twin。
+- ✅ Step 4 - 縮短 `README-tmp.md` 與 twin。
   - 用 `/reduce-md skill-groups/common/templates/README-tmp.md` 標記，使用者勾；gen-skill 寫 README 的指示跟著改。
-- ⬜ Step 5 - 清掉 18 份 `SKILL.md` 的同句。
+- ✅ Step 5 - 清掉 18 份 `SKILL.md` 的同句。
   - 一次性的 script 放在 scratchpad：刪掉和 template 刪掉的句子完全相同的行，共用 term 的定義改成新 template 的字，對不上的行列成表給使用者看。
   - 13 份 twin 各跑一次 chinese run，用 subagent 分頭跑。
   - 每個改到的 skill，`run_skill_checks.py` 0 failure。
-- ⬜ Step 6 - 清掉 20 份 README 的同句，重記 header quote。
+- ✅ Step 6 - 清掉 20 份 README 的同句，重記 header quote。
   - 照 Step 5 的做法刪掉 `README-tmp.md` 刪掉的句子；twin 經 chinese run 改。
   - 每份 README 用 `depends_on.py record` 重記兩份 template。
-- ⬜ Step 7 - reduce-md 的 Step 1 比對 template。
+- ✅ Step 7 - reduce-md 的 Step 1 比對 template。
   - 和 template 一樣的行，出處標成 `SKILL-tmp.md:<行>` 或 `README-tmp.md:<行>`，review page 提醒這行該改 template。
   - 照 reduce-md README 的 When the Skill Is Changed，`test_reduce_md.py` 加 case。
-- ⬜ Step 8 - 驗證並結案。
+- ✅ Step 8 - 驗證並結案。
   - gen-skill 在 clone 裡用新 template 試寫一個 skill，所有檢查都過。
   - check-skill 跑 gen-skill 與一份清過的 skill。
   - `CHANGES.md` 加一筆；Task 184 記一條日誌，請它重看第 3 到 8 項。
@@ -163,38 +170,32 @@
 
 ### 不算知識
 
-—
+- template 一改，每個 skill 都要跟著清，並重記 header quote：這已寫進 `CHANGES.md` 與 reduce-md 的 template line，不必另寫 topic。
 
 ## 7. 日誌
 
 ### 2026-11-30
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 開 task
+- 開 task 與 Step 1
+  - 比對 Task 182 兩次試跑刪掉的行，約 10 句是 `SKILL-tmp.md` 原有的；使用者答了 13 題，定了範圍與 Step 2 到 8。
+  - 別的 clone 已用了 185，本 task 從 Task 185 改號成 186；改號前的 commit `22664975` 與 `c0bb6be3` 以 `task 185: ` 開頭。
+- Step 2 與 Step 4 縮短兩份 template
+  - `SKILL-tmp.md`：先直接刪 23 行，reduce-md run 261130.3 標 138 行，使用者勾 42 行；reduce-md 因此規定 note 用繁體中文。
+  - `README-tmp.md`：reduce-md run 261130.4 改問「改 skill 的人需不需要這行」，標 70 行，使用者勾 24 行；刪後接不上的兩處另改。
+- Step 3 gen-skill 與 check-skill
+  - gen-skill 的 Step 3 照新 template 寫，template 加 `{TOOL_1}` 那一行。
+  - `lint_skill.py` 規則 15 改成看 Workflow 是否執行 step saver，因為看 **Step saver** 那一行會永遠通過；判準 1.3 改成新順序。
+- Step 5 與 Step 6 清 skill
+  - 一次性的 script 從 17 份 `SKILL.md` 刪 202 行、20 份 README 刪掉同樣的句子；第一行不同的 9 個共用 term，6 個改成 template 的字，3 個搬到 DEDICATED TERMINOLOGY。
+  - 24 份 twin 由 8 個 subagent 做 chinese run 261130.21 到 261130.44。
+- Step 7 與 Step 8
+  - reduce-md 找出 template line，review page 不讓勾；`test_reduce_md.py` 9 個 case 都過。
+  - 試寫 zz-trial 沒有 FAIL；check-skill run 261130.3 對 gen-skill 與 reduce-md；本 task 造成的 4 項改掉，其他記進 Task 184。
 
-- 使用者問 reduce `SKILL.md` 時要不要也看 `SKILL-tmp.md`；比對 Task 182 兩次試跑刪掉的行，兩份 skill 都刪了 template 原有的約 10 個句子。
-- 使用者答了 6 題，定了範圍、`README-tmp.md`、reduce-md 的改動、相依、依賴者與標題。
+#### 當天成果
 
-#### Step 1 收集資料
-
-- 逐行算出 `SKILL-tmp.md` 的每一行有幾份 `SKILL.md` 保留：給寫 skill 的人的說明與 `ADO_PAT` 那段 0 份，MUST FOLLOW 的第一行 19 份。
-- gen-skill 的 Step 2 照 template 的句子寫刪改指示，`scan_skill.py` 比對 TERMINOLOGY 的字；template 刪什麼，兩者都要跟著改。
-- 20 份 README 的 header quote 記了兩份 template，13 份 skill 有 twin。
-- 使用者第二批答了 7 題：0 份保留的行直接刪；script 清 skill、twin 各跑 chinese；README 一起清並重記；本 task 先於 Task 184；term 定義改成 template 的字；reduce-md 的改動最後做；每個 Step 一個 commit，先問再 commit。
-- Step 1 完成，寫好 Step 2 到 8。
-
-#### 改號
-
-- 本 task 原本是 Task 185；別的 clone 已用了 185，使用者改成 186。
-- 改號前的 commit `22664975` 與 `c0bb6be3` 以 `task 185: ` 開頭，標題不改。
-
-#### Step 2 的 reduce-md run 261130.3
-
-- 直接從 `SKILL-tmp.md` 刪掉 23 行：給寫 skill 的人的說明與 `ADO_PAT` 那段。
-- reduce-md run 261130.3：138 行、2 段；cut-restated 30、cut-enforced 2、cut-idle 10、keep-rule 89、keep-reason 4、keep-example 3，預設勾 26 個。
-- review page 的「說明」欄是英文；使用者答了 5 題：subagent 只把 note 翻成中文、重做 page，reduce-md 的 Step 2 加一條 note 用繁體中文的規則，記在本 Step，先單獨 commit，不加程式檢查。
-- 使用者勾了全部 42 行，包括 CONFIGURATION 的 **Run record** 那一行；`apply_cuts.py` 刪 42 行，併掉 9 個空行。
-- 使用者答了 3 題：L123 與 L139 拿掉 save_step.md 已講的後半句；`lint_skill.py` 規則 15 在 Step 3 改成看 **Step saver**；先 commit Step 2。
-- header 的技術用字拿掉 8 個已不用的詞，STE 檢查 PASS；twin 經 chinese run 261130.14 刪掉對應的行，parity 0 failure。
-- `SKILL-tmp.md` 245 → 171 行；gen-skill 的 Step 2 還引用刪掉的句子，Step 3 改。
+- 狀態：完成——`SKILL-tmp.md` 從 245 行縮到 175 行、`README-tmp.md` 從 221 行縮到 194 行，17 份 `SKILL.md` 與 20 份 README 清掉同樣的句子，gen-skill、check-skill 與 reduce-md 跟著改；試寫與 check-skill 找到的其他問題記進 Task 184。
+- 兩份 template、17 份 `SKILL.md`、20 份 README 與 24 份 twin 變短；`CHANGES.md` 有 2026-11-30 的一筆。
+- reduce-md 能找出 template line；`lint_skill.py` 的規則 15 與判準 1.3 跟著新 template。

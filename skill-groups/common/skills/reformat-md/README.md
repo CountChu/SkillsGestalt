@@ -4,17 +4,11 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-28`  `ac5c25d06a01`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-28`  `d286787c0562`
-
-This README.md tells about the parts of the reformat-md skill, and about the files that its [SKILL.md](SKILL.md) depends on.
-Each time a skill runs, it reads all of its SKILL.md.
-Thus, the parts that a run does not need are in this README.md.
-SKILL.md does not have a link to this README.md, thus no run reads it.
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
-[skill-writing.md](../../rules/skill-writing.md) tells how to write the steps of a skill.
 
 The paths in the diagrams are short: `reformat-md/` is `skill-groups/common/skills/reformat-md/`, and `common/` is `skill-groups/common/`.
 `WD/` is the Working Dir of a run, `checkpoints/reformat-md/{yymmdd}.{N}/`, and `name` is the name of the given file without `.md`.
@@ -27,7 +21,6 @@ It writes the copies into the Working Dir and does not change the files.
 Then it checks that no text changed.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
-The table also gives the task of each step, and the data that it reads and writes:
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
@@ -40,23 +33,15 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 - `scripts/reformat_md.py` — writes the copies in the style
 - `scripts/check_reformat.py` — compares each copy with its file
 
-"Step Purposes" gives the cause of each step, and "Files Each Step Uses" gives each file that each step uses.
-
 # When the Skill Runs
 
 ## Dataflow
 
-This section shows how a run changes its prompt into its outputs.
-It shows each step of the Workflow in [SKILL.md](SKILL.md), and the data that each step reads and writes.
 It is a DFD in the notation of [DFD.md](../../references/DFD.md).
-The steps of SKILL.md tell which data each step reads and writes, and the diagram shows this data.
-Thus, the diagram immediately shows a record with more than one writer, and data that has no source.
 It also shows a step that reads the data that a subsequent step writes.
 
 The name of each step is the same as its heading, with its number.
 Thus, the person or the agent that reads the document knows which step a box identifies.
-The diagram shows only the data that a step reads or writes when it runs.
-It does not show a document that a step only refers to.
 
 ```mermaid
 flowchart TB
@@ -102,18 +87,14 @@ How to read the diagram:
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the summary of Step 1 and the report of Step 2.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes.
   Step 1 writes the `#v1` copies, and Step 2 reads them, and in raw mode puts back by hand a number that transform 9 removed.
   Step 0 reads the given file to make sure that it exists and to find its twin, and reads md-style.md and `reformat_md.py` to audit the script against the rules.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Data that only controls how a step operates has a black arrow, although that step writes a record.
   Examples are `config.yaml`, the rules, the script that Step 0 audits, and the paths and the mode that Step 2 reads from the step files.
 - The step file of Step 0 gives the subsequent steps the paths of the pair and the mode, and the step file of Step 1 gives Step 2 the paths of the `#v1` copies and the mode that the script reported.
 
 ## Step Purposes
-
-Each step, with the same name as its heading in SKILL.md, and its Purpose: the cause to have this step.
 
 - Step 0 - Warmup
   It finds the pair and the mode, and finds a gap between md-style.md and the script before a copy is made, thus a gap stops the run with no file written.
@@ -124,7 +105,6 @@ Each step, with the same name as its heading in SKILL.md, and its Purpose: the c
 
 ## Files Each Step Uses
 
-This README.md tells one time how the skill obeys the "scripted-versus-not" rule of skill-writing.md:
 **Step 1 and Step 2 run a script, and Step 0 does not**, because the transforms and the comparison are deterministic, while the audit of the script against md-style.md is a reading of both.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
@@ -199,8 +179,6 @@ After a change, do the checks that apply to it:
 
 # Tracked Dependencies
 
-A header quote gives the files that a file depends on.
-`depends_on.py check` tells which of these files changed after `depends_on.py record` recorded them.
 To keep SKILL.md short, this README.md gives the files external to the skill that SKILL.md depends on.
 
 ```
@@ -213,5 +191,5 @@ reformat-md/README.md
   ─▶ common/templates/README-tmp.md
 ```
 
-If `depends_on.py check` shows one of these files as CHANGED, read the change.
-Make SKILL.md and this README.md agree with it, and then record it again with `depends_on.py record`.
+When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.
+Then record the file again with `depends_on.py record`.

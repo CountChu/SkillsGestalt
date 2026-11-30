@@ -5,24 +5,14 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 
 # TERMINOLOGY
 
-Each skill uses these terms with the same definition.
-
 - **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
-  `{N}` is the sequence number of the run of this skill on that date, and it starts at 1.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
-  In this skill, it is the Temp Dir, and **CONFIGURATION** gives it.
-  The skill does not remove it.
 - **Temp Dir** — a Working Dir in `temp\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
-  Each step writes its outputs there.
-  Thus, a subsequent step reads these outputs, and does not calculate them again.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-  The analysis of the efficiency of a skill uses it.
 
 # DEDICATED TERMINOLOGY
-
-The terms that only this skill uses.
 
 - **Item** — one folder or one file directly in `checkpoints\{skill}\`, or one file directly in `checkpoints\`.
   The date of an item is the date of its newest file.
@@ -41,22 +31,14 @@ The terms that only this skill uses.
 
 # CONFIGURATION
 
-The values that this skill uses in a run.
-
-The inputs and tools, which the run reads or runs:
-
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace: `skillGroups`, the `cleanCheckpoints` block, `tasksDir` and `taskSummary`.
 - **Checkpoints** — `checkpoints\` at the root of the workspace.
 - **Script** — `{skillGroups.common}\skills\clean-checkpoints\scripts\clean_checkpoints.py`.
   It uses only the Python standard library.
   On macOS and Linux, the `recycle` command also needs the Python package `send2trash`.
 
-The working data of a run, which no person and no skill reads after the run:
-
 - **Working Dir** — the Temp Dir, `temp\clean-checkpoints\{yymmdd}.{N}\`.
   It holds the step files, `items.yaml` from Step 1 and `recycled.yaml` from Step 3.
-
-The last outputs, which a person, a different skill or a subsequent analysis reads:
 
 - **Run record** — `database\skill-runs\clean-checkpoints\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
@@ -65,16 +47,12 @@ The last outputs, which a person, a different skill or a subsequent analysis rea
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
-  Read the output of each previous step from its step file.
-  Do not run a subsequent step.
 - The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `items.yaml`, in the Working Dir.**
-  It is not a step file.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
-  It does not add, change or remove a key in a file that a different step wrote.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
   For example, a `run step 1` writes the full file again.
@@ -143,8 +121,6 @@ checkpoints\ is too large. Find the old items and clean them.
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   It has no input, other than a `run step N` selector.
-
-- Save the canonical skill invocation, thus the subsequent steps can refer to it.
 
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill clean-checkpoints --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
