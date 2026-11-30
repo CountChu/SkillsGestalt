@@ -30,6 +30,16 @@
 - imp-app 的 README 的 When the Skill Is Changed 也要求一次實跑：vibe 在 reverse 之後被擋，reverse 在第一次 update 之後被擋。
 - [[Task 158.16]] 之後，imp-app 以 `lifecycle.py` 寫 lifecycle record，以 step saver 的 `--append` 與 `--next-k` 寫 step file 與取 `{K}`：實跑也驗這些。
 
+### 白話說明
+
+這個 task（一項記錄在案、可以跨多次工作接著做的待辦工作）要實際跑一次 imp-app，它是一份 skill（給 AI agent 照著做的一份操作說明），用來一步步做出並維護一個網頁 app。
+上一個 task 改了 imp-app 記錄歷史的方式，把每次執行的經過改記在 app 裡的 History.md 這份檔案，但當時只跑了程式的自動檢查，沒有真的從頭跑一遍。
+所以這裡要在一個暫時的資料夾，依序跑建立、反推、更新、測試與寫文件這幾個 command（imp-app 的子指令），看歷史紀錄寫得對不對、不該跑的順序有沒有被擋下。
+最後再用 check-skill（檢查一份 skill 寫得對不對的 skill）檢查 imp-app，對每個結果做出決定。
+目前還沒開始，只是上一個 task 已經結案，可以動手收集資料。
+下一步先決定暫時的資料夾放在哪裡、跑完要不要清掉，再問使用者要用什麼需求來建 app、要不要也跑部署。
+一句話：真的從頭跑一遍 imp-app，確認它新的歷史紀錄方式與檢查都沒有問題。
+
 ## 2. 結論
 
 —

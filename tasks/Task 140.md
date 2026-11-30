@@ -43,6 +43,16 @@
   - gen-skill 的 README.md 第 240 行的 `gen-skill/README.md └─▶` 只列 DFD.md，沒列 data-types.md；README-tmp.md 的同一行也只列 DFD.md。
   - [[Task 132.9]] 決定 README-tmp.md 不宣告 data-types.md，由 DFD.md 間接追蹤，所以這個例子本身不算錯；缺的是比對的準則。
 
+### 白話說明
+
+check-skill（用來檢查別的 skill 寫得對不對的 skill；skill 是給 AI agent 照著做的一份操作說明）有一次檢查 gen-skill 時，在報告最後列出三個它自己的缺陷，也就是該檢查卻沒有規則可依的地方。
+第一個是設定區裡給值的名稱算不算專有名詞，現在只能靠 agent 自己判斷，換一次可能判得不一樣。
+第二個是 twin（同一份文件的繁體中文版）開頭指回英文版的連結，寫成在 Forge（使用 SkillsGestalt 共用檔的另一個工作區）會斷掉的路徑，卻沒有規則抓它。
+第三個是說明文件裡列出的依賴檔，沒有規則去比對它與檢查實際用到的檔。
+目前還沒開始，只記下了這三個缺陷與幾個候選做法。
+下一步先查有幾個 twin 有這種連結、翻譯用的 skill 怎麼寫這一行，再請使用者決定第一與第三個缺陷怎麼處理，然後修改 check-skill 的規則與程式。
+一句話：把 check-skill 一次檢查中發現的三個規則漏洞補起來。
+
 ## 2. 結論
 
 —

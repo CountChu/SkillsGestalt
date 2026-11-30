@@ -37,6 +37,15 @@
 - 現在 SkillsGestalt 不知道有哪些 Forge；imp-home 的 `config.yaml` 有 `inv-home` 的 seed entry 與一份 `apps:`，寫著 InvestForge 的 app，是一個 Forge 的值。
 - SkillsGestalt 是 public，所以每個 dock 掛哪些 app 與本機路徑不進 git。
 
+### 白話說明
+
+每個 Forge（使用 SkillsGestalt 共用檔的另一個工作區）都有好幾個小網頁程式（app），需要一個首頁把它們集中在一起打開。
+以前每個 Forge 各自複製一份首頁程式，這個 task 要改成一份共用的程式 AppDock，它可以開好幾個 dock（各用一個網址埠號的首頁），每個 app 只掛在一個 dock 上。
+各 Forge 只要在自己的設定檔寫下有哪些 app 與 dock，再由一支共用的 script（自動處理檔案的小程式）通知 AppDock 登記，AppDock 不必事先知道有哪些 Forge。
+目前第一步已完成：資料收齊，也問好使用者，決定了程式放在 `apps/AppDock/`、舊的 imp-home skill（給 AI agent 照著做的一份操作說明）改為封存。
+下一步是實際寫出 AppDock 程式，再寫登記用的 script、封存 imp-home，最後告訴各 Forge 怎麼改用。
+一句話：把各 Forge 各自一份的首頁程式，換成一份大家共用、由各 Forge 自己登記 app 的 AppDock。
+
 ## 2. 結論
 
 —

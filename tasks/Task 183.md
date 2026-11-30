@@ -27,6 +27,16 @@
 - AGENTS.md L107（`AGENTS-tmp.md` L112）不許用 `git add`、`git commit` 或自己的 script stage 或 commit；L195（`AGENTS.shared.md` L28）要你照 publish-gestalt 發佈，而 `publish_snapshot.py` 用 `git commit-tree` 做快照的 commit，不經過 hook。
 - AGENTS.md L68（`AGENTS-tmp.md` L73）說「Before you change a skill, read its `README.md`, if it has one, and skill-writing.md」；寫一個新的 skill 算不算 change，subagent 判斷算，但說要讀者自己推。
 
+### 白話說明
+
+AGENTS.md 是給 AI agent 看的工作守則，另一個 task 請一個只讀這份守則的 subagent（另外派出的 AI 助手）來測試它寫得清不清楚。
+它指出兩處要自己推論：守則不許用自己的 script（自動處理檔案的小程式）做 commit（把改動存進版本紀錄），發佈流程卻正是用 script 做 commit。
+另一處是守則說改 skill（給 AI agent 照著做的一份操作說明）前要先讀幾份文件，但沒說寫一個新的 skill 算不算「改」。
+這個 task 要把這兩處寫清楚，讓讀者不必猜。
+目前還沒開始，還沒收集資料。
+下一步是查發佈流程實際做哪些 commit、寫新 skill 的流程怎麼說，再問使用者兩處各要怎麼改寫。
+一句話：把守則裡兩處要靠推論的地方寫清楚，讓 agent 一讀就懂。
+
 ## 2. 結論
 
 —

@@ -89,6 +89,7 @@ RELATED_HEADER = '| Task | Reason |'
 MD_LINK_RE = re.compile(r'\]\(([^)\s]+)\)')
 OBSIDIAN_RE = re.compile(r'\]\((obsidian://(?:[^()\n]|\([^()\n]*\))*)\)')
 ICONS = {'尚未開始': '⬜', '進行中': '🔄', '完成': '✅', '取消': '⊘'}
+PLAIN = '白話說明'   # the last section of 1. 背景 in a task that is not complete (rule 30)
 LEGEND = 'Status：⬜ 尚未開始'
 GAP_PREFIX = '空號：'
 GAP_ITEM_RE = re.compile(r'^[1-9]\d*(?:\.[1-9]\d*)?$')
@@ -988,6 +989,27 @@ def main() -> None:
             elif chapter == '6. 知識' and re.match(r'\s*- ✅', t) and not re.search(r'\[\[[^\]]+\]\]|\]\([^)]+\)', t):
                 unlinked.append(f'Task {n}: line {i} - ✅ with no link: add the link to the topic')
     rep.check(29, not unlinked, 'each item of 6. 知識 that has ✅ gives the link to its topic', unlinked)
+
+    # 30. an open task ends 1. 背景 with ### 白話說明, whose last line starts with 一句話：
+    plain = []
+    for n in order:
+        if head_match(files[n], 'Status', STATUS_VAL_RE) not in ('尚未開始', '進行中'):
+            continue
+        body = files[n]
+        start = next((i for i, l in enumerate(body) if l.strip() == '## 1. 背景'), None)
+        if start is None:
+            continue
+        end = next((i for i in range(start + 1, len(body)) if body[i].startswith('## ')), len(body))
+        subs = [i for i in range(start + 1, end) if body[i].startswith('### ')]
+        if not subs or body[subs[-1]].strip() != f'### {PLAIN}':
+            plain.append(f'Task {n}: 1. 背景 does not end with "### {PLAIN}": add it, as Task-tmp.md shows')
+            continue
+        text = [(i, l.strip()) for i, l in enumerate(body[subs[-1] + 1:end], subs[-1] + 2) if l.strip()]
+        if not text:
+            plain.append(f'Task {n}: line {subs[-1] + 1} - "### {PLAIN}" is empty: write the explanation')
+        elif not re.sub(r'^(?:- |\*\*)+', '', text[-1][1]).startswith('一句話'):
+            plain.append(f'Task {n}: line {text[-1][0]} - the last line of "### {PLAIN}" does not start with 一句話：: add the summary in one sentence')
+    rep.check(30, not plain, f'each task that is 尚未開始 or 進行中 ends 1. 背景 with "### {PLAIN}", whose last line starts with 一句話：', plain)
 
     print(f'\nverdict: {"PASS" if not rep.failed else "FAIL"} - {rep.passed} passed, {rep.failed} failed'
           + (f', {late_rows[0]} warning(s)' if late_rows[0] else ''))

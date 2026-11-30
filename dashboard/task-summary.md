@@ -85,6 +85,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 188]] | 2026-11-30 | 每個 task 都要有白話說明：把一個 Forge 的規則改成所有 agency 共用 | ✅ | — |
 | [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
 | [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | 🔄 | — |
 | [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |

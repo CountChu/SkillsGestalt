@@ -5,6 +5,18 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-11-30
+
+- **每個未完成的 task 都有白話說明**（Task 188）：
+  [task-rules.md](rules/task-rules.md) 與中文版的 `1. 背景` 一節加一條：`1. 背景` 的最後一節是 `### 白話說明`，寫給不懂這個領域的讀者，最後一行以 `一句話：` 開頭；開 task 時寫，`2. 結論` 改變時也改它。
+  [Task-tmp.md](templates/Task-tmp.md) 的 `1. 背景` 多了這一節與 `{PLAIN_EXPLANATION}`、`{ONE_SENTENCE}`，所以 `new_task.py` 開的 task 沒填時，check_tasks 的規則 25 報 FAIL。
+  [check_tasks.py](scripts/check_tasks.py) 新的規則 30：狀態是尚未開始或進行中的 task，沒有這一節、這一節是空的，或最後一行不以 `一句話：` 開頭，就 FAIL；完成與取消的 task 不檢查。
+  [check_tasks.md](scripts/check_tasks.md) 與中文版寫了這條規則。
+  Forge 要做的：
+  - 跑 `check_tasks.py`，規則 30 列出的每個 task，在 `1. 背景` 的最後補上 `### 白話說明`；補完之前，hook 的規則 10 會擋下改到 task 的 commit。
+  - 原本有白話說明規則的 Forge：拿掉 `AGENTS.shared.md` 的「Tasks of This Agency」裡白話說明那一條，現在由 task-rules.md 規定；已有的 21 個白話說明不必改，其中 9 個是未完成的 task，規則 30 都通過；還要補 8 個（Task 7、8、25、29、31、33、36、37）。
+  - 記錄 task-rules.md 或 check_tasks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
 ### 2026-11-29
 
 - **新的 `locate.py` 以名稱找 skill 與 chore；AGENTS.md 拿掉 skill 表**（Task 181）：

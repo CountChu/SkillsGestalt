@@ -16,6 +16,10 @@ Exit status: 0 every case passed; 1 a case failed.
 import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
+for _stream in (sys.stdout, sys.stderr):  # a Windows console or pipe can be cp1252: print the Chinese text of a failure
+    if hasattr(_stream, 'reconfigure'):
+        _stream.reconfigure(encoding='utf-8')
+
 SCRIPT = Path(__file__).resolve().parent / 'check_tasks.py'
 PY = sys.executable
 
@@ -45,6 +49,11 @@ def task(n, title, status, raised, deps='- —', related='- —', days=None, ext
 ## 1. 背景
 
 {extra or '—'}
+
+### 白話說明
+
+這是一個例子。
+一句話：一個例子。
 
 ## 2. 結論
 
@@ -201,6 +210,12 @@ cases = [
     (10, 'incorrect: the left-out path is here',
      {**edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 見 [README](../skill-groups/archived/README.md)。'),
       'skill-groups/archived/other.md': 'x\n'}, '[FAIL] rule 10:', 'Task 2: ../skill-groups/archived/README.md'),
+    (30, 'correct', B, '[PASS] rule 30:', None),
+    (30, 'correct: a complete task with no section', edit(B, 'tasks/Task 1.md', '### 白話說明\n\n這是一個例子。\n一句話：一個例子。\n\n', ''), '[PASS] rule 30:', None),
+    (30, 'incorrect: no section', edit(B, T2, '### 白話說明\n\n這是一個例子。\n一句話：一個例子。\n\n', ''), '[FAIL] rule 30:',
+     'Task 2: 1. 背景 does not end with "### 白話說明": add it, as Task-tmp.md shows'),
+    (30, 'incorrect: no summary', edit(B, T2, '一句話：一個例子。', '以上。'), '[FAIL] rule 30:',
+     'Task 2: line 25 - the last line of "### 白話說明" does not start with 一句話：: add the summary in one sentence'),
     (11, 'incorrect', edit(B, T2, '- [[Task 1]]\n', '- [[Task 1]] 先做完\n'), '[FAIL] rule 11:', 'Task 2: [[Task 1]] 先做完'),
     (12, 'incorrect', edit(B, SUM, ROW2, '| [[Task 2]] | 2026-11-02 | 第二個 | 🔄 | — |'), '[FAIL] rule 12:', "Task 2: row —, file ['1']"),
     (13, 'incorrect', edit(edit(B, 'tasks/Task 1.md', '**Depends on**：\n- —', '**Depends on**：\n- [[Task 2]]'),
@@ -224,7 +239,7 @@ cases = [
      '[FAIL] rule 21:', 'Task 2: 2026-11-02 has the topics 提出, not only 當天摘要 and 當天成果'),
     (22, 'correct', edit(B, T2, '## 4. 要做的\n\n—', '## 4. 要做的\n\n- ⬜ Step 2 - 寫 rule doc。'), None, None),
     (22, 'incorrect', edit(B, T2, '## 4. 要做的\n\n—', '## 4. 要做的\n\n- [ ] Step 2 - 寫 rule doc。'), '[FAIL] rule 22:',
-     'Task 2: line 32 starts its list item with a check box: - [ ] Step 2 - 寫 rule doc。'),
+     'Task 2: line 37 starts its list item with a check box: - [ ] Step 2 - 寫 rule doc。'),
     (1, 'incorrect twin', {**B, 'tasks/Task 1-tw.md': 'x'}, '[FAIL] rule 1:', 'not a Task N.md file: Task 1-tw.md'),
     (23, 'correct', ('git', 'Task 4.md', task(4, '新的', '尚未開始——還沒做。', '2026-11-04')), '[PASS] rule 23:', None),
     (23, 'incorrect', ('git', 'Task 3.md', task(3, '新的', '尚未開始——還沒做。', '2026-11-04')), '[FAIL] rule 23:',
@@ -238,9 +253,9 @@ cases = [
      'Task 2: the Status item is "進行中——": write the state of the work after ——'),
     (27, 'correct', edit(B, T2, '## 3. 規劃\n\n—', '## 3. 規劃\n\n- 已有 3 個 commit，2026-11-13 之後沒有 commit 含它。'), None, None),
     (27, 'incorrect', edit(B, T2, '## 3. 規劃\n\n—', '## 3. 規劃\n\n- 已有 3 個 commit（2026-11-02）。'), '[FAIL] rule 27:',
-     'Task 2: line 28 - "（2026-11-02）": remove it, the log gives the date'),
+     'Task 2: line 33 - "（2026-11-02）": remove it, the log gives the date'),
     (27, 'incorrect heading', edit(B, T2, '#### 提出', '#### 提出（2026-11-02）'), '[FAIL] rule 27:',
-     'Task 2: line 46 - a date in a heading: remove it, the day section gives the date'),
+     'Task 2: line 51 - a date in a heading: remove it, the day section gives the date'),
     (28, 'correct', edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n**表 1：資料**\n\n| a | b |\n| --- | --- |\n| 1 | 2 |'), None, None),
     (28, 'incorrect', edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n| a | b |\n| --- | --- |\n| 1 | 2 |'), '[FAIL] rule 28:',
      'Task 2: line 20 - no "**表 1：<name>**" line before the table'),
@@ -250,7 +265,7 @@ cases = [
      'Task 2: line 24 - the table is indented: start it at the left margin'),
     (29, 'correct', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- ✅ 用 git hook 檢查 commit：[[Task 1]]'), None, None),
     (29, 'incorrect', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- ✅ 用 git hook 檢查 commit'), '[FAIL] rule 29:',
-     'Task 2: line 40 - ✅ with no link: add the link to the topic'),
+     'Task 2: line 45 - ✅ with no link: add the link to the topic'),
 ]
 
 bad = 0

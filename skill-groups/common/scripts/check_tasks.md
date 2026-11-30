@@ -415,3 +415,15 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 - **Correct**: `- ✅ 用 git hook 檢查 commit：[[Git Hooks]]`.
 - **Incorrect**: `- ✅ 用 git hook 檢查 commit`.
 - **The message**: `[FAIL] rule 29: …`, and below it, `Task 2: line 40 - ✅ with no link: add the link to the topic`.
+
+## 30. An Open Task Ends 1. 背景 with Its Plain Explanation
+
+- **Rule**: A task with the status 尚未開始 or 進行中 ends `1. 背景` with the section `### 白話說明`.
+  The section has text, and its last line starts with `一句話：`.
+  The script does not see the difference between `一句話：`, `- 一句話：` and `**一句話**：`.
+- **Cause**: A reader who does not know the field can then read what the task is about and the state of its work, as task-rules.md tells.
+- **Exceptions**: The script does not examine a task with the status 完成 or 取消, because the rule started after many of these tasks were complete.
+- **Result**: FAIL.
+- **Correct**: `### 白話說明` at the end of `1. 背景`, and its last line is `一句話：先問清楚用途與費用，再決定要不要試。`.
+- **Incorrect**: `1. 背景` ends with its text, and has no `### 白話說明`.
+- **The message**: `[FAIL] rule 30: …`, and below it, `Task 2: 1. 背景 does not end with "### 白話說明": add it, as Task-tmp.md shows`.

@@ -38,6 +38,16 @@
   Task 24 已完成。
 - 現在等 [[Task 165.2]]：它把 Skills Dashboard 搬進 workspace 並進 git；先建 Chore 3，它的位置與執行紀錄的寫法就要再改一次。
 
+### 白話說明
+
+本 task 要建立 Chore 3，一個 chore（每次條件成立就要再做一次的例行工作），定期用 check-skill 檢查每個 skill（給 AI agent 照著做的一份操作說明）。
+check-skill 本身也是一個 skill，它對一個 skill 做 6 項檢查，再把結果寫進 Skills Dashboard（列出每個 skill 檢查結果的總表）。
+目前總表上只有一個 skill 有結果，而且 skill 或它依據的 template（給新文件照著寫的樣板）一改，舊的結果就過時了。
+目前尚未開始，在等另一個 task 把總表搬進本 repository（用 git 管理版本的資料夾），免得 Chore 3 寫好又要改。
+使用者已決定只查共用的 skill，也同意在使用者閒置、用量額度足夠時自動跑一小批，結果等使用者審過才 commit（把修改正式存成一個版本）。
+下一步等總表搬好，再決定多久查一次、一批查幾個等問題，建立 Chore 3，並跑第一次。
+一句話：等總表搬好之後，建立定期檢查每個 skill 的例行工作，讓總表上的結果保持最新。
+
 ## 2. 結論
 
 —

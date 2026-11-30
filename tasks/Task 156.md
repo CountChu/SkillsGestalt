@@ -32,6 +32,16 @@
   - 還沒修：MUST FOLLOW（SKILL.md:229、247）與 Workflow 開頭（SKILL.md:377）說 test 與 start 不寫 app dir，但 Step 0（SKILL.md:448）對 **adopted** app dir 不分 command 都寫 lifecycle record 與一筆 `adopted`，而 test 與 start 可以對它執行（SKILL.md:459）。
 - 行號是 commit `029004cb` 時 imp-app 的 SKILL.md；check-skill run 261120.6 的 `checker_defects` 也記著第三個例子。
 
+### 白話說明
+
+check-skill（用來檢查別的 skill 寫得對不對的 skill；skill 是給 AI agent 照著做的一份操作說明）有一份檢查準則，但少了一條：比對 skill 開頭的總規則，跟後面各 step（其中的一段操作）實際做的事。
+例如 imp-app 這個 skill 開頭說測試與啟動這兩個 command（skill 的子指令）不寫入 app 的資料夾，但有一步對接手的舊 app 不分 command 都會寫入，前後矛盾。
+這種矛盾以前只能記成「檢查工具本身的缺陷」，因為沒有一條準則管它，所以這個 task（一項記錄在案、可以跨多次工作接著做的待辦工作）要補上這條準則。
+目前還沒開始，已記下 imp-app 的三個例子，其中兩個已在別的 task 修好，另一個還沒修。
+下一步先查現有的準則、其他 skill 有多少類似的句子，再問使用者新準則放在哪一項檢查、算問題還是建議。
+準則做好後，用它檢查 imp-app，報出還沒修的那一處，再照使用者的選擇修好。
+一句話：替 check-skill 加一條準則，抓出 skill 開頭的總規則與後面 step 不一致的地方。
+
 ## 2. 結論
 
 —

@@ -23,6 +23,11 @@
 
 {BACKGROUND}
 
+### 白話說明
+
+{PLAIN_EXPLANATION}
+一句話：{ONE_SENTENCE}
+
 ## 2. 結論
 
 —

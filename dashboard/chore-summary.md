@@ -39,6 +39,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `countdell` 的第二次：拿進 `m1` 發佈的 `f8cab8e`（[[Task 186]] 的第一步、[[Task 187]] 與 spike 261130），變動 11 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  今天的 `archive/countdell-261130-pull` 原本指的 `00bb1c1` 沒有別的 ref，先另存成 `archive/countdell-261130-pull-1`；這個 tag 改指舊的 `countdell`（`63f226a`）。
+  本機 `main` 從 `d5cee9d` 移到 `f8cab8e`；`countdell` 的 2 個 commit rebase 上去，沒有衝突，成為 `42044bb` 與 `39ca1cb`。
+  工作區有 Obsidian 改的 `.obsidian/appearance.json` 與 `community-plugins.json`；經使用者同意以 `git rebase --autostash` 保留它們，沒有 commit。
+  `gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - 在 `m1` 做：拿進 `countdell` 發佈的 `d5cee9d`，變動 12 個檔，有 [[Task 185]]「hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出」；`incoming` 的掃描是 `nothing found`。
   舊的 `m1` 存成 tag `archive/m1-261130-pull`；本機 `main` 從 `0e74642` 移到 `d5cee9d`。
   `0e74642` 發佈時 `m1` 沒有重新開始，所以先補一個重新開始的 commit `bd4d701`，把不公開的路徑放回，再把它與之後的 11 個 commit rebase 上去。
@@ -138,6 +143,10 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `countdell` 做：以 `a6a4d64` 做出快照 `d5cee9d`，接在 `0e74642` 之後，推到 `main`；變動 12 個檔，是 [[Task 185]]、write-note 的 `>Note:` 與執行紀錄。
+  先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
+  `countdell` 跟著從 `d5cee9d` 重新開始（`60a1278`），舊的在 tag `archive/countdell-261130`。
+  用 git 確認：`git ls-remote` 的 `main` 是 `d5cee9d`，只比 `0e74642` 多 1 個 commit，作者是 CountChu；`origin/main` 的 tree 沒有排除的路徑。
 - 先做 [[pull-gestalt]]：`incoming` 印出 `nothing to pull`。
 - 第一次 `check` 有 3 筆 `[FIND]`：`hooks.md`、它的 twin 與 `test_hooks.py` 裡 rule 2 的錯例 `noreply@anthropic.com`，是公開的 no-reply 地址，屬於誤報。
   照第 2 步改允許清單、不改內容：`publish_snapshot.py` 的 email 掃描以 `NOREPLY` 跳過 `noreply@` 或 `no-reply@` 開頭的地址（`ebbeb97`），再跑 `check` 是 `nothing found`。

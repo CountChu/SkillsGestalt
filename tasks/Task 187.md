@@ -33,6 +33,15 @@
   - Markdown 沒有 hard break，已經照 GitHub 推薦的寫法。
 - 沒有一個 task 統一過換行；相關的 task 各繞過 CRLF 的一個問題：clone 時設 `core.autocrlf=false`，script 讀檔時把 CRLF 當 LF，改 CRLF 的檔時保留 CRLF。
 
+### 白話說明
+
+文字檔每一行的結尾有一個看不見的「換行」記號，Windows 慣用 CRLF（兩個字元），其他系統用 LF（一個字元）。
+這個 repository（用 git 管理版本的共用資料夾）裡兩種混著用，有些 script（自動處理檔案的小程式）在 Windows 上又會寫出 CRLF，造成不必要的差異與麻煩。
+這個 task 要把文字檔統一成 LF，只有 Windows 的批次檔例外，並讓 script 寫檔時也一律寫 LF。
+目前還沒開始動手，只有一次調查列出了現況：哪些檔是 CRLF、哪些 script 沒指定換行。
+下一步是收集更多資料，例如加上 `.gitattributes`（告訴 git 存檔時用哪種換行的設定檔）會影響哪些檔，再請使用者決定幾個做法。
+一句話：先把資料收齊、問清楚使用者，再把整個 repository 的換行統一成 LF。
+
 ## 2. 結論
 
 —

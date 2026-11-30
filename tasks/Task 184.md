@@ -43,6 +43,15 @@
 | 12 | checker defect | imp-app 的 `lint_skill.py` 規則 13 把 `reverse-K-…` 寫法的兩個檔誤報；`__init__.py` 被列成缺少的 script |
 | 13 | script 缺陷 | check-skill 的 `update_dashboard.py` 把 `dashboard/skills.md` 的圖例寫成一行，md-style 的規則 1 會擋下；[[Task 181]] commit 前用 `reformat_md.py` 改回四行 |
 
+### 白話說明
+
+另一個 task 在試用 skill（給 AI agent 照著做的一份操作說明）與檢查工具時，順便發現了 13 個早就存在的問題。
+例如 imp-app 這個 skill 的簡介太長，超過系統的字數上限，會被直接略過；有些說明寫得不清楚，檢查程式也有誤報。
+這些問題不是那個 task 造成的，所以另開這個 task，逐項決定要不要改、怎麼改。
+目前還沒開始，只把 13 項列在表 1，還沒問使用者，也還沒改任何檔。
+下一步是查清楚每一項現在怎麼寫、提出建議的改法，再逐項問使用者。
+一句話：把試用時發現的 13 個舊問題逐項問清楚，該改的就改。
+
 ## 2. 結論
 
 —

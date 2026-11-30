@@ -47,6 +47,15 @@
 | 14 | clean-checkpoints | 程式以 `SKILL='clean-checkpoints'` 組出工作路徑並讀 skill 的 `step_2.yaml` |
 | 15 | clean-checkpoints | 這個 workspace 的 `config.yaml` 沒有 `tasksDir` 與 `taskSummary`，所以不會檢查還開著的 task |
 
+### 白話說明
+
+另一個 task 試跑了兩個 skill（給 AI agent 照著做的一份操作說明），過程中記下 15 個說明寫得不清楚、或程式與說明對不上的地方。
+這個 task 逐項決定要不要改、怎麼改，讓之後照著做的 agent 不會卡住或做錯。
+15 項都已和使用者談好，決定記在表 2，8 個 step 中的前 6 個已完成，相關的 skill、template（寫新文件時照抄的樣板）與一支新的 script（自動處理檔案的小程式）都已改好。
+剩下 Step 7 是在檢查程式 `check_rsdc.py` 加一條新規則，但另一個工作階段正在改同一支程式，要等它停手才能做。
+之後的 Step 8 是再試跑兩個 skill，並用 check-skill（檢查 skill 的 skill）各檢查一次，確認改動有效。
+一句話：試跑發現的 15 個不清楚之處已大多改好，只等另一邊停手後補上最後一條檢查規則並重新試跑驗收。
+
 ## 2. 結論
 
 —

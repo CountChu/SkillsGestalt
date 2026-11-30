@@ -20,6 +20,16 @@
   那種 session 載入的是這裡的 CLAUDE.md 與 memory，看不到 InvestForge 的 CLAUDE.md，也看不到它自己的 19 條 memory。
 - [[Task 6]] 決定不建 tasks skill 時留下的條件「其他 workspace 要維護時再考慮」，現在成立了。
 
+### 白話說明
+
+本 task 要讓每個 workspace（一個獨立的專案資料夾與它的 git 版本紀錄）有自己的 task（一件要追蹤到完成的工作）與 chore（每次條件成立就要再做一次的例行工作）。
+以前只有 SkillsGestalt 有這套紀錄，另一個 workspace InvestForge 的工作也記在這裡，結果這裡的工作常直接改到 InvestForge 的檔，在這裡工作的 AI agent 也看不到 InvestForge 自己的設定。
+使用者已決定方向：SkillsGestalt 是提供共用規則的上游，不再提到任何一個下游，每個 workspace 各自記錄自己的工作。
+工作拆成 7 個 sub task（大 task 底下的小 task），全部已經完成，例如規則搬進共用的資料夾、InvestForge 建好自己的 task 與 chore、屬於它的 9 個 task 也搬過去了。
+本 task 的狀態仍是進行中，還沒有寫結論，也還沒有結案。
+下一步是照「驗證」一章逐項確認，例如兩邊的檢查 script（自動做檢查的小程式）都通過，再寫結論並結案。
+一句話：拆出的 7 件事都做完了，剩下逐項驗證、寫結論，讓本 task 正式結案。
+
 ## 2. 結論
 
 —

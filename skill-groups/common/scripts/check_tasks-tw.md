@@ -415,3 +415,15 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 - **對**：`- ✅ 用 git hook 檢查 commit：[[Git Hooks]]`。
 - **錯**：`- ✅ 用 git hook 檢查 commit`。
 - **訊息**：`[FAIL] rule 29: …`，下面是 `Task 2: line 40 - ✅ with no link: add the link to the topic`。
+
+## 30. An Open Task Ends 1. 背景 with Its Plain Explanation
+
+- **規則**：狀態是尚未開始或進行中的 task，`1. 背景` 的最後一節是 `### 白話說明`。
+  這一節有文字，最後一行以 `一句話：` 開頭。
+  script 不分 `一句話：`、`- 一句話：` 與 `**一句話**：`。
+- **原因**：這樣，不懂這個領域的讀者也看得懂 task 在做什麼、做到哪裡，如 task-rules.md 所說。
+- **例外**：script 不檢查狀態是完成或取消的 task，因為很多這樣的 task 在這條規則之前就完成了。
+- **結果**：FAIL。
+- **對**：`1. 背景` 的最後是 `### 白話說明`，最後一行是 `一句話：先問清楚用途與費用，再決定要不要試。`。
+- **錯**：`1. 背景` 以它的文字結束，沒有 `### 白話說明`。
+- **訊息**：`[FAIL] rule 30: …`，下面是 `Task 2: 1. 背景 does not end with "### 白話說明": add it, as Task-tmp.md shows`。

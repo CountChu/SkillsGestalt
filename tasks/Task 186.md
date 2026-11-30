@@ -33,6 +33,15 @@
 - check-skill 的 `scan_skill.py` 用 `SKILL-tmp.md` 的 heading 當參考，並比對 TERMINOLOGY 的定義。
 - `SKILL-tmp.md` 有 245 行，`README-tmp.md` 有 221 行。
 
+### 白話說明
+
+每個 skill（給 AI agent 照著做的一份操作說明）都從同一份 template（寫新文件時照抄的樣板）抄出來，所以 template 裡多餘的句子會被抄進每一個 skill。
+之前縮短兩個 skill 時，兩邊都刪了 template 原有的約 10 個相同的句子，代表問題出在 template 本身。
+這個 task 要先縮短兩份 template，再把同樣的句子從其他 18 個 skill 拿掉，讓每個 skill 不必各刪一次。
+目前第一份 template `SKILL-tmp.md` 已從 245 行刪到 171 行，它的 twin（同一份文件的繁體中文版）也跟著改好了。
+下一步是讓 gen-skill（寫新 skill 的 skill）與 check-skill（檢查 skill 的 skill）跟著新的 template 改，之後再縮短第二份 template、清掉 18 個 skill 裡的同句。
+一句話：先把 template 縮短，再把 template 刪掉的句子從所有 skill 一起拿掉。
+
 ## 2. 結論
 
 —

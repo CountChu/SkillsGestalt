@@ -160,6 +160,12 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Give the files and the numbers that the task is about.
   Then a session that did not start the task can continue it.
   Do not write the result or the work here: write them in `2. 結論`, in `3. 規劃` and in `7. 日誌`.
+- **End `1. 背景` with the section `### 白話說明`, for a reader who does not know the field.**
+  In plain words, tell what the task is about, what the state of the work is, and what is next.
+  Explain each term the first time that it occurs, for example `BMC（主機板上管開關機、監控的小電腦）`.
+  The last line starts with `一句話：` and gives the summary in one sentence.
+  Write the section when you make the task, and change it each time that `2. 結論` changes.
+  Rule 30 of check_tasks.md finds a task with the status 尚未開始 or 進行中 that does not have the section.
 
 ### `2. 結論`
 
