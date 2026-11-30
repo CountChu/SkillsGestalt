@@ -143,6 +143,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `countdell` 的第三次：以 `4aa0723` 做出快照 `3910171`，接在 `287419e` 之後，推到 `main`；變動 21 個檔，是 [[Task 189]]、[[Task 190]] 與執行紀錄。
+  發佈前，經使用者同意，把 Task 189 與 Task 190 裡一個 Forge 的名稱、一位同事的名字與測試機的細節改成一般的說法，再分兩次 commit（`c8bfb6a`、`4aa0723`）；`check` 與 `publish` 的掃描都是 `nothing found`。
+  發佈前把 `34c39b9` 另存成 tag `archive/countdell-261130-2`，因為下面一筆引用它；發佈後 `archive/countdell-261130` 改指 `4aa0723`，`countdell` 從 `3910171` 重新開始（`4c346f7`）。
+  用 git 確認：`git ls-remote` 的 `main` 是 `3910171`，只比 `287419e` 多 1 個 commit；`origin/main` 的 tree 沒有排除的路徑。
+  另外找到 write-note 的 `SKILL.md` 有 4 處以一位同事的名字當例子，是之前的快照就公開的，這次沒有改。
 - 在 `countdell` 的第二次：以 `34c39b9` 做出快照 `287419e`，接在 `f8cab8e` 之後，推到 `main`；變動 29 個檔，是 [[Task 188]] 與執行紀錄。
   第一次 `check` 有 25 筆 `[FIND]`，都是關鍵字檔裡一個 Forge 的名稱，在 Task 188、它在摘要表的列與 CHANGES.md 的一則；照第 2 步改成「一個 Forge」或「那個 Forge」並 commit（`34c39b9`），再跑 `check` 是 `nothing found`。
   發佈前把 `a6a4d64` 另存成 tag `archive/countdell-261130-1`，因為下面一筆引用它；發佈後 `archive/countdell-261130` 改指 `34c39b9`，`countdell` 從 `287419e` 重新開始（`5581fa8`）。

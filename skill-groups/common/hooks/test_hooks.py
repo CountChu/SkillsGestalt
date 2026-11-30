@@ -2,13 +2,16 @@
 """Test the git hooks and commit_own.py against the correct and incorrect examples of hooks.md and commit_own.md.
 
 The test clones the workspace into a new temporary directory, on the work branch, with the same
-folder name. It copies config.yaml and config.local.yaml, links .venv, and copies hooks/ and
-scripts/ of the common skill group from the working tree, so that the test examines the files that
-you changed and did not commit. Then it sets core.hooksPath and makes each commit of the examples
-in the clone. Each case starts again from the same commit.
+folder name. It copies config.yaml and config.local.yaml, links .venv (on Windows with a junction,
+which needs no privilege), and copies hooks/ and scripts/ of the common skill group from the
+working tree, so that the test examines the files that you changed and did not commit. It puts
+three small task files and their summary into zz-tasks/ and dashboard/zz-task-summary.md, and sets
+tasksDir and taskSummary to them, so that check_tasks.py at each commit does not read all the tasks
+of the workspace. Then it sets core.hooksPath and makes each commit of the examples in the clone.
+Each case starts again from the same commit.
 
-The cases take their files from the clone: the first two task files, the first chore file,
-task-rules.md, glossary.md and the task summary. They do not need a given task.
+The cases take their files from the clone: the first two small task files, the first chore file,
+task-rules.md, glossary.md and the small task summary. They do not need a given task.
 
 Run it after a change to hooks.py, the hook files, commit_own.py, hooks.md or commit_own.md:
 
@@ -50,6 +53,82 @@ def git(*a, **k):
     return sh('git', *a, **k)
 
 
+def write(path, data):
+    p = C / path; p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data) if isinstance(data, bytes) else p.write_text(data, encoding='utf-8', newline='\n')
+
+
+def append(path, s='\n'):
+    p = C / path; p.write_bytes(p.read_bytes() + s.encode())
+
+
+# The tasks of the clone: three small task files and their summary, as in test_check_tasks.py, in place of
+# the tasks of the workspace. Rule 10 runs check_tasks.py at most commits of the cases, and on all the task
+# files of the workspace it takes some seconds each time (Task 191). The tasks of the workspace stay in the
+# clone, so that the links of the chores to them still land on a file.
+TASKS, SUM = 'zz-tasks', 'dashboard/zz-task-summary.md'
+
+
+def small_task(n, title, status, raised, deps='- —'):
+    return (f'# Task {n} - {title}\n\n**Status**：\n- {status}\n\n**Goal**：\n- 一個結果。\n\n**Raised**：\n'
+            f'- {raised}，原因。\n\n**Depends on**：\n{deps}\n\n**Related**：\n- —\n\n## 1. 背景\n\n—\n\n'
+            '### 白話說明\n\n這是一個例子。\n一句話：一個例子。\n\n## 2. 結論\n\n—\n\n## 3. 規劃\n\n—\n\n'
+            '## 4. 要做的\n\n—\n\n## 5. 驗證\n\n—\n\n## 6. 知識\n\n—\n\n## 7. 日誌\n\n'
+            f'### {raised}\n\n#### 當天摘要\n\n- 提出\n  - 開了 task。\n\n#### 當天成果\n\n- 狀態：{status}\n')
+
+
+SMALL_SUMMARY = '''# Tasks
+
+跨 session 的待辦工作，hook 的測試用。
+
+## 1. 正在進行的
+
+**表 1：正在進行的 task**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 2]] | 第二個 | 🔄 | [[Task 1]] ✅ |
+
+## 2. 尚未完成的
+
+**表 2.1：工作**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 2]] | 第二個 | 🔄 | [[Task 1]] ✅ |
+| └─ [[Task 2.1]] | 子項 | ⬜ | — |
+
+## 3. 所有 Task
+
+**表 3：所有 task**
+
+| Task | Raised | Title | Status | Depends on |
+| --- | --- | --- | --- | --- |
+| [[Task 2]] | 2026-11-02 | 第二個 | 🔄 | [[Task 1]] ✅ |
+| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⬜ | — |
+| [[Task 1]] | 2026-11-01 | 第一個 | ✅ | — |
+
+## 4. 圖例
+
+Status：⬜ 尚未開始　🔄 進行中　⏸ 等待中　✅ 完成　⊘ 取消。
+'''
+
+
+def small_tasks():
+    """Write the small tasks and their summary into the clone, set tasksDir and taskSummary in its
+    config.shared.yaml, and make config.yaml and AGENTS.md again with gen_config.py."""
+    for n, title, status, raised, deps in [(1, '第一個', '完成——做好了。', '2026-11-01', '- —'),
+                                           (2, '第二個', '進行中——Step 1 完成。', '2026-11-02', '- [[Task 1]]'),
+                                           ('2.1', '子項', '尚未開始——還沒做。', '2026-11-02', '- —')]:
+        write(f'{TASKS}/Task {n}.md', small_task(n, title, status, raised, deps))
+    write(SUM, SMALL_SUMMARY)
+    p = C / 'config.shared.yaml'
+    if p.is_file():
+        p.write_text(p.read_text(encoding='utf-8').rstrip('\n') + f'\ntasksDir: {TASKS}\ntaskSummary: {SUM}\n',
+                     encoding='utf-8', newline='\n')
+        sh(sys.executable, f'{REL}/scripts/gen_config.py', check=True)
+
+
 def setup():
     subprocess.run(['git', 'clone', '-q', '-b', WB, str(ROOT), str(C)], check=True, capture_output=True)
     for f in ('config.yaml', 'config.local.yaml'):
@@ -69,8 +148,10 @@ def setup():
                 pass
     for d in ('hooks', 'scripts'):
         shutil.copytree(COMMON / d, C / REL / d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
+    small_tasks()
     git('config', 'user.name', 't'); git('config', 'user.email', 't@t')
-    git('add', '-A', REL); git('commit', '-q', '--no-verify', '-m', 'the hooks and scripts of the working tree')
+    git('add', '-A', REL, TASKS, SUM, 'config.shared.yaml', 'AGENTS.md', 'CLAUDE.md')
+    git('commit', '-q', '--no-verify', '-m', 'the hooks and scripts of the working tree, and the small tasks')
     git('config', 'core.hooksPath', f'{REL}/hooks')
     return git('rev-parse', 'HEAD').stdout.strip()
 
@@ -95,27 +176,16 @@ def commit(*msgs, verify=True):
     return git('commit', '-q', *[x for m in msgs for x in ('-m', m)], *([] if verify else ['--no-verify']))
 
 
-def write(path, data):
-    p = C / path; p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(data) if isinstance(data, bytes) else p.write_text(data, encoding='utf-8', newline='\n')
-
-
-def append(path, s='\n'):
-    p = C / path; p.write_bytes(p.read_bytes() + s.encode())
-
-
 def number(name):
     m = re.fullmatch(r'Task (\d+(?:\.\d+)*)\.md', name)
     return tuple(int(x) for x in m.group(1).split('.')) if m else None
 
 
-TASKS = CONFIG.get('tasksDir', 'tasks')
 names = sorted((p.name for p in (C / TASKS).glob('Task *.md') if number(p.name)), key=number)
 T, T2 = f'{TASKS}/{names[0]}', f'{TASKS}/{names[1]}'
 N, N2 = names[0][5:-3], names[1][5:-3]
 SUBJECT = f'task {N}: a test'
 TABLE = '\n| a | b |\n| --- | --- |\n| 1 | 2 |\n'
-SUM = CONFIG.get('taskSummary', 'dashboard/task-summary.md')
 CHORE = sorted((C / 'chores').glob('*.md'))[0]
 R = f'{REL}/rules/task-rules.md'
 G = f'{REL}/references/glossary.md'

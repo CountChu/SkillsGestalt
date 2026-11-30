@@ -67,7 +67,7 @@ notes:  pr-fix_0709
 ## Prompt 2
 
 ```
-Write a note for today from Kane:
+Write a note for today from Alex:
 
 你這邊 能不能幫們做個skill 就是 submit pr 前 會自動把要做的test case 加到 debug.custom.args
 ```
@@ -75,7 +75,7 @@ Write a note for today from Kane:
 ## Prompt 3
 
 ```
-Append today's note from Kane:
+Append today's note from Alex:
 Pipeline 觸發後 結果會 mail 給我
 ```
 
@@ -105,7 +105,7 @@ Pipeline 觸發後 結果會 mail 給我
 - Parse the user's prompt for:
   - **Date**: Target note date in `yyyy-MM-dd`.
     If not provided, default to the current local date.
-  - **Source / Author**: The person the note is from (e.g., `Kane`).
+  - **Source / Author**: The person the note is from (e.g., `Alex`).
     If not provided, omit the source heading.
   - **Body**: The raw note text (may contain non-English characters and URLs).
   - **Tags line** (not supported): a `tags: <tag1>, <tag2>` line.
@@ -163,7 +163,7 @@ Pipeline 觸發後 結果會 mail 給我
     - **Prefix with a sequence number**: every `##` section in the file must start with `<N>. ` where `<N>` is the 1-based index of that section within the file.
       When appending, count the existing `^## ` headings in the file and use `<count+1>` as the prefix.
       Final form: `## <N>. <Topic>` (e.g., `## 1. Created run-pr Skill`, `## 2. Update X750 Pipeline White List`).
-    - If a source was provided, append ` (from <Source>)` to the heading (e.g., `## 1. Created run-pr Skill (from Kane)`).
+    - If a source was provided, append ` (from <Source>)` to the heading (e.g., `## 1. Created run-pr Skill (from Alex)`).
     - If the body is too short or ambiguous to summarize, fall back to `## <N>. Note` (or `## <N>. From <Source>` when a source is provided).
   - Body: the line `Forge: <Forge name>`, an empty line, and then the translated English text.
   - URLs: render as `[<link-text>](<url>) (<title>)` where only the link text is clickable and the title is plain text after the link.
