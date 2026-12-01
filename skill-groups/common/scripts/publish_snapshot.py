@@ -38,6 +38,11 @@ in the tag archive/WORK-<yymmdd> of the day of the release, and WORK becomes one
 puts back the excluded paths, so `git diff BRANCH WORK` shows only them and what is not published yet. Nothing here switches a
 branch or touches the working tree, so other sessions can go on working on WORK while a release is made.
 
+A tag of archive/ never moves. When the tag of the day is there already, because of an earlier release of the
+same day, the new one gets the first free suffix: archive/WORK-<yymmdd>-1, then -2. The subcommand archive
+keeps WORK in a tag the same way before the chore pull-gestalt rebases it: archive/WORK-<yymmdd>-pull, then
+-pull-1, -pull-2.
+
 When the remote branch already has a history of its own, which is not a line of releases, give --orphan to
 the first `check` and `publish`: the snapshot then has no parent, and the push replaces that history with a
 force push, with a lease on the commit that the last fetch saw.
@@ -50,6 +55,8 @@ force push, with a lease on the commit that the last fetch saw.
   incoming  after `git fetch`: list what REMOTE/REMOTE_BRANCH has that the local BRANCH has not, scan its tree and
             the author and committer of each new commit. It writes nothing; the chore pull-gestalt then
             moves main and rebases WORK by hand. Exit 0 when the scan finds nothing, 1 when it finds something.
+  archive   keep the tip of WORK in the first free tag archive/WORK-<yymmdd>-SUFFIX, and print its name:
+            give --suffix pull before pull-gestalt rebases WORK. It changes no branch.
 
 The message of a snapshot commit is `NAME yyyy-mm-dd`, then the summary that --summary or --summary-file gives,
 then the work branch and the commit that the snapshot comes from. `check` lists the commits of WORK since
@@ -399,21 +406,36 @@ def work_branch(name: str | None) -> str:
     return name
 
 
+def free_tag(base: str) -> str:
+    """base, or base-1, base-2 and so on: the first of them that is not a tag yet. A tag of archive/ never
+    moves, so that the history that it keeps stays, also when a day has more than one release or pull."""
+    name, n = base, 0
+    while subprocess.run(['git', 'rev-parse', '--verify', '-q', f'refs/tags/{name}'], capture_output=True).returncode == 0:
+        n += 1
+        name = f'{base}-{n}'
+    return name
+
+
+def archive(work: str, suffix: str | None, message: str | None) -> str:
+    """Keep the tip of WORK in the first free tag archive/WORK-<yymmdd>[-SUFFIX], and give its name."""
+    day = datetime.date.today()
+    tag = free_tag(f'archive/{work}-{day:%y%m%d}' + (f'-{suffix}' if suffix else ''))
+    git('tag', '-a', tag, '-m', message or f'The history of {work} before {suffix or "this"}', f'refs/heads/{work}')
+    return tag
+
+
 def restart_work(work: str, source: str, release: str, day: datetime.date, co_author: str | None) -> None:
     """Start the work branch again from the release, when it is still at the source of it.
 
     The new commit has the tree of the source, so the working tree and the index stay as they are.
-    One tag is kept for each day: a second release on the same day moves the tag of that day.
+    The old history goes into the first free tag of the day (free_tag): no tag moves.
     """
     tip = git('rev-parse', f'refs/heads/{work}').strip()
     if tip != source:
         print(f'{work} is at {tip[:7]}, not at the source {source[:7]}: it keeps its history')
         return
-    tag = f'archive/{work}-{day:%y%m%d}'
-    r = subprocess.run(['git', 'rev-parse', '--verify', '-q', f'refs/tags/{tag}^{{commit}}'], capture_output=True, text=True)
-    if r.stdout.strip():
-        print(f'{tag} moves: it was at {r.stdout.strip()[:7]}, whose history git gc may now remove')
-    git('tag', '-a', '-f', tag, '-m', f'The history of {work} up to the release {release[:7]}', source)
+    tag = free_tag(f'archive/{work}-{day:%y%m%d}')
+    git('tag', '-a', tag, '-m', f'The history of {work} up to the release {release[:7]}', source)
     left_out = (f'{", ".join(e + "/" for e in EXCLUDED)}, which the snapshots leave out. ' if EXCLUDED
                 else 'The snapshots leave out no path, so this commit changes no file. ')
     message = (f'chore {CHORE}: {work} starts again from {BRANCH} {release[:7]} - the files that are never published\n\n'
@@ -553,6 +575,10 @@ def main() -> None:
                         'breaks an argument at its line ends. A blank line divides paragraphs')
     p.add_argument('--co-author', help='a Co-Authored-By trailer for the commit message, "Name <email>"')
     p.add_argument('--no-push', action='store_true', help='make the commit, but do not push')
+    r = sub.add_parser('archive', help='keep the tip of the work branch in the first free tag of the day; print its name')
+    r.add_argument('--work', help='the work branch (default: workBranch of config.yaml, or the branch that is checked out)')
+    r.add_argument('--suffix', help='a word after the day, such as pull: archive/WORK-<yymmdd>-pull')
+    r.add_argument('--message', help='the message of the tag (default: The history of WORK before SUFFIX)')
     i = sub.add_parser('incoming', help='after git fetch: list and scan what the remote branch has that the release branch has not; write nothing')
     i.add_argument('--upstream', help='the branch to compare with (default: REMOTE/REMOTE_BRANCH, origin/main without a "publish:" section)')
     for s in (c, p):
@@ -561,17 +587,24 @@ def main() -> None:
                             'and publish replaces that history with a force push. Give it to check and to publish')
     for s in (c, p, i):
         s.add_argument('--keywords', type=Path, help=f'the keyword file (default: publish.keywords, or {KEYWORDS})')
+    for s in (c, p, i, r):
         s.add_argument('--workspace', type=Path,
                        help=f'the root of the workspace (default: the nearest directory at or above the current one whose {CONFIG} has skillGroups)')
     a = ap.parse_args()
     global ROOT, ACTIVE, ACTIVE_FROM
     # The paths of the command line are from the current directory; the rest is from the root.
-    a.keywords = a.keywords and a.keywords.resolve()
+    a.keywords = getattr(a, 'keywords', None) and a.keywords.resolve()
     if getattr(a, 'summary_file', None):
         a.summary_file = a.summary_file.resolve()
     ROOT = find_root(a.workspace)
     os.chdir(ROOT)
     configure(Path(CONFIG))
+    if a.cmd == 'archive':
+        if a.suffix is not None and not re.fullmatch(r'[a-z][a-z0-9]*', a.suffix):
+            print(f'--suffix {a.suffix}: give one word of lower-case letters and digits, such as pull', file=sys.stderr)
+            sys.exit(2)
+        print(archive(work_branch(a.work), a.suffix, a.message))
+        sys.exit(0)
     keywords = read_keywords(a.keywords or Path(KEYWORDS)) if 'keyword' in SCANS else []
     if a.cmd == 'incoming':
         sys.exit(0 if incoming(a.upstream or f'{REMOTE}/{REMOTE_BRANCH}', keywords) else 1)

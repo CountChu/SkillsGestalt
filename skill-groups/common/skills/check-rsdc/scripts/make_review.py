@@ -573,7 +573,7 @@ def build(directory: Path, title: str | None) -> int:
 <script type="application/json" id="init">{init_json}</script>
 <script>{SCRIPT}</script></body></html>
 '''
-    (directory / PAGE).write_text(page, encoding='utf-8')
+    (directory / PAGE).write_text(page, encoding='utf-8', newline='\n')
     print(f'review page  {directory / PAGE}')
     print(f'rsdcs        {len(data["rsdcs"])}')
     print(f'entries      {n_entries}')

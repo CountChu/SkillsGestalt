@@ -1,0 +1,8 @@
+# Text files are LF in git and in the working tree (Task 187).
+* text=auto eol=lf
+# Windows batch files keep CRLF: git stores them as they are.
+*.cmd -text
+*.bat -text
+*.ps1 -text
+# The skills from outside stay as they came.
+skill-groups/external/** -text

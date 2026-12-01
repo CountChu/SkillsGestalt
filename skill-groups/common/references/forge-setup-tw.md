@@ -70,6 +70,11 @@ script 不會覆蓋它找到的檔。
    這個 Forge 在另一台電腦的 clone，寫它自己的 `config.local.yaml`，並把它的 work branch 加進 `config.shared.yaml` 的 `workBranches`。
    檢查：`.gitignore` 有 `gitignore-tmp` 的每一行。
 
+   在 `.gitattributes` 加上 [gitattributes-tmp](../templates/forge/gitattributes-tmp) 的每一行。
+   這樣，git 以 LF 保存每個文字檔，在 Windows 上也一樣。
+   Windows 的批次檔與 `skill-groups/external/` 的 skill 照原樣。
+   檢查：`.gitattributes` 有 `gitattributes-tmp` 的每一行。
+
    有 `--remote` 時，script 也在 `config.shared.yaml` 加上 `publish:` 一節，並寫出 `publish-keywords.local.txt`。
    這一節給三個 chore 的值，`config-forge-tmp.yaml` 最後的文字有說明。
    在 `publish-keywords.local.txt` 寫上快照不能含有的名稱，一行一個。
@@ -138,7 +143,7 @@ script 不會覆蓋它找到的檔。
    在 `<Forge>.code-workspace` 裡，把 `{GESTALT_PATH}` 換成從 Forge 的根目錄到 SkillsGestalt 根目錄的路徑。
    git 不保存這兩個檔。
    檢查：`.obsidian/` 有 template 的每個檔。
-9. **commit `.gitignore`、`config.shared.yaml`、`AGENTS.shared.md`、`.claude/settings.json`、`.obsidian/`、`tasks/` 與 `dashboard/`。**
+9. **commit `.gitignore`、`.gitattributes`、`config.shared.yaml`、`AGENTS.shared.md`、`.claude/settings.json`、`.obsidian/`、`tasks/` 與 `dashboard/`。**
    你做這一步。
    有 `--remote` 時，也 commit `chores/`。
    然後在 `tasks/Task 1.md` 寫下設定完成，改它的狀態，再 commit 一次。

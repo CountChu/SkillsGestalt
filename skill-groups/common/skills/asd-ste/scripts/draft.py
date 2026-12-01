@@ -248,10 +248,10 @@ def replace(source: Path) -> list[str]:
     text, _ = tidy(n['draft'], EN_NAMES, EN_CORRECT, '> This file is in {}')
     twin, paired = tidy(n['draft_twin'], TW_NAMES, TW_CORRECT, '> 本檔案以 {}寫成。',
                         (n['draft'].name, source.name)) if n['draft_twin'].is_file() else (None, None)
-    source.write_text(text, encoding='utf-8')
+    source.write_text(text, encoding='utf-8', newline='\n')
     done = [f'replaced {source} with its draft']
     if twin is not None:
-        n['source_twin'].write_text(twin, encoding='utf-8')
+        n['source_twin'].write_text(twin, encoding='utf-8', newline='\n')
         done.append(f'replaced {n["source_twin"]} with the draft\'s TW twin')
         if paired is not None:
             done.append(f'pointed the pairing line of {n["source_twin"]} (line {paired}) back at {source.name}')

@@ -222,6 +222,7 @@ case('rule 14 incorrect: a copy of the time of each step',
      lambda s: edit(s / 'SKILL.md', '# Workflow\n', MUST + '- Read `time.begin` from the clock.\n\n# Workflow\n'),
      1, f'[FAIL] rule 14: {S}/SKILL.md:16 - MUST FOLLOW restates save_step.md (`time.begin`): remove it, because the line of the step saver gives it')
 case('rule 15 correct: a step runs the step saver', lambda s: None, 0, '[PASS] rule 15: demo')
+case('rule 15 exception: a SKILL.md with no Workflow', lambda s: edit(s / 'SKILL.md', '# Workflow\n', '# Steps\n'), 0, '[PASS] rule 15: demo')
 case('rule 15 incorrect: no step of the Workflow runs the step saver',
      lambda s: (edit(s / 'SKILL.md', '- Update the run record with the step saver, `save_step.py`.\n', ''),
                 edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n')),
@@ -229,6 +230,23 @@ case('rule 15 incorrect: no step of the Workflow runs the step saver',
 case('rule 14 exception: a step that writes the words', lambda s: (edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n'),
                                                                    edit(s / 'SKILL.md', '- Read the prompt.', '- On a no, write `result: stopped`.')),
      0, '[PASS] rule 14: demo')
+
+W16 = "the script writes a text file with no newline=: give newline='\\n', or Windows writes CRLF"
+case('rule 16 incorrect: write_text with no newline=', lambda s: edit(s / 'scripts/run.py', '        shutil.rmtree(path)\n',
+     "        shutil.rmtree(path)\n\n\ndef save(p):\n    p.write_text('x', encoding='utf-8')\n"),
+     0, f'[WARN] rule 16: {S}/scripts/run.py:20 - {W16}')
+case('rule 16 incorrect: open in mode a, on two lines', lambda s: edit(s / 'scripts/run.py', '        shutil.rmtree(path)\n',
+     "        shutil.rmtree(path)\n\n\ndef log(p):\n    with open(p, 'a',\n              encoding='utf-8') as f:\n        f.write('x')\n"),
+     0, f'[WARN] rule 16: {S}/scripts/run.py:20 - {W16}')
+case('rule 16 correct: newline=', lambda s: edit(s / 'scripts/run.py', '        shutil.rmtree(path)\n',
+     "        shutil.rmtree(path)\n\n\ndef save(p):\n    p.write_text('x', encoding='utf-8', newline='\\n')\n"),
+     0, '[PASS] rule 16: demo')
+case('rule 16 exception: a binary mode, a method of the script and a test script', lambda s: (
+     edit(s / 'scripts/run.py', '        shutil.rmtree(path)\n',
+          "        shutil.rmtree(path)\n\n\nclass Out:\n    def save(self, p):\n        self.write_text(p, 'x')\n"
+          "        with open(p, 'wb') as f:\n            f.write(b'x')\n"),
+     (s / 'scripts/test_run.py').write_text("from pathlib import Path\nPath('a').write_text('x')\n", encoding='utf-8')),
+     0, '[PASS] rule 16: demo')
 
 bad = 0
 for name, ok, out in results:

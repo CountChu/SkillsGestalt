@@ -206,8 +206,26 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   不用 script 寫 run record 的 agent 可能寫錯編號、欄位或時間。
   `# CONFIGURATION` 或 `# MUST FOLLOW` 的一行不會執行 step saver。
   因此，規則不算那一行。
-- **例外**：無。
+- **例外**：沒有 `# Workflow` 一節的 `SKILL.md`。
+  缺少的一節由 check-skill 判斷。
 - **結果**：FAIL。
 - **對**：Step 0 有 `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``。
 - **錯**：Step 0 有 `- Get the Run Number, and write the run record of the run.`，而沒有任何一行指名 `save_step.py`。
 - **訊息**：`[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`。
+
+## 16. A Script Writes a Text File with LF
+
+- **規則**：skill 的 Python script 寫文字檔時給 `newline='\n'`。
+  這條規則檢查 `write_text()`，以及模式是 `w`、`a` 或 `x`、沒有 `b` 的 `open()`。
+- **原因**：沒有 `newline=` 時，Python 寫出這台電腦的換行。
+  因此，script 在 Windows 上寫出 CRLF，在 Mac 上寫出 LF。
+  `skill-writing.md` 要每個 script 都寫 LF。
+- **例外**：
+  - test script，也就是 `test_*.py`，可以不給 `newline=`。
+  - 對 `self` 的呼叫，例如 `self.write_text()`，是 script 自己的方法，規則不檢查它。
+  - script 以 Python 的 `ast` 模組讀程式碼。
+    因此，comment、docstring 與寫成兩行的呼叫，結果都正確。
+- **結果**：WARN。
+- **對**：`path.write_text(text, encoding='utf-8', newline='\n')`。
+- **錯**：`path.write_text(text, encoding='utf-8')`。
+- **訊息**：`[WARN] rule 16: skill-groups/common/skills/demo/scripts/run.py:20 - the script writes a text file with no newline=: give newline='\n', or Windows writes CRLF`。

@@ -156,3 +156,15 @@
 #### 當天成果
 
 - 狀態：完成——2026-11-02 seed 的 `server.js` 遇到不齊或壞掉的設定，會在 listen 之前以 2 結束並指名每一個問題，頁面每次都重讀設定；26 項觀察都通過，驗證 script 放在 imp-home 的 `scripts/`，Home-RSDC 的 4.6 改成沒有已知缺陷。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- `server.js` 改成 LF
+  - [[Task 187]] 加了 `.gitattributes`，把 imp-home seed 的 `server.js` 與 `app.css` 從 CRLF 改成 LF，內容不變；本 task 保留的 CRLF 不再保留。
+
+#### 當天成果
+
+- 狀態：完成——2026-11-02 seed 的 `server.js` 遇到不齊或壞掉的設定，會在 listen 之前以 2 結束並指名每一個問題，頁面每次都重讀設定；26 項觀察都通過，驗證 script 放在 imp-home 的 `scripts/`，Home-RSDC 的 4.6 改成沒有已知缺陷。
+- 這一天只有 [[Task 187]] 改了換行，本 task 的檔沒有其他改動。

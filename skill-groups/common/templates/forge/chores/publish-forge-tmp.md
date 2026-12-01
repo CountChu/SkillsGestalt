@@ -16,7 +16,7 @@
   不推，要設 `branch.<work>.pushRemote no_push`，在它上面 `git push` 會失敗。
 - 快照分支 `publish.branch`：只放發佈的快照，不在上面 commit；每次發佈加一個快照 commit，推到 `publish.remote` 的 `publish.remoteBranch`。
 
-每次發佈之後，work branch 從新的快照重新開始：舊的歷史存成 tag `archive/<work>-<yymmdd>`，不推。
+每次發佈之後，work branch 從新的快照重新開始：舊的歷史存成 tag `archive/<work>-<yymmdd>`，同一天再發佈就是 `-1`、`-2`，已有的 tag 不改指，不推。
 程式不切換分支、也不動工作區，所以其他 session 可以照常在 work branch 上工作。
 
 ## 2. 何時要做

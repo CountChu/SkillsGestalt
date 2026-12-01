@@ -70,6 +70,11 @@ Each step gives the work to do and how to check it.
    A clone of the Forge on a different computer writes its own `config.local.yaml`, and adds its work branch to `workBranches` in `config.shared.yaml`.
    Check: `.gitignore` has each line of `gitignore-tmp`.
 
+   Add the lines of [gitattributes-tmp](../templates/forge/gitattributes-tmp) to `.gitattributes`.
+   Then git keeps each text file with LF, also on Windows.
+   The batch files of Windows and the skills of `skill-groups/external/` stay as they are.
+   Check: `.gitattributes` has each line of `gitattributes-tmp`.
+
    With `--remote`, the script also adds the section `publish:` to `config.shared.yaml`, and it writes the file `publish-keywords.local.txt`.
    The section gives the values of the three chores, as the text at the end of `config-forge-tmp.yaml` tells.
    In `publish-keywords.local.txt`, write the names that a snapshot must not contain, one on each line.
@@ -138,7 +143,7 @@ Each step gives the work to do and how to check it.
    In `<Forge>.code-workspace`, replace `{GESTALT_PATH}` with the path from the root of the Forge to the root of SkillsGestalt.
    Git does not keep these two files.
    Check: `.obsidian/` has each file of the template.
-9. **Commit `.gitignore`, `config.shared.yaml`, `AGENTS.shared.md`, `.claude/settings.json`, `.obsidian/`, `tasks/` and `dashboard/`.**
+9. **Commit `.gitignore`, `.gitattributes`, `config.shared.yaml`, `AGENTS.shared.md`, `.claude/settings.json`, `.obsidian/`, `tasks/` and `dashboard/`.**
    You do this step.
    With `--remote`, also commit `chores/`.
    Then, in `tasks/Task 1.md`, write that the setup is complete, change its status, and commit again.

@@ -40,6 +40,9 @@ Thus, a `SKILL.md` does not contain these rules.
   The section "Files Each Step Uses" of the `README.md` gives this information.
 - **A program that a skill operates does not use an LLM, as rule 10 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) tells.**
   If a step needs an LLM, the agent does the step by the instructions of `SKILL.md`.
+- **A Python script writes each text file with LF: it gives `newline='\n'` to `write_text()` and to `open()`.**
+  Without it, the script writes CRLF on Windows and LF on a Mac.
+  Rule 16 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) gives a WARN for a script of a skill that does not give it.
 - **Each step has a Purpose**: one sentence that gives the cause to have this step.
   That is, it tells how the skill becomes worse if you put the step and an adjacent step together.
   The Purpose is not a summary of the work of the step, because the instructions of the step give that information.

@@ -323,7 +323,7 @@ def main() -> None:
     if DATA_PLACEHOLDER not in html:
         fail(f"範本 {TEMPLATE} 裡找不到 {DATA_PLACEHOLDER}")
     html = html.replace(TITLE_PLACEHOLDER, f"{arch.stem}-文件依賴圖").replace(DATA_PLACEHOLDER, payload)
-    out.write_text(html, encoding="utf-8")
+    out.write_text(html, encoding="utf-8", newline="\n")
 
     print(f"wrote {out}")
     # Obsidian does not track .html files, so a wikilink or relative link would stay unresolved;

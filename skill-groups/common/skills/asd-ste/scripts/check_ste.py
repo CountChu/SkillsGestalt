@@ -1241,7 +1241,7 @@ def main() -> None:
             data['spelling_list'] = str(a.spelling) if spelling else None
             data['exit_status'] = status
             a.findings.parent.mkdir(parents=True, exist_ok=True)
-            a.findings.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            a.findings.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     except Fault as e:
         print(f'error: {e}', file=sys.stderr)
         status = 2

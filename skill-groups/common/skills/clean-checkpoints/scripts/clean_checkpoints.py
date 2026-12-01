@@ -274,7 +274,7 @@ def cmd_list(args) -> None:
         for k in ('bytes', 'newest', 'ageDays', 'verdict', 'reason'):
             lines.append(f'    {k}: {q(i[k])}')
     out = wd / 'items.yaml'
-    out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    out.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
     print(f'checkpoints\\ is {gb(r["total"])} GB; the threshold is {settings["maxSizeGB"]} GB: '
           f'{"over" if over else "not over"}')
     print(f'{len(r["items"])} items, {len(clean)} to clean ({gb(sum(i["bytes"] for i in clean))} GB)')
@@ -364,7 +364,7 @@ def cmd_recycle(args) -> None:
         lines.append(f'{name}:' + ('' if rows else ' []'))
         lines += [f'  - path: {q(p)}\n    cause: {q(c)}' for p, c in rows]
     out = wd / 'recycled.yaml'
-    out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    out.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
     print(f'moved {len(moved)} of {len(confirmed)} items to the recycle bin '
           f'({gb(sum(i["bytes"] for i in moved))} GB); skipped {len(skipped)}, failed {len(failed)}')
     for p, c in skipped + failed:

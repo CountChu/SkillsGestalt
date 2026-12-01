@@ -39,6 +39,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-01
 
+- 在 `m1` 做：拿進 `countdell` 發佈的 `ce6d123`（SkillsGestalt 2026-12-01），變動 31 個檔，主要是 hooks、md-style、`check_change_tree.py`、`check_md_style.py`、write-note 的 `gate.py` 與 [[Task 193]] 到 [[Task 195]]；掃描是 `nothing found`。
+  經使用者同意，舊的 `m1`（`a1999110`）存成 tag `archive/m1-261201-pull`；本機 `main` 從 `84f4e10` 移到 `ce6d123`；`m1` 的 2 個 commit rebase 上去，成為 `08a65e61` 與 `d201a5d4`。
+- 衝突：`dashboard/chore-summary.md` 的 publish-gestalt 2026-11-30，兩邊各加了一筆第四次的發佈紀錄；兩筆都留，`m1` 的在 `countdell` 的上面，因為它較晚。
+  別的 session 還沒 commit 的 imp-home `config.yaml` 與 Task 187 以 `git rebase --autostash` 保留。
+  `git diff main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 印出 unchanged，`check_chores.py` 是 PASS。
+  `check_tasks.py` 的 rule 8 給 1 個 FAIL：別的 session 還沒 commit 的 Task 183 的 Status 是「進行中」，表的圖示仍是 ⬜，不是這次拿進來的檔。
 - 在 `countdell` 做：拿進 `m1` 發佈的 `84f4e10`（[[Task 186]]：兩份 skill template 變短，common 的 20 個 skill 刪掉同樣的句子），變動 81 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
   經使用者同意，舊的 `countdell`（`28c5369`）存成 tag `archive/countdell-261201-pull`；本機 `main` 從 `441db91` 移到 `84f4e10`；`countdell` 的 9 個 commit rebase 上去，3 個內容已在快照裡而被略過。
 - 衝突：`dashboard/task-summary.md` 的表 1 兩次。
@@ -165,6 +171,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `m1` 的第四次：先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`。
+  以 `m1` 的 `0556be9` 做出快照 `84f4e10`，接在 `441db91` 之後，推到 `main`；變動 81 個檔、14 個 commit，主要是 [[Task 186]] 的兩份 skill template 變短，common 的 20 個 skill 刪掉同樣的句子。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有兩段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `84f4e10` 重新開始（`f889273`）；`archive/m1-261130` 改指 `0556be9`，它原本指的 `1577016` 沒有別的 tag 保留，另存成 `archive/m1-261130-2`。
+  GitHub 上確認：`main` 有 31 個 commit，最新的是 `84f4e10`，tree 是本機做出的 `a06afee`，674 個檔裡沒有排除的路徑。
 - 在 `countdell` 的第四次：以 `3168647` 做出快照 `441db91`，接在 `3910171` 之後，推到 `main`；變動 6 個檔，是 [[Task 191]] 的第一部分（`3aa9dc7`）、[[Task 192]] 與執行紀錄。
   `check` 與 `publish` 的掃描都是 `nothing found`；發佈前把 `4aa0723` 另存成 tag `archive/countdell-261130-3`。
   `check` 之後、發佈之前，另一個 session 以 `1d7fc22` commit 了 [[Task 191]] 的第二部分，所以程式不讓 `countdell` 重新開始，它留著原本的歷史，`archive/countdell-261130` 仍指 `4aa0723`；`1d7fc22` 下次發佈。

@@ -260,7 +260,7 @@ def write_out(out_dir: str, result: dict) -> None:
     os.makedirs(out_dir, exist_ok=True)
     taken = [int(m.group("k")) for m in map(RESULT_RE.match, os.listdir(out_dir)) if m]
     path = os.path.join(out_dir, f"unit-tests-{max(taken, default=0) + 1}.json")
-    with open(path, "x", encoding="utf-8") as fh:
+    with open(path, "x", encoding="utf-8", newline="\n") as fh:
         json.dump(result, fh, indent=2, ensure_ascii=False)
     result_for_print = dict(result)
     result_for_print["runners"] = [{k: v for k, v in r.items() if k != "output"} for r in result.get("runners", [])]

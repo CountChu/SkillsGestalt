@@ -435,7 +435,7 @@ def main() -> int:
             copy = stale_tmp / script.parent.name
             shutil.copytree(script.parent, copy, ignore=shutil.ignore_patterns("__pycache__"))
             src_copy = copy / "SKILL.md"
-            src_copy.write_text(src_copy.read_text(encoding="utf-8-sig") + "\n<!-- changed after compiling -->\n", encoding="utf-8")
+            src_copy.write_text(src_copy.read_text(encoding="utf-8-sig") + "\n<!-- changed after compiling -->\n", encoding="utf-8", newline="\n")
             copied = snapshot(copy)
             for argv in (["--export-schema"], ["--step", str(first_id)]):
                 proc = run(copy / script.name, argv, stale_cwd, args.timeout)

@@ -16,6 +16,7 @@ line and how to correct it. The last line gives the verdict.
 Exit 0 when no FAIL was found, 1 when one was, 2 when the script cannot run.
 """
 import argparse
+import ast
 import re
 import sys
 from pathlib import Path
@@ -116,6 +117,35 @@ def readme_tree(skill_dir):
         elif cur is not None:
             out[cur] += lines[i] + '\n'
     return out
+
+
+def text_writes(source):
+    """The lines of each call that writes a text file with no newline= argument: write_text(), and open() with a mode
+    of w, a or x and no b. A call such as self.write_text() is a method of the script itself, not of Path."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+    out = []
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.Call):
+            continue
+        fn = n.func
+        if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name) and fn.value.id == 'self':
+            continue
+        name = fn.attr if isinstance(fn, ast.Attribute) else fn.id if isinstance(fn, ast.Name) else ''
+        kw = {k.arg for k in n.keywords}
+        if 'newline' in kw or None in kw:
+            continue
+        if name == 'open':
+            mode = n.args[1] if len(n.args) > 1 else next((k.value for k in n.keywords if k.arg == 'mode'), None)
+            if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)
+                    and set(mode.value) & set('wax') and 'b' not in mode.value):
+                continue
+        elif name != 'write_text':
+            continue
+        out.append(n.lineno)
+    return sorted(out)
 
 
 def lint(run, skill_md, root):
@@ -254,14 +284,22 @@ def lint(run, skill_md, root):
                      for i in range(s + 1, e) if not in_fence[i] and (m := RESTATED.search(lines[i]))]
     run.rule(14, name, found)
 
-    # rule 15: each skill writes a run record, so a line of its Workflow runs the step saver
+    # rule 15: each skill writes a run record, so a line of its Workflow runs the step saver; a SKILL.md with no
+    # Workflow is not examined, because check-skill judges a section that is missing
     flow = next(((i, next((j for j in range(i + 1, len(lines)) if ss.TOP_HEAD.match(lines[j])), len(lines)))
                  for i, ln in enumerate(lines) if re.match(r'^#\s+Workflow\s*$', ln)), None)
     runs = flow and any(STEP_SAVER.search(lines[i]) for i in range(flow[0], flow[1]) if not in_fence[i])
-    found = [] if runs else [
+    found = [] if runs or not flow else [
         f'{where} - no step of the Workflow runs the step saver, save_step.py: '
         'get the Run Number with it in Step 0, and update the run record with it in each step']
     run.rule(15, name, found)
+
+    # rule 16: a script writes a text file with LF on each computer
+    found = [f'{rel(p, root)}:{i} - the script writes a text file with no newline=: '
+             "give newline='\\n', or Windows writes CRLF"
+             for p in files if p.suffix == '.py' and not p.name.startswith('test_')
+             for i in text_writes('\n'.join(texts[p]))]
+    run.rule(16, name, found, kind='WARN')
 
 
 def main(argv=None):

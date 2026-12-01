@@ -241,7 +241,7 @@ def main(argv=None) -> int:
     data = build(target, root, a.part_size)
     wd = root / 'checkpoints' / 'reduce-md' / a.run
     wd.mkdir(parents=True, exist_ok=True)
-    (wd / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (wd / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     n_items = sum(1 for r in data['lines'] if r['kind'] == 'list')
     n_tmp = sum(1 for r in data['lines'] if r.get('template'))
     print(f"list_lines.py: {len(data['lines'])} markable lines, {n_items} items, {len(data['parts'])} parts, "

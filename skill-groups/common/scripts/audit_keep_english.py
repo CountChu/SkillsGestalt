@@ -129,7 +129,7 @@ def audit(keep: Path, roots: list[Path], out: Path) -> None:
     earlier = reports(out)
     out.mkdir(parents=True, exist_ok=True)
     report = out / f'{now:%Y-%m-%d}-{version}.txt'
-    with io.open(report, 'w', encoding='utf-8') as f:
+    with io.open(report, 'w', encoding='utf-8', newline='\n') as f:
         f.write(f'keep-English audit of {now:%Y-%m-%d %H:%M}, against the list of version {version}\n')
         f.write(f'roots: {", ".join(shown(r) for r in roots)}; pairs: {len(found)}\n')
         for kind, title in ((FINDING, 'findings'), (TOO, 'the English writes it too')):

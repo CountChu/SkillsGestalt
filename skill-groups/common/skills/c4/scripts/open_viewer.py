@@ -145,7 +145,7 @@ def main() -> None:
         if port is None:
             fail(f'no free port from {FIRST_PORT} to {LAST_PORT}')
         env = dict(os.environ, SERVER_PORT=str(port), SERVER_ADDRESS='127.0.0.1')
-        log = open(directory / 'viewer.log', 'w', encoding='utf-8')
+        log = open(directory / 'viewer.log', 'w', encoding='utf-8', newline='\n')
         process = subprocess.Popen([command, 'local', str(c4_dir)], cwd=c4_dir, env=env,
                                    stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    start_new_session=True)
@@ -154,7 +154,7 @@ def main() -> None:
 
     url = f'http://127.0.0.1:{port}/'
     record = {'url': url, 'port': port, 'pid': pid, 'reused': reused, 'c4_dir': str(c4_dir)}
-    (directory / 'viewer.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    (directory / 'viewer.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
 
     started = time.time()
     while not answers(url):

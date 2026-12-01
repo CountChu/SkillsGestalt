@@ -730,7 +730,7 @@ def check_ste(doc: Doc, rep: Report, out: Path | None) -> None:
     saved = []
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding='utf-8')
+        out.write_text(text, encoding='utf-8', newline='\n')
         saved = [f'the full output: {out}']
     if run.returncode not in (0, 1):
         rep.warn(what + ' - not checked', [f'check_ste.py ended with {run.returncode}'] + text.strip().splitlines()[-3:])
@@ -1590,7 +1590,7 @@ def hash_mode(paths: list[Path], record: str | None, verify: str | None) -> int:
     import json
     if record:
         Path(record).parent.mkdir(parents=True, exist_ok=True)
-        Path(record).write_text(json.dumps(file_hashes(paths), indent=1) + '\n', encoding='utf-8')
+        Path(record).write_text(json.dumps(file_hashes(paths), indent=1) + '\n', encoding='utf-8', newline='\n')
         rep.ok(f'rule 2: recorded the SHA-256 of {", ".join(p.name for p in paths)} in {Path(record).name}')
     else:
         try:

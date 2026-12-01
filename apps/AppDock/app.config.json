@@ -1,0 +1,7 @@
+{
+  "title": "AppDock",
+  "port": 8780,
+  "registry": "registry.local.json",
+  "pythonCandidates": ["python3", "python"],
+  "assembledAt": "2026-12-01"
+}

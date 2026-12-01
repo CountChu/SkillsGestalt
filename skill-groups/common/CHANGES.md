@@ -7,6 +7,46 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
 
 ### 2026-12-01
 
+- **Forge 也有 `.gitattributes`：文字檔在 git 裡與工作區都是 LF**（Task 187 的 Step 5）：
+  [gitattributes-tmp](templates/forge/gitattributes-tmp) 和 SkillsGestalt 的 `.gitattributes` 相同：`* text=auto eol=lf`，`.cmd`、`.bat`、`.ps1` 與 `skill-groups/external/**` 是 `-text`。
+  [setup_forge.py](scripts/setup_forge.py) 的 step 2 照它寫 `.gitattributes`，和 `.gitignore` 一樣只補缺少的行，`--check` 列出缺少的行；新的 `test_setup_forge.py` 測這一部分。
+  [forge-setup.md](references/forge-setup.md) 與中文版的 step 2 與 step 9 寫了它。
+  [install-forge-tmp.md](templates/forge/chores/install-forge-tmp.md) 的第 2 步補一句：有了 `.gitattributes`，`core.autocrlf=false` 仍留著；驗證多一項 `git check-attr`（Task 187 的 Step 6）。
+  Forge 要做的：
+  - 跑 `setup_forge.py <Forge 的根目錄>`，它補上 `.gitattributes`；或照 `gitattributes-tmp` 手動加上。
+  - 跑 `git ls-files --eol`，找出 `i/crlf` 而屬性不是 `-text` 的檔，它們要改成 LF。
+  - `commit_own.py` 不套用 `.gitattributes`，所以不要用 `git add --renormalize`：先在工作區把這些檔的 CRLF 換成 LF，確認以 `git diff --ignore-cr-at-eol` 比對沒有差別，再以 `commit_own.py` 把它們與 `.gitattributes` 一起 commit。
+  - 一個檔在 skill 的目錄裡，而那個 skill 沒有 `README.md` 時，hook 的規則 12 會擋下 commit：讓它照原樣，在 `.gitattributes` 給它的目錄 `-text`。
+- **script 寫文字檔一律給 `newline='\n'`，lint 的新規則 16 檢查 skill 的 script**（Task 187 的 Step 4）：
+  common 的 `scripts/` 與 9 個 skill 的 script，共 39 處 `write_text()` 與文字模式的 `open()` 加上 `newline='\n'`，在 Windows 上也寫出 LF；測試 script 不改。
+  [skill-writing.md](rules/skill-writing.md) 與中文版加一條：Python script 寫文字檔時給 `newline='\n'`。
+  [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的規則 16 以 `ast` 找沒有 `newline=` 的 `write_text()` 與文字模式的 `open()`，給 WARN；`test_*.py` 與 `self.write_text()` 這類 script 自己的方法不算；[lint_skill.md](skills/check-skill/scripts/lint_skill.md) 與中文版寫了這條規則。
+  Forge 要做的：
+  - Forge 自己的 skill 的 script，lint 的規則 16 會列出沒給 `newline=` 的地方：每處加上 `newline='\n'`。
+  - Forge 自己寫的其他 script 也照 skill-writing.md 改，lint 不檢查它們。
+  - 記錄 skill-writing.md 或 lint_skill.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **archive/ 的 tag 不再改指：同一天再發佈或再 pull，依序加 `-1`、`-2`**（Task 92）：
+  [publish_snapshot.py](scripts/publish_snapshot.py) 的 `publish` 把舊的歷史存進當天第一個沒用過的 tag：`archive/<work>-<yymmdd>`，再來是 `-1`、`-2`；不再用 `git tag -f` 改指當天的 tag。
+  新的子指令 `archive --suffix pull` 以同樣的方式存 `archive/<work>-<yymmdd>-pull`、`-pull-1`、`-pull-2`，並印出名稱；新的 [test_publish_snapshot.py](scripts/test_publish_snapshot.py) 測這些名稱。
+  Forge 要做的：
+  - pull-forge 的 step 5 改成 `python <common>/scripts/publish_snapshot.py archive --suffix pull --message "The history of <work> before pull-forge"`，不再手打 `git tag -a -f`。
+  - publish-forge 的說明改成：同一天再發佈就是 `-1`、`-2`，已有的 tag 不改指；Forge 照 [publish-forge-tmp.md](templates/forge/chores/publish-forge-tmp.md) 與 [pull-forge-tmp.md](templates/forge/chores/pull-forge-tmp.md) 改自己的 chore。
+  - 已有的 tag 不動。
+
+- **hook 拿掉規則 9：檔案的換行從 CRLF 變成 LF 時，不再給 WARN**（Task 187 的 Step 2）：
+  [hooks.py](hooks/hooks.py) 拿掉 `rule9()` 與只有它用的 `ending()`；[hooks.md](hooks/hooks.md) 與中文版拿掉第 9 節，技術用字拿掉 `line ending` 與 `line endings`；`test_hooks.py` 拿掉規則 9 的兩個 case。
+  規則的編號不變，9 和 17 一樣留空號。
+  Task 187 接著在根目錄加 `.gitattributes`，讓 git 裡的文字檔一律是 LF，CRLF 進不了 git，規則 9 要防的事不會再發生；只有 `.cmd`、`.bat` 與 `.ps1` 照原樣留 CRLF。
+  Forge 要做的：
+  - 沒有要改的檔；之後一個 CRLF 的檔被改成 LF 時，commit 不再有 WARN。
+  - Task 187 的 Step 5 會給 Forge 同樣的 `.gitattributes`，到時再照那一筆加上並 renormalize。
+  - 記錄 `hooks.md` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **AGENTS 說明兩件要推論的事：chore 的步驟可以不經過 `commit_own.py` 寫 git，寫新的 skill 前也要讀 `skill-writing.md`**（Task 183）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 在「Do not stage or commit with `git add`, `git commit` or a script of your own」之後加兩句：chore 的步驟不是自己的 script，所以發佈與 pull 的 chore 照它們給的指令與 script 寫 git。
+  「Before you change a skill」改成「Before you write or change a skill」。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重寫 `AGENTS.md`。
+
 - **Forge 用 `noteDir` 指定 daily note 的目錄，write-note、write-note-new-files 與 ask-note 都從它找**（Task 195）：
   `config.yaml` 可以有新的 key `noteDir`，路徑從 workspace 的根目錄算起，例如 `noteDir: report/write-note`；沒設時是 `{llmWikiDir}/write-note`，和以前一樣。
   [write-note](skills/write-note/SKILL.md) 與 [write-note-new-files](skills/write-note-new-files/SKILL.md) 把 daily note 寫到 `{noteDir}/note-{yyMMdd}-{day}.md`；[ask-note](skills/ask-note/SKILL.md) 的 prompt 沒給目錄時讀 `{noteDir}`。

@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-27`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: AI assistant, branch, category, change tree, dependency, hook, index, line ending, line endings, rule doc, rule script, snapshot, staged, tree, chinese, parity check.
+> Technical words: AI assistant, branch, category, change tree, dependency, hook, index, rule doc, rule script, snapshot, staged, tree, chinese, parity check.
 
 These rules tell the checks that the git hooks of this directory do before git makes a commit.
 The `commit-msg` hook and the `pre-commit` hook are the rule scripts of these rules, and this file is their rule doc.
@@ -191,17 +191,6 @@ Use it only when the user tells you to use it.
 - **Correct**: A staged file, and its dependencies did not change after `depends_on.py record` recorded them.
 - **Incorrect**: A staged file with a fingerprint that a person wrote.
 - **The message**: `[WARN] rule 8: skill-groups/common/references/glossary.md - [[ste-custom]] is CHANGED: read the change, then do "depends_on.py record"`.
-
-### 9. The Line Endings of a Staged File Do Not Change
-
-- **Rule**: A staged file that is in HEAD keeps the line endings of HEAD: CRLF stays CRLF, and LF stays LF.
-- **Cause**: A script that reads a file as text and writes it again can change CRLF to LF.
-  Then git shows each line of the file as changed.
-- **Exceptions**: A commit that changes the line endings on purpose.
-- **Result**: WARN.
-- **Correct**: A file with CRLF at HEAD that has CRLF in the index.
-- **Incorrect**: A file with CRLF at HEAD that has LF in the index.
-- **The message**: `[WARN] rule 9: skill-groups/common/scripts/check_tasks.py - the line endings change from CRLF to LF: stage it again from the bytes of HEAD`.
 
 ### 10. The Task Files and Their Summary Agree
 

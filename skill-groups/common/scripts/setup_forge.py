@@ -7,7 +7,7 @@ templates/config-forge-tmp.yaml:
 
   step 1  the root folder, and git init on the work branch; with --remote, the remote origin, and a work branch
           that git push refuses (branch.<work>.pushRemote no_push)
-  step 2  config.shared.yaml, config.local.yaml, and the lines of .gitignore; with --remote, the publish: section
+  step 2  config.shared.yaml, config.local.yaml, and the lines of .gitignore and .gitattributes; with --remote, the publish: section
           and the keyword file publish-keywords.local.txt, for the chores install-forge, publish-forge and pull-forge
   step 3  .venv, and the packages of requirements.txt
   step 4  .claude/settings.json - AGENTS.shared.md is for a person or an AI to write
@@ -18,7 +18,7 @@ templates/config-forge-tmp.yaml:
   step 8  .obsidian/ (the root is an Obsidian vault), .vscode/settings.json and <Forge>.code-workspace
 
 It never writes over a file that is there: it tells each file it skips, so that it is safe on an older
-workspace and safe to run again. Each .gitignore line it does not find is added at the end. Then it runs the
+workspace and safe to run again. Each .gitignore or .gitattributes line it does not find is added at the end. Then it runs the
 check of each step, and tells what is left to do by hand: AGENTS.shared.md (step 4) and the commit (step 9).
 
   setup_forge.py ROOT [--work-branch B] [--llm-wiki-dir D] [--date YYYY-MM-DD] [--remote URL [--remote-branch R]] [--check]
@@ -152,6 +152,7 @@ class Setup:
             self.todo.append("step 2: the workspace has its own config.yaml - move it to config.shared.yaml with git mv, "
                              "as the section \"Change an Older Workspace\" of forge-setup.md tells, then run this script again")
             self.add_gitignore_lines()
+            self.add_template_lines(".gitattributes", "gitattributes-tmp")
             return
         # The comments of the template name {WORK_BRANCH} too: replace it only in the lines that are not comments.
         shared = "".join(line if line.lstrip().startswith("#") else line.replace("{WORK_BRANCH}", self.branch)
@@ -171,6 +172,7 @@ class Setup:
                  f"llmWikiDir: {self.llm_wiki_dir}\n")
         self.write_text("config.local.yaml", local)
         self.add_gitignore_lines()
+        self.add_template_lines(".gitattributes", "gitattributes-tmp")
 
     def publish_section(self) -> str:
         name = self.root.resolve().name
@@ -187,27 +189,35 @@ class Setup:
                 f"  keywords: {KEYWORDS}\n"
                 "  singleBranch: false\n")
 
-    def gitignore_lines(self) -> list[str]:
-        text = (FORGE_TMP / "gitignore-tmp").read_text(encoding="utf-8")
+    def template_lines(self, tmp: str) -> list[str]:
+        text = (FORGE_TMP / tmp).read_text(encoding="utf-8")
         return [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
 
+    def gitignore_lines(self) -> list[str]:
+        return self.template_lines("gitignore-tmp")
+
     def add_gitignore_lines(self) -> None:
-        path = self.root / ".gitignore"
+        self.add_template_lines(".gitignore", "gitignore-tmp")
+
+    def add_template_lines(self, rel: str, tmp: str) -> None:
+        """Write the file rel from the template tmp when it is not there, or add at its end each line of tmp it does
+        not have, so that the lines of an older workspace stay."""
+        path = self.root / rel
         have = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
         have_set = {line.strip() for line in have}
-        lacking = [line for line in self.gitignore_lines() if line not in have_set]
+        lacking = [line for line in self.template_lines(tmp) if line not in have_set]
         if not lacking:
-            self.skipped.append(".gitignore")
+            self.skipped.append(rel)
         elif self.check:
-            self.missing.append(".gitignore: " + ", ".join(lacking))
+            self.missing.append(f"{rel}: " + ", ".join(lacking))
         elif not have:
-            path.write_text((FORGE_TMP / "gitignore-tmp").read_text(encoding="utf-8"), encoding="utf-8")
-            self.created.append(".gitignore")
+            path.write_text((FORGE_TMP / tmp).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+            self.created.append(rel)
         else:
             text = path.read_text(encoding="utf-8")
             text += ("" if text.endswith("\n") else "\n") + "\n# Added by setup_forge.py (forge-setup.md)\n" + "\n".join(lacking) + "\n"
-            path.write_text(text, encoding="utf-8")
-            self.created.append(".gitignore: " + ", ".join(lacking))
+            path.write_text(text, encoding="utf-8", newline="\n")
+            self.created.append(f"{rel}: " + ", ".join(lacking))
 
     def step3_venv(self) -> None:
         python = venv_python(self.root)
@@ -305,6 +315,11 @@ class Setup:
         lacking = [line for line in self.gitignore_lines() if line not in have]
         self.result(not lacking, "step 2", ".gitignore has the lines of gitignore-tmp"
                     + (f" (not {', '.join(lacking)})" if lacking else ""))
+        attrs = root / ".gitattributes"
+        have = {line.strip() for line in attrs.read_text(encoding="utf-8").splitlines()} if attrs.is_file() else set()
+        lacking = [line for line in self.template_lines("gitattributes-tmp") if line not in have]
+        self.result(not lacking, "step 2", ".gitattributes has the lines of gitattributes-tmp"
+                    + (f" (not {', '.join(lacking)})" if lacking else ""))
 
         venv_ok = python.exists() and self.run([python, "-c", "import yaml, pypdf"]).returncode == 0
         self.result(venv_ok, "step 3", ".venv imports yaml and pypdf")
@@ -379,7 +394,7 @@ class Setup:
         if not self.check:
             todo.append("step 8: open the root as a vault in Obsidian one time; before this, Obsidian does not open "
                         "an obsidian:// link to a file of the Forge")
-            todo.append("step 9: commit .gitignore, config.shared.yaml, AGENTS.shared.md, .claude/settings.json, "
+            todo.append("step 9: commit .gitignore, .gitattributes, config.shared.yaml, AGENTS.shared.md, .claude/settings.json, "
                         ".obsidian/, tasks/" + (", chores/" if self.remote else "") + " and dashboard/; "
                         "then write in tasks/Task 1.md that the setup is complete")
         if todo:
@@ -405,7 +420,7 @@ def main() -> int:
     args = ap.parse_args()
 
     for path in [CONFIG_TMP, FORGE_TMP / "obsidian"] + [FORGE_TMP / n for n in (
-            "gitignore-tmp", "claude-settings.json", "Task-1-tmp.md", "task-summary-tmp.md", "chore-summary-tmp.md",
+            "gitignore-tmp", "gitattributes-tmp", "claude-settings.json", "Task-1-tmp.md", "task-summary-tmp.md", "chore-summary-tmp.md",
             "vscode-settings.json", "code-workspace-tmp.json")] + [FORGE_TMP / "chores" / f"{n}-tmp.md" for n in PUBLISH_CHORES]:
         if not path.exists():
             print(f"setup_forge.py: the template {path} is missing", file=sys.stderr)

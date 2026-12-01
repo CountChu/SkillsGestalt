@@ -286,7 +286,7 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
                     raise SaveError(f'{key} - {written.relative_to(root).as_posix()} holds a value that is not a list: '
                                     '--append adds an item only to a list', 9)
                 data[key] = [*data.get(key, []), *items]
-        written.write_text(dump(data) if data else '{}\n', encoding='utf-8')
+        written.write_text(dump(data) if data else '{}\n', encoding='utf-8', newline='\n')
     if prompt is not None:   # a command that continues the run, as run step N
         record['prompts'] = [*(record.get('prompts') or []), {'prompt': prompt, 'model': model, 'begin': now()}]
     for key in ('result', 'stopped_at', 'end'):
@@ -297,7 +297,7 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
         record.update({'result': 'completed', 'end': now()})
     else:   # until the last step, the record says where an interrupted run stops: at the next step
         record.update({'result': 'stopped', 'stopped_at': f'step_{step + 1}'})
-    record_path.write_text(dump(record), encoding='utf-8')
+    record_path.write_text(dump(record), encoding='utf-8', newline='\n')
     return {'step_file': written, 'run_record': record_path, 'result': record['result']}
 
 

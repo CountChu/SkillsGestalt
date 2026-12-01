@@ -1479,7 +1479,7 @@ def main():
     facts_path.parent.mkdir(parents=True, exist_ok=True)
     facts_path.write_text(
         yaml.safe_dump_all(docs, sort_keys=False, allow_unicode=True, width=4096),
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
 
     print(yaml.safe_dump(

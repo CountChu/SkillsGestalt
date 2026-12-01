@@ -1,7 +1,7 @@
 # Task 177 - AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app
 
 **Status**：
-- 進行中——Step 1 完成：AppDock 放 `apps/AppDock/`、由 imp-app 管，Forge 以 HTTP API 註冊 app，imp-home 移到 archived；下一步是 Step 2
+- 進行中——Step 2 的 vibe 完成：`apps/AppDock/` 可註冊、掛載、擋衝突，24 個單元測試通過；下一步是使用者試用後跑 `reverse`
 
 **Goal**：
 - AppDock 是一份程式，可以開好幾個 dock；每個 dock 把好幾個 Forge 的 app 掛在自己的 port 底下
@@ -42,8 +42,8 @@
 每個 Forge（使用 SkillsGestalt 共用檔的另一個工作區）都有好幾個小網頁程式（app），需要一個首頁把它們集中在一起打開。
 以前每個 Forge 各自複製一份首頁程式，這個 task 要改成一份共用的程式 AppDock，它可以開好幾個 dock（各用一個網址埠號的首頁），每個 app 只掛在一個 dock 上。
 各 Forge 只要在自己的設定檔寫下有哪些 app 與 dock，再由一支共用的 script（自動處理檔案的小程式）通知 AppDock 登記，AppDock 不必事先知道有哪些 Forge。
-目前第一步已完成：資料收齊，也問好使用者，決定了程式放在 `apps/AppDock/`、舊的 imp-home skill（給 AI agent 照著做的一份操作說明）改為封存。
-下一步是實際寫出 AppDock 程式，再寫登記用的 script、封存 imp-home，最後告訴各 Forge 怎麼改用。
+目前 AppDock 程式已經寫好：放在 `apps/AppDock/`，可以登記、掛上 app，也會擋下互相衝突的登記；舊的 imp-home skill（給 AI agent 照著做的一份操作說明）之後會改為封存。
+下一步是使用者試用後補寫設計文件，再寫登記用的 script、封存 imp-home，最後告訴各 Forge 怎麼改用。
 一句話：把各 Forge 各自一份的首頁程式，換成一份大家共用、由各 Forge 自己登記 app 的 AppDock。
 
 ## 2. 結論
@@ -110,6 +110,7 @@
   - 註冊擋下三種錯，回 409 並指名衝突的 Forge、dock 與 app：同一個 app 寫兩個 dock、同一個 dock 下兩個 app 用同一個 mount 路徑、同名 dock 的 port 不同。
   - 註冊寫進 `apps/AppDock/registry.local.json`，`.gitignore` 加它；啟動時讀它，掛回每個 dock。
   - 設計從 seed 的 `Home-RSDC.md` 改寫，`reverse` 寫出 AppDock 的 RSDC 與 wireframe。
+  - ✅ `vibe`：imp-app run 261201.1，24 個單元測試通過；⬜ `reverse`
 - ⬜ Step 3 - common 的註冊 script `register_apps.py`、它的 rule doc 與 twin、test
   - 讀 Forge 的 `config.yaml` 的 `docks:` 與 `apps:`，檢查形狀，把 `appDir` 換成絕對路徑，POST 到 AppDock；AppDock 回的錯照原文印出，exit 2。
   - `gen_config.py` 不改：`config.shared.yaml` 已收 mapping。
@@ -156,17 +157,36 @@
 
 ### 2026-11-29
 
+#### 當天摘要
+
+- 跟上現況
+  - imp-home 有了 [[Task 158.3]] 的 `gate.py`：Step 0 查 lifecycle、別的 target 的 seed entry 或 port，最後一步查 seed 沒被改；「要收集的資料」加一項。
+  - imp-home 的取號與 run record 由 [[Task 158.9]] 的共用 step saver 寫；Related 加上這兩個 task。
+- Step 1：收集資料、問問題
+  - 讀 seed 的 `server.js`、imp-home 的 lifecycle 與 `gate.py`、`gen_config.py`、InvestForge 的 `apps/InvHome/`，寫進「收集的資料」。
+  - 問使用者 4 輪 13 題；使用者改了原本的做法：Forge 以 HTTP API 註冊，不由 `.local.` 列出 Forge；imp-home 移到 archived，AppDock 由 imp-app 管。
+  - Goal 跟著改，寫出 Step 2 到 Step 6。
+
+#### 當天成果
+
+- 狀態：進行中——Step 1 完成：AppDock 放 `apps/AppDock/`、由 imp-app 管，Forge 以 HTTP API 註冊 app，imp-home 移到 archived；下一步是 Step 2
+- commit：`93a1fc33` 跟上現況、`1cf18b27` Step 1，都在 2026-11-30 的 snapshot `1789fbb`。
+
+### 2026-12-01
+
 <!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
 
 #### 跟上現況
 
-- imp-home 有了 [[Task 158.3]] 的 `gate.py`：Step 0 查 lifecycle、別的 target 的 seed entry 或 port，最後一步查 seed（`server/` 與 `references/`）沒被改；AppDock 改 seed 與 target 的做法時，這幾條規則也要改，「要收集的資料」加一項。
-- imp-home 的取號與 run record 由 [[Task 158.9]] 的共用 step saver 寫。
-- Related 加上 [[Task 158.3]] 與 [[Task 158.9]]。
+- [[Task 186]] 從 imp-home 的 `SKILL.md`、`README.md` 與它們的 twin 刪了與 template 相同的句子（`e21499f9`）；Step 4 移到 archived 的就是這一版，不必另外改。
+- [[Task 187]] 把 seed 的 `server/server.js` 與 `app.css` 從 CRLF 改成 LF（`49b7ed58`），內容不變；Step 2 從 seed 改寫 AppDock 不受影響。
+- imp-home 的 `config.yaml` 仍有另一個 session 沒 commit 的改動（`appDir` 加上 `apps/`）；Step 4 仍要等它 commit 再移。
 
-#### Step 1：收集資料、問問題
+#### Step 2：vibe 做出 AppDock
 
-- 讀 seed 的 `server.js`、imp-home 的 lifecycle 與 `gate.py`、`gen_config.py`、InvestForge 的 `apps/InvHome/`，寫進「收集的資料」。
-- 問使用者 4 輪 13 題；使用者改了原本的做法：Forge 以 HTTP API 註冊，不由 `.local.` 列出 Forge；imp-home 移到 archived，AppDock 由 imp-app 管。
-  Goal 跟著改。
-- 寫出 Step 2 到 Step 6。
+- 先問使用者 8 題，再請使用者同意 imp-app 要的一段說明：衝突由 Python kernel `scripts/registry.py` 判斷，控制 port 是 8780，dock 首頁沿用 seed 的按鈕頁，註冊立刻生效，port 被占用的 dock 照收並標成沒開，測試用的小 app 放 `tests/fixtures/`，這次只做 `vibe`。
+- 以 imp-app run 261201.1 寫出 `server.js`、`app.js`、`app.config.json`、`scripts/registry.py`、`public/app.css`、`start.cmd`、`README.txt` 與 `.gitignore`；`registry.local.json` 不進 git。
+- kernel 擋四種衝突：同一個 `appDir` 在兩個 dock、同一個 dock 兩個 app 同一個 mount 路徑、同名 dock 的 port 不同、兩個 dock 同一個 port；dock 的 port 等於控制 port 時回 400。
+- 註冊只收 `application/json`，`Origin` 只能沒有或是控制 port 自己，因為註冊會載入程式。
+- 單元測試 17 + 7 個，test runner 給 24 個都通過；實際啟動證明兩個 Forge 的兩個 dock 都掛得起來、衝突回 409、重啟後自己掛回來、`createApp()` 不開 port 也能回答。
+- 發現 imp-app 的 `SKILL.md` Step 1 少了第 2、3 項 Change 與 Test，是 2026-11-30 的 snapshot `0e746427` 刪的；本 task 不改。

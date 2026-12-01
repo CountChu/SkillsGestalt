@@ -28,7 +28,8 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
    作者的問題要在發佈那台電腦改 git 的 `user.name` 與 `user.email`；GitHub 上已經公開的 commit 要不要改寫，由使用者決定。
 4. 把新的快照與變動清單給使用者看，問要不要拿進來；使用者同意之前，不動 `main` 與 `<work>`。
 5. 記下本機原本的 `main`：`git rev-parse main`。
-   把舊的 `<work>` 存成 tag：`git tag -a -f archive/<work>-<yymmdd>-pull -m "The history of <work> before pull-gestalt" <work>`。
+   把舊的 `<work>` 存成 tag：`python {skillGroups.common}/scripts/publish_snapshot.py archive --suffix pull --message "The history of <work> before pull-gestalt"`。
+   它存成 `archive/<work>-<yymmdd>-pull`，同一天再 pull 就是 `-pull-1`、`-pull-2`，並印出名稱；已有的 tag 不改指。
 6. 本機的 `main` 移到 `origin/main`：`git branch -f main origin/main`。
 7. 把 `<work>` rebase 到新的 `main`：`git rebase --onto main <第 5 步記下的 main> <work>`。
    衝突時停下來，把衝突的檔給使用者看，問怎麼解；`dashboard/` 的摘要表通常是兩邊都留。

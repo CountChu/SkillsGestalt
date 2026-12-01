@@ -206,8 +206,26 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   An agent that writes the run record without the script can give an incorrect number, field or time.
   A line of `# CONFIGURATION` or of `# MUST FOLLOW` does not run the step saver.
   Thus, the rule does not count that line.
-- **Exceptions**: None.
+- **Exceptions**: A `SKILL.md` with no `# Workflow` section.
+  check-skill judges a section that is missing.
 - **Result**: FAIL.
 - **Correct**: Step 0 has `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``.
 - **Incorrect**: Step 0 has `- Get the Run Number, and write the run record of the run.`, and no line names `save_step.py`.
 - **The message**: `[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`.
+
+## 16. A Script Writes a Text File with LF
+
+- **Rule**: A Python script of the skill gives `newline='\n'` when it writes a text file.
+  This rule examines `write_text()`, and `open()` with the mode `w`, `a` or `x` and without `b`.
+- **Cause**: Without `newline=`, Python writes the line end of the computer.
+  Thus, on Windows the script writes CRLF, and on a Mac it writes LF.
+  `skill-writing.md` tells each script to write LF.
+- **Exceptions**:
+  - A test script, `test_*.py`, can write without `newline=`.
+  - A call on `self`, for example `self.write_text()`, is a method of the script, and the rule does not examine it.
+  - The script reads the code with the Python module `ast`.
+    Thus, the result is correct for a comment, a docstring and a call on two lines.
+- **Result**: WARN.
+- **Correct**: `path.write_text(text, encoding='utf-8', newline='\n')`.
+- **Incorrect**: `path.write_text(text, encoding='utf-8')`.
+- **The message**: `[WARN] rule 16: skill-groups/common/skills/demo/scripts/run.py:20 - the script writes a text file with no newline=: give newline='\n', or Windows writes CRLF`.

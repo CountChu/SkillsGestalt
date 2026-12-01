@@ -223,7 +223,7 @@ def staged(path, text=None):
     git('add', path)
 
 
-# ---- hooks.md, rules 1 to 9
+# ---- hooks.md, rules 1 to 8
 case('hooks 1 correct', True, [], lambda: (staged(T), commit(SUBJECT))[-1])
 for name, subj in [('hooks 1 incorrect: no prefix', 'mods: task-band shows the full title'),
                    ('hooks 1 incorrect: two tasks', f'task {N}, task {N2}: back in table 2')]:
@@ -305,17 +305,6 @@ def h8i():
 
 
 case('hooks 8 incorrect', True, [f'[WARN] rule 8: {G} - [[ste-custom]] is CHANGED: read the change, then do "depends_on.py record"'], h8i)
-W = 'zz-crlf.txt'
-
-
-def crlf_base():
-    write(W, b'one\r\ntwo\r\n'); git('add', W); git('commit', '-q', '--no-verify', '-m', f'{SUBJECT} - the CRLF file')
-
-
-case('hooks 9 correct', True, [], lambda: (crlf_base(), write(W, b'one\r\nTWO\r\n'), git('add', W), commit(SUBJECT))[-1])
-case('hooks 9 incorrect', True, [f'[WARN] rule 9: {W} - the line endings change from CRLF to LF: stage it again from the bytes of HEAD'],
-     lambda: (crlf_base(), write(W, b'one\ntwo\n'), git('add', W), commit(SUBJECT))[-1])
-
 # ---- hooks.md, rules 10 and 11
 case('hooks 10 correct: a task file change passes', True, [], lambda: (staged(T), commit(SUBJECT))[-1])
 case('hooks 10 incorrect: a table with no name', False, ['[FAIL] check_tasks.md rule 28:', f'Task {N}: line'],

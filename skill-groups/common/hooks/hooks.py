@@ -154,24 +154,6 @@ def rule8(root, changes, rep):
             rep.warn(8, f'{current} - {m.group(1) if m else line} is CHANGED: read the change, then do "depends_on.py record"')
 
 
-def ending(data):
-    crlf = data.count(b'\r\n')
-    lf = data.count(b'\n') - crlf
-    if not crlf and not lf:
-        return None
-    return 'CRLF' if crlf > lf else 'LF'
-
-
-def rule9(root, changes, rep):
-    for status, path in changes:
-        if status != 'M':
-            continue
-        before = ending(git(root, 'cat-file', 'blob', f'HEAD:{path}', binary=True))
-        after = ending(git(root, 'cat-file', 'blob', f':{path}', binary=True))
-        if before and after and before != after:
-            rep.warn(9, f'{path} - the line endings change from {before} to {after}: stage it again from the bytes of HEAD')
-
-
 def run_check(root, rep, rule, script, args):
     """Operate a check of the common skill group on the index, and give its FAIL lines, each named by the rule of
     its own rule doc, with the lines of the problems below them."""
@@ -374,7 +356,6 @@ def pre_commit(root):
     rule6(root, changes, rep)
     rule7(root, changes, rep)
     rule8(root, changes, rep)
-    rule9(root, changes, rep)
     rule10(root, config, changes, rep)
     rule11(root, config, changes, rep)
     rule12(root, config, changes, rep)

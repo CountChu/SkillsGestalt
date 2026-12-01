@@ -439,7 +439,7 @@ def sync_run_files(runs, directory=RUN_DIR, prune=False):
                 os.remove(path)
             path, before = target, None
         if text != before:
-            with open(path, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
             written += 1
         for run in data["runs"]:
@@ -505,7 +505,7 @@ def write_yaml(snapshot, directory=DAILY_DIR):
     """寫入 <directory>/yymmdd.yaml（同一天重跑會覆寫），回傳路徑。"""
     os.makedirs(directory, exist_ok=True)
     path = os.path.join(directory, f"{snapshot['date']}.yaml")
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(_dump(snapshot))
     return path
 

@@ -40,6 +40,9 @@
   `README.md` 的「Files Each Step Uses」一節寫出這項資訊。
 - **skill 執行的程式不使用 LLM，如 [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) 的規則 10 所說。**
   如果一個 step 需要 LLM，就由 agent 依 `SKILL.md` 的指示做這個 step。
+- **Python script 以 LF 寫每個文字檔：它給 `write_text()` 與 `open()` 加上 `newline='\n'`。**
+  沒有它，script 在 Windows 上寫出 CRLF，在 Mac 上寫出 LF。
+  skill 的 script 沒有給它時，[lint_skill.md](../skills/check-skill/scripts/lint_skill.md) 的規則 16 給出 WARN。
 - **每個 step 都有一條 Purpose**：一句話，說明為什麼要有這個 step。
   也就是說，它說明把這個 step 與相鄰的 step 合在一起時，skill 會怎樣變差。
   Purpose 不是這個 step 做了什麼的摘要，因為 step 的指示就給出了這項資訊。

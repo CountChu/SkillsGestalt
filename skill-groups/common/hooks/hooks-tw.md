@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-27`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：AI assistant、branch、category、change tree、dependency、hook、index、line ending、line endings、rule doc、rule script、snapshot、staged、tree、chinese、parity check。
+> 技術用字：AI assistant、branch、category、change tree、dependency、hook、index、rule doc、rule script、snapshot、staged、tree、chinese、parity check。
 
 這些規則說明本目錄的 git hook 在 git 做 commit 之前做哪些檢查。
 `commit-msg` hook 與 `pre-commit` hook 是這些規則的 rule script，本檔是它們的 rule doc。
@@ -191,17 +191,6 @@ WARN 不擋 commit，FAIL 擋下 commit。
 - **對**：staged 的檔，它的 dependency 在 `depends_on.py record` 記錄之後沒有改。
 - **錯**：staged 的檔有人手寫的 fingerprint。
 - **訊息**：`[WARN] rule 8: skill-groups/common/references/glossary.md - [[ste-custom]] is CHANGED: read the change, then do "depends_on.py record"`。
-
-### 9. The Line Endings of a Staged File Do Not Change
-
-- **規則**：HEAD 裡已有的 staged 檔，保留 HEAD 的 line ending：CRLF 還是 CRLF，LF 還是 LF。
-- **原因**：把檔當文字讀進來再寫回去的 script，可能把 CRLF 改成 LF。
-  這樣 git 會把檔的每一行都顯示成改過。
-- **例外**：故意改 line ending 的 commit。
-- **結果**：WARN。
-- **對**：HEAD 是 CRLF 的檔，在 index 裡還是 CRLF。
-- **錯**：HEAD 是 CRLF 的檔，在 index 裡變成 LF。
-- **訊息**：`[WARN] rule 9: skill-groups/common/scripts/check_tasks.py - the line endings change from CRLF to LF: stage it again from the bytes of HEAD`。
 
 ### 10. The Task Files and Their Summary Agree
 

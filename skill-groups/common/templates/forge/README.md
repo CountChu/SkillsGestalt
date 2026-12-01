@@ -6,6 +6,7 @@ It does not write over a file that is already there.
 | File | Goes to | In git |
 | --- | --- | --- |
 | `gitignore-tmp` | its lines are added to `.gitignore`, `publish-keywords.local.txt` among them | yes |
+| `gitattributes-tmp` | its lines are added to `.gitattributes`: text files are LF, and batch files and `skill-groups/external/` stay as they are | yes |
 | `claude-settings.json` | `.claude/settings.json` | yes |
 | `Task-1-tmp.md` | `tasks/Task 1.md`, with `{DATE}` replaced | yes |
 | `task-summary-tmp.md` | `dashboard/task-summary.md`, with `{DATE}` replaced | yes |
@@ -14,6 +15,8 @@ It does not write over a file that is already there.
 | `obsidian/` | `.obsidian/`: the root of the Forge is an Obsidian vault | yes, but not `.obsidian/workspace.json` |
 | `vscode-settings.json` | `.vscode/settings.json` | no |
 | `code-workspace-tmp.json` | `<Forge>.code-workspace`, with `{GESTALT_PATH}` replaced by the path from the Forge to SkillsGestalt | no |
+
+`gitattributes-tmp` has the lines of the `.gitattributes` of SkillsGestalt (Task 187): when you change one of the two, change the other.
 
 The folder is `obsidian/`, not `.obsidian/`, because the `.gitignore` of SkillsGestalt does not keep `.obsidian/`.
 

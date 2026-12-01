@@ -28,7 +28,8 @@
 3. 有 `[FIND]` 就停下來告訴使用者：新快照裡有不能公開的內容，或作者、committer 不對，要在發佈那台改掉再發佈一次。
 4. 把新的快照與變動清單給使用者看，問要不要拿進來；使用者同意之前，不動 `{publish.branch}` 與 `<work>`。
 5. 記下本機原本的快照分支：`git rev-parse {publish.branch}`。
-   把舊的 `<work>` 存成 tag：`git tag -a -f archive/<work>-<yymmdd>-pull -m "The history of <work> before pull-forge" <work>`。
+   把舊的 `<work>` 存成 tag：`python {skillGroups.common}/scripts/publish_snapshot.py archive --suffix pull --message "The history of <work> before pull-forge"`。
+   它存成 `archive/<work>-<yymmdd>-pull`，同一天再 pull 就是 `-pull-1`、`-pull-2`，並印出名稱；已有的 tag 不改指。
 6. 本機的快照分支移到遠端分支：`git branch -f {publish.branch} {publish.remote}/{publish.remoteBranch}`。
 7. 把 `<work>` rebase 到新的快照分支：`git rebase --onto {publish.branch} <第 5 步記下的 commit> <work>`。
    衝突時停下來，把衝突的檔給使用者看，問怎麼解；`dashboard/` 的摘要表通常是兩邊都留。

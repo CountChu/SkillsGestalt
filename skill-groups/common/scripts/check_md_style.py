@@ -97,8 +97,8 @@ def check_text(path: str, text: str, rep: Report):
 def check_pair(en: str, en_text: str, tw: str, tw_text: str, rep: Report):
     with tempfile.TemporaryDirectory() as d:
         a, b = Path(d) / 'en.md', Path(d) / 'tw.md'
-        a.write_text(en_text, encoding='utf-8')
-        b.write_text(tw_text, encoding='utf-8')
+        a.write_text(en_text, encoding='utf-8', newline='\n')
+        b.write_text(tw_text, encoding='utf-8', newline='\n')
         r = subprocess.run([sys.executable, str(REFORMAT / 'check_reformat.py'), '--mode', 'clean', str(a), str(a),
                             '--twin', str(b), str(b)], capture_output=True, text=True)
     if r.returncode == 1:

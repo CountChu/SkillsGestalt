@@ -235,7 +235,7 @@ def deploy_one(name: str, app_dir: Path, overrides: dict, base: dict,
     if not args.dry_run:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(json.dumps(written_config, indent=2, ensure_ascii=False) + "\n",
-                               encoding="utf-8")
+                               encoding="utf-8", newline="\n")
 
     port, host = written_config.get("port"), written_config.get("host") or "127.0.0.1"
     if port:
@@ -285,7 +285,7 @@ def main() -> int:
     saved = []
     for report in reports:
         path = next_manifest(out_dir, report["target"])
-        with open(path, "x", encoding="utf-8") as fh:
+        with open(path, "x", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(report, indent=2, ensure_ascii=False))
         saved.append(str(path))
 

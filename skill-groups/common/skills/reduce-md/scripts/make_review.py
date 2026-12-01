@@ -313,7 +313,7 @@ def build(wd: Path, run: str) -> int:
     defaults = [r['n'] for r in rows if r['tickable'] and r['confidence'] == 'high' and r['n'] not in kept]
     page = (PAGE.replace('__RUN__', html.escape(run)).replace('__FILE__', html.escape(data['file']))
             .replace('__DATA__', json.dumps({'file': data['file'], 'rows': rows, 'defaults': defaults, 'pairs': both}, ensure_ascii=False).replace('</', '<\\/')))
-    (wd / 'review.html').write_text(page, encoding='utf-8')
+    (wd / 'review.html').write_text(page, encoding='utf-8', newline='\n')
     print(f"make_review.py: review.html with {len(rows)} lines, {len(defaults)} ticked first: "
           + ', '.join(f'{k} {counts[k]}' for k in MARKS if k in counts)
           + (f'; {len(both)} pair(s) of lines that give each other as the source, one line of each unticked' if both else ''))

@@ -116,7 +116,7 @@ def main(argv=None):
             new = f'# {a.date}\n\n{body}'
         else:
             new = text.rstrip('\n') + '\n\n' + body
-        path.write_text(new, encoding='utf-8')
+        path.write_text(new, encoding='utf-8', newline='\n')
         if path.read_text(encoding='utf-8').count(f'## {a.date}.{n} - ') != 1:
             raise Stop(4, f'{path} does not hold the section {a.date}.{n} once: examine it')
         print(f'spike {a.date}.{n}: {path}')

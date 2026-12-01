@@ -110,3 +110,15 @@
 #### 當天成果
 
 - 狀態：完成——[[install-gestalt]] 第 3 步改成 `git clone -c core.autocrlf=false`，也寫了已經 clone 好時怎麼補；`4. 驗證` 加一項行尾的檢查。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- `.gitattributes` 做了
+  - [[Task 187]] 照 `3.3` 的做法在根目錄加了 `.gitattributes`，文字檔在 git 裡與工作區都是 LF；install-gestalt 的 `core.autocrlf=false` 照使用者的決定留著。
+
+#### 當天成果
+
+- 狀態：完成——[[install-gestalt]] 第 3 步改成 `git clone -c core.autocrlf=false`，也寫了已經 clone 好時怎麼補；`4. 驗證` 加一項行尾的檢查。
+- 這一天只有 [[Task 187]] 改了換行，本 task 的檔沒有其他改動。

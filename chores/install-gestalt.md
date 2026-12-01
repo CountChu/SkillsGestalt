@@ -28,6 +28,7 @@ SkillsGestalt 可以在不只一台電腦上改、發佈，每台有自己的工
    clone 出來的本機 `main` 已經追蹤 `origin/main`，只放快照，不在上面 commit。
    `-c core.autocrlf=false` 寫進這個 clone 的 `.git/config`，在 checkout 之前生效：檔案照 repo 裡的行尾 checkout，不轉成 CRLF。
    Windows 版 Git 常在全系統設 `core.autocrlf=true`，checkout 出來的檔就變成 CRLF，`gen_agents_md.py` 會以 `2` 結束，印出 `the template has 0 line(s) {AGENTS-local}, not 1`（[[Task 105]]）。
+   根目錄的 `.gitattributes`（[[Task 187]]）也讓文字檔以 LF checkout；這個設定仍留著，保護還沒有 `.gitattributes` 的舊快照。
    已經 clone 好才發現的話：`git config core.autocrlf false`，`git status` 沒有改動時，再 `git rm -rq --cached .` 與 `git reset -q --hard HEAD`，重新 checkout。
 4. `git switch -c <work> main`，再 `git config branch.<work>.pushRemote no_push`。
    從本機的 `main` 建，`<work>` 就不追蹤遠端；`git push` 會失敗，只有 [[publish-gestalt]] 推 `main`。
@@ -53,6 +54,7 @@ SkillsGestalt 可以在不只一台電腦上改、發佈，每台有自己的工
 
 - `git branch -vv`：`main` 追蹤 `origin/main`；`<work>` 沒有 upstream，`git config branch.<work>.pushRemote` 是 `no_push`。
 - `git config --local core.autocrlf` 是 `false`；`git ls-files --eol` 沒有一行是 `i/lf` 而 `w/crlf`。
+- 根目錄有 `.gitattributes`：`git check-attr eol -- AGENTS.shared.md` 印出 `AGENTS.shared.md: eol: lf`。
 - `gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - `publish_snapshot.py check` 的掃描是 `nothing found`，`incoming` 印出 `nothing to pull`。
 - `git status` 不列出 `config.yaml`、`config.local.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
@@ -67,4 +69,5 @@ SkillsGestalt 可以在不只一台電腦上改、發佈，每台有自己的工
 - [[Task 109]]：`config.yaml` 改由 `config.shared.yaml` 與 `config.local.yaml` 產生。
 - [[Task 111]]：`workBranches` 與 `workBranch`。
 - [[Task 105]]：第 3 步加上 `core.autocrlf=false`。
+- [[Task 187]]：根目錄的 `.gitattributes` 讓文字檔都是 LF；第 3 步的 `core.autocrlf=false` 照使用者的決定留著。
 - [[Task 166]]：2026-11-25 把本 chore 從 clone-gestalt 改名為 install-gestalt，和 Forge 的 install-forge 對稱；git 歷史裡以 `chore clone-gestalt: ` 開頭的 commit 也是本 chore 的。

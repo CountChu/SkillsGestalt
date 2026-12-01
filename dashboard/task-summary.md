@@ -52,13 +52,14 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
-| [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
+| [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ⬜ | [[Task 187]] ✅ |
 | [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
+| [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
 | [[Task 181]] | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 179]] | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
 | [[Task 178]] | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
+| [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ✅ | — |
 
 **表 2.5：keep-English 與中文版**
 
@@ -77,7 +78,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 183]] | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ⬜ | — |
+| [[Task 183]] | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
 | [[Task 180]] | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
 
 ## 3. 所有 Task
@@ -86,6 +87,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 196]] | 2026-12-01 | 在 Windows 驗證 script 寫出 LF | ⬜ | [[Task 187]] ✅ |
 | [[Task 195]] | 2026-12-01 | noteDir：Forge 用 config 覆寫 write-note 與 write-note-new-files 的 daily note 目錄 | ✅ | — |
 | [[Task 194]] | 2026-12-01 | hook 的規則 4 只查這次 stage 的 README，從 index 讀 | ✅ | — |
 | [[Task 193]] | 2026-11-30 | Forge 用 archiveDirs 宣告封存資料夾，hook 規則 13、14、15 不檢查 | ✅ | — |
@@ -94,11 +96,11 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 190]] | 2026-11-30 | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | 2026-11-30 | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
 | [[Task 188]] | 2026-11-30 | 每個 task 都要有白話說明：把一個 Forge 的規則改成所有 agency 共用 | ✅ | — |
-| [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
+| [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
 | [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
 | [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |
 | [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
-| [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ⬜ | — |
+| [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
 | [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | ✅ | — |
 | [[Task 181]] | 2026-11-29 | 用 script 找 skill 與 chore 的位置 | ✅ | — |
 | [[Task 180]] | 2026-11-29 | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
@@ -251,7 +253,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 95]] | 2026-11-02 | SkillsGestalt 的 .venv，以及修正 check-skill 對 asd-ste 報的 5.1 與 6.1 | ✅ | — |
 | [[Task 94]] | 2026-11-01 | 為 asd-ste 的對照頁寫 RSDC | ✅ | — |
 | [[Task 93]] | 2026-11-01 | 縮短超過 1024 字元的 skill description，並寫出 asd-ste 的 Step 6 會啟動審核伺服器 | ✅ | — |
-| [[Task 92]] | 2026-10-31 | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
+| [[Task 92]] | 2026-10-31 | 同一天再發佈時，保留較早的歷史 | ✅ | — |
 | [[Task 91]] | 2026-10-31 | chore publish-github 改名為 publish-gestalt | ✅ | — |
 | [[Task 90]] | 2026-10-31 | 快照的作者與 committer 由 publish_snapshot.py 指定 | ✅ | [[Task 89]] ✅ |
 | [[Task 89]] | 2026-10-31 | 設計 chore pull-gestalt：把 GitHub 上的新快照拿進 m1 | ✅ | — |

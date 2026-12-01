@@ -473,7 +473,7 @@ def record_cmd(owner: Path, target: str | None, cited: bool, date: str,
         e.sha, e.date = now, date
         lines[e.line] = e.text()
         done.append(f'recorded {e.link}{scope(e)}: {now}, {date}{was}')
-    owner.write_text('\n'.join(lines), encoding='utf-8')
+    owner.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
     print(f'== {owner}')
     print('\n'.join(done))
     twin = owner.with_name(owner.stem + '-tw' + owner.suffix)

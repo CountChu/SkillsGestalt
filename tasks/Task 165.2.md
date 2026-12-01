@@ -215,3 +215,15 @@
 | 缺陷 3 | 寫死的 `report\<skill>\` 路徑抓不到 | 本 task | 加上 `literal_report_paths`，criterion 2 與 Step 2 照寫 |
 | 缺陷 4 | 沒有 criterion 檢查 MUST FOLLOW 跑的 skill group script；README 沒列 `obsidian_link.py` | 原本就有 | 只記下 |
 | 缺陷 5 | criterion 6.6 把 imp-home 9 個早期執行的紀錄算成 issue | 原本就有 | 只記下 |
+
+### 2026-12-01
+
+#### 當天摘要
+
+- `update_dashboard.py` 改成 LF
+  - [[Task 187]] 加了 `.gitattributes`，把 `update_dashboard.py` 從 CRLF 改成 LF，內容不變；本 task 改回的 CRLF 不再保留。
+
+#### 當天成果
+
+- 狀態：完成——MD report 寫進 `reportDir`（預設 `report/`，進 git），Skills Dashboard 在 `dashboard/skills.md`，連結由 `obsidian_link.py` 算、只寫相對路徑；`wikiDir` 改名為 `llmWikiDir`；SkillsGestalt 的舊 report 與 Dashboard 已搬，Forge 照 CHANGES.md 做
+- 這一天只有 [[Task 187]] 改了換行，本 task 的檔沒有其他改動。

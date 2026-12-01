@@ -38,7 +38,7 @@ def main():
         r["workspace"] = workspace
 
     os.makedirs(LOG_DIR, exist_ok=True)
-    with open(LOCK, "w") as lock:  # 多個 session 同時觸發時排隊寫入
+    with open(LOCK, "w", newline="\n") as lock:  # 多個 session 同時觸發時排隊寫入
         fcntl.flock(lock, fcntl.LOCK_EX)
         st.sync_run_files(runs)
 
@@ -49,7 +49,7 @@ if __name__ == "__main__":
     except Exception:
         try:
             os.makedirs(LOG_DIR, exist_ok=True)
-            with open(LOG, "a", encoding="utf-8") as f:
+            with open(LOG, "a", encoding="utf-8", newline="\n") as f:
                 f.write(f"--- {datetime.now():%Y-%m-%d %H:%M:%S}\n{traceback.format_exc()}\n")
         except Exception:
             pass

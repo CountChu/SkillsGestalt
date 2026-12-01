@@ -93,7 +93,7 @@ def main(argv=None) -> int:
         print(f'apply_cuts.py: --dry-run, {len(lines)} line(s) would go')
         return 0
     kept = join_blanks(text, set(lines))
-    target.write_text('\n'.join(kept), encoding='utf-8')
+    target.write_text('\n'.join(kept), encoding='utf-8', newline='\n')
     extra = len(text) - len(lines) - len(kept)
     print(f"apply_cuts.py: {len(lines)} line(s) deleted from {data['file']}"
           + (f', and {extra} blank line(s) that the cut put after a blank line' if extra else ''))

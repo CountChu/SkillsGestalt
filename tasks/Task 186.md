@@ -199,3 +199,17 @@
 - 狀態：完成——`SKILL-tmp.md` 從 245 行縮到 175 行、`README-tmp.md` 從 221 行縮到 194 行，17 份 `SKILL.md` 與 20 份 README 清掉同樣的句子，gen-skill、check-skill 與 reduce-md 跟著改；試寫與 check-skill 找到的其他問題記進 Task 184。
 - 兩份 template、17 份 `SKILL.md`、20 份 README 與 24 份 twin 變短；`CHANGES.md` 有 2026-11-30 的一筆。
 - reduce-md 能找出 template line；`lint_skill.py` 的規則 15 與判準 1.3 跟著新 template。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 修 lint 規則 15 造成的 test_hooks.py 失敗
+  - 在 Mac 跑 `test_hooks.py` 時有 5 個 case 失敗：測試自己做的小 skill 沒有 `# Workflow`，Step 3 改過的規則 15 就報 FAIL；Step 3 改的是 check-skill，不是 hook，所以 commit 時沒有跑 `test_hooks.py`。
+  - 使用者選規則 15 只在 `SKILL.md` 有 `# Workflow` 時檢查，缺少的一節由 check-skill 判斷；`lint_skill.md` 與中文版寫出這個例外，chinese run 261201.4。
+  - `test_lint_skill.py` 加 1 個 case，39 個都過；`lint_skill.py --all` 20 個 skill 0 failure。
+
+#### 當天成果
+
+- 狀態：完成——`SKILL-tmp.md` 從 245 行縮到 175 行、`README-tmp.md` 從 221 行縮到 194 行，17 份 `SKILL.md` 與 20 份 README 清掉同樣的句子，gen-skill、check-skill 與 reduce-md 跟著改；lint 規則 15 不再擋沒有 `# Workflow` 的 `SKILL.md`。
+- `lint_skill.py` 的規則 15 有了例外，`test_hooks.py` 的小 skill 不再被它擋下。

@@ -784,7 +784,7 @@ def main() -> int:
             f'<script id="status-data" type="application/json">{status_data}</script>\n'
             f'<script>{SCRIPT}</script></body></html>\n')
     try:
-        a.out.write_text(page, encoding='utf-8')
+        a.out.write_text(page, encoding='utf-8', newline='\n')
     except OSError as e:
         fail(f'{a.out}: {e}')
 

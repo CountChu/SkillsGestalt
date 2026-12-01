@@ -59,7 +59,7 @@ When it prints `chore <agency> <path>`, the name is a chore: see the section "Ch
 When it stops with rule 7, the name is not a skill or a chore: tell the user, and stop.
 Do not use a file search, a glob pattern or a text search to find a skill.
 
-Before you change a skill, read its `README.md`, if it has one, and [skill-writing.md](skill-groups/common/rules/skill-writing.md).
+Before you write or change a skill, read its `README.md`, if it has one, and [skill-writing.md](skill-groups/common/rules/skill-writing.md).
 Make each change that the section "When the Skill Is Changed" of the `README.md` gives, in the same run.
 `check_change_tree.py` examines these changes, and rule 4 of the hooks runs it at each commit.
 Then run `run_skill_checks.py <skill>`: it does the checks of the `README.md` that a program can do.
@@ -99,6 +99,8 @@ The message of a hook tells how to correct the commit.
 
 Do not run `hooks.py` yourself before a commit: `commit_own.py` runs it when it commits.
 Do not stage or commit with `git add`, `git commit` or a script of your own.
+The steps of a chore are not a script of your own.
+Thus, the publish and pull chores write to git with the commands and the script that they give.
 When a hook stops the commit, the index is empty again: correct the files, and run `commit_own.py` again.
 A check that you run with a command of this file reads the working tree.
 Thus, it can also show the changes of a different session, but a hook examines only the files that you stage.

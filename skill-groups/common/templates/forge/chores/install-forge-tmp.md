@@ -33,6 +33,7 @@
 2. clone：`git clone -c core.autocrlf=false --branch <publish.remoteBranch> <URL> <Forge 的名稱>`，再 `cd` 進去。
    `publish.singleBranch` 是 `true` 時再加 `--single-branch`：遠端有很多分支時，只下載快照分支，之後的 `git fetch` 也只抓它。
    `-c core.autocrlf=false` 讓檔案照 repo 裡的行尾 checkout，不轉成 CRLF。
+   根目錄的 `.gitattributes` 也讓文字檔以 LF checkout；這個設定仍留著，保護還沒有 `.gitattributes` 的舊快照。
 3. clone 建出來的本機分支叫 `<publish.remoteBranch>`；和 `publish.branch` 不同時改名：`git branch -m <publish.remoteBranch> <publish.branch>`。
 4. `git switch -c <work> <publish.branch>`，再 `git config branch.<work>.pushRemote no_push`。
    從本機的快照分支建，`<work>` 就不追蹤遠端；`git push` 會失敗，只有 publish-forge 推快照分支。
@@ -54,6 +55,7 @@
 
 - `git branch -vv`：`<work>` 沒有 upstream，`git config branch.<work>.pushRemote` 是 `no_push`。
 - `git config --local core.autocrlf` 是 `false`。
+- 根目錄有 `.gitattributes`：`git check-attr eol -- AGENTS.shared.md` 印出 `AGENTS.shared.md: eol: lf`。
 - `gen_config.py --check`、`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - `publish_snapshot.py check` 的掃描是 `nothing found`，`incoming` 印出 `nothing to pull`。
 - `git status` 不列出 `config.yaml`、`config.local.yaml`、`.venv/` 與關鍵字檔。
@@ -62,6 +64,7 @@
 
 - Task 166 @ SkillsGestalt：建立本 chore、publish-forge 與 pull-forge。
 - Task 104 @ SkillsGestalt：SkillsGestalt 的 install-gestalt；本 chore 照它的做法寫。
+- Task 187 @ SkillsGestalt：`.gitattributes` 讓文字檔都是 LF；第 2 步的 `core.autocrlf=false` 留著。
 - install-gestalt：要在這台改 SkillsGestalt 時，先做它。
 - pull-forge：裝好之後，用它跟上別台的快照。
 - publish-forge：裝好之後，用它發佈。

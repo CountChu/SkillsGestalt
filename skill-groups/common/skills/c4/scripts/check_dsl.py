@@ -121,7 +121,7 @@ def run(command: list[str], cwd: Path) -> tuple[int, list[str]]:
 
 
 def keep(directory: Path, name: str, lines: list[str]) -> None:
-    (directory / name).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (directory / name).write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 def error_lines(lines: list[str]) -> list[str]:
@@ -311,7 +311,7 @@ def main() -> None:
     keep(directory, 'validate.txt', lines)
     if code != 0 or any('ERROR' in line for line in lines):
         result['validate_errors'] = error_lines(lines)
-        (directory / 'check.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (directory / 'check.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
         print(f'validate: FAIL ({len(result["validate_errors"])} lines)')
         for line in result['validate_errors']:
             print(f'  {line}')
@@ -348,7 +348,7 @@ def main() -> None:
         keep(directory, 'previous-export.txt', lines)
         result['diff'] = {'error': error} if before is None else compare(before.get('model', {}), data.get('model', {}))
 
-    (directory / 'check.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (directory / 'check.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print('validate: OK')
     print(f'inspect: {len(result["findings"])} findings')
     for finding in result['findings']:

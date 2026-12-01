@@ -299,7 +299,7 @@ def main() -> None:
     }
     data = dictionary_json(entries, spec)
     a.json.parent.mkdir(parents=True, exist_ok=True)
-    a.json.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    a.json.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     pairs = sum(len(p) for p in data['approved'].values())
     print(f'wrote {a.json}')
     print(f'spec: issue {issue}, {date}, {a.pdf.name}, fingerprint {spec["fingerprint"]}')

@@ -16,7 +16,7 @@ work branch 不寫死：程式用 `--work` 指定的分支，沒指定就用目�
 work branch 不能是 `main`，HEAD 也不能是 detached。
 work branch 不推，要設 `branch.<work branch>.pushRemote no_push`，在它上面 `git push` 會失敗；每次發佈是 `main` 上的一個快照 commit，只把 `main` 推到 GitHub 的 `main`。
 不要在本機的 `main` 上 commit。
-每次發佈之後，work branch 從新的快照重新開始：舊的歷史存成 tag `archive/<work branch>-<yymmdd>`，日期是發佈當天；同一天再發佈，那天的 tag 改指新的歷史，當天較早的那段之後會被 `git gc` 清掉，程式會印出來，work branch 變成快照上的一個 commit，放回不公開的路徑，所以 `git diff main <work branch>` 只有那些路徑和還沒發佈的變動。
+每次發佈之後，work branch 從新的快照重新開始：舊的歷史存成 tag `archive/<work branch>-<yymmdd>`，日期是發佈當天；同一天再發佈，程式依序存成 `-1`、`-2`，已有的 tag 不改指；work branch 變成快照上的一個 commit，放回不公開的路徑，所以 `git diff main <work branch>` 只有那些路徑和還沒發佈的變動。
 程式不切換分支、也不動工作區，所以其他 session 可以照常在 work branch 上工作。
 
 ## 2. 何時要做
