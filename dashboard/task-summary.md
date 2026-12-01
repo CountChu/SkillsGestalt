@@ -52,7 +52,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ⬜ | [[Task 187]] ✅ |
+| [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
 | [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
 | [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
@@ -87,7 +87,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| [[Task 196]] | 2026-12-01 | 在 Windows 驗證 script 寫出 LF | ⬜ | [[Task 187]] ✅ |
+| [[Task 196]] | 2026-12-01 | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
 | [[Task 195]] | 2026-12-01 | noteDir：Forge 用 config 覆寫 write-note 與 write-note-new-files 的 daily note 目錄 | ✅ | — |
 | [[Task 194]] | 2026-12-01 | hook 的規則 4 只查這次 stage 的 README，從 index 讀 | ✅ | — |
 | [[Task 193]] | 2026-11-30 | Forge 用 archiveDirs 宣告封存資料夾，hook 規則 13、14、15 不檢查 | ✅ | — |

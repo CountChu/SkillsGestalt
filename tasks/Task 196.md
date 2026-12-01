@@ -1,7 +1,7 @@
 # Task 196 - 在 Windows 驗證 script 寫出 LF
 
 **Status**：
-- 尚未開始——等 SkillsGestalt 發佈 Task 187 的改動，再在 Windows 的 clone 做。
+- 完成——在 Windows 的 `countdell`，`save_step.py` 與 `list_lines.py` 寫出的 3 個檔都沒有 `\r`；工作區沒有 `i/lf` 而 `w/crlf` 的檔。
 
 **Goal**：
 - 在 Windows 的 clone（`countdell` 或 `devbox`）確認，Task 187 改過的 script 寫出的文字檔是 LF。
@@ -36,7 +36,10 @@ Task 187 讓 script（自動處理檔案的小程式）寫檔時一律指定 LF�
 
 ## 2. 結論
 
-—
+- Windows 上，[[Task 187]] 改過的 script 寫出 LF：`save_step.py` 寫的 run record 與 step file、`list_lines.py` 寫的 `lines.json`，都沒有 `\r`。
+- 對照：同一台的 Python 用 `Path.write_text` 而不給 `newline=` 時，寫出 CRLF，所以這個檢查看得出差別。
+- `git ls-files --eol` 列出 698 個檔，沒有 `i/lf` 而 `w/crlf` 的檔。
+  只有 2 個檔是 `w/crlf`：`apps/AppDock/start.cmd` 與 `experiment/UnitConv173/start.cmd`，它們是 `i/crlf` 而且 `attr/-text`，照 `.gitattributes` 保留 CRLF。
 
 ## 3. 規劃
 
@@ -44,25 +47,25 @@ Task 187 讓 script（自動處理檔案的小程式）寫檔時一律指定 LF�
 
 ### 要收集的資料
 
-- ⬜ 哪一台 Windows 的 clone 已經拿到 Task 187 的快照。
+- ✅ 哪一台 Windows 的 clone 已經拿到 Task 187 的快照。
 
 ### 收集的資料
 
-—
+- `countdell` 在 2026-12-01 做 [[pull-gestalt]]，拿進 `0b35f9f`，其中有 [[Task 187]] 的改動。
 
 ### 要問使用者的問題
 
-- ⬜ 由使用者在那台手動做，還是由那台的 session 做。
+- ✅ 由使用者在那台手動做，還是由那台的 session 做。
 
 ### 使用者的回答
 
-—
+- 使用者在 `countdell` 的 session 說「做 Task 196」，所以由這台的 session 做。
 
 ## 4. 要做的
 
-- ⬜ Step 1 - 在 Windows 的 clone 做 pull-gestalt，拿到 Task 187 的改動。
-- ⬜ Step 2 - 跑 `save_step.py --new-run` 寫一筆 run record，與 `list_lines.py` 寫 `lines.json` 到一個 Working Dir；以 `python -c` 讀兩個檔的 bytes，確認沒有 `\r`。
-- ⬜ Step 3 - `git ls-files --eol` 沒有 `i/lf` 而 `w/crlf` 的檔；把結果寫進結論。
+- ✅ Step 1 - 在 Windows 的 clone 做 pull-gestalt，拿到 Task 187 的改動。
+- ✅ Step 2 - 跑 `save_step.py --new-run` 寫一筆 run record，與 `list_lines.py` 寫 `lines.json` 到一個 Working Dir；以 `python -c` 讀兩個檔的 bytes，確認沒有 `\r`。
+- ✅ Step 3 - `git ls-files --eol` 沒有 `i/lf` 而 `w/crlf` 的檔；把結果寫進結論。
 
 ## 5. 驗證
 
@@ -87,8 +90,15 @@ Task 187 讓 script（自動處理檔案的小程式）寫檔時一律指定 LF�
 
 ### 2026-12-01
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 開 task
+- 開 task
+  - [[Task 187]] 結案時，使用者選擇另開本 task，在 Windows 驗證 script 寫出 LF。
+- 在 `countdell` 驗證
+  - 在 scratchpad 做一個只有 `config.yaml` 的臨時 workspace，用 `--root` 跑 `save_step.py --new-run`、`save_step.py --step 1` 與 `list_lines.py`，不寫進 repository。
+  - 3 個檔的 `\r` 都是 0；不給 `newline=` 的對照檔有 2 個 `\r`。
+  - `git ls-files --eol` 沒有 `i/lf` 而 `w/crlf` 的檔，只有 2 個 `.cmd` 是 CRLF，照 `.gitattributes`。
 
-- [[Task 187]] 結案時，使用者選擇另開本 task，在 Windows 驗證 script 寫出 LF。
+#### 當天成果
+
+- 狀態：完成——在 Windows 的 `countdell`，`save_step.py` 與 `list_lines.py` 寫出的 3 個檔都沒有 `\r`；工作區沒有 `i/lf` 而 `w/crlf` 的檔。

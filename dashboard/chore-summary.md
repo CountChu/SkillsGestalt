@@ -12,7 +12,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-01 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-30 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-01 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -39,6 +39,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-01
 
+- 在 `countdell` 的第二次：使用者要發佈，先做本 chore，拿進 `m1` 發佈的 `0b35f9f`（[[Task 187]] 的 LF、[[Task 92]]、[[Task 183]]、AppDock、[[Task 196]]），變動 84 個檔，`incoming` 的掃描是 `nothing found`。
+  `countdell` 在 `ce6d123` 之後只有 publish-gestalt 的紀錄，所以使用者決定只拿進來、不發佈。
+  經使用者同意，舊的 `countdell`（`5ab29f0`）存成 tag `archive/countdell-261201-pull-2`；本機 `main` 從 `ce6d123` 移到 `0b35f9f`；`countdell` 的 2 個 commit rebase 上去，沒有衝突。
+  還沒 commit 的 `.obsidian/` 以 `git rebase --autostash` 保留，沒有 commit。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - 在 `m1` 做：拿進 `countdell` 發佈的 `ce6d123`（SkillsGestalt 2026-12-01），變動 31 個檔，主要是 hooks、md-style、`check_change_tree.py`、`check_md_style.py`、write-note 的 `gate.py` 與 [[Task 193]] 到 [[Task 195]]；掃描是 `nothing found`。
   經使用者同意，舊的 `m1`（`a1999110`）存成 tag `archive/m1-261201-pull`；本機 `main` 從 `84f4e10` 移到 `ce6d123`；`m1` 的 2 個 commit rebase 上去，成為 `08a65e61` 與 `d201a5d4`。
 - 衝突：`dashboard/chore-summary.md` 的 publish-gestalt 2026-11-30，兩邊各加了一筆第四次的發佈紀錄；兩筆都留，`m1` 的在 `countdell` 的上面，因為它較晚。
@@ -168,6 +173,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-01
+
+- 在 `countdell`：先做 [[pull-gestalt]]，拿進 `m1` 的 `84f4e10`（`fb54c22`）。
+  `check` 在 `CHANGES.md` 與 [[Task 193]]、[[Task 194]]、[[Task 195]] 找到一個 Forge 的名稱 20 處，改成一般的說法再 commit（`74be2ea`）；之後 `check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
+  以 `74be2ea` 做出快照 `ce6d123`，接在 `84f4e10` 之後，推到 `main`；變動 31 個檔，是 [[Task 191]] 的第二部分、[[Task 193]]、[[Task 194]]、[[Task 195]] 與執行紀錄。
+  `countdell` 從 `ce6d123` 重新開始（`347ce89`），舊的歷史在 `archive/countdell-261201`。
+  這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `ce6d123`，只比 `84f4e10` 多 1 個 commit；`origin/main` 的 tree 沒有排除的路徑。
 
 #### 2026-11-30
 
