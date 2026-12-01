@@ -1,6 +1,6 @@
 ---
 name: write-note
-description: The skill creates a daily note Markdown file in wiki/write-note, or adds a section to the daily note that is already there, translating any non-English content (e.g., Chinese) to English. It connects to Azure DevOps to get the title of each work item, build, pull request or shared parameter that the note links.
+description: The skill creates a daily note Markdown file in the notes directory (noteDir of config.yaml, by default wiki/write-note), or adds a section to the daily note that is already there, translating any non-English content (e.g., Chinese) to English. It connects to Azure DevOps to get the title of each work item, build, pull request or shared parameter that the note links.
 ---
 
 # TERMINOLOGY
@@ -13,6 +13,9 @@ description: The skill creates a daily note Markdown file in wiki/write-note, or
 - **Daily note** — the note of one day, which this skill makes and adds sections to, and which other skills read and change.
 - **Referenced note** — the wiki Markdown file that the `notes:` line of the prompt names.
 - **Gate** — the script `gate.py`, which stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
+- **Cross-vault link** — the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "<path>" --md --text <name>` prints for a file: an `obsidian://` link that opens the file in its vault.
+  When the **Daily note** is not in `{llmWikiDir}\`, each link from it to a Markdown file is a cross-vault link, because a relative path and a path from the root of a vault do not go from one Obsidian vault to a different vault.
+  Show each warning that the script writes.
 
 # CONFIGURATION
 
@@ -21,7 +24,7 @@ description: The skill creates a daily note Markdown file in wiki/write-note, or
 
 - **Run record** — `database\skill-runs\write-note\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
-- **Daily note** — `{llmWikiDir}\write-note\note-{yyMMdd}-{day}.md`.
+- **Daily note** — `{noteDir}\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
 
@@ -79,12 +82,15 @@ Pipeline 觸發後 結果會 mail 給我
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads or writes lives under `{llmWikiDir}\`.
+  - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads lives under `{llmWikiDir}\`.
+  - **`noteDir`** (optional): the directory of the daily notes, from the root of the workspace, for example `notes/daily`.
+    When `config.yaml` has no `noteDir`, it is `{llmWikiDir}\write-note`.
+    The `[PASS]` line of rule 1 of the **Gate** gives it.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\write-note\`.
   - **Forge name**: the name of the root directory of the workspace, for example `InvestForge`.
     Each section that this skill writes starts with the line `Forge: <Forge name>`, because other workspaces write into the same files.
-  - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+  - Replace each `{python}`, `{llmWikiDir}`, `{noteDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
     The **Gate** examines `llmWikiDir`.
@@ -98,9 +104,9 @@ Pipeline 觸發後 結果會 mail 給我
   - **Tags line** (not supported): a `tags: <tag1>, <tag2>` line.
     If the prompt has one, give `--tags` to the **Gate**.
   - **Note reference** (optional): a reference to an existing note/report MD given as `notes: <name>` (e.g. `notes: pr-fix_0709`).
-    Give `--notes <name>` to the **Gate**: the `[PASS]` line of its rule 2 gives the wiki-relative path of the note, for the `Note:` line.
+    Give `--notes <name>` to the **Gate**: the `[PASS]` line of its rule 2 gives the wiki-relative path of the note, or the absolute path of a note out of the wiki, for the `Note:` line.
     Omit if not provided.
-  - **Notes directory**: Defaults to `{llmWikiDir}\write-note`.
+  - **Notes directory**: Defaults to `{noteDir}`.
     Use the user-supplied path if provided.
 
 - Run the **Gate**, with `--notes` and `--tags` when the prompt has these lines.
@@ -129,7 +135,7 @@ Pipeline 觸發後 結果會 mail 給我
 
 ## Step 1 - Create or Append Note File
 
-- Target file: `<notes-dir>\note-<yyMMdd>-<day>.md` (e.g., `{llmWikiDir}\write-note\note-260512-Tu.md`).
+- Target file: `<notes-dir>\note-<yyMMdd>-<day>.md` (e.g., `{noteDir}\note-260512-Tu.md`).
 
 - If the file does not exist, create it with the following header:
   - **Title**: `# note-<yyMMdd>-<day>` (e.g., `# note-260512-Tu`).
@@ -173,12 +179,14 @@ Pipeline 觸發後 結果會 mail 給我
 - Auto-add references:
   - If the note's content was moved or copied from another wiki MD file, or the user explicitly cites a source MD, add a `>Note: [<title>](<relative-path>)` blockquote line immediately after the section heading.
   - The path must be relative to the note's location (e.g., from `{llmWikiDir}\write-note\` use `../topics/<file>.md`).
+    When the daily note is not in `{llmWikiDir}\`, write a **Cross-vault link** to the source MD in place of the relative path.
   - URL-encode spaces in the link target (` ` -> `%20`); keep the display text human-readable.
   - If multiple sources apply, list each on its own `>Note:` line.
   - Skip this step if no source MD is known.
 
 - Add the `notes:` line (only if a **Note reference** was parsed in Step 0):
   - Append a plain (non-blockquote) `Note: [<name>](<relative-path>)` line at the end of the section body (before the next `## ` heading or EOF), using the resolved MD path as a **vault-root-relative** link (from the `{llmWikiDir}\` vault root use `/<dir>/<name>.md`, e.g. `/triage-test-case/<name>.md`; URL-encode spaces `%20`).
+    When the daily note is not in `{llmWikiDir}\`, the link is a **Cross-vault link** to the path that the **Gate** gave: `{llmWikiDir}\<path>` for a wiki-relative path, or else the absolute path.
   - Idempotency: if a plain `Note:` line — or a legacy `Notes:` line — for the same `<name>` already exists in the section, do not duplicate it.
     The `>Note:` blockquote added by **Auto-add references** is a separate form and does not count.
 

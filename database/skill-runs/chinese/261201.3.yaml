@@ -1,0 +1,8 @@
+skill: chinese
+run: '261201.3'
+prompts:
+- prompt: /chinese skill-groups/common/skills/write-note/scripts/gate.md
+  model: claude-opus-5-5
+  begin: '2026-12-01 11:50:10'
+result: completed
+end: '2026-12-01 11:50:40'

@@ -160,9 +160,11 @@ After you change a check or the script, run `test_check_md_style.py`.
 python check_md_style.py FILE...
 python check_md_style.py --index
 python check_md_style.py --all
+python check_md_style.py --index --skip DIR
 ```
 
 The script changes no file, and it does not examine the files in `skill-groups/external/` and `skill-groups/archived/`.
+It also does not examine the files in each directory that `--skip` gives: rule 14 of the hooks gives each directory of `archiveDirs` of `config.yaml`.
 A FAIL makes the exit status 1, and a WARN does not change it.
 
 1. **reformat_md.py does not change the file in clean mode.**

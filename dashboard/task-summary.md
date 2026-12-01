@@ -12,7 +12,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 191]] | hook 的測試太慢：commit 改到 hooks.py 時要等好幾分鐘 | 🔄 | — |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
 | [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
@@ -53,7 +52,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 191]] | hook 的測試太慢：commit 改到 hooks.py 時要等好幾分鐘 | 🔄 | — |
 | [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ⬜ | — |
 | [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ⬜ | — |
 | [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
@@ -88,8 +86,11 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 195]] | 2026-12-01 | noteDir：Forge 用 config 覆寫 write-note 與 write-note-new-files 的 daily note 目錄 | ✅ | — |
+| [[Task 194]] | 2026-12-01 | hook 的規則 4 只查這次 stage 的 README，從 index 讀 | ✅ | — |
+| [[Task 193]] | 2026-11-30 | Forge 用 archiveDirs 宣告封存資料夾，hook 規則 13、14、15 不檢查 | ✅ | — |
 | [[Task 192]] | 2026-11-30 | write-note 的例子拿掉一位同事的名字 | ✅ | — |
-| [[Task 191]] | 2026-11-30 | hook 的測試太慢：commit 改到 hooks.py 時要等好幾分鐘 | 🔄 | — |
+| [[Task 191]] | 2026-11-30 | hook 的測試太慢：commit 改到 hooks.py 時要等好幾分鐘 | ✅ | — |
 | [[Task 190]] | 2026-11-30 | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | 2026-11-30 | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
 | [[Task 188]] | 2026-11-30 | 每個 task 都要有白話說明：把一個 Forge 的規則改成所有 agency 共用 | ✅ | — |

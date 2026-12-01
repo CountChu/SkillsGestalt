@@ -12,6 +12,7 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `ask-note/` is `skill-groups/common/skills/ask-note/`, and `common/` is `skill-groups/common/`.
 `wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`wiki/<notesDir>/` is the Notes Dir: the directory that the prompt names, or else `{noteDir}/`, the directory of the daily notes (the `noteDir` of `config.yaml`, or `wiki/write-note/` without it).
 
 # Overview
 
@@ -118,7 +119,7 @@ A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: llmWikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, noteDir, skillGroups
   reads   the prompt: the Notes Dir, when it names one, and the Question
   checks  that these exist:
           ask-note/scripts/search_notes.py

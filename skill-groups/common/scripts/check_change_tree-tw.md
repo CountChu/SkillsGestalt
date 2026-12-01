@@ -43,7 +43,7 @@ WARN 不擋 commit，FAIL 擋下 commit。
   - `: ` 之後的文字，以及這一行底下的行，都是說明。
   - 路徑後面 `(` 與 `)` 之間的文字是說明，例如 `asd-ste/scripts/review_server.js (Node.js)`。
 - **原因**：script 要找到每個檔，才能和 commit 的檔比對。
-- **例外**：無。
+- **例外**：規則 6 寫出 script 檢查哪些 tree。
 - **結果**：FAIL，因為 script 無法對那一行做規則 1。
 - **對**：`├─⇄ c4/README.md and README-tw.md`，寫出 `c4/README.md` 與 `c4/README-tw.md`。
 - **錯**：`├─⇄ the model file`，沒有寫出路徑。
@@ -61,6 +61,7 @@ WARN 不擋 commit，FAIL 擋下 commit。
   tree 沒有改，規則 1 就找不到那個檔。
 - **例外**：script 只讀 `config.yaml` 的 `skillGroups` 寫出的 skill group。
   所以它不讀 `skill-groups/archived/` 的 skill。
+  規則 6 寫出 script 檢查哪些 tree。
 - **結果**：FAIL，因為 tree 不對。
 - **對**：`├─⇄ common/scripts/check_rsdc.py`，而這個檔在 `skill-groups/common/scripts/`。
 - **錯**：`├─⇄ common/skills/del-tags/SKILL.md`，而那個 skill 已經搬到 `skill-groups/archived/skills/`。
@@ -94,3 +95,21 @@ WARN 不擋 commit，FAIL 擋下 commit。
 - **對**：`No change: c4/SKILL-tw.md - the change in SKILL.md is the correction of one letter in an English word`。
 - **錯**：`No change: c4/SKILL-tw.md`，沒有原因。
 - **訊息**：`[FAIL] rule 5: commit message L3 - "No change: c4/SKILL-tw.md" has no cause: add " - <cause>"`。
+
+## 6. The Script Examines Only the Trees of the Commit
+
+- **規則**：規則 2 與 3 只為 commit 改到的 skill 的 change tree 寫出 FAIL。
+  - commit 改了一個 skill 的 `README.md`，或那個 skill 目錄裡的別的檔，就是改到那個 skill。
+  - 一個 tree 寫出的檔被 commit 刪掉時，規則 3 也為那個 tree 寫出 FAIL。
+  - 沒有 `--files` 時，script 從 index 讀 repository 的每個檔，或從 `--commit` 的 commit 讀。
+    它不讀 working tree。
+  - 有 `--files` 時，script 讀 working tree。
+- **原因**：兩個或更多 session 可以同時改同一個 working tree。
+  別的 session 沒有 stage 的檔不在這個 commit 裡，hook 不能因為它擋下 commit。
+- **例外**：repository 外的檔，script 從磁碟讀，例如 Forge 的 `common` skill group。
+- **結果**：FAIL，照規則 2 或規則 3。
+- **對**：commit 改了 `c4/SKILL.md` 與 `c4/SKILL-tw.md`。
+  working tree 裡，別的 session 寫了 `wip/README.md` 但沒有 stage，它的 tree 寫出 `wip/README-tw.md`，而這個檔不在 repository 裡。
+  script 不寫出 FAIL。
+- **錯**：commit 加入 `wip/README.md`，它的 tree 寫出 `wip/README-tw.md`，而這個檔只在 working tree 裡。
+- **訊息**：`[FAIL] rule 3: wip/README.md L7 - wip/README-tw.md is not in the repository: write its new path, or remove the line`。

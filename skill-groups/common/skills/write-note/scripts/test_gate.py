@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Test gate.py against the correct and incorrect examples of gate.md.
 
-Each case makes a small workspace in a new temporary directory: a config.yaml, and an LLM wiki
-with the notes of the case. The case runs gate.py in that workspace, and compares the exit status
-and the lines of the rule of the case with the case. It removes the directory after the case.
+Each case makes a small workspace in a new temporary directory: a config.yaml, an LLM wiki, and
+the notes of the case, with their paths from the root of the workspace. The case runs gate.py in
+that workspace, and compares the exit status and the lines of the rule of the case with the case.
+It removes the directory after the case.
 
   python3 test_gate.py
 
@@ -22,28 +23,39 @@ def run(config, notes, args):
     try:
         (d / 'config.yaml').write_text('skillGroups:\n  common: skill-groups/common\n' + config, encoding='utf-8')
         for n in notes:
-            (d / 'wiki' / n).parent.mkdir(parents=True, exist_ok=True)
-            (d / 'wiki' / n).write_text('# note\n', encoding='utf-8')
+            (d / n).parent.mkdir(parents=True, exist_ok=True)
+            (d / n).write_text('# note\n', encoding='utf-8')
         (d / 'wiki').mkdir(exist_ok=True)
         r = subprocess.run([sys.executable, str(SCRIPT), '--workspace', str(d), *args], capture_output=True, text=True)
-        return r.returncode, r.stdout.replace(str(d / 'wiki'), '<wiki>').splitlines()
+        out = r.stdout.replace(str(d / 'wiki'), '<wiki>').replace(str(d), '<ws>').replace(d.as_posix(), '<ws>')
+        return r.returncode, out.splitlines()
     finally:
         shutil.rmtree(d)
 
 
 WIKI = 'llmWikiDir: wiki\n'
+NOTE_DIR = WIKI + 'noteDir: report/write-note\n'
+SEP = '\\' if sys.platform == 'win32' else '/'
 CASES = [
-    ('rule 1 correct: llmWikiDir is there', WIKI, [], [], 0, '[PASS] rule 1: llmWikiDir is <wiki>'),
+    ('rule 1 correct: llmWikiDir is there', WIKI, [], [], 0,
+     f'[PASS] rule 1: llmWikiDir is <wiki>; the notes directory is <wiki>{SEP}write-note'),
+    ('rule 1 correct: noteDir gives the notes directory', NOTE_DIR, [], [], 0,
+     f'[PASS] rule 1: llmWikiDir is <wiki>; the notes directory is <ws>{SEP}report{SEP}write-note'),
     ('rule 1 incorrect: no llmWikiDir', '', [], [], 2,
      '[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: '
      'set llmWikiDir in config.local.yaml to that vault, and run gen_config.py'),
-    ('rule 2 correct: the note is in write-note', WIKI, ['write-note/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
+    ('rule 2 correct: the note is in write-note', WIKI, ['wiki/write-note/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
      '[PASS] rule 2: pr-fix_0709 is write-note/pr-fix_0709.md'),
-    ('rule 2 correct: the note is in a different directory', WIKI, ['reports/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
+    ('rule 2 correct: the note is in a different directory', WIKI, ['wiki/reports/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
+     '[PASS] rule 2: pr-fix_0709 is reports/pr-fix_0709.md'),
+    ('rule 2 correct: the note is in the noteDir, out of the wiki', NOTE_DIR,
+     ['report/write-note/pr-fix_0709.md', 'wiki/reports/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
+     '[PASS] rule 2: pr-fix_0709 is <ws>/report/write-note/pr-fix_0709.md'),
+    ('rule 2 correct: with noteDir, the note is in the wiki', NOTE_DIR, ['wiki/reports/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 0,
      '[PASS] rule 2: pr-fix_0709 is reports/pr-fix_0709.md'),
     ('rule 2 incorrect: no such note', WIKI, [], ['--notes', 'pr-fix_0709'], 2,
      '[FAIL] rule 2: pr-fix_0709 - no file pr-fix_0709.md is in the LLM wiki: give the name of a note that is there'),
-    ('rule 2 incorrect: two notes have the name', WIKI, ['a/pr-fix_0709.md', 'b/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 2,
+    ('rule 2 incorrect: two notes have the name', WIKI, ['wiki/a/pr-fix_0709.md', 'wiki/b/pr-fix_0709.md'], ['--notes', 'pr-fix_0709'], 2,
      '[FAIL] rule 2: pr-fix_0709 - 2 files have this name: a/pr-fix_0709.md, b/pr-fix_0709.md: give the path of one of them'),
     ('rule 3 correct: no tags: line', WIKI, [], [], 0, '[PASS] rule 3: the prompt has no tags: line'),
     ('rule 3 incorrect: a tags: line', WIKI, [], ['--tags'], 0,

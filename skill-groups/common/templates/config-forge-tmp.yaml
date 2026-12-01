@@ -19,6 +19,8 @@ agencies:
 # choreSummary: "{llmWikiDir}/dashboard/chore-summary.md" # set only if the chore summary table is not dashboard/chore-summary.md at the root
 # spikesDir: "{llmWikiDir}/spikes"                     # set only if the spikes are not in spikes/ at the root
 # vaultDir: "{llmWikiDir}"                               # set only if the tasks or the chores are in a vault whose root is not the root of the workspace
+# noteDir: report/write-note                          # set only if the daily notes of write-note and write-note-new-files are not in {llmWikiDir}/write-note; ask-note reads them there too
+# archiveDirs: [.github/dedi-arc]                    # set only if this agency keeps archived skills that do not operate; the hook rules 13, 14 and 15 do not examine the files there
 workBranches:                             # the work branch of each clone of this agency; a new clone adds its own, never a computer name
   - "{WORK_BRANCH}"
 workBranch: "{workBranch}"                # the work branch of this clone, from config.local.yaml; gen_agents_md.py stops without it

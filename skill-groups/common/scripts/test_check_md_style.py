@@ -21,6 +21,7 @@ def run(files, args=None):
     d = Path(tempfile.mkdtemp()).resolve()
     try:
         for name, text in files.items():
+            (d / name).parent.mkdir(parents=True, exist_ok=True)
             (d / name).write_text(text, encoding='utf-8')
         r = subprocess.run([sys.executable, str(SCRIPT), *(args or list(files))], cwd=d, capture_output=True, text=True)
         return r.returncode, r.stdout.splitlines()
@@ -48,11 +49,17 @@ CASES = [
     ('rule 7 correct: a twin line for line', {'a.md': '# A\n\nOne.\nTwo.\n', 'a-tw.md': '# A\n\n一。\n二。\n'}, 0, 'verdict: PASS'),
     ('rule 7 incorrect: a twin that merged two sentences', {'a.md': '# A\n\nOne.\nTwo.\n', 'a-tw.md': '# A\n\n一、二。\n'}, 1,
      '[FAIL] rule 7: a.md and a-tw.md - the twin does not keep the sentences of its English file one for one'),
+    ('--skip correct: a file in an archive directory is not examined',
+     {'arc/old/a.md': '# A\n\nOne sentence. Two sentences.\n', 'b.md': '# B\n\nOne.\n'}, 0,
+     'verdict: PASS - 1 file(s)', ['arc/old/a.md', 'b.md', '--skip', 'arc/']),
+    ('--skip incorrect: a file outside the archive directory is examined',
+     {'arc/a.md': '# A\n\nOne.\n', 'b.md': '# B\n\nOne sentence. Two sentences.\n'}, 1,
+     '[FAIL] rule 1: b.md - reformat_md.py --mode clean changes the lines 3', ['arc/a.md', 'b.md', '--skip', 'arc']),
 ]
 
 failed = 0
-for name, files, code, line in CASES:
-    rc, lines = run(files)
+for name, files, code, line, *args in CASES:
+    rc, lines = run(files, *args)
     ok = rc == code and any(ln.startswith(line) for ln in lines)
     print(f'[{"PASS" if ok else "FAIL"}] {name}')
     if not ok:

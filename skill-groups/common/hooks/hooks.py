@@ -12,6 +12,7 @@ workspace is the git top level of the current directory, with its config.yaml; t
 parent of this directory, so a Forge, whose common is outside its repository, gets rule 3 only when common is
 inside it. Exit 0 when no FAIL was found, 1 when one was: git then stops the commit.
 """
+import hashlib
 import os
 import re
 import subprocess
@@ -200,6 +201,21 @@ def inside(root, path):
         return None
 
 
+def archive_dirs(root, config):
+    """'<dir>/' of each directory of archiveDirs in config.yaml that is in the repository: rules 13, 14 and 15
+    do not examine the files there."""
+    out = []
+    for rel in (config or {}).get('archiveDirs') or []:
+        d = inside(root, str(rel)) if rel else None
+        if d and d != '.':
+            out.append(d + '/')
+    return out
+
+
+def archived(path, archives):
+    return any(path.startswith(a) for a in archives)
+
+
 def rule10(root, config, changes, rep):
     c = config or {}
     tasks, summary = inside(root, c.get('tasksDir', 'tasks')), inside(root, c.get('taskSummary', 'dashboard/task-summary.md'))
@@ -260,11 +276,13 @@ def rule12(root, config, changes, rep):
         rep.fail(12, f'{script.name} cannot run: {r.stderr.strip()}')
 
 
-def rule14(root, changes, rep):
-    if not any(st != 'D' and p.endswith('.md') for st, p in changes):
+def rule14(root, config, changes, rep):
+    archives = archive_dirs(root, config)
+    if not any(st != 'D' and p.endswith('.md') and not archived(p, archives) for st, p in changes):
         return
     script = COMMON / 'scripts' / 'check_md_style.py'
-    r = subprocess.run([sys.executable, str(script), '--index'],
+    skips = [arg for a in archives for arg in ('--skip', a)]
+    r = subprocess.run([sys.executable, str(script), '--index', *skips],
                        capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=root)
     for line in r.stdout.splitlines():
         kind = line[1:5]
@@ -306,12 +324,39 @@ def tests_of(root, changes):
     return out
 
 
+PASS_FILE = 'test_hooks.pass'   # in the git directory: the key of the last test_hooks.py that passed on this clone
+
+
+def hooks_test_key(root):
+    """What test_hooks.py examines: HEAD, and each file of hooks/ and scripts/ of the working tree, which it copies
+    into its clone. The same key gives the same test."""
+    h = hashlib.sha256(git(root, 'rev-parse', 'HEAD').strip().encode())
+    for d in ('hooks', 'scripts'):
+        for p in sorted((COMMON / d).rglob('*')):
+            if p.is_file() and '__pycache__' not in p.parts:
+                h.update(p.relative_to(COMMON).as_posix().encode() + b'\0' + p.read_bytes() + b'\0')
+    return h.hexdigest()
+
+
+def pass_path(root):
+    return root / git(root, 'rev-parse', '--git-path', PASS_FILE).strip()
+
+
+def hooks_test_passed(root):
+    p = pass_path(root)
+    return p.is_file() and p.read_text(encoding='utf-8').strip() == hooks_test_key(root)
+
+
 def rule16(root, changes, rep):
     if os.environ.get(IN_TEST):
         return
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     env[IN_TEST] = '1'
     for test in tests_of(root, changes):
+        if test.name == 'test_hooks.py' and hooks_test_passed(root):
+            # It takes minutes, and it passed on the same HEAD and the same hooks/ and scripts/: not again.
+            print('[SKIP] rule 16: test_hooks.py passed on this HEAD with these hooks/ and scripts/')
+            continue
         r = subprocess.run([sys.executable, str(test)], capture_output=True, text=True, encoding='utf-8',
                            errors='replace', cwd=test.parent, env=env)
         if r.returncode != 0:
@@ -333,7 +378,7 @@ def pre_commit(root):
     rule10(root, config, changes, rep)
     rule11(root, config, changes, rep)
     rule12(root, config, changes, rep)
-    rule14(root, changes, rep)
+    rule14(root, config, changes, rep)
     rule16(root, changes, rep)
     return rep.done()
 
@@ -517,8 +562,9 @@ def header_quote_only(root, path):
     return bool(changed) and all(re.match(r'^[+-]> \[', ln) for ln in changed)
 
 
-def rule13(root, changes, lines, rep):
-    twins = [p for st, p in changes if st != 'D' and p.endswith('-tw.md')]
+def rule13(root, config, changes, lines, rep):
+    archives = archive_dirs(root, config)
+    twins = [p for st, p in changes if st != 'D' and p.endswith('-tw.md') and not archived(p, archives)]
     if not twins:
         return
     excused = {m.group('path') for _, line in lines if (m := NO_CHINESE.match(line.strip()))}
@@ -566,7 +612,7 @@ def parity(root, en, tw):
 def rule15(root, config, changes, lines, rep):
     """Outside the directories of the skills: an English file staged without its twin is a WARN, and a
     staged twin that check_parity.py --keep fails is a FAIL."""
-    prefixes = skill_prefixes(root, config)
+    prefixes = skill_prefixes(root, config) + archive_dirs(root, config)
     outside = [(st, p) for st, p in changes if p.endswith('.md') and not any(p.startswith(x) for x in prefixes)]
     if not outside:
         return
@@ -604,12 +650,13 @@ def commit_msg(root, message_file):
     text = Path(message_file).read_text(encoding='utf-8')
     lines = message_lines(text)
     changes = staged(root)
-    rule1(root, load_config(root), lines, rep)
+    config = load_config(root)
+    rule1(root, config, lines, rep)
     rule2(lines, rep)
     rule3(root, changes, lines, rep)
     rule4(root, message_file, rep)
-    rule13(root, changes, lines, rep)
-    rule15(root, load_config(root), changes, lines, rep)
+    rule13(root, config, changes, lines, rep)
+    rule15(root, config, changes, lines, rep)
     return rep.done()
 
 

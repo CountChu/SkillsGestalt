@@ -43,7 +43,7 @@ A WARN does not stop the commit, and a FAIL stops it.
   - The text after `: ` and the lines below the line are notes.
   - Text between `(` and `)` after a path is a note, for example `asd-ste/scripts/review_server.js (Node.js)`.
 - **Cause**: The script must find each file to compare it with the files of the commit.
-- **Exceptions**: None.
+- **Exceptions**: Rule 6 tells the trees that the script examines.
 - **Result**: FAIL, because the script cannot do rule 1 for that line.
 - **Correct**: `├─⇄ c4/README.md and README-tw.md`, which gives `c4/README.md` and `c4/README-tw.md`.
 - **Incorrect**: `├─⇄ the model file`, which gives no path.
@@ -61,6 +61,7 @@ A WARN does not stop the commit, and a FAIL stops it.
   If the tree does not change, rule 1 cannot find the file.
 - **Exceptions**: The script reads only the skill groups that `skillGroups` of `config.yaml` gives.
   Thus, it does not read the skills of `skill-groups/archived/`.
+  Rule 6 tells the trees that the script examines.
 - **Result**: FAIL, because the tree is incorrect.
 - **Correct**: `├─⇄ common/scripts/check_rsdc.py`, and the file is in `skill-groups/common/scripts/`.
 - **Incorrect**: `├─⇄ common/skills/del-tags/SKILL.md`, after the skill moved to `skill-groups/archived/skills/`.
@@ -94,3 +95,21 @@ A WARN does not stop the commit, and a FAIL stops it.
 - **Correct**: `No change: c4/SKILL-tw.md - the change in SKILL.md is the correction of one letter in an English word`.
 - **Incorrect**: `No change: c4/SKILL-tw.md`, with no cause.
 - **The message**: `[FAIL] rule 5: commit message L3 - "No change: c4/SKILL-tw.md" has no cause: add " - <cause>"`.
+
+## 6. The Script Examines Only the Trees of the Commit
+
+- **Rule**: Rules 2 and 3 give a FAIL only for the change tree of a skill that the commit changes.
+  - The commit changes a skill when it changes its `README.md` or a different file in the directory of that skill.
+  - Rule 3 also gives a FAIL for each tree that gives a file that the commit removes.
+  - Without `--files`, the script reads each file of the repository from the index, or from the commit of `--commit`.
+    It does not read the working tree.
+  - With `--files`, the script reads the working tree.
+- **Cause**: Two or more sessions can change the same working tree at the same time.
+  A file that a different session did not stage is not in this commit, and the hook must not stop the commit for it.
+- **Exceptions**: The script reads a file outside the repository from the disk, for example the `common` skill group of a Forge.
+- **Result**: FAIL, as rule 2 or rule 3 gives.
+- **Correct**: The commit changes `c4/SKILL.md` and `c4/SKILL-tw.md`.
+  In the working tree, a different session wrote `wip/README.md` and did not stage it, and its tree gives `wip/README-tw.md`, which is not in the repository.
+  The script gives no FAIL.
+- **Incorrect**: The commit adds `wip/README.md`, and its tree gives `wip/README-tw.md`, which is only in the working tree.
+- **The message**: `[FAIL] rule 3: wip/README.md L7 - wip/README-tw.md is not in the repository: write its new path, or remove the line`.

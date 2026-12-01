@@ -6,7 +6,8 @@ description: >-
   question's), scanning every note section for them, reading the sections that
   hit, and answering from those sections alone - then closing with an Evidence Table naming the note,
   section, line range and date behind every claim, plus the sections it looked at and rejected. The
-  notes directory is an optional first line and defaults to write-note. It reads the vault and
+  notes directory is an optional first line and defaults to the daily notes (noteDir of
+  config.yaml, by default write-note). It reads the vault and
   nothing else: it calls no API, writes no MD report and no file other than its run record, and
   it never edits a note. Triggers "ask my notes", "what do my notes say about", "/ask-note".
 ---
@@ -20,7 +21,7 @@ description: >-
 # DEDICATED TERMINOLOGY
 
 - **Notes Dir** - the one directory of the vault this run reads, `{llmWikiDir}\{notesDir}\`.
-  Parsed from the prompt; `write-note` when the prompt names none.
+  Parsed from the prompt; when the prompt names none, the directory of the daily notes, `{noteDir}\`.
   Nothing outside it is read.
 - **Question** - the natural-language question the run answers.
   It is answered from the **Notes Dir** alone.
@@ -38,7 +39,7 @@ description: >-
 # CONFIGURATION
 
 - **Workspace configuration** - the [config.yaml](config.yaml) at the root of the workspace.
-- **Notes Dir** - `{llmWikiDir}\{notesDir}\`, where `llmWikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line, defaulting to `write-note`.
+- **Notes Dir** - `{llmWikiDir}\{notesDir}\`, where `llmWikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line; without it, the **Notes Dir** is `{noteDir}\`.
   Never hardcode the vault root.
 - **Scripts** - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`.
 
@@ -104,10 +105,12 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`llmWikiDir`**: the root of the shared LLM wiki, which many workspaces write into - the **Notes Dir** is a directory directly under it, and it holds the notes of every workspace.
+  - **`llmWikiDir`**: the root of the shared LLM wiki, which many workspaces write into - the **Notes Dir** that the prompt names is a directory directly under it, and it holds the notes of every workspace.
+  - **`noteDir`** (optional): the directory of the daily notes that the write-note skill writes, from the root of the workspace.
+    When `config.yaml` has no `noteDir`, it is `{llmWikiDir}\write-note`.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\ask-note\`.
-  - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+  - Replace each `{python}`, `{llmWikiDir}`, `{noteDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
   - If `llmWikiDir` is not in `config.yaml`, stop.
@@ -123,7 +126,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
   - **Notes Dir**: the line after the command, *only when* it names an existing directory under `{llmWikiDir}`.
-    Otherwise there is no such line - the notes directory is `write-note` and that line is part of the **Question**.
+    Otherwise there is no such line - the **Notes Dir** is `{noteDir}\` and that line is part of the **Question**.
     Resolve this by testing the path, never by guessing from the wording.
   - **Question**: everything after the command that is not the **Notes Dir** line, joined into one question.
 
@@ -160,7 +163,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 ## Step 2 - Scan the notes for the Search Terms
 
 - Run the script `search_notes.py` with the **Notes Dir** and the **Search Terms**.
-  - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{llmWikiDir}/write-note" --terms X750 passed succeeded buildId`
+  - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{noteDir}" --terms X750 passed succeeded buildId`
 
 - The script:
   1. Reads every `*.md` directly in the **Notes Dir** (non-recursive).
@@ -207,8 +210,8 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 ## Step 4 - Display the Evidence Table
 
 - Display a final section holding the **Evidence Table**, one row per **Surviving Hit**, newest note first, with columns:
-  - **Note** - the note's basename without `.md`, as the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "{llmWikiDir}/{notesDir}/<basename>.md" --md --text <basename>` prints; show any warning the script writes.
-    If the script exits 1, show the path of the file as plain text instead, and after the output tell the user one time that `{llmWikiDir}` is not in an Obsidian vault: copy `templates/forge/obsidian/` of the `common` skill group into it as `.obsidian/`, and open it in Obsidian one time.
+  - **Note** - the note's basename without `.md`, as the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "<Notes Dir>/<basename>.md" --md --text <basename>` prints; show any warning the script writes.
+    If the script exits 1, show the path of the file as plain text instead, and after the output tell the user one time that the **Notes Dir** is not in an Obsidian vault: copy `templates/forge/obsidian/` of the `common` skill group into it as `.obsidian/`, and open it in Obsidian one time.
   - **Section** - `<number>. <heading>`, or `(header)` for **Section** 0.
   - **Lines** - the **Hit**'s `startLine`-`endLine` from Step 2.
   - **Date** - the note's date from Step 2.

@@ -5,7 +5,39 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-01
+
+- **Forge 用 `noteDir` 指定 daily note 的目錄，write-note、write-note-new-files 與 ask-note 都從它找**（Task 195）：
+  `config.yaml` 可以有新的 key `noteDir`，路徑從 workspace 的根目錄算起，例如 `noteDir: report/write-note`；沒設時是 `{llmWikiDir}/write-note`，和以前一樣。
+  [write-note](skills/write-note/SKILL.md) 與 [write-note-new-files](skills/write-note-new-files/SKILL.md) 把 daily note 寫到 `{noteDir}/note-{yyMMdd}-{day}.md`；[ask-note](skills/ask-note/SKILL.md) 的 prompt 沒給目錄時讀 `{noteDir}`。
+  write-note 的 [gate.py](skills/write-note/scripts/gate.py) 讀 `noteDir`：規則 1 的 `[PASS]` 行印出 notes directory，規則 2 先在 notes directory 找 referenced note，再找 wiki。
+  daily note 不在 `{llmWikiDir}` 時，它連到別的 Markdown 檔的連結（`>Note:`、`Note:`、New Notes 一節的 `Note:`）改用 `obsidian_link.py` 算出的 `obsidian://` 連結，因為相對路徑、vault 根目錄的路徑與 `[[basename]]` 都不能跨 vault；在 `{llmWikiDir}` 時，連結照舊。
+  [gate.md](skills/write-note/scripts/gate.md) 與中文版、兩個 skill 與 ask-note 的 `README.md`、`test_gate.py`（多 3 個 case），以及 [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 的註解範例一起改了。
+  Forge 要做的：
+  - 想讓 daily note 放在 `{llmWikiDir}/write-note` 以外的 Forge，在 `config.shared.yaml` 設 `noteDir`，例如 `noteDir: report/write-note`，再跑 `gen_config.py`；已有的 daily note 自己搬過去。
+    Forge 自己讀 daily note 的 skill（例如 report-date-note、report-week-note）也改成從 `noteDir` 讀。
+  - 沒設 `noteDir` 的 Forge 不必做什麼。
+
+- **hook 的規則 4 只檢查這次 commit 的 change tree，從 index 讀檔**（Task 194）：
+  [check_change_tree.py](scripts/check_change_tree.py) 新的規則 6：規則 2 與 3 只為 commit 改到的 skill（改了它的 `README.md` 或它目錄裡的別的檔）的 change tree 寫出 FAIL；一個 tree 寫出的檔被 commit 刪掉時，規則 3 也照樣 FAIL。
+  沒有 `--files` 時（commit-msg 的 hook 就是這樣跑），script 從 index 讀 repository 的每個檔，`--commit` 時從那個 commit 讀，不讀 working tree；repository 外的檔，例如 Forge 的 `common`，照舊從磁碟讀。
+  以前它讀整個 working tree 的每個 `README.md`：幾個 session 共用一個 checkout 時，一個 session 寫了 README、還沒 commit 它列出的 `README-tw.md`，其他 session 的 commit 都被規則 3 擋下。
+  [check_change_tree.md](scripts/check_change_tree.md)、[hooks.md](hooks/hooks.md) 與中文版，`test_check_change_tree.py`（多 5 個 case）與 `test_hooks.py`（多 2 個 case）一起改了。
+  Forge 要做的：
+  - 不必做什麼；共用 checkout 的 session 不必再一直重試 commit，等別人先 commit。
+  - 記錄 check_change_tree.md 或 hooks.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
 ### 2026-11-30
+
+- **Forge 用 `archiveDirs` 宣告封存的資料夾，hook 的規則 13、14、15 不檢查那裡的檔**（Task 193）：
+  `config.yaml` 可以有新的清單 `archiveDirs`，路徑從 workspace 的根目錄算起，例如 `archiveDirs: [.github/dedi-arc]`。
+  [hooks.py](hooks/hooks.py) 的規則 13（twin 要有 chinese 的 run）與規則 15（twin 的逐行比對）略過那些目錄裡的檔；規則 14 以 `--skip` 把它們交給 [check_md_style.py](scripts/check_md_style.py)，它就不檢查那些檔。
+  原本的 `skill-groups/external/`、`skill-groups/archived/` 例外照舊。
+  [hooks.md](hooks/hooks.md)、[md-style.md](rules/md-style.md) 與它們的中文版，以及 [config-forge-tmp.yaml](templates/config-forge-tmp.yaml) 的註解範例一起改了。
+  Forge 要做的：
+  - 有封存資料夾（裡面的 skill 不在 `skillGroups`、不會執行）的 Forge，在 `config.shared.yaml` 加上 `archiveDirs`，例如 `archiveDirs: [.github/dedi-arc]`，再跑 `gen_config.py`。
+    之後搬進封存或改到那裡的 `.md`、`-tw.md` 的 commit，不必再寫 `No chinese run:`，也不會被規則 14、15 擋下。
+  - 沒有封存資料夾的 Forge 不必做什麼。
 
 - **task 的第五種狀態：⏸ 等待中，用在只等別人的 task**（Task 190）：
   [task-rules.md](rules/task-rules.md) 與中文版加了狀態「等待中」，圖示 ⏸：工作停下來，要等別人或別的東西（例如某人的回覆、硬體、別的版本），而這個 task 自己沒有能做的事時才用；還有能做的事就是進行中。

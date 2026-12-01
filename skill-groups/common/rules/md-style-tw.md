@@ -160,9 +160,11 @@ pre-commit hook 的規則 14 對每一份暫存的 Markdown 檔執行它。
 python check_md_style.py FILE...
 python check_md_style.py --index
 python check_md_style.py --all
+python check_md_style.py --index --skip DIR
 ```
 
 script 不改任何檔，也不檢查 `skill-groups/external/` 與 `skill-groups/archived/` 裡的檔。
+它也不檢查 `--skip` 給出的每個目錄裡的檔：hooks 的規則 14 給出 `config.yaml` 的 `archiveDirs` 的每個目錄。
 FAIL 讓 exit status 成為 1，WARN 不改它。
 
 1. **reformat_md.py 在 clean mode 下不改這份檔。**

@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-28`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：daily note、gate、LLM、referenced note、rule doc、rule script、tag、vault、wiki。
+> 技術用字：daily note、gate、LLM、notes directory、referenced note、rule doc、rule script、tag、vault、wiki。
 
 這些規則說明 write-note skill 的 `gate.py` 在一次 run 寫出任何檔之前，怎麼檢查輸入。
 `gate.py` 是這些規則的 rule script，本檔是它的 rule doc。
@@ -31,20 +31,25 @@ WARN 不改 exit status。
   沒有這個 vault，本 skill 就沒有放 daily note 的目錄。
 - **例外**：無。
 - **結果**：FAIL。
+  `[PASS]` 行也給出 notes directory，也就是 daily note 的目錄。
+  它是 `config.yaml` 的 `noteDir`，從 workspace 的根目錄算起。
+  `config.yaml` 沒有 `noteDir` 時，它是 `{llmWikiDir}/write-note`。
 - **對**：`llmWikiDir: D:/Notes/LlmWiki`，而且這個目錄存在。
 - **錯**：`config.yaml` 沒有 `llmWikiDir`。
 - **訊息**：`[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: set llmWikiDir in config.local.yaml to that vault, and run gen_config.py`。
 
-## 2. The Referenced Note Is in the LLM Wiki
+## 2. The Referenced Note Is in the Notes Directory or the LLM Wiki
 
-- **規則**：prompt 有 `notes:` 行時，LLM wiki 裡有一個檔的名稱是那一行上的名稱。
-  script 先找 `write-note/<name>.md`，再在 wiki 的每個目錄找 `<name>.md`。
+- **規則**：prompt 有 `notes:` 行時，notes directory 或 LLM wiki 裡有一個檔的名稱是那一行上的名稱。
+  script 先在 notes directory 找 `<name>.md`，再在 wiki 的每個目錄找 `<name>.md`。
 - **原因**：daily note 會有一個連到 referenced note 的連結。
   連到不存在的檔，或連到兩個檔之中錯的那一個，都是壞掉的連結。
 - **例外**：沒有 `notes:` 行的 prompt。
 - **結果**：FAIL。
   `[PASS]` 行給出這份筆記從 wiki 根目錄起算的路徑，給 `Note:` 行用。
+  不在 wiki 裡的筆記，例如在 wiki 外的 notes directory 裡，這一行給出絕對路徑。
 - **對**：`notes: pr-fix_0709`，而且 wiki 有 `write-note/pr-fix_0709.md`。
+- **對**：`notes: pr-fix_0709`、`noteDir: report/write-note`，而且 workspace 有 `report/write-note/pr-fix_0709.md`。
 - **錯**：`notes: pr-fix_0709`，而 wiki 沒有這個名稱的檔，或有兩個檔是這個名稱。
 - **訊息**：`[FAIL] rule 2: pr-fix_0709 - no file pr-fix_0709.md is in the LLM wiki: give the name of a note that is there`。
 

@@ -4,7 +4,8 @@
 Each case makes a small workspace in a new temporary directory: a config.yaml, a skill c4 whose
 README.md has the change tree of the case, and the files that the tree gives. It runs
 check_change_tree.py with --files and, for rule 5, --message, and compares the lines that the
-script gives with the lines that the case expects.
+script gives with the lines that the case expects. The cases of rule 6 make a git repository of
+the workspace, stage a change, and run the script with no --files, as the commit-msg hook does.
 
 Run it after a change to check_change_tree.py or check_change_tree.md:
 
@@ -93,6 +94,60 @@ cases = [
      ['[FAIL] rule 5: commit message L3 - "No change: c4/SKILL-tw.md" has no cause: add " - <cause>"', WARN1], 1, {}),
     (5, 'incorrect: not a file of rule 1', PAIR, ['c4/SKILL.md', 'c4/SKILL-tw.md'], 'task 1: x\n\nNo change: c4/SKILL-tw.md - one word\n',
      ['[FAIL] rule 5: commit message L3 - c4/SKILL-tw.md is not a file that rule 1 gives for this commit: remove the line'], 1, {}),
+    (6, 'exception: the tree of a skill that the commit does not change', 'c4/SKILL.md\n└─⇄ the model file', ['wip/SKILL.md'], None,
+     ['verdict: PASS - 1 change tree(s), 0 failure(s), 0 warning(s)'], 0, {}),
+]
+
+W = 'skill-groups/common/skills/wip'
+WIP_OK = readme('wip/SKILL.md\n└─⇄ wip/SKILL-tw.md')
+WIP_BAD = readme('wip/SKILL.md\n└─⇄ wip/README-tw.md')
+
+
+def git(d, *a):
+    subprocess.run(['git', '-C', str(d), *a], capture_output=True, check=True)
+
+
+def run_staged(tree, change):
+    """Rule 6: a git repository of the workspace, with the files of run() and a skill wip, committed.
+    change(d) writes and stages in it; then the script reads the staged files, with no --files."""
+    d = Path(tempfile.mkdtemp())
+    for p in FILES + [f'{W}/SKILL.md', f'{W}/SKILL-tw.md']:
+        (d / p).parent.mkdir(parents=True, exist_ok=True)
+        (d / p).write_text('x\n', encoding='utf-8')
+    (d / 'skill-groups/common/skills/c4/README.md').write_text(readme(tree), encoding='utf-8')
+    (d / 'config.yaml').write_text(CONFIG, encoding='utf-8')
+    git(d, 'init', '-q')
+    git(d, 'add', '-A')
+    git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'base')
+    change(d)
+    r = subprocess.run([PY, str(SCRIPT), '--root', str(d)], capture_output=True, text=True, encoding='utf-8')
+    shutil.rmtree(d, ignore_errors=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def wr(d, path, text, stage=False):
+    (d / path).parent.mkdir(parents=True, exist_ok=True)
+    (d / path).write_text(text, encoding='utf-8')
+    if stage:
+        git(d, 'add', path)
+
+
+C4 = 'skill-groups/common/skills/c4'
+RSDC = 'skill-groups/common/scripts/check_rsdc.py'
+staged_cases = [
+    ('correct: a README of a different skill that is not staged, and not complete', PAIR,
+     lambda d: (wr(d, f'{W}/README.md', WIP_BAD), wr(d, f'{C4}/SKILL.md', 'y\n', True), wr(d, f'{C4}/SKILL-tw.md', 'y\n', True)),
+     ['verdict: PASS - 1 change tree(s), 0 failure(s), 0 warning(s)'], 0),
+    ('correct: the working tree changes a committed README, and the index does not', PAIR,
+     lambda d: (wr(d, f'{W}/README.md', WIP_OK, True), git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'wip'),
+                wr(d, f'{W}/README.md', WIP_BAD), wr(d, f'{C4}/SKILL.md', 'y\n', True), wr(d, f'{C4}/SKILL-tw.md', 'y\n', True)),
+     ['verdict: PASS - 2 change tree(s), 0 failure(s), 0 warning(s)'], 0),
+    ('incorrect: a staged README gives a file that is only in the working tree', PAIR,
+     lambda d: (wr(d, f'{W}/README-tw.md', 'x\n'), wr(d, f'{W}/README.md', WIP_BAD, True)),
+     ['[FAIL] rule 3: wip/README.md L7 - wip/README-tw.md is not in the repository: write its new path, or remove the line'], 1),
+    ('incorrect: the commit removes a file that the tree of a different skill gives', 'c4/SKILL.md\n└─⇄ common/scripts/check_rsdc.py',
+     lambda d: git(d, 'rm', '-q', RSDC),
+     ['[FAIL] rule 3: c4/README.md L7 - common/scripts/check_rsdc.py is not in the repository: write its new path, or remove the line'], 1),
 ]
 
 bad = 0
@@ -104,5 +159,14 @@ for rule, name, tree, files, message, want, exit_code, kw in cases:
     if not ok:
         bad += 1
         print('\n'.join('     ' + l for l in lines if l))
+for name, tree, change, want, exit_code in staged_cases:
+    code, out = run_staged(tree, change)
+    lines = out.split('\n')
+    ok = code == exit_code and all(any(l.startswith(w) for l in lines) for w in want)
+    print(f'{"[PASS]" if ok else "[FAIL]"} rule 6 {name}')
+    if not ok:
+        bad += 1
+        print('\n'.join('     ' + l for l in lines if l))
+cases += staged_cases
 print(f'{len(cases) - bad} of {len(cases)} cases passed')
 sys.exit(1 if bad else 0)

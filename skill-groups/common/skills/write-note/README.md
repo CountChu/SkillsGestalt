@@ -12,10 +12,11 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `write-note/` is `skill-groups/common/skills/write-note/`, and `common/` is `skill-groups/common/`.
 `wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`notes/` is `{noteDir}/`, the directory of the daily notes: the `noteDir` of `config.yaml`, or `wiki/write-note/` when `config.yaml` has no `noteDir`.
 
 # Overview
 
-The write-note skill makes the daily note in `wiki/write-note/`, or adds a section to it.
+The write-note skill makes the daily note in `notes/`, or adds a section to it.
 Use it to record a note of the day.
 It translates text that is not English into English.
 It gets the title of each Azure DevOps item that the note links to.
@@ -24,7 +25,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | finds the date, the source, the body and the note reference | config.yaml, the prompt, the referenced note | wiki/write-note/, when it is not there |
+| Step 0 - Warmup | finds the date, the source, the body and the note reference | config.yaml, the prompt, the referenced note | notes/, when it is not there |
 | Step 1 - Create or Append Note File | makes the daily note, or adds a section to it | the daily note, Azure DevOps | the daily note |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
@@ -48,7 +49,7 @@ flowchart TB
     CONFIG[/"config.yaml"/]
     VAULT[/"Wiki files: wiki/**/*.md"/]
     ADO[/"Azure DevOps: the titles of work items, builds and pull requests"/]
-    DAILY[("Daily note: wiki/write-note/note-yyMMdd-day.md")]
+    DAILY[("Daily note: notes/note-yyMMdd-day.md")]
     INPUTS>"Date, source, body, note reference, time and Forge name"]
 
     USER --> PROMPT
@@ -95,21 +96,23 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 0 runs a script, the Gate, and Step 1 does not**, because Step 1 translates the text, writes a heading that summarizes it and finds the text of each link, while examining `llmWikiDir`, the referenced note and a `tags:` line is a fixed check.
+Step 1 runs `common/scripts/obsidian_link.py` only to get the cross-vault link of a file, when the daily note is not in `wiki/`.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: llmWikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, noteDir, skillGroups
   reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the date, the source, the body and the note reference
   runs    write-note/scripts/gate.py: llmWikiDir, the note reference and a tags: line, as gate.md gives them
-          └─ reads wiki/write-note/<name>.md, or else wiki/**/<name>.md: the note reference
-  writes  wiki/write-note/, when the directory is not there
+          └─ reads notes/<name>.md, or else wiki/**/<name>.md: the note reference
+  writes  notes/, when the directory is not there
 
 Step 1 - Create or Append Note File
   reads   the daily note, when it is there: its header and the number of its sections
   reads   Azure DevOps: the title of each work item, build or pull request that a URL names
+  runs    common/scripts/obsidian_link.py, when the daily note is not in wiki/: the cross-vault link of each file that the section links to
   writes  the daily note: its header, a new section and its Note: line
 ```
 
@@ -132,6 +135,7 @@ write-note/SKILL.md
  │     the daily note in the format that Step 1 gives (its header, its ## <N>. <Title> sections,
  │     its Note: lines): a change to the format changes it too
  ├─▶ common/rules/skill-writing.md: how the steps are written
+ ├─▶ common/scripts/obsidian_link.py: the cross-vault links, when noteDir is not in wiki/
  ├─▶ common/rules/run-data-rules.md: the Run Number and the run record of a run
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py

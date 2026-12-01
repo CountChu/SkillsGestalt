@@ -11,7 +11,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-11-30 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-01 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-11-30 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
@@ -36,6 +36,17 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-01
+
+- 在 `countdell` 做：拿進 `m1` 發佈的 `84f4e10`（[[Task 186]]：兩份 skill template 變短，common 的 20 個 skill 刪掉同樣的句子），變動 81 個檔，作者與 committer 是 CountChu，`incoming` 的掃描是 `nothing found`。
+  經使用者同意，舊的 `countdell`（`28c5369`）存成 tag `archive/countdell-261201-pull`；本機 `main` 從 `441db91` 移到 `84f4e10`；`countdell` 的 9 個 commit rebase 上去，3 個內容已在快照裡而被略過。
+- 衝突：`dashboard/task-summary.md` 的表 1 兩次。
+  第一次快照已拿掉 [[Task 186]]、留 [[Task 192]]，用快照的；第二次 `1d7fc22` 完成 [[Task 191]]，[[Task 191]] 與 [[Task 186]] 都不留在表 1。
+  [[Task 195]] 改的 write-note、write-note-new-files 與 ask-note 自動合併，`test_gate.py` 與 `run_skill_checks.py` 仍沒有 FAIL。
+  還沒 commit 的 `.obsidian/` 以 `git rebase --autostash` 保留，沒有 commit。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
+  `git diff main countdell` 沒有 `external/` 與 `skill-groups/external/`：這台的 `countdell` 本來就沒有追蹤它們，`archive/countdell-261201-pull` 也沒有。
 
 #### 2026-11-30
 
@@ -154,6 +165,10 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-11-30
 
+- 在 `countdell` 的第四次：以 `3168647` 做出快照 `441db91`，接在 `3910171` 之後，推到 `main`；變動 6 個檔，是 [[Task 191]] 的第一部分（`3aa9dc7`）、[[Task 192]] 與執行紀錄。
+  `check` 與 `publish` 的掃描都是 `nothing found`；發佈前把 `4aa0723` 另存成 tag `archive/countdell-261130-3`。
+  `check` 之後、發佈之前，另一個 session 以 `1d7fc22` commit 了 [[Task 191]] 的第二部分，所以程式不讓 `countdell` 重新開始，它留著原本的歷史，`archive/countdell-261130` 仍指 `4aa0723`；`1d7fc22` 下次發佈。
+  用 git 確認：`git ls-remote` 的 `main` 是 `441db91`，只比 `3910171` 多 1 個 commit；`origin/main` 的 tree 沒有排除的路徑，也沒有那個 Forge 與那位同事的名字。
 - 在 `countdell` 的第三次：以 `4aa0723` 做出快照 `3910171`，接在 `287419e` 之後，推到 `main`；變動 21 個檔，是 [[Task 189]]、[[Task 190]] 與執行紀錄。
   發佈前，經使用者同意，把 Task 189 與 Task 190 裡一個 Forge 的名稱、一位同事的名字與測試機的細節改成一般的說法，再分兩次 commit（`c8bfb6a`、`4aa0723`）；`check` 與 `publish` 的掃描都是 `nothing found`。
   發佈前把 `34c39b9` 另存成 tag `archive/countdell-261130-2`，因為下面一筆引用它；發佈後 `archive/countdell-261130` 改指 `4aa0723`，`countdell` 從 `3910171` 重新開始（`4c346f7`）。

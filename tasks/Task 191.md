@@ -1,8 +1,7 @@
 # Task 191 - hook 的測試太慢：commit 改到 hooks.py 時要等好幾分鐘
 
 **Status**：
-- 進行中——一整次 `test_hooks.py` 從 426 秒變成 264 秒（junction 接 `.venv`、小的 tasks），59 / 59 通過。
-  還是要 4 分多鐘：每次 commit 的 hook 約 3 秒，要再快就要改 `hooks.py` 或它跑的檢查；要不要做，問使用者。
+- 完成——一整次 `test_hooks.py` 從 426 秒變成 264 秒（junction 接 `.venv`、小的 tasks）；先跑過而且通過時，commit 的 rule 16 不再跑它（B），60 / 60 通過。
 
 **Goal**：
 - 改到 hook 或 `commit_own.py` 的 commit，不必等好幾分鐘。
@@ -47,6 +46,9 @@
   - symlink 失敗時，在 Windows 以 junction 接 `.venv`。
   - clone 裡放 3 個小的 task 檔與摘要表（`zz-tasks/`、`dashboard/zz-task-summary.md`），在 clone 的 `config.shared.yaml` 設 `tasksDir` 與 `taskSummary`，再以 `gen_config.py` 做出 `config.yaml` 與 `AGENTS.md`。
 - 結果：一整次從 426 秒變成 264 秒，59 / 59 通過（表 1）。
+- 使用者再選 B（Step 5）：`test_hooks.py` 全部通過時，把 key 寫進 git 目錄的 `test_hooks.pass`；commit 時 key 相同，rule 16 就不再跑它，印出 `[SKIP] rule 16`。
+  key 是 HEAD，以及工作目錄裡 `hooks/` 與 `scripts/` 每個檔的內容，也就是 `test_hooks.py` 會複製進 clone 的東西。
+  所以先跑一次測試再 commit，只要等一次；`hooks.md` 與中文版的規則 16 寫了這個例外。
 
 **表 1：一整次 test_hooks.py 的時間**
 
@@ -106,6 +108,7 @@
 
 - 使用者說「執行 task 191」：先做不改變測試範圍、也不必選擇的那一個，測試 clone 改用 junction 接 `.venv`（Step 2）。
 - 問了三個做法之後，使用者選 A：`test_hooks.py` 用小的 tasks（Step 3）。
+- A 做完之後，使用者選 B：先跑過而且通過時，rule 16 不再跑（Step 5）。
 
 ## 4. 要做的
 
@@ -120,6 +123,10 @@
   - 摘要表加一行說明的句子：`commit_own 3` 的 case 改它來試 `--edits`。
   - 一整次 264 秒，59 / 59 通過。
 - ✅ Step 4 - Task 189、190 commit 之後，跑 `test_hooks.py` 確認全部通過，再以 `commit_own.py` commit 本 task。
+- ✅ Step 5 - 使用者選 B：`hooks.py` 加 `hooks_test_key()`、`pass_path()` 與 `hooks_test_passed()`，rule 16 在 key 相同時跳過 `test_hooks.py`；`test_hooks.py` 在開始時算 key，全部通過才寫進 `test_hooks.pass`。
+  - `test_hooks.py` 加一個 case：在 clone 改 `pre-commit`，寫入 clone 的 key，再 commit：commit 成功，印出 `[SKIP] rule 16`。
+  - `hooks.md` 規則 16 的例外、結果與對的例子跟著改；中文版經 chinese 的 run 261130.7 改，parity 與 `--verify` 0 failure。
+  - 一整次 264 秒，60 / 60 通過；commit 時 rule 16 印出 `[SKIP]`，不再跑測試。
 
 ## 5. 驗證
 
@@ -144,16 +151,19 @@
 
 ### 2026-11-30
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 小的 tasks
+- 找出慢的原因
+  - 使用者問 publish-gestalt 的 session 的 `commit_own.py` 為什麼跑很久；那次 commit 改到 `hooks.py`，rule 16 跑 `test_hooks.py`。
+  - 量了一整次（426 秒）、每個檢查一次的時間、python 的啟動與 `check_tasks.py` 的 profile（表 1–3）。
+- 加快 `test_hooks.py`
+  - 測試 clone 在 Windows 以 junction 接 `.venv`：306 秒。
+  - 使用者選 A：clone 用 3 個小的 task 檔與摘要表：264 秒，59 / 59 通過。
+- 先跑過就不再跑
+  - 使用者選 B：`test_hooks.py` 通過時寫 key 到 `test_hooks.pass`，rule 16 在 key 相同時跳過，印出 `[SKIP] rule 16`。
+  - `hooks.md` 與中文版（chinese 的 run 261130.7）、`test_hooks.py` 的新 case 一起改；60 / 60 通過。
 
-- 使用者選 A：clone 裡放 3 個小的 task 檔與摘要表，一整次 264 秒，59 / 59 通過；cProfile 找出剩下的時間在每次 commit 的 hook。
+#### 當天成果
 
-#### 量時間與 junction
-
-- 量了一整次 `test_hooks.py`（426 秒）、python 的啟動與 `check_tasks.py` 的 profile；`setup()` 改用 junction 接 `.venv`，一整次變成 306 秒。
-
-#### 建立 task
-
-- 使用者問 publish-gestalt 的 session 的 `commit_own.py` 為什麼跑很久；看了那個 session 正在跑的程序、`hooks.py` 的 rule 16 與 `test_hooks.py`，量了表 2。
+- 狀態：完成——一整次 `test_hooks.py` 從 426 秒變成 264 秒（junction 接 `.venv`、小的 tasks）；先跑過而且通過時，commit 的 rule 16 不再跑它（B），60 / 60 通過。
+- commit `3aa9dc7`：junction 與小的 tasks。

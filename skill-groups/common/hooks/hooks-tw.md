@@ -97,6 +97,7 @@ WARN 不擋 commit，FAIL 擋下 commit。
 - **規則**：hook 帶著 commit message 執行 `check_change_tree.py`。
 - **原因**：skill 的一個檔改了，它 change tree 上的檔也要跟著改。
 - **例外**：`check_change_tree.py` 的 rule doc 寫出它的例外。
+  依它的規則 6，script 從 index 讀檔，只檢查 commit 改到的 skill 的 change tree。
 - **結果**：`check_change_tree.py` 給的結果。
 - **訊息**：`check_change_tree.py` 給的訊息。
 
@@ -112,8 +113,10 @@ WARN 不擋 commit，FAIL 擋下 commit。
   這條規則不檢查 commit 刪掉的 twin。
   只改了檔頭引用區的行的 twin，它也不檢查：那些行由 `depends_on.py record` 寫出。
   run record 在 git 忽略的 `database/skill-runs/chinese/`：這條規則讀這台電腦上的 run record。
+  在 `config.yaml` 的 `archiveDirs` 的目錄裡的 twin，這條規則不檢查，如規則 14 與 15 所說。
 - **結果**：FAIL。
 - **對**：`SKILL-tw.md` 改了，而 chinese 的 run `261128.4` 的 prompt 指名 `SKILL.md`。
+- **對**：`.github/dedi-arc/skills/old/SKILL-tw.md` 改了而沒有 chinese 的 run，而 `archiveDirs` 給出 `.github/dedi-arc`。
 - **錯**：`SKILL-tw.md` 改了，而它最後一次 commit 之後，沒有任何一次 chinese 的 run 指名 `SKILL.md`。
 - **訊息**：`[FAIL] rule 13: skills/demo/SKILL-tw.md - no completed run of the chinese skill after its last commit names skills/demo/SKILL.md: run /chinese skills/demo/SKILL.md, or add "No chinese run: skills/demo/SKILL-tw.md - <cause>" to the commit message`。
 
@@ -128,10 +131,16 @@ WARN 不擋 commit，FAIL 擋下 commit。
   - commit message 裡的一行 `No twin change: <path of the twin> - <cause>` 讓那份英文檔通過。
     小的改動用這一行，例如檔尾多一個換行。
   - 只改了檔頭引用區的行的 twin，這條規則不檢查。
+  - 在 `config.yaml` 的 `archiveDirs` 的目錄裡的檔，這條規則不檢查。
+    Forge 在那裡給出它封存的 skill 的目錄，例如 `.github/dedi-arc`。
+    那裡的 skill 不會執行，它們的檔也不會再照新的規則改。
+    `archiveDirs` 的路徑從 workspace 的根目錄算起。
 - **結果**：英文檔沒有連同 twin 一起改時給 WARN，因為小的改動可能不必改 twin。
   `check_parity.py` 的結束碼是 1 時，twin 給 FAIL。
 - **對**：`rules/task-rules.md` 與 `rules/task-rules-tw.md` 在同一個 commit 裡改，`check_parity.py` 的結束碼是 0。
+- **對**：`.github/dedi-arc/skills/old/README-tw.md` 改了，`check_parity.py` 的結束碼是 1，而 `archiveDirs` 給出 `.github/dedi-arc`。
 - **錯**：`rules/task-rules.md` 改了，`rules/task-rules-tw.md` 沒改。
+- **錯**：`.github/dedi-arc/skills/old/README-tw.md` 改了，`check_parity.py` 的結束碼是 1，而 `archiveDirs` 沒有給出 `.github/dedi-arc`。
 - **訊息**：`[WARN] rule 15: skill-groups/common/rules/task-rules.md changed, and skill-groups/common/rules/task-rules-tw.md did not: put the change into the twin through the chinese skill, or add "No twin change: skill-groups/common/rules/task-rules-tw.md - <cause>" to the commit message`。
 
 ## The pre-commit Hook
@@ -245,9 +254,12 @@ WARN 不擋 commit，FAIL 擋下 commit。
   script 檢查每一份 Markdown 檔暫存的版本，`md-style.md` 的「Checks of check_md_style.py」一節給出它的規則。
 - **原因**：人或 agent 寫的檔可能一行有兩句，或有其他不合樣式的地方。
 - **例外**：`skill-groups/external/` 與 `skill-groups/archived/` 裡的檔不在這條規則內。
+  在 `config.yaml` 的 `archiveDirs` 的目錄裡的檔，也不在這條規則內。
+  hook 以 `--skip` 把這些目錄一一交給 `check_md_style.py`。
 - **結果**：`check_md_style.py` 給出的結果。
   FAIL 擋下 commit，WARN 不擋。
 - **對**：一份每一行一句的 Markdown 檔的 commit。
+- **對**：`.github/dedi-arc/skills/old/README.md` 一行有兩句的 commit，而 `archiveDirs` 給出 `.github/dedi-arc`。
 - **錯**：一份有一行兩句的 Markdown 檔的 commit。
 - **訊息**：`check_md_style.py` 給出的訊息，加上它的 rule doc 的名稱，例如 `[FAIL] md-style.md rule 1: a.md - reformat_md.py --mode clean changes the lines 3: ...`。
 
@@ -260,8 +272,14 @@ WARN 不擋 commit，FAIL 擋下 commit。
   規則 12 執行改到的 skill 的 test，這條規則執行不在 skill 裡的 script 的 test。
 - **例外**：沒有 test 的檔，例如 `depends_on.py`。
   這條規則執行的 test，不會再執行這條規則。
+  `test_hooks.py` 在同一個 HEAD、`hooks/` 與 `scripts/` 的檔都相同時已經給出 PASS，hook 就不再執行它。
+  `test_hooks.py` 每次給出 PASS，都把它的 key 寫進 git 目錄裡的 `test_hooks.pass` 檔。
+  key 是 HEAD，以及工作目錄裡 `hooks/` 與 `scripts/` 每個檔的內容。
 - **結果**：test 給出 FAIL 時是 FAIL。
-  test 檢查你改的檔，不是暫存的檔，`test_hooks.py` 約要執行 60 秒。
+  test 檢查你改的檔，不是暫存的檔，`test_hooks.py` 約要執行 4 分鐘。
+  所以在 commit 之前先執行 `test_hooks.py`：commit 時就不會再執行它。
 - **對**：一個改到 `scripts/save_step.py` 的 commit，而 `test_save_step.py` 給出 PASS。
+- **對**：`test_hooks.py` 以這個 `hooks.py` 給出 PASS 之後，一個改到 `hooks/hooks.py` 的 commit。
+  hook 寫出 `[SKIP] rule 16: test_hooks.py passed on this HEAD with these hooks/ and scripts/`。
 - **錯**：一個改到 `scripts/new_task.py` 的 commit，而 `test_new_task.py` 給出 FAIL。
 - **訊息**：`[FAIL] rule 16: skill-groups/common/scripts/test_new_task.py fails: [FAIL] rule 1 correct - correct the script or its test, and commit again`。

@@ -12,6 +12,7 @@ Make each change that "When the Skill Is Changed" names, and then do the checks 
 
 The paths in the diagrams are short: `write-note-new-files/` is `skill-groups/common/skills/write-note-new-files/`, and `common/` is `skill-groups/common/`.
 `wiki/` is `{llmWikiDir}/`, the Obsidian vault that `config.yaml` gives.
+`notes/` is `{noteDir}/`, the directory of the daily notes: the `noteDir` of `config.yaml`, or `wiki/write-note/` when `config.yaml` has no `noteDir`.
 
 # Overview
 
@@ -44,7 +45,7 @@ flowchart TB
     CONFIG[/"config.yaml"/]
     DATAJSON[/"Recently-added-files data: wiki/.obsidian/plugins/recently-added-files/data.json"/]
     VAULT[/"Wiki files: wiki/**/*.md"/]
-    DAILY[("Daily note: wiki/write-note/note-yyMMdd-day.md")]
+    DAILY[("Daily note: notes/note-yyMMdd-day.md")]
     INPUTS>"Data file path, date, time and Forge name"]
     NEWFILES>"New files that exist"]
 
@@ -99,12 +100,13 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **No step runs a script: Step 0, Step 1 and Step 2 do not**, because each step reads a short list or a Markdown note that a person also changes, and merges lines by their meaning, such as a wikilink and a Markdown link to the same file.
+Step 2 runs `common/scripts/obsidian_link.py` only to get the cross-vault link of a file, when the daily note is not in `wiki/`.
 Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: llmWikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, noteDir, skillGroups
   reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the path of the data file and the date, when it gives them
   checks  that wiki/.obsidian/plugins/recently-added-files/data.json, or the path of the prompt, exists
@@ -116,6 +118,7 @@ Step 1 - Read newFiles
 Step 2 - Write the "New Notes" Section
   reads   the daily note, when it is there: its header and its New Notes section
   reads   wiki/**/<basename>.md: how many files have the basename of each entry
+  runs    common/scripts/obsidian_link.py, when the daily note is not in wiki/: the cross-vault link of each entry
   writes  the daily note: its header and the New Notes section
 ```
 
@@ -135,6 +138,7 @@ write-note-new-files/SKILL.md
  │     which Step 2 writes
  ├─▶ the recently-added-files plugin of Obsidian: the shape of its data.json, which Step 1 reads
  ├─▶ common/rules/skill-writing.md: how the steps are written
+ ├─▶ common/scripts/obsidian_link.py: the cross-vault links, when noteDir is not in wiki/
  ├─▶ common/rules/run-data-rules.md: the Run Number and the run record of a run
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py

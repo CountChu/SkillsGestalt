@@ -13,7 +13,10 @@ The script writes no file, and it does not need a Run Number:
 current directory up, whose config.yaml has skillGroups.
 
 Each rule gives one line, [PASS], [WARN] or [FAIL], and the last line gives the verdict.
-Rule 2 gives the path of the referenced note, from the root of the LLM wiki, on its [PASS] line.
+The notes directory is the noteDir of config.yaml, from the root of the workspace; without noteDir, it is
+{llmWikiDir}/write-note. Rule 1 gives it on its [PASS] line.
+Rule 2 gives the path of the referenced note on its [PASS] line: from the root of the LLM wiki for a note
+in the wiki, and else the absolute path.
 Exit status: 0 no FAIL; 2 a FAIL, and the run stops.
 """
 import argparse
@@ -37,18 +40,39 @@ def workspace_root(explicit):
     return None
 
 
-def llm_wiki_dir(root):
-    """The value of llmWikiDir in config.yaml, as an absolute path, or None."""
+def config_path(root, key):
+    """The value of key in config.yaml, as an absolute path, or None."""
     try:
         text = (root / 'config.yaml').read_text(encoding='utf-8')
     except OSError:
         return None
-    m = re.search(r'^llmWikiDir:\s*(?:"([^"]*)"|\'([^\']*)\'|([^#\s][^#]*?))\s*(?:#.*)?$', text, re.M)
+    m = re.search(rf'^{key}:\s*(?:"([^"]*)"|\'([^\']*)\'|([^#\s][^#]*?))\s*(?:#.*)?$', text, re.M)
     value = next((g for g in (m.groups() if m else ()) if g), None)
     if not value:
         return None
     p = Path(value.replace('\\', '/') if os.sep == '/' else value).expanduser()
     return p if p.is_absolute() else root / p
+
+
+def llm_wiki_dir(root):
+    """The value of llmWikiDir in config.yaml, as an absolute path, or None."""
+    return config_path(root, 'llmWikiDir')
+
+
+def note_dir(root, wiki):
+    """The notes directory: noteDir of config.yaml, or else {llmWikiDir}/write-note; None without both."""
+    notes = config_path(root, 'noteDir')
+    if notes is not None:
+        return notes
+    return wiki / 'write-note' if wiki is not None else None
+
+
+def shown(path, wiki):
+    """The path of a referenced note: from the root of the wiki, or else the absolute path."""
+    try:
+        return path.relative_to(wiki).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def main() -> int:
@@ -60,6 +84,7 @@ def main() -> int:
     fails = warns = 0
     root = workspace_root(a.workspace)
     wiki = llm_wiki_dir(root) if root else None
+    notes_dir = note_dir(root, wiki) if root else None
     if wiki is None:
         print('[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: '
               'set llmWikiDir in config.local.yaml to that vault, and run gen_config.py')
@@ -69,23 +94,23 @@ def main() -> int:
               'correct llmWikiDir in config.local.yaml, and run gen_config.py')
         fails += 1
     else:
-        print(f'[PASS] rule 1: llmWikiDir is {wiki}')
+        print(f'[PASS] rule 1: llmWikiDir is {wiki}; the notes directory is {notes_dir}')
     if a.notes is None:
         print('[PASS] rule 2: the prompt has no notes: line')
     elif wiki is None or not wiki.is_dir():
         print(f'[FAIL] rule 2: {a.notes} - the LLM wiki is not there, so the referenced note cannot be found')
         fails += 1
     else:
-        first = wiki / 'write-note' / f'{a.notes}.md'
+        first = notes_dir / f'{a.notes}.md'
         found = [first] if first.is_file() else sorted(wiki.rglob(f'{a.notes}.md'))
         if len(found) == 1:
-            print(f'[PASS] rule 2: {a.notes} is {found[0].relative_to(wiki).as_posix()}')
+            print(f'[PASS] rule 2: {a.notes} is {shown(found[0], wiki)}')
         elif not found:
             print(f'[FAIL] rule 2: {a.notes} - no file {a.notes}.md is in the LLM wiki: '
                   'give the name of a note that is there')
             fails += 1
         else:
-            names = ', '.join(f.relative_to(wiki).as_posix() for f in found)
+            names = ', '.join(shown(f, wiki) for f in found)
             print(f'[FAIL] rule 2: {a.notes} - {len(found)} files have this name: {names}: '
                   'give the path of one of them')
             fails += 1

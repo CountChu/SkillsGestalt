@@ -4,11 +4,13 @@
   python check_md_style.py FILE...          the files as they are on disk
   python check_md_style.py --index          the staged Markdown files, as the index holds them
   python check_md_style.py --all            each Markdown file that git tracks
+  python check_md_style.py --index --skip DIR   and not the files in DIR; give --skip again for more directories
 
 It changes no file. Rule 1 runs reformat_md.py of the reformat-md skill, in clean mode, on a copy of the
 text, and a difference fails; the other rules find what the raw-mode transforms would change, and do not
 change it; rule 4 examines only a file that reads as a raw paste of an export. The files in
-skill-groups/external/ and skill-groups/archived/ are not examined. A file and its twin, X.md and X-tw.md,
+skill-groups/external/, in skill-groups/archived/ and in each --skip DIR are not examined: rule 14 of the
+hooks gives each directory of archiveDirs in config.yaml as a --skip. A file and its twin, X.md and X-tw.md,
 are also examined together for rule 7, when the two are there and the file has no frontmatter.
 
 Each rule gives one line for each problem, [FAIL] or [WARN], and a file with no problem gives none; the
@@ -113,6 +115,8 @@ def main(argv=None) -> int:
     ap.add_argument('files', nargs='*')
     ap.add_argument('--index', action='store_true', help='the staged Markdown files, as the index holds them')
     ap.add_argument('--all', action='store_true', help='each Markdown file that git tracks')
+    ap.add_argument('--skip', action='append', default=[], metavar='DIR',
+                    help='a directory, from the root of the repository, whose files are not examined')
     a = ap.parse_args(argv)
     if a.index:
         out = git('diff', '--cached', '--name-only', '--diff-filter=AM', '-z').stdout
@@ -123,7 +127,8 @@ def main(argv=None) -> int:
         read = lambda f: Path(f).read_text(encoding='utf-8')
         if not files:
             ap.error('give the files, --index or --all')
-    files = [f for f in files if not f.replace('\\', '/').startswith(SKIP)]
+    skip = SKIP + tuple(d.replace('\\', '/').strip('/') + '/' for d in a.skip if d.strip('/\\'))
+    files = [f for f in files if not f.replace('\\', '/').startswith(skip)]
     rep = Report()
     texts = {}
     for f in files:

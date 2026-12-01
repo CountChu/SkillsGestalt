@@ -10,6 +10,10 @@ beside it; a message names the rule by its number there.
   python check_change_tree.py --commit REV          the files and the message of a commit made
   python check_change_tree.py --files A B ...       those files, for a test; --message may join
 
+With no --files, the script reads each file of the workspace from the index, or from the commit of
+--commit, not from the working tree (rule 6). A file outside the workspace, such as the common skill
+group of a Forge, it reads from the disk.
+
   --root DIR      the workspace, default the git top level of the current directory
   --config FILE   its config.yaml, default <root>/config.yaml
 
@@ -67,11 +71,64 @@ class Finding:
         return f'[{self.level}] rule {self.rule}: {self.where} - {self.text}'
 
 
+class Source:
+    """Where the script reads the files of the workspace (rule 6): the working tree when rev is None,
+    the index when rev is '', else the commit rev. A file outside the workspace is always on the disk."""
+
+    def __init__(self, root: Path, rev=None):
+        self.root, self.rev, self.names, self.dirs = root, rev, None, set()
+        if rev == '':
+            self.names = set(git(root, 'ls-files', '-z').split('\0'))
+        elif rev is not None:
+            self.names = set(git(root, 'ls-tree', '-r', '--name-only', '-z', rev).split('\0'))
+        if self.names is not None:
+            self.names.discard('')
+            for n in self.names:
+                self.dirs.update(str(d) for d in PurePosixPath(n).parents)
+
+    def rel(self, full: Path):
+        """The path from the workspace root, or None when the path is outside it."""
+        try:
+            return full.resolve().relative_to(self.root.resolve()).as_posix()
+        except ValueError:
+            return None
+
+    def exists(self, full: Path) -> bool:
+        rel = self.rel(full)
+        if self.names is None or rel is None:
+            return full.exists()
+        return rel in self.names or rel in self.dirs
+
+    def is_file(self, full: Path) -> bool:
+        rel = self.rel(full)
+        if self.names is None or rel is None:
+            return full.is_file()
+        return rel in self.names
+
+    def subdirs(self, full: Path):
+        """The directories in a directory, sorted."""
+        rel = self.rel(full)
+        if self.names is None or rel is None:
+            return sorted(p for p in full.iterdir() if p.is_dir()) if full.is_dir() else []
+        lead = '' if rel == '.' else rel + '/'
+        return sorted(full / d[len(lead):] for d in self.dirs
+                      if d.startswith(lead) and d != rel and d != '.' and '/' not in d[len(lead):])
+
+    def read(self, full: Path) -> str:
+        rel = self.rel(full)
+        if self.names is None or rel is None:
+            return full.read_text(encoding='utf-8')
+        r = subprocess.run(['git', '-C', str(self.root), 'show', f'{self.rev}:{rel}'], capture_output=True)
+        if r.returncode:
+            raise Fault(f'git show {self.rev}:{rel}: {r.stderr.decode("utf-8", "replace").strip()}')
+        return r.stdout.decode('utf-8')
+
+
 class Resolver:
     """Turns a path of a change tree into a path of the workspace (rule 3)."""
 
-    def __init__(self, root: Path, config: dict):
-        self.root = root
+    def __init__(self, root: Path, config: dict, source: Source):
+        self.root, self.source = root, source
         groups = config.get('skillGroups') or {}
         self.groups = [(name, (root / p).resolve()) for name, p in groups.items()]
         common = dict(self.groups).get('common')
@@ -81,11 +138,8 @@ class Resolver:
         self.gestalt = common.parent.parent
         self.skills = {}
         for _, g in self.groups:
-            d = g / 'skills'
-            if d.is_dir():
-                for s in sorted(d.iterdir()):
-                    if s.is_dir():
-                        self.skills.setdefault(s.name, s)
+            for s in source.subdirs(g / 'skills'):
+                self.skills.setdefault(s.name, s)
 
     def resolve(self, written: str) -> Target:
         text = written
@@ -110,21 +164,19 @@ class Resolver:
 
     def exists(self, t: Target) -> bool:
         p = self.root / t.path if t.in_repo else Path(str(t.path))
-        return p.exists()
+        return self.source.exists(p)
 
 
 def readmes(resolver: Resolver):
-    """Each README.md of a skill of skillGroups (rule 4), as (name shown, path)."""
+    """Each README.md of a skill of skillGroups (rule 4), as (name shown, path, the skill directory from
+    the workspace root, or None when it is outside the workspace)."""
     seen = set()
     for _, g in resolver.groups:
-        d = g / 'skills'
-        if not d.is_dir():
-            continue
-        for s in sorted(d.iterdir()):
+        for s in resolver.source.subdirs(g / 'skills'):
             r = s / 'README.md'
-            if r.is_file() and s.name not in seen:
+            if resolver.source.is_file(r) and s.name not in seen:
                 seen.add(s.name)
-                yield f'{s.name}/README.md', r
+                yield f'{s.name}/README.md', r, resolver.source.rel(s)
 
 
 def tree_lines(text: str):
@@ -165,8 +217,9 @@ def split_files(spec: str):
     return files
 
 
-def parse_tree(readme: str, lines, resolver: Resolver, findings: list):
-    """The ⇄ lines of one tree, each with the Targets of its root (rule 1 to rule 3)."""
+def parse_tree(readme: str, lines, resolver: Resolver, findings: list, scoped=True, commit_files=frozenset()):
+    """The ⇄ lines of one tree, each with the Targets of its root (rule 1 to rule 3). A tree that is not
+    scoped (rule 6) gives a FAIL only for a file that the commit removes."""
     pairs = []
     stack = []            # (column, Targets or None): the open lines above, root at column -1
     for no, line in lines:
@@ -179,7 +232,7 @@ def parse_tree(readme: str, lines, resolver: Resolver, findings: list):
                 t = resolver.resolve(head)
                 if resolver.exists(t):
                     root = [t]
-                else:
+                elif scoped or changed(t, commit_files):
                     findings.append(Finding('FAIL', 3, f'{readme} L{no}',
                                             f'{t.written} is not in the repository: write its new path, or remove the line'))
             stack = [(-1, root)]
@@ -197,8 +250,9 @@ def parse_tree(readme: str, lines, resolver: Resolver, findings: list):
         files = split_files(m.group('rest'))
         if files is None:
             name = m.group('rest').split(': ', 1)[0]
-            findings.append(Finding('FAIL', 2, f'{readme} L{no}',
-                                    f'"{name}" is not a path: write the path, or make the line a note with no arrow'))
+            if scoped:
+                findings.append(Finding('FAIL', 2, f'{readme} L{no}',
+                                        f'"{name}" is not a path: write the path, or make the line a note with no arrow'))
             stack.append((col, None))
             continue
         targets = []
@@ -206,7 +260,7 @@ def parse_tree(readme: str, lines, resolver: Resolver, findings: list):
             t = resolver.resolve(f)
             if resolver.exists(t):
                 targets.append(t)
-            else:
+            elif scoped or changed(t, commit_files):
                 findings.append(Finding('FAIL', 3, f'{readme} L{no}',
                                         f'{t.written} is not in the repository: write its new path, or remove the line'))
         stack.append((col, targets or None))
@@ -242,15 +296,22 @@ def no_change_lines(message: str):
     return out
 
 
-def run(root: Path, config: dict, files: set, message: str):
-    resolver = Resolver(root, config)
+def in_scope(readme: Path, skill, files: set, source: Source) -> bool:
+    """True when the commit changes the README.md or a file of its skill (rule 6)."""
+    rel = source.rel(readme)
+    return skill is not None and (rel in files or any(f.startswith(skill + '/') for f in files))
+
+
+def run(root: Path, config: dict, files: set, message: str, rev=None):
+    source = Source(root, rev)
+    resolver = Resolver(root, config, source)
     findings, pairs, trees = [], [], 0
-    for name, path in readmes(resolver):
-        lines = tree_lines(path.read_text(encoding='utf-8'))
+    for name, path, skill in readmes(resolver):
+        lines = tree_lines(source.read(path))
         if lines is None:
             continue
         trees += 1
-        pairs += parse_tree(name, lines, resolver, findings)
+        pairs += parse_tree(name, lines, resolver, findings, in_scope(path, skill, files, source), files)
 
     missed = []           # (Pair, parent changed, Target) of rule 1
     for p in pairs:
@@ -295,6 +356,7 @@ def main(argv=None):
         root = (a.root or Path(git(Path.cwd(), 'rev-parse', '--show-toplevel').strip())).resolve()
         config = yaml.safe_load((a.config or root / 'config.yaml').read_text(encoding='utf-8')) or {}
         message = a.message.read_text(encoding='utf-8') if a.message else ''
+        rev = None if a.files else a.commit or ''
         if a.commit:
             files = set(git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', '-z', a.commit).split('\0'))
             if not a.message:
@@ -305,7 +367,7 @@ def main(argv=None):
         else:
             files = set(git(root, 'diff', '--cached', '--name-only', '-z').split('\0'))
         files.discard('')
-        trees, findings = run(root, config, files, message)
+        trees, findings = run(root, config, files, message, rev)
     except (Fault, OSError, yaml.YAMLError) as e:
         print(f'check_change_tree.py: {e}', file=sys.stderr)
         return 2

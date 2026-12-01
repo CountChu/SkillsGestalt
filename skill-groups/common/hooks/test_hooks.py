@@ -18,6 +18,8 @@ Run it after a change to hooks.py, the hook files, commit_own.py, hooks.md or co
   python3 test_hooks.py
 
 Every case prints one line, [PASS] or [FAIL], each failure followed by the first lines that git gave.
+When every case passes, the test writes its key, HEAD and the files of hooks/ and scripts/, into test_hooks.pass in
+the git directory; rule 16 then does not run it again at a commit with the same key.
 It needs git on the PATH and the .venv of the workspace, and it writes only into the temporary
 directory that it makes. When the common skill group is not in this workspace, as in a Forge, the
 hooks are not this workspace's: the test prints [SKIP] and does nothing.
@@ -36,6 +38,11 @@ COMMON = (ROOT / CONFIG['skillGroups']['common']).resolve()
 if COMMON / 'hooks' != HOOKS or not COMMON.is_relative_to(ROOT.resolve()):
     print(f'[SKIP] the common skill group is not in {ROOT}: its own workspace tests these hooks')
     sys.exit(0)
+sys.path.insert(0, str(HOOKS))
+import hooks as HOOKS_PY  # noqa: E402
+# The key of this test, taken before it starts: when every case passes, it goes into the pass file, and rule 16
+# then does not run the test again at a commit with the same HEAD and the same hooks/ and scripts/ (Task 191).
+KEY = HOOKS_PY.hooks_test_key(ROOT)
 WB = CONFIG['workBranch']
 REL = COMMON.relative_to(ROOT.resolve()).as_posix()
 BS = chr(92)
@@ -274,6 +281,14 @@ case('hooks 6 incorrect', False, [f'[FAIL] rule 6: AGENTS.md is stale: do "pytho
      lambda: (staged(AT, '\nOne more line.\n'), commit(SUBJECT, FORGE))[-1])
 case('hooks 6: a new skill alone does not operate it', True, [],
      lambda: (write(S, SKILL), write(SR, '# zz-example\n'), git('add', S, SR), commit(SUBJECT, FORGE))[-1])
+WIP = f'{REL}/skills/zz-wip'
+WIP_README = '# zz-wip\n\n# When the Skill Is Changed\n\n```text\nzz-wip/SKILL.md\n└─⇄ zz-wip/README-tw.md\n```\n'
+case('hooks 4 exception: a README of a different skill that is not staged, and not complete', True, [],
+     lambda: (write(f'{WIP}/SKILL.md', SKILL), write(f'{WIP}/README.md', WIP_README), staged(T), commit(SUBJECT))[-1])
+case('hooks 4 incorrect: a staged README gives a file that is not staged', False,
+     [f'[FAIL] check_change_tree.md rule 3: zz-wip/README.md L7 - zz-wip/README-tw.md is not in the repository: write its new path, or remove the line'],
+     lambda: (write(f'{WIP}/SKILL.md', SKILL), write(f'{WIP}/README.md', WIP_README), write(f'{WIP}/README-tw.md', WIP_README),
+              git('add', f'{WIP}/SKILL.md', f'{WIP}/README.md'), commit(SUBJECT, FORGE))[-1])
 P7 = f'{REL}/scripts/zz_bom.py'
 case('hooks 7 correct', True, [], lambda: (write(P7, "BOM = '" + BS + "ufeff'\n"), git('add', P7), commit(SUBJECT, FORGE))[-1])
 case('hooks 7 incorrect', False, [f'[FAIL] rule 7: {P7} L1 col 8 - U+FEFF ZERO WIDTH NO-BREAK SPACE: write {BS}ufeff, or remove it'],
@@ -448,6 +463,45 @@ def empty_group():
 
 case('hooks 12: a skill group with no value does not stop the hook', True, [], empty_group)
 
+# ---- rules 13, 14 and 15: the archiveDirs of config.yaml
+ARC = 'zz-arc/skills/old'
+ARC_EN = '# Old\n\nOne sentence.\nTwo sentences.\n'
+ARC_TW = '# 舊\n\n一句。\n兩句。\n'   # a translated heading: check_parity.py fails it, as an old archived twin, and md-style.md does not
+
+
+def arc_base():
+    """A commit with no hooks adds an archived English file and a twin that check_parity.py fails."""
+    write(f'{ARC}/README.md', ARC_EN); write(f'{ARC}/README-tw.md', ARC_TW)
+    git('add', 'zz-arc'); commit(f'{SUBJECT} - the archive', verify=False)
+
+
+def arc_commit(archives, more='\nOne more. And more.\n'):
+    """Change the archived file and its twin, by default with two sentences on a line, and commit them with
+    archiveDirs set in config.yaml for this commit only."""
+    cfg = C / 'config.yaml'
+    old = cfg.read_bytes()
+    if archives:
+        data = yaml.safe_load(old.decode('utf-8')) or {}
+        data['archiveDirs'] = archives
+        cfg.write_text(yaml.safe_dump(data, allow_unicode=True), encoding='utf-8', newline='\n')
+    try:
+        append(f'{ARC}/README.md', more); append(f'{ARC}/README-tw.md', '\n再一句。\n')
+        git('add', 'zz-arc')
+        return commit(SUBJECT)
+    finally:
+        cfg.write_bytes(old)
+
+
+case('hooks 13, 14, 15 exception: the files in a directory of archiveDirs', True, [],
+     lambda: arc_commit(['zz-arc']), before=arc_base)
+case('hooks 14 incorrect: an archived file when archiveDirs does not give its directory', False,
+     [f'[FAIL] md-style.md rule 1: {ARC}/README.md - reformat_md.py --mode clean changes the lines'],
+     lambda: arc_commit(['zz-other']), before=arc_base)
+case('hooks 13, 15 incorrect: an archived twin when archiveDirs does not give its directory', False,
+     [f'[FAIL] rule 13: {ARC}/README-tw.md - no completed run of the chinese skill',
+      f'[FAIL] rule 15: {ARC}/README-tw.md - check_parity.py gives exit 1'],
+     lambda: arc_commit(None, '\nOne more.\n'), before=arc_base)
+
 # ---- rule 16: a changed script of common runs its test
 NT = f'{REL}/scripts/new_task.py'
 
@@ -465,6 +519,22 @@ case('hooks 16 correct: a change of new_task.py runs test_new_task.py, which pas
      lambda: commit16('# a comment of the test\n'))
 case('hooks 16 incorrect: test_new_task.py fails', False, ['[FAIL] rule 16: ', 'scripts/test_new_task.py fails'],
      lambda: commit16('raise SystemExit(3)\n'))
+
+
+def commit16_passed():
+    """Change the pre-commit file of the clone, write the key of the clone into its pass file, as a test_hooks.py
+    that passed does, and commit with the guard of rule 16 taken away: rule 16 then does not run test_hooks.py."""
+    pc = f'{REL}/hooks/pre-commit'
+    append(pc, '# a comment of the test\n'); git('add', pc)
+    sh(PY, '-c', f'import sys; sys.path.insert(0, r"{C / REL / "hooks"}"); import hooks; from pathlib import Path; '
+                 'r = Path.cwd(); hooks.pass_path(r).write_text(hooks.hooks_test_key(r))', check=True)
+    env = {k: v for k, v in os.environ.items() if k != 'HOOKS_RULE16_TEST'}
+    return subprocess.run(['git', 'commit', '-q', '-m', SUBJECT, '-m', FORGE], cwd=C, capture_output=True, text=True,
+                          encoding='utf-8', env=env)
+
+
+case('hooks 16 correct: test_hooks.py passed on this HEAD and these files, so it does not run again', True,
+     ['[SKIP] rule 16: test_hooks.py passed on this HEAD with these hooks/ and scripts/'], commit16_passed)
 
 # ---- commit_own.md
 CO = [PY, f'{REL}/scripts/commit_own.py']
@@ -563,4 +633,6 @@ for name, ok, out in rows:
         bad += 1
         print('\n'.join('     ' + l for l in out.strip().split('\n')[:6]))
 print(f'{len(rows) - bad} of {len(rows)} cases passed')
+if not bad:
+    HOOKS_PY.pass_path(ROOT).write_text(KEY + '\n', encoding='utf-8')
 sys.exit(1 if bad else 0)

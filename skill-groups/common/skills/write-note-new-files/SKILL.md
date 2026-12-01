@@ -3,8 +3,8 @@ name: write-note-new-files
 description: >-
   Reads the newFiles list from the Obsidian recently-added-files plugin's data.json
   and writes a fixed "New Notes" section in today's daily note
-  ({llmWikiDir}/write-note/note-yyMMdd-<day>.md, where llmWikiDir comes from the workspace
-  config.yaml) — merging into the "New Notes" section of this workspace when present, otherwise
+  ({noteDir}/note-yyMMdd-<day>.md, where noteDir comes from the workspace config.yaml and
+  is {llmWikiDir}/write-note by default) — merging into the "New Notes" section of this workspace when present, otherwise
   appending it — with a `Note:` Obsidian wikilink (`[[<basename>]]`, falling back to a
   `[<name>](<relative-path>)` Markdown link when the basename is ambiguous) to each
   newly added wiki Markdown file.
@@ -20,6 +20,9 @@ description: >-
 - **Daily note** — the note of one day that the write-note skill writes, and that this skill makes when it is not there.
 - **Recently-added-files data** — the `data.json` of the recently-added-files plugin of Obsidian, which lists the files that were added to the wiki vault.
 - **New Notes section** — the section `## <N>. New Notes` of the **Daily note**, with one `Note:` line for each new file.
+- **Cross-vault link** — the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "<path>" --md --text <name>` prints for a file: an `obsidian://` link that opens the file in its vault.
+  When the **Daily note** is not in `{llmWikiDir}\`, each link from it to a wiki file is a cross-vault link, because a wikilink and a path from the root of a vault do not go from one Obsidian vault to a different vault.
+  Show each warning that the script writes.
 
 # CONFIGURATION
 
@@ -27,7 +30,7 @@ description: >-
 
 - **Run record** — `database\skill-runs\write-note-new-files\{yymmdd}.{N}.yaml`.
 - **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
-- **Daily note** — `{llmWikiDir}\write-note\note-{yyMMdd}-{day}.md`.
+- **Daily note** — `{noteDir}\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
 
@@ -77,12 +80,14 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
-  - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads or writes lives under `{llmWikiDir}\`.
+  - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads lives under `{llmWikiDir}\`.
+  - **`noteDir`** (optional): the directory of the daily notes, from the root of the workspace, for example `notes/daily`.
+    When `config.yaml` has no `noteDir`, it is `{llmWikiDir}\write-note`.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\write-note-new-files\`.
   - **Forge name**: the name of the root directory of the workspace, for example `InvestForge`.
     Each section that this skill writes starts with the line `Forge: <Forge name>`, because other workspaces write into the same files.
-  - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
+  - Replace each `{python}`, `{llmWikiDir}`, `{noteDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
   - If `llmWikiDir` is not in `config.yaml`, stop, and write nothing.
@@ -121,7 +126,7 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
   Preserve the `newFiles` order.
 
 - **Exclude the target daily note itself.**
-  The plugin records the daily note as a newly added file as soon as this skill creates it, so `newFiles` often contains `write-note/note-<yyMMdd>-<day>.md`.
+  When the daily note is in `{llmWikiDir}\`, the plugin records it as a newly added file as soon as this skill creates it, so `newFiles` often contains its path from `{llmWikiDir}\`, by default `write-note/note-<yyMMdd>-<day>.md`.
   Drop that entry — linking a note to itself is never useful.
   Say so when skipping it.
 
@@ -132,7 +137,7 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
 
 ## Step 2 - Write the "New Notes" Section
 
-- Target file: `{llmWikiDir}\write-note\note-<yyMMdd>-<day>.md`.
+- Target file: `{noteDir}\note-<yyMMdd>-<day>.md`.
   - If it does **not** exist, create it with the write-note header (`# note-<yyMMdd>-<day>`, then `- **Skill**: write-note`, `- **Date**: <yyyy-MM-dd>`, `- **Created**: <now>`, `- **Updated**: <now>`).
   - If it **exists**, preserve the original `Created` value and set `Updated` to the current date-time.
 
@@ -148,7 +153,8 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
     - **Exactly one match** → the wikilink is workable → write `Note: [[<basename>]]`.
     - **Zero or two-or-more matches** (Obsidian cannot disambiguate a duplicated basename) → **not workable** → fall back to the **vault-root-relative Markdown link** `Note: [<basename>](<relative-path>)`, where `<relative-path>` is the entry's vault-relative `path` prefixed with `/` (e.g. `/triage-pipeline-run/build_2797162_triage.md`).
       Use forward slashes `/` and URL-encode spaces (` ` → `%20`).
-  - **Do not duplicate** a `Note:` line already present in the `New Notes` section — treat the wikilink `[[<basename>]]` and the Markdown link `[<basename>](<relative-path>)` for the same file as the **same** entry (do not add one form when the other is already present), and treat a legacy `Notes:` line as the same entry as a `Note:` line.
+  - **When the daily note is not in `{llmWikiDir}\`**, neither form is workable: write `Note: ` and the **Cross-vault link** of `{llmWikiDir}\<path>`, with `<basename>` as its text.
+  - **Do not duplicate** a `Note:` line already present in the `New Notes` section — treat the wikilink `[[<basename>]]`, the Markdown link `[<basename>](<relative-path>)` and the **Cross-vault link** for the same file as the **same** entry (do not add one form when the other is already present), and treat a legacy `Notes:` line as the same entry as a `Note:` line.
 
 - Save the file.
 
