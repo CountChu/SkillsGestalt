@@ -27,6 +27,10 @@ const APP_CONFIG = path.join(HERE, 'app.config.json');
 const KERNEL = path.join(HERE, 'scripts', 'registry.py');
 const PUBLIC_DIR = path.join(HERE, 'public');
 const BODY_LIMIT = 1024 * 1024;
+// A body larger than this is not read to its end: the connection closes after the answer 413.
+const DRAIN_LIMIT = 16 * BODY_LIMIT;
+// The addresses of this computer. Only they can use the registration API.
+const LOCAL = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const FORGE_PATH = /^\/api\/forges\/([A-Za-z0-9][A-Za-z0-9_.-]{0,63})$/;
 
 // ------------------------------------------------------------------------------- config ---
@@ -355,18 +359,44 @@ class Docks {
 
 // --------------------------------------------------------------------------- control API ---
 
+/** The body as text, or an error with status 413 when it is larger than 1 MB.
+ *  A larger body is read to its end and discarded, so that the client gets the answer 413
+ *  before the connection closes: a connection closed while the client still sends gives it
+ *  no answer at all. A body larger than DRAIN_LIMIT, or a Content-Length larger than it,
+ *  is not read; the answer 413 then closes the connection at once. */
 function readBody(req) {
+  const tooLarge = (drained) => Object.assign(new Error('the body is larger than 1 MB'),
+                                              { status: 413, drained });
   return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > DRAIN_LIMIT) { reject(tooLarge(false)); return; }
     let size = 0;
+    let over = false;
     const parts = [];
     req.on('data', (b) => {
       size += b.length;
-      if (size > BODY_LIMIT) { reject(Object.assign(new Error('the body is larger than 1 MB'), { status: 413 })); req.destroy(); return; }
+      if (size > DRAIN_LIMIT) { req.pause(); reject(tooLarge(false)); return; }
+      if (size > BODY_LIMIT) { over = true; parts.length = 0; return; }
       parts.push(b);
     });
-    req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
+    req.on('end', () => (over ? reject(tooLarge(true)) : resolve(Buffer.concat(parts).toString('utf8'))));
     req.on('error', reject);
   });
+}
+
+/** Answer 413, and close the connection after the answer. */
+function sendTooLarge(res, err) {
+  const body = `${JSON.stringify({ ok: false, problems: [err.message] }, null, 2)}\n`;
+  res.writeHead(413, { 'content-type': 'application/json; charset=utf-8',
+                       'content-length': Buffer.byteLength(body), 'cache-control': 'no-store',
+                       connection: 'close' });
+  res.end(body);
+}
+
+/** The registration API loads code, and a different computer can reach AppDock when --host
+ *  binds it to a different address. So the API takes a connection only from this computer. */
+function fromThisComputer(req) {
+  return LOCAL.has(String(req.socket && req.socket.remoteAddress));
 }
 
 /** A web page in a browser can send a request to this port. A registration loads code, so it
@@ -441,8 +471,15 @@ async function createApp(options = {}) {
                                     python: python, assembledAt: app.assembledAt,
                                     forges: Object.keys(registry.forges).sort(), docks: docks.view() });
       }
+      if (p === '/api/forges' || p.startsWith('/api/forges/')) {
+        if (!fromThisComputer(req)) {
+          return sendJson(res, 403, { ok: false, problems: ['the registration API takes requests only from this computer'] });
+        }
+      }
       if (p === '/api/forges') {
         if (req.method !== 'GET') return sendJson(res, 405, { ok: false, problems: ['use GET'] });
+        const refused = refuseForeign(req, port);
+        if (refused) return sendJson(res, 403, { ok: false, problems: [refused] });
         return sendJson(res, 200, { ok: true, forges: registry.forges, docks: docks.view() });
       }
       const m = FORGE_PATH.exec(p);
@@ -453,7 +490,10 @@ async function createApp(options = {}) {
         if (req.method === 'POST') {
           let payload;
           try { payload = JSON.parse(await readBody(req)); }
-          catch (err) { return sendJson(res, err.status || 400, { ok: false, problems: [`the body is not JSON: ${err.message}`] }); }
+          catch (err) {
+            if (err.status === 413) return sendTooLarge(res, err);
+            return sendJson(res, 400, { ok: false, problems: [`the body is not JSON: ${err.message}`] });
+          }
           const ans = await serial(() => change({ action: 'register', forge, payload }));
           if (!ans.ok) return sendJson(res, ans.status || 400, { ok: false, forge, ...ans });
           return sendJson(res, 200, { ok: true, forge, docks: summary(forge) });

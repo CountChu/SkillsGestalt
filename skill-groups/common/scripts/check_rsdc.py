@@ -2,8 +2,7 @@
 """The RSDC Checker: what a program can check in an RSDC written for a skill's system, or for an app.
 
 It is shared, in {skillGroups.common}/scripts: gen-rsdc-skill runs it four times, gen-rsdc-app and
-imp-app run it on the design pair of an app, imp-home on its Home-RSDC pair, and check-rsdc on an RSDC
-already written. Every check has a number, rules 1 to 42, and check_rsdc.md beside this file gives each
+imp-app run it on the design pair of an app, and check-rsdc on an RSDC already written. Every check has a number, rules 1 to 43, and check_rsdc.md beside this file gives each
 rule with its cause, its exceptions and its examples; test_check_rsdc.py runs those examples. The
 arguments choose what one run checks:
 
@@ -11,8 +10,8 @@ arguments choose what one run checks:
       Rules 4 and 5: the RSDC template and its twin record the version and the content of the standard.
   --rsdc X-RSDC.md [--skill-name NAME] [--c4 workspace.dsl] [--work-dir DIR]
       The English RSDC alone: rule 6 for its encoding and fences, rules 18 to 30 for its text, rules 31
-      to 36 for its Dataflow, and rules 37 to 42 for its C4 model, c4/workspace.dsl beside it or the one
-      --c4 names; rule 14 with --skill-name. The exports of the model and the full output of the STE
+      to 36 for its Dataflow, rules 37 to 42 for its C4 model, c4/workspace.dsl beside it or the one
+      --c4 names, and rule 43 for the stages that each line of the CLI or the HTTP API runs; rule 14 with --skill-name. The exports of the model and the full output of the STE
       check go into the Working Dir that --work-dir names, which keeps them; without it, into
       temp/check_rsdc-<pid>/ under the workspace root, which the run removes.
   --rsdc X-RSDC.md --tw X-RSDC-tw.md [--keep tw-keep-english.md]
@@ -588,6 +587,7 @@ def check_rsdc(doc: Doc, rep: Report, skill_name: str | None, template: Path, c4
     check_c4(doc, rep, sections, c4 or doc.path.parent / 'c4' / 'workspace.dsl')
     check_goals(doc, rep, sections)
     check_tables(doc, rep, sections, stages)
+    check_runs(doc, rep, sections, stages)
 
     if skill_name:
         hits = [f'line {i + 1}: {l.strip()[:100]}' for i, l in enumerate(lines)
@@ -1270,6 +1270,58 @@ def check_goals(doc: Doc, rep: Report, sections: dict) -> None:
               [f'goal with no row: {g}' for g in goals if g not in rows] +
               [f'row with no goal: {r}' for r in rows if r not in goals],
               fix='give each goal of 1.4 one row, with the name that 1.4 gives it')
+
+
+# an app's 2.9 gives "— runs X", a skill's "— it calculates the results of X", and a list too long for one
+# sentence goes on the next line as "These stages are X"
+RUNS_RE = re.compile(r'(?:—\s*(?:runs|it calculates the results of)|^\s*These stages are)\s+(.+?)\.?\s*$')
+
+
+def unknown_stages(text: str, stages: list[str]) -> list[str]:
+    """The names in `text`, the X of "runs X", that are not stages: X is "no stage", or stages joined by commas,
+    "and" or "or", each perhaps in quotes and perhaps followed by a condition; a part that opens with a small letter,
+    such as "when ..." or "with `refresh=1`", is a condition."""
+    text = text.replace('"', '').strip()
+    if text.lower() == 'no stage':
+        return []
+    names = sorted(map(str.lower, stages), key=len, reverse=True)
+    bad = []
+    for part in text.split(','):
+        part = re.sub(r'^\s*(?:and|or)\s+', '', part.strip())
+        while part:
+            if not part[0].isupper():
+                break  # a condition
+            hit = next((n for n in names if part.lower().startswith(n)
+                        and not re.match(r'[\w-]', part[len(n):len(n) + 1])), None)
+            if hit is None:
+                bad.append(re.split(r'\s+(?:and|or|when|if|with)\s+', part)[0])
+                break
+            part = part[len(hit):].strip()
+            m = re.match(r'(?:and|or)\s+', part)
+            if not m:
+                break  # the end, or a condition after the stage
+            part = part[m.end():]
+    return bad
+
+
+def check_runs(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> None:
+    """Each "— runs X", "— it calculates the results of X" or "These stages are X" line of the section CLI or
+    HTTP API of chapter 2, else of 2.9, names stages that the Dataflow lists, or "no stage"."""
+    # the interface section: by its title, CLI for a skill and HTTP API for an app, wherever chapter 2 puts it;
+    # an RSDC whose template gave neither title, at 2.9
+    sec = next(((i, s) for (c, n), (i, s) in sections.items() if c == 2 and s in ('CLI', 'HTTP API')),
+               sections.get((2, 9)))
+    if sec is None or not stages:
+        return
+    found = []
+    for i in doc.span(sec[0], upto(SECTION_LEVEL)):
+        if doc.fence[i]:
+            continue
+        m = RUNS_RE.search(doc.lines[i])
+        if m:
+            found += [f'line {i + 1}: {name}' for name in unknown_stages(m.group(1), [strip_bold(s) for s in stages])]
+    rep.check(not found, 'rule 43: each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage"', found,
+              fix='give the name of the stage as the Dataflow lists it, or correct the Dataflow')
 
 
 def check_tables(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> None:

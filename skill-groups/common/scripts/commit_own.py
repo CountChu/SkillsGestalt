@@ -21,6 +21,8 @@ config.yaml, or when a replacement is not found once. It records HEAD, stages th
 git commit, so the git hooks of hooks/hooks.md run; when HEAD moved meanwhile, when the index holds a path of a
 different session, or the commit fails, it takes
 its paths out of the index again and stops, so the index is empty after each failure.
+In a repository with no commit yet, each path is new: it takes only --file, and it stops when a HEAD comes
+before its commit.
 Exit 0 committed (or --dry-run), 1 the commit failed or a check stopped it, 2 the arguments are wrong.
 """
 import argparse
@@ -56,6 +58,11 @@ def head_blob(root, path):
         return None, None
     mode = line.split()[0]
     return git(root, 'cat-file', 'blob', f'HEAD:{path}').stdout, mode
+
+
+def head_commit(root):
+    """The commit of HEAD, or None in a repository with no commit yet."""
+    return git(root, 'rev-parse', '--verify', '--quiet', 'HEAD', ok=True).stdout.decode().strip() or None
 
 
 def work_branch(root):
@@ -140,8 +147,11 @@ def main(argv=None):
         if work and branch != work:
             raise Stop(2, f'the branch is {branch or "not a branch"}, not {work}: do "git switch {work}"')
 
+        head = head_commit(root)
+        if head is None and edits:
+            raise Stop(3, f'{", ".join(sorted(edits))}: the repository has no commit yet, thus each path is new: '
+                       'give it with --file, not with --edits')
         entries = plan(root, a.files, edits)
-        head = git(root, 'rev-parse', 'HEAD').stdout.decode().strip()
         paths = [p for p, _, _ in entries]
         try:
             for path, data, mode in entries:
@@ -155,7 +165,7 @@ def main(argv=None):
                 unstage(root, paths)
                 print('commit_own.py: --dry-run, nothing committed, the index is empty again')
                 return 0
-            if git(root, 'rev-parse', 'HEAD').stdout.decode().strip() != head:
+            if head_commit(root) != head:
                 raise Stop(5, 'HEAD moved while the blobs were staged: try again')
             now = [s for s in git(root, 'diff', '--cached', '--name-only', '-z').stdout.decode().split('\0') if s]
             others = [s for s in now if s not in paths]

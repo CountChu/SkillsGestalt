@@ -16,7 +16,7 @@
 它不寫檔，也不需要 Run Number：
 
 ```
-python lint_skill.py imp-home check-md-deps
+python lint_skill.py imp-app check-md-deps
 python lint_skill.py --all
 ```
 
@@ -36,7 +36,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **原因**：script 讀那個 skill 的 `SKILL.md`。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`python lint_skill.py imp-home`。
+- **對**：`python lint_skill.py imp-app`。
 - **錯**：`python lint_skill.py imp-hom`。
 - **訊息**：`[FAIL] rule 1: imp-hom - no skill group of skillGroups has this skill: give the name of a skill, or the path of its directory`。
 

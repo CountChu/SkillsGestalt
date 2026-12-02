@@ -1,0 +1,23 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: AppDock - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 5 ["AppDock"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 10 ["Python scripts"]
+        style 10 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        11("<div style='font-weight: bold'>Registry kernel</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Checks the shape of a<br />registration, finds the<br />conflicts and gives the plan<br />of the docks.</div>")
+        style 11 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      7("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />control port and each dock<br />port, and mounts the apps.</div>")
+      style 7 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    7-. "<div>Sends a register, remove or<br />plan request and gets the<br />answer</div><div style='font-size: 70%'>[Process, JSON on stdin and stdout]</div>" .->11
+
+  end

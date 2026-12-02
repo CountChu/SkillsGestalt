@@ -11,7 +11,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-01 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-02 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-01 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
@@ -36,6 +36,15 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-02
+
+- 在 `m1` 做：使用者要發佈，先做本 chore，拿進 `countdell` 發佈的 `96332b9`（SkillsGestalt 2026-12-01），變動 3 個檔，是 [[Task 196]] 在 Windows 驗證 LF 與執行紀錄；`incoming` 的掃描是 `nothing found`。
+  第 1 步時 [[Task 205]] 的 session 還有沒 commit 的改動，等它 commit 之後才做；這次沒有用 `--autostash`。
+  經使用者同意，舊的 `m1`（`39d98312`）存成 tag `archive/m1-261202-pull`；本機 `main` 從 `0b35f9f` 移到 `96332b9`；`m1` 的 26 個 commit rebase 上去。
+- 衝突：`dashboard/chore-summary.md` 的 publish-gestalt 2026-12-01 兩邊各加了一筆，兩筆都留，`m1` 的在 `countdell` 的上面，因為它較晚。
+  `dashboard/task-summary.md` 在改了摘要表的 commit 都和 Task 196 的列衝突：兩邊的列都留，Task 196 用新快照的 ✅；表 2.4 的 Task 196 與 Task 205 照表 3 的順序對調。
+  `git diff main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 
 #### 2026-12-01
 
@@ -176,6 +185,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-01
 
+- 在 `m1` 做：先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`。
+  以 `m1` 的 `8d72461` 做出快照 `0b35f9f`，接在 `ce6d123` 之後，推到 `main`；變動 84 個檔、19 個 commit，主要是 [[Task 187]] 的 `.gitattributes` 與 script 寫 LF，以及 [[Task 92]]、[[Task 183]] 與 [[Task 177]] 的 AppDock。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `0b35f9f` 重新開始（`3cca445`），舊的在 tag `archive/m1-261201`，指著 `8d72461`。
+  GitHub 上確認：`main` 有 33 個 commit，最新的是 `0b35f9f`，tree 是本機做出的 `d534cba`，698 個檔裡沒有排除的路徑，有 `.gitattributes`。
 - 在 `countdell`：先做 [[pull-gestalt]]，拿進 `m1` 的 `84f4e10`（`fb54c22`）。
   `check` 在 `CHANGES.md` 與 [[Task 193]]、[[Task 194]]、[[Task 195]] 找到一個 Forge 的名稱 20 處，改成一般的說法再 commit（`74be2ea`）；之後 `check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
   以 `74be2ea` 做出快照 `ce6d123`，接在 `84f4e10` 之後，推到 `main`；變動 31 個檔，是 [[Task 191]] 的第二部分、[[Task 193]]、[[Task 194]]、[[Task 195]] 與執行紀錄。

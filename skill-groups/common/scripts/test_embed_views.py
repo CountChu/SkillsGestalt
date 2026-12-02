@@ -56,6 +56,26 @@ r = subprocess.run([sys.executable, str(SCRIPT), '--doc', str(root / 'none.md'),
                    capture_output=True, text=True, encoding='utf-8')
 results.append(('incorrect: a document that is not there gives exit 2', r.returncode == 2, r.stdout + r.stderr))
 
+# a relative path is read from the workspace root, not from the current directory
+ws = root / 'ws'
+(ws / 'deep' / 'er').mkdir(parents=True)
+(ws / 'config.yaml').write_text('skillGroups:\n  common: x\n', encoding='utf-8')
+shutil.copytree(views, ws / 'v')
+(ws / 'd.md').write_text(DOC, encoding='utf-8')
+r = subprocess.run([sys.executable, str(SCRIPT), '--doc', 'd.md', '--views', 'v'], cwd=ws / 'deep' / 'er',
+                   capture_output=True, text=True, encoding='utf-8')
+results.append(('correct: relative paths from a subdirectory are read from the workspace root', r.returncode == 0
+                and (ws / 'd.md').read_text(encoding='utf-8') == want, r.stdout + r.stderr))
+(ws / 'd.md').write_text(DOC, encoding='utf-8')
+r = subprocess.run([sys.executable, str(SCRIPT), '--doc', 'd.md', '--views', 'v', '--workspace', str(ws)], cwd=root,
+                   capture_output=True, text=True, encoding='utf-8')
+results.append(('correct: --workspace names the root', r.returncode == 0
+                and (ws / 'd.md').read_text(encoding='utf-8') == want, r.stdout + r.stderr))
+r = subprocess.run([sys.executable, str(SCRIPT), '--doc', 'd.md', '--views', 'v', '--workspace', str(views)], cwd=root,
+                   capture_output=True, text=True, encoding='utf-8')
+results.append(('incorrect: --workspace with no config.yaml gives exit 2', r.returncode == 2
+                and 'no config.yaml with skillGroups' in r.stderr, r.stdout + r.stderr))
+
 shutil.rmtree(root, ignore_errors=True)
 bad = 0
 for name, ok, out in results:

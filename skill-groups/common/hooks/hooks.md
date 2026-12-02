@@ -235,7 +235,7 @@ Use it only when the user tells you to use it.
   A FAIL of a twin, of a test script, of a command of the checks block or of `lint_skill.py` stops the commit.
 - **Correct**: A commit that adds a step to `SKILL.md` and to `SKILL-tw.md`.
 - **Incorrect**: A commit that adds a step to `SKILL.md`, and not to `SKILL-tw.md`.
-- **The message**: The message that `run_skill_checks.py` gives, with the name of its rule doc, for example `[FAIL] run_skill_checks.md rule 2: skill-groups/common/skills/imp-home/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`.
+- **The message**: The message that `run_skill_checks.py` gives, with the name of its rule doc, for example `[FAIL] run_skill_checks.md rule 2: skill-groups/common/skills/imp-app/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`.
 
 ### 14. The Staged Markdown Files Follow md-style.md
 

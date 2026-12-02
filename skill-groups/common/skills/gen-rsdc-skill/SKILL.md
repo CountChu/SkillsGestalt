@@ -416,6 +416,9 @@ run step 11
 
 - Display the C4 model path, the number of views, and the URL and the PID of Structurizr local.
 
+- After a `run step 5`, do `run step 6` before a step that comes after it.
+  The c4 skill draws the model again, so the system name, the `workspace` name and the view titles that Step 6 gave are gone, and each component that Step 6 removed is there again.
+
 
 ## Step 6 - Match the Context Names
 
@@ -473,7 +476,7 @@ run step 11
   - The shape is the template's: copy it, fill every `{PLACEHOLDER}`, delete its template block and the other lines that open with `>`, as the template tells — and directly below `> [[data-types]]` add the link to the RSDC template itself, `> [[RSDC-Skill-System-tmp]]` — repeat a block for each stage, record or program the system has, and leave out only a section marked **Optional**, numbering on the sections after it.
     Every section it carries is written, in its order, and none it does not: a section invented in one RSDC is one the next will not have, and a section skipped is one a reader will look for.
   - What each section holds is the RSDC standard's, with the template's instructions under each section.
-  - Every name is taken verbatim from the delimitation, and each person and each external system is named as Step 6 settled it, in Terminology and Artifact Types: the view `SystemContext` shows these names.
+  - Every name is taken verbatim from the delimitation, and each person, each external system and each store is named as Step 6 settled it, in Terminology, Artifact Types and the read/write table: the view `SystemContext` shows the people and the external systems, and the view `Containers` shows the stores.
   - Embed each view from its file in the view files, unchanged, in the mermaid block the template gives it: the view `SystemContext` in System Context, the view `Containers` in Containers, and in Components one subsection for each container with components, with each of its Component views.
     Write only the line `{VIEW:<key>}` in each mermaid block, for the view `views/structurizr-<key>.mmd`; the **View Embedder** puts in the view file after the file is written.
     Do not draw a diagram, and do not change one.
@@ -494,6 +497,7 @@ run step 11
 - Put each view into the RSDC with the **View Embedder**, from the view files in the C4 Dir:
   - Example: `{python} {skillGroups.common}/scripts/embed_views.py --doc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --views "{skillGroups[<group>]}/skills/check-stop-price/references/c4/views"`
   - If it ends with 1, it wrote nothing: correct each placeholder that it names in the RSDC, and run it again.
+  - If it ends with 2, the RSDC or the view files are not at the path that you gave: correct the path, and run it again.
 
 - Record the RSDC template on its line of the RSDC's header quote with the **Dependency Checker**, passing the workspace `config.yaml`, through which an RSDC kept in another workspace finds the template.
   Through that line the `chinese` skill copies every sentence the RSDC shares with the template from the template's twin, and a later check can tell when the template changed.

@@ -24,7 +24,7 @@
 
 ## 1. 背景
 
-讓 imp-home 的 seed document [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md) 跟上 App template。
+讓 imp-home 的 seed document [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md) 跟上 App template。
 共用的規則與決定，見 [[Task 18]]。
 
 其他關係：
@@ -155,6 +155,17 @@
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
 - 修缺陷
   - 4.6 記下的三個缺陷由 [[Task 98]] 修正；Home-RSDC 的 4.6 改成沒有已知缺陷。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-18 照 App 範本手動對齊，英文版從 330 行變成 642 行；單獨、中英對照與 `--skill` 三種檢查都 PASS，imp-home 引用它節號的地方一起改。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
 
 #### 當天成果
 

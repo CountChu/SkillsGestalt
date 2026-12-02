@@ -562,7 +562,27 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   script 讀不到 model 時，就不能比對。
 - **例外**：沒有。
 - **結果**：WARN，script 不檢查需要 model 的規則。
-  caller，例如 imp-home，記下 script 沒有比對。
+  caller，例如 imp-app，記下 script 沒有比對。
 - **對**：RSDC 旁邊有 `c4/workspace.dsl`，它的每個 component 都有 `source` property。
 - **錯**：RSDC 沒有 `c4/workspace.dsl`。
 - **訊息**：`[WARN] rule 42: no C4 model beside the RSDC - the comparison with c4/workspace.dsl is skipped`。
+
+## 43. Each Line of the Interface Runs Stages of the Dataflow
+
+- **規則**：沒有 `--tw` 時，介面那一節是第 2 章標題為 `CLI` 或 `HTTP API` 的那一節；兩個標題都沒有時是 2.9。
+  那一節每一行有 `— runs X`、`— it calculates the results of X` 或 `These stages are X` 的，`X` 寫的是 Dataflow 的 stage，或 `no stage`。
+  app 寫 `— runs X`，skill 寫 `— it calculates the results of X`。
+  stage 太多、一句寫不下時，下一行寫成 `These stages are X`。
+  `X` 可以寫不只一個 stage，中間用 `,`、`and` 或 `or`，每個 stage 名稱都可以加上引號。
+  `X` 裡以小寫的字開頭的一段是條件，例如 `when the store does not have the filing`，script 不檢查它。
+- **原因**：介面那一節寫出系統的每個 route、每個呼叫或每支程式做哪些 stage。
+  stage 在 Dataflow 改了名稱，而介面那一節還是之前的名稱時，讀者找不到那個 stage。
+  這一節照標題找，因為照較早的 template 寫的 skill RSDC 把 CLI 放在 2.8。
+  規則 29 檢查的是另一個方向：Dataflow 的每個 stage 都有做它的 component。
+- **例外**：介面那一節沒有這種行的 RSDC，得到 `[PASS]`。
+- **結果**：FAIL。
+- **對**：Dataflow 列出 stage Relay 與 Decide，HTTP API 那一節有 `` - `POST /api/convert` — runs Relay and Decide `` 這一行。
+  Dataflow 列出 stage Check freshness、Introspect 與 Run a step。
+  CLI 那一節有一行以 `— it calculates the results of three stages.` 結尾，下一行是 `These stages are Check freshness, Introspect and Run a step.`
+- **錯**：Dataflow 列出 stage Relay 與 Decide，HTTP API 那一節有 `` - `POST /api/convert` — runs Convert `` 這一行。
+- **訊息**：`[FAIL] rule 43: each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage": give the name of the stage as the Dataflow lists it, or correct the Dataflow`，它下面對每個不是 stage 的名稱給一行 `line N: Convert`。

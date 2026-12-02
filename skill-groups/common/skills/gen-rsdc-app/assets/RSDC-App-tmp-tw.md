@@ -83,7 +83,8 @@
 > 下面的每一條都寫成使用者遇到的問題。
 > 不要寫成「缺少某某功能」，因為缺少的功能在問題之前就先給了解法。
 
-- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}** {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
+- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}**
+  {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
 
 ## 1.4 System Goals
 
@@ -222,7 +223,8 @@ app 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
 - **request 與 outcome** 只存在於該次呼叫之中。
   {WHAT_OF_THEM_A_RECORD_KEEPS}
   沒有其他項目保留它們，所以沒有項目刪除它們。
-- **{RECORD}** {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
+- **{RECORD}**
+  {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
 
 > app 寫入的 record 可能有第二個寫入者，而它不先讀取這份 record。
 > 在這種情況下，保留下面這一段並指名那份 record。
@@ -305,7 +307,9 @@ app 如何為它寫出或讀取的資料命名，以及那些資料的結構。
 > 這張表沒有 Default 欄。
 > 預設值會取代缺少的值，而且沒有任何訊息告訴你 app 用了它。
 > 程式碼若補上預設值，也不要加 Default 欄。
-> 把預設值寫在 2.7，並把它寫成 4.6 的一個 defect。
+
+> 把預設值寫在 2.7，並把它寫成 Defects 那一節的一個 defect。
+> 2.7 不要引用 Defects 那一節：由 defect 引用 2.7。
 
 app 的設定檔必須有的欄位，以及欄位之間的限制。
 app 只讀它自己的 `app.config.json`，不讀其他設定檔。
@@ -343,7 +347,8 @@ app 如何得到它沒有直接看到的每一個值。
 
 **app 的輸出講清楚的事**
 
-- **{WHAT_IT_MUST_MAKE_PLAIN}** {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
+- **{WHAT_IT_MUST_MAKE_PLAIN}**
+  {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
 
 **每一種呈現都要回答的問題**
 
@@ -419,7 +424,8 @@ caller 不 import app 的其他模組，也不讀它內部的檔案。
 
 在每一個 stage、每一條路由都成立、沒有例外的規則：
 
-- **{A_RULE}** {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
+- **{A_RULE}**
+  {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 
 1.4 的目標，以及承載它們的規則：
 
@@ -594,7 +600,8 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
 - **頁面發出的每一個位址都相對於頁面：`./api/x`，絕不是 `/api/x`。**
   否則 hub 在 2.10 的前綴之下提供這個 app 時，會出問題。
   頁面會向 hub 的根目錄送出 request，而不是向這個 app。
-- **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_GUIDELINE}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
 
@@ -617,7 +624,8 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
   否則只要有一條路由沒有做檢查，server 就會把 request 送往它後方的網路。
 - **每一個抵達頁面的值都要經過跳脫，兩種引號都包括在內。**
   否則來自 request 或檔案的值，會在頁面上被當成 markup 執行。
-- **{A_SAFEGUARD}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_SAFEGUARD}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.4 Platform Traps
 
@@ -630,7 +638,8 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
 
 只收錄產生過「有人以為正確、實際上卻不正確」結果的問題：
 
-- **{THE_TRAP}** {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
+- **{THE_TRAP}**
+  {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
 
 ## 4.5 Verification Obligations
 
@@ -655,6 +664,7 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
 app 做了第 2 章說它不該做之操作的每一處。
 每一處都寫出有人看到它的位置，以及它造成的問題：
 
-- **{A_DEFECT}** {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
+- **{A_DEFECT}**
+  {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
 
 > 沒有缺陷時，以一行取代清單：目前沒有已知缺陷。

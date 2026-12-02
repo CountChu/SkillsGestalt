@@ -24,7 +24,7 @@
 
 ## 1. 背景
 
-[[Task 18.7]] 把 imp-home 的 seed document [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md) 對齊 App template 時，在 4.6 Defects 記下三個讀 [server.js](../skill-groups/common/skills/imp-home/server/server.js) 時發現的缺陷：
+[[Task 18.7]] 把 imp-home 的 seed document [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md) 對齊 App template 時，在 4.6 Defects 記下三個讀 [server.js](../skill-groups/archived/skills/imp-home/server/server.js) 時發現的缺陷：
 
 - 設定缺欄位時補上預設值：port 8080、標題 `Home`、沒有連結。
 - 不是 JSON 的 `app.config.json` 被當成空的。
@@ -40,8 +40,8 @@
 
 - `server.js` 新增 `readAppConfig`，檢查四個欄位都在、種類都對，絕不補值；設定不齊或壞掉時，在 listen 之前以 2 結束並列出每一個問題；`--port` 與 `--title` 不代替檔案缺少的欄位。
 - 頁面每次 request 都重讀設定；那時檔案壞了就以 500 回答並指名問題，hub 照常執行。
-- [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md) 的 2.3、2.5、2.8 與 3.2 照新的程式改寫；4.5 新增兩列，原本 15 列中有 14 列寫上觀察的結果；4.6 改成 None known；中文版照 chinese skill 更新。
-- 照使用者的決定，驗證 script 放進 repo，寫成 [test_hub.js](../skill-groups/common/skills/imp-home/scripts/test_hub.js)，Home-RSDC 4.5 的 Performed by 改成它。
+- [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md) 的 2.3、2.5、2.8 與 3.2 照新的程式改寫；4.5 新增兩列，原本 15 列中有 14 列寫上觀察的結果；4.6 改成 None known；中文版照 chinese skill 更新。
+- 照使用者的決定，驗證 script 放進 repo，寫成 [test_hub.js](../skill-groups/archived/skills/imp-home/scripts/test_hub.js)，Home-RSDC 4.5 的 Performed by 改成它。
 - 驗證：26 項在新程式上都通過，在修正前的程式上與缺陷有關的 10 項失敗，見表 1；`check_rsdc.py` 都 PASS，`check_parity.py` 是 0 failure，`node --check` 通過。
 - 不加 CHANGES.md，因為 Forge 不必做什麼；InvHome 有同樣的寫法，在 Task 2.5 @ InvestForge 對齊時決定。
 - 來源：Status、「收集的資料」的「決定」「進度」「驗證的方法」、「驗證」與「其他關係」；commit 是以 `task 98:` 開頭的 2 個，`e926174` 與 `321b3ee`（只在本地的 tag `archive/m1-261102`）。
@@ -67,7 +67,7 @@
 - **實際跑 hub 驗證，結果寫進 4.5**。
 - **不加 CHANGES.md**：Forge 已經建好的 hub 用的是自己的程式，搭建又一定寫齊四個欄位，所以 Forge 不必做什麼，它的檢查也不會從 PASS 變成 FAIL。
 - **[[Task 18.7]] 連到這個 task**。
-- **驗證 script 放進 repo**（2026-11-02，修好之後）：放在 imp-home 的 [test_hub.js](../skill-groups/common/skills/imp-home/scripts/test_hub.js)，寫法照 reformat-md 的 `test_reformat.py`：一支 script，每項印 `[PASS]` 或 `[FAIL]`。
+- **驗證 script 放進 repo**（2026-11-02，修好之後）：放在 imp-home 的 [test_hub.js](../skill-groups/archived/skills/imp-home/scripts/test_hub.js)，寫法照 reformat-md 的 `test_reformat.py`：一支 script，每項印 `[PASS]` 或 `[FAIL]`。
   它在系統的暫存目錄放一份 hub，結束時刪掉；預設測 seed，也可以指定一個 hub 目錄。
   Home-RSDC 4.5 的 Performed by 改成它；imp-home 的 SKILL.md 不提它，因為它不是 skill 執行時的一步；它也不另外拿修正前的程式來比。
 
@@ -83,7 +83,7 @@
 
 #### 驗證的方法
 
-- 以 [test_hub.js](../skill-groups/common/skills/imp-home/scripts/test_hub.js) 觀察：它在系統的暫存目錄放一份 hub，用它自己的 `app.config.json` 與六個小 app 啟動 hub，逐項觀察，共 26 項，結束時刪掉暫存目錄。
+- 以 [test_hub.js](../skill-groups/archived/skills/imp-home/scripts/test_hub.js) 觀察：它在系統的暫存目錄放一份 hub，用它自己的 `app.config.json` 與六個小 app 啟動 hub，逐項觀察，共 26 項，結束時刪掉暫存目錄。
   六個小 app 分別是：正常回答、throw、回傳被 reject 的 promise、回答後在之後的 tick 上 throw、回答後留下被遺忘的 rejection，以及沒有 `app.js` 的目錄。
 - 同一支 script 也在 HEAD 的舊程式上跑：與三個缺陷有關的 10 項失敗，其餘 16 項在新舊程式上都通過，見表 1。
 - 預設測 seed 的 `server/`；給一個 hub 目錄，就測那個 hub 的 `server.js` 與 `public/`，它原本的 `app.config.json` 不讀也不寫。
@@ -151,7 +151,7 @@
 - 修 server.js 與結案
   - `server.js` 修好，Home-RSDC 與它的中文版跟著改；驗證 script 的 26 項都通過，在舊程式上與缺陷有關的 10 項失敗。
 - 驗證 script 放進 repo
-  - 使用者決定把驗證 script 放進 repo：寫成 [test_hub.js](../skill-groups/common/skills/imp-home/scripts/test_hub.js)，Home-RSDC 4.5 的 Performed by 改成它，中文版跟著改。
+  - 使用者決定把驗證 script 放進 repo：寫成 [test_hub.js](../skill-groups/archived/skills/imp-home/scripts/test_hub.js)，Home-RSDC 4.5 的 Performed by 改成它，中文版跟著改。
 
 #### 當天成果
 
@@ -163,8 +163,10 @@
 
 - `server.js` 改成 LF
   - [[Task 187]] 加了 `.gitattributes`，把 imp-home seed 的 `server.js` 與 `app.css` 從 CRLF 改成 LF，內容不變；本 task 保留的 CRLF 不再保留。
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
 
 #### 當天成果
 
 - 狀態：完成——2026-11-02 seed 的 `server.js` 遇到不齊或壞掉的設定，會在 listen 之前以 2 結束並指名每一個問題，頁面每次都重讀設定；26 項觀察都通過，驗證 script 放在 imp-home 的 `scripts/`，Home-RSDC 的 4.6 改成沒有已知缺陷。
-- 這一天只有 [[Task 187]] 改了換行，本 task 的檔沒有其他改動。
+- 這一天只有 [[Task 187]] 改了換行、[[Task 177]] 改了 imp-home 的連結，本 task 的檔沒有其他改動。

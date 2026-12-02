@@ -395,8 +395,9 @@ class Setup:
             todo.append("step 8: open the root as a vault in Obsidian one time; before this, Obsidian does not open "
                         "an obsidian:// link to a file of the Forge")
             todo.append("step 9: commit .gitignore, .gitattributes, config.shared.yaml, AGENTS.shared.md, .claude/settings.json, "
-                        ".obsidian/, tasks/" + (", chores/" if self.remote else "") + " and dashboard/; "
-                        "then write in tasks/Task 1.md that the setup is complete")
+                        ".obsidian/, tasks/" + (", chores/" if self.remote else "") + " and dashboard/ with "
+                        "commit_own.py, and give each file with --file; then write in tasks/Task 1.md that the setup "
+                        "is complete")
         if todo:
             print("\nleft to do:")
             for item in todo:

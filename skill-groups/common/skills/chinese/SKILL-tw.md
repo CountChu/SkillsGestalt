@@ -236,6 +236,10 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   回報它印出的比例，並說明來源檔不需要翻譯；不要進入 Step 2，也不要寫 TW twin。
   以 `0` 結束表示 `translatable`，執行繼續。
 
+- **若清單警告有舊式的 placeholder，source file 有缺陷——就在這裡停止本 skill。**
+  回報每一個 placeholder 與它的行號，以及警告給的指令：由使用者或執行本 skill 的那個 skill 去跑它，因為 source file 是唯讀的（MUST FOLLOW）。
+  不要進到 Step 2，也不要寫 TW twin：從有缺陷的來源翻出的 twin 也帶著那個缺陷。
+
 - 閱讀印出的清冊。
   它列出的每一項都是 kept-English span；以其他形式的 glossary 定義的 **glossary term** 也是，只是 script 看不到——要閱讀檔案去找。
   除此之外都不是：兩者皆非的字詞就是散文，要翻譯。

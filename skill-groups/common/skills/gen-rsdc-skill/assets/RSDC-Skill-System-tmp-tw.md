@@ -81,7 +81,8 @@
 > 下面的每一條都寫成使用者遇到的問題。
 > 不要寫成「缺少某某功能」，因為缺少的功能在問題之前就先給了解法。
 
-- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}** {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
+- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}**
+  {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
 
 ## 1.4 System Goals
 
@@ -131,7 +132,8 @@
 > 程式可能用自己的位置組出 run directory。
 > 這時照實寫出來，並寫出設定它的程式常數。
 > 不要寫出 skill 的路徑。
-> 也把它寫成 4.6 的一個 defect。
+> 也把它寫成 Defects 那一節的一個 defect。
+> 這裡不要引用 Defects 那一節：由 defect 引用這一節。
 
 ## 2.2 Artifact Types
 
@@ -235,7 +237,8 @@ system 外部的 role：{EACH_ROLE_WITH_WHAT_IT_SUPPLIES_AND_WHAT_IT_READS}。
 - **request 與 outcome** 只存在於該次執行之中。
   {WHAT_OF_THEM_A_RECORD_KEEPS}
   沒有其他項目保留它們，所以沒有項目刪除它們。
-- **{RECORD}** {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
+- **{RECORD}**
+  {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
 
 > system 寫入的 record 可能有第二個寫入者，而它不先讀取這份 record。
 > 在這種情況下，保留下面這一段並指名那份 record。
@@ -325,7 +328,9 @@ stage 讀取的資料，必須是 external input，或由外部的 role 提供�
 > 程式碼不替這個欄位補上值。
 > 預設值會取代缺少的值，而且沒有任何訊息告訴你程式用了它。
 > 程式碼若補上預設值，也不要加 Default 欄。
-> 把預設值寫在 2.7，並把它寫成 4.6 的一個 defect。
+
+> 把預設值寫在 2.7，並把它寫成 Defects 那一節的一個 defect。
+> 2.7 不要引用 Defects 那一節：由 defect 引用 2.7。
 
 {THE_SYSTEM} 讀取的每一個設定檔必須有的欄位，以及欄位之間的限制。
 {WHAT_A_PROGRAM_DOES_WITH_A_FILE_THAT_BREAKS_ITS_SCHEMA}
@@ -364,7 +369,8 @@ stage 讀取的資料，必須是 external input，或由外部的 role 提供�
 
 **{RECORD} 講清楚的事**
 
-- **{WHAT_IT_MUST_MAKE_PLAIN}** {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
+- **{WHAT_IT_MUST_MAKE_PLAIN}**
+  {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
 
 **每一種呈現都要回答的問題**
 
@@ -405,7 +411,8 @@ caller 不 import 程式來呼叫它的函式。
 程式若從自己的位置去找輸入，一旦有人把它搬到別的位置，它就會停止。
 
 > 程式若使用自己的位置，刪掉上面兩句。
-> 寫出哪一個程式使用哪一個位置，並把它寫成 4.6 的一個 defect。
+> 寫出哪一個程式使用哪一個位置，並把它寫成 Defects 那一節的一個 defect。
+> 這裡不要引用 Defects 那一節：由 defect 引用這一節。
 
 - **{COMPONENT_1}**，程式 `{FILE_1}` —— 它計算 {STAGE_1} 的結果。
   - **Invocation** —— `python {FILE_1} {EVERY_ARGUMENT}`
@@ -417,6 +424,10 @@ caller 不 import 程式來呼叫它的函式。
   - **Standard output** —— {WHAT_IT_PRINTS}
   - **Exit status** —— {EACH_CODE_AND_WHEN}
   - **Refuses** —— {WHAT_IT_REFUSES_AND_WITH_WHAT_EXIT_STATUS}
+
+> 一句寫不下一支程式的所有 stage 時，寫 `— it calculates the results of {N} stages.`。
+> 然後在下一行寫出這些 stage：`These stages are {STAGE_1}, {STAGE_2} and {STAGE_3}.`
+
 - **{SHARED_MODULE}**，模組 `{SHARED_MODULE_FILE}` —— {WHAT_IT_DOES}。
   system 之外的程序也會載入它：{WHO_ELSE_LOADS_IT}。
   所以它本身就是一個介面，而只有下列函式是與那些程序之間的契約：
@@ -452,7 +463,8 @@ caller 不 import 程式來呼叫它的函式。
 
 在每一個 stage 都成立、沒有例外的規則：
 
-- **{A_RULE}** {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
+- **{A_RULE}**
+  {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 - **完全不用 LLM。**
   每一個 stage 都是程式：同樣的輸入得到同樣的 record，一次執行不花任何 token。
   stage 若需要 LLM，它所做的決定沒有人能再做一次。
@@ -520,6 +532,10 @@ view `{COMPONENT_VIEW}`。
 - **{COMPONENT_2}**，檔案 `{FILE_2}` —— 2.9 中執行 {STAGE_2} 的程式，畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
   它的邊界：{WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}。
+
+> 一句寫不下一個 component 的所有 stage 時，寫 `the program of 2.9 that does {N} stages`。
+> 然後在下一行寫出這些 stage：`These stages are {STAGE_1}, {STAGE_2} and {STAGE_3}.`
+
 - **{SHARED_MODULE}**，檔案 `{SHARED_MODULE_FILE}` —— 2.9 中的模組，由 {WHICH_PROGRAMS_LOAD_IT} 與 system 之外的程序載入。
   它畫在 view `{COMPONENT_VIEW}` 中。
   它唯一的工作：{ITS_ONE_JOB}。
@@ -603,7 +619,8 @@ view `{COMPONENT_VIEW}`。
 > 那條 guideline 引用那條規則，並說明程式碼如何守住它。
 > 它不再陳述一次那條規則。
 
-- **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_GUIDELINE}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
 
@@ -618,7 +635,8 @@ view `{COMPONENT_VIEW}`。
 > - 兩次執行同時寫入同一份 record 時的結果，以及阻止這個結果的部分
 > - system 在寫入資料之前，如何對照每一個輸入的契約檢查它。
 
-- **{A_SAFEGUARD}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_SAFEGUARD}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.4 Platform Traps
 
@@ -631,7 +649,8 @@ view `{COMPONENT_VIEW}`。
 
 只收錄產生過「有人以為正確、實際上卻不正確」結果的問題：
 
-- **{THE_TRAP}** {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
+- **{THE_TRAP}**
+  {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
 
 ## 4.5 Verification Obligations
 
@@ -656,6 +675,7 @@ view `{COMPONENT_VIEW}`。
 程式做了第 2 章說它們不該做之操作的每一處。
 每一處都寫出有人看到它的位置，以及它造成的問題：
 
-- **{A_DEFECT}** {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
+- **{A_DEFECT}**
+  {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
 
 > 沒有缺陷時，以一行取代清單：目前沒有已知缺陷。

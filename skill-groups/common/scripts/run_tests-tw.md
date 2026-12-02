@@ -38,7 +38,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **錯**：`python run_tests.py skill-groups/common/scripts/test_check_task.py`，檔名不對。
 - **訊息**：
   - `[FAIL] rule 1: skill-groups/common/scripts/test_check_task.py - there is no such file: give the path of a test script`。
-  - `[FAIL] rule 1: skill-groups/common/skills/imp-home/scripts/test_hub.js - node is not on the PATH: install Node, or run the test on a computer that has it`。
+  - `[FAIL] rule 1: skill-groups/common/skills/imp-app/scripts/test_hub.js - node is not on the PATH: install Node, or run the test on a computer that has it`。
 
 ## 2. Each Test Script Ends with Exit Status 0
 

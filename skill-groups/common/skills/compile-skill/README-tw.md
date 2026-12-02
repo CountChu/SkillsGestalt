@@ -6,7 +6,7 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
 > [[SkillCompiler-RSDC]]  `cited`  `2026-11-28`  `71fc4adea4d1`
 
 skill 每次執行時，都會讀取整份 SKILL.md，以及它的 compile SOP [SKILL-Compile.md](references/SKILL-Compile.md)。

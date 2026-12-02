@@ -6,10 +6,10 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-30`  `52daef7b135d`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-11-30`  `e5120e46255c`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-30`  `ec84e3cb2c6f`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-01`  `187cdbacf764`
 > [gen-rsdc-app/SKILL.md](../gen-rsdc-app/SKILL.md)  `2026-11-30`  `0c02d3b189b6`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-11-30`  `0ec31c6eeea5`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `4bf55f117431`
 > [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-30`  `ff9f1b920853`
 > [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-30`  `95af3501355c`
 
@@ -381,7 +381,6 @@ imp-app/SKILL.md
  ├─▶ common/skills/asd-ste/references/ste-rules.md: the STE rules by which Step 7 writes the English RSDC
  ├─▶ common/skills/chinese/SKILL.md: the twin of the wireframe pair that Step 2 has it write, and the twins that Step 7 has it write
  ├─▶ external/skills/playwright-cli: how Step 2, Step 3, Step 4 and Step 7 drive the page, and the -- of MUST FOLLOW
- ├─▶ common/skills/imp-home: mounts an app through its app.js, and names imp-app as its owner skill
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record, the Working Dir and the handoff file of a run
  ├─▶ common/scripts/save_step.py and save_step.md: the step saver, which the session resolver and each step run,

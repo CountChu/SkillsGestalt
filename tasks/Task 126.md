@@ -30,7 +30,7 @@ workshop 用 Structurizr DSL 畫 C4，規則寫在講者的 `AGENTS.md`：只改
 這份 `AGENTS.md` 在課程資料夾 `3-Res/Courses/Hellow World 2026/courses/ai-driven architecture/hello-world-2026/`，不在本 repo。
 課程資料夾的 Notes.md〈有沒有能畫 C4 的 skill 或 MCP〉記下：有 Structurizr MCP，但沒有專門畫 C4 的 skill。
 
-本 repo 的 app 與 skill 都有 RSDC，例如 InvFinSight-RSDC.md、[Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md)。
+本 repo 的 app 與 skill 都有 RSDC，例如 InvFinSight-RSDC.md、[Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md)。
 RSDC 的第 3 章 Design 寫 component、module 與 Execution Flow，見 [RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md)，內容足以畫出 C4。
 另一個 session 已依 InvFinSight-RSDC 手寫過一份 C4 草稿 `InvFinSight-c4.dsl`（課程資料夾，165 行），並用 `structurizr local` 看過圖。
 本 task 把這件事做成 skill：讀一份 RSDC，寫出 `workspace.dsl`，在本機檢查，再開 Structurizr 給使用者看圖。
@@ -249,6 +249,17 @@ subagent 也記下三個 checker 缺陷：沒有準則判 step 重述並違反�
   - 做 task：再兩輪提問定下表 1 的 9 到 15；寫 c4 的 SKILL、README、reference 與兩支 script；跑 run 261115.1；check-skill run 261115.7 的 14 項全部處理（使用者選 4.6(c)、5.2(a)、6.4(a)）；寫三份 twin；task 完成。
 - 改寫 container 的 component 規則
   - 把 container 的 component 規則改成正面寫法：0 個或 2 個以上。
+
+#### 當天成果
+
+- 狀態：完成——c4 skill 與三份 twin 已寫好；對 InvFinSight-RSDC.md 的 run 261115.1 一次通過 `validate`，Structurizr local 顯示 12 個 view；check-skill run 261115.7 的 14 項都已處理。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
 
 #### 當天成果
 

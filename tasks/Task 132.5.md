@@ -31,7 +31,7 @@
   - `MermaidView-RSDC.md`
   - [ReviewPage-RSDC.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC.md)
   - [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)
-  - [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md)
+  - [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md)
   - InvestForge 的 `InvFinSight/docs/InvFinSight-RSDC.md`，不在這個 workspace；已移出這個 task，交給 InvestForge。
 - 各份 RSDC 的程式與 c4 的 C4 Dir：
   - SkillCompiler-RSDC 用 RSDC-Skill-System-tmp，程式是 compile-skill 的 `scripts/`；c4 對 compile-skill 跑，C4 Dir 是 `references/c4/`，在 RSDC 旁邊。
@@ -198,7 +198,7 @@
   3. 補上 System Context、Containers 與 Components，原樣嵌入 view；Dataflow 拿掉圖，改成讀寫表的 4 個部分；Core Component Responsibilities 寫出每個 component 的檔與 view，Execution Flow 寫出 dynamic view；header quote 的 `[[DFD]]` 換成 `[[data-types]]`。
   4. twin 由 chinese skill 以 INCREMENTAL 改；重記 RSDC-Standard.md、data-types.md 與 template 的指紋。
   5. 跑 check-rsdc 加 `--c4`，比對差異是 0；停掉 Structurizr local。
-- ✅ Step 2 - Home-RSDC（imp-home）：對 `imp-home/server/` 跑 c4，C4 Dir 是 `imp-home/references/c4/`；Stylesheet 移出 Core Component Responsibilities；`server/server.js` 與 `scripts/test_hub.js` 約 26 處引用節號的註解跟著改號；Dataflow 開頭與「swapping the kernel」等不成立的共用句照實改寫；[imp-home 的 SKILL.md](../skill-groups/common/skills/imp-home/SKILL.md) 第 437 行引用的 §2.7、§2.5 等節號跟著改。
+- ✅ Step 2 - Home-RSDC（imp-home）：對 `imp-home/server/` 跑 c4，C4 Dir 是 `imp-home/references/c4/`；Stylesheet 移出 Core Component Responsibilities；`server/server.js` 與 `scripts/test_hub.js` 約 26 處引用節號的註解跟著改號；Dataflow 開頭與「swapping the kernel」等不成立的共用句照實改寫；[imp-home 的 SKILL.md](../skill-groups/archived/skills/imp-home/SKILL.md) 第 437 行引用的 §2.7、§2.5 等節號跟著改。
 - ✅ Step 3 - ReviewPage-RSDC（asd-ste）：只對審核頁的程式跑 c4，C4 Dir 是 `asd-ste/references/c4/`；路徑寫成 `scripts/make_review.py` 與 `scripts/review_server.js`；Page Script 併入 Review Builder，Presentation Form 的 Component 欄跟著改；asd-ste 的 README 第 477 行的 check 命令加上 `--c4`；查引用它的 skill 的節號。
 - ✅ Step 4 - 決定 imp-home 的 gen 是否也把 `references/c4/` 複製到 target 的 `docs/c4/`，或讓 target 自己跑 c4（複製；結構偏離時才跑 c4）。
 - ✅ Step 5 - MermaidView-RSDC：source 分散、mod 的 source 不見，移到 [[Task 141]]。
@@ -296,3 +296,14 @@
 
 - 狀態：完成——Home、ReviewPage 與 SkillCompiler 三份 RSDC 都已轉成新格式，imp-home 的 gen 也把 C4 model 複製到 target；MermaidView 移到 [[Task 141]]，InvFinSight-RSDC 交給 InvestForge。
 - 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——Home、ReviewPage 與 SkillCompiler 三份 RSDC 都已轉成新格式，imp-home 的 gen 也把 C4 model 複製到 target；MermaidView 移到 [[Task 141]]，InvFinSight-RSDC 交給 InvestForge。

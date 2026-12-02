@@ -1,0 +1,40 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: AppDock"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the<br />overview page or a dock page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2("<div style='font-weight: bold'>Forge</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A workspace that registers,<br />reads and removes its docks<br />and apps through the<br />registration API.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>An app whose app.js AppDock<br />requires, and to which a dock<br />hands each request under the<br />path of its href.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>Hub</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A program that requires the<br />app.js of AppDock and serves<br />its control surface under a<br />path of its own.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 5 ["AppDock"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      10("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3]</div><div style='font-size: 80%; margin-top:10px'>The registry kernel that the<br />server starts for each<br />request that reads or changes<br />the registry.</div>")
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      12[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the control port,<br />the path of the registry and<br />the Python commands.</div>")]
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13[("<div style='font-weight: bold'>Registry</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The registrations of the<br />Forges, which the server<br />writes after each change and<br />reads at each start.</div>")]
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      6("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The overview page and the<br />dock pages in the browser,<br />with their style sheet.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      7("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />control port and each dock<br />port, and mounts the apps.</div>")
+      style 7 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Opens the overview page or a<br />dock page, and chooses an app</div><div style='font-size: 70%'></div>" .->6
+    6-. "<div>Asks for a page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    2-. "<div>Registers, reads and removes<br />its docks and apps</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->7
+    4-. "<div>Requires app.js and calls<br />createApp</div><div style='font-size: 70%'>[Node.js require]</div>" .->7
+    7-. "<div>Reads the title, the control<br />port, the registry path and<br />the Python commands</div><div style='font-size: 70%'>[File read]</div>" .->12
+    7-. "<div>Sends a register, remove or<br />plan request and gets the<br />answer</div><div style='font-size: 70%'>[Process, JSON on stdin and stdout]</div>" .->10
+    7-. "<div>Reads the registrations at<br />the start, and writes them<br />after each change</div><div style='font-size: 70%'>[File read and write]</div>" .->13
+    7-. "<div>Requires its app.js, calls<br />createApp and hands it each<br />request under its path</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end

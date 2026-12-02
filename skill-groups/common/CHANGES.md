@@ -5,7 +5,78 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-02
+
+- **`commit_own.py` 能做 repository 的第一個 commit；`Task-1-tmp.md` 加白話說明**（Task 205）：
+  [commit_own.py](scripts/commit_own.py) 在沒有 commit 的 repository 裡只收 `--file`：`--edits` 以規則 3 停下，commit 之前出現 HEAD 時以規則 5 停下；[commit_own.md](scripts/commit_own.md) 與中文版的規則 3、規則 5 各加一句。
+  [forge-setup.md](references/forge-setup.md) 與中文版的 step 9，以及 `setup_forge.py` 印出的 step 9，改成用 `commit_own.py` commit，每個檔用 `--file`。
+  [Task-1-tmp.md](templates/forge/Task-1-tmp.md) 的 `## 1. 背景` 以 `### 白話說明` 結束，新的 Forge 一建好，`check_tasks.py` 規則 30 就是 PASS。
+  Forge 要做的：
+  - 已經建好的 Forge 不用改；它的 Task 1 若還沒完成，而且 `1. 背景` 沒有白話說明，照 `Task-1-tmp.md` 補上。
+  - 記錄 `commit_own.md` 或 forge-setup.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **chinese 的 Step 1 碰到舊式 placeholder 就停下；gen-rsdc-app 補齊 Step 4 與 README；規則 43 的訊息列出三種寫法**（Task 175 的 Step 12）：
+  [chinese/SKILL.md](skills/chinese/SKILL.md) 與中文版：Step 1 的清單警告有 `___X___` 這種舊式 placeholder 時，source file 有缺陷，skill 在 Step 2 之前停下，回報每一個與轉換的指令，由使用者或呼叫它的 skill 去跑，因為 source file 唯讀。
+  [gen-rsdc-app/SKILL.md](skills/gen-rsdc-app/SKILL.md) 與中文版：system 改名時只在 workspace 名稱與含舊名的 view 標題裡把舊名換成新名；`englishFixes` 在這一步最後存 `step_4.yaml` 時以一個 `--json` 值一次寫，不先用 `--append`；README pair 的 Dataflow、Overview 與圖例補上 Step 4 重跑檢查時讀的檔。
+  [check_rsdc.py](scripts/check_rsdc.py) 規則 43 的訊息改成 `each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage"`，判斷不變。
+  Forge 要做的：
+  - 記錄 `chinese/SKILL.md` 或 `check_rsdc.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - Forge 自己的 script 或測試若比對規則 43 的訊息原文，改成新的訊息。
+
 ### 2026-12-01
+
+- **兩份 RSDC template 改寫法；`check_rsdc.py` 的規則 43 照標題找 CLI 或 HTTP API，也讀 skill 的寫法**（Task 175 的 Step 10）：
+  [RSDC-Skill-System-tmp.md](skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)、[RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與中文版：「give it as a defect in 4.6」改成寫在 Defects 那一節，並說明這裡不要引用它；`- **{X}** {Y}` 改成兩行，`{Y}` 在下一行；skill template 的 2.9 與 3.3 說明 stage 太多時，下一行寫 `These stages are …`。
+  [check_rsdc.py](scripts/check_rsdc.py) 的規則 43 檢查第 2 章標題為 CLI 或 HTTP API 的那一節（都沒有時是 2.9），除了 `— runs X`，也檢查 `— it calculates the results of X` 與 `These stages are X`；訊息改成 `each "runs" of the CLI or the HTTP API names a stage of the Dataflow`。
+  SkillsGestalt 現有的 5 份 RSDC 都通過規則 43；現有的 RSDC 不照新 template 改。
+  Forge 要做的：
+  - Forge 自己的 skill RSDC 跑 `check_rsdc.py` 時，規則 43 會檢查它的 CLI；FAIL 列出不是 stage 的名稱，改成 Dataflow 的 stage 名稱。
+  - 記錄兩份 template 或 `check_rsdc.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記；照舊 template 寫的 RSDC 不用改寫。
+
+- **AGENTS 從 226 行縮到 177 行：刪掉 rule doc 已寫的行與只說 hook 會跑的行**（Task 203）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 照 Spike 261201.1 刪掉「Rule N of the hooks …」的行，以及 `skill-writing.md`、`README-tmp.md`、`task-rules.md`、`chore-rules.md`、`spike-rules.md`、chinese skill 已經寫了的行；Replies 與 Questions 合併重複的句子。
+  規則沒有改：被刪的行，它的規則仍在 AGENTS 要你 follow 的檔，或 hook 擋下時的訊息裡。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重寫 `AGENTS.md`。
+  - Forge 的 `AGENTS.shared.md` 若有重複 rule doc 或只說 hook 會跑的行，可以照同樣的方法刪。
+
+- **gen-rsdc-app、gen-rsdc-skill 與 clean-checkpoints 補齊 Task 175 的改動；`embed_views.py` 從 workspace root 讀相對路徑**（Task 175 的 Step 9）：
+  [embed_views.py](scripts/embed_views.py) 的 `--doc` 與 `--views` 是相對路徑時，從 workspace root 讀，和 `check_rsdc.py` 一樣；新的 `--workspace` 指定 root，那裡沒有含 `skillGroups` 的 `config.yaml` 時以 2 結束。
+  gen-rsdc-app 的 Step 4 修英文半邊之後重跑的檢查寫進 Working Dir 的 `englishFix-{K}/`，handoff file 取 `englishFixes` 最後一項的 verdict；software system 改名時，Step 2 也改 workspace 名稱與 view 標題。
+  gen-rsdc-skill 的 Step 7 也照 Step 6 定下的名稱命名 store；`run step 5` 之後要先 `run step 6`。
+  兩個 skill 都寫明 `embed_views.py` 以 2 結束時修正路徑再跑；clean-checkpoints 的 description 寫明 `checkpoints\` 底下直接放的檔案也是 item。
+  Forge 要做的：
+  - 記錄 `embed_views.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **`check_rsdc.py` 的規則 43：2.9 每個 `— runs X` 寫的是 Dataflow 的 stage**（Task 175 的 Step 7）：
+  [check_rsdc.py](scripts/check_rsdc.py) 讀 2.9 每一行的 `— runs X`，`X` 要是 2.4 列出的 stage 或 `no stage`，否則 FAIL；stage 名稱可以加引號，可以用 `,`、`and`、`or` 連起來，小寫開頭的一段是條件，不檢查；加 `--tw` 時不檢查。
+  [check_rsdc.md](scripts/check_rsdc.md) 與中文版寫了這條規則，`test_check_rsdc.py` 加 8 個 case。
+  SkillsGestalt、InvestFeed 與 InvestForge 現有的 RSDC 都通過規則 43。
+  Forge 要做的：
+  - Forge 自己的 RSDC 跑 `check_rsdc.py` 時，規則 43 的 FAIL 列出不是 stage 的名稱：把它改成 Dataflow 的 stage 名稱，或改 Dataflow。
+  - 記錄 `check_rsdc.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+- **AGENTS 加了 `## Questions`：改內容前先問使用者至少 5 個問題，loop 前一次問完**（Task 198）：
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 在 `## Replies` 之後加了 `## Questions`：改 repository 裡的檔（skill、task、chore 等）之前先問至少 5 個問題，spike、讀檔、回答問題與 commit 不算。
+  script 產生的檔、twin、hook 擋下後的修正算在問過的改動裡，chore 的 step 照 chore 做，都不另外問。
+  使用者說「做」只是同意做，不是同意怎麼做；使用者對一個要求指定別的題數只用在那個要求，明說不用問才不問。
+  loop 或一次做好幾個 step 時，開始前合計至少問 5 題，包括每步要不要 commit，執行中只為沒問到、沒有明顯預設的新決定停下來問；subagent 不能問，由啟動它的 session 先問完，遇到新的決定就停下來寫進報告。
+  這條規則原本只在 SkillsGestalt 這台電腦的 memory。
+  Forge 要做的：
+  - 跑 `gen_config.py`，重寫 `AGENTS.md`。
+  - Forge 的 memory 或 `AGENTS.shared.md` 若有相同的規則，拿掉，以免兩處不一致。
+
+- **AppDock 取代 imp-home 的 hub：Forge 在 `config.shared.yaml` 寫 `docks:` 與 `apps:`，以 `register_apps.py` 註冊**（Task 177）：
+  AppDock 是 SkillsGestalt 的 `apps/AppDock/`，一個程式開好幾個 dock；每個 dock 是一個 port 的按鈕頁，有 `appDir` 的 app 以它的 `createApp()` 掛在 `href` 的路徑下。
+  AppDock 的 control port 是 8780，它不知道有哪些 Forge：每個 Forge 送出自己的 dock 與 app，註冊存在 AppDock 的 `registry.local.json`，AppDock 重啟後自己掛回來。
+  新的 [register_apps.py](scripts/register_apps.py) 讀 Forge 的 `config.yaml` 的 `docks:` 與 `apps:`，把 `appDir` 換成絕對路徑，一次送出；同一個 `appDir` 在兩個 dock、同一個 dock 兩個 app 同一個 mount 路徑、同名 dock 的 port 不同、兩個 dock 同一個 port 時，AppDock 回 409，script 照原文印出；規則在 [register_apps.md](scripts/register_apps.md) 與中文版。
+  imp-home 移到了 `skill-groups/archived/`（Task 177 的 Step 4），不再複製 seed 給新的 hub；Forge 的 common 也不再有它。
+  Forge 要做的：
+  - 在 `config.shared.yaml` 寫 `docks:`（每個 dock 一個 `title` 與 `port`）與 `apps:`（每個 app 一個 `dock`、`label`、`href`，可加 `appDir` 與 `note`；`appDir` 從 Forge 的根目錄算起），再跑 `gen_config.py`。
+    寫法照 register_apps.md 開頭的例子；原本 hub 的 `app.config.json` 的 `links` 可以照搬，`mount.appDir` 改成 app 的 `appDir`。
+  - 在這台電腦的 SkillsGestalt 啟動 AppDock：`node apps/AppDock/server.js`，Windows 上是 `apps/AppDock/start.cmd`。
+  - 停掉 Forge 自己的 hub（由 imp-home 的 seed 建出的那一份），讓出它的 port；再在 Forge 的根目錄跑 `python skill-groups/common/scripts/register_apps.py`，dock 用同一個 port 時，原本的網址不變。
+  - 確認 `http://127.0.0.1:8780/` 列出 Forge 的每個 dock，每個 mount 都開得起來；之後 Forge 自己的 hub 可以刪掉或封存。
+  - `docks:` 或 `apps:` 改了，就再跑一次 `register_apps.py`；不再用的 Forge 跑 `register_apps.py --remove`。
 
 - **Forge 也有 `.gitattributes`：文字檔在 git 裡與工作區都是 LF**（Task 187 的 Step 5）：
   [gitattributes-tmp](templates/forge/gitattributes-tmp) 和 SkillsGestalt 的 `.gitattributes` 相同：`* text=auto eol=lf`，`.cmd`、`.bat`、`.ps1` 與 `skill-groups/external/**` 是 `-text`。

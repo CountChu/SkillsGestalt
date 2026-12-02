@@ -123,8 +123,8 @@ run step 4
 
 ```
 /c4
-skill-groups/common/skills/imp-home/server
-skill-groups/common/skills/imp-home/references/c4
+apps/AppDock
+apps/AppDock/docs/c4
 ```
 
 ## Prompt 5

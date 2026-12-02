@@ -38,7 +38,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Incorrect**: `python run_tests.py skill-groups/common/scripts/test_check_task.py`, and the name of the file is not correct.
 - **The messages**:
   - `[FAIL] rule 1: skill-groups/common/scripts/test_check_task.py - there is no such file: give the path of a test script`.
-  - `[FAIL] rule 1: skill-groups/common/skills/imp-home/scripts/test_hub.js - node is not on the PATH: install Node, or run the test on a computer that has it`.
+  - `[FAIL] rule 1: skill-groups/common/skills/imp-app/scripts/test_hub.js - node is not on the PATH: install Node, or run the test on a computer that has it`.
 
 ## 2. Each Test Script Ends with Exit Status 0
 

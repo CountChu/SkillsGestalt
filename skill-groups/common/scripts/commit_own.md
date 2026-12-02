@@ -53,15 +53,17 @@ Each result is FAIL: the script makes no commit, and the index does not keep you
     The JSON file gives your changes, as pairs of a text at HEAD and the text that replaces it.
     The script makes the blob from the file at HEAD with only these changes.
   - Always use `--edits` for `dashboard/task-summary.md`, for `dashboard/chore-summary.md`, and for the file of a task that has sub tasks.
+  - In a repository that has no commit, each file is new: give each file with `--file`.
 - **Cause**: A different session can add a row to such a file before you commit.
   With `--file`, your commit contains that row.
   The script makes each blob from the bytes of the file, thus the line endings stay as they are.
 - **Exceptions**: None.
 - **Result**: FAIL when you give the same path with `--file` and with `--edits`.
   Also FAIL when a `--file` path is not in the working tree and not at HEAD.
+  Also FAIL when you give `--edits` in a repository that has no commit.
 - **Correct**: `--edits` for `dashboard/task-summary.md`, with only the row of your task.
 - **Incorrect**: `--file dashboard/task-summary.md`, when a different session changed a row of it.
-- **The message**: `[FAIL] rule 3: dashboard/task-summary.md: give a path with --file or with --edits, not with the two`.
+- **The message**: `[FAIL] rule 3: dashboard/task-summary.md: give a path with --file or with --edits, not with the two`, or `[FAIL] rule 3: a.txt: the repository has no commit yet, thus each path is new: give it with --file, not with --edits`.
 
 ## 4. Each Edit Is Found Once, and Is in the Working Tree
 
@@ -80,6 +82,7 @@ Each result is FAIL: the script makes no commit, and the index does not keep you
 
 - **Rule**: The script records HEAD before it stages the blobs.
   It does the commit only when HEAD did not change, and when the index holds only your paths.
+  In a repository that has no commit, there is no HEAD: the script does the commit only when there is still no HEAD.
   When HEAD changed, when the index holds a different path, or when `git commit` does not complete, the script removes your paths from the index.
 - **Cause**: A different session can make a commit between your check and your commit.
   Then your blobs do not start from the HEAD that you examined.

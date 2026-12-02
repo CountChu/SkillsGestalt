@@ -62,7 +62,7 @@ RSDC-Standard-tw 歷史條目裡的 7 處「範本」也改了，不發新版本
 | [checking-criteria-tw.md](../skill-groups/common/skills/check-skill/references/checking-criteria-tw.md) | 行內程式碼 → inline code；佔位符 → placeholder | L28、87；L42 | <!-- keep-english: ok -->
 | [gen-skill 的 SKILL-tw.md](../skill-groups/common/skills/gen-skill/SKILL-tw.md) | template → template；雙胞胎 → twin | L22、146；L4、43、152、154 | <!-- keep-english: ok -->
 | [imp-app 的 SKILL-tw.md](../skill-groups/common/skills/imp-app/SKILL-tw.md) | 孿生檔 → twin | L61、63、105 | <!-- keep-english: ok -->
-| [Wireframe-tw.md](../skill-groups/common/skills/imp-home/references/Wireframe-tw.md) | 孿生檔 → twin | L3 | <!-- keep-english: ok -->
+| [Wireframe-tw.md](../skill-groups/archived/skills/imp-home/references/Wireframe-tw.md) | 孿生檔 → twin | L3 | <!-- keep-english: ok -->
 
 **同幾份 twin 裡還有清單 261005 就有的舊警告**，不屬於本項，可以順手一起處理：check-skill 的 twin「確定性」1 行；gen-skill 的 twin「確定性」1 行、「步驟」1 行；imp-app 的 twin「代理人」1 行、「確定性」4 行、「過期」1 行、「步驟」26 行；Wireframe-tw「過期」1 行。
 
@@ -157,6 +157,17 @@ RSDC-Standard-tw 歷史條目裡的 7 處「範本」也改了，不發新版本
 - 改格式
   - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
   - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 改好六份 twin：被標記的譯法換成英文（template、placeholder、inline code、twin，gen-skill 的「雙胞胎」換成 TW twin），連同清單 261005 就有的舊警告（deterministic、step、agent、stale）一起改，共 76 處，每份行數不變。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
 
 #### 當天成果
 

@@ -1,6 +1,6 @@
 # Task 62 - 讓每個 workspace 有自己的 task 與 chore
 
-**Status**：進行中——[[Task 62.1]] 到 [[Task 62.7]] 都已完成；[[Task 62.7]] 改靠 CHANGES.md 與 [[follow-gestalt]]，不再等 Task 11 @ InvestForge；本 task 還沒結案。
+**Status**：完成——[[Task 62.1]] 到 [[Task 62.7]] 都已完成，「5. 驗證」的 4 項在 2026-12-01 都成立。
 **Raised**：2026-10-18，使用者要每個 workspace 有自己的 task 與 chore，SkillsGestalt 的 task 與 chore 不再放 InvestForge 的工作。
 **Depends on**：—
 
@@ -26,13 +26,22 @@
 以前只有 SkillsGestalt 有這套紀錄，另一個 workspace InvestForge 的工作也記在這裡，結果這裡的工作常直接改到 InvestForge 的檔，在這裡工作的 AI agent 也看不到 InvestForge 自己的設定。
 使用者已決定方向：SkillsGestalt 是提供共用規則的上游，不再提到任何一個下游，每個 workspace 各自記錄自己的工作。
 工作拆成 7 個 sub task（大 task 底下的小 task），全部已經完成，例如規則搬進共用的資料夾、InvestForge 建好自己的 task 與 chore、屬於它的 9 個 task 也搬過去了。
-本 task 的狀態仍是進行中，還沒有寫結論，也還沒有結案。
-下一步是照「驗證」一章逐項確認，例如兩邊的檢查 script（自動做檢查的小程式）都通過，再寫結論並結案。
-一句話：拆出的 7 件事都做完了，剩下逐項驗證、寫結論，讓本 task 正式結案。
+2026-12-01 照「驗證」一章逐項確認都成立，例如兩邊的檢查 script（自動做檢查的小程式）都通過，本 task 已經結案。
+一句話：每個 workspace 都有了自己的 task 與 chore，拆出的 7 件事做完、驗證也通過，本 task 已結案。
 
 ## 2. 結論
 
-—
+- 做了什麼：
+  - task 與 chore 的規則搬進 common 的 `task-rules.md` 與 `chore-rules.md`，檢查 script 允許空號（[[Task 62.1]]、[[Task 62.2]]）。
+  - InvestForge 有了自己的 task 與 chore，主題是它的 9 個 task 搬過去，Task 32、38、54、55 與 Chore 2 只留本 workspace 的部分（[[Task 62.3]]、[[Task 62.4]]、[[Task 62.5]]）。
+  - SkillsGestalt 有了自己的 `config.yaml`，不再借 InvestForge 的（[[Task 62.6]]）。
+  - asd-ste 的 Step 7 只重記本 workspace 的依賴方，下游靠 `CHANGES.md` 與 [[follow-gestalt]]（[[Task 62.7]]）。
+- 怎麼驗證的（2026-12-01）：
+  - 還沒完成的 task 裡提到 InvestForge 的只有 [[Task 54]] 與 [[Task 177]]：前者只是說它有 17 個 skill，後者明寫只寫 `CHANGES.md`、不動 InvestForge；使用中的 chore 都沒有提到 InvestForge。
+  - 在 InvestForge 只讀地跑 `check_tasks.py` 與 `check_chores.py`，兩個都是 PASS，不到 1 秒；本 workspace 的兩個也是 PASS。
+  - InvestForge 的 AGENTS.md 指向 `task-rules.md` 與 `chore-rules.md`，並寫了兩個檢查指令，它的 session 只讀它就找得到。
+- 沒做的：
+  - 「不在本 task」的兩件事：imp-home 的 `config.yaml` 裡 InvestForge 的 app，現在由 [[Task 177]] 的 AppDock 處理；`scripts/skill_tokens.py` 裡 InvestForge 的路徑還沒處理。
 
 ## 3. 過程
 
@@ -94,6 +103,10 @@
 —
 
 ## 8. 日誌
+
+### 2026-12-01
+
+- 照「5. 驗證」逐項確認都成立，寫了結論，本 task 結案。
 
 ### 2026-11-29
 

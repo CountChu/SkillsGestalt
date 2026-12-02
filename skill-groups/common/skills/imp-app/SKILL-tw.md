@@ -348,14 +348,23 @@ Step 0 永遠執行，也是那道閘門被強制的地方。
 - **在對一個空 app dir 的第一輪**，用一段話說回這個 app 是為了什麼、它取代什麼、以及使用者會點什麼。
   在寫程式碼**之前**把那件事談定：之後的一切都建在它上面。
 
+- **把這個 app 寫成 fixed shape**，並從第一版就遵守 **MUST FOLLOW** 裡的生產程式碼規則，而不是當成事後的清理。
+  一個 **adopted** app dir 是隨著需求觸及每個部分而一輪一輪被帶到 **fixed shape** 的，而還不在那個形狀裡的東西要被指名，而不是被假設。
+
 - 對每一行需求，依序：
   1. **Locate.**
      指名這項改動觸及哪些檔案，並說出為什麼是那些而不是其他。
+  2. **Change.**
+     做那次編輯，讓 **fixed shape** 保持完整。
+  3. **Test.**
+     在同一輪裡，寫出或擴充那個能抓到這項改動缺席的 **unit test**。
   4. **Prove.**
      啟動這個 app、走一遍被改動的路徑、讀回來的東西，並引用它。
      **也證明第二個進入點**——require `app.js`、呼叫 `createApp()`，並在沒有綁任何通訊埠的情況下，透過它回傳的那個 handler 回應一個請求。
      一個從未被呼叫過的 **mountable handler** 是一種聲稱。
+     把這份證明的每一個請求與它的回答存到 `vibe-{K}-probes.txt`，伺服器印出的東西存到 `vibe-{K}-server.log`，兩者都在 Working Dir，這次 **vibe** 用同一個 `{K}`，來自 **step saver** 的 `--next-k`。
      - 例：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --next-k "vibe-{K}-*"`
+     證明做完之後，停掉那個伺服器。
   5. **Record.**
      為這次 **vibe** 的 **prompt log** 那一筆留下：逐字的需求、被觸及的檔案、寫出的測試、那份證明，以及這項改動揭露出來、卻沒有人問過的任何東西。
 
@@ -363,6 +372,22 @@ Step 0 永遠執行，也是那道閘門被強制的地方。
   - 範例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
   - 有測試失敗，或一個測試都沒跑到，代表這次 **vibe** 還沒完成：在同一輪裡修好。
 
+- **也把這一輪追加進 prompt log**，作為這次 **vibe** 的一筆，承載 **Record** 為每一條需求留下的東西，接在已有的那幾筆之後，不從 `step_1.yaml` 重寫整個檔：用 `--new` 開的新 run 從空的 `step_1.yaml` 開始，而 **prompt log** 是唯一保存先前 run 之輪次的檔案。
+  在標題與 prompt 下面，這一筆承載：
+  - **Summary line**：這個 app 是為了什麼、啟動它的那一道指令，以及它經過了幾輪。
+  - **Requirements table**，每條需求一列，欄位為：
+    - **Asked**：那行需求的原文——把任何 `\|` 轉義，於是一條被引用的路徑不會把這一列切開。
+    - **Changed**：被觸及的檔案。
+    - **Unit test**：寫出或擴充的那個 unit test，或 `none` 加上為什麼。
+    - **Proof**：跑了什麼、回來了什麼，引用而不是形容。
+  - **Open**：需求要求了、而這個 app 還做不到的東西。
+
+- **往 lifecycle record 追加**，以 **lifecycle writer**：`--command vibe`，以及一則說明這一輪做了什麼的 note。
+  - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/lifecycle.py --app-dir artifacts/InvCov --command vibe --run {yymmdd}.{N} --note "<what this round did>"`
+
+- **說出接下來是什麼，以及什麼還沒發生。**
+  還沒有 **app documents**，而那是刻意的。
+  更多 **vibe** 輪次，或在這個 app 對了的時候用 **reverse**；要看它就用 **test** 或 **start**，而這個 **command** 並沒有留下任何正在跑的東西。
 - 儲存 `step_1.yaml`，內含：`appDir`、`entry`、`serverPort`、`fixedShapeFiles`、`pythonKernel`、`pageFiles`、`appConfigKeys`、`unitTests`、`agreed`（第一輪說回的那段話與使用者怎麼回答，後面的一輪則是 `—`）、`rounds`（追加一筆，承載 `n`、`requirements`（每一條需求一項，含需求的原文與它的 `filesTouched`、`test`、`proof` 與 `notes`），`probeFiles`（`vibe-{K}-probes.txt` 與 `vibe-{K}-server.log` 的路徑），以及 `unitTestsFile`（**test runner** 寫出的 `unit-tests-{K}.json`））、`roundCount` 與 `openIssues`。
 
 - 以 **step saver** 存它：`--append rounds=<the entry as JSON>`，其他每個值用 `--set` 或 `--json`，並加上 `--last`，因為它是這個 **command** 的最後一個 step。

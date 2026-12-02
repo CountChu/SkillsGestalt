@@ -146,6 +146,9 @@ Each step gives the work to do and how to check it.
 9. **Commit `.gitignore`, `.gitattributes`, `config.shared.yaml`, `AGENTS.shared.md`, `.claude/settings.json`, `.obsidian/`, `tasks/` and `dashboard/`.**
    You do this step.
    With `--remote`, also commit `chores/`.
+   Commit with `{python} {skillGroups.common}/scripts/commit_own.py`, as `AGENTS.md` tells.
+   The repository has no commit before this step, thus give each file with `--file`.
+   `--file` takes a file, not a directory: `git ls-files --others --exclude-standard` shows the files.
    Then, in `tasks/Task 1.md`, write that the setup is complete, change its status, and commit again.
    Check: `git status` shows no change.
 

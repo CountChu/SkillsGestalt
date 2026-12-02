@@ -6,7 +6,8 @@ Rule 1 runs on a copy of the ReviewPage-RSDC pair of asd-ste, an app RSDC, and o
 SkillCompiler-RSDC pair of compile-skill, a skill RSDC; rules 2 and 3 run on small files that the
 cases write. Rules 4 and 5 run on a copy of RSDC-Standard.md, data-types.md and the RSDC template
 pair; rules 6 to 13 on a copy of the ReviewPage-RSDC pair; rules 14 to 17 on a copy of the SKILL.md,
-README.md and Home-RSDC pair of imp-home; rules 6 and 18 to 30, for an RSDC alone, on a copy of
+README.md and SkillCompiler-RSDC pair of compile-skill, whose SKILL.md gets a line that links the RSDC
+and cites its section 1.2; rules 6 and 18 to 30, for an RSDC alone, on a copy of
 SkillCompiler-RSDC.md with its c4/ model, and of ReviewPage-RSDC.md for an app; rules 31 to 42, of the
 Dataflow and of the C4 model, on the copy of SkillCompiler-RSDC.md, and some change the copy of its
 workspace.dsl. Each correct case is a copy as it is, and each incorrect
@@ -30,7 +31,7 @@ REFS = HERE.parent / 'references'
 APP = SKILLS / 'asd-ste' / 'references' / 'ReviewPage-RSDC'
 SKILL_RSDC = SKILLS / 'compile-skill' / 'references' / 'SkillCompiler-RSDC'
 TEMPLATE = SKILLS / 'gen-rsdc-skill' / 'assets' / 'RSDC-Skill-System-tmp'
-HOME = SKILLS / 'imp-home'
+SKILLED = SKILLS / 'compile-skill'
 KEEP = REFS / 'tw-keep-english.md'
 PY = sys.executable
 sys.path.insert(0, str(HERE))
@@ -219,23 +220,27 @@ twin_case('rule 13 incorrect: English run into Chinese',
           ['[WARN] rule 13: English run into Chinese with no space between them'], 0)
 
 # rules 14 to 17
-home = d / 'imp-home'
+home = d / 'compile-skill'
 (home / 'references').mkdir(parents=True)
 for f in ('SKILL.md', 'README.md'):
-    shutil.copy2(HOME / f, home / f)
-h_en, h_tw = copy_pair(HOME / 'references' / 'Home-RSDC', home / 'references')
+    shutil.copy2(SKILLED / f, home / f)
+h_en, h_tw = copy_pair(SKILL_RSDC, home / 'references')
 SK = home / 'SKILL.md'
+# No skill of common links its own RSDC, so the copy gets one line that does, with a citation of chapter 1.
+SK.write_text(SK.read_text(encoding='utf-8')
+              + '\nThe design is in [SkillCompiler-RSDC.md](references/SkillCompiler-RSDC.md), §1.2 *Core Vision*.\n',
+              encoding='utf-8')
 SKILL_TEXT, README_TEXT, HOME_TEXT = (x.read_text(encoding='utf-8') for x in (SK, home / 'README.md', h_en))
 SKILL_ARGS = ('--rsdc', str(h_en), '--skill', str(SK))
 code, out = run(d, *SKILL_ARGS)
-results.append(('rules 14 to 17 correct: the SKILL.md of imp-home and Home-RSDC', code == 0 and all(s in out for s in (
+results.append(('rules 14 to 17 correct: the SKILL.md of compile-skill and SkillCompiler-RSDC', code == 0 and all(s in out for s in (
     "[PASS] rule 14: the skill's frontmatter has a name",
-    '[PASS] rule 14: the RSDC never names the skill "imp-home"',
+    '[PASS] rule 14: the RSDC never names the skill "compile-skill"',
     "[PASS] rule 15: the skill cites no section of the RSDC's Design or Coding (chapters 3 and 4)",
     '[PASS] rule 15: every § citation names the heading of the section it cites',
     '[PASS] rule 16: SKILL.md keeps no "# Dataflow" section',
     "[PASS] rule 16: every linkStyle index of the skill's DFD names an edge that exists",
-    '[PASS] rule 17: the skill links to Home-RSDC.md')), out))
+    '[PASS] rule 17: the skill links to SkillCompiler-RSDC.md')), out))
 
 
 def skill_case(name, path, text, want, args=SKILL_ARGS):
@@ -246,8 +251,8 @@ def skill_case(name, path, text, want, args=SKILL_ARGS):
     path.write_text(old, encoding='utf-8')
 
 
-skill_case('rule 14 incorrect: the RSDC names the skill', h_en, HOME_TEXT + '\nThe imp-home skill runs this system.\n',
-           ['[FAIL] rule 14: the RSDC never names the skill "imp-home": remove each name, and tell what the system itself does'])
+skill_case('rule 14 incorrect: the RSDC names the skill', h_en, HOME_TEXT + '\nThe compile-skill skill runs this system.\n',
+           ['[FAIL] rule 14: the RSDC never names the skill "compile-skill": remove each name, and tell what the system itself does'])
 skill_case('rule 15 incorrect: the skill cites chapter 3', SK, cr.SKILL_CITE_RE.sub('§3.1', SKILL_TEXT, count=1),
            ["[FAIL] rule 15: the skill cites no section of the RSDC's Design or Coding (chapters 3 and 4): cite a section "
             'of chapter 1 or 2, which tell what the system does',
@@ -264,12 +269,12 @@ skill_case('rule 16 incorrect: a linkStyle index names no edge', home / 'README.
            ["[FAIL] rule 16: every linkStyle index of the skill's DFD names an edge that exists: remove each index "
             'that has no edge, or correct it'])
 skill_case('rule 17 incorrect: the skill does not link to its RSDC', SK,
-           re.sub(r'\[([^\]]*)\]\([^)]*Home-RSDC\.md\)', r'\1', SKILL_TEXT),
-           ['[FAIL] rule 17: the skill links to Home-RSDC.md: link Home-RSDC.md from SKILL.md, where it names the RSDC'])
+           re.sub(r'\[([^\]]*)\]\([^)]*SkillCompiler-RSDC\.md\)', r'\1', SKILL_TEXT),
+           ['[FAIL] rule 17: the skill links to SkillCompiler-RSDC.md: link SkillCompiler-RSDC.md from SKILL.md, where it names the RSDC'])
 skill_case('rule 14 incorrect: --skill-name, and the RSDC names the skill', h_en,
-           HOME_TEXT + '\nThe imp-home skill runs this system.\n',
-           ['[FAIL] rule 14: the RSDC never names the skill "imp-home": remove each name'],
-           args=('--rsdc', str(h_en), '--skill-name', 'imp-home', '--work-dir', str(d / 'wd14')))
+           HOME_TEXT + '\nThe compile-skill skill runs this system.\n',
+           ['[FAIL] rule 14: the RSDC never names the skill "compile-skill": remove each name'],
+           args=('--rsdc', str(h_en), '--skill-name', 'compile-skill', '--work-dir', str(d / 'wd14')))
 # rules 6 and 18 to 30: an RSDC alone, which runs the C4 export and the STE check, so each case takes a few seconds
 sc = d / 'sc'
 shutil.copytree(SKILL_RSDC.parent, sc)
@@ -475,6 +480,69 @@ code, out = run(d, *ALONE)
 results.append(('rule 42 incorrect: the components of the model name no file',
                 '[WARN] rule 42: the components of workspace.dsl name no file' in out and 'rule 38:' not in out, out))
 DSL.write_text(DSL_TEXT, encoding='utf-8')
+
+# rule 43: the "runs" lines of 2.9 of the app pair
+d43 = d / 'rule43'
+d43.mkdir()
+en43, tw43 = copy_pair(APP, d43)
+EN43 = en43.read_text(encoding='utf-8')
+PASS43 = '[PASS] rule 43: each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage"'
+FAIL43 = ('[FAIL] rule 43: each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage": '
+          'give the name of the stage as the Dataflow lists it, or correct the Dataflow')
+
+
+def runs_case(name, old, new, want, absent=None):
+    assert EN43.count(old) == 1, old
+    en43.write_text(EN43.replace(old, new), encoding='utf-8')
+    code, out = run(d43, '--rsdc', str(en43), '--work-dir', str(d43 / 'wd'))
+    results.append((name, all(s in out for s in want) and (absent is None or absent not in out), out))
+    en43.write_text(EN43, encoding='utf-8')
+
+
+runs_case('rule 43 correct: one stage, and no stage', '`GET /healthz` — runs no stage.', '`GET /healthz` — runs no stage.', [PASS43])
+runs_case('rule 43 correct: two stages, quotes and a condition', '`GET /` — runs Show the page.',
+          '`GET /` — runs "Show the page" when the page is not in the cache, or with `refresh=1`, and Read the statuses.', [PASS43])
+runs_case('rule 43 incorrect: a stage that the Dataflow does not list', '`GET /healthz` — runs no stage.',
+          '`GET /healthz` — runs Report health.', [FAIL43, 'Report health'])
+runs_case('rule 43 incorrect: the second stage after "and" is not a stage', '`GET /` — runs Show the page.',
+          '`GET /` — runs Show the page and Read the status.', [FAIL43, ': Read the status'], absent=': Show the page')
+runs_case('rule 43 correct: "No stage" at the start of the sentence', '`GET /healthz` — runs no stage.',
+          '`GET /healthz` — runs No stage.', [PASS43])
+runs_case('rule 43 incorrect: a name in quotes that is not a stage', '`GET /healthz` — runs no stage.',
+          '`GET /healthz` — runs "Report health".', [FAIL43, 'Report health'])
+runs_case('rule 43 incorrect: a name that starts with a stage name', '`GET /` — runs Show the page.',
+          '`GET /` — runs Show the pages.', [FAIL43, ': Show the pages'])
+en43.write_text(EN43.replace('`GET /healthz` — runs no stage.', '`GET /healthz` — runs Report health.'), encoding='utf-8')
+code, out = run(d43, '--rsdc', str(en43), '--tw', str(tw43))
+results.append(('rule 43 exception: --tw checks the pair, and not this rule', 'rule 43' not in out, out))
+en43.write_text(EN43, encoding='utf-8')
+
+# rule 43 on a skill RSDC: its 2.9 says "— it calculates the results of X", or "These stages are X" on the next line
+s43 = d / 'rule43s'
+s43.mkdir()
+sk43, _ = copy_pair(SKILL_RSDC, s43)
+SK43 = sk43.read_text(encoding='utf-8')
+CALC = '— it calculates the results of Check freshness, Introspect and Run a step.'
+
+
+def skill_runs_case(name, new, want, absent=None):
+    assert SK43.count(CALC) == 1
+    sk43.write_text(SK43.replace(CALC, new), encoding='utf-8')
+    code, out = run(s43, '--rsdc', str(sk43), '--work-dir', str(s43 / 'wd'))
+    results.append((name, all(s in out for s in want) and (absent is None or absent not in out), out))
+    sk43.write_text(SK43, encoding='utf-8')
+
+
+skill_runs_case('rule 43 correct: a skill RSDC calculates the results of three stages', CALC, [PASS43])
+skill_runs_case('rule 43 incorrect: a skill RSDC calculates the results of a stage that the Dataflow does not list',
+                '— it calculates the results of Check freshness, Inspect and Run a step.', [FAIL43, ': Inspect'],
+                absent=': Check freshness')
+skill_runs_case('rule 43 correct: the stages on the next line, as "These stages are"',
+                '— it calculates the results of three stages.\n  These stages are Check freshness, Introspect and Run a step.',
+                [PASS43])
+skill_runs_case('rule 43 incorrect: a name on the "These stages are" line that is not a stage',
+                '— it calculates the results of three stages.\n  These stages are Check freshness, Introspect and Run steps.',
+                [FAIL43, ': Run steps'])
 shutil.rmtree(d)
 
 bad = 0

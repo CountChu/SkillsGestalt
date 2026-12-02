@@ -1,11 +1,45 @@
 {
-  "phase": "vibe",
+  "phase": "doc",
   "history": [
     {
       "command": "vibe",
       "at": "2026-12-01T16:15:47+0800",
       "run": "261201.1",
       "note": "first vibe: the control port, the registration API, the registry kernel and the docks; 24 unit tests pass"
+    },
+    {
+      "command": "reverse",
+      "at": "2026-12-01T16:54:30+0800",
+      "run": "261201.2",
+      "note": "first reverse: the design pair, the wireframe pair and the C4 model written from the source and the running pages; 3 components, 1 defect (a body over 1 MB gets no answer); vibe is now closed, and update is how the app changes from here"
+    },
+    {
+      "command": "update",
+      "at": "2026-12-01T16:59:26+0800",
+      "run": "261201.2",
+      "note": "update 1: a body over 1 MB gets 413, the registration API takes only this computer, GET /api/forges checks the Origin; 27 unit tests pass"
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-01T17:05:35+0800",
+      "run": "261201.2",
+      "note": "doc 1: update 1 written into the design pair - the guard Address, the Origin check of GET /api/forges, and the answer 413 with connection: close; 4.5 gains 3 verified rows, 4.6 has no defect; the wireframe pair and the C4 model do not change; 27 unit tests pass; code hashes recorded at 1b5955ba"
     }
-  ]
+  ],
+  "codeHashes": {
+    "README.txt": "17388d24907bf85b3ed6d5f0acb14c88d6cc7703d1cc36d5f743d056fef27708",
+    "app.config.json": "80b1266e9a3d34164aab0ed1169a2232d8ca189033916f614fc5230a129ed030",
+    "app.js": "c114e9da2b528c5802d948b6312cd245a0eb8fa4d2a372bb6335952451dc3b1a",
+    "public/app.css": "d4347aa8f6941bcd2aa8f29a74517246637fa143553bb57ff9a094f22eda63a9",
+    "scripts/registry.py": "776d04b2e5fbeb9d2b40eff01e0b532822c6d37f259a4941cd3189f912673447",
+    "server.js": "22ec6de11892d518546afb9793018db29c08cf82d0b0efdb558b0a2ad9f24961",
+    "start.cmd": "5afce056c63e6d7336e934f815fa8f55ed97a96ee0ab0a6be622d0553c8f9d59",
+    "tests/app.test.js": "af0398c434bebec791c59c58e5da67aa515bcde3e063719d1fdd3f4ef475ee15",
+    "tests/fixtures/hello-a/app.js": "1d4cd4bb75df74122518095622fd5a8d99509a4cda20b69672aad73f59e42b92",
+    "tests/fixtures/hello-b/app.js": "29fa9777e8ae849f304c0b8b4fb4c06f0e79bc8815bc0d0c5717cf8c20179ee0",
+    "tests/fixtures/hello-c/app.js": "dd24d14eef55dc70d54abfb6d3b5124046c82ce884e798fdfa9e2cc5ea57582e",
+    "tests/test_registry.py": "f2bc07573f63c969fbedafb68066e67e20d5c05187b826d8b4ba3e9f4b97f3ec"
+  },
+  "codeHashesAt": "2026-12-01T17:05:31+0800",
+  "codeHashesCommit": "1b5955bad01275612845b1967c701a5cc1e3dbf8"
 }

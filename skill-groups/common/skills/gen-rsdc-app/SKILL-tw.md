@@ -5,7 +5,7 @@ description: >-
   照這個 skill 的 assets 裡的 design template，寫出它的 RSDC design pair：先寫英文文件，再由 chinese skill 在
   同一次執行裡寫出它的繁體中文 twin。prompt 指名 app dir、app name、這一對寫到哪裡，以及一份記錄當初提出了
   哪些要求的檔案，或 none。template 沒有跟上 RSDC standard 時它就停下；然後由 c4 skill 畫出這個 app 的 C4 model，
-  使用者確認其中的人與外部 system 的名稱，這個 skill 再嵌入各個 view，每一句陳述都從程式碼做了什麼推導，而不是
+  使用者確認其中的人、外部 system、store 與 system 的名稱，這個 skill 再嵌入各個 view，每一句陳述都從程式碼做了什麼推導，而不是
   從被要求了什麼推導——每一項不一致都是一項 finding——由 RSDC Checker 對照 template 與 C4 model 檢查，twin 則由
   parity 檢查。它不改任何程式碼，只留下 c4 skill 的 Structurizr local 在跑，留下一份 run record，並在一份
   handoff file 裡交回 components、findings、缺陷與 verification obligations。
@@ -184,6 +184,8 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
   - `{skillGroups.common}\scripts\depends_on.py`
   - `{skillGroups.common}\scripts\check_rsdc.py`
+  - `{skillGroups.common}\scripts\embed_views.py`
+  - `{skillGroups.common}\scripts\save_step.py`
   - `{skillGroups.common}\skills\chinese\SKILL.md`
   - `{skillGroups.common}\skills\c4\SKILL.md`
 
@@ -248,6 +250,8 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   回答屬於 caller——或者，當執行這個 skill 的是另一個 skill 時，屬於它把問題轉交的那個人。
 
 - 使用者改的每一個名稱，只改 **C4 model** 裡那個元素的名稱：保留它的 id、description 與 `source`。
+  使用者改了 software system 的名稱時，也在 `workspace` 名稱與每個含有舊名稱的 view 標題裡，把舊名稱換成新名稱。
+  保留每一個 id 與每一個 view key：每個 view 的版面與 **c4 skill** 的下一次執行都靠它們找到元素。
   **c4 skill** 更新 model 時保留每個元素的名稱，所以下一次執行也保留這個名稱。
   然後在 **C4 Dir** 裡驗證 **C4 model**、移除 **view files** 裡的每一個 `.mmd` 檔，並照 **c4 skill** 的方式重新 export 各個 view：
   - 範例：`structurizr validate -workspace workspace.dsl`
@@ -311,6 +315,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 - **把每一個 view 放進英文半邊**，用 **View Embedder**，從 **view files**：
   - 範例：`{python} {skillGroups.common}/scripts/embed_views.py --doc "{output dir}/{app name}-RSDC.md" --views "{app dir}/docs/c4/views"`
   - 它以 1 結束時，什麼都沒寫：修正它在英文半邊中指出的每一個 placeholder，再執行一次。
+  - 它以 2 結束時，英文半邊或 **view files** 不在你給的路徑：修正路徑，再執行一次。
 
 - **對英文半邊與 C4 model 執行 RSDC Checker**，並修正英文半邊，直到沒有任何一項檢查失敗。
   加上 `--c4` 時，它也拿英文半邊比對 **C4 model**，如 [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 的規則 37 到 41 所說。
@@ -345,8 +350,11 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - 這裡什麼都不翻譯，**chinese skill** 執行時也不改英文半邊——它把它的來源當成唯讀。
   它回報的英文半邊缺陷，等它結束之後才修正，然後再執行一次 **chinese skill**。
-  它在翻譯之前就回報這樣的缺陷時，讓它停在那裡：修正英文半邊，對它再跑一次 Step 3 的 **RSDC Checker** 與 STE 檢查，然後再執行一次 **chinese skill**。
-  把每一項修正與再跑一次的檢查的 verdict 寫進 `step_4.yaml` 的 `englishFixes`；`step_3.yaml` 維持 Step 3 寫的樣子，因為每一個 step file 只放它自己那一步的輸出。
+  它在翻譯之前就回報這樣的缺陷時（例如它的 Step 1 碰到舊式的 placeholder），讓它停在那裡：修正英文半邊，對它再跑一次 Step 3 的 **RSDC Checker** 與 STE 檢查，然後再執行一次 **chinese skill**。
+  把 Working Dir 的目錄 `englishFix-{K}` 當成 `--work-dir` 給 **RSDC Checker**，這樣它不會蓋掉 `step_3.yaml` 指向的 export 與 STE 輸出。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --run {yymmdd}.{N} --next-k "englishFix-{K}/"` 給出 `{K}`。
+  記下每一項修正與再跑一次的檢查的 verdict，在這一步最後存 `step_4.yaml` 時寫進它的 `englishFixes`；`step_3.yaml` 維持 Step 3 寫的樣子，因為每一個 step file 只放它自己那一步的輸出。
+  在那之前不要用 `--append` 存 `englishFixes`：最後那次存檔會重寫 `step_4.yaml`，較早的項目就不見了。
 
 - **拿 twin 對照英文半邊檢查**，在 **chinese skill** 結束之後，用 **RSDC Checker** 的 `--tw` 與 `--keep`：
   - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --tw "{output dir}/{app name}-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
@@ -358,6 +366,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - **交回寫了什麼**，讓執行這個 skill 的一方記錄。
   以這次執行的 Run Number 整份寫出 **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`；**c4 skill** 回報的東西從 `step_1.yaml` 讀，**context names** 從 `step_2.yaml` 讀，Step 3 發現的東西從 `step_3.yaml` 讀。
+  這一步的 `englishFixes` 有項目時，**RSDC Checker** 與它的 STE 檢查的 verdict 從它的最後一項取，因為英文半邊在 Step 3 之後改過。
   它包含：
   - **design pair** 作為兩個連結，附上它的兩個半邊是以哪些章節計數比對過的；
   - **C4 model** 與 **view files** 作為兩個連結，附上 **c4 skill** 那次執行的 Run Number，以及 deployment 從哪裡來；
@@ -370,7 +379,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - **chinese skill** 回報了什麼：它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit；
   - 以及沒有任何程式碼改動，只留下 Structurizr local 在跑：它的 URL、它的伺服器的 PID，以及 `kill <pid>` 會停掉它，Windows 上則是 `Stop-Process -Id <pid>`。
 
-- 存下 `step_4.yaml`，內容為：**chinese skill** 回報了什麼——它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit——`englishFixes`，英文半邊的每一項修正與再跑一次的檢查的 verdict，或空的清單；`rsdc-check-tw.txt` 的路徑與其中 **RSDC Checker** 的 verdict，以及 **handoff file** 的路徑。
+- 存下 `step_4.yaml`，內容為：**chinese skill** 回報了什麼——它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit——以一個 `--json` 值給的 `englishFixes`，英文半邊的每一項修正與再跑一次的檢查的 verdict，或空的清單；`rsdc-check-tw.txt` 的路徑與其中 **RSDC Checker** 的 verdict，以及 **handoff file** 的路徑。
 
 - 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。
 

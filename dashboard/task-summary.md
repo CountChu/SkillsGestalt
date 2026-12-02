@@ -12,9 +12,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
-| [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
-| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
 
 ## 2. 尚未完成的
 
@@ -31,20 +28,25 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
-| └─ [[Task 62.7]] | asd-ste 的 Step 7 只重記本 workspace 的依賴方 | ✅ | [[Task 62.5]] ✅ |
 | [[Task 57]] | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
 | [[Task 56]] | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
 | [[Task 55]] | 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | ⬜ | — |
 | [[Task 54]] | 建立 Chore 3：定期以 check-skill 檢查每個 skill | ⬜ | [[Task 165.2]] ✅ |
 | [[Task 144]] | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⊘ | — |
+| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | ✅ | — |
+| └─ [[Task 62.7]] | asd-ste 的 Step 7 只重記本 workspace 的依賴方 | ✅ | [[Task 62.5]] ✅ |
 
 **表 2.3：imp-app 與 RSDC**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
+| [[Task 202]] | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 201]] | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 200]] | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 199]] | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ⬜ | — |
+| [[Task 197]] | 放回 reduce-md 誤刪的 imp-app Step 1 內容 | ✅ | — |
 | [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
+| [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | ✅ | — |
 | [[Task 162]] | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
 | └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ⬜ | [[Task 162]] ✅ |
 
@@ -52,6 +54,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 204]] | spike-rules.md 的 spikesDir 與 locate.md 的第一個 skill group 不準確 | ⬜ | — |
+| [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
 | [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
 | [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
@@ -71,13 +75,15 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
 | [[Task 72]] | 建 Agentic Panel | ⬜ | — |
+| [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | ✅ | — |
 
 **表 2.7：縮短 AGENTS**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 203]] | 縮短 AGENTS：照 Spike 261201.1 刪行與合併 | ✅ | — |
+| [[Task 198]] | 把「問問題」的規則從 memory 移到 AGENTS | ✅ | — |
 | [[Task 183]] | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
 | [[Task 180]] | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
 
@@ -87,6 +93,15 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 205]] | 2026-12-02 | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
+| [[Task 204]] | 2026-12-01 | spike-rules.md 的 spikesDir 與 locate.md 的第一個 skill group 不準確 | ⬜ | — |
+| [[Task 203]] | 2026-12-01 | 縮短 AGENTS：照 Spike 261201.1 刪行與合併 | ✅ | — |
+| [[Task 202]] | 2026-12-01 | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 201]] | 2026-12-01 | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 200]] | 2026-12-01 | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ⬜ | [[Task 175]] ✅ |
+| [[Task 199]] | 2026-12-01 | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ⬜ | — |
+| [[Task 198]] | 2026-12-01 | 把「問問題」的規則從 memory 移到 AGENTS | ✅ | — |
+| [[Task 197]] | 2026-12-01 | 放回 reduce-md 誤刪的 imp-app Step 1 內容 | ✅ | — |
 | [[Task 196]] | 2026-12-01 | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
 | [[Task 195]] | 2026-12-01 | noteDir：Forge 用 config 覆寫 write-note 與 write-note-new-files 的 daily note 目錄 | ✅ | — |
 | [[Task 194]] | 2026-12-01 | hook 的規則 4 只查這次 stage 的 README，從 index 讀 | ✅ | — |
@@ -106,9 +121,9 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 180]] | 2026-11-29 | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
 | [[Task 179]] | 2026-11-29 | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
 | [[Task 178]] | 2026-11-29 | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
-| [[Task 177]] | 2026-11-28 | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | 🔄 | — |
+| [[Task 177]] | 2026-11-28 | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | ✅ | — |
 | [[Task 176]] | 2026-11-28 | hook 的規則 1 接受 agencies 的 chore，pull-forge 的 template 寫 step | ✅ | — |
-| [[Task 175]] | 2026-11-27 | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 🔄 | — |
+| [[Task 175]] | 2026-11-27 | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | ✅ | — |
 | [[Task 174]] | 2026-11-27 | 釐清 imp-app run 261127.1 記下的 10 個不清楚之處 | ✅ | — |
 | [[Task 173]] | 2026-11-27 | 釐清 imp-app run 261126.2 記下的 16 個不清楚之處 | ✅ | — |
 | [[Task 172]] | 2026-11-26 | 修正 check-skill run 261126.6 在 check-skill 找到的 8 個問題 | ✅ | — |
@@ -286,7 +301,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 65]] | 2026-10-18 | 檢查 README-tmp 的 Dataflow | ⊘ | [[Task 32.10]] ✅、[[Task 143]] ✅ |
 | [[Task 64]] | 2026-10-18 | gen-skill 抄 template 時，不帶 STE 檔頭 | ✅ | — |
 | [[Task 63]] | 2026-10-18 | 決定 task、chore 等新詞是否加進 keep-English list | ⬜ | — |
-| [[Task 62]] | 2026-10-18 | 讓每個 workspace 有自己的 task 與 chore | 🔄 | — |
+| [[Task 62]] | 2026-10-18 | 讓每個 workspace 有自己的 task 與 chore | ✅ | — |
 | ├─ [[Task 62.1]] | 2026-10-18 | task 與 chore 的規則搬進 common | ✅ | — |
 | ├─ [[Task 62.2]] | 2026-10-18 | 檢查 script 允許空號，只掃 git 追蹤的檔 | ✅ | — |
 | ├─ [[Task 62.3]] | 2026-10-18 | 建立 InvestForge 的 task 與 chore | ✅ | [[Task 62.1]] ✅ |

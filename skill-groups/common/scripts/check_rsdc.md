@@ -562,7 +562,27 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   When the script cannot read the model, it cannot compare.
 - **Exceptions**: None.
 - **Result**: WARN, and the script does not examine the rules that need the model.
-  A caller, for example imp-home, records that the script did not compare.
+  A caller, for example imp-app, records that the script did not compare.
 - **Correct**: `c4/workspace.dsl` is adjacent to the RSDC, and each of its components has a `source` property.
 - **Incorrect**: The RSDC has no `c4/workspace.dsl`.
 - **The message**: `[WARN] rule 42: no C4 model beside the RSDC - the comparison with c4/workspace.dsl is skipped`.
+
+## 43. Each Line of the Interface Runs Stages of the Dataflow
+
+- **Rule**: Without `--tw`, the interface section is the section of chapter 2 with the title `CLI` or `HTTP API`, or 2.9 when chapter 2 has neither title.
+  Each line of that section that has `— runs X`, `— it calculates the results of X` or `These stages are X` names stages of the Dataflow in `X`, or `no stage`.
+  An app gives `— runs X`, and a skill gives `— it calculates the results of X`.
+  When the list of stages is too long for one sentence, the next line gives it as `These stages are X`.
+  `X` can give more than one stage, with `,`, `and` or `or` between them, and each stage name can be in quotes.
+  A part of `X` that starts with a word in small letters is a condition, for example `when the store does not have the filing`, and the script does not examine it.
+- **Cause**: The interface section tells which stages each route, each call or each program of the system does.
+  When a stage changes its name in the Dataflow, and the interface section keeps the name from before, the reader cannot find the stage.
+  The section is found by its title, because a skill RSDC of an earlier template gives the CLI in 2.8.
+  Rule 29 examines the other direction: each stage of the Dataflow has a component that does it.
+- **Exceptions**: An RSDC whose interface section has no such line gives `[PASS]`.
+- **Result**: FAIL.
+- **Correct**: The Dataflow lists the stages Relay and Decide, and the section HTTP API has the line `` - `POST /api/convert` — runs Relay and Decide ``.
+  The Dataflow lists the stages Check freshness, Introspect and Run a step.
+  A line of the section CLI ends with `— it calculates the results of three stages.`, and the next line is `These stages are Check freshness, Introspect and Run a step.`
+- **Incorrect**: The Dataflow lists the stages Relay and Decide, and the section HTTP API has the line `` - `POST /api/convert` — runs Convert ``.
+- **The message**: `[FAIL] rule 43: each stage that a "runs", "it calculates the results of" or "These stages are" line of the CLI or the HTTP API names is a stage of the Dataflow, or "no stage": give the name of the stage as the Dataflow lists it, or correct the Dataflow`, and below it, `line N: Convert` for each name that is not a stage.

@@ -83,7 +83,8 @@ These are problems of the user, thus they are in this chapter.
 > Write each item below as a problem that the user has.
 > Do not write it as a missing function, because a missing function gives the solution before the problem.
 
-- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}** {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
+- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}**
+  {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
 
 ## 1.4 System Goals
 
@@ -222,7 +223,8 @@ It also tells if the data stays the same after the writer writes it, and which s
 - **The request and the outcome** stay only during the call.
   {WHAT_OF_THEM_A_RECORD_KEEPS}
   No other item keeps them, thus no item removes them.
-- **{RECORD}** {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
+- **{RECORD}**
+  {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
 
 > A record that the app writes can have a second writer that does not read the record first.
 > In that condition, keep the paragraph below and name the record.
@@ -305,7 +307,9 @@ The fields that hold code labels, with all the code labels that each field can h
 > The table has no Default column.
 > A default value replaces the missing value, and no message tells you that the app used it.
 > If the code supplies a default value, do not add a Default column.
-> Give the default value in 2.7, and give it as a defect in 4.6.
+
+> Give the default value in 2.7, and give it as a defect in the section Defects.
+> Do not refer to the section Defects in 2.7: the defect refers to 2.7.
 
 The fields that the configuration file of the app must have, and the constraints between them.
 The app reads its own `app.config.json` and no other configuration file.
@@ -343,7 +347,8 @@ Last, it tells if the data that the user sees agrees with the operation that the
 
 **What the app's output makes plain**
 
-- **{WHAT_IT_MUST_MAKE_PLAIN}** {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
+- **{WHAT_IT_MUST_MAKE_PLAIN}**
+  {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
 
 **The questions every presentation answers**
 
@@ -419,7 +424,8 @@ If a program loads `app.js`, no part of the app starts.
 
 Rules that apply in each stage and each route, with no exception:
 
-- **{A_RULE}** {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
+- **{A_RULE}**
+  {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 
 The goals of 1.4, and the rules that keep them:
 
@@ -594,7 +600,8 @@ It gives these items:
 - **Every address the page emits is relative to the page: `./api/x`, never `/api/x`.**
   If not, a problem occurs when the hub serves the app below the prefix of 2.10.
   Then the page sends requests to the root of the hub, not to the app.
-- **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_GUIDELINE}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
 
@@ -617,7 +624,8 @@ It gives these items:
   If not, when one route does not do a check, the server sends requests to the network behind it.
 - **Every value that reaches the page is escaped, both quote forms included.**
   If not, a value from a request or from a file runs as markup in the page.
-- **{A_SAFEGUARD}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_SAFEGUARD}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.4 Platform Traps
 
@@ -630,7 +638,8 @@ It gives these items:
 
 Only the problems that gave a result that a person thought was correct, but that was incorrect:
 
-- **{THE_TRAP}** {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
+- **{THE_TRAP}**
+  {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
 
 ## 4.5 Verification Obligations
 
@@ -655,6 +664,7 @@ It is not sufficient to read the code that must do that operation.
 Each location where the app does an operation that chapter 2 tells it not to do.
 Give each one with the location where a person saw it, and the problems that it causes:
 
-- **{A_DEFECT}** {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
+- **{A_DEFECT}**
+  {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
 
 > If there is no defect, replace the list with one line: None known.

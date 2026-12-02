@@ -6,8 +6,8 @@ description: >-
   skill's assets: the English document, then its 繁體中文 twin, which the chinese skill writes in
   the same run. The prompt names the app dir, the app name, where the pair goes, and a record of
   what was asked, or none. It stops if the template has not kept up with the RSDC standard; then
-  the c4 skill draws the C4 model of the app, the user confirms the names of its people and external
-  systems, and the skill embeds the views and derives every statement from what the code does, not
+  the c4 skill draws the C4 model of the app, the user confirms the names of its people, external
+  systems, stores and system, and the skill embeds the views and derives every statement from what the code does, not
   from what was asked - each disagreement a finding - checked by the RSDC Checker against the
   template and the C4 model, and the twin by parity. It changes no code, leaves only the
   Structurizr local of the c4 skill running, keeps a run record, and hands back the components,
@@ -185,6 +185,8 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
   - `{skillGroups.common}\scripts\depends_on.py`
   - `{skillGroups.common}\scripts\check_rsdc.py`
+  - `{skillGroups.common}\scripts\embed_views.py`
+  - `{skillGroups.common}\scripts\save_step.py`
   - `{skillGroups.common}\skills\chinese\SKILL.md`
   - `{skillGroups.common}\skills\c4\SKILL.md`
 
@@ -249,6 +251,8 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   The answer is the caller's — or, when a skill runs this one, the person's it passes the question to.
 
 - For each name the user changes, change only the name of that element in the **C4 model**: keep its id, its description and its `source`.
+  When the user changes the name of the software system, also replace its old name with the new name in the `workspace` name and in each view title that has the old name.
+  Keep each id and each view key: the layout of each view and the next run of the **c4 skill** find the elements by them.
   The **c4 skill** keeps the name of each element when it updates the model, so the next run keeps this name.
   Then, in the **C4 Dir**, validate the **C4 model**, remove each `.mmd` file in the **view files**, and export the views again, as the **c4 skill** exports them:
   - Example: `structurizr validate -workspace workspace.dsl`
@@ -312,6 +316,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 - **Put each view into the English half** with the **View Embedder**, from the **view files**:
   - Example: `{python} {skillGroups.common}/scripts/embed_views.py --doc "{output dir}/{app name}-RSDC.md" --views "{app dir}/docs/c4/views"`
   - If it ends with 1, it wrote nothing: correct each placeholder that it names in the English half, and run it again.
+  - If it ends with 2, the English half or the **view files** are not at the path that you gave: correct the path, and run it again.
 
 - **Run the RSDC Checker on the English half and the C4 model**, and correct the English half until no check fails.
   With `--c4`, it also compares the English half with the **C4 model**, as rules 37 to 41 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tell.
@@ -346,8 +351,11 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - Translate nothing here, and do not edit the English half while the **chinese skill** runs — it treats its source as read-only.
   A defect it reports in the English half is corrected after it ends, and the **chinese skill** is run again.
-  When it reports such a defect before it translates, let it stop there: correct the English half, run the **RSDC Checker** and its STE check of Step 3 on it again, and then run the **chinese skill** again.
-  Write each correction and the verdicts of the checks run again into `step_4.yaml` as `englishFixes`; `step_3.yaml` stays as Step 3 wrote it, because each step file holds only the outputs of its own step.
+  When it reports such a defect before it translates, as its Step 1 does for a placeholder in a retired form, let it stop there: correct the English half, run the **RSDC Checker** and its STE check of Step 3 on it again, and then run the **chinese skill** again.
+  Give the **RSDC Checker** the directory `englishFix-{K}` of the Working Dir as `--work-dir`, so that it does not write over the exports and the STE output that `step_3.yaml` names.
+  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --run {yymmdd}.{N} --next-k "englishFix-{K}/"` gives `{K}`.
+  Keep each correction and the verdicts of the checks run again, and write them into `step_4.yaml` as `englishFixes` when you save it at the end of this step; `step_3.yaml` stays as Step 3 wrote it, because each step file holds only the outputs of its own step.
+  Do not save `englishFixes` before that with `--append`: the save at the end writes `step_4.yaml` again, and the earlier entries are lost.
 
 - **Check the twin against the English half** with the **RSDC Checker**, `--tw` and `--keep`, once the **chinese skill** has ended:
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --tw "{output dir}/{app name}-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
@@ -359,6 +367,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - **Hand back what was written**, for whoever ran this skill to record.
   Write the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md` whole, with the Run Number of this run; read what the **c4 skill** reported from `step_1.yaml`, the **context names** from `step_2.yaml`, and what Step 3 found from `step_3.yaml`.
+  When `englishFixes` of this step has an entry, take the verdicts of the **RSDC Checker** and its STE check from its last entry, because the English half changed after Step 3.
   It holds:
   - the **design pair** as two links, with the section counts its two halves were matched on;
   - the **C4 model** and the **view files** as two links, with the Run Number of the run of the **c4 skill** and where the deployment comes from;
@@ -371,7 +380,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - what the **chinese skill** reported: whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed;
   - and that no code changed, and that only Structurizr local was left running: its URL, the PID of its server, and that `kill <pid>` stops it, or `Stop-Process -Id <pid>` on Windows.
 
-- Save `step_4.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — `englishFixes`, each correction of the English half with the verdicts of the checks run again, or an empty list; the path of `rsdc-check-tw.txt` and the verdict of the **RSDC Checker** in it, and the path of the **handoff file**.
+- Save `step_4.yaml`, with: what the **chinese skill** reported — whether it translated the whole twin or only what changed, its parity result, and whether the pair was committed — `englishFixes` as one `--json` value, each correction of the English half with the verdicts of the checks run again, or an empty list; the path of `rsdc-check-tw.txt` and the verdict of the **RSDC Checker** in it, and the path of the **handoff file**.
 
 - Update the run record with the **step saver**, with `--last`, because it is the last step.
 

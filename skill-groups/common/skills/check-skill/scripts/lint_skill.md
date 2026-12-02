@@ -16,7 +16,7 @@ After you change a rule or the script, run `test_lint_skill.py`: it examines the
 It writes no file, and it does not need a Run Number:
 
 ```
-python lint_skill.py imp-home check-md-deps
+python lint_skill.py imp-app check-md-deps
 python lint_skill.py --all
 ```
 
@@ -36,7 +36,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Cause**: The script reads the `SKILL.md` of the skill.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `python lint_skill.py imp-home`.
+- **Correct**: `python lint_skill.py imp-app`.
 - **Incorrect**: `python lint_skill.py imp-hom`.
 - **The message**: `[FAIL] rule 1: imp-hom - no skill group of skillGroups has this skill: give the name of a skill, or the path of its directory`.
 

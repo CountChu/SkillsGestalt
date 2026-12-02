@@ -1,0 +1,795 @@
+{
+  "configuration" : {
+    "scope" : "SoftwareSystem"
+  },
+  "description" : "Runs many docks in one program: each Forge registers its docks and apps over HTTP, and each dock serves a page of buttons and its mounted apps.",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-01T08:40:56Z",
+  "model" : {
+    "deploymentNodes" : [ {
+      "children" : [ {
+        "containerInstances" : [ {
+          "containerId" : "6",
+          "environment" : "Local",
+          "id" : "38",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.ac0ea1da-7f5a-412f-8e21-31f5503471c7.9a28765f-c3f8-4c4e-9593-80ff5b8ccdee"
+          },
+          "relationships" : [ {
+            "description" : "Asks for a page, the style sheet and a mounted app",
+            "destinationId" : "40",
+            "id" : "41",
+            "linkedRelationshipId" : "17",
+            "sourceId" : "38",
+            "technology" : "HTTP"
+          } ],
+          "tags" : "Container Instance"
+        } ],
+        "description" : "Shows the overview page and the dock pages.",
+        "environment" : "Local",
+        "id" : "37",
+        "instances" : "1",
+        "name" : "Web browser",
+        "properties" : {
+          "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.ac0ea1da-7f5a-412f-8e21-31f5503471c7"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Web browser"
+      }, {
+        "containerInstances" : [ {
+          "containerId" : "7",
+          "environment" : "Local",
+          "id" : "40",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.0a2aa9af-d240-45ff-b9e7-1009391265fd.8535d548-980a-4c42-9ea2-9b0124e1fdca"
+          },
+          "relationships" : [ {
+            "description" : "Sends a register, remove or plan request and gets the answer",
+            "destinationId" : "43",
+            "id" : "44",
+            "linkedRelationshipId" : "30",
+            "sourceId" : "40",
+            "technology" : "Process, JSON on stdin and stdout"
+          }, {
+            "description" : "Reads the title, the control port, the registry path and the Python commands",
+            "destinationId" : "46",
+            "id" : "47",
+            "linkedRelationshipId" : "26",
+            "sourceId" : "40",
+            "technology" : "File read"
+          }, {
+            "description" : "Reads the registrations at the start, and writes them after each change",
+            "destinationId" : "48",
+            "id" : "49",
+            "linkedRelationshipId" : "32",
+            "sourceId" : "40",
+            "technology" : "File read and write"
+          } ],
+          "tags" : "Container Instance"
+        } ],
+        "description" : "Runs the server on the control port and on each dock port.",
+        "environment" : "Local",
+        "id" : "39",
+        "instances" : "1",
+        "name" : "Node.js",
+        "properties" : {
+          "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.0a2aa9af-d240-45ff-b9e7-1009391265fd"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Node.js"
+      }, {
+        "containerInstances" : [ {
+          "containerId" : "10",
+          "environment" : "Local",
+          "id" : "43",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.07adf850-de83-4bdf-9a57-4325479b9d2f.df781bae-0701-4bd5-918b-b96e9eb659d9"
+          },
+          "tags" : "Container Instance"
+        } ],
+        "description" : "Runs the registry kernel for each request that reads or changes the registry.",
+        "environment" : "Local",
+        "id" : "42",
+        "instances" : "1",
+        "name" : "Python",
+        "properties" : {
+          "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.07adf850-de83-4bdf-9a57-4325479b9d2f"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Python 3"
+      }, {
+        "containerInstances" : [ {
+          "containerId" : "12",
+          "environment" : "Local",
+          "id" : "46",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.b054cd30-ad15-4de3-8d45-23e568091b44.c1a267c0-e13f-4cef-8a83-9644990ec80a"
+          },
+          "tags" : "Container Instance"
+        }, {
+          "containerId" : "13",
+          "environment" : "Local",
+          "id" : "48",
+          "instanceId" : 1,
+          "properties" : {
+            "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.b054cd30-ad15-4de3-8d45-23e568091b44.cbe684ff-99fa-4867-8252-9c6d4133dac8"
+          },
+          "tags" : "Container Instance"
+        } ],
+        "description" : "Holds the configuration and the registry beside the server.",
+        "environment" : "Local",
+        "id" : "45",
+        "instances" : "1",
+        "name" : "AppDock directory",
+        "properties" : {
+          "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491.b054cd30-ad15-4de3-8d45-23e568091b44"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "File system"
+      } ],
+      "description" : "The one computer on which AppDock runs.",
+      "environment" : "Local",
+      "id" : "36",
+      "instances" : "1",
+      "name" : "User's computer",
+      "properties" : {
+        "structurizr.dsl.identifier" : "31f70899-534e-4cec-8b98-63441ffdd73e.468df44f-4d14-4770-bfb2-1edacc216491"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "macOS, Windows or Linux"
+    } ],
+    "people" : [ {
+      "description" : "A person who opens the overview page or a dock page and chooses an app by its button.",
+      "id" : "1",
+      "name" : "User",
+      "properties" : {
+        "structurizr.dsl.identifier" : "user",
+        "source" : "README.txt, app.js"
+      },
+      "relationships" : [ {
+        "description" : "Opens the overview page or a dock page, and chooses an app",
+        "destinationId" : "6",
+        "id" : "14",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Opens the overview page or a dock page, and chooses an app",
+        "destinationId" : "5",
+        "id" : "15",
+        "linkedRelationshipId" : "14",
+        "sourceId" : "1"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "description" : "A workspace that registers, reads and removes its docks and apps through the registration API.",
+      "documentation" : { },
+      "id" : "2",
+      "name" : "Forge",
+      "properties" : {
+        "structurizr.dsl.identifier" : "forge",
+        "source" : "app.js, README.txt"
+      },
+      "relationships" : [ {
+        "description" : "Registers, reads and removes its docks and apps",
+        "destinationId" : "9",
+        "id" : "18",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTP, JSON"
+      }, {
+        "description" : "Registers, reads and removes its docks and apps",
+        "destinationId" : "7",
+        "id" : "19",
+        "linkedRelationshipId" : "18",
+        "sourceId" : "2",
+        "technology" : "HTTP, JSON"
+      }, {
+        "description" : "Registers, reads and removes its docks and apps",
+        "destinationId" : "5",
+        "id" : "20",
+        "linkedRelationshipId" : "18",
+        "sourceId" : "2",
+        "technology" : "HTTP, JSON"
+      } ],
+      "tags" : "Element,Software System,External System"
+    }, {
+      "description" : "An app whose app.js AppDock requires, and to which a dock hands each request under the path of its href.",
+      "documentation" : { },
+      "id" : "3",
+      "name" : "Mounted app",
+      "properties" : {
+        "structurizr.dsl.identifier" : "mountedApp",
+        "source" : "app.js"
+      },
+      "tags" : "Element,Software System,External System"
+    }, {
+      "description" : "A program that requires the app.js of AppDock and serves its control surface under a path of its own.",
+      "documentation" : { },
+      "id" : "4",
+      "name" : "Hub",
+      "properties" : {
+        "structurizr.dsl.identifier" : "hub",
+        "source" : "app.js"
+      },
+      "relationships" : [ {
+        "description" : "Requires app.js and calls createApp",
+        "destinationId" : "9",
+        "id" : "21",
+        "sourceId" : "4",
+        "tags" : "Relationship",
+        "technology" : "Node.js require"
+      }, {
+        "description" : "Requires app.js and calls createApp",
+        "destinationId" : "7",
+        "id" : "22",
+        "linkedRelationshipId" : "21",
+        "sourceId" : "4",
+        "technology" : "Node.js require"
+      }, {
+        "description" : "Requires app.js and calls createApp",
+        "destinationId" : "5",
+        "id" : "23",
+        "linkedRelationshipId" : "21",
+        "sourceId" : "4",
+        "technology" : "Node.js require"
+      } ],
+      "tags" : "Element,Software System,External System"
+    }, {
+      "containers" : [ {
+        "description" : "The overview page and the dock pages in the browser, with their style sheet.",
+        "documentation" : { },
+        "id" : "6",
+        "name" : "Pages",
+        "properties" : {
+          "structurizr.dsl.identifier" : "appDock.public",
+          "source" : "app.js, public/app.css"
+        },
+        "relationships" : [ {
+          "description" : "Asks for a page, the style sheet and a mounted app",
+          "destinationId" : "9",
+          "id" : "16",
+          "sourceId" : "6",
+          "tags" : "Relationship",
+          "technology" : "HTTP"
+        }, {
+          "description" : "Asks for a page, the style sheet and a mounted app",
+          "destinationId" : "7",
+          "id" : "17",
+          "linkedRelationshipId" : "16",
+          "sourceId" : "6",
+          "technology" : "HTTP"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "HTML in a browser"
+      }, {
+        "components" : [ {
+          "description" : "Reads the command line, makes the control surface and listens on the control port.",
+          "documentation" : { },
+          "id" : "8",
+          "name" : "Server",
+          "properties" : {
+            "structurizr.dsl.identifier" : "appDock.node.server",
+            "source" : "server.js"
+          },
+          "relationships" : [ {
+            "description" : "Calls createApp and listens with its handler",
+            "destinationId" : "9",
+            "id" : "24",
+            "sourceId" : "8",
+            "tags" : "Relationship",
+            "technology" : "Node.js require"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "JavaScript"
+        }, {
+          "description" : "Serves the overview page and the registration API, writes the registry, and opens the dock ports with their mounts.",
+          "documentation" : { },
+          "id" : "9",
+          "name" : "App",
+          "properties" : {
+            "structurizr.dsl.identifier" : "appDock.node.app",
+            "source" : "app.js"
+          },
+          "relationships" : [ {
+            "description" : "Reads the title, the control port, the registry path and the Python commands",
+            "destinationId" : "12",
+            "id" : "25",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "File read"
+          }, {
+            "description" : "Sends a register, remove or plan request and gets the answer",
+            "destinationId" : "11",
+            "id" : "27",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "Process, JSON on stdin and stdout"
+          }, {
+            "description" : "Sends a register, remove or plan request and gets the answer",
+            "destinationId" : "10",
+            "id" : "28",
+            "linkedRelationshipId" : "27",
+            "sourceId" : "9",
+            "technology" : "Process, JSON on stdin and stdout"
+          }, {
+            "description" : "Reads the registrations at the start, and writes them after each change",
+            "destinationId" : "13",
+            "id" : "31",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "File read and write"
+          }, {
+            "description" : "Requires its app.js, calls createApp and hands it each request under its path",
+            "destinationId" : "3",
+            "id" : "33",
+            "sourceId" : "9",
+            "tags" : "Relationship",
+            "technology" : "Node.js require"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "JavaScript"
+        } ],
+        "description" : "The process that serves the control port and each dock port, and mounts the apps.",
+        "documentation" : { },
+        "id" : "7",
+        "name" : "Node server",
+        "properties" : {
+          "structurizr.dsl.identifier" : "appDock.node",
+          "source" : "server.js, app.js"
+        },
+        "relationships" : [ {
+          "description" : "Reads the title, the control port, the registry path and the Python commands",
+          "destinationId" : "12",
+          "id" : "26",
+          "linkedRelationshipId" : "25",
+          "sourceId" : "7",
+          "technology" : "File read"
+        }, {
+          "description" : "Sends a register, remove or plan request and gets the answer",
+          "destinationId" : "11",
+          "id" : "29",
+          "linkedRelationshipId" : "27",
+          "sourceId" : "7",
+          "technology" : "Process, JSON on stdin and stdout"
+        }, {
+          "description" : "Sends a register, remove or plan request and gets the answer",
+          "destinationId" : "10",
+          "id" : "30",
+          "linkedRelationshipId" : "27",
+          "sourceId" : "7",
+          "technology" : "Process, JSON on stdin and stdout"
+        }, {
+          "description" : "Reads the registrations at the start, and writes them after each change",
+          "destinationId" : "13",
+          "id" : "32",
+          "linkedRelationshipId" : "31",
+          "sourceId" : "7",
+          "technology" : "File read and write"
+        }, {
+          "description" : "Requires its app.js, calls createApp and hands it each request under its path",
+          "destinationId" : "3",
+          "id" : "34",
+          "linkedRelationshipId" : "33",
+          "sourceId" : "7",
+          "technology" : "Node.js require"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Node.js"
+      }, {
+        "components" : [ {
+          "description" : "Checks the shape of a registration, finds the conflicts and gives the plan of the docks.",
+          "documentation" : { },
+          "id" : "11",
+          "name" : "Registry kernel",
+          "properties" : {
+            "structurizr.dsl.identifier" : "appDock.scripts.registry",
+            "source" : "scripts/registry.py"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Python"
+        } ],
+        "description" : "The registry kernel that the server starts for each request that reads or changes the registry.",
+        "documentation" : { },
+        "id" : "10",
+        "name" : "Python scripts",
+        "properties" : {
+          "structurizr.dsl.identifier" : "appDock.scripts",
+          "source" : "scripts/"
+        },
+        "tags" : "Element,Container",
+        "technology" : "Python 3"
+      }, {
+        "description" : "The title, the control port, the path of the registry and the Python commands.",
+        "documentation" : { },
+        "id" : "12",
+        "name" : "App config",
+        "properties" : {
+          "structurizr.dsl.identifier" : "appDock.appConfig",
+          "source" : "app.config.json"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "JSON file"
+      }, {
+        "description" : "The registrations of the Forges, which the server writes after each change and reads at each start.",
+        "documentation" : { },
+        "id" : "13",
+        "name" : "Registry",
+        "properties" : {
+          "structurizr.dsl.identifier" : "appDock.registry",
+          "source" : "app.config.json#registry"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "JSON file"
+      } ],
+      "description" : "Runs many docks in one program: each Forge registers its docks and apps over HTTP, and each dock serves a page of buttons and its mounted apps.",
+      "documentation" : { },
+      "id" : "5",
+      "name" : "AppDock",
+      "properties" : {
+        "structurizr.dsl.identifier" : "appDock",
+        "source" : "."
+      },
+      "relationships" : [ {
+        "description" : "Requires its app.js, calls createApp and hands it each request under its path",
+        "destinationId" : "3",
+        "id" : "35",
+        "linkedRelationshipId" : "33",
+        "sourceId" : "5",
+        "technology" : "Node.js require"
+      } ],
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "AppDock",
+  "properties" : {
+    "structurizr.inspection.error" : "4",
+    "structurizr.dsl" : "d29ya3NwYWNlICJBcHBEb2NrIiAiUnVucyBtYW55IGRvY2tzIGluIG9uZSBwcm9ncmFtOiBlYWNoIEZvcmdlIHJlZ2lzdGVycyBpdHMgZG9ja3MgYW5kIGFwcHMgb3ZlciBIVFRQLCBhbmQgZWFjaCBkb2NrIHNlcnZlcyBhIHBhZ2Ugb2YgYnV0dG9ucyBhbmQgaXRzIG1vdW50ZWQgYXBwcy4iIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIC8vIFBlb3BsZQogICAgICAgIHVzZXIgPSBwZXJzb24gIlVzZXIiICJBIHBlcnNvbiB3aG8gb3BlbnMgdGhlIG92ZXJ2aWV3IHBhZ2Ugb3IgYSBkb2NrIHBhZ2UgYW5kIGNob29zZXMgYW4gYXBwIGJ5IGl0cyBidXR0b24uIiB7CiAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgInNvdXJjZSIgIlJFQURNRS50eHQsIGFwcC5qcyIKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgLy8gRXh0ZXJuYWwgc3lzdGVtcwogICAgICAgIGZvcmdlID0gc29mdHdhcmVTeXN0ZW0gIkZvcmdlIiAiQSB3b3Jrc3BhY2UgdGhhdCByZWdpc3RlcnMsIHJlYWRzIGFuZCByZW1vdmVzIGl0cyBkb2NrcyBhbmQgYXBwcyB0aHJvdWdoIHRoZSByZWdpc3RyYXRpb24gQVBJLiIgIkV4dGVybmFsIFN5c3RlbSIgewogICAgICAgICAgICBwcm9wZXJ0aWVzIHsKICAgICAgICAgICAgICAgICJzb3VyY2UiICJhcHAuanMsIFJFQURNRS50eHQiCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgbW91bnRlZEFwcCA9IHNvZnR3YXJlU3lzdGVtICJNb3VudGVkIGFwcCIgIkFuIGFwcCB3aG9zZSBhcHAuanMgQXBwRG9jayByZXF1aXJlcywgYW5kIHRvIHdoaWNoIGEgZG9jayBoYW5kcyBlYWNoIHJlcXVlc3QgdW5kZXIgdGhlIHBhdGggb2YgaXRzIGhyZWYuIiAiRXh0ZXJuYWwgU3lzdGVtIiB7CiAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgInNvdXJjZSIgImFwcC5qcyIKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBodWIgPSBzb2Z0d2FyZVN5c3RlbSAiSHViIiAiQSBwcm9ncmFtIHRoYXQgcmVxdWlyZXMgdGhlIGFwcC5qcyBvZiBBcHBEb2NrIGFuZCBzZXJ2ZXMgaXRzIGNvbnRyb2wgc3VyZmFjZSB1bmRlciBhIHBhdGggb2YgaXRzIG93bi4iICJFeHRlcm5hbCBTeXN0ZW0iIHsKICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAic291cmNlIiAiYXBwLmpzIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAvLyBUaGUgc29mdHdhcmUgc3lzdGVtLCBpdHMgY29udGFpbmVycyBhbmQgdGhlaXIgY29tcG9uZW50cwogICAgICAgIGFwcERvY2sgPSBzb2Z0d2FyZVN5c3RlbSAiQXBwRG9jayIgIlJ1bnMgbWFueSBkb2NrcyBpbiBvbmUgcHJvZ3JhbTogZWFjaCBGb3JnZSByZWdpc3RlcnMgaXRzIGRvY2tzIGFuZCBhcHBzIG92ZXIgSFRUUCwgYW5kIGVhY2ggZG9jayBzZXJ2ZXMgYSBwYWdlIG9mIGJ1dHRvbnMgYW5kIGl0cyBtb3VudGVkIGFwcHMuIiB7CiAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgInNvdXJjZSIgIi4iCiAgICAgICAgICAgIH0KICAgICAgICAgICAgcHVibGljID0gY29udGFpbmVyICJQYWdlcyIgIlRoZSBvdmVydmlldyBwYWdlIGFuZCB0aGUgZG9jayBwYWdlcyBpbiB0aGUgYnJvd3Nlciwgd2l0aCB0aGVpciBzdHlsZSBzaGVldC4iICJIVE1MIGluIGEgYnJvd3NlciIgewogICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgInNvdXJjZSIgImFwcC5qcywgcHVibGljL2FwcC5jc3MiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgbm9kZSA9IGNvbnRhaW5lciAiTm9kZSBzZXJ2ZXIiICJUaGUgcHJvY2VzcyB0aGF0IHNlcnZlcyB0aGUgY29udHJvbCBwb3J0IGFuZCBlYWNoIGRvY2sgcG9ydCwgYW5kIG1vdW50cyB0aGUgYXBwcy4iICJOb2RlLmpzIiB7CiAgICAgICAgICAgICAgICBwcm9wZXJ0aWVzIHsKICAgICAgICAgICAgICAgICAgICAic291cmNlIiAic2VydmVyLmpzLCBhcHAuanMiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBzZXJ2ZXIgPSBjb21wb25lbnQgIlNlcnZlciIgIlJlYWRzIHRoZSBjb21tYW5kIGxpbmUsIG1ha2VzIHRoZSBjb250cm9sIHN1cmZhY2UgYW5kIGxpc3RlbnMgb24gdGhlIGNvbnRyb2wgcG9ydC4iICJKYXZhU2NyaXB0IiB7CiAgICAgICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgICAgICJzb3VyY2UiICJzZXJ2ZXIuanMiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgYXBwID0gY29tcG9uZW50ICJBcHAiICJTZXJ2ZXMgdGhlIG92ZXJ2aWV3IHBhZ2UgYW5kIHRoZSByZWdpc3RyYXRpb24gQVBJLCB3cml0ZXMgdGhlIHJlZ2lzdHJ5LCBhbmQgb3BlbnMgdGhlIGRvY2sgcG9ydHMgd2l0aCB0aGVpciBtb3VudHMuIiAiSmF2YVNjcmlwdCIgewogICAgICAgICAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgICAgICAgICAic291cmNlIiAiYXBwLmpzIgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBzY3JpcHRzID0gY29udGFpbmVyICJQeXRob24gc2NyaXB0cyIgIlRoZSByZWdpc3RyeSBrZXJuZWwgdGhhdCB0aGUgc2VydmVyIHN0YXJ0cyBmb3IgZWFjaCByZXF1ZXN0IHRoYXQgcmVhZHMgb3IgY2hhbmdlcyB0aGUgcmVnaXN0cnkuIiAiUHl0aG9uIDMiIHsKICAgICAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgICAgICJzb3VyY2UiICJzY3JpcHRzLyIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJlZ2lzdHJ5ID0gY29tcG9uZW50ICJSZWdpc3RyeSBrZXJuZWwiICJDaGVja3MgdGhlIHNoYXBlIG9mIGEgcmVnaXN0cmF0aW9uLCBmaW5kcyB0aGUgY29uZmxpY3RzIGFuZCBnaXZlcyB0aGUgcGxhbiBvZiB0aGUgZG9ja3MuIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgICAgICJzb3VyY2UiICJzY3JpcHRzL3JlZ2lzdHJ5LnB5IgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBhcHBDb25maWcgPSBjb250YWluZXIgIkFwcCBjb25maWciICJUaGUgdGl0bGUsIHRoZSBjb250cm9sIHBvcnQsIHRoZSBwYXRoIG9mIHRoZSByZWdpc3RyeSBhbmQgdGhlIFB5dGhvbiBjb21tYW5kcy4iICJKU09OIGZpbGUiICJEYXRhYmFzZSIgewogICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgInNvdXJjZSIgImFwcC5jb25maWcuanNvbiIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICByZWdpc3RyeSA9IGNvbnRhaW5lciAiUmVnaXN0cnkiICJUaGUgcmVnaXN0cmF0aW9ucyBvZiB0aGUgRm9yZ2VzLCB3aGljaCB0aGUgc2VydmVyIHdyaXRlcyBhZnRlciBlYWNoIGNoYW5nZSBhbmQgcmVhZHMgYXQgZWFjaCBzdGFydC4iICJKU09OIGZpbGUiICJEYXRhYmFzZSIgewogICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgInNvdXJjZSIgImFwcC5jb25maWcuanNvbiNyZWdpc3RyeSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgLy8gUmVsYXRpb25zaGlwcwogICAgICAgIHVzZXIgLT4gYXBwRG9jay5wdWJsaWMgIk9wZW5zIHRoZSBvdmVydmlldyBwYWdlIG9yIGEgZG9jayBwYWdlLCBhbmQgY2hvb3NlcyBhbiBhcHAiCiAgICAgICAgYXBwRG9jay5wdWJsaWMgLT4gYXBwRG9jay5ub2RlLmFwcCAiQXNrcyBmb3IgYSBwYWdlLCB0aGUgc3R5bGUgc2hlZXQgYW5kIGEgbW91bnRlZCBhcHAiICJIVFRQIgogICAgICAgIGZvcmdlIC0+IGFwcERvY2subm9kZS5hcHAgIlJlZ2lzdGVycywgcmVhZHMgYW5kIHJlbW92ZXMgaXRzIGRvY2tzIGFuZCBhcHBzIiAiSFRUUCwgSlNPTiIKICAgICAgICBodWIgLT4gYXBwRG9jay5ub2RlLmFwcCAiUmVxdWlyZXMgYXBwLmpzIGFuZCBjYWxscyBjcmVhdGVBcHAiICJOb2RlLmpzIHJlcXVpcmUiCiAgICAgICAgYXBwRG9jay5ub2RlLnNlcnZlciAtPiBhcHBEb2NrLm5vZGUuYXBwICJDYWxscyBjcmVhdGVBcHAgYW5kIGxpc3RlbnMgd2l0aCBpdHMgaGFuZGxlciIgIk5vZGUuanMgcmVxdWlyZSIKICAgICAgICBhcHBEb2NrLm5vZGUuYXBwIC0+IGFwcERvY2suYXBwQ29uZmlnICJSZWFkcyB0aGUgdGl0bGUsIHRoZSBjb250cm9sIHBvcnQsIHRoZSByZWdpc3RyeSBwYXRoIGFuZCB0aGUgUHl0aG9uIGNvbW1hbmRzIiAiRmlsZSByZWFkIgogICAgICAgIGFwcERvY2subm9kZS5hcHAgLT4gYXBwRG9jay5zY3JpcHRzLnJlZ2lzdHJ5ICJTZW5kcyBhIHJlZ2lzdGVyLCByZW1vdmUgb3IgcGxhbiByZXF1ZXN0IGFuZCBnZXRzIHRoZSBhbnN3ZXIiICJQcm9jZXNzLCBKU09OIG9uIHN0ZGluIGFuZCBzdGRvdXQiCiAgICAgICAgYXBwRG9jay5ub2RlLmFwcCAtPiBhcHBEb2NrLnJlZ2lzdHJ5ICJSZWFkcyB0aGUgcmVnaXN0cmF0aW9ucyBhdCB0aGUgc3RhcnQsIGFuZCB3cml0ZXMgdGhlbSBhZnRlciBlYWNoIGNoYW5nZSIgIkZpbGUgcmVhZCBhbmQgd3JpdGUiCiAgICAgICAgYXBwRG9jay5ub2RlLmFwcCAtPiBtb3VudGVkQXBwICJSZXF1aXJlcyBpdHMgYXBwLmpzLCBjYWxscyBjcmVhdGVBcHAgYW5kIGhhbmRzIGl0IGVhY2ggcmVxdWVzdCB1bmRlciBpdHMgcGF0aCIgIk5vZGUuanMgcmVxdWlyZSIKCiAgICAgICAgLy8gRGVwbG95bWVudAogICAgICAgIGRlcGxveW1lbnRFbnZpcm9ubWVudCAiTG9jYWwiIHsKICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIlVzZXIncyBjb21wdXRlciIgIlRoZSBvbmUgY29tcHV0ZXIgb24gd2hpY2ggQXBwRG9jayBydW5zLiIgIm1hY09TLCBXaW5kb3dzIG9yIExpbnV4IiB7CiAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiV2ViIGJyb3dzZXIiICJTaG93cyB0aGUgb3ZlcnZpZXcgcGFnZSBhbmQgdGhlIGRvY2sgcGFnZXMuIiAiV2ViIGJyb3dzZXIiIHsKICAgICAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBhcHBEb2NrLnB1YmxpYwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIk5vZGUuanMiICJSdW5zIHRoZSBzZXJ2ZXIgb24gdGhlIGNvbnRyb2wgcG9ydCBhbmQgb24gZWFjaCBkb2NrIHBvcnQuIiAiTm9kZS5qcyIgewogICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIGFwcERvY2subm9kZQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIlB5dGhvbiIgIlJ1bnMgdGhlIHJlZ2lzdHJ5IGtlcm5lbCBmb3IgZWFjaCByZXF1ZXN0IHRoYXQgcmVhZHMgb3IgY2hhbmdlcyB0aGUgcmVnaXN0cnkuIiAiUHl0aG9uIDMiIHsKICAgICAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBhcHBEb2NrLnNjcmlwdHMKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJBcHBEb2NrIGRpcmVjdG9yeSIgIkhvbGRzIHRoZSBjb25maWd1cmF0aW9uIGFuZCB0aGUgcmVnaXN0cnkgYmVzaWRlIHRoZSBzZXJ2ZXIuIiAiRmlsZSBzeXN0ZW0iIHsKICAgICAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBhcHBEb2NrLmFwcENvbmZpZwogICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIGFwcERvY2sucmVnaXN0cnkKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICB2aWV3cyB7CiAgICAgICAgc3lzdGVtQ29udGV4dCBhcHBEb2NrICJTeXN0ZW1Db250ZXh0IiAiVGhlIHN5c3RlbSBjb250ZXh0IG9mIEFwcERvY2siIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGluY2x1ZGUgdXNlcgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgYXBwRG9jayAiQ29udGFpbmVycyIgIlRoZSBjb250YWluZXJzIG9mIEFwcERvY2siIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBhcHBEb2NrLm5vZGUgIkNvbXBvbmVudHMtbm9kZSIgIlRoZSBjb21wb25lbnRzIG9mIE5vZGUgc2VydmVyIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgYXBwRG9jay5zY3JpcHRzICJDb21wb25lbnRzLXNjcmlwdHMiICJUaGUgY29tcG9uZW50cyBvZiBQeXRob24gc2NyaXB0cyIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgZHluYW1pYyBhcHBEb2NrICJEeW5hbWljLWFwcC1tb3VudCIgIk9wZW4gYSBtb3VudGVkIGFwcCIgewogICAgICAgICAgICB1c2VyIC0+IGFwcERvY2sucHVibGljICJDaG9vc2VzIHRoZSBidXR0b24gb2YgYSBtb3VudGVkIGFwcCIKICAgICAgICAgICAgYXBwRG9jay5wdWJsaWMgLT4gYXBwRG9jay5ub2RlICJHRVQgdGhlIHBhdGggb2YgdGhlIGhyZWYgb24gdGhlIGRvY2sgcG9ydCIKICAgICAgICAgICAgYXBwRG9jay5ub2RlIC0+IG1vdW50ZWRBcHAgIkhhbmRzIHRoZSByZXF1ZXN0LCB3aXRob3V0IHRoZSBwcmVmaXgsIHRvIHRoZSBtb3VudGVkIGFwcCIKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgZGVwbG95bWVudCBhcHBEb2NrICJMb2NhbCIgIkRlcGxveW1lbnQtTG9jYWwiICJUaGUgZGVwbG95bWVudCBvZiBBcHBEb2NrIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBzdHlsZXMgewogICAgICAgICAgICBlbGVtZW50ICJFeHRlcm5hbCBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzk5OTk5OQogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkRhdGFiYXNlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBjeWxpbmRlcgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICB0aGVtZSBodHRwczovL3Jhdy5naXRodWJ1c2VyY29udGVudC5jb20vc3RydWN0dXJpenIvdGhlbWVzL21hc3Rlci9kZWZhdWx0L3RoZW1lLmpzb24KICAgIH0KCiAgICBjb25maWd1cmF0aW9uIHsKICAgICAgICBzY29wZSBzb2Z0d2FyZXN5c3RlbQogICAgfQp9",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "containerId" : "7",
+      "description" : "The components of Node server",
+      "elements" : [ {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Components-node",
+      "name" : "Component View: AppDock - Node server",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "16"
+      }, {
+        "id" : "18"
+      }, {
+        "id" : "21"
+      }, {
+        "id" : "24"
+      }, {
+        "id" : "25"
+      }, {
+        "id" : "28"
+      }, {
+        "id" : "31"
+      }, {
+        "id" : "33"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "containerId" : "10",
+      "description" : "The components of Python scripts",
+      "elements" : [ {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "Components-scripts",
+      "name" : "Component View: AppDock - Python scripts",
+      "order" : 4,
+      "relationships" : [ {
+        "id" : "29"
+      } ]
+    } ],
+    "configuration" : {
+      "styles" : {
+        "elements" : [ {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "background" : "#999999",
+          "color" : "#ffffff",
+          "tag" : "External System"
+        } ]
+      },
+      "terminology" : { },
+      "themes" : [ "https://raw.githubusercontent.com/structurizr/themes/master/default/theme.json" ]
+    },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "The containers of AppDock",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Containers",
+      "name" : "Container View: AppDock",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "14"
+      }, {
+        "id" : "17"
+      }, {
+        "id" : "19"
+      }, {
+        "id" : "22"
+      }, {
+        "id" : "26"
+      }, {
+        "id" : "30"
+      }, {
+        "id" : "32"
+      }, {
+        "id" : "34"
+      } ],
+      "softwareSystemId" : "5"
+    } ],
+    "deploymentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "The deployment of AppDock",
+      "elements" : [ {
+        "id" : "36",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "37",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "38",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "39",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "40",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "42",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "45",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "46",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "48",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "environment" : "Local",
+      "key" : "Deployment-Local",
+      "name" : "Deployment View: AppDock - Local",
+      "order" : 6,
+      "relationships" : [ {
+        "id" : "41"
+      }, {
+        "id" : "44"
+      }, {
+        "id" : "47"
+      }, {
+        "id" : "49"
+      } ],
+      "softwareSystemId" : "5"
+    } ],
+    "dynamicViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Open a mounted app",
+      "elementId" : "5",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalBoundariesVisible" : false,
+      "key" : "Dynamic-app-mount",
+      "name" : "Dynamic View: AppDock",
+      "order" : 5,
+      "relationships" : [ {
+        "description" : "Chooses the button of a mounted app",
+        "id" : "14",
+        "order" : "1",
+        "response" : false
+      }, {
+        "description" : "GET the path of the href on the dock port",
+        "id" : "17",
+        "order" : "2",
+        "response" : false
+      }, {
+        "description" : "Hands the request, without the prefix, to the mounted app",
+        "id" : "34",
+        "order" : "3",
+        "response" : false
+      } ]
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "The system context of AppDock",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "SystemContext",
+      "name" : "System Context View: AppDock",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "15"
+      }, {
+        "id" : "20"
+      }, {
+        "id" : "23"
+      }, {
+        "id" : "35"
+      } ],
+      "softwareSystemId" : "5"
+    } ]
+  }
+}

@@ -72,7 +72,7 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 | # | 位置 | 性質 |
 | --- | --- | --- |
 | 1 | [RSDC-App-tmp-tw.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp-tw.md) 第 27 行 | 源頭：template 的 twin |
-| 2 | [ReviewPage-RSDC-tw.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC-tw.md) 第 14 行、[Home-RSDC-tw.md](../skill-groups/common/skills/imp-home/references/Home-RSDC-tw.md) 第 14 行、`MermaidView-RSDC-tw.md` | 本 workspace 的 RSDC twin，同一句 shared line |
+| 2 | [ReviewPage-RSDC-tw.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC-tw.md) 第 14 行、[Home-RSDC-tw.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC-tw.md) 第 14 行、`MermaidView-RSDC-tw.md` | 本 workspace 的 RSDC twin，同一句 shared line |
 | 3 | InvestForge 的 InvFinSight、InvCov、InvDataflow，以及 GeminiChatOrganizer、CompileSkill、EvernoteCli 的 RSDC twin | 其他 workspace 的 RSDC twin，同一句 shared line |
 | 4 | asd-ste 的 SKILL-tw.md 第 166 行、chinese 的 SKILL-tw.md 第 102 行等 | skill 自己的譯文，不是 shared line |
 
@@ -150,3 +150,14 @@ chinese skill 規定 shared line 要照抄 template 的 twin，所以每份由�
 
 - 狀態：完成——template twin、本 workspace 的 3 份 RSDC twin、chinese 的 3 處與 asd-ste 的 2 處都已改成 identifier，CHANGES.md 已通知 Forge。
 - 指向 MermaidView-RSDC 的連結改成檔名的文字（[[Task 141]]）。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——template twin、本 workspace 的 3 份 RSDC twin、chinese 的 3 處與 asd-ste 的 2 處都已改成 identifier，CHANGES.md 已通知 Forge。

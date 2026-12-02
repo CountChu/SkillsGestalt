@@ -19,6 +19,12 @@
 
 —
 
+### 白話說明
+
+本 agency 是一個 Forge，用 SkillsGestalt 的共用 skill 與規則。
+本 task 照 forge-setup.md 建好它的骨架：git repo、設定檔、Python 環境與 task 表。
+一句話：先把空的 Forge 建好，之後的 task 再放進自己的工作。
+
 ## 2. 結論
 
 —

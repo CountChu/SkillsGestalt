@@ -576,7 +576,7 @@ def o5():
     code = (f"import sys,subprocess; sys.path.insert(0,'{REL}/scripts'); import commit_own as c\n"
             "orig=c.git; n={'k':0}\n"
             "def g(root,*a,**k):\n"
-            "    if a[:2]==('rev-parse','HEAD'):\n"
+            "    if a[0]=='rev-parse' and a[-1]=='HEAD':\n"
             "        n['k']+=1\n"
             "        if n['k']==2:\n"
             "            t=subprocess.run(['git','commit-tree','HEAD^{tree}','-p','HEAD','-m','task " + N + ": other'],capture_output=True,text=True).stdout.strip()\n"
@@ -592,7 +592,7 @@ def o5b():
     code = (f"import sys,subprocess; sys.path.insert(0,'{REL}/scripts'); import commit_own as c\n"
             "orig=c.git; n={'k':0}\n"
             "def g(root,*a,**k):\n"
-            "    if a[:2]==('rev-parse','HEAD'):\n"
+            "    if a[0]=='rev-parse' and a[-1]=='HEAD':\n"
             "        n['k']+=1\n"
             "        if n['k']==2:\n"
             "            open('zz-other.txt','w').write('x\\n'); subprocess.run(['git','add','zz-other.txt'])\n"
@@ -613,6 +613,54 @@ ok = ('[FAIL] rule 5: HEAD moved while the blobs were staged: try again' in out 
 rows.append(('commit_own 5 incorrect: HEAD moved', ok, out))
 case('commit_own 5: a hook stops the commit, and the index is empty', False, ['git commit did not complete'],
      lambda: (append(T), co('-m', 'mods: x', '--file', T))[-1], index_empty=True)
+
+# A repository with no commit yet, as setup_forge.py makes it: commit_own.py makes its first commit with --file only.
+E = TOP / 'zz-empty'
+
+
+def empty_repo():
+    shutil.rmtree(E, ignore_errors=True)
+    E.mkdir()
+    subprocess.run(['git', 'init', '-q', '-b', WB], cwd=E, check=True)
+    for k, v in (('user.name', 'test'), ('user.email', 'test@example.com'), ('core.hooksPath', '/dev/null')):
+        subprocess.run(['git', 'config', k, v], cwd=E, check=True)
+    (E / 'a.txt').write_text('a\n', encoding='utf-8', newline='\n')
+
+
+def in_empty(*a):
+    return subprocess.run([PY, str(C / REL / 'scripts/commit_own.py'), *a], cwd=E, capture_output=True, text=True,
+                          encoding='utf-8')
+
+
+def empty_head():
+    return subprocess.run(['git', 'rev-parse', '--verify', '--quiet', 'HEAD'], cwd=E, capture_output=True,
+                          text=True).stdout.strip()
+
+
+empty_repo(); r = in_empty('-m', SUBJECT, '--file', 'a.txt'); out = r.stdout + r.stderr
+shown = subprocess.run(['git', 'show', '--name-only', '--format=', 'HEAD'], cwd=E, capture_output=True, text=True).stdout.split()
+rows.append(('commit_own 3 correct: the first commit of a repository, with --file', r.returncode == 0 and shown == ['a.txt'], out))
+empty_repo(); (E / 'e.json').write_text(json.dumps({'a.txt': [['a', 'b']]}), encoding='utf-8')
+r = in_empty('-m', SUBJECT, '--edits', 'e.json'); out = r.stdout + r.stderr
+rows.append(('commit_own 3 incorrect: --edits in a repository with no commit',
+             '[FAIL] rule 3: a.txt: the repository has no commit yet, thus each path is new: give it with --file, not with --edits'
+             in out and not empty_head(), out))
+empty_repo()
+code = (f"import sys,subprocess; sys.path.insert(0,{str(C / REL / 'scripts')!r}); import commit_own as c\n"
+        "orig=c.git; n={'k':0}\n"
+        "def g(root,*a,**k):\n"
+        "    if a[0]=='rev-parse' and a[-1]=='HEAD':\n"
+        "        n['k']+=1\n"
+        "        if n['k']==2:\n"
+        "            t=subprocess.run(['git','commit-tree','4b825dc642cb6eb9a060e54bf8d69288fbee4904','-m','other'],capture_output=True,text=True).stdout.strip()\n"
+        "            subprocess.run(['git','update-ref','HEAD',t])\n"
+        "    return orig(root,*a,**k)\n"
+        f"c.git=g; sys.exit(c.main(['-m','{SUBJECT}','--file','a.txt']))\n")
+r = subprocess.run([PY, '-c', code], cwd=E, capture_output=True, text=True, encoding='utf-8'); out = r.stdout + r.stderr
+ok = ('[FAIL] rule 5: HEAD moved while the blobs were staged: try again' in out
+      and subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=E).returncode == 0
+      and subprocess.run(['git', 'log', '-1', '--format=%s'], cwd=E, capture_output=True, text=True).stdout.strip() == 'other')
+rows.append(('commit_own 5 incorrect: a first commit comes while the blobs are staged', ok, out))
 
 shutil.rmtree(TOP, ignore_errors=True)
 bad = 0

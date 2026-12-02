@@ -409,6 +409,9 @@ run step 11
 
 - 顯示 C4 model 的路徑、view 的數量，以及 Structurizr local 的 URL 與 PID。
 
+- `run step 5` 之後，先 `run step 6`，再做它後面的 step。
+  c4 skill 重新畫出 model，所以 Step 6 給的 system name、`workspace` 名稱與 view 標題都不見了，Step 6 移除的每一個 component 也又出現了。
+
 
 ## Step 6 - Match the Context Names
 
@@ -466,7 +469,7 @@ run step 11
   - 形狀是 template 的：複製它、填滿每一個 `{PLACEHOLDER}`、照 template 所說刪除 template 區塊及其他以 `>` 開頭的行（並緊接在 `> [[data-types]]` 之下加上連到 RSDC template 本身的連結 `> [[RSDC-Skill-System-tmp]]`）、system 有幾個 stage、record 或程式就把對應的區塊重複幾次，並且只省略標為 **Optional** 的節，其後各節的編號依序遞補。
     template 有的每一節都要寫、依它的順序，它沒有的節一節都不寫：在一份 RSDC 中自創的節，下一份不會有；被略過的節，讀者會去找。
   - 每一節寫什麼，由 RSDC standard 決定，並參考 template 在各節底下的指示。
-  - 每一個名稱都逐字取自 delimitation，而每一個人與每一個外部 system 都照 Step 6 定下的名稱命名，在 Terminology 與 Artifact Types 裡：view `SystemContext` 顯示的就是這些名稱。
+  - 每一個名稱都逐字取自 delimitation，而每一個人、每一個外部 system 與每一個 store 都照 Step 6 定下的名稱命名，在 Terminology、Artifact Types 與讀寫表裡：view `SystemContext` 顯示人與外部 system，view `Containers` 顯示 store。
   - 每一個 view 都從 view files 裡它的檔案原樣嵌入，放在 template 給它的 mermaid block 裡：view `SystemContext` 放在 System Context，view `Containers` 放在 Containers，Components 裡每一個有 components 的 container 一個小節，嵌入它的每一個 Component view。
     每一個 mermaid block 只寫 `{VIEW:<key>}` 這一行，代表 view `views/structurizr-<key>.mmd`；檔案寫好之後，由 **View Embedder** 放進 view 檔。
     不要畫圖，也不要改圖。
@@ -487,6 +490,7 @@ run step 11
 - 用 **View Embedder**，從 C4 Dir 的 view files 把每一個 view 放進 RSDC：
   - 範例：`{python} {skillGroups.common}/scripts/embed_views.py --doc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --views "{skillGroups[<group>]}/skills/check-stop-price/references/c4/views"`
   - 它以 1 結束時，什麼都沒寫：修正它在 RSDC 中指出的每一個 placeholder，再執行一次。
+  - 它以 2 結束時，RSDC 或 view files 不在你給的路徑：修正路徑，再執行一次。
 
 - 用 **Dependency Checker** 在 RSDC 的檔頭引用區、RSDC template 那一行記下它，並傳入 workspace 的 `config.yaml`：放在另一個 workspace 的 RSDC 要靠它才找得到 template。
   `chinese` skill 透過那一行，把 RSDC 與 template 共有的每一個句子從 template 的 twin 照抄過來；之後的檢查也能看出 template 是否改過。

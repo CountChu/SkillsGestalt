@@ -232,6 +232,10 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   Report the ratios it printed and say that the source needs no translation; do not go on to Step 2, and do not write a TW twin.
   Exit `0` means `translatable` and the run continues.
 
+- **If the inventory warns of a placeholder in a retired form, the source file has a defect — stop the skill here.**
+  Report each placeholder with its line, and the command that the warning gives: the user or the skill that ran this one runs it, because the source file is read-only (MUST FOLLOW).
+  Do not go on to Step 2, and do not write a TW twin: a twin translated from a source with a defect carries the defect.
+
 - Read the printed inventory.
   Everything it lists is a kept-English span; so is a **glossary term** the file defines in a glossary of another shape, which the script cannot see — read the file for one.
   Nothing else is: a word that is neither is prose and gets translated.

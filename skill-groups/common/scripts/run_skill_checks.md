@@ -16,7 +16,7 @@ Some of these checks are the same for each skill, and some are commands for only
 Give the script the name of a skill, or the path of its directory:
 
 ```
-python run_skill_checks.py imp-home check-md-deps
+python run_skill_checks.py imp-app check-md-deps
 ```
 
 The script does rules 2 to 7 for each skill, in their sequence.
@@ -41,7 +41,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Exceptions**: None.
 - **Result**: FAIL.
   The script continues with the next skill.
-- **Correct**: `python run_skill_checks.py imp-home`.
+- **Correct**: `python run_skill_checks.py imp-app`.
 - **Incorrect**: `python run_skill_checks.py imp-hom`, and the name is not correct.
 - **The message**: `[FAIL] rule 1: imp-hom - no skill group of skillGroups has this skill: give the name of a skill, or the path of its directory`.
 
@@ -56,7 +56,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   When `check_parity.py` gives the exit status 0 and a `[WARN]` line, the result is WARN, with the number of warnings and the first warning.
 - **Correct**: `SKILL-tw.md` has the same lines, headings and code as `SKILL.md`.
 - **Incorrect**: You add a step to `SKILL.md`, and not to `SKILL-tw.md`.
-- **The message**: `[FAIL] rule 2: skill-groups/common/skills/imp-home/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`.
+- **The message**: `[FAIL] rule 2: skill-groups/common/skills/imp-app/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`.
 
 ## 3. The Header Quote of the README Has No Change
 
@@ -70,7 +70,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   Rule 8 of `hooks.md` also examines the header quote at a commit.
 - **Correct**: Each line that `depends_on.py check` gives starts with `[UNCHANGED]`.
 - **Incorrect**: `skill-writing.md` changed after the README.md recorded it.
-- **The message**: `[WARN] rule 3: skill-groups/common/skills/imp-home/README.md - 1 dependency(ies) changed or have no record: read each change, and then record it with depends_on.py record`.
+- **The message**: `[WARN] rule 3: skill-groups/common/skills/imp-app/README.md - 1 dependency(ies) changed or have no record: read each change, and then record it with depends_on.py record`.
 
 ## 4. The Test Scripts of the Skill Pass
 
@@ -82,7 +82,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   WARN when it gives a WARN.
 - **Correct**: `test_setup_target.py` gives `11 of 11 cases passed`.
 - **Incorrect**: You change a message of `setup_target.py`, and not its test script.
-- **The message**: `[FAIL] rule 4: skill-groups/common/skills/imp-home - run_tests.py gives exit 1: run it alone, and read its [FAIL] lines`.
+- **The message**: `[FAIL] rule 4: skill-groups/common/skills/imp-app - run_tests.py gives exit 1: run it alone, and read its [FAIL] lines`.
 
 ## 5. Each Command of the Checks Block Ends with Exit Status 0
 
@@ -116,7 +116,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   FAIL when it gives a FAIL.
 - **Correct**: You change `setup_target.py` and the line of the Dataflow of the README.md that runs it.
 - **Incorrect**: You change `SKILL.md` of a skill that has a twin, and not `SKILL-tw.md`.
-- **The message**: `[WARN] rule 6: skill-groups/common/skills/imp-home - check_change_tree.py gives a WARN for 1 changed file(s): change each file that it names, or tell why not in the commit message`.
+- **The message**: `[WARN] rule 6: skill-groups/common/skills/imp-app - check_change_tree.py gives a WARN for 1 changed file(s): change each file that it names, or tell why not in the commit message`.
 
 ## 7. The Lint Rules of check-skill Pass
 
@@ -128,8 +128,8 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   Thus, the script gives one WARN line with their number, and you run only `lint_skill.py` to read them.
 - **Result**: FAIL for each FAIL of `lint_skill.py`.
   WARN when `lint_skill.py` gives a WARN.
-- **Correct**: `lint_skill.py imp-home` gives `[PASS]` for each rule.
+- **Correct**: `lint_skill.py imp-app` gives `[PASS]` for each rule.
 - **Incorrect**: A step of the skill names `AskUserQuestion`, a tool of one agent.
 - **The messages**:
-  - `[FAIL] rule 7: lint_skill.md rule 11: skill-groups/common/skills/imp-home/SKILL.md:80 - AskUserQuestion is a tool of one agent: write the action, for example "ask the user"`.
+  - `[FAIL] rule 7: lint_skill.md rule 11: skill-groups/common/skills/imp-app/SKILL.md:80 - AskUserQuestion is a tool of one agent: write the action, for example "ask the user"`.
   - `[WARN] rule 7: skill-groups/common/skills/imp-app - lint_skill.py gives 2 WARN: run it alone, and read them`.

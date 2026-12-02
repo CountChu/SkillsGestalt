@@ -346,20 +346,46 @@ Step 0 runs always and is where the gate is enforced.
 - **On the first round against an empty app dir**, say back in one paragraph what the app is for, what it replaces, and what the user will click.
   Get that agreed **before** writing code: everything after it is built on it.
 
+- **Write the app to the fixed shape**, and honour the production-code rules in **MUST FOLLOW** from the first cut rather than as a later cleanup.
+  An **adopted** app dir is brought to the **fixed shape** one round at a time as the requirements touch each part, and what is not yet in that shape is named rather than assumed.
+
 - For each requirement, in order:
   1. **Locate.**
      Name the files the change touches and say why those and not others.
+  2. **Change.**
+     Make the edit, keeping the **fixed shape** intact.
+  3. **Test.**
+     Write or extend the **unit test** that would have caught this change's absence, in this same round.
   4. **Prove.**
      Start the app, exercise the changed path, read what came back, and quote it.
      **Prove the second entry point too** — require `app.js`, call `createApp()`, and answer one request through the handler it returns with no port bound.
      A **mountable handler** that has never been called is a claim.
+     Save each request of the proof with its answer to `vibe-{K}-probes.txt`, and what the server printed to `vibe-{K}-server.log`, both in the Working Dir, one `{K}` for this **vibe**, from `--next-k` of the **step saver**.
      - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --next-k "vibe-{K}-*"`
+     When the proof is done, stop that server.
   5. **Record.**
      Keep for the **prompt log** entry of this **vibe**: the requirement verbatim, the files touched, the test written, the proof, and anything the change revealed that was not asked about.
 
 - **Run the unit tests with the test runner**, once every requirement of this **vibe** is done:
   - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
   - A failing test, or no test run at all, means this **vibe** is not finished: fix it in this same round.
+
+- **Append the round to the prompt log** as well, as one entry for this **vibe** that carries what **Record** kept for each requirement, after the entries already there, and never write the whole file again from `step_1.yaml`: a new run got with `--new` starts an empty `step_1.yaml`, and the **prompt log** is the only file that keeps the rounds of the earlier runs.
+  Below the heading and the prompt, the entry carries:
+  - **Summary line**: what the app is for, the one command that starts it, and how many rounds it has had.
+  - **Requirements table**, one row per requirement, with columns:
+    - **Asked**: the requirement verbatim — escape any `\|` so a quoted path does not split the row.
+    - **Changed**: the files touched.
+    - **Unit test**: the unit test written or extended, or `none` with why.
+    - **Proof**: what was run and what came back, quoted rather than characterized.
+  - **Open**: what the requirements asked for that the app does not yet do.
+
+- **Append to the lifecycle record** with the **lifecycle writer**: `--command vibe`, and a note of what this round did.
+  - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/lifecycle.py --app-dir artifacts/InvCov --command vibe --run {yymmdd}.{N} --note "<what this round did>"`
+
+- **Say what comes next, and what has not happened.**
+  There are no **app documents** yet and that is deliberate.
+  More **vibe** rounds, or **reverse** when the app is right; **test** or **start** to look at it, which this **command** did not leave running.
 
 - Save `step_1.yaml`, with: `appDir`, `entry`, `serverPort`, `fixedShapeFiles`, `pythonKernel`, `pageFiles`, `appConfigKeys`, `unitTests`, `agreed` (the paragraph said back on the first round and what the user answered, or `—` on a later round), `rounds` (append one entry carrying `n`, `requirements` (one item for each requirement, with the requirement verbatim and its `filesTouched`, `test`, `proof` and `notes`), `probeFiles` (the paths of `vibe-{K}-probes.txt` and `vibe-{K}-server.log`), and `unitTestsFile` (the `unit-tests-{K}.json` that the **test runner** wrote)), `roundCount`, and `openIssues`.
 

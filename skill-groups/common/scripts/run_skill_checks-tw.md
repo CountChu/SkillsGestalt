@@ -16,7 +16,7 @@
 給 script 一個 skill 的名稱，或它的目錄路徑：
 
 ```
-python run_skill_checks.py imp-home check-md-deps
+python run_skill_checks.py imp-app check-md-deps
 ```
 
 script 對每個 skill 依序做規則 2 到 7。
@@ -41,7 +41,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **例外**：無。
 - **結果**：FAIL。
   script 接著做下一個 skill。
-- **對**：`python run_skill_checks.py imp-home`。
+- **對**：`python run_skill_checks.py imp-app`。
 - **錯**：`python run_skill_checks.py imp-hom`，名稱不對。
 - **訊息**：`[FAIL] rule 1: imp-hom - no skill group of skillGroups has this skill: give the name of a skill, or the path of its directory`。
 
@@ -56,7 +56,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   `check_parity.py` 給出 exit status 0 又有 `[WARN]` 行時，結果是 WARN，附上 warning 的個數與第一個 warning。
 - **對**：`SKILL-tw.md` 的行、標題與程式碼和 `SKILL.md` 一樣。
 - **錯**：你在 `SKILL.md` 加了一個 step，沒有加進 `SKILL-tw.md`。
-- **訊息**：`[FAIL] rule 2: skill-groups/common/skills/imp-home/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`。
+- **訊息**：`[FAIL] rule 2: skill-groups/common/skills/imp-app/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`。
 
 ## 3. The Header Quote of the README Has No Change
 
@@ -70,7 +70,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   `hooks.md` 的規則 8 也在 commit 時檢查 header quote。
 - **對**：`depends_on.py check` 給出的每一行都以 `[UNCHANGED]` 開頭。
 - **錯**：README.md record 了 `skill-writing.md` 之後，`skill-writing.md` 改了。
-- **訊息**：`[WARN] rule 3: skill-groups/common/skills/imp-home/README.md - 1 dependency(ies) changed or have no record: read each change, and then record it with depends_on.py record`。
+- **訊息**：`[WARN] rule 3: skill-groups/common/skills/imp-app/README.md - 1 dependency(ies) changed or have no record: read each change, and then record it with depends_on.py record`。
 
 ## 4. The Test Scripts of the Skill Pass
 
@@ -82,7 +82,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   它給出 WARN 時，WARN。
 - **對**：`test_setup_target.py` 給出 `11 of 11 cases passed`。
 - **錯**：你改了 `setup_target.py` 的一則訊息，沒有改它的 test script。
-- **訊息**：`[FAIL] rule 4: skill-groups/common/skills/imp-home - run_tests.py gives exit 1: run it alone, and read its [FAIL] lines`。
+- **訊息**：`[FAIL] rule 4: skill-groups/common/skills/imp-app - run_tests.py gives exit 1: run it alone, and read its [FAIL] lines`。
 
 ## 5. Each Command of the Checks Block Ends with Exit Status 0
 
@@ -116,7 +116,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   它給出 FAIL 時，FAIL。
 - **對**：你改了 `setup_target.py`，也改了 README.md 的 Dataflow 裡執行它的那一行。
 - **錯**：你改了一個有 twin 的 skill 的 `SKILL.md`，沒有改 `SKILL-tw.md`。
-- **訊息**：`[WARN] rule 6: skill-groups/common/skills/imp-home - check_change_tree.py gives a WARN for 1 changed file(s): change each file that it names, or tell why not in the commit message`。
+- **訊息**：`[WARN] rule 6: skill-groups/common/skills/imp-app - check_change_tree.py gives a WARN for 1 changed file(s): change each file that it names, or tell why not in the commit message`。
 
 ## 7. The Lint Rules of check-skill Pass
 
@@ -128,8 +128,8 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   所以 script 只給一行 WARN 寫出它們的數目，你只執行 `lint_skill.py` 來讀它們。
 - **結果**：`lint_skill.py` 的每個 FAIL 都是 FAIL。
   `lint_skill.py` 給出 WARN 時，WARN。
-- **對**：`lint_skill.py imp-home` 對每條規則都給出 `[PASS]`。
+- **對**：`lint_skill.py imp-app` 對每條規則都給出 `[PASS]`。
 - **錯**：skill 的一個 step 提到只有一個 agent 才有的 tool `AskUserQuestion`。
 - **訊息**：
-  - `[FAIL] rule 7: lint_skill.md rule 11: skill-groups/common/skills/imp-home/SKILL.md:80 - AskUserQuestion is a tool of one agent: write the action, for example "ask the user"`。
+  - `[FAIL] rule 7: lint_skill.md rule 11: skill-groups/common/skills/imp-app/SKILL.md:80 - AskUserQuestion is a tool of one agent: write the action, for example "ask the user"`。
   - `[WARN] rule 7: skill-groups/common/skills/imp-app - lint_skill.py gives 2 WARN: run it alone, and read them`。

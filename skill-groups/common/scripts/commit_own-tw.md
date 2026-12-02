@@ -53,15 +53,17 @@ script 停下時，寫出規則的編號，以及接下來怎麼做。
     JSON 檔寫出你的改動，每一組是 HEAD 裡的一段文字，以及取代它的文字。
     script 拿 HEAD 的檔，只套上這些改動，做出 blob。
   - `dashboard/task-summary.md`、`dashboard/chore-summary.md` 與有 sub task 的 task 檔，一律用 `--edits`。
+  - 在還沒有 commit 的 repository 裡，每個檔都是新的：每個檔都用 `--file` 給。
 - **原因**：你 commit 之前，別的 session 可能在這種檔加了一列。
   用 `--file`，你的 commit 就會把那一列放進去。
   script 從檔的 bytes 做出每個 blob，所以 line ending 保持原樣。
 - **例外**：無。
 - **結果**：同一個 path 同時用 `--file` 與 `--edits` 時，FAIL。
   `--file` 的 path 不在 working tree，也不在 HEAD 時，也是 FAIL。
+  在還沒有 commit 的 repository 裡用 `--edits` 時，也是 FAIL。
 - **對**：`dashboard/task-summary.md` 用 `--edits`，只有你那個 task 的一列。
 - **錯**：別的 session 改了 `dashboard/task-summary.md` 的一列，你卻用 `--file dashboard/task-summary.md`。
-- **訊息**：`[FAIL] rule 3: dashboard/task-summary.md: give a path with --file or with --edits, not with the two`。
+- **訊息**：`[FAIL] rule 3: dashboard/task-summary.md: give a path with --file or with --edits, not with the two`，或 `[FAIL] rule 3: a.txt: the repository has no commit yet, thus each path is new: give it with --file, not with --edits`。
 
 ## 4. Each Edit Is Found Once, and Is in the Working Tree
 
@@ -80,6 +82,7 @@ script 停下時，寫出規則的編號，以及接下來怎麼做。
 
 - **規則**：script stage blob 之前記下 HEAD。
   只有 HEAD 沒變、而且 index 只有你的 path 時才 commit。
+  在還沒有 commit 的 repository 裡沒有 HEAD：script 只在仍然沒有 HEAD 時才 commit。
   HEAD 變了、index 有別的 path，或 `git commit` 沒有完成時，script 把你的 path 從 index 拿掉。
 - **原因**：別的 session 可能在你的檢查與你的 commit 之間做了一個 commit。
   這樣你的 blob 就不是從你檢查過的 HEAD 開始。

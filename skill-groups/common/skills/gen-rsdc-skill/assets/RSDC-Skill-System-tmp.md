@@ -81,7 +81,8 @@ These are problems of the user, thus they are in this chapter.
 > Write each item below as a problem that the user has.
 > Do not write it as a missing function, because a missing function gives the solution before the problem.
 
-- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}** {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
+- **{AN_OBSTACLE_IN_THE_CURRENT_PROCESS}**
+  {THE_INEFFICIENCY_OR_MUDDLED_LOGIC_IT_CAUSES}
 
 ## 1.4 System Goals
 
@@ -131,7 +132,8 @@ This section gives the definition of each of these nouns one time.
 > A program can make the run directory from a location of its own.
 > Then write this, and give the constant of the program that sets it.
 > Do not write the path of the skill.
-> Also give it as a defect in 4.6.
+> Also give it as a defect in the section Defects.
+> Do not refer to the section Defects here: the defect refers to this section.
 
 ## 2.2 Artifact Types
 
@@ -235,7 +237,8 @@ It also tells if the data stays the same after the writer writes it, and which s
 - **The request and the outcome** stay only during the run.
   {WHAT_OF_THEM_A_RECORD_KEEPS}
   No other item keeps them, thus no item removes them.
-- **{RECORD}** {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
+- **{RECORD}**
+  {WHETHER_WRITTEN_WHOLE_READ_ONLY_ONCE_WRITTEN_AND_WHO_DELETES_IT}
 
 > A record that the system writes can have a second writer that does not read the record first.
 > In that condition, keep the paragraph below and name the record.
@@ -325,7 +328,9 @@ The fields that hold code labels, with all the code labels that each field can h
 > The code does not supply a value for the field.
 > A default value replaces the missing value, and no message tells you that the program used it.
 > If the code supplies a default value, do not add a Default column.
-> Give the default value in 2.7, and give it as a defect in 4.6.
+
+> Give the default value in 2.7, and give it as a defect in the section Defects.
+> Do not refer to the section Defects in 2.7: the defect refers to 2.7.
 
 The fields that each configuration file that {THE_SYSTEM} reads must have, and the constraints between them.
 {WHAT_A_PROGRAM_DOES_WITH_A_FILE_THAT_BREAKS_ITS_SCHEMA}
@@ -364,7 +369,8 @@ Thus a text that agrees with the data gives only correct information to the pers
 
 **What {RECORD} makes plain**
 
-- **{WHAT_IT_MUST_MAKE_PLAIN}** {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
+- **{WHAT_IT_MUST_MAKE_PLAIN}**
+  {HOW_AND_WHAT_GOES_WRONG_IF_IT_DOES_NOT}
 
 **The questions every presentation answers**
 
@@ -405,7 +411,8 @@ Each location that a program reads also comes as an argument, and no program use
 If a program finds its inputs from its own location, the program stops when a person moves it to a different location.
 
 > If a program uses a location of its own, remove the two sentences above.
-> Write which program uses which location, and give it as a defect in 4.6.
+> Write which program uses which location, and give it as a defect in the section Defects.
+> Do not refer to the section Defects here: the defect refers to this section.
 
 - **{COMPONENT_1}**, the program `{FILE_1}` — it calculates the results of {STAGE_1}.
   - **Invocation** — `python {FILE_1} {EVERY_ARGUMENT}`
@@ -417,6 +424,10 @@ If a program finds its inputs from its own location, the program stops when a pe
   - **Standard output** — {WHAT_IT_PRINTS}
   - **Exit status** — {EACH_CODE_AND_WHEN}
   - **Refuses** — {WHAT_IT_REFUSES_AND_WITH_WHAT_EXIT_STATUS}
+
+> If one sentence cannot give all the stages of a program, write `— it calculates the results of {N} stages.`
+> Then give the stages on the next line: `These stages are {STAGE_1}, {STAGE_2} and {STAGE_3}.`
+
 - **{SHARED_MODULE}**, the module `{SHARED_MODULE_FILE}` — {WHAT_IT_DOES}.
   Procedures external to the system also load it: {WHO_ELSE_LOADS_IT}.
   Thus it is an interface of its own, and only these functions are a contract with those procedures:
@@ -452,7 +463,8 @@ The copies come from these sections of {THE_SOURCE_DOCUMENTS}:
 
 Rules that apply in each stage, with no exception:
 
-- **{A_RULE}** {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
+- **{A_RULE}**
+  {WHAT_BREAKS_WHEN_IT_IS_BROKEN}
 - **No LLM, anywhere.**
   Each stage is a program: the same inputs give the same records, and a run uses no tokens.
   If a stage needs an LLM, it makes a decision that no person can make again.
@@ -520,6 +532,10 @@ If no component does a stage, no person wrote the code for that activity.
 - **{COMPONENT_2}**, the file `{FILE_2}` — the program of 2.9 that does {STAGE_2}, and that is in the view `{COMPONENT_VIEW}`.
   Its one task: {ITS_ONE_JOB}.
   Its boundary: {WHAT_A_CHANGE_CROSSING_IT_WOULD_BREAK}.
+
+> If one sentence cannot give all the stages of a component, write `the program of 2.9 that does {N} stages`.
+> Then give the stages on the next line: `These stages are {STAGE_1}, {STAGE_2} and {STAGE_3}.`
+
 - **{SHARED_MODULE}**, the file `{SHARED_MODULE_FILE}` — the module of 2.9, which {WHICH_PROGRAMS_LOAD_IT} and procedures external to the system load.
   It is in the view `{COMPONENT_VIEW}`.
   Its one task: {ITS_ONE_JOB}.
@@ -603,7 +619,8 @@ It gives these items:
 > That guideline refers to the rule, and tells how the code keeps it.
 > It does not give the rule again.
 
-- **{A_GUIDELINE}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_GUIDELINE}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.2 Implementation Guidelines and Tools
 
@@ -618,7 +635,8 @@ It gives these items:
 > - the result if two runs write the same record at the same time, and the part that prevents this result
 > - how the system examines each input against its contract before it writes data.
 
-- **{A_SAFEGUARD}** {WHAT_BREAKS_WITHOUT_IT}
+- **{A_SAFEGUARD}**
+  {WHAT_BREAKS_WITHOUT_IT}
 
 ## 4.4 Platform Traps
 
@@ -631,7 +649,8 @@ It gives these items:
 
 Only the problems that gave a result that a person thought was correct, but that was incorrect:
 
-- **{THE_TRAP}** {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
+- **{THE_TRAP}**
+  {THE_CASE_IT_HAPPENED_ON_AND_WHAT_NOW_PREVENTS_IT}
 
 ## 4.5 Verification Obligations
 
@@ -656,6 +675,7 @@ It is not sufficient to read the code that must do that operation.
 Each location where the programs do an operation that chapter 2 tells them not to do.
 Give each one with the location where a person saw it, and the problems that it causes:
 
-- **{A_DEFECT}** {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
+- **{A_DEFECT}**
+  {WHERE_IT_WAS_OBSERVED_AND_WHAT_IT_COSTS}
 
 > If there is no defect, replace the list with one line: None known.

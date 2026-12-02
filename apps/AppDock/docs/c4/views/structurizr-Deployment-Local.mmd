@@ -1,0 +1,47 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Deployment View: AppDock - Local"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 36 ["User's computer"]
+      style 36 fill:#ffffff,stroke:#444444,color:#444444
+
+      subgraph 37 ["Web browser"]
+        style 37 fill:#ffffff,stroke:#444444,color:#444444
+
+        38("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The overview page and the<br />dock pages in the browser,<br />with their style sheet.</div>")
+        style 38 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 39 ["Node.js"]
+        style 39 fill:#ffffff,stroke:#444444,color:#444444
+
+        40("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />control port and each dock<br />port, and mounts the apps.</div>")
+        style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 42 ["Python"]
+        style 42 fill:#ffffff,stroke:#444444,color:#444444
+
+        43("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3]</div><div style='font-size: 80%; margin-top:10px'>The registry kernel that the<br />server starts for each<br />request that reads or changes<br />the registry.</div>")
+        style 43 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 45 ["AppDock directory"]
+        style 45 fill:#ffffff,stroke:#444444,color:#444444
+
+        46[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the control port,<br />the path of the registry and<br />the Python commands.</div>")]
+        style 46 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        48[("<div style='font-weight: bold'>Registry</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The registrations of the<br />Forges, which the server<br />writes after each change and<br />reads at each start.</div>")]
+        style 48 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+    end
+
+    38-. "<div>Asks for a page, the style<br />sheet and a mounted app</div><div style='font-size: 70%'>[HTTP]</div>" .->40
+    40-. "<div>Sends a register, remove or<br />plan request and gets the<br />answer</div><div style='font-size: 70%'>[Process, JSON on stdin and stdout]</div>" .->43
+    40-. "<div>Reads the title, the control<br />port, the registry path and<br />the Python commands</div><div style='font-size: 70%'>[File read]</div>" .->46
+    40-. "<div>Reads the registrations at<br />the start, and writes them<br />after each change</div><div style='font-size: 70%'>[File read and write]</div>" .->48
+
+  end

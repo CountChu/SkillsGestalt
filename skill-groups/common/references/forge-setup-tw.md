@@ -146,6 +146,9 @@ script 不會覆蓋它找到的檔。
 9. **commit `.gitignore`、`.gitattributes`、`config.shared.yaml`、`AGENTS.shared.md`、`.claude/settings.json`、`.obsidian/`、`tasks/` 與 `dashboard/`。**
    你做這一步。
    有 `--remote` 時，也 commit `chores/`。
+   用 `{python} {skillGroups.common}/scripts/commit_own.py` commit，如 `AGENTS.md` 所說。
+   這一步之前 repository 還沒有 commit，所以每個檔都用 `--file` 給。
+   `--file` 接受檔，不接受目錄：`git ls-files --others --exclude-standard` 列出這些檔。
    然後在 `tasks/Task 1.md` 寫下設定完成，改它的狀態，再 commit 一次。
    檢查：`git status` 沒有任何變動。
 

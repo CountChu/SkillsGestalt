@@ -1,6 +1,6 @@
 ---
 name: clean-checkpoints
-description: Finds the old items of checkpoints\ when checkpoints\ is larger than a threshold, shows them to the user, and moves only the items that the user confirms to the recycle bin. An item is each folder or file directly in checkpoints\{skill}\; it is old when its newest file is older than the keep period. An item always stays when its skill folder is in the keep list of config.yaml, when its name, for a file its name without the extension, or a number of 7 or more digits in its name is in an open task, or when it is in checkpoints\chores\. It never removes an item permanently.
+description: Finds the old items of checkpoints\ when checkpoints\ is larger than a threshold, shows them to the user, and moves only the items that the user confirms to the recycle bin. An item is each folder or file directly in checkpoints\{skill}\, and each file directly in checkpoints\; it is old when its newest file is older than the keep period. An item always stays when its skill folder is in the keep list of config.yaml, when its name, for a file its name without the extension, or a number of 7 or more digits in its name is in an open task, or when it is in checkpoints\chores\. It never removes an item permanently.
 ---
 
 # TERMINOLOGY
@@ -110,7 +110,7 @@ checkpoints\ is too large. Find the old items and clean them.
   - **`cleanCheckpoints`**: the threshold, the keep period and the keep list.
     If the block or one of its keys is not there, the script uses the default.
   - **`tasksDir`** and **`taskSummary`**: the open tasks.
-    If one of them is not there, the script uses its default: `tasks` and `dashboard/task-summary.md`.
+    If one of them is not there, the script uses the default that **Open task** gives.
     If the summary table or the folder is not there, the script does not look for items in open tasks, and it writes the cause in its output.
   - Replace each `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.

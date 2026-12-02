@@ -38,7 +38,7 @@
   - 兩份都有逐行對照的中文版（`-tw.md`）。
 - SkillsGestalt 填好的 RSDC 有 4 份，都有中文版：
   - [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)
-  - [Home-RSDC.md](../skill-groups/common/skills/imp-home/references/Home-RSDC.md)
+  - [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md)
   - [ReviewPage-RSDC.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC.md)
   - `MermaidView-RSDC.md`
 - InvestForge 也有至少 9 份 RSDC；本 task 不評估它們，只在 CHANGES.md 告訴它。
@@ -287,3 +287,14 @@ sub task：
 - 狀態：完成——做法 A 的 6 個 sub task 都完成，兩份 template、3 份 RSDC 與 RSDC-Standard.md 都是 STE；MermaidView-RSDC 改成 STE 與 `STE_FAILS` 改成 `True` 在 [[Task 141]] 做。
 - 結果見 `5. 驗證` 的表 7。
 - commit：`0e9fb6c7` 記下 [[Task 161.5]] 完成，以及本次的本 task 完成；這些 commit 都只在本機的 repository。
+
+### 2026-12-01
+
+#### 當天摘要
+
+- 改連結
+  - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——做法 A 的 6 個 sub task 都完成，兩份 template、3 份 RSDC 與 RSDC-Standard.md 都是 STE；MermaidView-RSDC 改成 STE 與 `STE_FAILS` 改成 `True` 在 [[Task 141]] 做。

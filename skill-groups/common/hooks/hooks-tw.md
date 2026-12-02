@@ -235,7 +235,7 @@ WARN 不擋 commit，FAIL 擋下 commit。
   twin、test script、checks block 的指令或 `lint_skill.py` FAIL 時，擋下 commit。
 - **對**：commit 在 `SKILL.md` 與 `SKILL-tw.md` 都加了一個 step。
 - **錯**：commit 在 `SKILL.md` 加了一個 step，沒加進 `SKILL-tw.md`。
-- **訊息**：`run_skill_checks.py` 給的訊息，加上它的 rule doc 的名稱，例如 `[FAIL] run_skill_checks.md rule 2: skill-groups/common/skills/imp-home/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`。
+- **訊息**：`run_skill_checks.py` 給的訊息，加上它的 rule doc 的名稱，例如 `[FAIL] run_skill_checks.md rule 2: skill-groups/common/skills/imp-app/SKILL-tw.md - check_parity.py gives exit 1: correct the twin through the chinese skill`。
 
 ### 14. The Staged Markdown Files Follow md-style.md
 

@@ -234,3 +234,59 @@ test('an app with no app.js is not mounted, and the dock still answers', async (
     await dock.stop();
   }
 });
+
+test('a body over 1 MB gets the answer 413, and nothing is registered', async () => {
+  const s = await setup();
+  const dock = await startDock(s.registry);
+  try {
+    const big = JSON.stringify({ ...s.forgeA, pad: 'x'.repeat(1024 * 1024) });
+    const r = await request(dock.port, 'POST', '/api/forges/ForgeA', { body: big });
+    assert.equal(r.status, 413);
+    assert.deepEqual(r.json.problems, ['the body is larger than 1 MB']);
+    assert.ok(!fs.existsSync(s.registry));
+    const ok = await request(dock.port, 'POST', '/api/forges/ForgeA', { body: s.forgeA });
+    assert.equal(ok.status, 200, 'a body under 1 MB is still taken');
+  } finally {
+    await dock.stop();
+  }
+});
+
+test('the registration API takes requests only from this computer', async () => {
+  const s = await setup();
+  const handler = await createApp({ port: await freePort(), registry: s.registry });
+  const call = (method, url, address, headers = {}) => new Promise((resolve) => {
+    const res = {
+      headersSent: false,
+      writeHead(code) { this.code = code; },
+      end(body) { resolve({ status: this.code, json: JSON.parse(body) }); },
+    };
+    handler({ method, url, headers, socket: { remoteAddress: address },
+              on() {} }, res);
+  });
+  try {
+    for (const [method, url] of [['GET', '/api/forges'], ['GET', '/api/forges/ForgeA'],
+                                 ['DELETE', '/api/forges/ForgeA'],
+                                 ['POST', '/api/forges/ForgeA']]) {
+      const r = await call(method, url, '192.0.2.7', { 'content-type': 'application/json' });
+      assert.equal(r.status, 403, `${method} ${url}`);
+      assert.match(r.json.problems[0], /only from this computer/);
+    }
+    assert.equal((await call('GET', '/api/forges', '::ffff:127.0.0.1')).status, 200);
+    assert.equal((await call('GET', '/api/forges', '::1')).status, 200);
+    assert.equal((await call('GET', '/healthz', '192.0.2.7')).status, 200, 'the overview routes stay open');
+  } finally {
+    await handler.close();
+  }
+});
+
+test('GET /api/forges checks the Origin', async () => {
+  const s = await setup();
+  const dock = await startDock(s.registry);
+  try {
+    const r = await request(dock.port, 'GET', '/api/forges', { headers: { origin: 'https://evil.example' } });
+    assert.equal(r.status, 403);
+    assert.equal((await request(dock.port, 'GET', '/api/forges')).status, 200);
+  } finally {
+    await dock.stop();
+  }
+});

@@ -9,14 +9,11 @@ Then, and after each change to the `config.shared.yaml` or the `config.local.yam
 python skill-groups/common/scripts/gen_config.py
 ```
 
-Rule 6 of the hooks stops a commit when `AGENTS.md` is not current.
-
 ## Replies
 
 At the end of each reply in the chat, write the tasks and the spikes that the reply is for.
 A subagent also does this at the end of its report.
-Put a horizontal rule on a line of its own.
-Then write the line `> 📌 **對應 task**：`, and after it, one line for each task and for each spike:
+Then write a horizontal rule, the line `> 📌 **對應 task**：`, and one line for each task and for each spike:
 
 ```
 > 📌 **對應 task**：
@@ -26,19 +23,43 @@ Then write the line `> 📌 **對應 task**：`, and after it, one line for each
 ```
 
 - Write each task that the reply does work on or gives information about.
-- Write the line of each task as `> - Task N - <title>（<work>）`.
+- Write each line as `> - Task N - <title>（<work>）` or `> - Spike {yymmdd}.{N} - <title>（<work>）`, with the lines of the tasks first.
   Do not put `[[` and `]]` around `Task N`.
-- For `<title>`, use the title of the task in the summary table of the tasks.
-  If the title is long, you can remove words from it, but do not add or change words.
-- For `<work>`, write the work that the reply did on the task.
-  For a task that the reply only names, write `只提到，未動`.
-- Write the line of each spike as `> - Spike {yymmdd}.{N} - <title>（<work>）`, after the lines of the tasks.
-  For `<title>`, use the heading of the spike.
+- For `<title>`, use the title in the summary table of the tasks, or the heading of the spike.
   You can remove words from it, but do not add or change words.
-- Put the lines that have `只提到，未動` after the other lines.
+- For `<work>`, write the work that the reply did.
+  When the reply only names the task or the spike, write `只提到，未動`, and put the line after the other lines.
 - If the reply is for no task and no spike, write only the line `> 📌 **對應 task**：無` after the horizontal rule.
 - Do not write a different line after these lines.
 - This rule does not apply to a commit message or to a file.
+
+## Questions
+
+- Ask the user questions before you change the content of a file of the repository.
+  - These files include a skill, a task and a chore.
+  - When you are not sure if a step is a change, ask the questions.
+  - A reply that tells you to do the work agrees to the work, but not to how you do it: ask also after it.
+- Do not ask in these cases.
+  - A spike: do the trial immediately.
+  - To read a file, to answer a question, and a commit that the user asks for.
+  - A change that comes from a change that you asked about.
+    Examples are a file that a script makes, a twin, and a correction after a hook stops the commit.
+  - The steps of a chore: do them as the chore tells.
+  - The user tells you not to ask.
+    Words such as "do it now" do not tell you not to ask.
+- Ask about the decisions of the change.
+  - Ask about the scope, the structure, the words, and what to keep or remove.
+  - Put the alternative that you recommend first.
+- Ask a minimum of five questions.
+  - When your tool asks at most four questions at a time, ask in two rounds.
+  - When the user gives a different number of questions for one request, use that number for only that request.
+- Before a loop or a subagent, ask all the questions first.
+  - For a loop or for more than one step, ask a minimum of five questions for all the steps before the first step.
+    Also ask if you commit after each step.
+  - During the steps, do not ask, and follow the answers.
+    Stop and ask only for a new decision that the questions did not include and that has no clear default.
+  - A subagent cannot ask the user: the session that starts it asks the questions, and gives it the answers.
+    When the subagent finds a new decision that has no clear default, it stops and writes the question in its report.
 
 ## Skills
 
@@ -60,17 +81,10 @@ When it stops with rule 7, the name is not a skill or a chore: tell the user, an
 Do not use a file search, a glob pattern or a text search to find a skill.
 
 Before you write or change a skill, read its `README.md`, if it has one, and [skill-writing.md](skill-groups/common/rules/skill-writing.md).
-Make each change that the section "When the Skill Is Changed" of the `README.md` gives, in the same run.
-`check_change_tree.py` examines these changes, and rule 4 of the hooks runs it at each commit.
-Then run `run_skill_checks.py <skill>`: it does the checks of the `README.md` that a program can do.
-Rule 12 of the hooks also runs it at a commit that changes the skill.
-Do the other checks of the `README.md`, for example `/check-skill`, yourself.
 
 ## Markdown
 
 When you write or change a Markdown file in the repository, write one sentence on each line.
-Rule 14 of the hooks runs `check_md_style.py` on each staged Markdown file at a commit.
-Its message tells the rule and how to correct the file.
 Read [md-style.md](skill-groups/common/rules/md-style.md) only when you change a rule of the style.
 
 ## File Names
@@ -89,18 +103,13 @@ When you add such a file, give it a name that follows this list.
 ## Work Branch and Commits
 
 Do your work on the branch that `workBranch` in the `config.yaml` at the root gives.
-The `config.local.yaml` of each computer sets `workBranch`, and `workBranches` gives the work branches of all the clones.
-Rule 5 of the hooks stops a commit on a different branch.
-
 Commit with `skill-groups/common/scripts/commit_own.py`: it commits only your changes.
-The `pre-commit` and `commit-msg` git hooks run `skill-groups/common/hooks/hooks.py`.
-They stop a commit that does not obey their rules, for example a commit with a `Co-Authored-By` line.
-The message of a hook tells how to correct the commit.
 
 Do not run `hooks.py` yourself before a commit: `commit_own.py` runs it when it commits.
 Do not stage or commit with `git add`, `git commit` or a script of your own.
 The steps of a chore are not a script of your own.
 Thus, the publish and pull chores write to git with the commands and the script that they give.
+
 When a hook stops the commit, the index is empty again: correct the files, and run `commit_own.py` again.
 A check that you run with a command of this file reads the working tree.
 Thus, it can also show the changes of a different session, but a hook examines only the files that you stage.
@@ -108,23 +117,13 @@ Thus, it can also show the changes of a different session, but a hook examines o
 ## 繁體中文 twins
 
 A Markdown file with a `-tw.md` adjacent to it has a 繁體中文 twin.
-Put each change to the English file into the twin in the same run.
-Use the [chinese](skill-groups/common/skills/chinese/SKILL.md) skill to change the twin.
-Rules 12, 13 and 15 of the hooks examine each twin at a commit.
-
-A twin keeps the terms of [tw-keep-english.md](skill-groups/common/references/tw-keep-english.md) in English.
-When the version of the list changes, do the keep-English chore, [keep-english](chores/keep-english.md): it audits all the twins against the list.
+In the same run, use the [chinese](skill-groups/common/skills/chinese/SKILL.md) skill to change the twin.
+When the version of [tw-keep-english.md](skill-groups/common/references/tw-keep-english.md) changes, do the keep-English chore, [keep-english](chores/keep-english.md): it audits all the twins against the list.
 
 ## Tasks
 
 The tasks that continue from one session to a different session are in `tasks/`.
-Their summary table is `dashboard/task-summary.md`.
-
-Make a new task file with `skill-groups/common/scripts/new_task.py`.
-After you add or change a task, run the check that follows.
-Rule 10 of the hooks also runs it at a commit.
-Follow [task-rules.md](skill-groups/common/rules/task-rules.md) for the rules that the check does not examine.
-Run this command from the root:
+After you add or change a task, follow [task-rules.md](skill-groups/common/rules/task-rules.md), and run its check from the root:
 
 ```bash
 python skill-groups/common/scripts/check_tasks.py --summary dashboard/task-summary.md --tasks-dir tasks --vault .
@@ -133,16 +132,10 @@ python skill-groups/common/scripts/check_tasks.py --summary dashboard/task-summa
 ## Chores
 
 The work that you must do again each time that a condition occurs is in `chores/`.
-Its summary table is `dashboard/chore-summary.md`.
-When you must find or do a chore, read this table first.
+When you must find or do a chore, read its summary table `dashboard/chore-summary.md` first.
 To find the file of a chore, run `locate.py <name>`, as the section "Skills" tells.
-It also finds a chore of an agency of `agencies`.
 A request that gives the name of a skill is not a chore.
-
-After you add, change or do a chore, run the check that follows.
-Rule 11 of the hooks also runs it at a commit.
-Follow [chore-rules.md](skill-groups/common/rules/chore-rules.md) for the rules that the check does not examine.
-Run this command from the root:
+After you add, change or do a chore, follow [chore-rules.md](skill-groups/common/rules/chore-rules.md), and run its check from the root:
 
 ```bash
 python skill-groups/common/scripts/check_chores.py --summary dashboard/chore-summary.md --chores-dir chores --vault .
@@ -151,15 +144,9 @@ python skill-groups/common/scripts/check_chores.py --summary dashboard/chore-sum
 ## Spikes
 
 A spike is a short trial that gives feedback immediately: you try, you look at the result, and you correct the procedure.
-A spike can also answer a question.
-The spikes are in `spikes/`, with one file for each day.
 Do a spike when the user tells you to try first.
 Also do a spike when you are not sure of a procedure that a task will use.
-
-Start each spike with the command that follows, from the root.
-It gives the number and writes the heading.
-Write the spike below the heading, in the form that the trial or the question needs.
-Follow [spike-rules.md](skill-groups/common/rules/spike-rules.md) for the files, the numbers and the commits of the spikes.
+Follow [spike-rules.md](skill-groups/common/rules/spike-rules.md), and start each spike with this command from the root:
 
 ```bash
 python skill-groups/common/scripts/new_spike.py --spikes-dir spikes --title "<title>"
@@ -169,8 +156,6 @@ python skill-groups/common/scripts/new_spike.py --spikes-dir spikes --title "<ti
 
 When a change in the `common` skill group can make work for a Forge, add an entry to [CHANGES.md](skill-groups/common/CHANGES.md).
 When it makes no work for a Forge, write the line `No Forge change: <cause>` in the commit message.
-Rule 3 of the hooks examines it at a commit.
-Each Forge does the chore [follow-gestalt](chores/follow-gestalt.md) for these entries.
 
 ## Test Apps
 
@@ -186,8 +171,7 @@ The session that started the subagent commits the app, with the prefix of its ta
 
 The commits before 2026-10-30 are in the tag `archive/master`.
 The commits before each subsequent release are in `archive/<branch>-<yymmdd>`, for example `archive/m1-261030`.
-A day can have more than one release or pull.
-Then more tags keep the commits of that day, for example `archive/devbox-261113-1` and `archive/devbox-261113-pull`.
+When a day has more than one release or pull, more tags keep its commits, for example `archive/devbox-261113-1` and `archive/devbox-261113-pull`.
 To find a hash that a document refers to, look in all these tags.
 
 To publish, follow the steps of [publish-gestalt](chores/publish-gestalt.md).

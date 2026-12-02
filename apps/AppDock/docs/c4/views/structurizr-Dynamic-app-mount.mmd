@@ -1,0 +1,25 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: AppDock"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 5 ["AppDock"]
+      style 5 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      6("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The overview page and the<br />dock pages in the browser,<br />with their style sheet.</div>")
+      style 6 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      7("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />control port and each dock<br />port, and mounts the apps.</div>")
+      style 7 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the<br />overview page or a dock page<br />and chooses an app by its<br />button.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>An app whose app.js AppDock<br />requires, and to which a dock<br />hands each request under the<br />path of its href.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    1-. "<div>1. Chooses the button of a<br />mounted app</div><div style='font-size: 70%'></div>" .->6
+    6-. "<div>2. GET the path of the href<br />on the dock port</div><div style='font-size: 70%'>[HTTP]</div>" .->7
+    7-. "<div>3. Hands the request, without<br />the prefix, to the mounted<br />app</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
+
+  end
