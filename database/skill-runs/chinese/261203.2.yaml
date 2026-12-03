@@ -1,0 +1,8 @@
+skill: chinese
+run: '261203.2'
+prompts:
+- prompt: /chinese skill-groups/common/skills/gen-skill/SKILL.md
+  model: claude-opus-5-5
+  begin: '2026-12-03 01:09:58'
+result: completed
+end: '2026-12-03 01:09:59'

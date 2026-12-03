@@ -3,8 +3,8 @@
 
 run-data-rules.md gives the shape, and save_step.md, the rule doc of this script, gives each rule
 that it examines before it writes. A run has a Run Number, {yymmdd}.{N}; its run record is
-database/skill-runs/{skill}/{yymmdd}.{N}.yaml, with the fields skill, run, prompts, result, stopped_at
-and end. A skill whose SKILL.md gives a Working Dir - the Checkpoint Dir checkpoints/{skill}/{run}/ or
+database/skill-runs/{skill}/{yymmdd}.{N}.yaml, with the fields skill, run, prompts, result, stopped_at,
+stopped_reason and end. A skill whose SKILL.md gives a Working Dir - the Checkpoint Dir checkpoints/{skill}/{run}/ or
 the Temp Dir temp/{skill}/{run}/ - writes the outputs of each step there, in step_{N}.yaml. A skill
 with no Working Dir writes no step file: a save only updates its run record.
 
@@ -25,7 +25,7 @@ with no Working Dir writes no step file: a save only updates its run record.
   --set      key=value, the value as text.
   --json     key=value, the value as JSON: true, 3, ["a", "b"], {"hash": "1a2b3c4"}.
   --stopped  why the run stopped in this step: the step file gets it as stopped, and the run record
-             gets result: stopped and stopped_at.
+             gets result: stopped, stopped_at and stopped_reason, also with --no-step-file.
   --last     the last step of the run: the run record gets result: completed and end, from the clock.
   --no-step-file  write no step file, also for a skill that has a Working Dir.
   --append   key=value, the value as JSON: one more item at the end of the list of that key, and
@@ -289,10 +289,10 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
         written.write_text(dump(data) if data else '{}\n', encoding='utf-8', newline='\n')
     if prompt is not None:   # a command that continues the run, as run step N
         record['prompts'] = [*(record.get('prompts') or []), {'prompt': prompt, 'model': model, 'begin': now()}]
-    for key in ('result', 'stopped_at', 'end'):
+    for key in ('result', 'stopped_at', 'stopped_reason', 'end'):
         record.pop(key, None)
-    if stopped:   # the run stops in this step: this step did not complete
-        record.update({'result': 'stopped', 'stopped_at': f'step_{step}'})
+    if stopped:   # the run stops in this step: this step did not complete, and the record keeps why
+        record.update({'result': 'stopped', 'stopped_at': f'step_{step}', 'stopped_reason': stopped})
     elif last:
         record.update({'result': 'completed', 'end': now()})
     else:   # until the last step, the record says where an interrupted run stops: at the next step

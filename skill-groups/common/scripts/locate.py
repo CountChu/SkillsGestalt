@@ -7,17 +7,19 @@ The script reads the config.yaml of the workspace, the nearest directory, from t
 up, whose config.yaml has skillGroups, or the one that --root gives. It looks for the name in this
 sequence, and the rules of locate.md tell why:
 
-  rule 3  a skill: the first skill group of skillGroups that has skills/<name>/SKILL.md
+  rule 3  a skill: a skill group of skillGroups that has skills/<name>/SKILL.md
   rule 4  a chore of this workspace: chores/<name>.md
-  rule 5  a chore of an agency of agencies: chores/<name>.md of exactly one agency, with no
-          **Private** line, and a row of text for it in the chore summary of this workspace
-  rule 6  a name that is a skill and a chore is the skill; the chore goes on an "also" line
+  rule 5  a chore of an agency of agencies: chores/<name>.md of an agency, with no **Private**
+          line, and a row of text for it in the chore summary of this workspace
+  rule 6  a name is one skill or one chore: two skills, a skill and a chore, or two chores of the
+          same name stop the script, which lists each of them
 
 It prints one line, "skill <group> <path>" or "chore <agency> <path>", where <agency> is "this" for a
-chore of this workspace, and then one "also ..." line for each other match. A path inside the
-workspace is relative to its root. With --json it prints one JSON object instead.
+chore of this workspace. A path inside the workspace is relative to its root. With --json it prints
+one JSON object instead.
 
-Exit codes: 0 found; 1 not found; 2 a usage or configuration problem. The script writes no file.
+Exit codes: 0 found; 1 not found; 2 a usage or configuration problem, or a name of more than one
+skill or chore. The script writes no file.
 """
 import argparse
 import json
@@ -77,6 +79,10 @@ def summary_rows(path: Path) -> set:
     return rows
 
 
+def where(f: dict) -> str:
+    return f"{f['kind']} {f.get('group') or f.get('agency')} {f['path']}"
+
+
 def locate(root: Path, name: str) -> dict:
     if not NAME_RE.match(name):
         raise Stop(1, f'"{name}" is not a name: give the name of a skill or a chore, with lowercase letters, digits and '
@@ -92,17 +98,19 @@ def locate(root: Path, name: str) -> dict:
     own = root / 'chores' / f'{name}.md'  # rule 4
     if own.is_file():
         found.append({'kind': 'chore', 'agency': 'this', 'path': shown(root, own)})
-    else:  # rule 5
-        rows = summary_rows(at(root, cfg.get('choreSummary') or 'dashboard/chore-summary.md'))
-        for agency, rel in (cfg.get('agencies') or {}).items():
-            p = at(root, rel) / 'chores' / f'{name}.md'
-            if p.is_file() and name in rows and not PRIVATE_RE.search(p.read_text(encoding='utf-8-sig')):
-                found.append({'kind': 'chore', 'agency': agency, 'path': shown(root, p)})
+    rows = summary_rows(at(root, cfg.get('choreSummary') or 'dashboard/chore-summary.md'))  # rule 5
+    for agency, rel in (cfg.get('agencies') or {}).items():
+        p = at(root, rel) / 'chores' / f'{name}.md'
+        if p.is_file() and p.resolve() != own.resolve() and name in rows \
+                and not PRIVATE_RE.search(p.read_text(encoding='utf-8-sig')):
+            found.append({'kind': 'chore', 'agency': agency, 'path': shown(root, p)})
     if not found:  # rule 7
         raise Stop(7, f'{name} is not a skill of a skill group of skillGroups, and not a chore of this workspace or of an '
                       'agency that this workspace does: tell the user, and stop', 1)
-    first = min(found, key=lambda f: f['kind'] != 'skill')  # rule 6: a skill before a chore
-    return {'name': name, **first, 'also': [f for f in found if f is not first]}
+    if len(found) > 1:  # rule 6
+        raise Stop(6, f'{name} is the name of more than one skill or chore: '
+                      + ', '.join(where(f) for f in found) + ': give each one a name of its own')
+    return {'name': name, **found[0]}
 
 
 def main() -> int:
@@ -122,10 +130,7 @@ def main() -> int:
     if a.json:
         print(json.dumps(r, ensure_ascii=False))
     else:
-        where = lambda f: f"{f['kind']} {f.get('group') or f.get('agency')} {f['path']}"
         print(where(r))
-        for f in r['also']:
-            print('also ' + where(f))
     return 0
 
 

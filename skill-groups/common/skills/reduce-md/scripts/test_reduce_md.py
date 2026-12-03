@@ -68,6 +68,8 @@ def marks(d, data, override=None):
             m = {'line': r['n'], 'mark': 'keep-rule', 'source': '', 'confidence': 'high', 'note': ''}
             if r['text'].startswith('- **Keep'):
                 m.update(mark='cut-restated', source='demo.md:20')
+            if r['text'].startswith('  A long file'):
+                m.update(mark='cut-idle')
             out.append({**m, **(override or {}).get(r['n'], {})})
         (wd / f"marks-{p['n']}.json").write_text(json.dumps(out), encoding='utf-8')
 
@@ -160,6 +162,84 @@ def case_fix_below(d):
     ok = (c1 == 0 and first.get('tickable') is False and 9 not in page['defaults'] and sel.get('refused') == [9]
           and sel.get('cut') == [] and c3 == 1 and left == DOC)
     return ok, o1 + o2 + o3
+
+
+def case_keep_below(d):
+    _, _, data = listed(d)
+    marks(d, data, {10: {'mark': 'keep-reason', 'source': ''}})
+    c1, o1 = run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    page = page_data(wd) if c1 == 0 else {}
+    first = next((r for r in page.get('rows', []) if r['n'] == 9), {})
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [9]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1')
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = (d / 'demo.md').read_text(encoding='utf-8')
+    ok = (c1 == 0 and first.get('tickable') is False and 9 not in page['defaults'] and c2 == 0
+          and 'refused L9: L10 below it is keep-reason' in o2 and c3 == 1 and left == DOC)
+    return ok, o1 + o2 + o3
+
+
+def case_chain(d):
+    _, _, data = listed(d)
+    chain = {9: {'source': 'demo.md:11'}, 11: {'mark': 'cut-restated', 'source': 'demo.md:22'},
+             22: {'mark': 'cut-idle', 'source': ''}}
+    marks(d, data, chain)
+    c1, o1 = run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    page = page_data(wd) if c1 == 0 else {}
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [9, 11, 22]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    refused = (d / 'demo.md').read_text(encoding='utf-8') == DOC
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [9, 22]}), encoding='utf-8')
+    c4, o4 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = (d / 'demo.md').read_text(encoding='utf-8')
+    ok = (c1 == 0 and page['defaults'] == [9, 10, 22] and sel.get('lost') == [[9, 11], [11, 22]] and c3 == 1
+          and '[FAIL] L9' in o3 and refused and c4 == 0 and 'Keep the file short' not in left and 'one sentence' in left)
+    return ok, o1 + o2 + o3 + o4
+
+
+def case_chain_below(d):
+    _, _, data = listed(d)
+    marks(d, data, {22: {'mark': 'cut-restated', 'source': 'demo.md:10'}})
+    run(d, 'make_review.py', 'build', '--run', '261129.1')
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [9, 22]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    ok = sel.get('lost') == [[22, 10]] and c3 == 1 and (d / 'demo.md').read_text(encoding='utf-8') == DOC
+    return ok, o2 + o3
+
+
+NUM = """# demo
+
+1. **Locate.**
+   Name the files.
+2. **Change.**
+   Make the edit.
+3. **Test.**
+4. **Prove.**
+"""
+
+
+def case_renumber(d):
+    (d / 'demo.md').write_text(NUM, encoding='utf-8')
+    _, _, data = listed(d)
+    wd = d / 'checkpoints/reduce-md/261129.1'
+    (wd / 'marks-1.json').write_text(json.dumps([{'line': r['n'], 'mark': 'cut-idle', 'source': '', 'confidence': 'high', 'note': ''}
+                                                 for r in data['lines']]), encoding='utf-8')
+    run(d, 'make_review.py', 'build', '--run', '261129.1')
+    (wd / 'review-status.json').write_text(json.dumps({'ticks': [5]}), encoding='utf-8')
+    c2, o2 = run(d, 'make_review.py', 'selections', '--run', '261129.1', '--json')
+    sel = json.loads(o2) if c2 == 0 else {}
+    c3, o3 = run(d, 'apply_cuts.py', '--run', '261129.1')
+    left = (d / 'demo.md').read_text(encoding='utf-8')
+    ok = (sel.get('renumber') == [7, 8] and c3 == 0
+          and left == '# demo\n\n1. **Locate.**\n   Name the files.\n2. **Test.**\n3. **Prove.**\n')
+    return ok, o2 + o3 + repr(left)
 
 
 def case_server(d):
@@ -265,6 +345,10 @@ CASES = [
     ('apply_cuts.py: a cut leaves no run of blank lines', case_blank_lines),
     ('make_review.py: of two cut lines that give each other as the source, one is ticked first, and a cut of both is shown', case_pairs),
     ('make_review.py and apply_cuts.py: the first line of an item with a fix-conflict line below it cannot be ticked', case_fix_below),
+    ('make_review.py and apply_cuts.py: the first line of an item with a keep line below it cannot be ticked', case_keep_below),
+    ('make_review.py and apply_cuts.py: a chain of sources that the cut takes is not ticked first, is shown, and stops the cut', case_chain),
+    ('make_review.py and apply_cuts.py: a source that goes with a ticked first line of an item stops the cut', case_chain_below),
+    ('make_review.py and apply_cuts.py: the numbered items that stay in a list are numbered again', case_renumber),
     ('list_lines.py, make_review.py and apply_cuts.py: a line of a skill that its template gives cannot be ticked, and a different file is not compared', case_template),
     ('review_server.js: it serves the page, saves the ticks, refuses a line that is not markable, and gives only a text file of the workspace', case_server),
 ]

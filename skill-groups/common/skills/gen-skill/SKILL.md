@@ -340,7 +340,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - Run the **Locator** from the root of the workspace with the name of the new skill: an agent finds a skill of the workspace with it.
   - Example: `{python} {skillGroups.common}/scripts/locate.py check-stop-price`
-  - If it does not print `skill <Skill group> <path of the new SKILL.md>`, display its output, and stop: the **new skill directory** is complete, but an agent does not find it, for example because a skill group before the **Skill group** has a skill of the same name.
+  - If it does not print `skill <Skill group> <path of the new SKILL.md>`, display its output, and stop: the **new skill directory** is complete, but an agent does not find it, for example because a different skill or a chore has the same name.
 
 - Display the line that it printed.
 

@@ -112,6 +112,12 @@ code, out = run(d, '--rsdc', str(r), '--skill', str(sk))
 results.append(('rule 3 incorrect: --force is only in chapter 3',
                 '[WARN] rule 3: chapter 2 of the RSDC does not give 1 name(s) that SKILL.md uses: define each one in chapter 2, '
                 'or write it as a word that chapter 2 defines' in out and '--force (SKILL.md line 13)' in out, out))
+sk.write_text(sk.read_text(encoding='utf-8').replace('- Give `--force` when the file is there.\n', '')
+              + '- Save it with `{skillGroups.common}/scripts/save_step.py --skill y --new-run`.\n'
+              + '- Then run `save_step.py --set x=1`.\n', encoding='utf-8')
+code, out = run(d, '--rsdc', str(r), '--skill', str(sk))
+results.append(('rule 3 exception: a span that runs a shared script of {skillGroups.common}/scripts is not read',
+                '[PASS] rule 3: chapter 2 of the RSDC gives each of the 2 program names and flags that SKILL.md uses' in out, out))
 # rules 4 and 5
 std = d / 'std'
 std.mkdir()
@@ -215,6 +221,20 @@ flag = cr.flagged_renderings(KEEP)[0]
 twin_case('rule 12 incorrect: the twin uses a rendering that the keep-English list flags',
           LINES[:text_at] + [LINES[text_at] + flag] + LINES[text_at + 1:],
           ["[WARN] rule 12: flagged renderings of the keep-English list in the twin's prose", f'line {text_at + 1}: {flag}'], 0)
+tmpl_src = cr.named_template(en)
+t12 = d / 't12'
+t12.mkdir()
+t12_en, t12_tw = copy_pair(tmpl_src.with_suffix(''), t12)
+T12 = t12_tw.read_text(encoding='utf-8').split('\n')
+j12 = next(j for j, l in enumerate(tmpl_en.lines) if l.strip() == en_doc.lines[s].strip())
+T12[j12] = T12[j12] + flag
+t12_tw.write_text('\n'.join(T12), encoding='utf-8')
+tw.write_text('\n'.join(LINES[:s] + [LINES[s] + flag] + LINES[s + 1:]), encoding='utf-8')
+code, out = run(d, *PAIR, '--template', str(t12_en))
+results.append(("rule 12 exception: a shared sentence that the twin words as the template's twin is not read",
+                "[PASS] rule 12: no flagged rendering of the keep-English list in the twin's prose" in out
+                and "[PASS] rule 11: every shared sentence of the twin is worded as the template's twin words it" in out, out))
+tw.write_text(TW, encoding='utf-8')
 twin_case('rule 13 incorrect: English run into Chinese',
           LINES[:text_at] + [LINES[text_at] + '執行check之後'] + LINES[text_at + 1:],
           ['[WARN] rule 13: English run into Chinese with no space between them'], 0)
@@ -462,6 +482,18 @@ lines[cont + 2] = lines[cont + 2] + ' %% an old export'
 alone_case('rule 40 incorrect: an embedded diagram is not the export of now', lines,
            ['[FAIL] rule 40: every embedded diagram is the view workspace.dsl exports now, as `structurizr export -format '
             'mermaid` writes it: export each view again, and embed it'], None)
+credentials = '| Credentials | external input | — | — | Run a step |'
+for name41, writer, warned in (('rule 41 exception: the copies of rules that the keeper writes need no element', '(keeper)', False),
+                               ('rule 41 incorrect: an external input that no element is named as', '—', True)):
+    SC.write_text('\n'.join(replaced(credentials, credentials + f'\n| Rule copies | external input | {writer} | — | Run a step |')),
+                  encoding='utf-8')
+    code, out = run(d, *ALONE)
+    block = re.search(r'\[WARN\] rule 41: external inputs and records[^\n]*\n((?:\s+line [^\n]*\n)*)', out)
+    results.append((name41, bool(block and 'Rule copies' in block.group(1)) == warned, out))
+    SC.write_text(SC_TEXT, encoding='utf-8')
+alone_case('rule 29 incorrect: CLI names no component as the program',
+           [l.replace('**, the program `', '** is the program `') for l in SC_LINES],
+           ['[WARN] rule 29: CLI names no component as "- **Component Name**, the program `file`"'], None)
 alone_case('rule 41 incorrect: the model relates a component with data that no stage of it reads',
            replaced('| Workspace configuration | external input | — | — | Compile, Verify, Run a step |',
                     '| Workspace configuration | external input | — | — | Run a step |'),

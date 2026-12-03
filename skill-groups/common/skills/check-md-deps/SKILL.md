@@ -28,6 +28,7 @@ description: Checks the dependencies a Markdown file declares in its header quot
 - **report format** — the shape of check-wiki-doc's report, which this skill's report takes: a verdict for each criterion, every finding linked as `file:line` with its original line, the suggestions numbered under the finding they answer, and those that need the user's decision set out as original lines, problem, then options.
 - **Dependency Checker** — the shared `depends_on.py`: it reads a header quote, computes fingerprints, and records them anew (`record`).
 - **Dependency Scanner** — this skill's `scan_md_deps.py`: everything a program can find about the target files' header quotes — each dependency's verdict, each format problem, and, for a `CHANGED` dependency whose document is in git, the commits since its date, the commit whose content it was confirmed against, and the diff since then — and, for a target file with a TW twin, its twin verdict and change set, as one JSON.
+  It writes nothing.
 - **Twin Differ** — the `chinese` skill's `diff_md.py`, which the **Dependency Scanner** runs as a command: from git, what changed in a file since the commit that last changed its TW twin.
 
 # CONFIGURATION
@@ -112,6 +113,13 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Run the **Dependency Scanner** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
   - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
+
+- The script:
+  1. Finds each target file's **header quote**, reads each **dependency** on it, and lists every **format problem** — malformed, misplaced or a second declaration.
+  2. Resolves each link, computes the **fingerprint** now, and gives each dependency its **verdict**; a `cited` dependency also names the sections its fingerprint covers.
+  3. For each `CHANGED` dependency whose document is in git: lists the commits since the dependency's date, finds the baseline — the newest commit whose content has the recorded fingerprint, or failing that the last commit on or before that date, marked approximate — and gives the diff of the fingerprinted text from the baseline to now.
+  4. For each target file with a **TW twin** beside it, runs the **Twin Differ** and gives the twin its **twin verdict**, with the baseline and the change set it prints.
+  5. Prints it all as one JSON, and writes nothing.
 
 - Act on its exit status:
   - `0`: every dependency and every TW twin is `UNCHANGED`, and there is no format problem; continue.

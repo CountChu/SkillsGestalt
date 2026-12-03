@@ -223,9 +223,10 @@ run step 3
   勾選一個 **item** 的第一行，也會勾選它下方的各行。
   使用者不能勾選 **template line**，也不能勾選下方有 **template line** 的 **item** 的第一行，因為這一行要先從 template 刪，再從每個 skill 刪。
   頁面在頂端列出每一個 `cut-*` 的 **template line**，附上它的 template 行。
-  一個 **item** 的下方有 `fix-conflict` 行時，使用者不能勾選它的第一行；勾選第一行會一起刪掉的每一個 `keep-*` 行，頁面都會列出。
-  兩個 `cut-*` 行互以對方為出處時，頁面只勾選其中一行：留下 `# MUST FOLLOW` 中的那一行，沒有時留下 TERMINOLOGY 一節中的那一行，再沒有時留下前面的那一行。
-  使用者兩行都勾選時，頁面把這兩行標成紅色，並在頂端列出它們。
+  一個 **item** 的下方有 `fix-conflict` 行或 `keep-*` 行時，使用者不能勾選它的第一行，因為勾選它會刪掉那一行。
+  一個 `cut-restated` 或 `cut-enforced` 行在 **target file** 中的每一個出處，以及那些出處的每一個出處，都被這次刪除帶走時，它就失去它的規則；在另一個檔案中的出處算是留下。
+  頁面一開始不勾選這種行：在它的各行中，留下之後剩下最少這種行的那一行留下，接著是 `# MUST FOLLOW` 中的那一行，沒有時是 TERMINOLOGY 一節中的那一行，再沒有時是前面的那一行。
+  使用者勾選出這種行時，頁面把它的各行標成紅色，並在頂端列出它們。
   它把每一個 `fix-conflict` 行列在一份自己的清單中，附上它不同意的那一行。
   點一行的行號，或點一個 `<file>:<line>` 來源，會在頁面底部的面板中顯示那個檔，並跳到那一行。
 
@@ -259,10 +260,14 @@ run step 3
 
 - 以 **review builder** 顯示 **status file** 中的勾選：`{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py selections --run {yymmdd}.{N}`。
   它顯示每一個勾選的行、每一個 `fix-conflict` 行，以及要刪的行數。
+  它也顯示它略過的每一個勾選與其原因、這次刪除會帶走其規則的每一行，以及 **cut tool** 重新編號的每一個編號項目。
 
 - 以 **cut tool** 刪除勾選的行：`{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`。
   - 它從 **target file** 刪除每一個勾選的行，以及每一個勾選的 **item** 第一行下方的每一行。
   - 它拒絕不是 **markable line** 的行，以及在 Step 1 之後改過的行，這時它什麼都不改。
+  - 它拒絕會帶走某一行規則的刪除，如 Step 3 所說，這時它什麼都不改。
+    請使用者在 **review page** 上對每一組取消一個勾選，再執行一次。
+  - 它把刪掉一個項目之後、同一份清單中留下的編號項目重新編號。
   - 它不刪使用者不能勾選的行，例如 **template line**。
   - 它顯示它刪除的行。
 

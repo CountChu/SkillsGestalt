@@ -14,7 +14,7 @@ After you change a rule or the script, run `test_locate.py`: it examines the scr
 
 The script prints one line: `skill <group> <path>` or `chore <agency> <path>`.
 For a chore of this workspace, `<agency>` is `this`.
-When the name agrees with more than one file, each other file is on a line that starts with `also`.
+When the name agrees with more than one file, the script stops, as rule 6 tells.
 A path in the workspace starts at its root, and a different path is a full path.
 With `--json`, the script prints one JSON object and not these lines.
 The script writes no file.
@@ -22,7 +22,7 @@ The script writes no file.
 Each rule gives a number, the rule, its cause, its exceptions, its result and examples.
 When the script stops, it gives the number of the rule and how to continue.
 The exit status is 0 when the script finds the name, and 1 when it does not find the name.
-It is 2 for a problem of the command or of `config.yaml`.
+It is 2 for a problem of the command or of `config.yaml`, and for a name of more than one skill or chore.
 
 ## 1. The Name Is a Name, Not a Path
 
@@ -46,13 +46,13 @@ It is 2 for a problem of the command or of `config.yaml`.
 - **Incorrect**: You run the script in a directory that is not in a workspace.
 - **The message**: `[FAIL] rule 2: no config.yaml with skillGroups in /tmp or in a directory above it: run the script in a workspace, or give --root`.
 
-## 3. A Skill Is in the First Skill Group That Has It
+## 3. A Skill Is in the Skill Group That Has It
 
-- **Rule**: The script examines the skill groups in the sequence of `skillGroups`.
-  The first skill group that has `skills/<name>/SKILL.md` has the skill.
-- **Cause**: `AGENTS.md` tells you to do the skill of the first skill group that has the name.
+- **Rule**: The script examines each skill group of `skillGroups`.
+  The skill group that has `skills/<name>/SKILL.md` has the skill.
+- **Cause**: `AGENTS.md` tells you that each skill is in a skill group of `skillGroups`, and that you read the `SKILL.md` that the script gives.
   A directory with no `SKILL.md` is not a skill.
-- **Exceptions**: A skill of a different skill group with the same name is on an `also` line.
+- **Exceptions**: When two skill groups have the skill, rule 6 stops the script.
 - **Result**: The `skill` line.
 - **Correct**: `skill common skill-groups/common/skills/chinese/SKILL.md`.
 - **Incorrect**: `skills/empty/` has no `SKILL.md`, and the script gives it as a skill.
@@ -65,12 +65,12 @@ It is 2 for a problem of the command or of `config.yaml`.
 - **Exceptions**: None.
 - **Result**: The `chore this` line.
 - **Correct**: `chore this chores/keep-english.md`.
-- **Incorrect**: The script gives the file of a different agency, and this workspace has `chores/<name>.md`.
+- **Incorrect**: This workspace has `chores/<name>.md`, and the script does not give it.
 - **The message**: None, because the rule gives a result and not a problem.
 
 ## 5. A Chore of an Agency Is One That This Workspace Does
 
-- **Rule**: When this workspace has no `chores/<name>.md`, the script examines each agency of `agencies` in `config.yaml`.
+- **Rule**: The script also examines each agency of `agencies` in `config.yaml`.
   A chore of an agency agrees with these three conditions:
   - The agency has `chores/<name>.md`.
   - That file does not have a `**Private**：` line.
@@ -84,15 +84,18 @@ It is 2 for a problem of the command or of `config.yaml`.
 - **Incorrect**: In a Forge, the script gives `publish-gestalt`, which is private to SkillsGestalt.
 - **The message**: None, because the rule gives a result and not a problem.
 
-## 6. A Skill Comes Before a Chore
+## 6. A Name Is One Skill or One Chore
 
-- **Rule**: When the name is a skill and a chore, the first line is the skill, and the chore is on an `also` line.
-- **Cause**: `AGENTS.md` tells you that a request that gives the name of a skill is not a chore.
+- **Rule**: When rules 3 to 5 find the name more than one time, the script stops.
+  Two skills, a skill and a chore, and two chores cannot have the same name.
+- **Cause**: A request that gives a name must give one skill or one chore.
+  When the name gives two files, you do not know which file the request is for.
+  A selection by the sequence of the files can do the incorrect one.
 - **Exceptions**: None.
-- **Result**: The `skill` line, and then the `also chore` line.
-- **Correct**: `skill common skill-groups/common/skills/clean-checkpoints/SKILL.md` and `also chore this chores/clean-checkpoints.md`.
-- **Incorrect**: The first line is `chore this chores/clean-checkpoints.md`.
-- **The message**: None, because the rule gives a result and not a problem.
+- **Result**: FAIL, with the exit status 2, and each file that has the name.
+- **Correct**: The skill `clean-checkpoints` and the chore `checkpoints-cleanup` have names of their own.
+- **Incorrect**: A skill and a chore have the name `clean-checkpoints`, and the script gives one of them.
+- **The message**: `[FAIL] rule 6: both is the name of more than one skill or chore: skill common skill-groups/common/skills/both/SKILL.md, chore this chores/both.md: give each one a name of its own`.
 
 ## 7. A Name That Is No Skill and No Chore Stops the Script
 

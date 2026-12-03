@@ -7,7 +7,7 @@
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [save_step.md](../../scripts/save_step.md)  `2026-11-29`  `db7c6e65875d`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-02`  `bc3966b27551`
 > [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-11-29`  `b80ff1642015`
 > [check_md_style.py](../../scripts/check_md_style.py)  `2026-11-29`  `207a6f537f30`
 > [commit_own.py](../../scripts/commit_own.py)  `2026-11-29`  `db33daf357ea`
@@ -37,7 +37,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
-- `scripts/list_lines.py` — lists the markable lines, the items, the parts and the named files
+- `scripts/list_lines.py` — lists the markable lines, the items, the parts and the named files, and numbers a list again after a cut
 - `scripts/make_review.py` — builds the review page, and shows the ticks
 - `scripts/review_server.js` — gives the review pages and the files of their panel on port 8793, and writes the ticks
 - `scripts/apply_cuts.py` — deletes the ticked lines from the target file
@@ -133,9 +133,10 @@ How to read the diagram:
   The notes are in Traditional Chinese, because the user reads them on the review page.
 - Step 3 - Review the Marks
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
-  The subagents mark the parts apart, so a program finds what no single part shows: two lines that each give the other as the source, and a fix-conflict line that a tick on its item would delete.
+  The subagents mark the parts apart, so a program finds what no single part shows: a line whose sources in the file the cut also takes, and a fix-conflict or keep line that a tick on its item would delete.
 - Step 4 - Cut the Lines
   It changes the file only after the user has ticked, and it deletes by the line list, so a file that changed after Step 1 is not cut at the wrong lines.
+  It refuses a cut that takes a rule from the file, because the page only shows it, and the user can tick it anyway.
 
 ## Files Each Step Uses
 

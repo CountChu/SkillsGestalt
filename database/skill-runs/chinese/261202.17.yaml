@@ -1,0 +1,8 @@
+skill: chinese
+run: '261202.17'
+prompts:
+- prompt: /chinese skill-groups/common/skills/gen-rsdc-skill/README.md
+  model: claude-opus-5-5
+  begin: '2026-12-02 16:49:49'
+result: completed
+end: '2026-12-02 16:50:05'

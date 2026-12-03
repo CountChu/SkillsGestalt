@@ -5,7 +5,92 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-03
+
+- **一個名稱只能是一個 skill 或一個 chore**（Task 204）：
+  [locate.py](scripts/locate.py) 找到兩個同名的 skill、同名的 skill 與 chore，或兩個同名的 chore，就以 rule 6 FAIL，exit 2，列出每一個；不再印 `also` 行，也一定查 `agencies` 的 chore。
+  Forge 的 skill 與 `common` 的 skill 同名，也算。
+  [locate.md](scripts/locate.md) 與中文版、gen-skill Step 7 與中文版跟著改；AGENTS-tmp.md 刪掉「A request that gives the name of a skill is not a chore.」。
+  Forge 要做的：
+  - 跑 `gen_config.py`，讓 AGENTS.md 跟上。
+  - 對 Forge 的每個 skill 與 chore 跑 `locate.py <name>`；FAIL 的，把 Forge 自己的 skill 或 chore 改名，再改連到它的檔案。
+
 ### 2026-12-02
+
+- **reduce-md 不再刪掉一條規則的所有出處，也不刪 keep 的子項**（Task 209）：
+  [make_review.py](skills/reduce-md/scripts/make_review.py) 找出出處鏈：一行 cut-restated 或 cut-enforced 的出處在目標檔裡也被刪，且出處的出處也沒留下時，規則就從檔裡消失；預設的勾不留下這種行，review page 即時標紅，`selections` 列出它們。
+  [apply_cuts.py](skills/reduce-md/scripts/apply_cuts.py) 遇到這種刪除就拒絕，什麼都不改；刪掉編號清單的一項之後，把留下的項目重新編號。
+  底下有 `keep-*` 行的清單項第一行不能再勾，`selections` 說出每個略過的勾的原因。
+  reduce-md 的 SKILL.md、README.md 與中文版跟著改。
+  Forge 要做的：
+  - 用舊版 reduce-md 刪過檔案的 Forge，對每一次 run 跑 `make_review.py selections --run <run>`；它對當時的勾列出 `refused`（帶走 keep 行的勾）與 `rule lost` 的行，把其中該留的規則從那次 commit 之前的檔放回。
+
+- **check-skill 的 criterion 4.8 找出跨 skill 的撞名**（Task 139）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 在 facts 檔的 `terminology.cross_skill_terms` 列出被檢查的 skill 與 `skillGroups` 下另一個 skill 都定義的名稱，讀 glossary 兩節與 `# CONFIGURATION`，跳過 SKILL-tmp.md 定義的名稱與只給路徑的行。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 check 4 加第 8 項：同一個東西的兩個定義互相矛盾，或一個名稱指不同種類的東西，是 recommendation；各 skill 自己的同類東西，例如 **Gate**，以及意思一致的換句話說，例如 **structurizr**，不報。
+  check-skill 的 SKILL.md、README.md 與中文版跟著改。
+  Forge 要做的：
+  - 對 Forge 的 skill 跑 `/check-skill` 時，check 4 也會比對 Forge 的 skill group 與 `common` 的 skill；看到 4.8 的 recommendation，決定改名或寫成一樣的定義。
+  - 記錄 checking-criteria.md 或 check-skill 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **gen-rsdc-app 修正 check-skill run 261202.1 的 finding**（Task 206）：
+  [gen-rsdc-app/SKILL.md](skills/gen-rsdc-app/SKILL.md) 與中文版宣告只在 macOS 與 Linux 執行，Step 0 在 Windows 上停下，因為 Step 1 執行的 c4 skill 不在 Windows 執行。
+  Step 0 改用 `check_rsdc.py --standard --template` 檢查 design template 與它的 twin 跟上 RSDC standard，不再用 `depends_on.py check`，因此 STE 檔的改動不再讓它停下。
+  Step 0 也從一句話的 prompt 找出各項，並說每個指令都在 workspace 根目錄執行；README 與中文版照著改。
+  glossary 與 Step 3 刪掉重抄 MUST FOLLOW、step、RSDC standard 與 design template 的規則句，Step 2 照 c4 skill 的 Step 5 重新 export view，不再抄它的做法。
+  description 說它會提議 commit 這一對、會改 C4 model 的名稱；`step_3.yaml` 存每項 finding 的三欄；README 的 Dataflow 把進入 record 的箭頭畫成藍色，並畫出 Step 3 讀指紋的 STE 來源檔。
+  再查一次之後，glossary 不再說輸入在 prompt 的第幾行，Step 2 只做 c4 skill Step 5 的移除與 export，不寫 c4 那次執行的 step file 與 run record。
+  第三次查之後，app name 照 imp-app 從 app dir 推導，prompt 第三行的名稱不同就停下；prompt 沒指名 output dir 時用 `{app dir}\docs\`；Step 2 在 `step_1.yaml` 的 view 沒有檔案時停下。
+  第四次查之後，glossary 的 RSDC 改成一份四章的設計文件，與 check-rsdc 和 gen-rsdc-skill 一致；output dir 的預設值只寫在 Step 0。
+  Forge 要做的：
+  - Forge 在 Windows 上用 gen-rsdc-app 的，改在 macOS 或 Linux 上執行。
+  - 直接執行 gen-rsdc-app 的，prompt 第三行寫 app dir 最後一段去掉 `-app` 的名稱，否則 Step 0 會停。
+
+- **clean-checkpoints 修正 check-skill run 261201.3 的既有 finding**（Task 202）：
+  [clean-checkpoints/SKILL.md](skills/clean-checkpoints/SKILL.md) 照 template 補 `run step 0` 與其他 `run step N` 的兩句，Step 1 與 Step 3 的指令改用斜線，Step 3 說 `recycle` 以 `2` 結束時怎麼辦。
+  它改說只有 `list` 只用標準函式庫，並用已定義的 Step file、Workspace configuration 與 Checkpoints；[clean_checkpoints.py](skills/clean-checkpoints/scripts/clean_checkpoints.py) 的說明同樣改。
+  [test_clean_checkpoints.py](skills/clean-checkpoints/scripts/test_clean_checkpoints.py) 以 try/finally 刪暫存目錄，test 中途出錯也刪。
+  check-skill run 261202.3 之後，Step 0 照 template 在沒有 `.venv` 時停下，不再改用 `python`；`step_2.yaml` 的 `confirmed` 以 `--json` 交給 step saver；README 的 Dataflow 從 `step_0.yaml` 到 Step 1、Step 2 與 Step 3 都是實線。
+  Forge 要做的：
+  - 不用改設定；Forge 自己的 skill 若照舊的 `SKILL.md` 寫了反斜線的指令，改成斜線。
+  - 沒有 `.venv` 的 Forge 照 forge-setup.md 的第 3 步建立，否則 Step 0 會停。
+
+- **gen-rsdc-skill 只在 macOS 與 Linux 執行，Step 6 改成指向 c4 的規則**（Task 201）：
+  [gen-rsdc-skill](skills/gen-rsdc-skill/SKILL.md) 與中文版的 MUST FOLLOW 加一條：本 skill 只在 macOS 與 Linux 執行，因為 Step 5 的 c4 skill 不在 Windows 執行；Step 0 在 Windows 上停止，Step 12 不再給 `Stop-Process`。
+  Step 6 不再自己寫 c4 怎麼命名、更新時保留什麼與 export 的指令，改成指向 `c4-modeling-rules.md` 的「Updating a Workspace File」與 c4 的 Step 5；Step 12 加上 Gate 以 1 結束時怎麼做；CONFIGURATION 刪掉重複與沒用到的兩行，structurizr 移進 DEDICATED TERMINOLOGY；description 改成引用 Requirements and Specification。
+  Forge 要做的：
+  - 在 Windows 上不要跑 gen-rsdc-skill。
+  - 記錄 gen-rsdc-skill 的 `SKILL.md` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **`save_step.py` 在 run record 記下停下的原因；`open_viewer.py` 不再印出不存在的 PID**（Task 199 的 Step 4）：
+  [save_step.py](scripts/save_step.py)：`--stopped` 的原因也寫進 run record 的 `stopped_reason`，沒有 step file 的 skill 也保留；之後的存檔移除它。
+  [save_step.md](scripts/save_step.md) 與中文版加這個欄位。
+  [open_viewer.py](skills/c4/scripts/open_viewer.py)：自己啟動的 server 已經停下、而別的 server 在那個 port 回應時，以 `1` 結束；新的 `test_open_viewer.py` 檢查它。
+  [clean_checkpoints.py](skills/clean-checkpoints/scripts/clean_checkpoints.py) 拿掉不會成立的分支，test 加不含副檔名名稱的 case；[scan_source.py](skills/compile-skill/scripts/scan_source.py) 的說明加一句：試跑的副本也放在 `skills/<name>/` 下。
+  Forge 要做的：
+  - 記錄 `save_step.md` 或 `scan_source.py` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - Forge 自己讀 run record 的 script 若只認得原本的欄位，加上 `stopped_reason`。
+
+- **check-skill 也找 CONFIGURATION 裡沒用到的 term，不再列 `test_*`；dashboard 一行寫一句**（Task 199 的 Step 3）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `unused_terms` 也列出 `# CONFIGURATION` 定義了、glossary 之外沒有別的行使用的 term；寫了 Step N 的 script 不再列 `test_*` 檔。
+  [update_dashboard.py](skills/check-skill/scripts/update_dashboard.py) 把 `dashboard/skills.md` 的圖例一行寫一句，hook 的 md-style 不再擋下它。
+  [check-skill/SKILL.md](skills/check-skill/SKILL.md) 與中文版改說它不產出 MD report，step file 也在 Working Dir 裡；[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的準則 5 說 `unused_terms` 也列出 CONFIGURATION 的 term。
+  Forge 要做的：
+  - 不用改；下次 `/check-skill` 可能在準則 5 多報 CONFIGURATION 裡沒用到的 term，照報告決定留不留。
+
+- **`depends_on.py` 在 vault 之外以 `config.yaml` 的目錄找 `[[Name]]`；gen-rsdc-skill 說引用不放進 inline code**（Task 199 的 Step 2）：
+  [depends_on.py](scripts/depends_on.py)：一個檔的上層沒有 `.obsidian` 與 `.git` 時，例如 scratchpad 裡的副本，給了 `--config` 就在 `config.yaml` 所在的目錄找 `[[Name]]`，再找各 skill group；不必再加 `--root`。
+  [gen-rsdc-skill/SKILL.md](skills/gen-rsdc-skill/SKILL.md) 與中文版的 Step 10 加一句：每個引用寫在正文裡，不放進 inline code，因為 Dependency Checker 把 inline code 裡的引用當範例。
+  Forge 要做的：
+  - 記錄 `depends_on.py` 或 `gen-rsdc-skill/SKILL.md` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **`check_rsdc.py` 少給四種誤報**（Task 199 的 Step 1）：
+  [check_rsdc.py](scripts/check_rsdc.py) 規則 3 不讀寫出 `{skillGroups.common}/scripts` 的 script 的 inline code，例如 `save_step.py --new-run`；規則 12 不數 twin 裡和 template 的 twin 一字不差的句子。
+  規則 41 不要求 keeper 寫在括號中的 external input（規則的副本）有同名的 C4 元素；規則 29 的訊息把 `Role Name` 改成 `Component Name`。
+  [check_rsdc.md](scripts/check_rsdc.md) 與中文版跟著改，`test_check_rsdc.py` 加 5 個 case。
+  Forge 要做的：
+  - 記錄 `check_rsdc.py` 或 `check_rsdc.md` 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+  - Forge 自己的 script 或測試若比對規則 29 的訊息原文，改成新的訊息。
 
 - **`commit_own.py` 能做 repository 的第一個 commit；`Task-1-tmp.md` 加白話說明**（Task 205）：
   [commit_own.py](scripts/commit_own.py) 在沒有 commit 的 repository 裡只收 `--file`：`--edits` 以規則 3 停下，commit 之前出現 HEAD 時以規則 5 停下；[commit_own.md](scripts/commit_own.md) 與中文版的規則 3、規則 5 各加一句。

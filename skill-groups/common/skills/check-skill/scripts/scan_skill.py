@@ -7,6 +7,11 @@ of its Dataflow; every other text file in the skill directory - its scripts, its
 own config.yaml, its 繁體中文 twins - gives the hardcoded-path facts, since a path baked into a
 script breaks exactly as one baked into SKILL.md does.
 
+The terminology facts also hold each name of the glossary or of # CONFIGURATION that a different
+skill of a skillGroups root defines too, with its definition there and whether the two have the same
+words (cross_skill_terms); a name that SKILL-tmp.md defines in any section is left out, since
+criterion 1.17 holds it, and so is a line of # CONFIGURATION that gives only a path or a link.
+
 Facts only - no verdicts. Every fact carries its line number, the region or file it was
 found in, whether it sits inside an inline-code span, and the whole line it came from, so
 the agent can judge and quote it without reopening the file.
@@ -238,6 +243,58 @@ def workspace_path(value: str, root: Path) -> Path:
 
 def load_config(config: Path) -> dict:
     return yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+
+
+NAME_SECTIONS = ("TERMINOLOGY", "DEDICATED TERMINOLOGY", "CONFIGURATION")
+
+
+def defined_names(lines) -> list:
+    """Each name that a `- **X** —` line defines in the glossary or in # CONFIGURATION, with its section.
+    A line of # CONFIGURATION that opens with a path or a link gives a value, not a definition, so it is left out."""
+    out = []
+    for section in NAME_SECTIONS:
+        for term, e in glossary_entries(lines, section).items():
+            if section == "CONFIGURATION" and e["text"].startswith(("`", "[")):
+                continue
+            out.append({"term": term, "section": section, "line": e["line"], "text": e["text"]})
+    return out
+
+
+def all_skills(groups: dict, workspace: Path) -> list:
+    """(group, name, SKILL.md) of each skill under each skillGroups root, the first root first."""
+    out, seen = [], set()
+    for group, group_root in groups.items():
+        if not group_root:
+            continue
+        base = Path(str(group_root)).expanduser()
+        if not base.is_absolute():
+            base = workspace / base
+        for path in sorted((base / "skills").glob("*/SKILL.md")):
+            name = path.parent.name
+            if name not in seen:
+                seen.add(name)
+                out.append((group, name, path))
+    return out
+
+
+def cross_skill_terms(name: str, path: Path, others: list, skip: set, workspace: Path) -> list:
+    """Each name that this skill defines and that a different skill defines too, case aside,
+    with the definition of each other skill and whether its words are the same."""
+    own = [e for e in defined_names(path.read_text(encoding="utf-8").split("\n")) if e["term"].lower() not in skip]
+    index = defaultdict(list)
+    for group, other, other_path in others:
+        if other == name:
+            continue
+        for e in defined_names(other_path.read_text(encoding="utf-8").split("\n")):
+            index[e["term"].lower()].append({**e, "skill": other, "group": group,
+                                             "file": other_path.relative_to(workspace).as_posix()
+                                             if other_path.is_relative_to(workspace) else other_path.as_posix()})
+    out = []
+    for e in own:
+        matches = index.get(e["term"].lower())
+        if matches:
+            out.append({**e, "others": [{**m, "same_words": m["text"] == e["text"]} for m in matches]})
+    return out
 
 
 def find_skill(groups: dict, name: str, workspace: Path):
@@ -481,6 +538,13 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
         t["variants"] = variants
         t["literal_uses"] = literal_uses
 
+    # A term that CONFIGURATION defines is unused too when no line uses it outside the glossary and its own definition.
+    for c in in_config:
+        rx = re.compile(r"(?<![\w-])" + re.escape(c["term"]) + r"(?:e?s)?(?![\w-])", re.I)
+        c["used"] = any(secs[i] not in glossary and i + 1 != c["line"] and rx.search(ln)
+                        for i, ln in enumerate(lines))
+    glossary_names = {t["term"] for t in terms}
+
     # Each term of `# TERMINOLOGY` means the same thing in every skill: SKILL-tmp.md gives its definition.
     shared_terms = [
         {"term": term, "line": e["line"], "in_template": term in template_terms,
@@ -493,7 +557,8 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
         "has_glossary": True,
         "glossary_sections": sorted(glossary),
         "terms": terms,
-        "unused_terms": [t["term"] for t in terms if not t["used"] and not t["variants"]],
+        "unused_terms": [t["term"] for t in terms if not t["used"] and not t["variants"]]
+        + [c["term"] for c in in_config if not c["used"] and c["term"] not in glossary_names],
         "terms_defined_in_configuration": in_config,
         "shared_terms": shared_terms,
         "undefined_names": undefined_names(lines, secs, in_fence, region, template_terms, heading_names),
@@ -1222,7 +1287,8 @@ def script_step_references(skill_dir: Path, lines) -> list:
         if not d.is_dir():
             continue
         for f in sorted(d.iterdir()):
-            if f.suffix not in SCRIPT_SUFFIXES or not f.is_file():
+            # a test names a step as data of its cases, which a renumbering does not leave behind
+            if f.suffix not in SCRIPT_SUFFIXES or not f.is_file() or f.name.startswith("test_"):
                 continue
             refs = [
                 {"line": i, "ref": r.group(0), "line_text": ln.strip()[:400]}
@@ -1468,6 +1534,13 @@ def main():
             continue
         docs.append(scan(path, group, name, required, readme_required, root, dep, dep_config, group_scripts, template_terms,
                          heading_names))
+
+    # The names that SKILL-tmp.md defines in any section mean the same in every skill (criterion 1.17).
+    template_lines = template.read_text(encoding="utf-8").split("\n")
+    skip = {term.lower() for section in NAME_SECTIONS for term in glossary_entries(template_lines, section)}
+    skills = all_skills(groups, root)
+    for d in docs:
+        d["terminology"]["cross_skill_terms"] = cross_skill_terms(d["skill"], Path(d["path"]), skills, skip, root)
 
     for name in missing:
         print(f"# not found under any skillGroups root: {name}", file=sys.stderr)

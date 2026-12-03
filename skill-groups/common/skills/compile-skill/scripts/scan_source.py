@@ -34,6 +34,9 @@ argparse's 2, which would read as an INVALID source.
 
 Usage:
     python scan_source.py --file <skills-root>/skills/<name>/SKILL.md
+
+A copy of a skill, such as one in a temporary directory for a trial, also goes in a folder named
+skills: <temporary directory>/skills/<name>/SKILL.md.
 """
 from __future__ import annotations
 

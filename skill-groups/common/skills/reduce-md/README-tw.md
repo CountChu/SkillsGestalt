@@ -7,7 +7,7 @@
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [save_step.md](../../scripts/save_step.md)  `2026-11-29`  `db7c6e65875d`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-02`  `bc3966b27551`
 > [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-11-29`  `b80ff1642015`
 > [check_md_style.py](../../scripts/check_md_style.py)  `2026-11-29`  `207a6f537f30`
 > [commit_own.py](../../scripts/commit_own.py)  `2026-11-29`  `db33daf357ea`
@@ -37,7 +37,7 @@
 
 skill 目錄裡 SKILL.md 以外、會被 step 用到的檔案：
 
-- `scripts/list_lines.py` —— 列出可標記的行、項目、分段與指名的檔案
+- `scripts/list_lines.py` —— 列出可標記的行、項目、分段與指名的檔案，並在刪除之後把清單重新編號
 - `scripts/make_review.py` —— 建立審查頁面，並顯示勾選
 - `scripts/review_server.js` —— 在 port 8793 提供審查頁面與其面板中的檔，並寫入勾選
 - `scripts/apply_cuts.py` —— 從目標檔刪除勾選的行
@@ -133,9 +133,10 @@ flowchart TB
   note 用繁體中文寫，因為使用者在 review page 上讀它。
 - Step 3 - Review the Marks
   由使用者決定刪掉什麼，而一個可以勾選的頁面能呈現數百行的標記，這是對話做不到的。
-  各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：互以對方為出處的兩行，以及勾選它的 item 就會被刪掉的 fix-conflict 行。
+  各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：出處在檔案中也被這次刪除帶走的行，以及勾選它的 item 就會被刪掉的 fix-conflict 或 keep 行。
 - Step 4 - Cut the Lines
   它只在使用者勾選之後才修改檔案，而且依行清單刪除，所以在 Step 1 之後改過的檔案不會在錯的行被刪。
+  它拒絕會從檔案中帶走一條規則的刪除，因為頁面只是顯示它，使用者仍然可以勾選它。
 
 ## Files Each Step Uses
 

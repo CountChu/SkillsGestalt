@@ -15,7 +15,8 @@ recycle  reads the confirmed list of step_2.yaml in the same Working Dir, classi
 The settings are the cleanCheckpoints block of config.yaml at the root, and the top-level keys
 tasksDir and taskSummary. Without a key, the default applies: maxSizeGB 10, keepDays 60, keep [],
 tasksDir tasks and taskSummary dashboard/task-summary.md, as in task-rules.md.
-Only the Python standard library is used, so the script runs without a .venv.
+The list command uses only the Python standard library; on macOS and Linux, the recycle command also
+needs the Python package send2trash.
 
 Exit codes: 0 done; 2 a usage, root or config problem; 3 no recycle bin on this system; 4 a move failed.
 """
@@ -135,8 +136,6 @@ def read_config(root: Path) -> dict:
 def open_task_texts(settings: dict) -> tuple[dict[str, str] | None, str]:
     """The text of each task with ⬜, 🔄 or ⏸ in the summary table, or None and the cause."""
     tasks_dir, summary = settings['tasksDir'], settings['taskSummary']
-    if tasks_dir is None or summary is None:
-        return None, 'config.yaml has no tasksDir or no taskSummary'
     if not summary.is_file() or not tasks_dir.is_dir():
         return None, f'{summary if not summary.is_file() else tasks_dir} is not there'
     texts: dict[str, str] = {}

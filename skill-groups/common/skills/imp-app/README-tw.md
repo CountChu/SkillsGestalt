@@ -9,7 +9,7 @@
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
 > [c4/SKILL.md](../c4/SKILL.md)  `2026-12-01`  `187cdbacf764`
 > [gen-rsdc-app/SKILL.md](../gen-rsdc-app/SKILL.md)  `2026-11-30`  `0c02d3b189b6`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `4bf55f117431`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
 > [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-30`  `ff9f1b920853`
 > [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-30`  `95af3501355c`
 

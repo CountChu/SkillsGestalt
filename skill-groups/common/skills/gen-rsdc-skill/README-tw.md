@@ -1,20 +1,20 @@
 # gen-rsdc-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [DFD.md](../../references/DFD.md)  `2026-12-02`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
+> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-12-02`  `3e108c2d1a4e`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-02`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-02`  `896c1f1afaa3`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `4bf55f117431`
-> [embed_views.py](../../scripts/embed_views.py)  `2026-12-01`  `3df754e0ca68`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
-> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
-> [scan_source.py](../compile-skill/scripts/scan_source.py)  `2026-11-19`  `d3b3632e36a8`
-> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-11-28`  `92c1d6289d1f`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-02`  `187cdbacf764`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
+> [embed_views.py](../../scripts/embed_views.py)  `2026-12-02`  `3df754e0ca68`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
+> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-12-02`  `95af3501355c`
+> [scan_source.py](../compile-skill/scripts/scan_source.py)  `2026-12-02`  `a4c8d022be26`
+> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-12-02`  `92c1d6289d1f`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -185,8 +185,14 @@ flowchart TB
     SKREAD --> USER
     STER --> S7
     S9 <--> STEOUT
+    STD --> S0
+    TMPL --> S0
+    STD --> S12
+    TMPL --> S12
+    STER --> S9
+    CK1 --> S6
 
-    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,78,79,83,85,86,89 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,29,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,77,78,79,82,83,85,86,89,90,91,92,93 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
@@ -196,6 +202,8 @@ flowchart TB
   one-run data 是 prompt 與 Answers。
   record 是每個 step 的 step 檔、MD report、Skill Source、Skill README、RSDC、C4 model 與它的 view files、Working Dir 的 `c4-export/` 裡的 C4 model export，以及 STE 檢查印在 `ste/` 的內容。
   Step 1 讀 RSDC 與 Skill README 只為了找到它們與它們的 twin，Step 2 讀 `data-types.md` 只為了它的 fingerprint，RSDC template 記錄了這個 fingerprint。
+  Step 0 與 Step 12 讀 RSDC standard 與 RSDC template 只為了它們的 fingerprint，透過 Gate 讀。
+  Gate 也讀 Source Scanner 與 RSDC Checker 的 fingerprint，圖中不畫這兩支程式。
   每個 step 也更新 run record，圖中不畫這個 record。
   圖中也不畫 c4 skill 在 C4 model 上開啟的 Structurizr local：它是一個執行中的 server，不是資料。
   圓角方框是 step。
@@ -321,6 +329,7 @@ Step 9 - Check the RSDC
           ├─ writes the exports of the C4 model in c4-export/ of the Working Dir
           └─ writes what its STE check prints in ste/<system name>-RSDC.txt of the Working Dir
   reads   ste/<system name>-RSDC.txt
+  reads   the STE rules
   writes  the RSDC: the corrections of each [FAIL], and of each STE finding
   writes  the step file: step_9.yaml: verdict, runs, warningsLeft, ste, steLeft
 

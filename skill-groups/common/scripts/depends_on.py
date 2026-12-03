@@ -29,9 +29,11 @@ dependency; the date and the fingerprint are this script's, and `record` fills t
 with no date and fingerprint declares a dependency not recorded yet.
 
   [[Name]]      a note in A's vault: the one Name.md under the nearest directory above A that holds
-                .obsidian, or failing that .git. When the vault has none, or no directory above A
-                holds either, it is looked for under each skillGroups root of config.yaml in turn, where a document written in one workspace
-                finds the RSDC standard kept in another. Name must be unique where it is found, as
+                .obsidian, or failing that .git. When no directory above A holds either, as for a copy
+                in a temporary directory, the vault is the workspace of --config, the directory of
+                config.yaml. When the vault has none, it is looked for under each skillGroups root of
+                config.yaml in turn, where a document written in one workspace finds the RSDC
+                standard kept in another. Name must be unique where it is found, as
                 Obsidian needs it. A Name that carries an extension of its own and names no note,
                 such as [[ASD-STE100_ISSUE9.pdf]], is the one file of exactly that name, found the
                 same way, as Obsidian links an attachment.
@@ -352,7 +354,7 @@ def lookup(config: dict, key: str) -> str:
 
 def vault_root(owner: Path) -> Path | None:
     """The nearest directory above owner that holds .obsidian, else .git - or None when there is none,
-    and then a [[Name]] link is looked for only under the skillGroups of config.yaml."""
+    and then a [[Name]] link is looked for in the directory of config.yaml and under its skillGroups."""
     base = owner.resolve().parent
     for marker in ('.obsidian', '.git'):
         for d in [base, *base.parents]:
@@ -382,7 +384,9 @@ def find_note(name: str, root: Path) -> Path | None:
 
 def resolve(e: Entry, owner: Path, config: dict | None, root: Path | None) -> Path | None:
     if e.kind == 'note':
-        base = root or vault_root(owner)
+        # a file outside every vault, such as a copy in a temporary directory, finds a [[Name]] link
+        # in the workspace of --config, the directory that holds config.yaml
+        base = root or vault_root(owner) or (Path(config['_dir']) if config and config.get('_dir') else None)
         found = find_note(e.target, base) if base is not None else None
         groups = (config or {}).get('skillGroups') or {}
         for value in (groups.values() if found is None and root is None and isinstance(groups, dict) else []):
@@ -461,7 +465,8 @@ def record_cmd(owner: Path, target: str | None, cited: bool, date: str,
     for e in chosen:
         path = resolve(e, owner, config, root)
         if path is None and e.kind == 'note' and root is None and vault_root(owner) is None:
-            where = ('no skill group of --config holds ' + e.link + '; give --root') if config is not None \
+            where = ('neither the workspace of --config nor a skill group of it holds ' + e.link + '; give --root') \
+                if config is not None \
                 else ('no --config names skill groups to look in; give --config or --root')
             raise Fault(f'{owner} is in no vault - no directory above it holds .obsidian or .git - and {where}')
         if path is None:

@@ -58,6 +58,8 @@ script 從 skill 的 `SKILL.md` 的 CONFIGURATION 一節找出 Working Dir。
   - `prompts`：一份清單，這次執行做的每個 command 一個項目。
   - `result`：執行完成最後一個 step 時是 `completed`，在那之前是 `stopped`。
   - `stopped_at`：只在 `result` 是 `stopped` 時寫，是沒有完成的 step，例如 `step_3`。
+  - `stopped_reason`：只在執行停下的那個 step 的存檔給了 `--stopped` 時寫，是它給的原因。
+    沒有 step file 的 skill，run record 也保留這個原因。
   - `end`：只在 `result` 是 `completed` 時寫，是最後一個 command 的最後一個 step 停下的時間。
 - **`prompts` 的每個項目有下列欄位：**
   - `prompt`：canonical skill invocation，也就是 [report-md-rules.md](../rules/report-md-rules.md) 中的 `{USER_PROMPT}`。
@@ -70,7 +72,8 @@ script 從 skill 的 `SKILL.md` 的 CONFIGURATION 一節找出 Working Dir。
 - **script 以 `yyyy-MM-dd HH:mm:ss` 的格式寫出每個時間，從本機的系統時鐘讀取。**
 - **每次存檔都重新寫出 `stopped_at`。**
   如果這個 step 完成了，而且不是最後一個 step，`stopped_at` 是下一個 step。
-  如果執行在這個 step 停下，`stopped_at` 是這個 step。
+  如果執行在這個 step 停下，`stopped_at` 是這個 step，而 `stopped_reason` 是 `--stopped` 給的原因。
+  之後的存檔會移除 `stopped_reason`。
   最後一個 step 的存檔加上 `--last`，寫出 `result: completed` 與 `end`，並移除 `stopped_at`。
   所以執行在最後一個 step 之前停下、沒有寫出結果時，它的 run record 會說出它停在哪一個 step。
 - **run record 不記每個 step 的時間。**

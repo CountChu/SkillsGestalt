@@ -58,6 +58,8 @@ A skill without a Working Dir writes no step file, and a save only updates its r
   - `prompts`: a list, with one item for each command that the run did.
   - `result`: `completed` when the run completes its last step, or `stopped` before that.
   - `stopped_at`: only when `result` is `stopped`, the step that did not complete, for example `step_3`.
+  - `stopped_reason`: only when the save of the step where the run stopped gives `--stopped`, the reason that it gives.
+    The run record keeps the reason also for a skill with no step file.
   - `end`: only when `result` is `completed`, the time when the last step of the last command stopped.
 - **Each item of `prompts` has these fields:**
   - `prompt`: the canonical skill invocation, which is `{USER_PROMPT}` in [report-md-rules.md](../rules/report-md-rules.md).
@@ -70,7 +72,8 @@ A skill without a Working Dir writes no step file, and a save only updates its r
 - **The script writes each time in the format `yyyy-MM-dd HH:mm:ss`, from the local system clock.**
 - **Each save writes `stopped_at` again.**
   If the step completes and it is not the last step, `stopped_at` is the next step.
-  If the run stops in the step, `stopped_at` is this step.
+  If the run stops in the step, `stopped_at` is this step, and `stopped_reason` is the reason of `--stopped`.
+  A subsequent save removes `stopped_reason`.
   The save of the last step, with `--last`, writes `result: completed` and `end`, and removes `stopped_at`.
   Thus, if a run stops before its last step and does not write its result, its run record tells the step where it stopped.
 - **The run record does not record the time of each step.**

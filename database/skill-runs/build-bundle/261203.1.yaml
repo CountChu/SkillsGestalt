@@ -1,0 +1,8 @@
+skill: build-bundle
+run: '261203.1'
+prompts:
+- prompt: /build-bundle
+  model: claude-opus-5-5
+  begin: '2026-12-03 01:27:19'
+result: completed
+end: '2026-12-03 01:27:21'

@@ -7,7 +7,7 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
 
 修改本 skill 之前，先讀這份 README.md。
@@ -69,6 +69,7 @@ flowchart TB
     TYPES[/"data-types.md"/]
     GSCRIPTS[/"skill-group scripts"/]
     AGENTSMD[/"AGENTS.md"/]
+    OTHERS[/"SKILL.md of every other skill"/]
     SETTINGS>"Run settings"]
     SEL>"Selection"]
     FACTS[("facts file")]
@@ -144,13 +145,14 @@ flowchart TB
     CONFIG --> S6
     S2 --> LINT
     LINT --> S3
+    OTHERS --> S2
 
-    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51,59,60 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51,59,60,61 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
 
-- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 header quote 所宣告的檔案、checked skill 遵循、位在它之外的 reference——step 寫出名稱的 reference、Obey 行寫出名稱的檔，以及 step 交出工作的 skill 的 `SKILL.md`——Step 3 為 check 3 與準則 1.4、4.4 讀它們、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking criteria、DFD.md、data-types.md 與 `AGENTS.md`（Step 3 為準則 5.6 讀它）——沒有任何 step 會寫入它們。
+- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 header quote 所宣告的檔案、checked skill 遵循、位在它之外的 reference——step 寫出名稱的 reference、Obey 行寫出名稱的檔，以及 step 交出工作的 skill 的 `SKILL.md`——Step 3 為 check 3 與準則 1.4、4.4 讀它們、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking criteria、DFD.md、data-types.md、`AGENTS.md`（Step 3 為準則 5.6 讀它），以及其他每一個 skill 的 `SKILL.md`（Step 2 拿它定義的名稱與 checked skill 的名稱比對）——沒有任何 step 會寫入它們。
   旗形是 one-run data：prompt 與 Answers、Step 0 解析出的執行設定、Step 1 做出的選取、Step 3 記下的 finding、Step 4 印出的報告，以及使用者在 review page 的卡片上設定的 Choices。
   facts file、lint file、entries file、review page 與 status file 都是 record：Working Dir 裡的資料檔，skill 不會刪掉它們。
   圓柱是 record：checked skill——它的 SKILL.md 與 README.md、它們的 twin、它的 script 與參考檔——facts file、lint file、entries file、review page、status file，以及 Skills Dashboard。
@@ -163,7 +165,7 @@ flowchart TB
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   prompt 中的 skill 名稱、Step 1 解析出的路徑與這次執行的日期，會成為 Skills Dashboard 的列；finding 則成為它的計數，並透過報告成為 Step 6 所做的編輯，所以它們的箭頭是藍色。
-  Step 2 把選取的 skill 名稱、兩份 template 的標題與共用 term、所宣告檔案的指紋，以及 checked skill 的各行寫進 facts file，所以帶來這些資料的箭頭是藍色。
+  Step 2 把選取的 skill 名稱、兩份 template 的標題與共用 term、所宣告檔案的指紋、checked skill 的各行，以及其他 skill 定義的名稱寫進 facts file，所以帶來這些資料的箭頭是藍色。
   Step 2 也把 Skill Linter 印出的內容寫進 lint file，每一行都帶著 checked skill 的一個檔案與一行，所以它的箭頭是藍色。
   Step 3 為每項 finding 記下它的檔案、行號，以及取自 facts 或 checked skill 的整行原文，Step 4 再把它們寫進 entries file，所以從 facts file、lint file 與 checked skill 到 Step 3 的箭頭是藍色。
   Step 4 把 finding、Step 1 解析出的 skill，以及 checked skill 的各行寫進 entries file 與 review page，而重新產生的頁面會從 status file 的 choice 開始，所以這些箭頭是藍色。
@@ -225,6 +227,8 @@ Step 2 - Scan the Checked Skills
           ├─ reads config.yaml
           ├─ reads common/templates/SKILL-tmp.md and README-tmp.md: their headings, and SKILL-tmp.md's # TERMINOLOGY
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
+          ├─ reads the SKILL.md of each other skill under the skillGroups roots: the names that its glossary
+          │  and its # CONFIGURATION define
           ├─ lists the scripts in the scripts/ of each skill group: a script a step names can be there
           ├─ loads common/scripts/depends_on.py: reads every file that a header quote of the skill declares,
           │  and gives the value of each {skillGroups.…} link of SKILL.md

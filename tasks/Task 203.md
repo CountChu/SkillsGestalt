@@ -21,7 +21,7 @@
 | --- | --- |
 | [[Task 180]] - 縮短 AGENTS：刪掉別處已說的行 | 上一次縮短，照 Spike 261129.5 刪了 13 行；本 task 用同樣的方法。 |
 | [[Task 198]] - 把「問問題」的規則從 memory 移到 AGENTS | 它加了 32 行的 Questions；本 task 合併其中重複的句子。 |
-| [[Task 204]] - spike-rules.md 的 spikesDir 與 locate.md 的第一個 skill group 不準確 | Spike 261201.1 找到的另 2 處不準確，不在 AGENTS，由它改。 |
+| [[Task 204]] - 禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir | Spike 261201.1 找到的另 2 處不準確，不在 AGENTS，由它改；它也刪掉 AGENTS 說 skill 名稱不是 chore 的那句。 |
 
 ## 1. 背景
 
@@ -156,3 +156,15 @@ AGENTS.md 是每個 AI session 一開始就讀的工作守則，最近又變長�
 | 改 skill 時還要做什麼 | AGENTS 不再寫 When the Skill Is Changed 與 `run_skill_checks.py` | 不補：19 份 README 都有那一句，AGENTS 要你先讀 README |
 | keep-English 清單換版本 | 沒有地方帶你去 keep-english chore | 放回 L149 |
 | 沒被要求時能不能自己 commit | AGENTS 本來就沒寫 | 不補：靠 Claude Code 的 system prompt |
+
+### 2026-12-02
+
+#### 當天摘要
+
+- 隨 Task 204 更新
+  - [[Task 204]] 改名為「禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir」，Related 跟著改。
+
+#### 當天成果
+
+- 狀態：完成——AGENTS.md 從 226 行縮到 177 行：刪掉 rule doc 已寫與只說 hook 會跑的行，合併 Replies 與 Questions；只讀新 AGENTS.md 的 subagent 驗證兩次，補回 keep-English chore 等 4 處，使用者接受其餘的小推論。
+- Related 的 [[Task 204]] 改成新標題。

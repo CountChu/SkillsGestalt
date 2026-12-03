@@ -32,6 +32,7 @@ description: >-
 - **report format** — check-wiki-doc 報告的形狀，本 skill 的報告採用它：每一個 criterion 一個 verdict，每一項發現都以 `file:line` 連結並附上原文行，suggestion 編在它所回應的發現之下，需要使用者決定的，則依序寫出原文行、問題，再列出選項。
 - **Dependency Checker** — 共用的 `depends_on.py`：它讀取 header quote、計算 fingerprint，並重新記下它們（`record`）。
 - **Dependency Scanner** — 本 skill 的 `scan_md_deps.py`：程式能找到的、關於 target file 之 header quote 的一切——每一個 dependency 的 verdict、每一個 format problem，以及對於文件在 git 中的 `CHANGED` dependency：自它的日期以來的各個 commit、它當初據以確認之內容所在的 commit，以及從那之後的 diff——還有，對於旁邊有 TW twin 的 target file，它的 twin verdict 與 change set，全部輸出為一份 JSON。
+  它不寫任何東西。
 - **Twin Differ** — `chinese` skill 的 `diff_md.py`，由 **Dependency Scanner** 以命令執行：依 git 找出一份檔案自最後一次改動它的 TW twin 的 commit 以來改了什麼。
 
 # CONFIGURATION
@@ -116,6 +117,13 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - 對 Step 0 的 target file 路徑執行 **Dependency Scanner**；Step 0 找到 `config.yaml` 時，加上 `--config`。
   - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
+
+- script：
+  1. 找出每一份 target file 的 **header quote**，讀取其中的每一個 **dependency**，並列出每一個 **format problem**——格式錯誤、位置錯誤，或第二次宣告。
+  2. 解析每一個連結，計算現在的 **fingerprint**，並給每一個 dependency 它的 **verdict**；`cited` 的 dependency 還會列出它的 fingerprint 涵蓋哪些節。
+  3. 對於文件在 git 中的每一個 `CHANGED` dependency：列出自該 dependency 的日期以來的各個 commit，找出 baseline——內容帶有記下之 fingerprint 的最新 commit，找不到時，就取那個日期當天或之前的最後一個 commit，並標為近似——再給出被計算 fingerprint 的文字從 baseline 到現在的 diff。
+  4. 對旁邊有 **TW twin** 的每一份 target file，執行 **Twin Differ**，給 twin 它的 **twin verdict**，並附上它印出的 baseline 與 change set。
+  5. 把這一切輸出為一份 JSON，不寫任何東西。
 
 - 依它的 exit status 行事：
   - `0`：每一個 dependency 與每一份 TW twin 都是 `UNCHANGED`，也沒有 format problem；繼續。

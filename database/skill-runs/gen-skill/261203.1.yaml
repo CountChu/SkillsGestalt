@@ -1,0 +1,8 @@
+skill: gen-skill
+run: '261203.1'
+prompts:
+- prompt: /gen-skill 建立一個 skill 將 自己 做成 git bundle，移到目錄下 預設是 Dropbox/2-Areas-I 用法 /build-bundle
+  model: claude-opus-5-5
+  begin: '2026-12-03 01:25:14'
+result: completed
+end: '2026-12-03 01:27:19'

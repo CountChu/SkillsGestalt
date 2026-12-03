@@ -1,0 +1,8 @@
+skill: chinese
+run: '261203.1'
+prompts:
+- prompt: /chinese skill-groups/common/scripts/locate.md
+  model: claude-opus-5-5
+  begin: '2026-12-03 01:08:13'
+result: completed
+end: '2026-12-03 01:09:52'

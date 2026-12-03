@@ -7,7 +7,7 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
 
 Read this README.md before you change the skill.
@@ -69,6 +69,7 @@ flowchart TB
     TYPES[/"data-types.md"/]
     GSCRIPTS[/"skill-group scripts"/]
     AGENTSMD[/"AGENTS.md"/]
+    OTHERS[/"SKILL.md of every other skill"/]
     SETTINGS>"Run settings"]
     SEL>"Selection"]
     FACTS[("facts file")]
@@ -144,13 +145,14 @@ flowchart TB
     CONFIG --> S6
     S2 --> LINT
     LINT --> S3
+    OTHERS --> S2
 
-    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51,59,60 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,2,4,5,7,8,9,11,12,13,14,15,16,23,24,25,26,27,29,30,31,32,34,35,36,42,43,44,45,48,49,50,51,59,60,61 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
 
-- A parallelogram is an external input: `config.yaml`, the two templates, the files that the header quotes of a checked skill declare, the references outside the checked skill that it follows — a reference that a step names, a file that an Obey line names, and the `SKILL.md` of a skill that a step hands its work to — which Step 3 reads for check 3 and criteria 1.4 and 4.4, the scripts in a skill group's `scripts/`, which Step 2 lists and Step 3 reads when a step runs one, the checking criteria, DFD.md, data-types.md and `AGENTS.md`, which Step 3 reads for criterion 5.6 — none of which any step writes.
+- A parallelogram is an external input: `config.yaml`, the two templates, the files that the header quotes of a checked skill declare, the references outside the checked skill that it follows — a reference that a step names, a file that an Obey line names, and the `SKILL.md` of a skill that a step hands its work to — which Step 3 reads for check 3 and criteria 1.4 and 4.4, the scripts in a skill group's `scripts/`, which Step 2 lists and Step 3 reads when a step runs one, the checking criteria, DFD.md, data-types.md, `AGENTS.md`, which Step 3 reads for criterion 5.6, and the `SKILL.md` of every other skill, whose names Step 2 compares with the names of the checked skill — none of which any step writes.
   A flag is one-run data: the prompt and the Answers, the run settings Step 0 resolves, the selection Step 1 makes, the findings Step 3 records, the report Step 4 prints, and the Choices the user sets on the cards of the review page.
   The facts file, the lint file, the entries file, the review page and the status file are records: data files in the Working Dir, which the skill does not remove.
   A cylinder is a record: the checked skill — its SKILL.md and README.md, their twins, its scripts and references — the facts file, the lint file, the entries file, the review page, the status file and the Skills Dashboard.
@@ -163,7 +165,7 @@ How to read the diagram:
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   The skill names in the prompt, the paths Step 1 resolves and the date of the run become rows of the Skills Dashboard, and the findings become its counts and, through the report, the edits Step 6 makes, so their arrows are blue.
-  Step 2 writes the selected skill names, the headings and shared terms of the two templates, the fingerprints of the declared files and the lines of the checked skill into the facts file, so the arrows that bring them are blue.
+  Step 2 writes the selected skill names, the headings and shared terms of the two templates, the fingerprints of the declared files, the lines of the checked skill and the names that other skills define into the facts file, so the arrows that bring them are blue.
   Step 2 also writes what the Skill Linter prints, each line with a file and a line of the checked skill, into the lint file, so its arrow is blue.
   Step 3 records each finding with its file, its line and the line quoted from the facts or from the checked skill, and Step 4 writes them into the entries file, so the arrows from the facts file, the lint file and the checked skill into Step 3 are blue.
   Step 4 writes the findings, the skills Step 1 resolved and the lines of the checked skill into the entries file and the review page, and a page built again starts from the choices of the status file, so those arrows are blue.
@@ -225,6 +227,8 @@ Step 2 - Scan the Checked Skills
           ├─ reads config.yaml
           ├─ reads common/templates/SKILL-tmp.md and README-tmp.md: their headings, and SKILL-tmp.md's # TERMINOLOGY
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
+          ├─ reads the SKILL.md of each other skill under the skillGroups roots: the names that its glossary
+          │  and its # CONFIGURATION define
           ├─ lists the scripts in the scripts/ of each skill group: a script a step names can be there
           ├─ loads common/scripts/depends_on.py: reads every file that a header quote of the skill declares,
           │  and gives the value of each {skillGroups.…} link of SKILL.md

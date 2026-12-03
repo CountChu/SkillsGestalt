@@ -9,10 +9,10 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | --- | --- | --- | --- | --- | --- |
 | [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | — | 🔁 |
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
-| [[clean-checkpoints]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
+| [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-02 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-01 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-02 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -182,6 +182,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-02
+
+- 在 `m1` 做：先做 [[pull-gestalt]]，拿進 `countdell` 的 `96332b9`（`bcfd88e0`）。
+  以 `m1` 的 `bcfd88e0` 做出快照 `961903f`，接在 `96332b9` 之後，推到 `main`；變動 135 個檔、26 個 commit，主要是 [[Task 175]] 的規則 43 與三個 skill、[[Task 177]] 的 AppDock 與封存 imp-home、[[Task 198]] 與 [[Task 203]] 的 AGENTS，以及 [[Task 205]]。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有三段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `961903f` 重新開始（`76a920f1`），舊的在 tag `archive/m1-261202`，指著 `bcfd88e0`。
+  GitHub 上確認：`main` 有 35 個 commit，最新的是 `961903f`，tree 是本機做出的 `c44512e`，804 個檔裡沒有排除的路徑。
 
 #### 2026-12-01
 

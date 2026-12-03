@@ -7,7 +7,7 @@ description: >-
   those programs and settles its names with the user, then writes <SystemName>-RSDC.md in the skill's
   references - from the RSDC template in its assets, with the views of the C4 model, following
   RSDC-Standard.md: the RSDC never names the skill, and the skill cites only the RSDC's
-  Specification and reaches the system through its CLI alone. A program checks every document it
+  Requirements and Specification and reaches the system through its CLI alone. A program checks every document it
   writes - the RSDC alone and against the C4 model, and the skill's citations against the RSDC. A
   繁體中文 twin is the chinese skill's to write. A skill whose steps run no program is refused. Only
   the Structurizr local of the c4 skill is left running; an MD report tells the run.
@@ -74,6 +74,7 @@ The glossary owns each definition — a step uses the term rather than restating
 - **C4 Dir** — `references/c4/` of the target skill, beside the RSDC, where the c4 skill writes the C4 model.
 - **C4 model** — `workspace.dsl` in the C4 Dir: the people, the external systems, the containers, the components, the relationships and the views of the programs, each element with its id and the property `source`, the file it comes from.
 - **view files** — `views/structurizr-<key>.mmd` in the C4 Dir: one mermaid diagram for each view of the C4 model, which the RSDC embeds unchanged.
+- **structurizr** — the `structurizr` command, which the c4 skill also runs; Step 6 runs it to validate the C4 model and to export the views again.
 - **context names** — the name of each person and each external system in the view `SystemContext` of the C4 model, and of each store in its view `Containers`: Step 6 settles them with the user, and the RSDC's Terminology and Artifact Types use them; the read/write table finds each store by this name.
 
 # CONFIGURATION
@@ -87,10 +88,7 @@ The glossary owns each definition — a step uses the term rather than restating
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`.
 - **View Embedder** — `{skillGroups.common}/scripts/embed_views.py`.
 - **c4 skill** — `{skillGroups.common}/skills/c4/SKILL.md`.
-- **structurizr** — the `structurizr` command, which the c4 skill also runs; Step 6 runs it to export the views again.
 - **README template** — `{skillGroups.common}/templates/README-tmp.md`.
-- **shared report rules** — `{skillGroups.common}/rules/report-md-rules.md` and `{skillGroups.common}/rules/run-data-rules.md`.
-- **target scripts and data** — the scripts of the target skill and their data, which Step 4 reads whole.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`, holding one step file per step, and the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\` in Step 9, and what its STE check printed on the RSDC in `ste\`; a `run step N` uses the Working Dir of the run Step 0 finds for it.
 
@@ -105,6 +103,8 @@ The glossary owns each definition — a step uses the term rather than restating
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
+- **This skill runs on macOS and Linux only, because the c4 skill that Step 5 runs does not run on Windows.**
+  Step 0 stops on Windows, before it writes anything.
 - **Honor a `run step N` selector**: run Step 0, Step 1 and Step 2 — every run needs the run Step 0 sets up, the files Step 1 locates and the check Step 2 makes — then Step N if it comes later, then Step 12, which writes the MD report, and stop; never another step.
   Step N reads every earlier step's output back from its step file in the Working Dir of the run Step 0 finds; each step the run passes through rewrites its own `step_{N}.yaml` and updates that run's run record, every other step file stays as it was, and Step 12 updates only the sections of the steps that ran.
 - **Besides its step files, its run record and its MD report, this skill writes the RSDC, the Skill Source and the Skill README, and in the C4 model only what Step 6 changes** — nothing else, and nothing in 繁體中文.
@@ -187,6 +187,8 @@ run step 11
 # Workflow
 
 ## Step 0 - Warmup
+
+- If the computer runs Windows, stop, and say that this skill runs on macOS and Linux only (MUST FOLLOW).
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
@@ -438,16 +440,14 @@ run step 11
 
 - Change the C4 model:
   - Give the software system the system name of the delimitation, and a description that does not name the target skill.
-    The c4 skill names the software system after the directory of the skill, and every view embeds that name, so an RSDC that embeds them would name the target skill (MUST FOLLOW).
+    Every view embeds the name of the software system, so an RSDC that embeds a view with the name of the target skill names the target skill (MUST FOLLOW).
     Do not ask the user: the system name was confirmed in Step 4.
   - Give the `workspace` and the title of each view the system name too, in place of the name of the target skill.
     Keep each id and each view key: the layout of each view and the next run of the c4 skill find the elements by them.
   - For each name the user changes, change only the name of that element: keep its id, its description and its `source`.
-    The c4 skill keeps the name of each element when it updates the model, so the next run keeps this name.
+    What the c4 skill keeps when it updates the model is as "Updating a Workspace File" of its `c4-modeling-rules.md` gives it.
   - For each component the user confirms, remove it and each relationship that names it.
-  - Then, in the C4 Dir, validate the C4 model, remove each `.mmd` file in the view files, and export the views again, as the c4 skill exports them:
-    - Example: `structurizr validate -workspace workspace.dsl`
-    - Example: `structurizr export -workspace workspace.dsl -format mermaid -output views`
+  - Then, in the C4 Dir, validate the C4 model with **structurizr**, and export the views again as Step 5 of the c4 skill, "Export the views", tells.
   - If the validation fails, put back the C4 model as Step 5 left it, show the errors, and **stop the skill here**.
   - When the software system already has the system name, and the user changes no name and removes no component, write nothing into the C4 Dir.
 
@@ -610,6 +610,7 @@ run step 11
 
 - These rules apply to each edit:
   - Cite only chapters 1 and 2 of the RSDC, by number and heading — `§2.7 *Derivation Rules*`, or a subsection by its own heading, `§2.7 *The Verdict*`.
+    Write each citation in the prose, never in inline code: the **Dependency Checker** reads a citation in inline code as an example, and records nothing for it.
   - Keep what the target skill does: the same steps, commands, outputs and order.
     A contradiction between the Skill Source and the programs found here is shown to the user before anything changes because of it.
   - Keep the Skill Source's own conventions: its glossary's form, its path style, the wording of its shared sections.
@@ -663,8 +664,9 @@ run step 11
 
 - Run the **Gate**: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
   If it exits `2`, write each `[FAIL]` line in the **Run** section of the MD report, and show it to the user.
+  If it exits `1`, `step_0.yaml` cannot be read or has no fingerprints: write the line that it printed in the **Run** section of the MD report, and show it to the user.
 
-- **A whole run** reads every `step_{N}.yaml` in the Working Dir, and writes the MD report whole.
+- **A whole run** reads every step file in the Working Dir, and writes the MD report whole.
 
 - **A `run step N`** reads the step files of the steps this invocation ran — Steps 0, 1, 2 and N — and the MD report of the run.
   It updates only the sections of those steps and the **Twins** section, and keeps every other section, and the Created and the Prompt of the header, as they are.
@@ -677,7 +679,7 @@ run step 11
   - **Template and Standard** (`step_2.yaml`): the three versions and each file's fingerprint, recorded and now, and whether they agree.
   - **Step Inventory** (`step_3.yaml`): a table with columns **Step**, **Title** and **Programs**, each program marked as inside the target skill's directory or not.
   - **Delimitation** (`step_4.yaml`): the Delimitation table as confirmed, followed by the disagreements.
-  - **C4 Model** (`step_5.yaml`): the C4 model path, the Run Number of the run of the c4 skill, where the deployment comes from, the views, and the URL and the PID of Structurizr local, with `kill <pid>`, which stops it, or `Stop-Process -Id <pid>` on Windows.
+  - **C4 Model** (`step_5.yaml`): the C4 model path, the Run Number of the run of the c4 skill, where the deployment comes from, the views, and the URL and the PID of Structurizr local, with `kill <pid>`, which stops it.
   - **Context Names** (`step_6.yaml`): the Names table as settled, the name the software system was given, the components removed, and whether the views were exported again.
   - **RSDC** (`step_7.yaml`): its path and line count, whether it is new, rewritten or kept, and the views embedded.
   - **Review** (`step_8.yaml`): the findings, one numbered list per class, each item marked applied or not, and the new line count.

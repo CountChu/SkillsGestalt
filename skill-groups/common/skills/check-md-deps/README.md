@@ -8,7 +8,7 @@
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
 > [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-11-28`  `887ed407e5cf`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [diff_md.py](../chinese/scripts/diff_md.py)  `2026-11-26`  `2d1c7e386b6f`
 
 Read this README.md before you change the skill.

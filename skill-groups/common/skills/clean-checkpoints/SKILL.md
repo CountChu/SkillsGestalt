@@ -34,7 +34,7 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 - **Workspace configuration** — the [config.yaml](config.yaml) at the root of the workspace: `skillGroups`, the `cleanCheckpoints` block, `tasksDir` and `taskSummary`.
 - **Checkpoints** — `checkpoints\` at the root of the workspace.
 - **Script** — `{skillGroups.common}\skills\clean-checkpoints\scripts\clean_checkpoints.py`.
-  It uses only the Python standard library.
+  The `list` command uses only the Python standard library.
   On macOS and Linux, the `recycle` command also needs the Python package `send2trash`.
 
 - **Working Dir** — the Temp Dir, `temp\clean-checkpoints\{yymmdd}.{N}\`.
@@ -47,6 +47,8 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
+  A `run step 0` starts a new run.
+  Each other `run step N` continues the last run of the skill.
 - The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `items.yaml`, in the Working Dir.**
@@ -61,8 +63,8 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
   Only the script of Step 3 moves items, and it moves them to the recycle bin.
   Do not remove an item with a different command, also when the script cannot move it.
   `test_clean_checkpoints.py` examines that `recycle` moves only the confirmed items, and only to the recycle bin.
-- **Do not change `checkpoints\` in Step 0, Step 1 or Step 2.**
-  `test_clean_checkpoints.py` examines that `list` changes nothing in `checkpoints\`; rule 4 of `run_skill_checks.py` runs it.
+- **Do not change Checkpoints in Step 0, Step 1 or Step 2.**
+  `test_clean_checkpoints.py` examines that `list` changes nothing in **Checkpoints**; rule 4 of `run_skill_checks.py` runs it.
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
   Write the path as a Markdown link that opens with a click.
@@ -99,12 +101,14 @@ checkpoints\ is too large. Find the old items and clean them.
 
 ## Step 0 - Warmup
 
-- Find `{python}`, the Python of the workspace.
-  If the workspace has a `.venv` at its root, use `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
-  If not, use `python`.
-  The script uses only the Python standard library.
+- Find `{python}`, the Python of the `.venv` at the root of the workspace.
+  It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
+  Run each script of the steps that follow with `{python}`.
+  Each command runs in a new shell, and a new shell does not use the `.venv` that a different command started.
+  If the workspace has no `.venv`, stop.
+  Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
-- Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find these values:
+- Read the **Workspace configuration**, [config.yaml](config.yaml), and find these values:
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\clean-checkpoints\`.
   - **`cleanCheckpoints`**: the threshold, the keep period and the keep list.
@@ -125,25 +129,25 @@ checkpoints\ is too large. Find the old items and clean them.
 - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill clean-checkpoints --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with the Run Number and the values of `cleanCheckpoints`, `tasksDir` and `taskSummary` that you found.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with the **step saver**, which also writes the **Step file** from `--set` and `--json`.
 
 
 ## Step 1 - List the items
 
 - Run the `list` command of the script from the root of the workspace, with the Run Number.
-  - Example: `{python} {skillGroups.common}\skills\clean-checkpoints\scripts\clean_checkpoints.py list --run {yymmdd}.{N}`
+  - Example: `{python} {skillGroups.common}/skills/clean-checkpoints/scripts/clean_checkpoints.py list --run {yymmdd}.{N}`
 
 - The script:
   1. Reads the settings from `config.yaml`, and the open tasks.
-  2. Measures the size of `checkpoints\`, and the size and the date of each item.
+  2. Measures the size of **Checkpoints**, and the size and the date of each item.
   3. Gives each item the verdict `clean` or `keep`, with the reason.
   4. Saves the results as `items.yaml` in the Working Dir.
 - If the script stops with the exit code `2`, show its message to the user, and stop.
 
 - Save `step_1.yaml`, with: `totalGB`, `maxSizeGB`, `overThreshold`, `cleanCount`, `cleanGB`, `openTasks`, and `defaults`, from `items.yaml`.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with the **step saver**, which also writes the **Step file** from `--set` and `--json`.
 
-- If `overThreshold` is `false`, tell the user the size of `checkpoints\` and the threshold, and that it is not necessary to clean it.
+- If `overThreshold` is `false`, tell the user the size of **Checkpoints** and the threshold, and that it is not necessary to clean it.
   Update the run record with the **step saver**, with `--last`, and stop.
 
 
@@ -152,7 +156,7 @@ checkpoints\ is too large. Find the old items and clean them.
 - Read `items.yaml`, the data file that Step 1 saved in the Working Dir.
 
 - Show the user:
-  - The size of `checkpoints\`, the threshold, the keep period and the keep list.
+  - The size of **Checkpoints**, the threshold, the keep period and the keep list.
     Tell which values are defaults, from `defaults`.
   - If `openTasks` is `null`, the cause from `openTasksNote`: the items in open tasks are not kept, thus the user must examine each clean item.
   - A table of the clean items, with the columns **Item**, **Size**, **Newest file** and **Reason**.
@@ -167,9 +171,10 @@ checkpoints\ is too large. Find the old items and clean them.
   - If the user selects some, ask which items, and use only the items that the user gives.
   - Do not add an item that is not a clean item in `items.yaml`.
 
-- Save `step_2.yaml`, with `confirmed`: the list of the paths of the confirmed list, as `items.yaml` writes them, one `- "<path>"` line for each path.
-  If the user selects nothing, write `confirmed: []`.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+- Save `step_2.yaml`, with `confirmed`: the list of the paths of the confirmed list, as `items.yaml` writes them.
+  Give the list to the **step saver** as JSON, for example `--json confirmed='["asd/old", "top.log"]'`.
+  If the user selects nothing, give `--json confirmed='[]'`.
+  Update the run record with the **step saver**, which also writes the **Step file** from `--set` and `--json`.
 
 - If the confirmed list is empty, tell the user that the skill moves nothing.
   Update the run record with the **step saver**, with `--last`, and stop.
@@ -178,7 +183,7 @@ checkpoints\ is too large. Find the old items and clean them.
 ## Step 3 - Move to the recycle bin
 
 - Run the `recycle` command of the script from the root of the workspace, with the Run Number.
-  - Example: `{python} {skillGroups.common}\skills\clean-checkpoints\scripts\clean_checkpoints.py recycle --run {yymmdd}.{N}`
+  - Example: `{python} {skillGroups.common}/skills/clean-checkpoints/scripts/clean_checkpoints.py recycle --run {yymmdd}.{N}`
 
 - The script:
   1. Reads the confirmed list from `step_2.yaml`.
@@ -188,6 +193,7 @@ checkpoints\ is too large. Find the old items and clean them.
      On Windows, it uses PowerShell.
      On macOS and Linux, it uses the Python package `send2trash`.
   4. Saves the results as `recycled.yaml` in the Working Dir: the moved items, the skipped items and the failed items.
+- If the script stops with the exit code `2`, show its message to the user, and stop.
 - If the script stops with the exit code `3`, there is no recycle bin that it can use, and it moved nothing.
   Tell the user to install `send2trash` in the Python of the workspace, and stop.
 - If the script stops with the exit code `4`, one or more moves failed.

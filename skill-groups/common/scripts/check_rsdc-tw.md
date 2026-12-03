@@ -60,6 +60,8 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   這樣讀 skill 的人在 RSDC 找得到每個名稱。
   RSDC 沒有給出某個名稱時，skill 可能用不同的字給它，而沒有文件讓兩邊一致。
 - **例外**：script 不檢查 `SKILL.md` 的 fence 裡的行。
+  script 不檢查寫出 `{skillGroups.common}/scripts` 的 script 的 inline code，例如 `save_step.py --new-run`。
+  這種 script 記錄 skill 的進度，不是 system 的一部分。
 - **結果**：WARN，因為一個名稱可能用別的字寫在第 2 章。
 - **對**：`SKILL.md` 給 `build.py --out x`，第 2 章給 `build.py` 與 `--out`。
 - **錯**：`SKILL.md` 給 `--force`，只有第 3 章給它。
@@ -177,6 +179,9 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **原因**：term 是名稱，twin 保留它的英文。
 - **例外**：script 不檢查 fence、inline code 與標題。
   兩個檔的行數不同時，script 比對整個檔的次數。
+  有些行照抄 template 的一句，而它們的 twin 那一行與 template 的 twin 的那一行相同。
+  script 不檢查這些行。
+  template 的 twin 選了這些字，規則 11 會檢查它們。
 - **結果**：WARN，因為一個字也可能是別的意思。
 - **對**：英文那一行與 twin 那一行，都有一次 term `caller`。
 - **錯**：twin 那一行把 `caller` 譯成中文。
@@ -391,7 +396,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **規則**：沒有 `--tw` 時，Dataflow 列出的每個 stage，CLI 或 Core Component Responsibilities 都寫出做它的 component。
   下面這些也是這條規則的一部分，但結果是 WARN：
   - CLI 的每個 invocation 都以 `python ` 開頭。
-  - CLI 以 `- **Role Name**, the program` 的寫法寫出每個 component。
+  - CLI 以 `- **Component Name**, the program` 的寫法寫出每個 component。
   - Core Component Responsibilities 拆解 CLI 寫出的每個 component。
 - **原因**：沒有 component 做的 stage，系統就沒有做這件工作。
 - **例外**：app 沒有 CLI，這時 script 只在 Core Component Responsibilities 找 component。
@@ -546,6 +551,8 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **例外**：script 不檢查 one-run data，也不檢查一個 component 只做了一部分的 stage。
   一條關係的方向可以是兩邊。
   規則 42 給 WARN 時，script 不檢查這條規則。
+  keeper 用手寫、寫在括號中的 external input，不必有同名的元素。
+  template 以這種寫法給出規則的副本，而這些副本是程式裡的常數，model 不畫它們。
 - **結果**：FAIL。
   external input 或 record 沒有同名的元素時，是 WARN。
   原因是兩個名稱可能是同一個東西的不同寫法。

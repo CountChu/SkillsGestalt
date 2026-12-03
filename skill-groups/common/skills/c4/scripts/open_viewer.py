@@ -22,8 +22,9 @@ To stop the server: kill <pid>.
 Usage:
   python open_viewer.py --c4-dir <directory of workspace.dsl> --dir <Working Dir> [--workspace <root>]
 
-Exit status: 0 the server answers; 1 the server did not answer in time, or stopped: viewer.log has its
-output; 2 a bad argument, no structurizr command, or no free port from 8080 to 8099.
+Exit status: 0 the server answers; 1 the server did not answer in time, or stopped, also when a different
+server then answers on its port: viewer.log has its output; 2 a bad argument, no structurizr command, or
+no free port from 8080 to 8099.
 """
 from __future__ import annotations
 
@@ -165,6 +166,12 @@ def main() -> None:
             print(f'the server did not answer in {WAIT_SECONDS} seconds: see {directory / "viewer.log"}')
             sys.exit(1)
         time.sleep(2)
+    # the server started here can stop when another server takes the port first, and the URL then
+    # shows that other server: stop, and never print a pid that is not there
+    if not reused and process.poll() is not None:
+        print(f'the server stopped with exit code {process.returncode}, and a different server answers on port {port}: '
+              f'see {directory / "viewer.log"}')
+        sys.exit(1)
 
     print(f'{"reused" if reused else "started"} Structurizr local, pid {pid}, port {port}')
     print(url)

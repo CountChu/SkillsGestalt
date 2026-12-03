@@ -14,7 +14,7 @@
 
 script 印出一行：`skill <group> <path>` 或 `chore <agency> <path>`。
 本 workspace 的 chore，`<agency>` 是 `this`。
-名稱對上不只一個檔時，其他每一個檔各在一行，以 `also` 開頭。
+名稱對上不只一個檔時，script 停下，如 rule 6 所說。
 workspace 裡的路徑從它的根目錄開始，其他的路徑是完整路徑。
 有 `--json` 時，script 印出一個 JSON 物件，不印這幾行。
 script 不寫任何檔。
@@ -22,7 +22,7 @@ script 不寫任何檔。
 每條規則寫出編號、規則、原因、例外、結果與例子。
 script 停下時，寫出規則的編號，以及接下來怎麼做。
 script 找到名稱時結束碼是 0，找不到時是 1。
-指令或 `config.yaml` 有問題時是 2。
+指令或 `config.yaml` 有問題，以及名稱對上不只一個 skill 或 chore 時，是 2。
 
 ## 1. The Name Is a Name, Not a Path
 
@@ -46,13 +46,13 @@ script 找到名稱時結束碼是 0，找不到時是 1。
 - **錯**：你在不屬於任何 workspace 的目錄裡執行 script。
 - **訊息**：`[FAIL] rule 2: no config.yaml with skillGroups in /tmp or in a directory above it: run the script in a workspace, or give --root`。
 
-## 3. A Skill Is in the First Skill Group That Has It
+## 3. A Skill Is in the Skill Group That Has It
 
-- **規則**：script 依 `skillGroups` 的順序檢查每個 skill group。
-  第一個有 `skills/<name>/SKILL.md` 的 skill group 就有這個 skill。
-- **原因**：`AGENTS.md` 叫你做第一個有這個名稱的 skill group 的 skill。
+- **規則**：script 檢查 `skillGroups` 的每個 skill group。
+  有 `skills/<name>/SKILL.md` 的那個 skill group 就有這個 skill。
+- **原因**：`AGENTS.md` 說每個 skill 都在 `skillGroups` 的某個 skill group 裡，你讀 script 給出的那個 `SKILL.md`。
   沒有 `SKILL.md` 的目錄不是 skill。
-- **例外**：別的 skill group 裡同名的 skill，放在 `also` 行。
+- **例外**：兩個 skill group 都有這個 skill 時，rule 6 讓 script 停下。
 - **結果**：`skill` 那一行。
 - **對**：`skill common skill-groups/common/skills/chinese/SKILL.md`。
 - **錯**：`skills/empty/` 沒有 `SKILL.md`，script 卻把它當成 skill。
@@ -65,12 +65,12 @@ script 找到名稱時結束碼是 0，找不到時是 1。
 - **例外**：無。
 - **結果**：`chore this` 那一行。
 - **對**：`chore this chores/keep-english.md`。
-- **錯**：本 workspace 有 `chores/<name>.md`，script 卻給出別的 agency 的檔。
+- **錯**：本 workspace 有 `chores/<name>.md`，script 卻沒有給出它。
 - **訊息**：無，因為這條規則給的是結果，不是問題。
 
 ## 5. A Chore of an Agency Is One That This Workspace Does
 
-- **規則**：本 workspace 沒有 `chores/<name>.md` 時，script 檢查 `config.yaml` 的 `agencies` 裡的每個 agency。
+- **規則**：script 也檢查 `config.yaml` 的 `agencies` 裡的每個 agency。
   agency 的 chore 符合下面三個條件：
   - 那個 agency 有 `chores/<name>.md`。
   - 那個檔沒有 `**Private**：` 這一行。
@@ -84,15 +84,18 @@ script 找到名稱時結束碼是 0，找不到時是 1。
 - **錯**：在 Forge 裡，script 給出 SkillsGestalt 私有的 `publish-gestalt`。
 - **訊息**：無，因為這條規則給的是結果，不是問題。
 
-## 6. A Skill Comes Before a Chore
+## 6. A Name Is One Skill or One Chore
 
-- **規則**：名稱既是 skill 也是 chore 時，第一行是 skill，chore 放在 `also` 行。
-- **原因**：`AGENTS.md` 說，給出 skill 名稱的請求不是 chore。
+- **規則**：rule 3 到 5 找到這個名稱不只一次時，script 停下。
+  兩個 skill、一個 skill 與一個 chore、兩個 chore 都不能同名。
+- **原因**：給出名稱的請求，必須只指一個 skill 或一個 chore。
+  名稱對上兩個檔時，你不知道請求要的是哪一個檔。
+  照檔的順序選一個，可能做到錯的那一個。
 - **例外**：無。
-- **結果**：`skill` 那一行，然後是 `also chore` 那一行。
-- **對**：`skill common skill-groups/common/skills/clean-checkpoints/SKILL.md` 與 `also chore this chores/clean-checkpoints.md`。
-- **錯**：第一行是 `chore this chores/clean-checkpoints.md`。
-- **訊息**：無，因為這條規則給的是結果，不是問題。
+- **結果**：FAIL，結束碼是 2，並列出有這個名稱的每個檔。
+- **對**：skill `clean-checkpoints` 與 chore `checkpoints-cleanup` 各有自己的名稱。
+- **錯**：一個 skill 與一個 chore 都叫 `clean-checkpoints`，script 給出其中一個。
+- **訊息**：`[FAIL] rule 6: both is the name of more than one skill or chore: skill common skill-groups/common/skills/both/SKILL.md, chore this chores/both.md: give each one a name of its own`。
 
 ## 7. A Name That Is No Skill and No Chore Stops the Script
 

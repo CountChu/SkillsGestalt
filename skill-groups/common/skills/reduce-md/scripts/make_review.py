@@ -8,11 +8,13 @@ build       reads lines.json and each marks-<n>.json of the Working Dir, checks 
             [FAIL] line, and no page is written. On the page, a cut-* line of high confidence is ticked,
             one of medium confidence is not, and a line of low confidence, a keep-* line and a
             fix-conflict line cannot be ticked; a ticked first line of an item ticks the lines below it,
-            and a first line with a fix-conflict line below it cannot be ticked. A first line that a tick
-            cuts with a keep-* line below it shows that line. Two cut-* lines of which each gives the
-            other as its source are a pair: only one of them is ticked first - the one in MUST FOLLOW stays
+            and a first line with a fix-conflict or a keep-* line below it cannot be ticked. A
+            cut-restated or cut-enforced line loses its rule when the cut also takes each source of it in
+            the target file, and each source of that source, and no source in a different file is left:
+            the first ticks leave no such line - of the lines of a chain, the one in MUST FOLLOW stays
             unticked, or else the one in TERMINOLOGY or DEDICATED TERMINOLOGY, or else the earlier one -,
-            and the page shows each pair whose two lines are both cut, in red and in a list at the top.
+            and the page shows each such line with its sources, in red and in a list at the top, as the
+            user ticks. Two cut-* lines of which each gives the other as its source are also named.
             Served by review_server.js, the page saves the ticks with PUT /<run>/status, and the server
             writes review-status.json; a page opened as a file cannot save, and says so. A click on the
             line number, or on a <file>:<line> of a source, shows that file in a panel fixed at the bottom
@@ -22,7 +24,9 @@ build       reads lines.json and each marks-<n>.json of the Working Dir, checks 
             means, and a mark in the table tells its meaning when the pointer is on it.
 selections  reads review-status.json and shows the lines to delete - each ticked line and the lines
             below a ticked first line of an item -, the fix-conflict lines, and the number of lines. A tick
-            on a line that cannot be ticked is left out, and shown.
+            on a line that cannot be ticked is left out, and shown with its cause. It also shows each line
+            whose rule the cut takes from the file, which apply_cuts.py refuses, and each numbered item
+            that apply_cuts.py renumbers. It reads the ticks of an earlier run the same way.
 
 The Working Dir is checkpoints/reduce-md/{run}/ under the workspace root: the directory --root names,
 or else the nearest directory, from the current directory up, whose config.yaml has skillGroups.
@@ -43,7 +47,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from list_lines import workspace_root  # noqa: E402
+from list_lines import renumber, workspace_root  # noqa: E402
 
 MARKS = ('cut-restated', 'cut-enforced', 'cut-idle', 'keep-rule', 'keep-reason', 'keep-example', 'fix-conflict')
 NEED_SOURCE = ('cut-restated', 'cut-enforced', 'fix-conflict')
@@ -97,14 +101,100 @@ def tickable(m: dict) -> bool:
     return m['mark'].startswith('cut-') and m['confidence'] in ('high', 'medium')
 
 
+def refusal(data: dict, marks: dict[int, dict], n: int) -> str:
+    """Why line n cannot be ticked, or '' when it can: a line that is not a cut-* line sure enough; a line that
+    the template of the target gives, or the first line of an item with such a line below it, because such a
+    line goes from the template first, and then from each skill; the first line of an item with a fix-conflict
+    or a keep-* line below it, because a tick on it would delete that line."""
+    rows = {r['n']: r for r in data['lines']}
+    r, m = rows.get(n), marks.get(n)
+    if r is None or m is None:
+        return 'not a markable line'
+    if not tickable(m):
+        return f"a {m['mark']} line of {m['confidence']} confidence"
+    if r.get('template'):
+        return 'a line that the template gives'
+    for b in r['below']:
+        bm = marks.get(b, {}).get('mark', '')
+        if rows.get(b, {}).get('template'):
+            return f'L{b} below it is a line that the template gives'
+        if bm == 'fix-conflict' or bm.startswith('keep-'):
+            return f'L{b} below it is {bm}, and a tick would delete it'
+    return ''
+
+
 def allowed(data: dict, marks: dict[int, dict]) -> set[int]:
-    """The lines that can be ticked: a cut-* line that is sure enough, and not the first line of an item with a
-    fix-conflict line below it, because a tick on it would delete the fix-conflict line, and not a line that the
-    template of the target gives, or the first line of an item with such a line below it: such a line goes from
-    the template first, and then from each skill."""
-    tmp = {r['n'] for r in data['lines'] if r.get('template')}
-    return {r['n'] for r in data['lines'] if r['n'] in marks and tickable(marks[r['n']]) and r['n'] not in tmp
-            and not any(marks.get(b, {}).get('mark') == 'fix-conflict' or b in tmp for b in r['below'])}
+    """The lines that can be ticked: each line for which refusal() gives no cause."""
+    return {r['n'] for r in data['lines'] if not refusal(data, marks, r['n'])}
+
+
+def closure(data: dict, ticks) -> set[int]:
+    """The lines that the ticks delete: each ticked line, and the lines below a ticked first line of an item."""
+    rows = {r['n']: r for r in data['lines']}
+    return {n for t in ticks if t in rows for n in [t, *rows[t]['below']]}
+
+
+REF = re.compile(r'([A-Za-z0-9_.{}/-]+\.(?:md|py|js|ya?ml|json)):(\d+)(?:-(\d+))?')
+GIVES = ('cut-restated', 'cut-enforced')
+
+
+def own_sources(data: dict, m: dict) -> tuple[list[int], bool]:
+    """The source lines of a mark in the target file, and whether it also gives a source that is not a line of
+    the target file: a different file, or a source without a line."""
+    lines, other = [], False
+    refs = REF.findall(m.get('source') or '')
+    for f, a, b in refs:
+        if f == data['file'] or data['file'].endswith('/' + f):
+            lines.extend(range(int(a), int(b or a) + 1))
+        else:
+            other = True
+    return lines, other or not refs
+
+
+def lost(data: dict, marks: dict[int, dict], cut: set[int]) -> list[list[int]]:
+    """Each cut-restated or cut-enforced line whose rule the cut takes from the file, as [the line, each source
+    of it in the target file that the cut also takes]: a line keeps its rule when one of its sources stays, or
+    is a different file, or is a line of the cut that keeps its own rule in the same way."""
+    def stays(n: int, seen: frozenset) -> bool:
+        if n not in cut:
+            return True
+        m = marks.get(n, {})
+        if m.get('mark') not in GIVES:
+            return False
+        src, other = own_sources(data, m)
+        return other or any(stays(k, seen | {n}) for k in src if k not in seen)
+
+    out = []
+    for n in sorted(cut):
+        m = marks.get(n, {})
+        if m.get('mark') in GIVES and not stays(n, frozenset()):
+            out.append([n, *sorted({k for k in own_sources(data, m)[0] if k in cut})])
+    return out
+
+
+def settle(data: dict, marks: dict[int, dict], ticks) -> list[int]:
+    """The ticks without a line whose rule the cut takes: of each such line and its sources, the one whose stay
+    leaves the fewest such lines stays, and of those the one in MUST FOLLOW, or else the one in a TERMINOLOGY
+    section, or else the earlier one; the tick that cuts it goes."""
+    rows = {r['n']: r for r in data['lines']}
+    where, top = {}, ''
+    for r in data['lines']:
+        if r['heading'].startswith('# '):
+            top = r['heading']
+        where[r['n']] = top
+    ticks = set(ticks)
+    while True:
+        bad = lost(data, marks, closure(data, ticks))
+        if not bad:
+            return sorted(ticks)
+        def owner(n: int) -> int:
+            return n if n in ticks else next(t for t in sorted(ticks) if n in rows[t]['below'])
+
+        def left(n: int) -> int:
+            return len(lost(data, marks, closure(data, ticks - {owner(n)})))
+
+        keep = min(bad[0], key=lambda n: (left(n), RANK.get(where.get(n), 2), n))
+        ticks.discard(owner(keep))
 
 
 RANK = {'# MUST FOLLOW': 0, '# TERMINOLOGY': 1, '# DEDICATED TERMINOLOGY': 1}
@@ -165,7 +255,7 @@ tr.both td{background:var(--cut)!important;box-shadow:inset 3px 0 0 #d1242f} #bo
 .also{display:block;font-family:-apple-system,"PingFang TC",sans-serif;font-size:12px;color:var(--muted);margin-top:2px} .also.warn{color:#d1242f}
 </style></head><body>
 <div class="bar"><h1>reduce-md · __FILE__</h1>
-<span class="muted">run __RUN__ · 勾 = 要刪；「高」的 cut 預設勾、「中」的不勾；「低」、keep 與 fix-conflict 不能勾；勾了清單項的第一行，底下的行一起刪；底下有 fix-conflict 的第一行不能勾。</span><br>
+<span class="muted">run __RUN__ · 勾 = 要刪；「高」的 cut 預設勾、「中」的不勾；「低」、keep 與 fix-conflict 不能勾；勾了清單項的第一行，底下的行一起刪；底下有 fix-conflict 或 keep 的第一行不能勾；出處也被刪、規則會消失的行標紅，Step 4 不刪。</span><br>
 <span id="count"></span> · <span id="state"></span><div id="both"></div><div id="tmpl"></div></div>
 <details class="legend" id="legend" open><summary>標記與信心的意思</summary>
 <table id="marks"></table>
@@ -175,7 +265,7 @@ tr.both td{background:var(--cut)!important;box-shadow:inset 3px 0 0 #d1242f} #bo
 <tr><td><code>medium</code></td><td>可以勾，預設不勾</td><td>不能勾</td></tr>
 <tr><td><code>low</code></td><td>不能勾</td><td>不能勾</td></tr></table>
 <p class="muted">只有一半在別處說過的行是 medium 或 low，原因寫在「說明」欄。</p>
-<p class="muted">互為出處：兩行 cut 各以對方為出處，兩行都刪，這條規則就從檔裡消失。每對只預設勾一行：留下 MUST FOLLOW 那行，沒有時留 TERMINOLOGY 或 DEDICATED TERMINOLOGY 那行，再沒有時留前面那行；兩行都勾時，兩列變紅，頂端列出這一對。</p></details>
+<p class="muted">出處鏈：一行 cut-restated 或 cut-enforced 的出處是同一份檔的另一行；那一行也被刪（自己勾的，或跟著清單項的第一行一起刪），而它的出處也沒留下，這條規則就從檔裡消失。互為出處的兩行是最短的一條鏈。預設的勾不留下這種行：留下 MUST FOLLOW 那行，沒有時留 TERMINOLOGY 或 DEDICATED TERMINOLOGY 那行，再沒有時留前面那行。你勾出這種行時，那幾列變紅，頂端列出它與它的出處；Step 4 的 apply_cuts.py 不刪，要先取消一個勾。出處是別的檔時算還在。</p></details>
 <h2>fix-conflict</h2><div class="wrap"><table id="fix"><thead><tr><th>行</th><th>內容</th><th>對不上的行</th><th>說明</th></tr></thead><tbody></tbody></table></div>
 <h2>逐行</h2><div class="wrap"><table id="rows"><thead><tr><th>刪</th><th>行</th><th>內容</th><th>標記</th><th>信心</th><th>出處</th><th>說明</th></tr></thead><tbody></tbody></table></div>
 <div id="panel"><div id="grip" title="拖動調整高度"></div><div id="ptop"><code id="pname"></code><span class="muted" id="pnote"></span><button id="pback" title="回到目標檔">目標檔</button><button id="pclose">關閉</button></div><div id="pbody"></div></div>
@@ -199,14 +289,20 @@ legend.addEventListener('toggle', ()=>{ try{ localStorage.setItem('reduce-md-leg
 const ticks = new Set(DATA.defaults);
 const served = location.protocol.startsWith('http');
 const byN = Object.fromEntries(DATA.rows.map(r => [r.n, r]));
+const GIVES = new Set(['cut-restated','cut-enforced']);
+function lostLines(cut){
+  const stays=(n,seen)=>{ if(!cut.has(n)) return true; const r=byN[n]; if(!r||!GIVES.has(r.mark)) return false; if(r.other) return true;
+    seen.add(n); const ok=r.src.some(k=>!seen.has(k)&&stays(k,seen)); seen.delete(n); return ok; };
+  const out=[]; for(const n of [...cut].sort((a,b)=>a-b)){ const r=byN[n]; if(r&&GIVES.has(r.mark)&&!stays(n,new Set())) out.push([n, ...[...new Set(r.src.filter(k=>cut.has(k)))].sort((a,b)=>a-b)]); }
+  return out; }
 function closure(){ const s=new Set(); for(const n of ticks){ s.add(n); (byN[n].below||[]).forEach(b=>s.add(b)); } return s; }
 function render(){
   const cut = closure();
   document.querySelectorAll('#rows tr[data-n]').forEach(tr=>{ const n=+tr.dataset.n; tr.classList.toggle('off', cut.has(n)); const c=tr.querySelector('input'); if(c) c.checked=ticks.has(n); });
-  const hit = DATA.pairs.filter(([a,b])=>cut.has(a)&&cut.has(b)), red = new Set(hit.flat());
+  const hit = lostLines(cut), red = new Set(hit.flat());
   document.querySelectorAll('#rows tr[data-n]').forEach(tr=>tr.classList.toggle('both', red.has(+tr.dataset.n)));
   const bx=document.getElementById('both'); bx.textContent='';
-  if(hit.length){ bx.append(`互為出處、兩行都會刪（只能刪一行）：`); hit.forEach(([a,b],i)=>{ if(i) bx.append('、'); link(bx, `L${a} ↔ L${b}`, ()=>{ const tr=document.querySelector('#rows tr[data-n="'+a+'"]'); if(tr) tr.scrollIntoView({block:'center'}); }); }); }
+  if(hit.length){ bx.append(`出處也會刪、規則會從檔裡消失（Step 4 不刪，請取消一個勾）：`); hit.forEach(([a,...src],i)=>{ if(i) bx.append('、'); link(bx, `L${a} → ` + src.map(k=>'L'+k).join('、'), ()=>{ const tr=document.querySelector('#rows tr[data-n="'+a+'"]'); if(tr) tr.scrollIntoView({block:'center'}); }); }); }
   if(shown===DATA.file) paint(true);
   document.getElementById('count').textContent = `要刪 ${cut.size} 行（勾 ${ticks.size} 個）`;
 }
@@ -274,7 +370,7 @@ for(const r of DATA.rows){
   lineCell(tr,r.n); const tt=cell(tr,r.text,'t');
   const fx=(r.below||[]).filter(b=>byN[b]&&byN[b].mark==='fix-conflict'), kp=(r.below||[]).filter(b=>byN[b]&&byN[b].mark.startsWith('keep-'));
   if(r.mark.startsWith('cut-')&&fx.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='不能勾：底下有 fix-conflict '+fx.map(b=>'L'+b).join('、'); tt.appendChild(s); }
-  else if(r.tickable&&kp.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='勾了會一起刪：'+kp.map(b=>'L'+b+'（'+byN[b].mark+'）').join('、'); tt.appendChild(s); }
+  else if(r.mark.startsWith('cut-')&&kp.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='不能勾：底下有 keep '+kp.map(b=>'L'+b+'（'+byN[b].mark+'）').join('、'); tt.appendChild(s); }
   if(r.template){ const s=document.createElement('span'); s.className='also tmpl'; s.append('template 行 '); link(s, r.template, ()=>{ const m=r.template.match(/^(.*):(\d+)$/); openFile(m[1], +m[2], +m[2]); }); s.append('：不能勾，要刪請先改 template'); tt.appendChild(s); }
   else if(r.mark.startsWith('cut-')&&!r.tickable&&(r.below||[]).some(b=>byN[b]&&byN[b].template)){ const s=document.createElement('span'); s.className='also tmpl'; s.textContent='不能勾：底下有 template 行'; tt.appendChild(s); }
   const mate=DATA.pairs.find(p=>p.includes(r.n)); if(mate){ const s=document.createElement('span'); s.className='also'; s.textContent='互為出處：L'+mate.find(x=>x!==r.n)+(mate[0]===r.n?'，預設留這行':''); tt.appendChild(s); }
@@ -306,17 +402,17 @@ def build(wd: Path, run: str) -> int:
     for r in data['lines']:
         m = marks[r['n']]
         counts[m['mark']] = counts.get(m['mark'], 0) + 1
+        src, other = own_sources(data, m)
         rows.append({**r, 'mark': m['mark'], 'confidence': m['confidence'], 'source': m.get('source', ''),
-                     'note': m.get('note', ''), 'tickable': r['n'] in ok})
+                     'note': m.get('note', ''), 'tickable': r['n'] in ok, 'src': src, 'other': other})
     both = pairs(data, marks)
-    kept = {k for k, _ in both}
-    defaults = [r['n'] for r in rows if r['tickable'] and r['confidence'] == 'high' and r['n'] not in kept]
+    defaults = settle(data, marks, [r['n'] for r in rows if r['tickable'] and r['confidence'] == 'high'])
     page = (PAGE.replace('__RUN__', html.escape(run)).replace('__FILE__', html.escape(data['file']))
             .replace('__DATA__', json.dumps({'file': data['file'], 'rows': rows, 'defaults': defaults, 'pairs': both}, ensure_ascii=False).replace('</', '<\\/')))
     (wd / 'review.html').write_text(page, encoding='utf-8', newline='\n')
     print(f"make_review.py: review.html with {len(rows)} lines, {len(defaults)} ticked first: "
           + ', '.join(f'{k} {counts[k]}' for k in MARKS if k in counts)
-          + (f'; {len(both)} pair(s) of lines that give each other as the source, one line of each unticked' if both else ''))
+          + (f'; {len(both)} pair(s) of lines that give each other as the source' if both else ''))
     return 0
 
 
@@ -335,18 +431,30 @@ def selections(wd: Path, as_json: bool) -> int:
     ok = allowed(data, marks)
     good = [n for n in ticks if n in ok]
     bad = [n for n in ticks if n not in good]
-    cut = sorted({n for t in good for n in [t, *rows[t]['below']]})
+    cut = sorted(closure(data, good))
     fix = sorted(n for n, m in marks.items() if m['mark'] == 'fix-conflict')
     both = [p for p in pairs(data, marks) if set(p) <= set(cut)]
+    gone = lost(data, marks, set(cut))
+    try:
+        text = (wd.parents[2] / data['file']).read_text(encoding='utf-8').split('\n')
+        renum = renumber(text, set(cut)) if len(text) == data['line_count'] else {}
+    except OSError:
+        text, renum = [], {}
     if as_json:
-        print(json.dumps({'ticks': good, 'cut': cut, 'refused': bad, 'fix_conflict': fix, 'both_cut': both}))
+        print(json.dumps({'ticks': good, 'cut': cut, 'refused': bad, 'fix_conflict': fix, 'both_cut': both,
+                          'lost': gone, 'renumber': sorted(renum)}))
         return 0
     for n in cut:
         print(f'cut L{n}: {rows[n]["text"].strip()[:100]}')
     for n in bad:
-        print(f'refused L{n}: the line cannot be ticked')
+        print(f'refused L{n}: {refusal(data, marks, n)}')
     for a, b in both:
-        print(f'both cut L{a} and L{b}: each gives the other as its source, so the cut takes their rule from the file')
+        print(f'both cut L{a} and L{b}: each gives the other as its source')
+    for n, *src in gone:
+        print(f'rule lost L{n}: the cut also takes its source ' + ', '.join(f'L{k}' for k in src)
+              + ': untick one of them; apply_cuts.py refuses this cut')
+    for n in sorted(renum):
+        print(f'renumber L{n}: {text[n - 1].strip()[:40]} -> {renum[n].strip()[:40]}')
     for n in fix:
         print(f'fix-conflict L{n} (with {marks[n].get("source", "")}): {rows[n]["text"].strip()[:80]}')
     print(f'make_review.py: {len(cut)} line(s) to delete, {len(good)} tick(s), {len(fix)} fix-conflict line(s)')

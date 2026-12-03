@@ -1,20 +1,20 @@
 # gen-rsdc-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-11-27`  `3e108c2d1a4e`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [DFD.md](../../references/DFD.md)  `2026-12-02`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
+> [report-md-rules.md](../../rules/report-md-rules.md)  `2026-12-02`  `3e108c2d1a4e`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-02`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-02`  `896c1f1afaa3`
 > [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-11-28`  `ea98e2c0ced2`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `4bf55f117431`
-> [embed_views.py](../../scripts/embed_views.py)  `2026-12-01`  `3df754e0ca68`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-11-27`  `f23b227b0429`
-> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
-> [scan_source.py](../compile-skill/scripts/scan_source.py)  `2026-11-19`  `d3b3632e36a8`
-> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-11-28`  `92c1d6289d1f`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-02`  `187cdbacf764`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
+> [embed_views.py](../../scripts/embed_views.py)  `2026-12-02`  `3df754e0ca68`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
+> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-12-02`  `95af3501355c`
+> [scan_source.py](../compile-skill/scripts/scan_source.py)  `2026-12-02`  `a4c8d022be26`
+> [SkillCompiler-RSDC.md](../compile-skill/references/SkillCompiler-RSDC.md)  `cited`  `2026-12-02`  `92c1d6289d1f`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -185,8 +185,14 @@ flowchart TB
     SKREAD --> USER
     STER --> S7
     S9 <--> STEOUT
+    STD --> S0
+    TMPL --> S0
+    STD --> S12
+    TMPL --> S12
+    STER --> S9
+    CK1 --> S6
 
-    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,78,79,83,85,86,89 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,4,5,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,25,26,27,29,30,31,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,50,51,52,53,56,57,58,59,60,61,62,63,64,65,66,67,68,74,75,76,77,78,79,82,83,85,86,89,90,91,92,93 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -196,6 +202,8 @@ How to read the diagram:
   The one-run data is the prompt and the Answers.
   The records are the step file of each step, the MD report, the Skill Source, the Skill README, the RSDC, the C4 model and its view files, the exports of the C4 model in `c4-export/` of the Working Dir, and what the STE check prints in `ste/`.
   Step 1 reads the RSDC and the Skill README only to find them and their twins, and Step 2 reads `data-types.md` only for its fingerprint, which the RSDC template records.
+  Step 0 and Step 12 read the RSDC standard and the RSDC template only for their fingerprints, through the Gate.
+  The Gate also reads the fingerprints of the Source Scanner and the RSDC Checker, and the diagram does not show these two programs.
   Each step also updates the run record, and the diagram does not show this record.
   The diagram also does not show Structurizr local, which the c4 skill opens on the C4 model: it is a server that runs, not data.
   A rounded box is a step.
@@ -321,6 +329,7 @@ Step 9 - Check the RSDC
           ├─ writes the exports of the C4 model in c4-export/ of the Working Dir
           └─ writes what its STE check prints in ste/<system name>-RSDC.txt of the Working Dir
   reads   ste/<system name>-RSDC.txt
+  reads   the STE rules
   writes  the RSDC: the corrections of each [FAIL], and of each STE finding
   writes  the step file: step_9.yaml: verdict, runs, warningsLeft, ste, steLeft
 

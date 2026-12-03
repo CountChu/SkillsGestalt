@@ -29,6 +29,7 @@ description: >-
 - **app dir** — the directory the prompt names on its second line, e.g. `artifacts\InvCov`, relative to the workspace root and outside the report directory.
 - **app name** — the **app dir**'s last path segment with a trailing `-app` stripped, spelled exactly as the directory is (`artifacts\InvCov` gives `InvCov`, `artifacts\redfish-test-app` gives `redfish-test`).
 - **command** — the word on the prompt's third line: **vibe**, **reverse**, **update**, **doc**, **test**, **start** or **deploy**.
+  Exactly one per run, and it decides which step executes.
 - **lifecycle** — the one-way order `vibe` → `reverse` → `update`, after which **update** and **doc** take turns, one **cycle** at a time, with **test**, **start** and **deploy** available at any point once there is code.
 - **cycle** — the **update** rounds before the next **doc**, from the last **doc**, or, before the first **doc**, from the first **update**: the user tries each round with **start**, asks for another **update** until the change is what was meant, and then runs **doc**.
 - **lifecycle record** — `{appDir}\.imp-app.json`, carrying the **phase**, a `history` of entries, and the **code hashes**.
@@ -56,6 +57,7 @@ description: >-
   They are part of the app, not of this skill, so they run on a machine with nothing installed.
   Two names are discovered and no others — `tests\test_*.py` and `tests\*.test.js` — because a test file nothing runs reads exactly like one that passed.
 - **UI test** — the judged half of **test**: the page driven in a real browser and read element by element against the **wireframe pair**.
+  Fetching markup is not one.
 - **playwright-cli** — the skill that drives a page in a real browser; it runs the program `playwright-cli`.
 - **app documents** — the **design pair** and the **wireframe pair** together, under `{appDir}\docs\`.
 - **design pair** — `{appDir}\docs\{app name}-RSDC.md` and its 繁體中文 twin `{app name}-RSDC-tw.md`.
@@ -67,12 +69,14 @@ description: >-
 - **RSDC standard** — the chapter-responsibility rules the **design pair** is written to: which question each of the four parts answers, and what each may not reach forward into.
 - **STE rules** — the digest of ASD-STE100 Simplified Technical English, Issue 9, by which the asd-ste skill writes, not this skill's own: the rules for words, sentences and paragraphs that the English RSDC follows, as the **RSDC standard** asks.
 - **gen-rsdc-app** — the skill **reverse** runs to write the **design pair** from the app's source.
+  It changes no code, leaves only the Structurizr local of the **c4 skill** running, and hands back what it wrote.
 - **component** — one implementable piece of the app that has one job: the server, the **mountable handler**, one page, one **python kernel** entry point.
   The components are those of the C4 model that the **c4 skill** draws into `{appDir}\docs\c4\`.
   An **app dir** with no C4 model has the components that its **design pair** names.
 - **verification obligation** — a row of the **design pair**'s Verification Obligations, in its Coding part: a claim, the rule it proves, the observation that proves it and who makes it — or *not verified*.
   The rows are the only definition of "proved" this skill has.
 - **prompt log** — the ordered record of every **command** but **start**, one entry for each, in the order they ran: what each **vibe**, **update** and **doc** was asked, what it changed and how that change was proved, and what each **reverse**, **test** and **deploy** found or did.
+  It is kept across runs in `{appDir}\docs\History.md`, and the rounds of each run are also in the step file of their step — the history of *why* the app is shaped as it is, which the code cannot show.
 - **code files** — the files of the **app dir** that make the app: `server.js`, `app.js`, the **app config**, `start.cmd`, `README.txt`, and every file under `public\`, `scripts\` and `tests\` but the `__pycache__\` a run of Python leaves there.
 - **code hashes** — the hash of each **code file**, with the time and, when every **code file** is committed, the commit, kept in the **lifecycle record**: what the code was when the **app documents** last caught up with it.
 - **repaint test** — the rule that routes a statement between the two pairs: a statement that stays true when the page changes colour belongs in the **design pair**, a numbered section amended or added; one that would stop being true belongs in the **wireframe pair**, with the elements it describes.
@@ -97,19 +101,28 @@ description: >-
 
 # CONFIGURATION
 
+- **lifecycle writer** — `{skillGroups.common}\skills\imp-app\scripts\lifecycle.py`.
 - **shared run rules** — `{skillGroups.common}\rules\run-data-rules.md`.
+- **referenced notes** — the wiki notes that a requirement names, under `{llmWikiDir}\write-note\`.
 - **gen-rsdc-app handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`, which **reverse** reads back.
+- **playwright-cli** — `{skillGroups.external}\skills\playwright-cli\SKILL.md`.
 
 The working data of a run, which no person and no skill reads after the run, except a C4 draft that the user finds through the **prompt log**:
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\imp-app\{yymmdd}.{N}\`, where `{yymmdd}.{N}` is the Run Number that the **first** **command** run against that **app dir** got: the step files, the data files, the probes, the snapshots that **playwright-cli** saves in `.playwright-cli\` and those saved with `--filename`, the outputs of the checks of each **doc** in its `doc-{K}\`, the drafts of the C4 model that Step 3 writes at `dsl-draft-{K}\` in it, and the throwaway copies of the **app dir** at `{app}-copy-{K}\` in it.
+- **prompt log** — `{appDir}\docs\History.md`.
 
 # MUST FOLLOW
 
 - **The documents decide what the code is — from `reverse` onward, between cycles.**
   **vibe** is the one **command** allowed to write code that nothing describes, because at the start there is nothing yet to describe and a design written then would be a description of a guess.
   **reverse** ends that, and after it a change is a **cycle**: inside it the code leads and the user judges it by trying the app; **doc** closes it, and from then on the documents decide again — an implementation that disagrees with them is what changes.
+  **doc** writes what a change is for, what it costs and each alternative a round tried and the user rejected before it writes the design: a design that only describes the code is a transcript, and worth nothing to the next reader.
 - **Every document is a pair, and both halves move together.**
+- **Write the English RSDC in STE, as the RSDC standard asks.**
+  Each sentence that **doc** writes into `{app name}-RSDC.md` follows the **STE rules**; a line copied from `RSDC-App-tmp.md` as it stands passes the STE check, and stays as the template words it, with the word warnings that it gives.
+  A line in which a placeholder is filled is a line that **doc** writes.
+  The **wireframe pair** is not in STE.
 - **The app documents never name this skill, a command, or any of its tools.**
   A document states its own authority without naming what it outranks: *any implementation disagreeing with this document is what changes*.
 - **Node serves and spawns; the python kernel decides.**
@@ -126,15 +139,37 @@ The working data of a run, which no person and no skill reads after the run, exc
   **Never weaken one of these to make a command pass** — if a guard blocks a change, the change is wrong; say so and propose the version that is not.
 - **A new value belongs in the app config; a new behaviour belongs in the python kernel.**
   If a change can be made by adding a key rather than a branch, add the key — that is what keeps the next change from needing this skill at all.
+- **Every app is mountable, and both halves of that are written from the first cut.**
+  Both halves are in the **fixed shape**: a `server.js` whose `listen` is guarded, with the **mountable handler** beside it, and the page's addresses relative to itself.
+  A page the server *generates* several segments deep computes its way back rather than assuming it is at the root.
+  - This is in the **fixed shape** rather than added when a hub appears, because **neither failure is visible in a reading**.
+    An unguarded `listen` only shows when the file is required; an absolute address only shows when the app is served under a path — both at the moment somebody else depends on it.
+    Retrofitting one app is an afternoon of document changes in two languages; writing it correctly costs a dozen lines.
 - **The app dir is the source, and nothing in it is a build product.**
   What sits on a **target** is a copy; what sits in the **app dir** is the app.
+- **A change is not finished until the unit test that would have caught its absence exists.**
+  **vibe** and **update** each write it in the same round as the change.
+  A round with a change and no test is recorded as **unproven**, not as done.
+  A **unit test** reads the port from the **app config** and never writes the port itself, so that it passes on a throwaway copy whose `port` is different.
+- **`test` has two halves, and the checked one is not the step.**
+  Every **unit test** passes on a page nobody can use, which is the whole reason the **UI test** exists.
+  A **test** that reports the unit results and stops has not finished.
+  A run that found **zero** tests reports zero — never green — and every source file no test so much as mentions is named, as is every test file named so that neither runner would discover it.
+- **The UI test is driven, not read.**
+  The live DOM in a real browser, not the markup file, and every **visibility state** the **wireframe pair** records is reached before it is judged.
+  A state nobody opened is a guess, and a status code is not an appearance.
 - **A value that starts with `-` goes after `--` on the command line of playwright-cli.**
   The program reads a word that starts with `-` as an option: `playwright-cli fill <ref> "-300"` stops with `Unknown options` and fills nothing, so write `playwright-cli fill <ref> -- "-300"`.
 - **`test`, `start` and `deploy` change no code file and no app document.**
   Either of the first two that finds a defect **names it and stops**; fixing it is an **update**, or a **vibe** while that is still open.
   Their only writes into the **app dir** are the **prompt log** entries of **test** and **deploy**, and the **lifecycle record** entry of **deploy**.
+- **`vibe`, `reverse`, `update` and `doc` do not leave a server of the app running.**
+  Writing and verifying are asked for separately, so an iteration is not charged the cost of a review nobody wanted yet.
+  Each of the four therefore ends by saying what it has **not** observed, and naming **test** or **start**.
 - **Never hardcode an app.**
   No **app name**, **app dir** path, port, title, endpoint or **target** may appear in this file, in the **document templates**, or in this skill's tools.
+- **Every command but `test` and `start` appends to the lifecycle record.**
+  The **lifecycle writer** writes the entry and the **phase**: `lifecycle.md` gives its rules.
 - **Every command but `start` appends one entry to the prompt log, and never writes the whole file again.**
   An entry opens with the heading `## {n} {command} - run {yymmdd}.{N}, {yyyy-mm-dd}`, where `{n}` is one more than the `{n}` of the last entry, or 1 for the first.
   Below it come the prompt of the **command** verbatim in a fenced block, what its step gives for its entry, and last a line with the path of its step file, for example `checkpoints/imp-app/{yymmdd}.{N}/step_4.yaml`.
@@ -144,6 +179,7 @@ The working data of a run, which no person and no skill reads after the run, exc
 - **Honor a `run step N` selector**: run Step N, and then stop.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run — every probe, every throwaway copy of the **app dir** and every captured output goes into the Working Dir.
 - Obey the **RSDC standard**, [RSDC-Standard.md]({skillGroups.common}/references/RSDC-Standard.md), for what each chapter of a **design pair** holds and may not reach forward into; a disagreement about where something belongs is settled against it.
+- Obey the **playwright-cli** skill, [SKILL.md]({skillGroups.external}/skills/playwright-cli/SKILL.md), for how Step 2, Step 3, Step 4 and Step 7 drive a page in a real browser.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
@@ -152,6 +188,7 @@ The working data of a run, which no person and no skill reads after the run, exc
   For example, a repair to the parser or a `run step 1` writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **The step file of a command that repeats grows by one entry per invocation.**
+  The **step saver** adds it with `--append`, as rule 9 of `save_step.md` tells; `step_0.yaml` and `step_2.yaml` hold the current invocation only.
 - **The data files of this skill are in the Working Dir, and none is written twice.**
   - `unit-tests-{K}.json` — the result of the **test runner**, in Step 1 one for each **vibe**, in Step 3 one for each **update**, run on its throwaway copy, in Step 4 one for each **test** and in Step 7 one for each **doc**.
   - `update-{K}-probes.txt` and `update-{K}-server.log` — the requests of the probes of Step 3 with their answers, and what the server of the throwaway copy printed, one of each for each **update**, `{K}` the one of its copy.
@@ -253,9 +290,14 @@ Say in the Requirements why a day with no data counts as missing.
 
 # Workflow
 
+**The command routes the run.**
 Step 0 runs always and is where the gate is enforced.
+Step 1 runs for **vibe** only, Step 2 for **reverse**, Step 3 for **update**, Step 4 for **test**, Step 5 for **start**, Step 6 for **deploy**, Step 7 for **doc**.
 
+**No command both changes the app and judges it.**
 **vibe**, **reverse**, **update** and **doc** end with files on disk and leave no app server running; **test** and **start** write nothing into the **app dir** but the **prompt log** entry of **test**, and **deploy** writes nothing there but its **prompt log** entry and its **lifecycle record** entry.
+That split is what lets an iteration cost only what it changed, and it is also what stops a run from implying it checked something it never looked at.
+The price is that a **vibe** or an **update** can finish with the app never having been served afterwards — stated, not hidden, and the reason the user tries each **update** with **start** before **doc** writes it down.
 
 ## Step 0 - Warmup
 
@@ -274,6 +316,9 @@ Step 0 runs always and is where the gate is enforced.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
   - Only a **test**, a **reverse** and a **doc** need `skillGroups.external`: when it is not there or is empty, the other **commands** go on.
+
+- This skill calls no API and needs no credential of its own.
+  A **target** may need one to be reachable at all; that belongs to whatever already mounts it and to the **target list**, and never to a command line.
 
 - Before you run the workflow, make sure that the scripts and files that follow are there.
   - `{skillGroups.common}\skills\imp-app\scripts\resolve_session.py`
@@ -298,6 +343,8 @@ Step 0 runs always and is where the gate is enforced.
     For **doc** they are optional, and each is a change to the documents that no code change carries.
     For **test**, a remaining prose line is instead a **review focus**: something to look at first.
     **reverse**, **start** and **deploy** take none, and prose on one of them is a stop asking which **command** was meant.
+  - **referenced notes** — a requirement may name a wiki note (e.g. `note-260824-Mo`).
+    Resolve it under `{llmWikiDir}\write-note\` and read it before doing anything else; it usually carries the requirements the prose only gestures at.
 
 - For a **test**, or a **reverse** or a **doc** on macOS or Linux, when `skillGroups.external` is not there or is empty, stop, and ask the user to set it in `config.shared.yaml`, or in `config.local.yaml` for this computer only, to install the program with `npm install -g @playwright/cli@latest`, to copy the skill, the `skills/playwright-cli/` of that package, into the `skills\` of that root, and then to run `gen_config.py`; `npm root -g` gives the directory of the global packages.
 
@@ -336,10 +383,15 @@ Step 0 runs always and is where the gate is enforced.
 
 - Save `step_0.yaml`, with the resolved `{python}`, `llmWikiDir` and `skillGroups`, the **app dir** (as `appDir`), the **app name** (as `app`, the field the **session resolver** finds the runs of this app by), the **command**, the **target** and what it resolved to, the **phase** and `history` read from the **lifecycle record**, whether the app dir was **adopted**, the gate verdict, the code comparison and whether the documents lag the code (`codeComparison`, `documentsLag`), the port and whether it was in use, the **requirements** verbatim, the **review focus** of a **test**, the **referenced notes**, the Node and Python versions, the Run Number and whether the run was created or reopened, the output paths, and the step selector.
   Save it with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --step 0`, with `--set` or `--json` for each value, and with `--prompt` and `--model` when the resolver reopened the run.
+  - **`step_0.yaml` holds this invocation only** and is overwritten by the next one.
+    The run-by-run history is the **lifecycle record**'s and the **prompt log**'s, which is why both live in the **app dir** and not here.
 
 - Display the **app dir**, the **command**, the **phase**, what the gate decided, and whether the **app documents** lag the code.
 
 ## Step 1 - Vibe-code the App
+
+- **Runs for the `vibe` command only.**
+  For any other **command**, skip to the step that command routes to.
 
 - Read the **app dir**, the **requirements**, the **phase** and whether the app dir was **adopted** back from `step_0.yaml`.
 
@@ -395,6 +447,9 @@ Step 0 runs always and is where the gate is enforced.
 
 ## Step 2 - Reverse-engineer the Documents
 
+- **Runs for the `reverse` command only.**
+  For any other **command**, skip to the step that command routes to.
+
 - Read the **app dir** and the **app name** back from `step_0.yaml`, and the **prompt log** from `{appDir}\docs\History.md`.
   When it has no **vibe** entry and no text before its first entry — an **adopted** app dir that has had no **vibe** round — there is no requirement to give; say so — the design is then derived from the source alone.
 
@@ -410,6 +465,8 @@ Step 0 runs always and is where the gate is enforced.
   ```
 
   - If it stops before writing anything, this **command** stops too: say so, and show what it reported.
+  - Read the **gen-rsdc-app handoff file** as [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) tells.
+    From the handoff file, read back what **gen-rsdc-app** hands back — the **components**, the findings, the defects, the **verification obligations**, what its check of the English half found, what the **chinese skill** reported of the twin, and the URL and the PID of the Structurizr local it left running — for the step file and the report below.
   - Pass to the user each question that **gen-rsdc-app** and the skills it runs ask; this **command** goes on whether or not the user agrees to commit the **design pair**.
 
 - **Scan the running page into the wireframe pair** — `{appDir}\docs\Wireframe.md` and `Wireframe-tw.md`, both in the same run, to the shape `Wireframe-tmp.md` carries:
@@ -430,6 +487,12 @@ Step 0 runs always and is where the gate is enforced.
 - **Append to the lifecycle record** with the **lifecycle writer**: `--command reverse`, and a note of what this **command** did.
   If this is the first one, say plainly that **vibe** is now closed for this **app dir** and **update** is how it changes from here.
 
+- **Say what comes next, and what has not happened.**
+  This **command** wrote documents and changed no code, and it left no app server running.
+  It left only the Structurizr local that **gen-rsdc-app** had the **c4 skill** open on the C4 model: show its URL and the PID of its server from the handoff file, and that `kill <pid>` stops it.
+  The next **command** is **test**, or **update** to start the first **cycle**.
+  This **command** committed nothing but a **design pair** that the user agreed to commit: tell the user to commit the **wireframe pair** with the code, and the **design pair** too when they declined its commit.
+
 - Save `step_2.yaml`, with: `components`, `designPair`, `wireframePair`, `sectionsWritten`, `wireframeScan` (how the page was reached, the window it was scanned at, which **visibility states** were opened, and the paths of `reverse-{K}-{what}.yaml` and `reverse-{K}-server.log`), `wireframeParity` (the path of `reverse-{K}-parity-wireframe.txt` and whether it passed), `findings` (each disagreement between source and **prompt log**), `defects`, `verificationObligations`, `structurizr` (the URL and the PID of the Structurizr local left running), and the **lifecycle record** appended.
 
 - **Append the entry of this reverse to the prompt log**, in the shape that **MUST FOLLOW** gives, and show it.
@@ -446,6 +509,9 @@ Step 0 runs always and is where the gate is enforced.
     - **Recorded as**: the section that now carries it.
 
 ## Step 3 - Update the Code
+
+- **Runs for the `update` command only.**
+  For any other **command**, skip to the step that command routes to.
 
 - Read the **app dir**, the **requirements** and the code comparison back from `step_0.yaml`, and read the **app documents** before changing anything: they say what the app is now and where its code is.
 
@@ -465,6 +531,8 @@ Step 0 runs always and is where the gate is enforced.
 
 - **Then change the code**, editing the **app dir**'s own files and keeping the **fixed shape** intact.
 
+- **Write or extend the unit test that would have caught the change's absence**, in this same round.
+
 - **Re-prove what the change could have broken**, on a spare port against a throwaway copy of the **app dir** at `{app}-copy-{K}\` in the Working Dir, `{K}` from `--next-k "{app}-copy-{K}/" --next-k "update-{K}-*"` of the **step saver** — never the real port and never the **app dir** itself.
   Copy the whole **app dir** but its `__pycache__\`.
   In the copy, set the `port` of the **app config** to the spare port: the `port` is the only difference between the copy and the **app dir**.
@@ -474,6 +542,9 @@ Step 0 runs always and is where the gate is enforced.
   Run the **unit tests** on the copy with the **test runner**, giving it the copy as the app dir:
   - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir "checkpoints/imp-app/{yymmdd}.{N}/InvCov-copy-{K}" --out "checkpoints/imp-app/{yymmdd}.{N}"`
   Make the copy fresh from the **app dir** for each **update**: a copy that an earlier **update** of this run left there stays, as the proof of that round.
+
+- **Append to the lifecycle record** with the **lifecycle writer**: `--command update`, and a note of what this **command** did.
+  If this is the first one, say plainly that **reverse** is now closed for this **app dir**.
 
 - **Append the round to the prompt log**, in `step_3.yaml` and in `{appDir}\docs\History.md`, as one entry for this **update** that carries each requirement verbatim with its `landing`, the files changed, the test, and the probes with their results.
   The entry in the **prompt log** carries the `landing` because **doc** starts from it, and a **cycle** can span runs that only the **prompt log** spans.
@@ -498,7 +569,14 @@ Step 0 runs always and is where the gate is enforced.
 
 ## Step 4 - Test the App
 
+- **Runs for the `test` command only.**
+  No other **command** judges the app.
+
 - Read the **app dir**, the port, any **review focus** and the Node and Python versions back from `step_0.yaml`.
+
+- **This step has two halves and they run in that order: first what is checked, then what is judged.**
+  The first is scripted and deterministic; the second is neither, and cannot be made so.
+  **The checked half passing is not this step passing** — every **unit test** passes on a page nobody would want to use, which is the whole reason the second half exists.
 
 ### The checked half
 
@@ -519,6 +597,12 @@ Step 0 runs always and is where the gate is enforced.
   - If the port was already in use, stop that server first rather than starting a second one that cannot bind.
 - **Confirm the server answers before going on.**
   Ask `{server origin}/healthz` and record what it said it resolved.
+- **Drive the page in a real browser, as a user would** — the **playwright-cli** skill is how.
+  A **UI test** that only fetched HTML is recorded as **not having been run**: a status code is not an appearance, and a stylesheet that was fetched is not a stylesheet that reads well.
+  - Run **playwright-cli** from the Working Dir, so the snapshots it saves in `.playwright-cli\` stay with the run, and save into the Working Dir with `--filename` each snapshot that a verdict rests on.
+  - Look first at whatever the **review focus** asked to be looked at, then at the page as a whole.
+  - Exercise every interaction the **wireframe pair** records a **visibility state** for, and reach each state before judging it.
+  - Confirm by looking, not by trusting a count: the values shown are the ones the **python kernel** returned, every address the page loads is on the **server origin**, and nothing is fetched from outside it.
 - **Ask a probe what it would prove before trusting what it reported.**
   A check that cannot fail, or that a browser quietly satisfied on the app's behalf, reads exactly like a check that passed — a redirect followed automatically, a header read in the wrong case, an empty table that renders identically to a filtered one.
 - **Reconcile the page against the wireframe pair**, element by element — it is a prescriptive inventory, so every row it marks required must be on the page:
@@ -549,6 +633,8 @@ Step 0 runs always and is where the gate is enforced.
 
 ## Step 5 - Start the App
 
+- **Runs for the `start` command only.**
+
 - Read the **app dir**, the port, whether the **app documents** lag the code, and the Node and Python versions back from `step_0.yaml`.
 
 - **Start the server as a background process** and leave it running.
@@ -566,6 +652,8 @@ Step 0 runs always and is where the gate is enforced.
 
 ## Step 6 - Deploy the App to a Target
 
+- **Runs for the `deploy` command only.**
+
 - Read the **app dir**, the **target** and what it resolved to, and whether the **app documents** lag the code, back from `step_0.yaml`.
 
 - **If the phase is `vibe`, say so before delivering**: what is going out has no **app documents**, so nobody on the other end can check it against anything.
@@ -577,6 +665,12 @@ Step 0 runs always and is where the gate is enforced.
 
 - **Run the deploy tool**, which owns the copying so that the same files reach every **target** the same way.
   - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/deploy_app.py --app-dir artifacts/InvCov --target ftp-server --out "checkpoints/imp-app/{yymmdd}.{N}"` — `--target` repeats, and `--all` is every registered one.
+  - **A file is current at the target when its size and its modification time both equal the app dir's**, and it is copied when either differs.
+    The two are comparable only because the copy carries the source's time over, so both values come from **this** machine's clock and the two machines' clocks never enter into it — which is what a plain "the target's copy is older" test gets wrong.
+    Testing equality rather than "newer" is also what still catches a source rewritten to the same length, and what still replaces a hand edit made at the **target** rather than mistaking it for something newer than the **app dir**.
+    `--force` copies every file regardless of the comparison.
+  - **No secret on a command line.**
+    A destination that needs a credential is reached by something that already holds it — a mounted share, a key the **target list** names — never by a password in an argument, which every other process on this machine can read.
   - **`--dry-run` plans and manifests the delivery without writing anything**, which is how a new **target** entry is checked before it is trusted.
 
 - **Then confirm what arrived.**
@@ -604,12 +698,19 @@ Step 0 runs always and is where the gate is enforced.
 
 ## Step 7 - Write the Documents
 
+- **Runs for the `doc` command only.**
+  For any other **command**, skip to the step that command routes to.
+
 - Read the **app dir**, the **app name**, the **requirements** and the code comparison back from `step_0.yaml`.
   Read the **app documents**, and the **update** entries of this **cycle** in the **prompt log**, after its last **doc** entry, which can span runs.
 
 - **Find what changed since the documents last caught up.**
   Run the **code hasher** with `--compare` and `--diff`:
   - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --compare --diff --out "checkpoints/imp-app/{yymmdd}.{N}"`
+  - It lists each **code file** changed, added or removed since the **code hashes** were recorded.
+    When a commit was recorded with the hashes, it also writes `code-diff-{K}.txt` into the Working Dir: the git diff of those files since the commit recorded with the hashes.
+    It lists apart each file that git does not track, because git cannot diff it; read that file whole.
+    When no commit was recorded with the hashes, or git tracks none of the files, as in an **app dir** that git ignores, it writes no diff, and its `diffNote` says why: read each changed **code file** whole.
   - With no **code hashes** yet, there is nothing to compare: write the **requirements** of this **doc** only.
   - A file that changed and that no **update** round of the **cycle** names is a hand edit made outside this skill: name it, and ask the user what it was for before writing it into a document.
   - When no **code file** changed and the prompt gives no **requirement**, say that the documents already describe the code, write `result: stopped` in the run record, and stop.
@@ -625,6 +726,9 @@ Step 0 runs always and is where the gate is enforced.
 
 - **Write each change where it lands**, in the English half of each pair, under the same numbering that its 繁體中文 half keeps:
   - Route each statement by the **repaint test**, starting from the landing the **update** rounds named.
+  - **Write first what the change is for and what it costs**: the requirement; what the app can no longer do, when the change removed something, and why that was worth it; and each alternative a round tried and the user rejected, from the **prompt log**.
+    Then write the specification and the design.
+    A sentence that only says what a function does is a transcript of the code, and tells the next reader nothing the code does not.
   - **Neither document names the other by its file name or by a section number.**
     Each states its own scope; a rule needing a reason from the other is given that reason in full, in its own words.
     A section number in the other file is a link that rots without anyone noticing.

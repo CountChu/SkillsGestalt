@@ -1218,7 +1218,10 @@ def check_c4_relationships(doc: Doc, rep: Report, sections: dict, model: dict, d
             continue
         el = elements.get(name_key(r.data))
         if el is None:
-            unmatched.append(f'line {r.line + 1}: {r.data}')
+            # the copies of rules that the keeper writes in brackets are constants in the programs, which
+            # the model does not draw, as the template gives them
+            if not (r.kind == 'external input' and any(name_key(n) == 'keeper' for n in r.by_hand)):
+                unmatched.append(f'line {r.line + 1}: {r.data}')
             continue
         data_of[el] = r
         for st in dict.fromkeys(r.writers + r.readers):
@@ -1343,7 +1346,7 @@ def check_tables(doc: Doc, rep: Report, sections: dict, stages: list[str]) -> No
         progs = [m.group(1) for i in cli_body
                  for m in [re.match(r'^[*-]\s+\*\*(.+?)\*\*, the (?:program|module|script)\b', doc.lines[i])] if m]
         if not progs:
-            rep.warn('rule 29: CLI names no component as "- **Role Name**, the program `file`"')
+            rep.warn('rule 29: CLI names no component as "- **Component Name**, the program `file`"')
     ccr = next(((i, t) for (c, s), (i, t) in sections.items() if t == 'Core Component Responsibilities'), None)
     if ccr is None:
         return
@@ -1437,13 +1440,8 @@ def defined_terms(en: Doc) -> list[str]:
     return sorted(set(terms))
 
 
-def check_shared_wording(en: Doc, tw: Doc, rep: Report, tmpl_en: Doc, tmpl_tw: Doc) -> None:
-    """A sentence the English RSDC copies from the template is worded in the twin as the
-    template's twin words it, so that every RSDC twin says a shared thing the same way."""
-    if len(tmpl_en.lines) != len(tmpl_tw.lines):
-        rep.fail(f'rule 11: the template and its twin have as many lines ({len(tmpl_en.lines)} / {len(tmpl_tw.lines)}): '
-                 "correct the template's twin line for line, because the shared sentences are found by their line")
-        return
+def shared_sentences(tmpl_en: Doc, tmpl_tw: Doc) -> dict[str, str]:
+    """Each sentence line of the template, with no placeholder, and the line of the template's twin that words it."""
     shared: dict[str, str] = {}
     for j, line in enumerate(tmpl_en.lines):
         t = line.strip()
@@ -1451,6 +1449,27 @@ def check_shared_wording(en: Doc, tw: Doc, rep: Report, tmpl_en: Doc, tmpl_tw: D
                 or PLACEHOLDER_RE.search(t):
             continue
         shared.setdefault(t, tmpl_tw.lines[j].strip())
+    return shared
+
+
+def template_lines(en: Doc, tw: Doc, templates: tuple[Doc, Doc] | None) -> set[int]:
+    """The lines of a line-for-line pair that copy a shared sentence of the template, in the twin as the
+    template's twin words it: rule 12 does not count their terms, as the template chose those words."""
+    if templates is None or len(en.lines) != len(tw.lines) or len(templates[0].lines) != len(templates[1].lines):
+        return set()
+    shared = shared_sentences(*templates)
+    return {i for i, line in enumerate(en.lines)
+            if not en.fence[i] and (t := line.strip()) in shared and tw.lines[i].strip() == shared[t]}
+
+
+def check_shared_wording(en: Doc, tw: Doc, rep: Report, tmpl_en: Doc, tmpl_tw: Doc) -> None:
+    """A sentence the English RSDC copies from the template is worded in the twin as the
+    template's twin words it, so that every RSDC twin says a shared thing the same way."""
+    if len(tmpl_en.lines) != len(tmpl_tw.lines):
+        rep.fail(f'rule 11: the template and its twin have as many lines ({len(tmpl_en.lines)} / {len(tmpl_tw.lines)}): '
+                 "correct the template's twin line for line, because the shared sentences are found by their line")
+        return
+    shared = shared_sentences(tmpl_en, tmpl_tw)
     off = [f'line {i + 1}: "{tw.lines[i].strip()[:70]}" - the template\'s twin has "{shared[t][:70]}"'
            for i, line in enumerate(en.lines)
            if not en.fence[i] and (t := line.strip()) in shared and tw.lines[i].strip() != shared[t]]
@@ -1539,11 +1558,12 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
     rep.check(not between, 'rule 10: neither file links to the other', between,
               fix='remove each link between the two files')
 
+    from_template = template_lines(en, tw, templates)
     if keep is not None:
         hits = []
         for w in flagged_renderings(keep):
             for i in range(len(tw.lines)):
-                p = tw.prose(i)
+                p = tw.prose(i) if i not in from_template else None
                 if p is not None and w in p:
                     hits.append(f'line {i + 1}: {w}')
         if hits:
@@ -1559,7 +1579,7 @@ def check_pair(en: Doc, tw: Doc, rep: Report, keep: Path | None,
 
     def count(doc: Doc, form: str, i: int | None = None) -> int:
         pat, rng = pattern(form), (range(len(doc.lines)) if i is None else [i])
-        return sum(len(pat.findall(p)) for j in rng if (p := doc.prose(j)) is not None)
+        return sum(len(pat.findall(p)) for j in rng if j not in from_template and (p := doc.prose(j)) is not None)
 
     fewer = []
     for term in defined_terms(en):
@@ -1673,14 +1693,26 @@ def chapter_text(doc: Doc, number: int) -> str:
     return ''
 
 
+def shared_script(code: str) -> bool:
+    """Whether a span of inline code names a script of {skillGroups.common}/scripts, by that path or by a file name there."""
+    if re.search(r'\{skillGroups\.common\}[\\/]scripts[\\/]', code):
+        return True
+    return any((COMMON / 'scripts' / m.group(0)).is_file()
+               for m in re.finditer(r'(?<![\w./-])[\w\-]+\.(?:py|js|mjs)\b', code))
+
+
 def check_chapter_2(rsdc: Doc, skill: Doc, rep: Report) -> None:
-    """Rule 3: each program file name and --flag in inline code of SKILL.md is in chapter 2 of the RSDC."""
+    """Rule 3: each program file name and --flag in inline code of SKILL.md is in chapter 2 of the RSDC.
+    A span that names a shared script of {skillGroups.common}/scripts, such as save_step.py, is the skill's own
+    bookkeeping and not a part of the system: the script does not read its names."""
     ch2 = chapter_text(rsdc, 2)
     names: dict[str, int] = {}
     for i, line in enumerate(skill.lines):
         if skill.fence[i]:
             continue
         for code in CODE_RE.findall(line):
+            if shared_script(code):
+                continue
             for m in re.finditer(r'(?<![\w./-])[\w\-]+\.(?:py|js|mjs)\b|(?<![\w\-])--[A-Za-z][\w\-]*', code):
                 names.setdefault(m.group(0), i + 1)
     missing = [f'{n} (SKILL.md line {ln})' for n, ln in names.items() if n not in ch2]

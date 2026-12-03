@@ -219,9 +219,10 @@ run step 3
   A ticked first line of an **item** also ticks the lines below it.
   The user cannot tick a **template line**, or the first line of an **item** with a **template line** below it, because the line goes from the template first, and then from each skill.
   The page names each `cut-*` **template line** at the top, with its line of the template.
-  The user cannot tick the first line of an **item** with a `fix-conflict` line below it, and the page names each `keep-*` line that a tick on a first line deletes with it.
-  Of two `cut-*` lines that each give the other as the source, the page ticks only one: the line in `# MUST FOLLOW` stays, or else the line in a TERMINOLOGY section, or else the earlier line.
-  When the user ticks both, the page shows the two lines in red and names them at the top.
+  The user cannot tick the first line of an **item** with a `fix-conflict` line or a `keep-*` line below it, because a tick on it deletes that line.
+  A `cut-restated` or `cut-enforced` line loses its rule when the cut also takes each source of it in the **target file**, and each source of those sources; a source in a different file stays.
+  The page ticks no such line first: of its lines, the one whose stay leaves the fewest such lines stays, and then the line in `# MUST FOLLOW`, or else the line in a TERMINOLOGY section, or else the earlier line.
+  When the user ticks such a line, the page shows its lines in red and names them at the top.
   It shows each `fix-conflict` line in a list of its own, with the line that it does not agree with.
   A click on the number of a line, or on a `<file>:<line>` source, shows that file in a panel at the bottom of the page, at that line.
 
@@ -255,10 +256,14 @@ run step 3
 
 - Show the ticks of the **status file** with the **review builder**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py selections --run {yymmdd}.{N}`.
   It shows each ticked line, each `fix-conflict` line, and the number of the lines to delete.
+  It also shows each tick that it leaves out with its cause, each line whose rule the cut takes, and each numbered item that the **cut tool** numbers again.
 
 - Delete the ticked lines with the **cut tool**: `{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`.
   - It deletes from the **target file** each ticked line, and each line below a ticked first line of an **item**.
   - It refuses a line that is not a **markable line**, and a line that changed after Step 1, and changes nothing then.
+  - It refuses a cut that takes the rule of a line, as Step 3 tells, and changes nothing then.
+    Tell the user to untick one line of each on the **review page**, and run it again.
+  - It numbers again the numbered items that stay in a list from which it deletes an item.
   - It does not delete a line that the user cannot tick, such as a **template line**.
   - It shows the lines that it deleted.
 

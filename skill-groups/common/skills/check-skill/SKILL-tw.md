@@ -97,11 +97,11 @@ description: >-
   Step 0-5 絕不修改 checked skill——不編輯、不改名、不重新排版、不自動修正，連空白字元的更動都不行。
   Step 6 只為使用者選定的那些 **entries**——在 **review page** 上或以編號——修改它，其餘一概不動，而且只在他們選定之後才動手。
   修正再明顯，也仍是一個交給使用者選擇的 entry，絕不在沒被要求時自行套用。
-- **本 skill 既不產出 MD report，也不產出 step 檔。**
+- **本 skill 不產出 MD report。**
   它在對話中與 **review page** 上回報，而它保留的檔案是 **Skills Dashboard** 與每次執行的 **Run record**。
-  **facts file**、**lint file**、**entries file**、**review page** 與 **status file** 位於本次執行的 **Working Dir**。
-  每一個都只有一個寫入者：Step 2 寫 **facts file** 與 **lint file**，Step 4 寫 **entries file** 與 **review page**，**status file** 則由不是 step 的 **Review Server** 寫。
-  它開啟的其他每個檔案——每個 checked **skill directory** 中的每一份文字檔、SKILL 與 README 兩份 template、checked skill 的 header quote 宣告的檔案、checked skill 遵循、位在它之外的 reference（step 交出工作的 skill 的 `SKILL.md` 也在其中）、`DFD.md`、`data-types.md`、`config.yaml`、`AGENTS.md`——都只讀不寫，唯一的例外是 Step 6 為被指名的 entry 所編輯的檔案。
+  **step file**、**facts file**、**lint file**、**entries file**、**review page** 與 **status file** 位於本次執行的 **Working Dir**。
+  每一個都只有一個寫入者：**step saver** 寫每個 **step file**，Step 2 寫 **facts file** 與 **lint file**，Step 4 寫 **entries file** 與 **review page**，**status file** 則由不是 step 的 **Review Server** 寫。
+  它開啟的其他每個檔案——每個 checked **skill directory** 中的每一份文字檔、SKILL 與 README 兩份 template、checked skill 的 header quote 宣告的檔案、checked skill 遵循、位在它之外的 reference（step 交出工作的 skill 的 `SKILL.md` 也在其中）、其他每一個 skill 的 `SKILL.md`（為了它定義的名稱）、`DFD.md`、`data-types.md`、`config.yaml`、`AGENTS.md`——都只讀不寫，唯一的例外是 Step 6 為被指名的 entry 所編輯的檔案。
 - **Skills Dashboard 只合併寫入，絕不由單次執行整份重寫。**
   其形狀歸 `update_dashboard.py` 所有：本次執行沒有檢查的 skill 保留原樣的那一列，本次執行沒有套用的 check 保留它那一格，並標上最後一次套用它的那次執行的日期。
   絕不手動編輯 dashboard——不是由 script 寫出的列，就是下一次執行讀不懂的列。
@@ -271,6 +271,7 @@ report-pipeline
   7. 記錄 **terminology** 事實：該 skill 是否有 glossary 區段（任何名稱含 `TERMINOLOGY` 的 `#` 標題）、它定義的每個 term、glossary 之外每一行使用該 term 之處（照原樣、用複數形、字首換成另一種大小寫，或在標題中寫成每個字大寫開頭都算）、每一行改以其大小寫或形態變體出現之處、每一行直接使用其定義開頭那個檔名之處、每一個定義在 `CONFIGURATION` 標題下而非 glossary 中的 term（`terms_defined_in_configuration`）、`# TERMINOLOGY` 的每個 term 連同 SKILL template 給它的定義，如果 template 有給（`shared_terms`），以及檔案用了、卻沒有任何一行 `- **Name** —` 定義它的每一個名稱——兩個以上大寫開頭的字組成的名稱，或 SKILL template 給每個 skill 定義的 term——連同用到它的每一行（`undefined_names`）。
      每一處使用都帶有第 6 項的 `backticked`、`fenced` 與 `line_text`；標籤加了反引號的 term，例如 `run step N`，只在 inline code 或 fenced 區塊中比對；其他 term 的字以另一種大小寫出現在 code 裡時，是 code identifier，絕不算變體；引號裡每個字大寫開頭的 term 也不算，那是另一份文件的標題。
      沒有 glossary 的 skill 會得到 `has_glossary: false`，而其 `CONFIGURATION` 中的定義仍會被記錄。
+     它也記錄 glossary 或 `CONFIGURATION` 裡、`skillGroups` 根目錄下另一個 skill 也定義的每一個名稱（不分大小寫），連同那個 skill、它的行號、它的定義，以及兩者的字是否相同（`cross_skill_terms`）；SKILL template 定義的名稱，以及 `CONFIGURATION` 裡只給路徑或連結的行都不收。
   8. 記錄該 skill 之 `README.md` 的 **readme-shape** 事實：它是否有 `README.md`（`has_readme`），以及它與 `SKILL.md` 是否有繁體中文 twin；它的標題，以及 README template 定義的 `#` 與 `##` 標題（`required_headings`，從 `--readme-template` 檔案讀出）中缺少哪些（`missing_headings`）、現有的是否保持 template 的順序；它的 header quote 宣告的每一項依賴，以及 `depends_on.py check` 給它的狀態——`UNCHANGED`、`CHANGED`、`NO_RECORD`、`NOTHING_CITED` 或 `MISSING`——以及 skill 其他每個 Markdown 檔的 header quote 的同樣資訊（`other_header_quotes`）；對照 Workflow，它的 `# Overview` 之表漏掉或名稱不符的每一個 step，以及表是否保持 step 的順序，連同 Overview 的清單指名而不在磁碟上的每個檔，以及清單漏掉的 `scripts/`、`references/` 與 `assets/` 的每個檔（`overview`）；它的 Step Purposes 漏掉、名稱不符或沒給 Purpose 的每一個 step，它的 Files Each Step Uses 之樹漏掉或名稱不符的每一個 step，連同樹上每個 step 自己執行的程式（`runs`），以及那一節回答「哪些 step 執行 script」那條規則的粗體句（`scripted_rule`）；其中的每一個 `{PLACEHOLDER}` token 與每一個已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）；以及 `SKILL.md` 中放著應屬於 `README.md` 之內容——`# Dataflow` 或 `# Steps at a Glance` 標題、`- **Purpose**:` 行、介紹 Purpose 的那一段、回答「哪些 step 執行 script」那條規則的粗體句——或連到它的每一行。
   9. 記錄該 skill 之 `README.md` 中 `## Dataflow` 的 **dataflow** 事實，每一個行號都是那份檔案的行：它是否有 Dataflow（`has_dataflow`），以及其中有幾張 mermaid 圖；第一張圖中的每個節點及其所用的形狀、每一支箭頭及其是否為虛線、雙頭或藍色，以及圖後跟著幾行圖例；對照 Workflow，圖上漏掉或名稱不符的每一個 step；還有每一個被較後 step 覆寫的 record、每一個由好幾個 step 依序編輯的 record、每一份沒有任何東西提供的資料、每一支連接兩份資料的實線箭頭、每一次對較後 step 所寫之物的讀取，以及每一個在第一個寫入者之前的 step 讀到它原本樣子的 record。
   10. 把 facts file 寫在 `--run-number` 那次執行的 **Working Dir**——每個 skill 一份 YAML 文件——並將其絕對路徑與每個 skill 一列摘要印到 **stdout**。

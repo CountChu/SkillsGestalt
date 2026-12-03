@@ -2,7 +2,7 @@
 
 - **Skill**: check-skill
 - **Created**: 2026-11-02 08:49
-- **Updated**: 2026-12-01 21:45
+- **Updated**: 2026-12-02 20:58
 
 One section per skill group, one row per skill `check-skill` has checked in it, and one cell per check holding that check's newest result as `<verdict> <issues> · <recommendations>`.
 A cell older than its row's **Checked** date carries its own date, and a check narrowed to some criteria names them.
@@ -23,10 +23,10 @@ Written by `update_dashboard.py` on every `/check-skill` run, and merged into ra
 | [check-skill](../skill-groups/common/skills/check-skill/SKILL.md) | 2026-11-30 | ⚠️ 0 · 3 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 4 |  |
 | [check-wiki-doc](../skill-groups/common/skills/check-wiki-doc/SKILL.md) | 2026-11-27 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 |  |
 | [chinese](../skill-groups/common/skills/chinese/SKILL.md) | 2026-11-27 | ⚠️ 0 · 2 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 1 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 1 · 2 |  |
-| [clean-checkpoints](../skill-groups/common/skills/clean-checkpoints/SKILL.md) | 2026-12-01 | ❌ 1 · 3 | ✅ 0 · 0 | ⚠️ 0 · 1 | ⚠️ 0 · 3 | ❌ 1 · 1 | ✅ 0 · 0 | ❌ 2 · 8 |  |
+| [clean-checkpoints](../skill-groups/common/skills/clean-checkpoints/SKILL.md) | 2026-12-02 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ⚠️ 0 · 1 |  |
 | [compile-skill](../skill-groups/common/skills/compile-skill/SKILL.md) | 2026-11-18 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ❌ 4 · 2 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 4 · 3 |  |
-| [gen-rsdc-app](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) | 2026-12-01 | ⚠️ 0 · 7 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ⚠️ 0 · 2 | ❌ 1 · 1 | ❌ 1 · 11 |  |
-| [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) | 2026-12-01 | ⚠️ 0 · 4 | ✅ 0 · 0 | ⚠️ 0 · 1 | ❌ 2 · 2 | ❌ 1 · 1 | ❌ 1 · 2 | ❌ 4 · 10 |  |
+| [gen-rsdc-app](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) | 2026-12-02 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 |  |
+| [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) | 2026-12-02 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ✅ 0 · 0 |  |
 | [gen-skill](../skill-groups/common/skills/gen-skill/SKILL.md) | 2026-11-30 | ⚠️ 0 · 6 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 1 | ✅ 0 · 0 | ✅ 0 · 0 | ⚠️ 0 · 7 |  |
 | [imp-app](../skill-groups/common/skills/imp-app/SKILL.md) | 2026-11-30 | ❌ 1 · 4 | ✅ 0 · 0 | ⚠️ 0 · 1 | ❌ 1 · 0 | ✅ 0 · 0 | ✅ 0 · 0 | ❌ 2 · 5 |  |
 | [reduce-md](../skill-groups/common/skills/reduce-md/SKILL.md) | 2026-11-30 | ⚠️ 0 · 4 | ✅ 0 · 0 | ⚠️ 0 · 1 | ⚠️ 0 · 1 | ✅ 0 · 0 | ❌ 1 · 0 | ❌ 1 · 6 |  |

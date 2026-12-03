@@ -40,8 +40,10 @@ write(agency / 'chores' / 'secret.md', '# secret\n\n**Private**：only Agency do
 write(agency / 'chores' / 'unlisted.md', '# unlisted\n')
 write(forge / 'config.yaml', f'skillGroups:\n  common: {agency / "groups" / "common"}\nagencies:\n  Agency: {agency}\n')
 write(forge / 'chores' / 'local.md', '# local\n')
+write(agency / 'chores' / 'twice.md', '# twice\n')
+write(forge / 'chores' / 'twice.md', '# twice\n')
 write(forge / 'dashboard' / 'chore-summary.md', HEADER + '| [[local]] | 2026-11-29 | a chore | — | — | 🔁 |\n'
-      + ROW.format(n='shared') + '\n' + ROW.format(n='secret') + '\n')
+      + ROW.format(n='shared') + '\n' + ROW.format(n='secret') + '\n' + ROW.format(n='twice') + '\n')
 
 results = []
 
@@ -57,9 +59,10 @@ def case(name, got, code, lines):
     results.append((name, rc == code and all(l in out for l in lines), out))
 
 
-case('rule 3 correct: a skill of the first skill group', run(agency, 'beta'), 0, ['skill extra groups/extra/skills/beta/SKILL.md'])
-case('rule 3 correct: the same name in two skill groups gives the first, and the other on an also line', run(agency, 'alpha'), 0,
-     ['skill common groups/common/skills/alpha/SKILL.md\nalso skill extra groups/extra/skills/alpha/SKILL.md'])
+case('rule 3 correct: a skill of a skill group', run(agency, 'beta'), 0, ['skill extra groups/extra/skills/beta/SKILL.md'])
+case('rule 6 incorrect: the same name in two skill groups stops the script, with both skills', run(agency, 'alpha'), 2,
+     ['[FAIL] rule 6: alpha is the name of more than one skill or chore: skill common groups/common/skills/alpha/SKILL.md, '
+      'skill extra groups/extra/skills/alpha/SKILL.md: give each one a name of its own'])
 case('rule 3 incorrect: a directory with no SKILL.md is not a skill', run(agency, 'empty'), 1, ['[FAIL] rule 7: empty is not a skill'])
 case('rule 4 correct: a chore of this workspace', run(agency, 'gamma'), 0, ['chore this chores/gamma.md'])
 case('rule 5 correct: a chore of an agency, with its row in the summary', run(forge, 'shared'), 0,
@@ -69,8 +72,13 @@ case('rule 5 incorrect: a private chore of an agency', run(forge, 'secret'), 1, 
 case('rule 4 correct: a chore of the Forge itself', run(forge, 'local'), 0, ['chore this chores/local.md'])
 case('rule 3 correct: a skill of a skill group outside the workspace gives the full path', run(forge, 'alpha'), 0,
      [f'skill common {(agency / "groups" / "common" / "skills" / "alpha" / "SKILL.md").as_posix()}'])
-case('rule 6 correct: a name that is a skill and a chore gives the skill, and the chore on an also line', run(agency, 'both'), 0,
-     ['skill common groups/common/skills/both/SKILL.md\nalso chore this chores/both.md'])
+case('rule 6 incorrect: a name that is a skill and a chore stops the script, with both', run(agency, 'both'), 2,
+     ['[FAIL] rule 6: both is the name of more than one skill or chore: skill common groups/common/skills/both/SKILL.md, '
+      'chore this chores/both.md'])
+case('rule 6 incorrect: a chore of this workspace and a chore of an agency with the same name stop the script', run(forge, 'twice'), 2,
+     ['[FAIL] rule 6: twice is the name of more than one skill or chore: chore this chores/twice.md, chore Agency'])
+case('rule 6 correct: a name of one skill gives one line and no other', run(agency, 'beta'), 0,
+     ['skill extra groups/extra/skills/beta/SKILL.md\n'])
 case('rule 7 incorrect: a name that is no skill and no chore', run(agency, 'none'), 1,
      ['[FAIL] rule 7: none is not a skill of a skill group of skillGroups, and not a chore of this workspace or of an agency '
       'that this workspace does: tell the user, and stop'])
@@ -80,14 +88,13 @@ case('rule 2 incorrect: no config.yaml in the directory or above it', run(None, 
      ['[FAIL] rule 2: no config.yaml with skillGroups'])
 case('rule 2 correct: the workspace is found from a directory inside it', run(None, 'beta', cwd=agency / 'chores'), 0,
      ['skill extra groups/extra/skills/beta/SKILL.md'])
-code, out = run(agency, 'alpha', '--json')
+code, out = run(agency, 'beta', '--json')
 try:
     data = json.loads(out)
 except ValueError:
     data = {}
-results.append(('--json gives one object with the first match and the also list',
-                 code == 0 and data.get('kind') == 'skill' and data.get('group') == 'common'
-                 and [a.get('group') for a in data.get('also', [])] == ['extra'], out))
+results.append(('--json gives one object with the match and no also list',
+                 code == 0 and data.get('kind') == 'skill' and data.get('group') == 'extra' and 'also' not in data, out))
 
 shutil.rmtree(top, ignore_errors=True)
 bad = 0

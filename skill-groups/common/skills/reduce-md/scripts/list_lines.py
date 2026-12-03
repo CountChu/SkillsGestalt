@@ -8,6 +8,8 @@ takes those lines with it. A part is a range of lines between headings of level 
 a part never starts inside an item, and a section longer than the limit is divided at its level 3
 headings. The files that the target file names in a link or in inline code, and that are there, are
 listed too: the subagents of Step 2 read them for the sources of the marks.
+renumber() gives the new number of each numbered item that stays in a list from which a cut takes an
+item; apply_cuts.py writes it, and make_review.py selections shows it.
 
 It writes lines.json in the Working Dir, checkpoints/reduce-md/{run}/ under the workspace root, and
 shows the number of lines, items and parts. The workspace root is the directory --root names, or else
@@ -88,6 +90,43 @@ def classify(lines: list[str]) -> list[dict]:
 
 def indent(line: str) -> int:
     return len(line) - len(line.lstrip(' '))
+
+
+NUMBERED = re.compile(r'^(\s*)(\d+)([.)]\s)')
+
+
+def renumber(lines: list[str], drop: set[int]) -> dict[int, str]:
+    """The new text of each numbered item that stays in a list from which a cut takes an item.
+
+    A list is the numbered items at one indent with no blank line between them; a line indented less, or a
+    line at that indent that is not a numbered item, ends it. Only a list numbered one by one is renumbered,
+    from the number of its first item; the keys are 1-based line numbers."""
+    kinds = classify(lines)
+    lists, open_ = [], {}
+    for i, (line, k) in enumerate(zip(lines, kinds), 1):
+        if k in ('blank', 'frontmatter'):
+            open_ = {}
+            continue
+        d = indent(line)
+        m = NUMBERED.match(line) if k == 'list' else None
+        for depth in [x for x in open_ if x > d or (x == d and not m)]:
+            del open_[depth]
+        if m:
+            if d not in open_:
+                open_[d] = []
+                lists.append(open_[d])
+            open_[d].append(i)
+    out = {}
+    for items_ in lists:
+        nums = [int(NUMBERED.match(lines[n - 1]).group(2)) for n in items_]
+        stay = [n for n in items_ if n not in drop]
+        if len(stay) == len(items_) or not stay or nums != list(range(nums[0], nums[0] + len(nums))):
+            continue
+        for k, n in enumerate(stay):
+            m = NUMBERED.match(lines[n - 1])
+            if int(m.group(2)) != nums[0] + k:
+                out[n] = f'{m.group(1)}{nums[0] + k}{m.group(3)}{lines[n - 1][m.end():]}'
+    return out
 
 
 def items(lines: list[str], kinds: list[str]) -> dict[int, list[int]]:

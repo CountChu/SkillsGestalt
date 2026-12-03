@@ -83,6 +83,17 @@ def case_plain(d):
     return ok, json.dumps(a) + o
 
 
+def case_stopped(d):
+    a = new(d, 'plain')
+    c1, o1 = call(d, '--skill', 'plain', '--run', a['run'], '--step', '1', '--no-step-file', '--stopped', 'a placeholder in the source')
+    rec1 = record(d, 'plain', a['run'])
+    c2, o2 = call(d, '--skill', 'plain', '--run', a['run'], '--step', '1', '--prompt', '/plain x run step 1', '--model', 'm')
+    rec2 = record(d, 'plain', a['run'])
+    ok = (c1 == c2 == 0 and rec1['result'] == 'stopped' and rec1['stopped_at'] == 'step_1'
+          and rec1['stopped_reason'] == 'a placeholder in the source' and 'stopped_reason' not in rec2)
+    return ok, o1 + o2 + json.dumps([rec1, rec2])
+
+
 def case_in_run(d):
     host = new(d)
     a = new(d, 'plain', '--in-run', f'demo/{host["run"]}')
@@ -133,6 +144,7 @@ CASES = [
     ('rule 4 incorrect: --prompt without --model', expect_fail(4, '--prompt and --model go together',
         lambda d: call(d, '--skill', 'demo', '--run', new(d)['run'], '--step', '1', '--prompt', 'p'))),
     ('rule 5 correct: a skill with no Working Dir updates only its run record', case_plain),
+    ('rule 5 correct: --stopped with no step file keeps why in the run record, until a later save', case_stopped),
     ('rule 5 incorrect: outputs for a skill with no Working Dir', expect_fail(5, 'plain has no Working Dir, so a step file has no place',
         lambda d: call(d, '--skill', 'plain', '--run', new(d, 'plain')['run'], '--step', '0', '--set', 'a=b'))),
     ('rule 6 correct: --in-run gives the Working Dir of the other run', case_in_run),

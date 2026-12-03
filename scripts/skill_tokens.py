@@ -51,8 +51,8 @@ DAILY_DIR = os.path.join(ROOT, "database", "skill-tokens-daily")  # 每日快照
 
 # dashboard 可切換的 workspace：名稱 → 專案資料夾（子資料夾的 session 也算進來）
 WORKSPACES = {
-    "SkillsGestalt": "~/Library/CloudStorage/Dropbox/2-Areas-I/SkillsGestalt",
-    "InvestForge": "~/Library/CloudStorage/Dropbox/2-Areas-I/InvestForge",
+    "SkillsGestalt": "~/GitHub2027/SkillsGestalt",
+    "InvestForge": "~/GitHub2027/InvestForge",
 }
 PROJECTS_DIR = os.path.expanduser("~/.claude/projects")
 

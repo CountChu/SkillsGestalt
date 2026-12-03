@@ -41,7 +41,7 @@ spike 不需要 task，可以用 skill，也可以不用。
   [new_spike.md](../scripts/new_spike.md) 說明它怎麼找出編號。
 
 ```bash
-python {skillGroups.common}/scripts/new_spike.py --title "<title>"
+python {skillGroups.common}/scripts/new_spike.py --spikes-dir {spikesDir} --title "<title>"
 ```
 
 ## The Text of a Spike

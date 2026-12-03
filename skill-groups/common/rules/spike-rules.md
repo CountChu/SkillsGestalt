@@ -41,7 +41,7 @@ Work that you must do again each time that a condition occurs is a chore, and [c
   [new_spike.md](../scripts/new_spike.md) gives how it finds the number.
 
 ```bash
-python {skillGroups.common}/scripts/new_spike.py --title "<title>"
+python {skillGroups.common}/scripts/new_spike.py --spikes-dir {spikesDir} --title "<title>"
 ```
 
 ## The Text of a Spike

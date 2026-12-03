@@ -19,10 +19,12 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 211]] | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ⬜ | — |
+| [[Task 207]] | 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | ⬜ | — |
 | [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
 | [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
 | [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
-| [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ⬜ | — |
+| [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 
 **表 2.2：相依記錄與定期巡檢的 chore**
 
@@ -40,10 +42,12 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 202]] | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 201]] | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 200]] | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 199]] | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ⬜ | — |
+| [[Task 209]] | 修 reduce-md 三個缺陷並放回它誤刪的規則 | ✅ | — |
+| [[Task 206]] | 修正 gen-rsdc-app 在 check-skill run 261202.1 的 finding | ✅ | — |
+| [[Task 202]] | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 201]] | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 200]] | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 199]] | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ✅ | — |
 | [[Task 197]] | 放回 reduce-md 誤刪的 imp-app Step 1 內容 | ✅ | — |
 | [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | ✅ | — |
@@ -54,8 +58,10 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 204]] | spike-rules.md 的 spikesDir 與 locate.md 的第一個 skill group 不準確 | ⬜ | — |
+| [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
+| [[Task 210]] | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
 | [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
+| [[Task 204]] | 禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir | ✅ | — |
 | [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
 | [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
 | [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
@@ -69,6 +75,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 208]] | check_ste.py 不分詞性：只核可為形容詞的字當名詞用也 PASS | ⬜ | — |
 | [[Task 63]] | 決定 task、chore 等新詞是否加進 keep-English list | ⬜ | — |
 
 **表 2.6：新工具**
@@ -93,13 +100,20 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 212]] | 2026-12-03 | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
+| [[Task 211]] | 2026-12-03 | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ⬜ | — |
+| [[Task 210]] | 2026-12-03 | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
+| [[Task 209]] | 2026-12-02 | 修 reduce-md 三個缺陷並放回它誤刪的規則 | ✅ | — |
+| [[Task 208]] | 2026-12-02 | check_ste.py 不分詞性：只核可為形容詞的字當名詞用也 PASS | ⬜ | — |
+| [[Task 207]] | 2026-12-02 | 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | ⬜ | — |
+| [[Task 206]] | 2026-12-02 | 修正 gen-rsdc-app 在 check-skill run 261202.1 的 finding | ✅ | — |
 | [[Task 205]] | 2026-12-02 | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
-| [[Task 204]] | 2026-12-01 | spike-rules.md 的 spikesDir 與 locate.md 的第一個 skill group 不準確 | ⬜ | — |
+| [[Task 204]] | 2026-12-01 | 禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir | ✅ | — |
 | [[Task 203]] | 2026-12-01 | 縮短 AGENTS：照 Spike 261201.1 刪行與合併 | ✅ | — |
-| [[Task 202]] | 2026-12-01 | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 201]] | 2026-12-01 | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 200]] | 2026-12-01 | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ⬜ | [[Task 175]] ✅ |
-| [[Task 199]] | 2026-12-01 | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ⬜ | — |
+| [[Task 202]] | 2026-12-01 | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 201]] | 2026-12-01 | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 200]] | 2026-12-01 | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ✅ | [[Task 175]] ✅ |
+| [[Task 199]] | 2026-12-01 | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ✅ | — |
 | [[Task 198]] | 2026-12-01 | 把「問問題」的規則從 memory 移到 AGENTS | ✅ | — |
 | [[Task 197]] | 2026-12-01 | 放回 reduce-md 誤刪的 imp-app Step 1 內容 | ✅ | — |
 | [[Task 196]] | 2026-12-01 | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
@@ -190,7 +204,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 142]] | 2026-11-18 | task-summary 分成進行中、尚未開始與所有 task 三張表 | ✅ | — |
 | [[Task 141]] | 2026-11-18 | 決定 mermaid-view mod 的去留與 source 的位置 | ✅ | — |
 | [[Task 140]] | 2026-11-18 | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
-| [[Task 139]] | 2026-11-18 | check-skill 找出跨 skill 的 term 撞名 | ⬜ | — |
+| [[Task 139]] | 2026-11-18 | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 | [[Task 138]] | 2026-11-18 | 修正 check-skill run 261118.1 找到的 2 個 checker 缺陷 | ✅ | — |
 | [[Task 137]] | 2026-11-17 | check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | ✅ | [[Task 132.2]] ✅ |
 | [[Task 136]] | 2026-11-17 | 探討 imp-app update 改成先改 code、再改 RSDC 與相關文件 | ✅ | [[Task 132.4]] ✅ |

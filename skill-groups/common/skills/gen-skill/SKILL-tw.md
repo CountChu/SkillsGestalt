@@ -344,7 +344,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 在 workspace 根目錄以新 skill 的名稱執行 **Locator**：agent 就是用它找到 workspace 的 skill。
   - 範例：`{python} {skillGroups.common}/scripts/locate.py check-stop-price`
-  - 若它印的不是 `skill <Skill group> <path of the new SKILL.md>`，就顯示它的輸出，然後停下來：**new skill directory** 已經完整，但 agent 找不到它，例如 **Skill group** 之前的某個 skill group 有同名的 skill。
+  - 若它印的不是 `skill <Skill group> <path of the new SKILL.md>`，就顯示它的輸出，然後停下來：**new skill directory** 已經完整，但 agent 找不到它，例如另一個 skill 或 chore 同名。
 
 - 顯示它印出的那一行。
 

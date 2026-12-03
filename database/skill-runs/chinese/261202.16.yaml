@@ -1,0 +1,8 @@
+skill: chinese
+run: '261202.16'
+prompts:
+- prompt: /chinese gen-rsdc-skill
+  model: claude-opus-5-5
+  begin: '2026-12-02 16:47:50'
+result: completed
+end: '2026-12-02 16:48:31'

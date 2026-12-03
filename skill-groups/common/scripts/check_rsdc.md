@@ -60,6 +60,8 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   Then a reader of the skill finds each name in the RSDC.
   When the RSDC does not give a name, the skill can give it in different words, and no document keeps the two the same.
 - **Exceptions**: The script does not examine a line in a fence of `SKILL.md`.
+  It does not examine inline code that names a script of `{skillGroups.common}/scripts`, for example `save_step.py --new-run`.
+  Such a script keeps the records of the skill, and it is not a part of the system.
 - **Result**: WARN, because a name can be in chapter 2 with different words.
 - **Correct**: `SKILL.md` gives `build.py --out x`, and chapter 2 gives `build.py` and `--out`.
 - **Incorrect**: `SKILL.md` gives `--force`, and only chapter 3 gives it.
@@ -177,6 +179,9 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Cause**: A term is a name, and the twin keeps it in English.
 - **Exceptions**: The script does not examine fences, inline code or headings.
   When the two files have different numbers of lines, the script compares the counts of the full files.
+  Some lines copy a sentence of the template, and their twin lines are the same as the lines of the template's twin.
+  The script does not examine these lines.
+  The template's twin chose those words, and rule 11 examines them.
 - **Result**: WARN, because a word can also have a different sense.
 - **Correct**: The English line and the twin line each have the term `caller` one time.
 - **Incorrect**: The twin line translates `caller` into Chinese.
@@ -391,7 +396,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Rule**: Without `--tw`, CLI or Core Component Responsibilities names a component for each stage that the Dataflow lists.
   These are also parts of the rule, but their result is a WARN:
   - Each invocation of CLI starts with `python `.
-  - CLI names each component in the form `- **Role Name**, the program`.
+  - CLI names each component in the form `- **Component Name**, the program`.
   - Core Component Responsibilities breaks down each component that CLI names.
 - **Cause**: When no component does a stage, the system does not do this work.
 - **Exceptions**: An app has no CLI, and then the script finds the components only in Core Component Responsibilities.
@@ -546,6 +551,8 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Exceptions**: The script does not examine one-run data, or a stage that a component does only a part of.
   A relationship can go in the two directions.
   When rule 42 gives a WARN, the script does not examine this rule.
+  An external input that the keeper writes manually, in brackets, needs no element of the same name.
+  The template gives the copies of rules in this form, and these copies are constants in the programs, which the model does not show.
 - **Result**: FAIL.
   An external input or a record with no element of the same name is a WARN.
   The cause is that the names can be different words for one thing.

@@ -256,6 +256,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    在 `# MUST FOLLOW` 中，那一句就是 SKILL-tmp.md 的 Obey 行，也就是判準 1.4 所要求的。
 5. **Unused term** — 是否有 term 被定義了，卻在 glossary 之外從未使用？
    請讀 `unused_terms`，並對其餘每個 term 確認它至少有一處使用指的是所定義的東西；每一處使用都指別的東西的 term，也算沒用到。
+   `unused_terms` 也列出 `# CONFIGURATION` 定義了、而 glossary 之外沒有別的行使用的 term。
    不是行文該用它，就是該把這個 term 刪掉。
 6. **Heading consistency** — 表格欄位標頭與區段名稱是否使用了它們所指涉的 term？
    請讀整份 `SKILL.md` 的每一個表格標頭與每一個 heading：標頭若指出那個東西卻不含這個 term，就不在任何 fact 裡。
@@ -266,6 +267,15 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    引入粗體名稱並說明它內容的那一行就是它的定義，就像 SKILL-tmp.md 以 `**{STEP_2_TABLE} table** with columns` 引入表格，step 也這樣引入它解析的每個輸入。
    執行會處理的東西——step 讀取、寫入或傳遞的資料、一個目錄、一個 record——它的名稱被 step 用到時是 issue，只有定義或 `# MUST FOLLOW` 用到時是 recommendation：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 要求每個 step 需要的名詞在 glossary 中有一個定義，而遇到未定義名稱的執行只能猜它是什麼。
    執行不會處理的東西，它的名稱不是 finding：專有名稱，例如 Simplified Technical English，另一份文件的 heading，或 skill 說自己沒有的功能，例如 "This skill has no `run step N` selector"。
+8. **Same name in two skills** — 本 skill 定義的名稱，是否與另一個也定義它的 skill 互相矛盾，或在那裡指不同種類的東西？
+   請讀 `cross_skill_terms`：glossary 或 `# CONFIGURATION` 裡、`skillGroups` 根目錄下另一個 skill 也定義的每一個名稱（不分大小寫），連同它在那裡的定義與 `same_words`。
+   掃描不收 SKILL-tmp.md 定義的名稱，那是 criterion 1.17 判定的，也不收 `# CONFIGURATION` 裡只給路徑或連結的行。
+   字相同的一對不是 finding。
+   每個 skill 對自己同一類東西用的名稱也不是，例如指各 skill 自己的 `gate.py` 的 **Gate**，或指各 skill 的 entries file 怎麼寫出一行的 **line reference**：兩個定義只差在是誰的東西，讀一個 skill 的人不會把它當成另一個。
+   用別的字定義同一個東西、意思一致的兩個定義也不是，例如 c4 與 gen-rsdc-skill 的 **structurizr**。
+   同一個東西的兩個定義互相矛盾，例如 gen-rsdc-app 的 **app name** 取自 prompt，imp-app 的取自 app dir，而兩邊都用它命名 design pair，以及一個名稱指不同種類的東西，例如 clean-checkpoints 與 reduce-md 的 **item**，是 recommendation：每個 skill 照樣能跑，但兩個 skill 對那個東西的說法不一致，或兩個 skill 都讀的人會把一個東西當成兩個。
+   修法是在其中一個 skill 改名，或者兩者指同一個東西時，讓兩個定義一致。
+   entry 引用被檢查的 skill 的那一行，另一個 skill 的那一行則寫在文字裡，例如 `c4/SKILL.md:49`：line reference 只能指 skill directory 裡的檔。
 
 ## 5. Cross-platform compatibility
 

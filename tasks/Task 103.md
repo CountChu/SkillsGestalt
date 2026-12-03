@@ -36,11 +36,11 @@
 
 其他關係：
 
-- [[clean-checkpoints]]：本 task 建立的 chore。
+- [[checkpoints-cleanup]]：本 task 建立的 chore。
 
 ## 2. 結論
 
-- 新的 skill [clean-checkpoints](../skill-groups/common/skills/clean-checkpoints/SKILL.md) 與 chore [[clean-checkpoints]]：`checkpoints\` 超過 `cleanCheckpoints.maxSizeGB`（預設 10 GB）時，列出最新的檔案超過 `keepDays`（預設 60 天）的項目，使用者確認後才送到資源回收筒（`3.4`）。
+- 新的 skill [clean-checkpoints](../skill-groups/common/skills/clean-checkpoints/SKILL.md) 與 chore [[checkpoints-cleanup]]：`checkpoints\` 超過 `cleanCheckpoints.maxSizeGB`（預設 10 GB）時，列出最新的檔案超過 `keepDays`（預設 60 天）的項目，使用者確認後才送到資源回收筒（`3.4`）。
 - 一定保留：`keep` 裡的 skill 資料夾、`checkpoints\chores\`，以及名稱或名稱裡 7 位以上的數字出現在 ⬜／🔄 task 裡的項目（`3.6`）。
 - 每個 Forge 照 `CHANGES.md` 2026-11-12 那一筆，在自己的 `config.yaml` 加 `cleanCheckpoints`，要做這個 chore 就在摘要表加一列。
 - 只用 `scan_skill.py` 檢查過，沒有做完整的 `/check-skill`（`3.5`）。
@@ -99,7 +99,7 @@
   - 4 個 step：Step 0 Warmup、Step 1 List the items（script `list`，寫 `items.yaml`）、Step 2 Ask the user（不用 script，確認的清單寫進 `step_2.yaml`）、Step 3 Move to the recycle bin（script `recycle`，寫 `recycled.yaml`）。
   - `recycle` 會重新判斷每一項：Step 1 之後變新、或被 task 提到的項目會略過，不在清單上的路徑也略過。
   - script 只用 Python 標準函式庫、手讀 `config.yaml`，和 `check_chores.py` 一樣，所以沒有 `.venv` 也能跑；設定錯（不認得的 key、`keepDays` 不是整數、`maxSizeGB` 不大於 0、`keep` 的格式不對）以 `2` 結束。
-- chore：[[clean-checkpoints]]，不是 Private；本 repo 的摘要表加了一列。
+- chore：[[checkpoints-cleanup]]，不是 Private；本 repo 的摘要表加了一列。
 - `CHANGES.md` 加 2026-11-12 一筆「Forge 要做」；`config.example.yaml` 加註解掉的 `cleanCheckpoints` 範例。
 
 #### 3.5 試跑
@@ -171,6 +171,17 @@
   - 依使用者決定，數字的比對從 6 位以上改成 7 位以上（`3.6`）；在那個 Forge 重跑 `list` 確認；第 7 項標完成。
 - 結案
   - 依使用者決定，不做完整的 `/check-skill`，直接完成：補 `2. 結論`，Status 改為完成。
+
+#### 當天成果
+
+- 狀態：完成——skill 與 chore `clean-checkpoints`、`CHANGES.md` 的一筆與 `config.example.yaml` 的範例都寫好並試跑過（`3.4`–`3.6`）；使用者決定不做完整的 `/check-skill`。
+
+### 2026-12-03
+
+#### 當天摘要
+
+- chore 改名
+  - [[Task 204]] 禁止 skill 與 chore 同名，本 task 建立的 chore 改名為 [[checkpoints-cleanup]]；本檔連到它的三處跟著改，skill `clean-checkpoints` 不變。
 
 #### 當天成果
 

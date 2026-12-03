@@ -1,13 +1,13 @@
 # clean-checkpoints
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [chore-rules.md](../../rules/chore-rules.md)  `2026-11-27`  `51ecd7ca5e96`
-> [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [DFD.md](../../references/DFD.md)  `2026-12-02`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
+> [chore-rules.md](../../rules/chore-rules.md)  `2026-12-02`  `6ef485b4449f`
+> [task-rules.md](../../rules/task-rules.md)  `2026-12-02`  `4a7e424499e2`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-02`  `87ac3bd7f52c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-02`  `896c1f1afaa3`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -26,9 +26,9 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | reads the limit, the keep period and the keep list | config.yaml | step_0.yaml |
-| Step 1 - List the items | finds the old items that can go | checkpoints/, the open tasks | items.yaml, step_1.yaml |
+| Step 1 - List the items | finds the old items that can go | config.yaml, checkpoints/, the open tasks | items.yaml, step_1.yaml |
 | Step 2 - Ask the user | shows the items and asks which go | items.yaml | step_2.yaml |
-| Step 3 - Move to the recycle bin | moves the selected items to the recycle bin | step_2.yaml | recycled.yaml, step_3.yaml |
+| Step 3 - Move to the recycle bin | moves the selected items to the recycle bin | step_2.yaml, config.yaml, the open tasks, checkpoints/ | checkpoints/, the recycle bin, recycled.yaml, step_3.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -62,7 +62,7 @@ flowchart TB
     PROMPT --> S0(["Step 0 - Warmup"])
     CONFIG --> S0
     S0 --> CK0
-    CK0 -.-> S1(["Step 1 - List the items"])
+    CK0 --> S1(["Step 1 - List the items"])
     CONFIG --> S1
     CKPT --> S1
     TASKS --> S1
@@ -79,6 +79,8 @@ flowchart TB
     S3 --> BIN
     S3 --> RECY
     S3 --> CK3
+    CK0 --> S2
+    CK0 --> S3
 
     linkStyle 0,1,3,6,7,8,9,10,12,13,14,16,17,18,19,20 stroke:#2563eb,stroke-width:2.5px
 ```
@@ -92,7 +94,6 @@ How to read the diagram:
 - A hexagon is a role external to the skill: the user, who supplies the prompt and confirms the items.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes: Step 3 measures `checkpoints/` again, and moves items out of it.
-  A dotted arrow moves no data: it is a sequence.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
 

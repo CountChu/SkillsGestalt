@@ -1,0 +1,8 @@
+skill: chinese
+run: '261202.28'
+prompts:
+- prompt: /chinese skill-groups/common/skills/check-skill/references/checking-criteria.md
+  model: claude-opus-5-5
+  begin: '2026-12-02 17:41:15'
+result: completed
+end: '2026-12-03 00:40:02'

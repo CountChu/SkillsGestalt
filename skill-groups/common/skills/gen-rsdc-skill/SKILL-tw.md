@@ -1,7 +1,7 @@
 ---
 name: gen-rsdc-skill
 description: >-
-  為一個 skill 所執行的程式所構成的 system 撰寫 RSDC 設計文件，再讓該 skill 引用它。給定一個 target skill，它列出該 skill 各 step 所執行的程式，與使用者確定其中哪些構成 system、哪些留在 skill，讓 c4 skill 畫出這些程式的 C4 model 並與使用者定下其中的名稱，然後從它 assets 中的 RSDC template 開始，帶著 C4 model 的 view，依 RSDC-Standard.md，在該 skill 的 references 中寫出 <SystemName>-RSDC.md：RSDC 絕不提到該 skill，skill 只引用 RSDC 的 Specification，且只透過它的 CLI 接觸 system。它寫出的每份文件都由程式檢查——RSDC 本身與它對照 C4 model 的結果，以及 skill 對 RSDC 的引用。繁體中文 twin 由 chinese skill 撰寫。各 step 都不執行程式的 skill 會被拒絕。只有 c4 skill 的 Structurizr local 會留著在跑；一份 MD report 記下這次執行。觸發語：「write an RSDC for this skill」、「幫這個 skill 建 RSDC」。
+  為一個 skill 所執行的程式所構成的 system 撰寫 RSDC 設計文件，再讓該 skill 引用它。給定一個 target skill，它列出該 skill 各 step 所執行的程式，與使用者確定其中哪些構成 system、哪些留在 skill，讓 c4 skill 畫出這些程式的 C4 model 並與使用者定下其中的名稱，然後從它 assets 中的 RSDC template 開始，帶著 C4 model 的 view，依 RSDC-Standard.md，在該 skill 的 references 中寫出 <SystemName>-RSDC.md：RSDC 絕不提到該 skill，skill 只引用 RSDC 的 Requirements 與 Specification，且只透過它的 CLI 接觸 system。它寫出的每份文件都由程式檢查——RSDC 本身與它對照 C4 model 的結果，以及 skill 對 RSDC 的引用。繁體中文 twin 由 chinese skill 撰寫。各 step 都不執行程式的 skill 會被拒絕。只有 c4 skill 的 Structurizr local 會留著在跑；一份 MD report 記下這次執行。觸發語：「write an RSDC for this skill」、「幫這個 skill 建 RSDC」。
 ---
 
 本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
@@ -67,6 +67,7 @@ description: >-
 - **C4 Dir** — target skill 的 `references/c4/`，在 RSDC 旁邊，c4 skill 把 C4 model 寫在這裡。
 - **C4 model** — C4 Dir 裡的 `workspace.dsl`：這些程式的人、外部 system、containers、components、關係與 view，每個元素都有它的 id 與 property `source`，也就是它來自的檔案。
 - **view files** — C4 Dir 裡的 `views/structurizr-<key>.mmd`：C4 model 的每一個 view 一份 mermaid 圖，RSDC 原樣嵌入它們。
+- **structurizr** — `structurizr` 指令，c4 skill 也執行它；Step 6 執行它來驗證 C4 model，並重新 export 各個 view。
 - **context names** — C4 model 的 view `SystemContext` 裡每一個人與每一個外部 system 的名稱，以及它的 view `Containers` 裡每一個 store 的名稱：Step 6 和使用者定下它們，RSDC 的 Terminology 與 Artifact Types 使用它們；讀寫表以這個名稱找到每一個 store。
 
 # CONFIGURATION
@@ -80,10 +81,7 @@ description: >-
 - **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`。
 - **View Embedder** — `{skillGroups.common}/scripts/embed_views.py`。
 - **c4 skill** — `{skillGroups.common}/skills/c4/SKILL.md`。
-- **structurizr** — `structurizr` 指令，c4 skill 也執行它；Step 6 執行它來重新 export 各個 view。
 - **README template** — `{skillGroups.common}/templates/README-tmp.md`。
-- **shared report rules** — `{skillGroups.common}/rules/report-md-rules.md` 與 `{skillGroups.common}/rules/run-data-rules.md`。
-- **target scripts and data** — target skill 的 script 及其資料，Step 4 會整份讀過。
 
 - **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`，每個 step 在其中各有一份 step file，Step 9 的 **RSDC Checker** 也把 **C4 model** 的 export 存在其中的 `c4-export\`，並把它的 STE 檢查對 RSDC 印出的內容存在 `ste\`；`run step N` 使用 Step 0 為它找到的那次執行的 Working Dir。
 
@@ -98,6 +96,8 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
+- **本 skill 只在 macOS 與 Linux 執行，因為 Step 5 執行的 c4 skill 不在 Windows 執行。**
+  Step 0 在 Windows 上停止，不寫任何東西。
 - **遵守 `run step N` 選擇子**：先執行 Step 0、Step 1 與 Step 2——每次執行都需要 Step 0 設定好的執行、Step 1 找到的檔案與 Step 2 所做的檢查——若 Step N 在它們之後，再執行 Step N，然後執行寫出 MD report 的 Step 12，再停止；絕不執行其他 step。
   Step N 從 Step 0 找到的那次執行的 Working Dir 中，讀回每一個較早 step 的 step file 裡的輸出；執行經過的每一個 step 改寫自己的 `step_{N}.yaml`，並更新那次執行的 run record，其他 step 的 step file 保持原樣，而 Step 12 只更新執行過的那些 step 的節。
 - **除了它的 step file、run record 與 MD report，本 skill 只寫 RSDC、Skill Source 與 Skill README，以及 C4 model 裡 Step 6 改的東西**——此外什麼都不寫，也不寫任何繁體中文。
@@ -180,6 +180,8 @@ run step 11
 # Workflow
 
 ## Step 0 - Warmup
+
+- 電腦執行 Windows 時，停止，並說明本 skill 只在 macOS 與 Linux 執行（MUST FOLLOW）。
 
 - 找出 `{python}`，也就是 workspace 根目錄的 `.venv` 裡的 Python。
   macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
@@ -431,16 +433,14 @@ run step 11
 
 - 改 C4 model：
   - 給 software system 取 delimitation 的 system name，以及一段不指名 target skill 的 description。
-    c4 skill 以 skill 的目錄為 software system 命名，而每一個 view 都嵌入這個名稱，所以嵌入它們的 RSDC 會指名 target skill（MUST FOLLOW）。
+    每一個 view 都嵌入 software system 的名稱，所以 RSDC 嵌入帶有 target skill 名稱的 view，就會指名 target skill（MUST FOLLOW）。
     不要問使用者：system name 已在 Step 4 確認。
   - 也把 `workspace` 與每一個 view 的標題改成 system name，取代 target skill 的名稱。
     保留每一個 id 與每一個 view key：每一個 view 的版面與 c4 skill 的下一次 run 都靠它們找到元素。
   - 使用者改的每一個名稱，只改那個元素的名稱：保留它的 id、description 與 `source`。
-    c4 skill 更新 model 時保留每個元素的名稱，所以下一次執行也保留這個名稱。
+    c4 skill 更新 model 時保留什麼，照它的 `c4-modeling-rules.md` 的「Updating a Workspace File」。
   - 使用者確認的每一個 component，移除它與提到它的每一條關係。
-  - 然後在 C4 Dir 裡驗證 C4 model、移除 view files 裡的每一個 `.mmd` 檔，並照 c4 skill 的方式重新 export 各個 view：
-    - 範例：`structurizr validate -workspace workspace.dsl`
-    - 範例：`structurizr export -workspace workspace.dsl -format mermaid -output views`
+  - 然後在 C4 Dir 裡用 **structurizr** 驗證 C4 model，並照 c4 skill 的 Step 5「Export the views」重新 export 各個 view。
   - 驗證失敗時，把 C4 model 改回 Step 5 留下的樣子，顯示錯誤，並**就在這裡停止 skill**。
   - software system 已經是 system name，而且使用者沒有改任何名稱、也沒有移除任何 component 時，不寫任何東西進 C4 Dir。
 
@@ -603,6 +603,7 @@ run step 11
 
 - 下列規則適用於每一處編輯：
   - 只引用 RSDC 第 1、2 章的內容，以編號加上標題引用——`§2.7 *Derivation Rules*`；子節則以它自己的標題引用——`§2.7 *The Verdict*`。
+    每個引用都寫在正文裡，不要放進 inline code：**Dependency Checker** 把 inline code 裡的引用當成範例，不為它記錄任何東西。
   - 保持 target skill 的行為不變：同樣的 step、命令、輸出與順序。
     在此發現的 Skill Source 與程式之間的矛盾，在因它而改動任何東西之前，先讓使用者看到。
   - 保留 Skill Source 自己的慣例：它 glossary 的形式、它的路徑寫法、它共用各節的措辭。
@@ -656,8 +657,9 @@ run step 11
 
 - 執行 **Gate**：`{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --compare <Working Dir>/step_0.yaml`。
   它以 `2` 結束時，把每一行 `[FAIL]` 寫進 MD report 的 **Run** 一節，並顯示給使用者。
+  它以 `1` 結束時，`step_0.yaml` 讀不到或沒有 fingerprints：把它印出的那一行寫進 MD report 的 **Run** 一節，並顯示給使用者。
 
-- **完整執行**讀取 Working Dir 中的每一份 `step_{N}.yaml`，並整份寫出 MD report。
+- **完整執行**讀取 Working Dir 中的每一份 step file，並整份寫出 MD report。
 
 - **`run step N`** 讀取這次叫用所執行之 step 的 step file——Step 0、1、2 與 N——以及那次執行的 MD report。
   它只更新那些 step 的節與 **Twins** 一節，其他每一節以及表頭的 Created 與 Prompt 都保持原樣。
@@ -670,7 +672,7 @@ run step 11
   - **Template and Standard**（`step_2.yaml`）：三個版本與每個檔案的指紋（記下的與現在的），以及它們是否一致。
   - **Step Inventory**（`step_3.yaml`）：一張欄位為 **Step**、**Title** 與 **Programs** 的表格，並標明每支程式是否位於 target skill 的目錄內。
   - **Delimitation**（`step_4.yaml`）：確認後的 Delimitation table，其後列出各處不一致。
-  - **C4 Model**（`step_5.yaml`）：C4 model 的路徑、c4 skill 那次執行的 Run Number、deployment 從哪裡來、各個 view，以及 Structurizr local 的 URL 與 PID，連同會停掉它的 `kill <pid>`，Windows 上則是 `Stop-Process -Id <pid>`。
+  - **C4 Model**（`step_5.yaml`）：C4 model 的路徑、c4 skill 那次執行的 Run Number、deployment 從哪裡來、各個 view，以及 Structurizr local 的 URL 與 PID，連同會停掉它的 `kill <pid>`。
   - **Context Names**（`step_6.yaml`）：定下的 Names table、給 software system 的名稱、移除的 components，以及各個 view 有沒有重新 export。
   - **RSDC**（`step_7.yaml`）：它的路徑與行數、它是新寫的、改寫的，還是保留原樣，以及嵌入的 view。
   - **Review**（`step_8.yaml`）：每一類各一份編號清單列出發現，每一項標明是否已套用，以及新的行數。

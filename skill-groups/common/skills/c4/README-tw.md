@@ -257,6 +257,7 @@ c4/SKILL.md
  │     └─⇄ c4/scripts/test_gate.py: the cases that examine the script
  ├─⇄ c4/scripts/open_viewer.py
  │     what Step 6 says the script does, its arguments, its port range and the keys of viewer.json
+ │     └─⇄ c4/scripts/test_open_viewer.py: the cases that examine the script
  ├─ the model file, model.yaml in the Working Dir of a run: its keys are in DEDICATED TERMINOLOGY,
  │     and Steps 1 to 4 use them, so a key renamed changes those steps
  ├─▶ common/rules/skill-writing.md: how the steps are written

@@ -1,4 +1,4 @@
-# clean-checkpoints - 清理 checkpoints\ 的舊項目
+# checkpoints-cleanup - 清理 checkpoints\ 的舊項目
 
 **Status**：使用中——`checkpoints\` 超過門檻時，用 skill `clean-checkpoints` 列出舊的項目，使用者確認後送到資源回收筒。
 **Started**：2026-11-12，run-data-rules.md 說 `checkpoints\` 的項目都可以手動移除，但沒有固定的做法，一個 Forge 的 `checkpoints\` 半年累積到約 18 GB；由 [[Task 103]] 建立。
@@ -25,8 +25,8 @@
    - Step 1 列出每個項目與理由；沒超過門檻就停。
    - Step 2 給使用者看可以清的項目，問要全部、部分或都不要；使用者沒說要的一律不動。
    - Step 3 只把使用者確認、而且當下仍可以清的項目送到資源回收筒；不直接刪除。
-3. 在執行的 agency 自己的摘要表，`## 執行紀錄` 的 `### clean-checkpoints` 下寫：清理前的大小、門檻、送到資源回收筒的項目數與大小、略過或失敗的項目，以及 skill 的 run record；摘要表的「上次執行」改成當天。
-4. `checkpoints\` 與 `temp\` 都不在 git，所以只 commit 執行的 agency 自己的摘要表，前綴是 `chore clean-checkpoints: `；再跑 `check_chores.py`。
+3. 在執行的 agency 自己的摘要表，`## 執行紀錄` 的 `### checkpoints-cleanup` 下寫：清理前的大小、門檻、送到資源回收筒的項目數與大小、略過或失敗的項目，以及 skill 的 run record；摘要表的「上次執行」改成當天。
+4. `checkpoints\` 與 `temp\` 都不在 git，所以只 commit 執行的 agency 自己的摘要表，前綴是 `chore checkpoints-cleanup: `；再跑 `check_chores.py`。
 
 ## 4. 驗證
 
@@ -37,4 +37,5 @@
 ## 5. 與其他 task、chore 的關係
 
 - [[Task 103]]：建立本 chore 與 skill `clean-checkpoints`。
+- [[Task 204]]：本 chore 原本也叫 `clean-checkpoints`，與 skill 同名；禁止同名之後改成 `checkpoints-cleanup`。
 - [[Task 100]]：定了 Checkpoint Dir 與 Temp Dir 的規則，寫成 run-data-rules.md。

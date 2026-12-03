@@ -1,7 +1,7 @@
 # Task 201 - 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding
 
 **Status**：
-- 尚未開始——表 1 列了 10 個 finding，還沒有收集資料。
+- 完成——表 1 的 10 個 finding 都照 check-skill 的建議改好；check-skill run 261202.2 的 6 個 check 都是 ✅，沒有 finding。
 
 **Goal**：
 - 表 1 的每一個 finding 都決定改不改，要改的就改。
@@ -49,7 +49,15 @@
 
 ## 2. 結論
 
-—
+- 做了什麼
+  - SKILL pair：Step 6 改成指向 c4 的規則；本 skill 只在 macOS 與 Linux 執行，Step 0 在 Windows 停下；Step 12 交代 Gate 以 1 結束；CONFIGURATION 刪掉兩行，structurizr 移進 DEDICATED TERMINOLOGY；description 改成 Requirements and Specification；Step 12 用 step file。
+  - README pair：Dataflow 加 6 條箭頭、3 條改藍色，圖例與 Files Each Step Uses 跟著改；讀了 4 筆 CHANGED 的改動，都不必改本 skill，重記後 15 筆都 UNCHANGED。
+  - CHANGES.md 一則，告訴 Forge 不要在 Windows 上跑本 skill。
+- 怎麼驗證
+  - `run_skill_checks.py gen-rsdc-skill` 沒有 FAIL，只剩 lint 原有的 8 個 rule 9 WARN，都只說流程。
+  - check-skill run 261202.2 跑 check 1 到 6，都是 ✅，0 個 issue、0 個 recommendation；Skills Dashboard 的 gen-rsdc-skill 從 ❌ 4 · 10 變成 ✅ 0 · 0。
+- 沒做的
+  - check-skill 的兩個 checker defect 照舊：`test_gate.py` 被列成沒被提到的 script，`assets/` 的 template 與 `gate.md` 的 kind 不對；它們是 check-skill 的問題，不在本 task。
 
 ## 3. 規劃
 
@@ -57,29 +65,57 @@
 
 ### 要收集的資料
 
-- ⬜ 表 1 每一項在現在的檔裡是否仍成立，以及可以怎麼改。
+- ✅ 表 1 每一項在現在的檔裡是否仍成立，以及可以怎麼改。
 
 ### 收集的資料
 
-—
+- 表 1 的 10 項在 2026-12-02 的檔裡都還成立，行號見表 2；check-skill run 261201.2 的 `entries.json` 給了每一項的問題與改法。
+- #6 從 5 筆 CHANGED 變成 4 筆：`depends_on.py` 已重記，還有 md-style.md、skill-writing.md、run-data-rules.md 與 c4/SKILL.md。
+- c4/SKILL.md L65：c4 只在 macOS 與 Linux 跑，它的 Gate 在 Windows 停下。
+- Step 0 的 `.venv` 那一行是 SKILL-tmp.md 的共用句子，給兩個平台的路徑。
+
+**表 2：表 1 每一項在 2026-12-02 的位置，與 check-skill 的編號**
+
+| # | check-skill | 現在的位置 |
+| --- | --- | --- |
+| 1 | 4.1 | `SKILL.md` L441、L446、L448–L450 |
+| 2 | 5.1 | `SKILL.md` L192、L681 |
+| 3 | 6.1 | `README.md` 的 mermaid、L198、Files Each Step Uses 的 Step 9 |
+| 4 | 6.2 | `README.md` L189 的 linkStyle |
+| 5 | 1.2 | `SKILL.md` L665–L666 |
+| 6 | 1.3 | `README.md` L4、L5、L7、L11 |
+| 7 | 1.4 | `SKILL.md` L90、L93 |
+| 8 | 4.3 | `SKILL.md` L92 |
+| 9 | 3.1 | `SKILL.md` L9 |
+| 10 | 4.2 | `SKILL.md` L668 |
 
 ### 要問使用者的問題
 
-- ⬜ 表 1 每一項改不改、怎麼改。
-- ⬜ 要怎麼分 step 與 commit。
+- ✅ 表 1 每一項改不改、怎麼改。
+- ✅ 要怎麼分 step 與 commit。
 
 ### 使用者的回答
 
-—
+- #1：只指向 c4 的規則：保留什麼指向 `c4-modeling-rules.md` 的「Updating a Workspace File」，export 照 c4 skill 的 export step，不抄指令，只留原因「每個 view 都嵌入 software system 的名稱」。
+- #2：MUST FOLLOW 加一條，本 skill 只在 macOS 與 Linux 跑，Step 0 在 Windows 停下；拿掉 Step 12 的 `Stop-Process`；description 不改，`.venv` 那一行照留。
+- #3、#4：照 check-skill 的建議全改：加 6 條箭頭、3 條改藍色、重編 linkStyle，圖例加一句，Files Each Step Uses 的 Step 9 加 reads the STE rules。
+- #5、#7、#8、#9、#10：都照 check-skill 的建議改。
+- #6：讀每個檔記錄之後的改動，需要時改 SKILL 與 README，再重記。
+- 驗證：`run_skill_checks.py` 加完整的 `/check-skill gen-rsdc-skill`。
+- 每個 Step 一個 commit；CHANGES.md 一則。
 
 ## 4. 要做的
 
-- ⬜ Step 1 - 收集資料、問完問題之後再寫清楚。
+- ✅ Step 1 - 收集資料、問完問題。
+- ✅ Step 2 - SKILL pair：#1、#2、#5、#7、#8、#9、#10；SKILL-tw.md 用 chinese skill 改；CHANGES.md 一則。
+- ✅ Step 3 - README pair：#3、#4、#6；README-tw.md 用 chinese skill 改。
+- ✅ Step 4 - 驗證：`run_skill_checks.py gen-rsdc-skill` 與 `/check-skill gen-rsdc-skill`。
 
 ## 5. 驗證
 
 - 表 1 每一項都有決定，要改的都已改。
 - `/check-skill gen-rsdc-skill` 沒有表 1 改過的 finding；`check_tasks.py` 通過。
+- 結果：通過；check-skill run 261202.2 的 6 個 check 都是 ✅，表 1 的 10 項與上次其他 4 項都不再出現。
 
 ## 6. 知識
 
@@ -99,9 +135,41 @@
 
 ### 2026-12-01
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 開 task
+- 開 task
+  - [[Task 175]] Step 8 的試跑與 check-skill 找到表 1 的問題，使用者決定另開本 task。
 
-- [[Task 175]] Step 8 的試跑與 check-skill 找到表 1 的問題，使用者決定另開本 task。
+#### 當天成果
 
+- 狀態：尚未開始——表 1 列了 10 個 finding，還沒有收集資料。
+
+### 2026-12-02
+
+#### 當天摘要
+
+- Step 1：收集資料與問問題
+  - 10 項都還成立，位置見表 2；#6 剩 4 筆 CHANGED。
+  - 問了兩輪 8 題，使用者都選了 check-skill 的建議，見「使用者的回答」。
+- Step 2：SKILL pair
+  - #1、#2、#5、#7、#8、#9、#10 改好；`SKILL-tw.md` 用 chinese run 261202.16，parity 與 verify 0 個 failure。
+  - CHANGES.md 一則。
+- Step 3：README pair
+  - #3、#4 改好 Dataflow；#6 的 4 個檔讀過，都不必改本 skill，見表 3，重記後都 UNCHANGED。
+  - `README-tw.md` 用 chinese run 261202.17，parity 與 verify 0 個 failure。
+- Step 4：驗證
+  - `run_skill_checks.py` 沒有 FAIL；check-skill run 261202.2 的 6 個 check 都是 ✅，Skills Dashboard 跟著更新。
+
+#### 當天成果
+
+- 狀態：完成——表 1 的 10 個 finding 都照 check-skill 的建議改好；check-skill run 261202.2 的 6 個 check 都是 ✅，沒有 finding。
+- commit 是 fc956323、d4cc664d、2deec560 與本次結案，都只在本地的 m1。
+
+**表 3：#6 的 4 個檔記錄之後的改動**
+
+| 檔 | 改了什麼 | 本 skill 要不要改 |
+| --- | --- | --- |
+| `md-style.md` | `check_md_style.py` 加 `--skip` | 不必 |
+| `skill-writing.md` | 句子改寫並指向 lint 的規則 8、9；加「Python script 寫檔用 LF」 | 不必：`gate.py` 不寫檔 |
+| `run-data-rules.md` | 加三句，指向 lint 的規則 5、6、7 | 不必 |
+| `c4/SKILL.md` | TERMINOLOGY 與 CONFIGURATION 變短，step saver 一行，範例路徑改成 AppDock | 不必：Step 5 的輸出、export 與平台都沒變 |

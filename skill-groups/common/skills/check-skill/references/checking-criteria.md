@@ -256,6 +256,7 @@ A path baked into a script breaks exactly as one baked into a step does, and not
    In `# MUST FOLLOW`, that sentence is the Obey line of SKILL-tmp.md, which criterion 1.4 asks for.
 5. **Unused term** — is a term defined but never used outside the glossary?
    Read `unused_terms`, and for every other term confirm that at least one of its uses means the defined thing; a term whose every use names something else is unused too.
+   `unused_terms` also names a term that `# CONFIGURATION` defines and that no other line outside the glossary uses.
    Either the prose should use it, or the term should go.
 6. **Heading consistency** — do table column headers and section names use the terms they refer to?
    Read every table header and every heading of the whole `SKILL.md`: a header that names the thing without the term is in no fact.
@@ -266,6 +267,15 @@ A path baked into a script breaks exactly as one baked into a step does, and not
    The line that introduces a bold name with what it holds defines it, as SKILL-tmp.md introduces `**{STEP_2_TABLE} table** with columns` and a step introduces each input it parses.
    A name for something the run handles — data a step reads, writes or passes on, a directory, a record — is an issue when a step uses it, and a recommendation when only a definition or `# MUST FOLLOW` does: [skill-writing.md](skill-groups/common/rules/skill-writing.md) gives each noun the steps need one definition in the glossary, and a run that meets an undefined one guesses what it is.
    A name for nothing the run handles is not a finding: a proper name, such as Simplified Technical English, a heading of another document, or a feature the skill says it lacks, as in "This skill has no `run step N` selector".
+8. **Same name in two skills** — does a name that this skill defines contradict a different skill that defines it too, or name a different kind of thing there?
+   Read `cross_skill_terms`: each name of the glossary or of `# CONFIGURATION` that a different skill of a `skillGroups` root defines too, case aside, with its definition there and `same_words`.
+   The scan leaves out a name that SKILL-tmp.md defines, which criterion 1.17 judges, and a line of `# CONFIGURATION` that gives only a path or a link.
+   A pair with the same words is not a finding.
+   Neither is a name for each skill's own thing of one kind, as **Gate** for the `gate.py` of each skill, or **line reference** for the way the entries file of each skill gives a line: the two definitions differ only in whose thing it is, and a reader of one skill does not take it for the other.
+   Neither are two definitions of one thing in other words that agree, as **structurizr** in c4 and in gen-rsdc-skill.
+   Two definitions of one thing that contradict each other, as **app name** in gen-rsdc-app, which takes it from the prompt, and in imp-app, which takes it from the app dir, where both name the design pair with it, and one name for things of different kinds, as **item** in clean-checkpoints and in reduce-md, are a recommendation: each skill runs the same, but the two skills do not agree on the thing, or a reader of both takes one thing for two.
+   The fix renames the name in one of the skills, or, when the two mean one thing, makes the two definitions agree.
+   The entry cites the line of the checked skill, and names the line of the other skill in its text, as `c4/SKILL.md:49`: a line reference names only a file of the skill directory.
 
 ## 5. Cross-platform compatibility
 

@@ -142,7 +142,6 @@ python {skillGroups.common}/scripts/check_tasks.py --summary {taskSummary!q} --t
 The work that you must do again each time that a condition occurs is in `chores/`.
 When you must find or do a chore, read its summary table `{choreSummary}` first.
 To find the file of a chore, run `locate.py <name>`, as the section "Skills" tells.
-A request that gives the name of a skill is not a chore.
 After you add, change or do a chore, follow [chore-rules.md]({skillGroups.common}/rules/chore-rules.md), and run its check from the root:
 
 ```bash

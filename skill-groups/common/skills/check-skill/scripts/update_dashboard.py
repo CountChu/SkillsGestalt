@@ -55,16 +55,17 @@ DOT = "\u00b7"
 
 TITLE = "# Skills"
 NO_GROUP = "(no group)"
-LEGEND = (
+# One sentence on each line, as md-style.md asks, so that the hook passes the file as the script writes it.
+LEGEND = "\n".join((
     "One section per skill group, one row per skill `check-skill` has checked in it, and one cell per "
-    f"check holding that check's newest result as `<verdict> <issues> {DOT} <recommendations>`. A cell "
-    "older than its row's **Checked** "
-    "date carries its own date, and a check narrowed to some criteria names them. "
+    f"check holding that check's newest result as `<verdict> <issues> {DOT} <recommendations>`.",
+    "A cell older than its row's **Checked** date carries its own date, and a check narrowed to some "
+    "criteria names them.",
     f"{CLEAN} no finding {DOT} {RECS} recommendations only {DOT} {ISSUES} issues {DOT} "
-    f"{NA} not applicable {DOT} {NEVER} never applied. **Needs check** {MARK} means the skill was "
-    "edited after its cells were written, so they describe it as it was then; a run that re-applies "
-    "every check in full clears it."
-)
+    f"{NA} not applicable {DOT} {NEVER} never applied.",
+    f"**Needs check** {MARK} means the skill was edited after its cells were written, so they describe "
+    "it as it was then; a run that re-applies every check in full clears it.",
+))
 NOTE = (
     "Written by `update_dashboard.py` on every `/check-skill` run, and merged into rather than "
     "rewritten - change the skill, not this file."

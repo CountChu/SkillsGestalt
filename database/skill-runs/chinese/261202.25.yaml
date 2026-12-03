@@ -1,0 +1,8 @@
+skill: chinese
+run: '261202.25'
+prompts:
+- prompt: /chinese skill-groups/common/skills/check-skill/README.md
+  model: claude-opus-5-5
+  begin: '2026-12-02 17:36:46'
+result: completed
+end: '2026-12-02 17:37:21'
