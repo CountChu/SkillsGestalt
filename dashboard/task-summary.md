@@ -58,6 +58,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 213]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
 | [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
 | [[Task 210]] | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
 | [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
@@ -100,6 +101,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 213]] | 2026-12-07 | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
 | [[Task 212]] | 2026-12-03 | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
 | [[Task 211]] | 2026-12-03 | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ⬜ | — |
 | [[Task 210]] | 2026-12-03 | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
