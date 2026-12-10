@@ -12,7 +12,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-10 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-03 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-09 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -39,6 +39,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-10
 
+- 在 `countdell` 做：使用者要發佈，先做本 chore，拿進 `m1` 發佈的 `9c79b03`（SkillsGestalt 2026-12-10），變動 214 個檔；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
+  經使用者同意，舊的 `countdell` 存成 tag `archive/countdell-261210-pull`；本機 `main` 從 `c5ca056` 移到 `9c79b03`；`countdell` 的 2 個 commit rebase 上去，以 `--autostash` 留著 Obsidian 改的 `.obsidian/` 設定檔。
+  新快照把這台的 Task 213 改名為 [[Task 226]]，因為 `m1` 已有 Task 213。
+- 衝突：`dashboard/chore-summary.md` 兩處，兩邊都留。
+  pull-gestalt 與 publish-gestalt 的列各取較新的「上次執行」：2026-12-10 與 2026-12-09。
+  publish-gestalt 的 2026-12-09（`countdell` 發佈 `c5ca056`）與 2026-12-03（`m1` 發佈 `267e797`）兩段都留；2026-12-09 那段的 `[[Task 213]]` 改成 `[[Task 226]]`。
+  `git diff main countdell` 只有摘要表：這個 clone 的 `external/` 本來就沒有進 git。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 - 在 `m1` 做：使用者要發佈，先做本 chore，拿進 `countdell` 發佈的 `c5ca056`（SkillsGestalt 2026-12-09），變動 3 個檔；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
   舊的 `m1` 存成 tag `archive/m1-261210-pull`；本機 `main` 從 `267e797` 移到 `c5ca056`；`m1` 的 110 個 commit rebase 上去。
 - 衝突：兩邊各開了一個 Task 213，`countdell` 的是「publish 的掃描加 secrets」，`m1` 的是「修正 imp-app 在 check-skill run 261203.1 與 Task 162.1 實跑的 finding」，已有 commit 用這個編號。
@@ -201,6 +209,15 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-09
+
+- 在 `countdell` 做：先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`；`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
+  以 `countdell` 的 `31b477f` 做出快照 `c5ca056`，接在 `267e797` 之後，推到 `main`；變動 3 個檔，是 [[Task 226]]（這台當時的編號是 Task 213）的建立，以及 2026-12-01 發佈與 2026-12-03 pull 的執行紀錄。
+  前兩次 `publish` 的 push 被 GitHub 拒絕：這台的 `credential.helper` 是 `store`，存的 token 已失效；程式都把 `main` 移回 `267e797`，`countdell` 不動。
+  使用者清掉舊的 token，把 `credential.helper` 改成 `manager`，以 `git credential-manager github login` 登入 `CountChu`，第三次推上去。
+  `countdell` 從 `c5ca056` 重新開始（`2e96db7`），舊的歷史在 `archive/countdell-261209`。
+  這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `c5ca056`，只比 `267e797` 多 1 個 commit，作者是 `CountChu`，訊息沒有 `Co-Authored-By`；`origin/main` 的 tree 沒有排除的路徑。
 
 #### 2026-12-03
 
