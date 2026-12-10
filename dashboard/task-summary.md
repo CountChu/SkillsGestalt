@@ -12,6 +12,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
 
 ## 2. 尚未完成的
 
@@ -19,11 +20,13 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 211]] | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ⬜ | — |
-| [[Task 207]] | 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | ⬜ | — |
-| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
+| [[Task 223]] | 修正 Task 207 試跑找到的 3 個 checker 缺陷 | ⬜ | — |
+| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
 | [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
-| [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
+| [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅、[[Task 217]] ✅ |
+| [[Task 216]] | 修正 check-skill run 261203.4 到 261203.6 找到的 3 個 checker 誤判與 2 個 criterion 空白 | ✅ | — |
+| [[Task 214]] | 修正 check-skill 的 checker 缺陷、save_step.py 的 run 檢查，與 imp-app、c4 實跑找到的問題 | ✅ | — |
+| [[Task 211]] | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ✅ | — |
 | [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 
 **表 2.2：相依記錄與定期巡檢的 chore**
@@ -42,6 +45,12 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 222]] | 修正 imp-dodo-ctl 在 check-skill run 261205.1 與 261205.2 的 RSDC finding | ⬜ | — |
+| [[Task 225]] | imp-dodo-ctl：前置過時就擋下，沿 requires 往上查 | ✅ | — |
+| [[Task 219]] | imp-dodo-ctl：前置 task 與執行紀錄，前置沒完成就擋下 Run | ✅ | [[Task 218]] ✅ |
+| [[Task 218]] | imp-dodo-ctl：通用的 dodo 控制頁 skill（從 InvestForge 的 imp-inv-ctl 搬來） | ✅ | — |
+| [[Task 215]] | AppDock 首頁有兩種模式：dock 表格與展開所有 dock 的 app | ✅ | — |
+| [[Task 213]] | 修正 imp-app 在 check-skill run 261203.1 與 Task 162.1 實跑的 finding | ✅ | — |
 | [[Task 209]] | 修 reduce-md 三個缺陷並放回它誤刪的規則 | ✅ | — |
 | [[Task 206]] | 修正 gen-rsdc-app 在 check-skill run 261202.1 的 finding | ✅ | — |
 | [[Task 202]] | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ✅ | [[Task 175]] ✅ |
@@ -52,13 +61,13 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
 | [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | ✅ | — |
 | [[Task 162]] | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
-| └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ⬜ | [[Task 162]] ✅ |
+| └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ✅ | [[Task 162]] ✅ |
 
 **表 2.4：task 與發佈的 script**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 213]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
+| [[Task 226]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
 | [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
 | [[Task 210]] | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
 | [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
@@ -84,6 +93,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 72]] | 建 Agentic Panel | ⬜ | — |
+| [[Task 220]] | 建立 explain-findings skill：把找到的問題白話解釋，附上有格式的原文，產生 HTML | ✅ | — |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | ✅ | — |
 
 **表 2.7：縮短 AGENTS**
@@ -101,13 +111,26 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| [[Task 213]] | 2026-12-07 | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
+| [[Task 226]] | 2026-12-07 | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
+| [[Task 225]] | 2026-12-06 | imp-dodo-ctl：前置過時就擋下，沿 requires 往上查 | ✅ | — |
+| [[Task 224]] | 2026-12-06 | AppDock 的 app 按鈕在新分頁開，同一個 app 重用同一個分頁 | ✅ | — |
+| [[Task 223]] | 2026-12-06 | 修正 Task 207 試跑找到的 3 個 checker 缺陷 | ⬜ | — |
+| [[Task 222]] | 2026-12-05 | 修正 imp-dodo-ctl 在 check-skill run 261205.1 與 261205.2 的 RSDC finding | ⬜ | — |
+| [[Task 221]] | 2026-12-04 | 修正 SKILL-tmp.md 與 README-tmp.md 的 2 個缺口：run record 的圖例與接續 run 的 run step N | ✅ | — |
+| [[Task 220]] | 2026-12-04 | 建立 explain-findings skill：把找到的問題白話解釋，附上有格式的原文，產生 HTML | ✅ | — |
+| [[Task 219]] | 2026-12-04 | imp-dodo-ctl：前置 task 與執行紀錄，前置沒完成就擋下 Run | ✅ | [[Task 218]] ✅ |
+| [[Task 218]] | 2026-12-04 | imp-dodo-ctl：通用的 dodo 控制頁 skill（從 InvestForge 的 imp-inv-ctl 搬來） | ✅ | — |
+| [[Task 217]] | 2026-12-04 | CONFIGURATION 的名字改用檔名：評估後修改 | ✅ | — |
+| [[Task 216]] | 2026-12-03 | 修正 check-skill run 261203.4 到 261203.6 找到的 3 個 checker 誤判與 2 個 criterion 空白 | ✅ | — |
+| [[Task 215]] | 2026-12-03 | AppDock 首頁有兩種模式：dock 表格與展開所有 dock 的 app | ✅ | — |
+| [[Task 214]] | 2026-12-03 | 修正 check-skill 的 checker 缺陷、save_step.py 的 run 檢查，與 imp-app、c4 實跑找到的問題 | ✅ | — |
+| [[Task 213]] | 2026-12-03 | 修正 imp-app 在 check-skill run 261203.1 與 Task 162.1 實跑的 finding | ✅ | — |
 | [[Task 212]] | 2026-12-03 | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
-| [[Task 211]] | 2026-12-03 | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ⬜ | — |
+| [[Task 211]] | 2026-12-03 | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ✅ | — |
 | [[Task 210]] | 2026-12-03 | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
 | [[Task 209]] | 2026-12-02 | 修 reduce-md 三個缺陷並放回它誤刪的規則 | ✅ | — |
 | [[Task 208]] | 2026-12-02 | check_ste.py 不分詞性：只核可為形容詞的字當名詞用也 PASS | ⬜ | — |
-| [[Task 207]] | 2026-12-02 | 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | ⬜ | — |
+| [[Task 207]] | 2026-12-02 | 修正 check-skill run 261202.3 與 Task 206 找到的 6 個 checker 缺陷 | ✅ | — |
 | [[Task 206]] | 2026-12-02 | 修正 gen-rsdc-app 在 check-skill run 261202.1 的 finding | ✅ | — |
 | [[Task 205]] | 2026-12-02 | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
 | [[Task 204]] | 2026-12-01 | 禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir | ✅ | — |
@@ -130,7 +153,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
 | [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
 | [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |
-| [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ⬜ | — |
+| [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
 | [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
 | [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | ✅ | — |
 | [[Task 181]] | 2026-11-29 | 用 script 找 skill 與 chore 的位置 | ✅ | — |
@@ -156,7 +179,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 164]] | 2026-11-21 | 用 setup_forge.py 建立 Forge | ✅ | — |
 | [[Task 163]] | 2026-11-21 | 把 gen-imp-app 移到 archived | ✅ | — |
 | [[Task 162]] | 2026-11-21 | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
-| └─ [[Task 162.1]] | 2026-11-29 | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ⬜ | [[Task 162]] ✅ |
+| └─ [[Task 162.1]] | 2026-11-29 | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ✅ | [[Task 162]] ✅ |
 | [[Task 161]] | 2026-11-20 | 評估把 RSDC 的兩份 template 與填好的 RSDC 改成 STE | ✅ | — |
 | ├─ [[Task 161.1]] | 2026-11-21 | check_ste.py 認得 RSDC 的 Terminology | ✅ | — |
 | ├─ [[Task 161.2]] | 2026-11-21 | RSDC-Standard 加上「RSDC 用 STE 寫」，check-rsdc 檢查它 | ✅ | [[Task 161.1]] ✅ |
@@ -205,7 +228,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 143]] | 2026-11-18 | 決定 skill README 的 Dataflow 怎麼寫，並檢查 README-tmp | ✅ | [[Task 132]] ✅ |
 | [[Task 142]] | 2026-11-18 | task-summary 分成進行中、尚未開始與所有 task 三張表 | ✅ | — |
 | [[Task 141]] | 2026-11-18 | 決定 mermaid-view mod 的去留與 source 的位置 | ✅ | — |
-| [[Task 140]] | 2026-11-18 | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅ |
+| [[Task 140]] | 2026-11-18 | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅、[[Task 217]] ✅ |
 | [[Task 139]] | 2026-11-18 | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 | [[Task 138]] | 2026-11-18 | 修正 check-skill run 261118.1 找到的 2 個 checker 缺陷 | ✅ | — |
 | [[Task 137]] | 2026-11-17 | check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | ✅ | [[Task 132.2]] ✅ |

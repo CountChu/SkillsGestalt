@@ -14,7 +14,6 @@ description: {SKILL_DESCRIPTION}
 
 # TERMINOLOGY
 
-- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
 - **Temp Dir** — 位於 workspace 根目錄 `temp\` 的 Working Dir。
@@ -31,23 +30,21 @@ description: {SKILL_DESCRIPTION}
 
 # CONFIGURATION
 
-- **{TOOL_1}** — `{TOOL_1_PATH}`。
+- **{TOOL_1_FILE}** — `{TOOL_1_PATH}`。
 
 - **Working Dir** — Temp Dir，`temp\{SKILL_NAME}\{yymmdd}.{N}\`。
 - **Working Dir** — Checkpoint Dir，`checkpoints\{SKILL_NAME}\{yymmdd}.{N}\`。
 
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **Handoff file** — `handoff\{SKILL_NAME}\{yymmdd}.{N}.md`。
 - **MD report** — `{reportDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`。
 
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  `run step 0` 會開始一次新的執行。
-  其他每一個 `run step N`，都接續本 skill 的上一次執行。
+- **本 skill 沒有 `run step N` 選擇子——每一次執行都做完所有的 step。**
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
-- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **一次執行的資料檔是 Working Dir 中的 `{STEP_1_OUTPUT}`。**
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
@@ -55,7 +52,7 @@ description: {SKILL_DESCRIPTION}
   後續做出決定的 step，把決定寫進它自己的 step 檔。
   即使後續 step 的決定取代了那份檔案中的資料，這條規則也同樣適用。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
-  例如，一次 parser 修正或一次 `run step 1`，都會把整份檔案重寫一次。
+  例如，一次 parser 修正會把整份檔案重寫一次。
   這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
 - **在 skill 停止之前，顯示 MD report 與 run record 的路徑。**
   只顯示這兩個路徑，不要顯示它們的內容。
@@ -67,7 +64,7 @@ description: {SKILL_DESCRIPTION}
     以正斜線作為其中的分隔符號。
     例如：`[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`。
   - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
-    MD report 檔還不存在時，例如在 `run step 0` 之後，只顯示 run record 的路徑。
+    MD report 檔還不存在時，例如這次執行停在 Step 0 時，只顯示 run record 的路徑。
     若這次執行在寫出 run record 之前就停下，不顯示任何路徑，並告訴使用者它停在哪裡。
 
 # Prompt Examples
@@ -80,13 +77,6 @@ description: {SKILL_DESCRIPTION}
 ```
 
 ## Prompt 2
-
-```
-/{SKILL_NAME}
-run step 0
-```
-
-## Prompt 3
 
 ```
 {NATURAL_LANGUAGE_PROMPT}
@@ -121,11 +111,11 @@ run step 0
 
 - 如果缺少必要的輸入，請使用者提供。
 
-- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+- 以 **save_step.py** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 保存 `step_0.yaml`，內容為解析出的輸入、canonical skill invocation、Run Number，以及來自 `config.yaml` 的值。
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 1 - {STEP_1_TITLE}
@@ -143,7 +133,7 @@ run step 0
     - **{ROW_1}**
     - **{ROW_2}**：{ROW_2_RENDER_RULE}
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -175,4 +165,4 @@ run step 0
     - **{COLUMN_2}**：{COLUMN_2_RENDER_RULE}
   - **Notes**：{STEP_2_NOTES}
 
-- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。
+- 以 **save_step.py** 更新 run record，加上 `--last`，因為它是最後一個 step。

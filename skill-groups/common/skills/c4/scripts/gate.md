@@ -25,7 +25,7 @@ A FAIL makes the exit status 2, and the run stops.
 ## 1. The Skill Runs on macOS and Linux Only
 
 - **Rule**: The platform of the computer is macOS or Linux.
-- **Cause**: The **Viewer Opener** finds a running server with the process tools, and starts the server in a session of its own.
+- **Cause**: **open_viewer.py** finds a running server with the process tools, and starts the server in a session of its own.
   Windows does not have this session.
 - **Exceptions**: None.
 - **Result**: FAIL.

@@ -5,11 +5,11 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [locate.py](../../scripts/locate.py)  `2026-12-03`  `347b92e99c7c`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -28,9 +28,9 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | finds the name of the skill and the workflow in the conversation | config.yaml, the conversation | the run record |
-| Step 1 - Ask which output files the skill produces | asks the user which outputs the skill makes, and if it gets twins | the prompt | the answers |
-| Step 2 - Copy the SKILL template | copies the SKILL template into the new directory | SKILL-tmp.md | SKILL.md |
-| Step 3 - Build SKILL.md | fills the SKILL.md with the workflow | skill-writing.md, the conversation | SKILL.md |
+| Step 1 - Ask which output files the skill produces | asks the user which outputs the skill makes, if a run can continue from a step, and if it gets twins | the prompt | the answers |
+| Step 2 - Copy SKILL-tmp.md | copies SKILL-tmp.md into the new directory | SKILL-tmp.md | SKILL.md |
+| Step 3 - Build SKILL.md | fills the SKILL.md with the workflow | skill-writing.md, run-step-n.md, the conversation | SKILL.md |
 | Step 4 - Create the stubs | makes a stub for each script and reference that a step names | SKILL.md | the stubs |
 | Step 5 - Build README.md | fills the README.md from the template | README-tmp.md, skill-writing.md, DFD.md, SKILL.md | README.md |
 | Step 6 - Create the TW twins | has the chinese skill write the twins, on the user's yes | SKILL.md, README.md | SKILL-tw.md, README-tw.md |
@@ -54,10 +54,11 @@ flowchart TB
     ANSWERS>"Answers"]
     CONFIG[/"config.yaml"/]
     SKILLS[/"skills already written"/]
-    STMPL[/"SKILL template"/]
-    RTMPL[/"README template"/]
+    STMPL[/"SKILL-tmp.md"/]
+    RTMPL[/"README-tmp.md"/]
     DECL[/"rules and references the header quote declares"/]
     TYPES[/"data-types.md"/]
+    RSN[/"run-step-n.md"/]
     INPUTS>"Parsed inputs"]
     CHOICES>"Output choices"]
     SKILLMD[("SKILL.md")]
@@ -78,7 +79,7 @@ flowchart TB
     S0 --> INPUTS
     ANSWERS --> S1(["Step 1 - Ask which output files the skill produces"])
     S1 --> CHOICES
-    INPUTS --> S2(["Step 2 - Copy the SKILL template"])
+    INPUTS --> S2(["Step 2 - Copy SKILL-tmp.md"])
     STMPL --> S2
     S2 --> SKILLMD
     INPUTS --> S3(["Step 3 - Build SKILL.md"])
@@ -114,13 +115,14 @@ flowchart TB
     TYPES --> S5
     S7 <--> READMEMD
     S7 <--> TWINS
+    RSN --> S3
 
-    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35,47 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
 
-- A parallelogram is an external input: `config.yaml`, the skills already written under the `skillGroups` roots, the two templates, the rules and references the new skill's header quote declares, `skill-writing.md` and `DFD.md` among them, and `data-types.md`, which Step 5 reads for the type of each data item — none of which any step changes.
+- A parallelogram is an external input: `config.yaml`, the skills already written under the `skillGroups` roots, the two templates, the rules and references the new skill's header quote declares, `skill-writing.md` and `DFD.md` among them, `data-types.md`, which Step 5 reads for the type of each data item, and `run-step-n.md`, the parts that Step 3 adds when the new skill keeps a `run step N` selector — none of which any step changes.
   A flag is one-run data: the prompt, the conversation above it and the Answers, the inputs Step 0 parsed, and the output choices Step 1 asked for.
   A cylinder is a record: the new skill's `SKILL.md`, its script and reference stubs, its `README.md`, its TW twins, the keep-English list, and the git history.
   Each step also updates the run record, and the diagram does not show this record; the skill writes no step file.
@@ -130,8 +132,8 @@ How to read the diagram:
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
   The new skill's name, description and steps, and the answers that shape its sections, become the content of `SKILL.md` and `README.md`, so their arrows are blue.
-  So do the templates the two files are copied from, the declared files, whose fingerprints Step 5 records in the header quote, and the scripts and references `SKILL.md` names, which Step 4 turns into stubs.
-  Step 7 reads `config.yaml` and the skills already written only to find the new skill with the Locator, so its arrows from them are black.
+  So do the templates the two files are copied from, the parts of `run-step-n.md` that Step 3 copies into `SKILL.md`, the declared files, whose fingerprints Step 5 records in the header quote, and the scripts and references `SKILL.md` names, which Step 4 turns into stubs.
+  Step 7 reads `config.yaml` and the skills already written only to find the new skill with locate.py, so its arrows from them are black.
   Data that only steers how a step works, such as `config.yaml` in Step 0, the skills already written in Step 0, the path Step 2 copies to and Steps 4 and 6 write into or hand on, the workflow Step 1 checks a `none` answer against, the rules Step 3 writes by, the answer about the twins, or the line that Step 7 displays, stays black.
 - Five records are edited in turn.
   Step 2 writes `SKILL.md` whole and Step 3 fills it in, reading what it fills; the skill has no `run step N`, so Step 2 runs again only in a new run, which writes the skill afresh once the user has said to overwrite it.
@@ -144,8 +146,8 @@ How to read the diagram:
 - Step 0 - Warmup
   Settle the name, the description, the group and the steps of the new skill before any file is written — a skill written under a guessed name or group lands where nobody looks for it, or over a skill that already exists.
 - Step 1 - Ask which output files the skill produces
-  Settle up front the choices that shape both documents — an MD report, step files, the Working Dir and a pair of twins each decide sections of SKILL.md and README.md alike, and an answer asked for later would rewrite what was already written.
-- Step 2 - Copy the SKILL template
+  Settle up front the choices that shape both documents — an MD report, step files, the Working Dir, a `run step N` selector and a pair of twins each decide sections of SKILL.md and README.md alike, and an answer asked for later would rewrite what was already written.
+- Step 2 - Copy SKILL-tmp.md
   Start SKILL.md as an exact copy of the template, so that every section the template carries is there before any is filled — a SKILL.md written from memory drops the sections nobody remembered.
 - Step 3 - Build SKILL.md
   Write what a run of the new skill needs, and only that — the workflow is the part of SKILL.md that is a judgement about the skill rather than a copy of the template, and the reason the skill is being made.
@@ -160,8 +162,8 @@ How to read the diagram:
 
 ## Files Each Step Uses
 
-**Step 5 and Step 7 run a script each — the Dependency Checker, to record the header quote, and the Locator, to find the new skill as an agent does; Steps 0 to 4 and Step 6 run none of their own**, because inferring the steps of a skill, writing them and their Purposes, and drawing their Dataflow are judgements about the skill being made, copying a template is a single file copy, and Step 6 hands its work to the chinese skill, which runs its own scripts.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+**Step 5 and Step 7 run a script each — depends_on.py, to record the header quote, and locate.py, to find the new skill as an agent does; Steps 0 to 4 and Step 6 run none of their own**, because inferring the steps of a skill, writing them and their Purposes, and drawing their Dataflow are judgements about the skill being made, copying a template is a single file copy, and Step 6 hands its work to the chinese skill, which runs its own scripts.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -174,20 +176,22 @@ Step 0 - Warmup
           common/references/DFD.md
           common/references/data-types.md
           common/rules/skill-writing.md
+          gen-skill/references/run-step-n.md
           common/scripts/depends_on.py
           common/scripts/locate.py
   checks  whether a skill of the same name exists under any skillGroups root
   writes  database/skill-runs/gen-skill/{yymmdd}.{N}.yaml: the run record
 
 Step 1 - Ask which output files the skill produces
-  asks    the user: an MD report, step files, the Working Dir, and the TW twins
+  asks    the user: an MD report, step files, the Working Dir, a run step N selector, and the TW twins
 
-Step 2 - Copy the SKILL template
+Step 2 - Copy SKILL-tmp.md
   reads   common/templates/SKILL-tmp.md
   writes  <skill>/SKILL.md
 
 Step 3 - Build SKILL.md
   reads   common/rules/skill-writing.md
+  reads   gen-skill/references/run-step-n.md, when Step 1's answer to run step N was yes
   edits   <skill>/SKILL.md
 
 Step 4 - Create the stubs
@@ -235,6 +239,9 @@ gen-skill/SKILL.md
  │     Step 3 names the template's placeholders and the sections it edits or removes:
  │     a placeholder or a section added, renamed or removed there changes Step 3 with it
  │     a template in STE: MUST FOLLOW drops its STE header-quote lines and its header note from the copy
+ ├─⇄ gen-skill/references/run-step-n.md and run-step-n-tw.md
+ │     Step 3 puts its parts in place of parts of SKILL-tmp.md:
+ │     a change to the run step N item of MUST FOLLOW or to the Run Number item of Step 0 there changes it
  ├─⇄ common/templates/README-tmp.md and README-tmp-tw.md
  │     Step 5 names the template's placeholders, its header quote lines and its sections
  │     Step 5 removes the lines that name a twin when the new skill has none: a twin line added there changes Step 5 with it

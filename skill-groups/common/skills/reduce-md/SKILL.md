@@ -22,7 +22,7 @@ description: Marks each line of a Markdown file as deletable or not, with the pl
   The first line of an **item** often starts with a bold sentence.
 - **part** — a range of lines between two headings, about 120 lines, that one subagent marks.
 - **candidate source** — a place that can already give the rule of a line: a line of the same file, or a file that the **target file** names, such as a rule doc or a script.
-- **line list** — `lines.json` in the Working Dir: each **markable line** with its number, its text, its **item** and its **part**, and the files that the **target file** names.
+- **lines.json** — the line list in the Working Dir: each **markable line** with its number, its text, its **item** and its **part**, and the files that the **target file** names.
 - **template line** — a **markable line** of the `SKILL.md` or the `README.md` of a skill that its template, `SKILL-tmp.md` or `README-tmp.md`, also gives.
   A placeholder of the template, such as `{SKILL_NAME}`, agrees with any text.
 - **mark** — the result of one **markable line**:
@@ -35,25 +35,25 @@ description: Marks each line of a Markdown file as deletable or not, with the pl
   - `fix-conflict`: the line and a different line tell two different things.
 - **confidence** — how sure a **mark** is: `high`, `medium` or `low`.
 - **marks file** — `marks-<n>.json` in the Working Dir: the **mark** of each **markable line** of **part** `<n>`, with its source and its **confidence**.
-- **review page** — `review.html` in the Working Dir: each **markable line** with its **mark**, its source and its **confidence**, and a tick for each line that can go.
-- **status file** — `review-status.json` in the Working Dir: the ticks that the user set on the **review page**.
+- **review.html** — the review page in the Working Dir: each **markable line** with its **mark**, its source and its **confidence**, and a tick for each line that can go.
+- **review-status.json** — the ticks that the user set on **review.html**, in the Working Dir.
 
 # CONFIGURATION
 
-- **line lister** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`.
-- **review builder** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`.
-  `build` makes the **review page** from the **marks files**, and `selections` shows the ticks of the **status file**.
-- **review server** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`, on port 8793.
-  It gives each **review page** of the workspace at `http://127.0.0.1:8793/`, and writes the **status file**.
-- **cut tool** — `{skillGroups.common}\skills\reduce-md\scripts\apply_cuts.py`.
-- **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
-- **Skill checks** — `{skillGroups.common}\scripts\run_skill_checks.py`.
-- **Commit tool** — `{skillGroups.common}\scripts\commit_own.py`.
+- **list_lines.py** — `{skillGroups.common}\skills\reduce-md\scripts\list_lines.py`.
+- **make_review.py** — `{skillGroups.common}\skills\reduce-md\scripts\make_review.py`.
+  `build` makes **review.html** from the **marks files**, and `selections` shows the ticks of **review-status.json**.
+- **review_server.js** — `{skillGroups.common}\skills\reduce-md\scripts\review_server.js`, on port 8793.
+  It gives each **review.html** of the workspace at `http://127.0.0.1:8793/`, and writes **review-status.json**.
+- **apply_cuts.py** — `{skillGroups.common}\skills\reduce-md\scripts\apply_cuts.py`.
+- **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`.
+- **run_skill_checks.py** — `{skillGroups.common}\scripts\run_skill_checks.py`.
+- **commit_own.py** — `{skillGroups.common}\scripts\commit_own.py`.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\reduce-md\{yymmdd}.{N}\`.
 
 - **Run record** — `database\skill-runs\reduce-md\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **target file** and **twin** — the two files that Step 4 changes.
 
 # MUST FOLLOW
@@ -62,15 +62,15 @@ description: Marks each line of a Markdown file as deletable or not, with the pl
 - **Honor a `run step N` selector**: run Step N, and then stop.
   A `run step 0` starts a new run.
   Each other `run step N` continues the last run of the skill.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
-- **The data files of a run are the line list, the marks files and the review page, in the Working Dir.**
+- **The data files of a run are lines.json, the marks files and review.html, in the Working Dir.**
   They are not step files.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
-  No step writes the **status file**: only the **review server** writes it.
+  No step writes **review-status.json**: only **review_server.js** writes it.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
   For example, a repair to the parser or a `run step 1` writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
@@ -79,7 +79,7 @@ description: Marks each line of a Markdown file as deletable or not, with the pl
 - **Each `cut-restated` and `cut-enforced` mark gives its source as a file and a line.**
   A mark without a source is `keep-rule`.
   A place that only a person reads when a rule changes, such as a rule doc that the run does not read, does not count as a source of `cut-restated`.
-- **Commit only on the user's yes, with the Commit tool, and only the files of this run.**
+- **Commit only on the user's yes, with commit_own.py, and only the files of this run.**
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
   Write the path as a Markdown link that opens with a click.
@@ -150,16 +150,16 @@ run step 3
 
 - Find the **twin** of the **target file**, and the skill that holds the **target file**, when it is in a skill.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill reduce-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill reduce-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with the **target file**, its **twin**, its skill, the canonical skill invocation and the Run Number.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - List the Lines
 
-- Run the **line lister** with the `--file` and `--run` arguments.
+- Run **list_lines.py** with the `--file` and `--run` arguments.
   - Example: `{python} {skillGroups.common}/skills/reduce-md/scripts/list_lines.py --file skill-groups/common/skills/imp-app/SKILL.md --run {yymmdd}.{N}`
 
 - The script:
@@ -167,19 +167,19 @@ run step 3
   2. Divides the file into **parts** at headings, each part about 120 lines, and never inside an **item**.
   3. Finds the files that the **target file** names in a link or in inline code, and that are there.
   4. Gives each **template line** the line of the template that it agrees with, as `<template>:<line>`.
-  5. Saves the results as the **line list**, `lines.json`, in the Working Dir, and shows the number of lines, items, parts and **template lines**.
+  5. Saves the results as **lines.json** in the Working Dir, and shows the number of lines, items, parts and **template lines**.
 
 - Save `step_1.yaml`, with the number of **markable lines** and of **template lines**, the **parts** with their first and last line, and the files that the **target file** names.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - Mark the Lines
 
-- Read the **line list** that Step 1 saved in the Working Dir.
+- Read **lines.json**, which Step 1 saved in the Working Dir.
 
 - Start one subagent for each **part**, at most 8 at a time, and give each one:
-  - the **target file**, the **line list** and the number of its **part**;
+  - the **target file**, **lines.json** and the number of its **part**;
   - the definition of each **mark** and of **confidence**, as **DEDICATED TERMINOLOGY** gives them;
   - the path of the **marks file** that it writes, `marks-<n>.json` in the Working Dir.
 
@@ -194,7 +194,7 @@ run step 3
   - Mark a **template line** as each other line, and give its line of the template in the note: the mark tells whether the template can lose the line.
   - Write the **marks file** as a JSON list of `{"line": N, "mark": "...", "source": "...", "confidence": "...", "note": "..."}`.
     Change no other file.
-  - Write each note in Traditional Chinese, because the user reads it on the **review page**.
+  - Write each note in Traditional Chinese, because the user reads it on **review.html**.
     Keep a path, a **mark**, code and each term of [tw-keep-english.md]({skillGroups.common}/references/tw-keep-english.md) in English.
 
 - When each subagent stops, make sure that its **marks file** is there.
@@ -202,19 +202,19 @@ run step 3
 
 - Save `step_2.yaml`, with the **marks files** and the number of each **mark**.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 3 - Review the Marks
 
-- Make the **review page** with the **review builder**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py build --run {yymmdd}.{N}`.
+- Make **review.html** with **make_review.py**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py build --run {yymmdd}.{N}`.
   - Exit `0`: it wrote the page, and it shows the number of each **mark**.
-  - Exit `1`: a **marks file** does not give one correct **mark** to each **markable line** of its **part**, and the **review builder** shows a `[FAIL]` line for each problem.
+  - Exit `1`: a **marks file** does not give one correct **mark** to each **markable line** of its **part**, and **make_review.py** shows a `[FAIL]` line for each problem.
     Give the problems to the subagent of that **part**, and run the command again until it exits `0`.
-  - Exit `2`: the **review builder** cannot read a file.
+  - Exit `2`: **make_review.py** cannot read a file.
     Show the error, and stop.
 
-- The **review page** ticks each `cut-*` line of `high` **confidence**, and does not tick a `cut-*` line of `medium` **confidence**.
+- **review.html** ticks each `cut-*` line of `high` **confidence**, and does not tick a `cut-*` line of `medium` **confidence**.
   The user cannot tick a line of `low` **confidence** or a `keep-*` line.
   A ticked first line of an **item** also ticks the lines below it.
   The user cannot tick a **template line**, or the first line of an **item** with a **template line** below it, because the line goes from the template first, and then from each skill.
@@ -226,43 +226,43 @@ run step 3
   It shows each `fix-conflict` line in a list of its own, with the line that it does not agree with.
   A click on the number of a line, or on a `<file>:<line>` source, shows that file in a panel at the bottom of the page, at that line.
 
-- **Make sure that the review server runs.**
-  It gives each **review page** of `checkpoints/reduce-md` below the root of the workspace in which you start it.
-  When `node --version` does not operate, tell the user, and give the path of the review page, and not its link.
-  - Find if a review server runs: `node {skillGroups.common}/skills/reduce-md/scripts/review_server.js --probe`.
-  - Exit `0`: a review server runs.
+- **Make sure that review_server.js runs.**
+  It gives each **review.html** of `checkpoints/reduce-md` below the root of the workspace in which you start it.
+  When `node --version` does not operate, tell the user, and give the path of review.html, and not its link.
+  - Find if review_server.js runs: `node {skillGroups.common}/skills/reduce-md/scripts/review_server.js --probe`.
+  - Exit `0`: review_server.js runs.
     Make sure that the root that it shows is the `checkpoints/reduce-md` of this workspace.
-    If it is not, tell the user, and give the path of the review page, and not its link.
+    If it is not, tell the user, and give the path of review.html, and not its link.
   - Exit `1`: no program is on port 8793.
-    Start a review server in the background, then do the probe again.
+    Start review_server.js in the background, then do the probe again.
     On macOS and Linux, run `nohup node {skillGroups.common}/skills/reduce-md/scripts/review_server.js > /dev/null 2>&1 &`.
     In PowerShell, run `Start-Process node -ArgumentList '{skillGroups.common}/skills/reduce-md/scripts/review_server.js' -WindowStyle Hidden`.
   - Exit `2`: a different program uses port 8793.
-    Tell the user, and give the path of the review page, and not its link.
+    Tell the user, and give the path of review.html, and not its link.
 
-- Show the link of the review page, `http://127.0.0.1:8793/{yymmdd}.{N}/`, as a Markdown link, or its path when no review server runs.
+- Show the link of review.html, `http://127.0.0.1:8793/{yymmdd}.{N}/`, as a Markdown link, or its path when no review_server.js runs.
   When the agent has a browser panel, also open the link there.
 
 - Tell the user to tick the lines to delete, and to write `done` in the chat.
 
-- Save `step_3.yaml`, with the path of the **review page** and its link.
+- Save `step_3.yaml`, with the path of **review.html** and its link.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 4 - Cut the Lines
 
 - Do this step only when the user writes `done`, or a `run step 4`.
 
-- Show the ticks of the **status file** with the **review builder**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py selections --run {yymmdd}.{N}`.
+- Show the ticks of **review-status.json** with **make_review.py**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py selections --run {yymmdd}.{N}`.
   It shows each ticked line, each `fix-conflict` line, and the number of the lines to delete.
-  It also shows each tick that it leaves out with its cause, each line whose rule the cut takes, and each numbered item that the **cut tool** numbers again.
+  It also shows each tick that it leaves out with its cause, each line whose rule the cut takes, and each numbered item that **apply_cuts.py** numbers again.
 
-- Delete the ticked lines with the **cut tool**: `{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`.
+- Delete the ticked lines with **apply_cuts.py**: `{python} {skillGroups.common}/skills/reduce-md/scripts/apply_cuts.py --run {yymmdd}.{N}`.
   - It deletes from the **target file** each ticked line, and each line below a ticked first line of an **item**.
   - It refuses a line that is not a **markable line**, and a line that changed after Step 1, and changes nothing then.
   - It refuses a cut that takes the rule of a line, as Step 3 tells, and changes nothing then.
-    Tell the user to untick one line of each on the **review page**, and run it again.
+    Tell the user to untick one line of each on **review.html**, and run it again.
   - It numbers again the numbered items that stay in a list from which it deletes an item.
   - It does not delete a line that the user cannot tick, such as a **template line**.
   - It shows the lines that it deleted.
@@ -270,7 +270,7 @@ run step 3
 - For each `fix-conflict` line, show the two lines, and ask the user which one to change and how.
   Change the **target file** only as the user tells.
 
-- When the **target file** has a **twin**, run the **chinese skill** on the **target file**.
+- When the **target file** has a **twin**, do the steps of **chinese/SKILL.md** on the **target file**.
   It changes only the sections that changed, and compares the two files.
 
 - Run the checks of the **target file**:
@@ -279,10 +279,10 @@ run step 3
   - Show each `[FAIL]` line, and correct the **target file** or the **twin** until no `[FAIL]` stays.
 
 - Ask the user whether to commit the **target file** and the **twin**.
-  On a yes, commit them with the **Commit tool**, with the subject that the user gives.
+  On a yes, commit them with **commit_own.py**, with the subject that the user gives.
 
 - Save `step_4.yaml`, with the deleted lines, the changed `fix-conflict` lines, the result of the checks and the commit.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 - Show the path of the run record, as a Markdown link.

@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -16,7 +16,7 @@ The paths in the diagrams are short: `reformat-md/` is `skill-groups/common/skil
 # Overview
 
 The reformat-md skill writes a copy of one Markdown file, and of its twin, in the style of md-style.md.
-Use it when a Markdown file does not obey the style rules.
+Use it when a Markdown file does not obey md-style.md.
 It writes the copies into the Working Dir and does not change the files.
 Then it checks that no text changed.
 
@@ -48,7 +48,7 @@ flowchart TB
     USER{{"User"}}
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
-    STYLE[/"MD style rules: common/rules/md-style.md"/]
+    STYLE[/"common/rules/md-style.md"/]
     SCRIPT[/"reformat-md/scripts/reformat_md.py, read for the audit"/]
     ORIG[/"The given MD file and its twin"/]
     CK0[("Step file: WD/step_0.yaml")]
@@ -106,7 +106,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 1 and Step 2 run a script, and Step 0 does not**, because the transforms and the comparison are deterministic, while the audit of the script against md-style.md is a reading of both.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```

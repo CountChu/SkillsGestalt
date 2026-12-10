@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-12-03`  `686e306bbbe6`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-12-03`  `ff8cab543ae1`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-03`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-03`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-03`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -66,7 +66,7 @@ How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The record is the bundle.
-  Each step also adds its time and its AI model to the run record, and the diagram does not show this record.
+  The skill also writes the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the lines that Step 1 shows.
 - A solid arrow moves data, in the direction in which the data moves.

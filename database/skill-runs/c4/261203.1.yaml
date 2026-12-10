@@ -1,0 +1,10 @@
+skill: c4
+run: '261203.1'
+prompts:
+- prompt: |-
+    /c4
+    experiment/TaskBoard1621
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:05:13'
+result: completed
+end: '2026-12-03 10:06:36'

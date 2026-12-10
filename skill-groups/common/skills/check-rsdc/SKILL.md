@@ -7,7 +7,7 @@ description: Examines an RSDC - the design document of an app or of a system of 
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: absolute, author, background, backslash, block quote, browser, card, checked RSDC, checker, chinese, choice, comma, comment, consequence, cost, decision entry, direct fix, element, entries file, finding, flag, forward reference, forward slash, inline-code span, issue, JSON, keep-English list, language, letter, line reference, map, model, natural language, Node.js, option, panel, parity, pending, port, PowerShell, probe, recommendation, relationship, requirement, review builder, review page, review server, RSDC Standard, selector, severity, shared, status file, tab, target.
+> Technical words: absolute, author, background, backslash, block quote, browser, card, checked RSDC, checker, chinese, choice, comma, comment, consequence, cost, decision entry, direct fix, element, finding, flag, forward reference, forward slash, inline-code span, issue, JSON, language, letter, line reference, map, model, natural language, Node.js, option, panel, parity, pending, port, PowerShell, probe, recommendation, relationship, requirement, selector, severity, shared, tab, target.
 
 # TERMINOLOGY
 
@@ -18,48 +18,48 @@ description: Examines an RSDC - the design document of an app or of a system of 
 # DEDICATED TERMINOLOGY
 
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its data files and its temporary files.
-- **RSDC** — a design document in four chapters, Requirements, Specification, Design and Coding, which obeys the **RSDC Standard**.
+- **RSDC** — a design document in four chapters, Requirements, Specification, Design and Coding, which obeys **RSDC-Standard.md**.
   It is the `X-RSDC.md` of an app or of a system of skills.
 - **checked RSDC** — an **RSDC** that this run examines.
 - **twin** — the `X-RSDC-tw.md` adjacent to a **checked RSDC**: its 繁體中文 version, line by line.
   It is possible that a **checked RSDC** has no twin.
-- **RSDC Standard** — `RSDC-Standard.md`: the responsibilities of the four chapters, and the rules that each RSDC obeys.
+- **RSDC-Standard.md** — the file that gives the responsibilities of the four chapters, and the rules that each RSDC obeys.
   **It owns the rules.**
   This skill only applies them.
   Thus, a new rule or a changed rule is a change to that file, and not to a step.
-- **RSDC template** — the template that a person used to write an RSDC: the **app template**, or the **skill template**.
+- **RSDC template** — the template that a person used to write an RSDC: **RSDC-App-tmp.md**, or **RSDC-Skill-System-tmp.md**.
   It owns the shape.
   The shape is:
   - the title.
   - the headings of the chapters and of the sections, and their sequence.
   - the sections that are not necessary in the RSDC of a system.
-- **app template** — `RSDC-App-tmp.md`, of the `gen-rsdc-app` skill, for the RSDC of an app.
-- **skill template** — `RSDC-Skill-System-tmp.md`, of the `gen-rsdc-skill` skill, for the RSDC of a system of skills.
-- **RSDC Checker** — the shared `check_rsdc.py`: the checks of an RSDC that a program can do.
-- **checker output** — the text that one run of the **RSDC Checker** shows, which the run keeps in the **Working Dir**.
+- **RSDC-App-tmp.md** — the template of the `gen-rsdc-app` skill, for the RSDC of an app.
+- **RSDC-Skill-System-tmp.md** — the template of the `gen-rsdc-skill` skill, for the RSDC of a system of skills.
+- **check_rsdc.py** — the shared script: the checks of an RSDC that a program can do.
+- **checker output** — the text that one run of **check_rsdc.py** shows, which the run keeps in the **Working Dir**.
 - **check** — one of the eight tests of this skill:
   `1` `Template shape and tables`, `2` `Forward references`, `3` `Requirements boundary`, `4` `Rule consequences`, `5` `Specification scope`, `6` `Goals and rules`, `7` `Twin parity`, `8` `STE`.
   Each run applies all eight.
 - **finding** — one defect in a file and a line, with the text of that line.
   A defect that you cannot find on a line is not a finding, and the report does not show it.
-- **issue** — a finding that does not obey a rule of the **RSDC Standard**, the shape of the **RSDC template**, or the definition of **twin**.
+- **issue** — a finding that does not obey a rule of **RSDC-Standard.md**, the shape of the **RSDC template**, or the definition of **twin**.
 - **recommendation** — a finding that obeys the rules, but makes the RSDC less easy to read or to keep correct.
   The author can select not to apply it.
 - **verdict** — the result of one check for one **checked RSDC**: ✅ no finding, ⚠️ only recommendations, ❌ one or more issues, ➖ not applicable.
 - **entry** — one part of the report with a number, `<check>.<n>`, which has one **finding** and the change that corrects it.
   It is a **direct fix** or a **decision entry**.
-  The user selects entries on the **review page**, or with their numbers in the chat.
+  The user selects entries on **review.html**, or with their numbers in the chat.
   A number identifies an entry only in the report that shows it.
 - **direct fix** — an entry that has one clear change: its Problem, then its Fix.
 - **decision entry** — an entry about which the user must make a decision: its Original lines, then its Problem, then its **options**.
 - **option** — one alternative with a letter that corrects a decision entry, `(a)`, `(b)` and the subsequent letters, which the user gives with its entry (`4.2(a)`).
-- **checker defect** — an incorrect result of the **RSDC Checker**, or a defect that it cannot find.
+- **checker defect** — an incorrect result of **check_rsdc.py**, or a defect that it cannot find.
   It is not a defect of the **checked RSDC**.
   It is not an entry, and no count includes it.
-- **entries file** — `entries.json` in the **Working Dir**: the report of Step 4 as data, from which the **review builder** makes the **review page**.
-- **line reference** — how the **entries file** gives a line: `{{en:N}}` for line N of the **checked RSDC**, and `{{tw:N}}` for line N of its **twin**.
+- **entries.json** — the report of Step 4 as data, in the **Working Dir**, from which **make_review.py** makes **review.html**.
+- **line reference** — how **entries.json** gives a line: `{{en:N}}` for line N of the **checked RSDC**, and `{{tw:N}}` for line N of its **twin**.
   `N-M` is a range of lines, and `N,M` is two or more lines.
-- **review page** — `review.html` in the **Working Dir**: one card for each entry, and the **checked RSDC** and its **twin** side by side.
+- **review.html** — the page in the **Working Dir**: one card for each entry, and the **checked RSDC** and its **twin** side by side.
   A click on a line reference shows that line in the two files.
   There is one tab for each **checked RSDC**.
 - **choice** — the selection that the user sets on the card of an entry.
@@ -68,63 +68,63 @@ description: Examines an RSDC - the design document of an app or of a system of 
   An entry without a choice is pending.
 - **comment** — the text that the user can write on the card of an entry.
   Step 5 reads it before it applies the entry.
-- **status file** — `review-status.json` in the **Working Dir**: the choice and the **comment** of each entry that has one.
-- **review builder** — this skill's `make_review.py`.
-  `build` makes the **review page** from the **entries file**, and `selections` shows the choices of the **status file**.
-- **review server** — this skill's `review_server.js`: it gives each **review page** of the workspace at `http://127.0.0.1:8791/`, and writes the **status file**.
+- **review-status.json** — the choice and the **comment** of each entry that has one, in the **Working Dir**.
+- **make_review.py** — a script of this skill.
+  `build` makes **review.html** from **entries.json**, and `selections` shows the choices of **review-status.json**.
+- **review_server.js** — the server of this skill: it gives each **review.html** of the workspace at `http://127.0.0.1:8791/`, and writes **review-status.json**.
   It needs Node.js, and it continues to run after the run ends.
 
 # CONFIGURATION
 
-- **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`.
-- **RSDC Standard** — `{skillGroups.common}\references\RSDC-Standard.md`.
-- **app template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, and its twin `RSDC-App-tmp-tw.md` adjacent to it.
-- **skill template** — `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`, and its twin `RSDC-Skill-System-tmp-tw.md` adjacent to it.
-- **keep-English list** — `{skillGroups.common}\references\tw-keep-english.md`, which the **RSDC Checker** reads for a **twin**.
-- **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`, which Step 5 runs to change a **twin**.
-- **review builder** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`.
-- **review server** — `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`, on port 8791.
+- **check_rsdc.py** — `{skillGroups.common}\scripts\check_rsdc.py`.
+- **RSDC-Standard.md** — `{skillGroups.common}\references\RSDC-Standard.md`.
+- **RSDC-App-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, and its twin `RSDC-App-tmp-tw.md` adjacent to it.
+- **RSDC-Skill-System-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`, and its twin `RSDC-Skill-System-tmp-tw.md` adjacent to it.
+- **tw-keep-english.md** — `{skillGroups.common}\references\tw-keep-english.md`, which **check_rsdc.py** reads for a **twin**.
+- **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`, which Step 5 runs to change a **twin**.
+- **make_review.py** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`.
+- **review_server.js** — `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`, on port 8791.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\check-rsdc\{yymmdd}.{N}\`.
-  It holds the **checker output** of each **checked RSDC** and of its **twin**, the **entries file**, the **review page** and the **status file**.
-  The **status file** must stay until Step 5, which can start in a different session from Step 4.
+  It holds the **checker output** of each **checked RSDC** and of its **twin**, **entries.json**, **review.html** and **review-status.json**.
+  **review-status.json** must stay until Step 5, which can start in a different session from Step 4.
 
 - **Run record** — `database\skill-runs\check-rsdc\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **checked RSDC** and its **twin** — each `X-RSDC.md` that the prompt gives, and the `X-RSDC-tw.md` adjacent to it.
 
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector, and each run is a full run.**
-  The **RSDC Checker** runs in seconds, and the decisions of Step 3 depend on the full document.
+  **check_rsdc.py** runs in seconds, and the decisions of Step 3 depend on the full document.
   Thus, it is not necessary to start a run again from a step.
   Do not add a step selector to this skill.
   Step 5 is also not a step selector: it runs only when the user selects entries of the report.
 - **Only do the checks until the user selects entries.**
   Steps 0-4 do not change a **checked RSDC** or its **twin**.
-  The **RSDC Checker** records their hashes in Step 1 and compares them in Step 4, as rule 2 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tells.
-  Step 5 changes them only for the **entries** that the user selected, on the **review page** or with their numbers.
+  **check_rsdc.py** records their hashes in Step 1 and compares them in Step 4, as rule 2 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tells.
+  Step 5 changes them only for the **entries** that the user selected, on **review.html** or with their numbers.
   The user also selects each **direct fix**.
 - **This skill makes no MD report and no step files.**
-  It shows its report in the chat and on the **review page**.
-  It writes the **checker output**, the **entries file** and the **review page** in the **Working Dir**, and the **Run record**.
+  It shows its report in the chat and on **review.html**.
+  It writes the **checker output**, **entries.json** and **review.html** in the **Working Dir**, and the **Run record**.
   In Step 5, it also writes the **checked RSDC** and its **twin**.
   `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Each file in the Working Dir has one writer step only.**
   Step 2 and Step 5 each write their own **checker output**.
-  Step 4 writes the **entries file** and, with the **review builder**, the **review page**.
-  No step writes the **status file**: only the **review server** writes it.
-  Step 5 writes a new file for each run of the **RSDC Checker** that it does, `checker-<n>-after.txt` and `checker-<n>-tw-after.txt`.
+  Step 4 writes **entries.json** and, with **make_review.py**, **review.html**.
+  No step writes **review-status.json**: only **review_server.js** writes it.
+  Step 5 writes a new file for each run of **check_rsdc.py** that it does, `checker-<n>-after.txt` and `checker-<n>-tw-after.txt`.
   Thus, the output that the report gives stays as the report read it.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
   For example, a `run step 1` writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
-- **Make each decision only from the text of the RSDC and of the RSDC Standard.**
+- **Make each decision only from the text of the RSDC and of RSDC-Standard.md.**
   Do not read the code of the system that the RSDC is about.
-  This skill compares the document with the **RSDC Standard**, and not the document with the code: `gen-rsdc-app` and `gen-rsdc-skill` compare it with the code.
+  This skill compares the document with **RSDC-Standard.md**, and not the document with the code: `gen-rsdc-app` and `gen-rsdc-skill` compare it with the code.
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
   Write it as a Markdown link that opens with a click.
@@ -137,7 +137,7 @@ description: Examines an RSDC - the design document of an app or of a system of 
     A backslash makes the link incorrect.
     Put the target in `<…>` when the path has a space.
   - Do this for each Problem and Original line, and for each line that the text of the report gives.
-  - In the **entries file**, give each line as a **line reference**, and not as a link.
+  - In **entries.json**, give each line as a **line reference**, and not as a link.
 
 # Prompt Examples
 
@@ -169,7 +169,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
-  Run each script of the subsequent steps with `{python}`: the **RSDC Checker** loads the shared `depends_on.py`, and `depends_on.py` needs `PyYAML`.
+  Run each script of the subsequent steps with `{python}`: **check_rsdc.py** loads the shared `depends_on.py`, and `depends_on.py` needs `PyYAML`.
   Each command runs in a new shell, and a new shell does not use the `.venv` that a different command started.
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
@@ -206,51 +206,51 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   If no path stays, stop, and tell the user to supply one.
   For each path that stays, record if its **twin** is adjacent to it.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-rsdc --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   Create the Working Dir.
 
 - Show the Run Number and a table with the columns **#**, **RSDC** (a link to the file) and **Twin** (yes or no).
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Resolve the RSDC Template
 
 - For each **checked RSDC**, read its header quote: the `>` lines below its title.
-  - If a line has the link `[[RSDC-App-tmp]]`, its template is the **app template**.
-  - If a line has the link `[[RSDC-Skill-System-tmp]]`, its template is the **skill template**.
+  - If a line has the link `[[RSDC-App-tmp]]`, its template is **RSDC-App-tmp.md**.
+  - If a line has the link `[[RSDC-Skill-System-tmp]]`, its template is **RSDC-Skill-System-tmp.md**.
   - If no line has one of these links, tell the user to select one template for that RSDC.
-    The alternatives are `app` (the **app template**) and `skill system` (the **skill template**).
+    The alternatives are `app` (**RSDC-App-tmp.md**) and `skill system` (**RSDC-Skill-System-tmp.md**).
     Do not select a template from the content of the RSDC.
     If the template is incorrect, check 1 shows sections as missing, but the RSDC correctly does not have them.
     Record that the header quote gives no template, because it is a finding of check 1.
 
 - Show a table with the columns **#**, **RSDC**, **Template** and **From** (`header quote` or `user`).
 
-- For each **checked RSDC**, record the hash of it and of its **twin** with the **RSDC Checker** and `--record-hash`, as `rsdc-hashes-<n>.json` in the Working Dir.
+- For each **checked RSDC**, record the hash of it and of its **twin** with **check_rsdc.py** and `--record-hash`, as `rsdc-hashes-<n>.json` in the Working Dir.
   Step 4 compares them again: the steps before Step 5 do not change these files.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --record-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
-## Step 2 - Run the RSDC Checker
+## Step 2 - Run check_rsdc.py
 
-- For each **checked RSDC**, run the **RSDC Checker** on only that file.
+- For each **checked RSDC**, run **check_rsdc.py** on only that file.
   Keep all the output, with the exit status, as `checker-<n>.txt` in the Working Dir.
   - `--rsdc`: the path of the **checked RSDC**.
   - `--template`: the path of the **RSDC template** that Step 1 found.
   - `--work-dir`: the Working Dir of this run, where the exports of the C4 model stay in `c4-export/<RSDC name>/`.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --template "{skillGroups.common}/skills/gen-rsdc-app/assets/RSDC-App-tmp.md" --work-dir "checkpoints/check-rsdc/{yymmdd}.{N}"`
 
-- For each **checked RSDC** that has a **twin**, run the **RSDC Checker** on the two files.
+- For each **checked RSDC** that has a **twin**, run **check_rsdc.py** on the two files.
   Keep its output as `checker-<n>-tw.txt` in the Working Dir.
   - `--tw`: the path of the **twin**.
   - `--tw-template`: the twin of the **RSDC template**, adjacent to it.
-  - `--keep`: the path of the **keep-English list**.
+  - `--keep`: the path of **tw-keep-english.md**.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --template "<template path>" --tw-template "<template twin path>" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
-- The **RSDC Checker** compares the **checked RSDC** with the shape of the **RSDC template**, with the **RSDC Standard**, with its C4 model `c4/workspace.dsl` adjacent to it, and, with `--tw`, with its **twin**.
+- **check_rsdc.py** compares the **checked RSDC** with the shape of the **RSDC template**, with **RSDC-Standard.md**, with its C4 model `c4/workspace.dsl` adjacent to it, and, with `--tw`, with its **twin**.
   [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) gives each of its rules, with its result.
   With no C4 model or no `structurizr` command, it gives a `[WARN]` and does not compare the RSDC with the model, as rule 42 tells.
   It runs `check_ste.py --ste` of the asd-ste skill, and the full output is `ste/<RSDC name>.txt` in the Working Dir.
@@ -264,7 +264,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   The line gives the numbers of `[PASS]`, `[FAIL]` and `[WARN]` lines of each **checker output**.
   It also gives a link to each **checker output**.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 3 - Apply the Checks
@@ -273,14 +273,14 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   The agent must read the text to apply the rule or the test in the last column of the table below.
   Do the instructions below, and do not use a script.
 
-- Read the **RSDC Standard** before you make a decision: the section "Core Writing Principle: One-way Dependency" and the section of each chapter.
+- Read **RSDC-Standard.md** before you make a decision: the section "Core Writing Principle: One-way Dependency" and the section of each chapter.
   Read the file again, and do not use a version of it that you read before.
   Then read the full **checked RSDC**.
 
 - First, compare each `[FAIL]` and `[WARN]` line of the **checker output** with the RSDC.
   - A line that agrees with the text of the RSDC becomes a **finding** of the check in the table below.
   - A line that does not agree is a **checker defect**.
-    For example, if the RSDC Checker cannot find the headings of the chapters, it puts each citation in no section.
+    For example, if check_rsdc.py cannot find the headings of the chapters, it puts each citation in no section.
     Then its `[PASS]` for each forward reference does not show that the RSDC is correct.
   - If a checker defect stops a check from finding its findings, read the RSDC to do that check.
     Tell this in the report.
@@ -289,11 +289,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
   | # | Check | How | The rule |
   |---|-------|-----|------|
-  | 1 | Template shape and tables | the **checker output** for the shape, the read/write table and the diagrams of the C4 model, and a header quote that gives no template (Step 1) | the shape of the **RSDC template**, and the System Context, the Dataflow, the Containers, the Components and the Core Component Responsibilities of the **RSDC Standard** |
+  | 1 | Template shape and tables | the **checker output** for the shape, the read/write table and the diagrams of the C4 model, and a header quote that gives no template (Step 1) | the shape of the **RSDC template**, and the System Context, the Dataflow, the Containers, the Components and the Core Component Responsibilities of **RSDC-Standard.md** |
   | 2 | Forward references | the **checker output** for each citation with a number. For each forward reference without a number, read the RSDC, for example "refer to the section below", "as later sections tell", or a term that a subsequent section gives and this section uses | No Forward Reference |
-  | 3 | Requirements boundary | the **checker output** for the inline code, URL paths, file names and flags of chapter 1; read each sentence of chapter 1, and apply the rule in the last column | the first rule of chapter 1 of the **RSDC Standard** |
+  | 3 | Requirements boundary | the **checker output** for the inline code, URL paths, file names and flags of chapter 1; read each sentence of chapter 1, and apply the rule in the last column | the first rule of chapter 1 of **RSDC-Standard.md** |
   | 4 | Rule consequences | read each rule of chapter 2, and apply the rule in the last column | "Every rule says what breaks when it is broken" |
-  | 5 | Specification scope | read each sentence of chapter 2, and apply the test in the last column | the test of chapter 2 of the **RSDC Standard** |
+  | 5 | Specification scope | read each sentence of chapter 2, and apply the test in the last column | the test of chapter 2 of **RSDC-Standard.md** |
   | 6 | Goals and rules | the **checker output** for the goals table; read each goal of chapter 1 and the rules in its row, and apply the rules in the last column | "Each system goal must have a related rule in chapter 2", and the goals table |
   | 7 | Twin parity | the **checker output** of the two files; ➖ when the RSDC has no **twin** | the definition of **twin** |
   | 8 | STE | the **checker output** for the STE check: the verdict of `check_ste.py --ste`, its `[FAIL]` lines and the number of its word warnings; read the full output that it names | "Write the RSDC in STE" |
@@ -320,17 +320,17 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - Record each **checker defect** in a different part from the findings.
   Give the line of the **checker output** that it caused.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 4 - Report the Findings
 
-- **The agent writes the report and the entries file, and no script writes them.**
+- **The agent writes the report and entries.json, and no script writes them.**
   The agent must put the results in a sequence that the user can use, and a program cannot do this.
-  The **review builder** only examines the **entries file** and makes the **review page** from it.
+  **make_review.py** only examines **entries.json** and makes **review.html** from it.
 
 - **Show the report in the chat.**
-  Then write the same report as the **entries file**, and make the **review page** from it.
+  Then write the same report as **entries.json**, and make **review.html** from it.
 
 - **Show the findings of Step 3, and do not make the decisions again.**
   If you see a missing part while you write, that part is missing from a check.
@@ -366,7 +366,7 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - **Write the report in 繁體中文.**
   When the RSDC has a **twin**, give each line as a line of the **twin**.
   Quote the text of the **twin**.
-  The **review page** shows the line of the RSDC adjacent to it.
+  **review.html** shows the line of the RSDC adjacent to it.
   Give a change of words as the new text of the **twin** first.
   Then give the new text of the RSDC, after the label 英文檔.
 
@@ -378,11 +378,11 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 - **At the end of the report, give only these parts, in this sequence:**
   1. **Root cause** — only when findings of more than one check come from one cause: give the cause and the numbers of its entries.
   2. **Checker defects** — each **checker defect** that Step 3 recorded, with the line of the **checker output** that it caused.
-  3. **What to do next** — give the link to the **review page**, and tell the user to set a choice on each card.
+  3. **What to do next** — give the link to **review.html**, and tell the user to set a choice on each card.
      Then the user writes `apply` in the chat.
      Also tell the user that the numbers of the entries in the chat are also correct, for example `2.1, 4.3(a)`.
 
-- **Write the entries file** in the **Working Dir** with the tool that writes a file, after the report.
+- **Write entries.json** in the **Working Dir** with the tool that writes a file, after the report.
   It is one JSON object, and its text is the same as the text of the report:
   - `run`: the Run Number.
   - `rsdcs`: one object for each **checked RSDC**, in the sequence of Step 0, with these keys:
@@ -396,42 +396,42 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
     - A decision entry also has `original`, with one `{"f": "en", "l": N}` or `{"f": "tw", "l": N}` for each line.
       It also has `options`, with one `{"letter", "change", "cost"}` for each **option**.
       It also has `best`, the letter of the best **option**, and `why`, the cause in one sentence.
-    - The **review builder** shows the full text of each `original` line from the file, thus do not copy the line.
+    - **make_review.py** shows the full text of each `original` line from the file, thus do not copy the line.
   - `root_cause` and `checker_defects`: the text of the end of the report, or an empty value.
   - In each text, give each line as a **line reference**: `{{en:N}}` or `{{tw:N}}`.
     `**bold**` and `` `code` `` stay.
     In `problem`, `fix` and the `change` of an option, the lines that start with `- ` make a list.
 
-- Make the **review page** with the **review builder**: `{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py build --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`.
+- Make **review.html** with **make_review.py**: `{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py build --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`.
   - Exit `0`: it wrote the page, and it shows the number of entries and line references.
-  - Exit `1`: the **entries file** does not obey its rules, and the **review builder** shows a `[FAIL]` line for each problem.
+  - Exit `1`: **entries.json** does not obey its rules, and **make_review.py** shows a `[FAIL]` line for each problem.
     For example, text in `{{` and `}}` that is not a **line reference** is a problem.
-    Correct the **entries file**, and not the RSDC, and run the command again until it exits `0`.
-  - Exit `2`: the **review builder** cannot read a file.
+    Correct **entries.json**, and not the RSDC, and run the command again until it exits `0`.
+  - Exit `2`: **make_review.py** cannot read a file.
     Show the error, and give the report in the chat only.
 
-- **Make sure that the review server runs.**
-  It gives each **review page** of `checkpoints/check-rsdc` below the root of the workspace in which you start it.
-  When `node --version` does not operate, tell the user, and give the path of the review page, and not its link.
-  - Find if a review server runs: `node {skillGroups.common}/skills/check-rsdc/scripts/review_server.js --probe`.
-  - Exit `0`: a review server runs.
+- **Make sure that review_server.js runs.**
+  It gives each **review.html** of `checkpoints/check-rsdc` below the root of the workspace in which you start it.
+  When `node --version` does not operate, tell the user, and give the path of review.html, and not its link.
+  - Find if review_server.js runs: `node {skillGroups.common}/skills/check-rsdc/scripts/review_server.js --probe`.
+  - Exit `0`: review_server.js runs.
     Make sure that the root that it shows is the `checkpoints/check-rsdc` of this workspace.
-    If it is not, tell the user, and give the path of the review page, and not its link.
+    If it is not, tell the user, and give the path of review.html, and not its link.
   - Exit `1`: no program is on port 8791.
-    Start a review server in the background, then do the probe again.
+    Start review_server.js in the background, then do the probe again.
     On macOS and Linux, run `nohup node {skillGroups.common}/skills/check-rsdc/scripts/review_server.js > /dev/null 2>&1 &`.
     In PowerShell, run `Start-Process node -ArgumentList '{skillGroups.common}/skills/check-rsdc/scripts/review_server.js' -WindowStyle Hidden`.
   - Exit `2`: a different program uses port 8791.
-    Tell the user, and give the path of the review page, and not its link.
+    Tell the user, and give the path of review.html, and not its link.
 
-- Show the link of the review page, `http://127.0.0.1:8791/{yymmdd}.{N}/`, as a Markdown link, or its path when no review server runs.
+- Show the link of review.html, `http://127.0.0.1:8791/{yymmdd}.{N}/`, as a Markdown link, or its path when no review_server.js runs.
   When the agent has a browser panel, also open the link there.
 
-- Before the end of this step, compare each **checked RSDC** and its **twin** with the record of Step 1, with the **RSDC Checker** and `--verify-hash`.
+- Before the end of this step, compare each **checked RSDC** and its **twin** with the record of Step 1, with **check_rsdc.py** and `--verify-hash`.
   If a file changed, stop, and show which file changed: the steps before Step 5 do not change it.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "<RSDC path>" --tw "<twin path>" --verify-hash "checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json"`
 
-- Update the run record with the **step saver**, with `--last`.
+- Update the run record with **save_step.py**, with `--last`.
 
 - Show the path of the run record, as a Markdown link.
 
@@ -442,10 +442,10 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   If the user selects no entry, the run stopped at the end of Step 4.
 
 - **Find the selected entries.**
-  - Show the choices of the **status file** with the **review builder**: `{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py selections --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`.
+  - Show the choices of **review-status.json** with **make_review.py**: `{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py selections --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`.
     It shows each entry that has a choice or a **comment**, the selection line (for example `2.1, 4.3(a)`), the entries with `?`, and the number of pending entries.
-  - When the user gave numbers in the chat, use these numbers, and not the **status file**.
-    Show each entry where the numbers and the **status file** are different.
+  - When the user gave numbers in the chat, use these numbers, and not **review-status.json**.
+    Show each entry where the numbers and **review-status.json** are different.
   - Show the entries that you will apply, then apply them.
     Do not wait for the user.
   - For each entry with `?`, tell more about the entry in the chat, and do not apply it.
@@ -457,17 +457,17 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   Do not change other text.
   If the user selected a decision entry without an option, tell the user to select one option.
 
-- When the **checked RSDC** has a **twin**, run the **chinese** skill on the changed RSDC.
+- When the **checked RSDC** has a **twin**, run **chinese/SKILL.md** on the changed RSDC.
   The chinese skill translates only the lines that changed, and compares the two files.
   Do not change the twin manually.
 
-- Run the **RSDC Checker** again with the commands of Step 2.
+- Run **check_rsdc.py** again with the commands of Step 2.
   Keep the output as `checker-<n>-after.txt` and `checker-<n>-tw-after.txt` in the Working Dir.
   Show each line that has a different result from the **checker output** of Step 2.
   If an entry did not correct its finding, tell the user.
 
 - Show the entries that you applied, each with the files and the lines that changed.
 
-- Update the run record with the **step saver**, with `--last` again.
+- Update the run record with **save_step.py**, with `--last` again.
 
 - Show the path of the run record, as a Markdown link.

@@ -1,0 +1,44 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Deployment View: TaskBoard1621 - Local"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 33 ["User computer"]
+      style 33 fill:#ffffff,stroke:#444444,color:#444444
+
+      subgraph 34 ["Web browser"]
+        style 34 fill:#ffffff,stroke:#444444,color:#444444
+
+        35("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML, CSS, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser that<br />shows the tasks as a table.</div>")
+        style 35 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 36 ["Node.js"]
+        style 36 fill:#ffffff,stroke:#444444,color:#444444
+
+        37("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request for the tasks to<br />the Python kernel.</div>")
+        style 37 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 39 ["Python 3"]
+        style 39 fill:#ffffff,stroke:#444444,color:#444444
+
+        40("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>Reads the task summary file<br />and decides each row.</div>")
+        style 40 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 42 ["App dir"]
+        style 42 fill:#ffffff,stroke:#444444,color:#444444
+
+        43[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the host, the<br />port, the Python, the task<br />summary file and the time<br />limit of the app.</div>")]
+        style 43 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+    end
+
+    35-. "<div>Requests the tasks</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->37
+    37-. "<div>Starts the kernel for each<br />tasks request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->40
+    37-. "<div>Reads the settings</div><div style='font-size: 70%'>[JSON file]</div>" .->43
+
+  end

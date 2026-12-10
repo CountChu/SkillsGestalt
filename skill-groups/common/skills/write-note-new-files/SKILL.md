@@ -18,7 +18,7 @@ description: >-
 # DEDICATED TERMINOLOGY
 
 - **Daily note** — the note of one day that the write-note skill writes, and that this skill makes when it is not there.
-- **Recently-added-files data** — the `data.json` of the recently-added-files plugin of Obsidian, which lists the files that were added to the wiki vault.
+- **data.json** — the file of the recently-added-files plugin of Obsidian that lists the files that were added to the wiki vault.
 - **New Notes section** — the section `## <N>. New Notes` of the **Daily note**, with one `Note:` line for each new file.
 - **Cross-vault link** — the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "<path>" --md --text <name>` prints for a file: an `obsidian://` link that opens the file in its vault.
   When the **Daily note** is not in `{llmWikiDir}\`, each link from it to a wiki file is a cross-vault link, because a wikilink and a path from the root of a vault do not go from one Obsidian vault to a different vault.
@@ -26,10 +26,10 @@ description: >-
 
 # CONFIGURATION
 
-- **Recently-added-files data** — `{llmWikiDir}\.obsidian\plugins\recently-added-files\data.json`, or the path that the prompt gives.
+- **data.json** — `{llmWikiDir}\.obsidian\plugins\recently-added-files\data.json`, or the path that the prompt gives.
 
 - **Run record** — `database\skill-runs\write-note-new-files\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **Daily note** — `{noteDir}\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
@@ -47,7 +47,7 @@ description: >-
 - **The skill does not support tags.**
   If the prompt has a `tags:` line, tell the user in Step 0 that the skill does not support tags and does not write them, and then continue the run.
   Do not read or change the `Tags:` lines and the `- **Tags**:` field that a daily note already has.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the paths of the daily note and of the run record.**
   Show the path of the daily note only if the run wrote it.
   Write the path of the run record as a Markdown link that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/write-note-new-files/{yymmdd}.{N}.yaml)`.
@@ -109,14 +109,14 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
 
 - Save the canonical skill invocation, thus the `prompts` of the run record can store it.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-note-new-files --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-note-new-files --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Read newFiles
 
-- Read the `data.json` and parse `recentFiles.newFiles` — an ordered array of `{ "path": ..., "basename": ... }` entries.
+- Read **data.json** and parse `recentFiles.newFiles` — an ordered array of `{ "path": ..., "basename": ... }` entries.
   The `path` is relative to the wiki vault root (`{llmWikiDir}\`), e.g. `triage-pipeline-run/build_2797162_triage.md`.
 
 - If `newFiles` is missing or empty, tell the user there are no new files and **stop** (do not create or edit the note).
@@ -132,7 +132,7 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
 
 - Display the resolved list as a short table: `#`, basename, path.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - Write the "New Notes" Section
@@ -160,4 +160,4 @@ Add today's Obsidian recently-added files as a new Notes section in today's dail
 
 - Display the saved file path and a short preview of the `New Notes` section (indicate whether it was created or merged).
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.

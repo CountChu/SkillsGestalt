@@ -20,15 +20,15 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 
 執行時讀取或執行的輸入與工具：
 
-- **Workspace configuration**——workspace 根目錄的 [config.yaml](config.yaml)。
+- **config.yaml**——workspace 根目錄的 [config.yaml](config.yaml)。
 - **Scripts**——`{skillGroups.common}\skills\check-md-deps\scripts\scan_md_deps.py`、`{skillGroups.common}\scripts\depends_on.py` 與 `{skillGroups.common}\skills\check-wiki-doc\scripts\build_dependency_graph.py`。
-- **檢查判準**——`{skillGroups.common}\skills\check-wiki-doc\references\checking-criteria.md`。
-- **依賴圖規則**——`{skillGroups.common}\skills\check-wiki-doc\references\dependency-graph.md`。
+- **checking-criteria.md**——`{skillGroups.common}\skills\check-wiki-doc\references\checking-criteria.md`。
+- **dependency-graph.md**——`{skillGroups.common}\skills\check-wiki-doc\references\dependency-graph.md`。
 
 最後的輸出，人、另一個 skill 或之後的分析會讀它：
 
 - **Run record**——`database\skill-runs\check-wiki-doc\{yymmdd}.{N}.yaml`。
-- **Step saver**——`{skillGroups.common}\scripts\save_step.py`。
+- **save_step.py**——`{skillGroups.common}\scripts\save_step.py`。
 - **HTML 依賴圖**——`{架構文件名}-文件依賴圖.html`，在架構文件同目錄。
 - **架構文件與待查文件**——在 `{llmWikiDir}\` 底下，由 prompt 指名。
 
@@ -103,8 +103,8 @@ workspace 沒有 `.venv` 時，停下來。
 - `config.yaml` 沒有 `llmWikiDir` 時，停下來，什麼都不寫；告訴使用者本 skill 讀寫共用的 LLM wiki，要先在 `config.local.yaml` 把 `llmWikiDir` 設成那個 vault，再跑 `gen_config.py`。
 
 保存標準化的 skill 叫用方式，放進 run record 的 `prompts`。
-以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-wiki-doc --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
-以 **step saver** 更新 run record。
+以 **save_step.py** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill check-wiki-doc --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+以 **save_step.py** 更新 run record。
 
 
 ## Step 1 - Read the Architecture Document
@@ -149,7 +149,7 @@ workspace 沒有 `.venv` 時，停下來。
 架構文件裡不該有規範條文。
 若看到某一份仍留著規範那一節，以 `references/checking-criteria.md` 為準，並提醒使用者那一節是殘留、該刪掉。
 
-以 **step saver** 更新 run record。
+以 **save_step.py** 更新 run record。
 
 
 ## Step 2 - Locate the Document to Check
@@ -161,7 +161,7 @@ workspace 沒有 `.venv` 時，停下來。
   - **上層／依賴方**：誰依賴此文件（含間接依賴）。
 - 只查第 2 條或第 5 條時可跳過這一步——那兩條純看待查文件本身。
   第 3 條只需要**下層**清單（比對術語一致性），第 1、4、6 條上下層都要。
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 3 - Check Each Criterion
@@ -172,7 +172,7 @@ workspace 沒有 `.venv` 時，停下來。
 只執行使用者指定的那幾條，其餘不主動查（可在最後一句附帶提醒）。
 要新增或修改規範，改 `references/checking-criteria.md`，不是改架構文件。
 
-以 **step saver** 更新 run record。
+以 **save_step.py** 更新 run record。
 
 
 ## Step 4 - Report the Results
@@ -236,7 +236,7 @@ workspace 沒有 `.venv` 時，停下來。
   指令、資料來源與版面見 `references/dependency-graph.md` 第 6 節；腳本印出的警告要列進回報。
   〈文件依賴圖〉的圖旁說明沒有連到這個 HTML、或連結路徑不對時，照腳本印出的 `link:` 補上。
 - 除了架構文件與待查文件檔頭的紀錄，其餘內容（關係表、各文件本文）這一步都不動。
-- 以 **step saver** 更新 run record，加上 `--last`，因為它是這次執行的最後一個步驟。
+- 以 **save_step.py** 更新 run record，加上 `--last`，因為它是這次執行的最後一個步驟。
 
 
 ## Step 5 - Change the Documents
@@ -259,4 +259,4 @@ workspace 沒有 `.venv` 時，停下來。
 - 修改時若引入或改寫了術語，同步更新第 1 節〈術語 (Terminology)〉；若用到的是**下層**已定義的術語，改為登記在第 2 節〈使用術語〉並註明出處，不要在第 1 節重寫定義。
   兩種情況都要確保該術語在全文以反引號標識，否則第 3 條會立刻失敗。
 - 若修改後某個第一層條列項目後面接了兩句以上，順手拆成第二層子項目；帶子項目的項目以 `：` 收尾、不必加粗，否則第 2 條會立刻失敗。
-- 做完後，以 **step saver** 更新同一次執行的 run record，加上 `--last`。
+- 做完後，以 **save_step.py** 更新同一次執行的 run record，加上 `--last`。

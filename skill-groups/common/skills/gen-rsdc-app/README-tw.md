@@ -4,10 +4,10 @@
 > [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-02`  `187cdbacf764`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-04`  `62e8236b2ce2`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
 > [embed_views.py](../../scripts/embed_views.py)  `2026-12-01`  `3df754e0ca68`
@@ -33,7 +33,7 @@ c4 skill 先畫出 C4 model，最後由 chinese skill 寫出 twin。
 | Step 1 - Have c4 Draw the C4 Model | 讓 c4 skill 畫出 app 的 C4 model | step_0.yaml | C4 model、step_1.yaml |
 | Step 2 - Match the Context Names | 讓 model 中的人、外部系統、store 與 software system 使用 RSDC 的名稱 | workspace.dsl、英文半邊 | workspace.dsl、view files、step_2.yaml |
 | Step 3 - Derive the Design Pair from the Source | 依原始碼寫出英文半邊，並檢查它 | app 的原始碼、RSDC-App-tmp.md、RSDC-Standard.md | 英文半邊、c4-export/、ste/、step_3.yaml |
-| Step 4 - Have chinese Write the Twin | 讓 chinese skill 寫出 twin | 英文半邊，以及為了再檢查它而讀的 C4 model、STE rules 與 RSDC-App-tmp.md | twin、英文半邊與在 englishFix-{K}/ 重跑的檢查（只為了修正 chinese skill 回報的缺陷）、rsdc-check-tw.txt、handoff 檔、step_4.yaml |
+| Step 4 - Have chinese Write the Twin | 讓 chinese skill 寫出 twin | 英文半邊，以及為了再檢查它而讀的 C4 model、ste-rules.md 與 RSDC-App-tmp.md | twin、英文半邊與在 englishFix-{K}/ 重跑的檢查（只為了修正 chinese skill 回報的缺陷）、rsdc-check-tw.txt、handoff 檔、step_4.yaml |
 
 除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
 
@@ -54,10 +54,10 @@ flowchart TB
     CALLER{{"Caller"}}
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
-    STD[/"RSDC standard"/]
-    STER[/"STE rules"/]
-    TMPL[/"design template"/]
-    TTW[/"design template's twin"/]
+    STD[/"RSDC-Standard.md"/]
+    STER[/"ste-rules.md"/]
+    TMPL[/"RSDC-App-tmp.md"/]
+    TTW[/"RSDC-App-tmp-tw.md"/]
     SRC[/"app source"/]
     REQ[/"requirements record"/]
     CK0[("Step file: step_0.yaml")]
@@ -152,10 +152,10 @@ flowchart TB
 圖的讀法：
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
-  external input 是 `config.yaml`、RSDC standard、`data-types.md`、STE rules、design template 與它的 twin、app dir 裡的原始碼、requirements record，以及 Step 3 讀其指紋的 STE 來源檔。
+  external input 是 `config.yaml`、RSDC-Standard.md、`data-types.md`、ste-rules.md、RSDC-App-tmp.md 與它的 twin、app dir 裡的原始碼、requirements record，以及 Step 3 讀其指紋的 STE 來源檔。
   one-run data 是 prompt，以及 caller 的回答：c4 skill 問的 app 在哪裡執行、context names，以及 chinese skill 提議的 commit。
   record 是每個 step 的 step 檔、C4 model 與 view files、design pair 的兩個半邊、chinese skill 可能加進內容的 keep-English list 與 git history、Working Dir 的 `c4-export/` 裡的 C4 model export、STE 檢查印在 `ste/` 的內容、Step 4 在 `englishFix-{K}/` 重跑的檢查、`rsdc-check-tw.txt` 裡的 twin 檢查，以及 handoff file。
-  Step 0 讀 `data-types.md` 只為了它的 fingerprint，design template 記錄了這個 fingerprint。
+  Step 0 讀 `data-types.md` 只為了它的 fingerprint，RSDC-App-tmp.md 記錄了這個 fingerprint。
   每個 step 也更新 run record，圖中不畫這個 record。
   圖中也不畫 c4 skill 在 C4 model 上開啟的 Structurizr local：它是一個執行中的 server，不是資料。
   圓角方框是 step。
@@ -163,28 +163,28 @@ flowchart TB
 - 實線箭頭沿著資料移動的方向搬移資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-  prompt 進入 `step_0.yaml`，template 檢查對 RSDC standard、`data-types.md`、design template 與它的 twin 找到的結果也進入它。
+  prompt 進入 `step_0.yaml`，template 檢查對 RSDC-Standard.md、`data-types.md`、RSDC-App-tmp.md 與它的 twin 找到的結果也進入它。
   原始碼與 app 在哪裡執行的回答成為 C4 model 與它的 view files，c4 skill 回報的內容進入 `step_1.yaml`。
   context names 的回答進入 C4 model、它的 view files 與 `step_2.yaml`，已經存在的 design pair 的名稱也進入 `step_2.yaml`。
-  原始碼、requirements record、design template、C4 model、它的 view files 與 context names 成為英文半邊，Step 3 找到的內容進入 `step_3.yaml`。
+  原始碼、requirements record、RSDC-App-tmp.md、C4 model、它的 view files 與 context names 成為英文半邊，Step 3 找到的內容進入 `step_3.yaml`。
   STE 來源檔的指紋成為英文半邊的一部分。
-  C4 model 進入 RSDC Checker 寫在 `c4-export/` 的 export，它的 STE 檢查對英文半邊印出的內容進入 `ste/`。
+  C4 model 進入 check_rsdc.py 寫在 `c4-export/` 的 export，它的 STE 檢查對英文半邊印出的內容進入 `ste/`。
   `step_1.yaml`、`step_2.yaml` 與 `step_3.yaml` 進入 handoff file。
   英文半邊與 template 的 twin 成為 twin；chinese skill 保留英文的 term 進入它的清單，這一對進入 git history，chinese skill 回報的內容進入 `step_4.yaml`。
-  RSDC Checker 對 twin 印出的內容進入 `rsdc-check-tw.txt`。
-  chinese skill 回報英文半邊的缺陷時，Step 4 修正英文半邊，RSDC Checker 與它的 STE 檢查重跑時印出的內容進入 `englishFix-{K}/`，C4 model 的 export 也進入那裡。
-  例如 `config.yaml`、RSDC standard、STE rules、`step_0.yaml` 裡的輸入、`step_1.yaml` 裡的 view key，以及對 commit 的回答。
+  check_rsdc.py 對 twin 印出的內容進入 `rsdc-check-tw.txt`。
+  chinese skill 回報英文半邊的缺陷時，Step 4 修正英文半邊，check_rsdc.py 與它的 STE 檢查重跑時印出的內容進入 `englishFix-{K}/`，C4 model 的 export 也進入那裡。
+  例如 `config.yaml`、RSDC-Standard.md、ste-rules.md、`step_0.yaml` 裡的輸入、`step_1.yaml` 裡的 view key，以及對 commit 的回答。
 - 每個 record 都只有一個 writer，只有 C4 model、它的 view files 與英文半邊例外。
   c4 skill 在 Step 1 寫 C4 model 與它的 view files，Step 2 只改使用者改名的每個 element 的名稱，software system 改名時也改 workspace 的名稱與每個 view 的標題，並重新 export 各個 view。
   Step 3 寫英文半邊，Step 4 只在 chinese skill 回報它的缺陷時修正它。
-  然後 Step 4 和 Step 3 一樣，讀 C4 model、STE rules 與 design template，再檢查一次英文半邊。
+  然後 Step 4 和 Step 3 一樣，讀 C4 model、ste-rules.md 與 RSDC-App-tmp.md，再檢查一次英文半邊。
   c4 skill 在之後的執行更新 model 時，會保留那個名稱。
   Step 1 讀它要更新的 C4 model；Step 2 讀它重新 export 的 view files，以移除每一個檔，並確認每個 view 又有了它的檔，也讀 Step 3 要取代的英文半邊，只為了取得名稱；Step 3 讀它要取代的英文半邊，以說明原本有什麼；Step 4 讀它要修正的英文半邊、它要更新的 twin、它要加入內容的清單，以及它從中找出 twin 的 baseline、並向其 commit 的 history。
 
 ## Step Purposes
 
 - Step 0 - Warmup
-  它在讀原始碼之前，確定要為哪一個 app 寫文件、它的 design pair 寫到哪裡，以及 design template 是否仍是 standard 的形狀，因為照過時的形狀寫成的設計，會遵守 standard 已經拿掉的規則。
+  它在讀原始碼之前，確定要為哪一個 app 寫文件、它的 design pair 寫到哪裡，以及 RSDC-App-tmp.md 是否仍是 standard 的形狀，因為照過時的形狀寫成的設計，會遵守 standard 已經拿掉的規則。
 - Step 1 - Have c4 Draw the C4 Model
   它讓掌管 C4 model 的 skill 從 app 的原始碼畫出它，而且在寫出 design pair 的任何部分之前，因為 design pair 的每一張圖都是這個 model 的一個 view，在這裡畫的圖就是它的第二份副本。
 - Step 2 - Match the Context Names
@@ -197,7 +197,7 @@ flowchart TB
 ## Files Each Step Uses
 
 **Step 0 執行 script，Step 1 不執行自己的 script，Step 2 只為了重新 export 各個 view 而執行 structurizr，Step 3 與 Step 4 只為了放進各個 view，以及記錄與檢查它們寫的內容而執行 script**，因為比對並記錄一份文件為它所指名的檔案保留的 fingerprint、拿文件比對它的 template 的形狀與 C4 model，以及 export 一個 view，都是確定的，而從原始碼推導設計、畫出 component 的邊界，以及和使用者定下名稱都是判斷，被要求推導設計的程式只能宣稱它做了；Step 1 與 Step 4 把畫圖與翻譯交給 c4 skill 與 chinese skill，由它們執行自己的 script。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
 
 ```
@@ -238,8 +238,8 @@ Step 2 - Match the Context Names
 
 Step 3 - Derive the Design Pair from the Source
   reads   the step files: step_0.yaml, step_1.yaml and step_2.yaml
-  reads   the source of the app, the requirements record, the design template, the RSDC standard,
-          the STE rules, the C4 model and the view files
+  reads   the source of the app, the requirements record, RSDC-App-tmp.md, RSDC-Standard.md,
+          ste-rules.md, the C4 model and the view files
   writes  {output dir}/{app name}-RSDC.md
   runs    common/scripts/embed_views.py --doc --views: it puts the view files in the English half
   runs    common/scripts/depends_on.py record --target "[[RSDC-App-tmp]]" --config
@@ -250,7 +250,7 @@ Step 3 - Derive the Design Pair from the Source
           └─ writes what its STE check prints in ste/{app name}-RSDC.txt of the Working Dir
   reads   ste/{app name}-RSDC.txt, and runs check_rsdc.py again after each correction
   writes  the step file: step_3.yaml, with the components, the findings, the defects,
-          the views embedded, the verdict and warnings of the RSDC Checker, and the STE
+          the views embedded, the verdict and warnings of check_rsdc.py, and the STE
           verdict with steLeft
 
 Step 4 - Have chinese Write the Twin
@@ -285,9 +285,9 @@ gen-rsdc-app/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ gen-rsdc-app/assets/RSDC-App-tmp.md and RSDC-App-tmp-tw.md
  │     the sections that Step 3 writes, and the mermaid blocks that it embeds the views in;
- │     the template records the RSDC standard, which Step 0 checks
+ │     the template records RSDC-Standard.md, which Step 0 checks
  │     └─▶ common/references/RSDC-Standard.md and data-types.md
- ├─▶ common/skills/asd-ste/references/ste-rules.md: the STE rules by which Step 3 writes the English half
+ ├─▶ common/skills/asd-ste/references/ste-rules.md: the rules by which Step 3 writes the English half
  ├─▶ common/scripts/check_rsdc.py: the template check of Step 0, with --standard and --template;
  │     the checks of Step 3 and its options --c4, --work-dir and --forbid;
  │     gen-rsdc-skill and check-rsdc run it too
@@ -322,7 +322,7 @@ outputs already written
 
 - `run_skill_checks.py gen-rsdc-app`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill gen-rsdc-app`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
-- 在系統的暫存目錄，對一個小 app 的副本執行本 skill：確認 RSDC Checker 對英文半邊沒有 `[FAIL]` 行，chinese skill 的 parity check 對 twin 也沒有。
+- 在系統的暫存目錄，對一個小 app 的副本執行本 skill：確認 check_rsdc.py 對英文半邊沒有 `[FAIL]` 行，chinese skill 的 parity check 對 twin 也沒有。
 
 # Tracked Dependencies
 

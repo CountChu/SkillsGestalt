@@ -4,10 +4,10 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-11-28`  `887ed407e5cf`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-12-04`  `e34f8e1da5ed`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [diff_md.py](../chinese/scripts/diff_md.py)  `2026-11-26`  `2d1c7e386b6f`
 
@@ -54,7 +54,7 @@ flowchart TB
     TARGET[("Target files")]
     LINKED[/"Documents depended on"/]
     TWIN[("TW twins")]
-    FACTS>"JSON of the Dependency Scanner"]
+    FACTS>"JSON of scan_md_deps.py"]
     REPORT>"Report"]
     NAMED>"Suggestions named"]
 
@@ -86,7 +86,7 @@ flowchart TB
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   external input 是 `config.yaml`，以及 target file 所依賴的文件。
-  one-run data 是 prompt、Step 0 從它解析出的 target 路徑、Dependency Scanner 的 JSON、報告，以及使用者指名的 suggestion。
+  one-run data 是 prompt、Step 0 從它解析出的 target 路徑、scan_md_deps.py 的 JSON、報告，以及使用者指名的 suggestion。
   record 是 target file，只有 Step 3 寫它們，以及 TW twin，由 Step 3 交給 chinese skill 寫。
   每個 step 也更新 run record，圖中不畫這個 record。
   圓角方框是 step。
@@ -112,7 +112,7 @@ flowchart TB
 ## Files Each Step Uses
 
 **Step 1 執行 script，Step 3 為每一項要 record 的 suggestion 執行一支；Step 0 與 Step 2 不執行**，因為找出改了什麼、header quote 在哪裡違反格式，是程式能完整做完的比對，而一份依賴的文件改了之後，判斷 target file 是否仍然成立、以及該改寫成什麼，是要讀的事。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
 
 ```
@@ -166,7 +166,7 @@ check-md-deps/SKILL.md
  ├─▶ common/scripts/depends_on.py: the format of a header quote, the fingerprint, and record,
  │     which Step 3 runs
  ├─▶ common/skills/chinese/scripts/diff_md.py: the twin verdict and the change set, which the
- │     Dependency Scanner runs; and the chinese skill, which Step 3 runs for a twin suggestion
+ │     scan_md_deps.py runs; and the chinese skill, which Step 3 runs for a twin suggestion
  ├─▶ common/skills/check-wiki-doc/SKILL.md: Step 4 - Report the Results, the report format of Step 2
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the Run Number and the run record of a run

@@ -4,9 +4,9 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -25,17 +25,17 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | finds the app and the workspace file | config.yaml, the workspace file | previous.dsl, step_0.yaml |
-| Step 1 - Read the source into a model | reads the source of the app into a model | c4-modeling-rules.md, the source of the app | model.yaml, step_1.yaml |
-| Step 2 - Write the workspace file | writes the model as Structurizr DSL | model.yaml, c4-modeling-rules.md, the workspace file | workspace.dsl, step_2.yaml |
-| Step 3 - Get the deployment | asks for the deployment when no source gives it | step_1.yaml, the workspace file | workspace.dsl, step_3.yaml |
-| Step 4 - Check the workspace file | checks the workspace file against the model | model.yaml, workspace.dsl | workspace.dsl, step_4.yaml |
+| Step 0 - Warmup | finds the app, workspace.dsl and the previous run | config.yaml, workspace.dsl, the code diff, step_0.yaml of the previous run | previous.dsl, step_0.yaml |
+| Step 1 - Read the source into a model | reads the source of the app into a model | c4-modeling-rules.md, the source of the app, the code diff, model.yaml of the previous run | model.yaml, step_1.yaml |
+| Step 2 - Write workspace.dsl | writes the model as Structurizr DSL | model.yaml, c4-modeling-rules.md, workspace.dsl | workspace.dsl, step_2.yaml |
+| Step 3 - Get the deployment | asks for the deployment when no source gives it | step_1.yaml, workspace.dsl | workspace.dsl, step_3.yaml |
+| Step 4 - Check workspace.dsl | checks workspace.dsl against the model | model.yaml, workspace.dsl | workspace.dsl, step_4.yaml |
 | Step 5 - Export the views | exports each view as mermaid | workspace.dsl | the views, step_5.yaml |
 | Step 6 - Open the diagrams | opens the diagrams in Structurizr local | the step files | step_6.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
-- `scripts/check_dsl.py` — the check of the workspace file
+- `scripts/check_dsl.py` — the check of workspace.dsl
 - `scripts/open_viewer.py` — starts Structurizr local and opens the diagrams
 - `scripts/gate.py` — stops a run on a platform other than macOS and Linux
 - `references/c4-modeling-rules.md` — the rules that turn the source into a C4 model
@@ -58,12 +58,12 @@ flowchart TB
     APP[/"source of the app"/]
     RULES[/"c4-modeling-rules.md"/]
     CK0[("Step file: step_0.yaml")]
-    PREV[("previous workspace file: previous.dsl")]
-    MODEL[("model file: model.yaml")]
+    PREV[("previous.dsl")]
+    MODEL[("model.yaml")]
     CK1[("Step file: step_1.yaml")]
     ANSWER>"deployment answer"]
     CK2[("Step file: step_2.yaml")]
-    DSL[("workspace file: workspace.dsl")]
+    DSL[("workspace.dsl")]
     CK3[("Step file: step_3.yaml")]
     CHECK[("check.json, *.txt, export/ and previous-export/")]
     CK4[("Step file: step_4.yaml")]
@@ -72,6 +72,8 @@ flowchart TB
     VIEWER[("viewer.json and viewer.log")]
     CK6[("Step file: step_6.yaml")]
     LOCAL{{"Structurizr local"}}
+    DIFF[/"code diff"/]
+    PRUN[/"previous run: step_0.yaml and model.yaml"/]
     EMBED{{"A skill that embeds the views"}}
 
     USER --> PROMPT
@@ -86,7 +88,7 @@ flowchart TB
     RULES --> S1
     S1 --> MODEL
     S1 --> CK1
-    CK0 --> S2(["Step 2 - Write the workspace file"])
+    CK0 --> S2(["Step 2 - Write workspace.dsl"])
     MODEL --> S2
     RULES --> S2
     S2 <--> DSL
@@ -98,7 +100,7 @@ flowchart TB
     ANSWER --> S3
     S3 <--> DSL
     S3 --> CK3
-    CK0 --> S4(["Step 4 - Check the workspace file"])
+    CK0 --> S4(["Step 4 - Check workspace.dsl"])
     DSL <--> S4
     MODEL --> S4
     PREV --> S4
@@ -120,42 +122,47 @@ flowchart TB
     DSL --> LOCAL
     LOCAL --> USER
     VIEWS --> EMBED
+    PRUN --> S0
+    PRUN --> S1
+    DIFF --> S1
+    DIFF --> S0
 
-    linkStyle 0,1,4,5,6,8,10,11,13,15,16,18,20,21,22,23,25,26,27,28,29,31,32,33,34,40,41 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,4,5,6,8,10,11,13,15,16,18,20,21,22,23,25,26,27,28,29,31,32,33,34,40,41,47 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
-  The records are the step file of each step, the model file, the previous workspace file, the workspace file, the view files, and the other data files in the Working Dir.
+  The external inputs are `config.yaml`, the source of the app, c4-modeling-rules.md, the code diff that a different skill can give, and the step file and model.yaml that Step 0 and Step 1 of a previous run wrote, which the prompt names on its line `previous run:`.
+  The records are the step file of each step, model.yaml, previous.dsl, workspace.dsl, the view files, and the other data files in the Working Dir.
   Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
-- A hexagon is a role external to the skill: the user, who supplies the prompt and the deployment answer and looks at the diagrams; Structurizr local, which shows the workspace file; and a skill that embeds the view files in an RSDC.
+- A hexagon is a role external to the skill: the user, who supplies the prompt and the deployment answer and looks at the diagrams; Structurizr local, which shows workspace.dsl; and a skill that embeds the view files in an RSDC.
 - A solid arrow moves data, in the direction in which the data moves.
-  A two-headed arrow is data that one step reads and also writes: Step 2 reads the names and a deployment of an earlier run in the workspace file before it writes the file again, Step 3 adds the deployment that the user gives, and Step 4 corrects the workspace file.
-  The workspace file of an earlier run is there when the run starts: Step 0 reads it as it finds it, and copies it into the previous workspace file.
+  A two-headed arrow is data that one step reads and also writes: Step 2 reads the names and a deployment of an earlier run in workspace.dsl before it writes the file again, Step 3 adds the deployment that the user gives, and Step 4 corrects workspace.dsl.
+  workspace.dsl of an earlier run is there when the run starts: Step 0 reads it as it finds it, and copies it into previous.dsl.
   A dotted arrow moves no data: Step 6 starts Structurizr local.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
-  Step 2 takes the names of the elements, and a deployment of an earlier run, from the workspace file that it writes again, Step 3 writes the answer of the user into the workspace file, and Step 4 compares the workspace file with the previous workspace file.
+  Step 1 keeps the items of model.yaml of a previous run that the code diff does not change, Step 2 takes the names of the elements, and a deployment of an earlier run, from workspace.dsl that it writes again, Step 3 writes the answer of the user into workspace.dsl, and Step 4 compares workspace.dsl with previous.dsl.
   All the other arrows are black.
-  Examples are `config.yaml`, the modeling rules, the app that Step 0 only looks at, and the step files that a step reads for its paths.
+  Examples are `config.yaml`, c4-modeling-rules.md, the app that Step 0 only looks at, the step files that a step reads for its paths, the step file of a previous run that Step 0 compares with this run, and the code diff, which Step 0 checks is a file and which tells Step 1 which files to read again.
   The data that goes to the user, to Structurizr local or to a different skill is also black, because it goes into no record of this skill.
 
 ## Step Purposes
 
 - Step 0 - Warmup
   A missing structurizr command or a missing app stops the run before any reading is done, and the Run Number is fixed before a step writes into the Working Dir.
-  The previous workspace file is kept here, before Step 2 writes the workspace file again, so a `run step 4` still compares with the version of the run's start.
+  previous.dsl is kept here, before Step 2 writes workspace.dsl again, so a `run step 4` still compares with the version of the run's start.
 - Step 1 - Read the source into a model
   A model with a file on each item lets the user see what the source gives before any DSL exists; folded into Step 2, a guess and a fact would look the same in the DSL.
-- Step 2 - Write the workspace file
-  Writing the DSL is a translation by the modeling rules, separate from reading the source, so a `run step 2` can write the DSL again from the same model.
-  It keeps what the user settled in the workspace file that is there: the names, which the user can have made the names of an RSDC, and a deployment of an earlier run.
+- Step 2 - Write workspace.dsl
+  Writing the DSL is a translation by c4-modeling-rules.md, separate from reading the source, so a `run step 2` can write the DSL again from the same model.
+  It keeps what the user settled in workspace.dsl that is there: the names, which the user can have made the names of an RSDC, and a deployment of an earlier run.
 - Step 3 - Get the deployment
-  The deployment is the one part that the source often does not give; asked after the workspace file is written, the step finds it there when an earlier run kept it, and asks the user only when it is missing.
-  The answer of the user is a decision, so it goes into the workspace file and never into the model file of Step 1.
-- Step 4 - Check the workspace file
-  The structurizr parser, not the agent, tells whether the DSL is valid, what each view shows and what changed from the previous workspace file; folded into Step 2, a DSL would be reported as done before anything read it.
+  The deployment is the one part that the source often does not give; asked after workspace.dsl is written, the step finds it there when an earlier run kept it, and asks the user only when it is missing.
+  The answer of the user is a decision, so it goes into workspace.dsl and never into model.yaml of Step 1.
+- Step 4 - Check workspace.dsl
+  The structurizr parser, not the agent, tells whether the DSL is valid, what each view shows and what changed from previous.dsl; folded into Step 2, a DSL would be reported as done before anything read it.
 - Step 5 - Export the views
   A different skill embeds the views in an RSDC as they are, so they are written from the DSL only after the DSL is valid and each element has its source.
 - Step 6 - Open the diagrams
@@ -164,7 +171,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Steps 0, 4 and 6 run a script, Step 5 runs the structurizr command, and Steps 1 to 3 do not**, because reading the source into a model, writing the DSL and asking for the deployment need judgment, and checking the platform, checking the DSL, exporting the views and starting the server do not.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -177,48 +184,52 @@ Step 0 - Warmup
           c4/references/c4-modeling-rules.md
           lsof, the structurizr command and the app
   runs    gate.py: the platform, as gate.md gives it
-  reads   whether the app holds a SKILL.md, and the workspace file when it is there
-  writes  the previous workspace file: previous.dsl, a copy of the workspace file
+  reads   whether the app holds a SKILL.md, and workspace.dsl when it is there
+  reads   whether the code diff is a file, the step_0.yaml of the previous run, and whether its model.yaml is there,
+          when the prompt names a previous run and a code diff
+  writes  previous.dsl, a copy of workspace.dsl
   writes  the step file: step_0.yaml
 
 Step 1 - Read the source into a model
   reads   step_0.yaml
   reads   c4-modeling-rules.md: From the Source to a C4 Model
-  reads   the source of the app, and never an RSDC or its twin
-  writes  the model file: model.yaml
+  reads   the code diff and the model.yaml of the previous run, when step_0.yaml gives both
+  reads   the source of the app, and never an RSDC or its twin:
+          each file that the code diff touches, when it has no structural change, or else the whole source
+  writes  model.yaml
   writes  the step file: step_1.yaml
 
-Step 2 - Write the workspace file
+Step 2 - Write workspace.dsl
   reads   step_0.yaml and model.yaml
   reads   c4-modeling-rules.md: Writing the DSL
-  reads   the workspace file that is there: the names of its elements, whether they have the property source, its deployment environment and the property deployment
-  writes  the workspace file: workspace.dsl in the C4 Dir
+  reads   workspace.dsl that is there: the names of its elements, whether they have the property source, its deployment environment and the property deployment
+  writes  workspace.dsl in the C4 Dir
   writes  the step file: step_2.yaml
 
 Step 3 - Get the deployment
   reads   step_0.yaml and step_1.yaml
   reads   c4-modeling-rules.md: Writing the DSL
-  reads   the workspace file: whether it has a deployment environment or the property deployment none
+  reads   workspace.dsl: whether it has a deployment environment or the property deployment none
   asks    the user where the app runs, when it has neither
-  writes  the answer into the workspace file: a deployment environment and its view, or the property deployment none
+  writes  the answer into workspace.dsl: a deployment environment and its view, or the property deployment none
   writes  the step file: step_3.yaml
 
-Step 4 - Check the workspace file
+Step 4 - Check workspace.dsl
   reads   step_0.yaml and model.yaml
   runs    check_dsl.py
-          ├─ reads the workspace file, and previous.dsl with --previous
+          ├─ reads workspace.dsl, and previous.dsl with --previous
           ├─ runs  structurizr validate, inspect and export -format json, and export -format json on previous.dsl
           └─ writes check.json (with the elements of each view, not_shown, no_source and diff),
                     validate.txt, inspect.txt, export.txt, previous-export.txt,
                     export/workspace.json and previous-export/previous.json
-  writes  the workspace file again, for each fix
+  writes  workspace.dsl again, for each fix
   writes  the step file: step_4.yaml
 
 Step 5 - Export the views
   reads   step_0.yaml and step_4.yaml
   removes the .mmd files in views/ of the C4 Dir
   runs    structurizr export -format mermaid
-          ├─ reads the workspace file
+          ├─ reads workspace.dsl
           └─ writes views/structurizr-<key>.mmd in the C4 Dir, one for each view
   writes  the step file: step_5.yaml
 
@@ -249,16 +260,17 @@ c4/SKILL.md
  ├─⇄ c4/references/c4-modeling-rules.md and c4-modeling-rules-tw.md
  │     Step 1 reads its section "From the Source to a C4 Model", Steps 2, 3 and 4 its section "Writing the DSL":
  │     a section renamed changes the steps that name it
+ │     └─ that section gives the one exception to reading only the source, which MUST FOLLOW and Step 1 name
  ├─⇄ c4/scripts/check_dsl.py
  │     what Step 4 says the script does, its arguments, its exit codes and the keys of check.json,
  │     with no_source and diff
  ├─⇄ c4/scripts/gate.py, gate.md and gate-tw.md
- │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     what Step 0 says gate.py does, its rules and their messages, and its exit codes
  │     └─⇄ c4/scripts/test_gate.py: the cases that examine the script
  ├─⇄ c4/scripts/open_viewer.py
  │     what Step 6 says the script does, its arguments, its port range and the keys of viewer.json
  │     └─⇄ c4/scripts/test_open_viewer.py: the cases that examine the script
- ├─ the model file, model.yaml in the Working Dir of a run: its keys are in DEDICATED TERMINOLOGY,
+ ├─ model.yaml in the Working Dir of a run: its keys are in DEDICATED TERMINOLOGY,
  │     and Steps 1 to 4 use them, so a key renamed changes those steps
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record and the Working Dir of a run
@@ -278,10 +290,14 @@ the templates and the tools
 
 outputs already written
  └─ docs/c4/workspace.dsl and views/ of each app, references/c4/ of each skill, and each C4 Dir a prompt named:
-       a change to the modeling rules leaves them in the old shape until /c4 runs on that app again
+       a change to c4-modeling-rules.md leaves them in the old shape until /c4 runs on that app again
+
+the skills that run this skill
+ └─ imp-app: its Step 7 gives the lines diff: and previous run: of the prompt, and reads based_on of step_1.yaml:
+       a change to those lines, to the keys of step_1.yaml or to what a structural change is changes imp-app too
 
 the skills that read the outputs
- └─ a skill that embeds the view files in an RSDC, or that compares an RSDC with the workspace file
+ └─ a skill that embeds the view files in an RSDC, or that compares an RSDC with workspace.dsl
        by the property source: a change to the file names in views/, to the keys of the views
        or to the property source changes that skill too
 ```

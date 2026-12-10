@@ -20,13 +20,13 @@ description: "Write a reformatted copy of a user-specified Markdown file, and of
 # CONFIGURATION
 
 - **Scripts** — `{skillGroups.common}\skills\reformat-md\scripts\reformat_md.py` and `{skillGroups.common}\skills\reformat-md\scripts\check_reformat.py`.
-- **MD style rules** — `{skillGroups.common}\rules\md-style.md`.
+- **md-style.md** — `{skillGroups.common}\rules\md-style.md`.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\reformat-md\{yymmdd}.{N}\`.
 - **`#v1` copies** — `checkpoints\reformat-md\{yymmdd}.{N}\<name>#v1.md` and `checkpoints\reformat-md\{yymmdd}.{N}\<name>-tw#v1.md`, the data files of the run.
 
 - **Run record** — `database\skill-runs\reformat-md\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -35,7 +35,7 @@ description: "Write a reformatted copy of a user-specified Markdown file, and of
 - Never modify the user-specified MD file or its twin — `<name>-tw.md` beside it, or the English file when the given one is the twin.
   The run writes only its `#v1` copies, its step files and its run record.
   Do NOT modify any other files.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill stops, show the paths of the `#v1` copies and of the run record.**
   Show only the paths, as Markdown links whose target starts at the workspace and uses the forward slash — not as inline code or plain text.
@@ -90,7 +90,7 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, and find this value:
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
-    The directory of this skill is `{skillGroups.common}\skills\reformat-md\`, and the MD style rules are `{skillGroups.common}\rules\md-style.md`.
+    The directory of this skill is `{skillGroups.common}\skills\reformat-md\`, and **md-style.md** is `{skillGroups.common}\rules\md-style.md`.
   - Replace each `{python}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if `skillGroups` is not in it, stop, and tell the user to supply it.
@@ -106,24 +106,24 @@ skill-groups\common\skills\check-skill\SKILL.md
   Whichever of the two the prompt names, the pair is reformatted together, and the English file decides the mode.
 
 - Decide the mode: `clean` for a file this repo already holds, and the detection's own choice only for a paste just brought in from Word, Docs or a chat export.
-  A repo file is given `--mode clean` in Step 1, since one `*` bullet would make the detection read it as a paste (the [MD style rules]({skillGroups.common}/rules/md-style.md), transform 2).
+  A repo file is given `--mode clean` in Step 1, since one `*` bullet would make the detection read it as a paste ([md-style.md]({skillGroups.common}/rules/md-style.md), transform 2).
 
 - Before you run the workflow, make sure that the scripts that follow are there.
   - `{skillGroups.common}\skills\reformat-md\scripts\reformat_md.py`
   - `{skillGroups.common}\skills\reformat-md\scripts\check_reformat.py`
 
-- Read the [MD style rules]({skillGroups.common}/rules/md-style.md) to anchor the rules in scope.
+- Read [md-style.md]({skillGroups.common}/rules/md-style.md) to anchor the rules in scope.
 
 - Audit [reformat_md.py](./scripts/reformat_md.py) against the rules just anchored.
-  Confirm each rule in the [MD style rules]({skillGroups.common}/rules/md-style.md) has a corresponding transform in the script — every rule but those under its "Rules checked elsewhere".
+  Confirm each rule in [md-style.md]({skillGroups.common}/rules/md-style.md) has a corresponding transform in the script — every rule but those under its "Rules checked elsewhere".
   Those rules change words, which this skill never does, and each one names what checks it instead.
-  If a rule has no matching transform — or the script enforces a rule not in the **MD style rules** — stop and surface the gap before running Step 1.
+  If a rule has no matching transform — or the script enforces a rule not in **md-style.md** — stop and surface the gap before running Step 1.
   Do not edit the script in this skill; flag it for a separate change.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill reformat-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill reformat-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with: the English file's path, the twin's path (or none), and the mode decided above.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Reformat MD
@@ -164,7 +164,7 @@ skill-groups\common\skills\check-skill\SKILL.md
     ```
   - Exit codes: `0` success, `1` file missing, `2` bad arguments.
 
-- The script applies the ten transforms documented in the [MD style rules]({skillGroups.common}/rules/md-style.md) ("Transforms applied by reformat_md.py").
+- The script applies the ten transforms documented in [md-style.md]({skillGroups.common}/rules/md-style.md) ("Transforms applied by reformat_md.py").
   Skim them so you know what to expect in the diff, especially transform 2's idempotent-only mode for already-clean inputs and its modes, transform 7's math conversion, transforms 8 and 9 — inline-coding and citation stripping, both raw mode only — and transform 10's sentence lines.
 
 - Use the script's output metrics to build the summary table, one column per file:
@@ -185,7 +185,7 @@ skill-groups\common\skills\check-skill\SKILL.md
   This skill writes no report file.
 
 - Save `step_1.yaml`, with: the path of each `#v1` copy, the mode the script reported, and the metrics of each file.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 2 - Verify & Report
@@ -249,6 +249,6 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - Save `step_2.yaml`, with: the verdict of `check_reformat.py`, each finding it listed, and the match count of each pattern.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 - Show the links to the `#v1` copies and to the run record, as **MUST FOLLOW** tells.

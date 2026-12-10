@@ -146,3 +146,35 @@ a.plain {
   font-size: 11px;
   opacity: .7;
 }
+
+/* The two modes of the overview page; the current mode is in bold, the other is a link. */
+.modes {
+  margin: -16px 0 20px;
+  font-size: 14px;
+}
+
+/* The mode All apps: one section for each dock, with the buttons of its apps. */
+section.dock {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+section.dock h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+section.dock > p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* A button of a dock that is not open: shown, but it does not link. */
+a.off {
+  opacity: .45;
+  cursor: default;
+  filter: none;
+}

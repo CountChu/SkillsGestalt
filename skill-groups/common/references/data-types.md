@@ -20,6 +20,11 @@ Each data item is of one of three types, and of only one:
   An example is a file that the system only reads.
   No writer in the system writes an external input.
   A role external to the system can change it manually between runs.
+  - **The exception: a record of a previous run.**
+    A run can read a record that a previous run of the system wrote, for example to start from the result of that run.
+    When the run only reads this record, the record is an external input for that run.
+    No writer in the run writes it.
+    The document that shows how the data moves must tell which writer of the previous run wrote the record, and how the run finds it.
 - **One-run data**: data that is there only during one run.
   Its type does not depend on its source: it can be a request that a caller supplies, or a result that the system gives back.
 

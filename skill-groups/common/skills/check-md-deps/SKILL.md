@@ -12,13 +12,13 @@ description: Checks the dependencies a Markdown file declares in its header quot
 
 - **target file** — a Markdown file this run checks, named on the prompt by its path; a directory named there stands for every `.md` file under it.
 - **header quote** — the `>` lines at the head of a **target file**, under its frontmatter, its title or a twin's pairing line: the target file's own version first, when it gives one — `> Version: 261010` — then one **dependency** on each line: a link to the document depended on, then `cited` when only the sections the target file cites count, then the date it was confirmed and that document's **fingerprint** then, each in inline code of its own — `` > [[RSDC-Standard]]  `2026-10-10`  `a6b1c2712472` ``.
-  The **Dependency Checker**'s docstring is the one definition of the format.
+  **depends_on.py**'s docstring is the one definition of the format.
 - **dependency** — one line of a **header quote** after its Version line: the target file relies on the document it links, and is read again whenever that document changes.
-- **fingerprint** — the first 12 hex digits of the SHA-256 of the linked document's content, as the **Dependency Checker** computes it, narrowed to the sections the target file cites when the line says `cited`.
-- **verdict** — what the **Dependency Scanner** finds of one dependency: `UNCHANGED`; `CHANGED` — the document changed since the target file was confirmed against it, so the target file may no longer hold; `NO_RECORD`; `NOTHING_CITED`; `MISSING`; or `UNRESOLVED`.
+- **fingerprint** — the first 12 hex digits of the SHA-256 of the linked document's content, as **depends_on.py** computes it, narrowed to the sections the target file cites when the line says `cited`.
+- **verdict** — what **scan_md_deps.py** finds of one dependency: `UNCHANGED`; `CHANGED` — the document changed since the target file was confirmed against it, so the target file may no longer hold; `NO_RECORD`; `NOTHING_CITED`; `MISSING`; or `UNRESOLVED`.
 - **TW twin** — the `<name>-tw.md` beside a **target file**: its 繁體中文 translation, which the `chinese` skill writes.
-- **twin verdict** — what the **Twin Differ** finds of a TW twin, from git: `UNCHANGED`; `INCREMENTAL` — the target file changed since the commit that last changed its twin, and the change set names what to translate again; `FULL` — no baseline the twin can be updated from, with the reason, such as a twin never committed or one with uncommitted changes of its own; or `UNCHECKED`, when the comparison could not run.
-- **format problem** — a line the **Dependency Checker** cannot take as a dependency where one belongs: malformed, misplaced outside the header quote, or declaring a document a second time.
+- **twin verdict** — what **diff_md.py** finds of a TW twin, from git: `UNCHANGED`; `INCREMENTAL` — the target file changed since the commit that last changed its twin, and the change set names what to translate again; `FULL` — no baseline the twin can be updated from, with the reason, such as a twin never committed or one with uncommitted changes of its own; or `UNCHECKED`, when the comparison could not run.
+- **format problem** — a line **depends_on.py** cannot take as a dependency where one belongs: malformed, misplaced outside the header quote, or declaring a document a second time.
 - **criteria** — the four things a run checks, each the heading of one part of the report:
   1. **Format** — every dependency line is read as one, sits in the header quote, is declared once and links to exactly one file, and a `cited` line has a section to cite.
   2. **Recorded** — every dependency carries a date and a fingerprint.
@@ -26,20 +26,20 @@ description: Checks the dependencies a Markdown file declares in its header quot
   4. **Twin** — every TW twin has kept up with its target file.
 - **suggestion** — one numbered item of the report, `<criterion>.<n>`: a change that can be made directly, or a decision between options that the user makes.
 - **report format** — the shape of check-wiki-doc's report, which this skill's report takes: a verdict for each criterion, every finding linked as `file:line` with its original line, the suggestions numbered under the finding they answer, and those that need the user's decision set out as original lines, problem, then options.
-- **Dependency Checker** — the shared `depends_on.py`: it reads a header quote, computes fingerprints, and records them anew (`record`).
-- **Dependency Scanner** — this skill's `scan_md_deps.py`: everything a program can find about the target files' header quotes — each dependency's verdict, each format problem, and, for a `CHANGED` dependency whose document is in git, the commits since its date, the commit whose content it was confirmed against, and the diff since then — and, for a target file with a TW twin, its twin verdict and change set, as one JSON.
+- **depends_on.py** — the shared script: it reads a header quote, computes fingerprints, and records them anew (`record`).
+- **scan_md_deps.py** — this skill's script: everything a program can find about the target files' header quotes — each dependency's verdict, each format problem, and, for a `CHANGED` dependency whose document is in git, the commits since its date, the commit whose content it was confirmed against, and the diff since then — and, for a target file with a TW twin, its twin verdict and change set, as one JSON.
   It writes nothing.
-- **Twin Differ** — the `chinese` skill's `diff_md.py`, which the **Dependency Scanner** runs as a command: from git, what changed in a file since the commit that last changed its TW twin.
+- **diff_md.py** — the `chinese` skill's script, which **scan_md_deps.py** runs as a command: from git, what changed in a file since the commit that last changed its TW twin.
 
 # CONFIGURATION
 
-- **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`.
-- **Dependency Scanner** — `{skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py`.
-- **Twin Differ** — `{skillGroups.common}/skills/chinese/scripts/diff_md.py`.
+- **depends_on.py** — `{skillGroups.common}/scripts/depends_on.py`.
+- **scan_md_deps.py** — `{skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py`.
+- **diff_md.py** — `{skillGroups.common}/skills/chinese/scripts/diff_md.py`.
 - **report format** — Step 4 - Report the Results of [check-wiki-doc](../check-wiki-doc/SKILL.md).
-- **chinese skill** — `{skillGroups.common}/skills/chinese/SKILL.md`.
+- **chinese/SKILL.md** — `{skillGroups.common}/skills/chinese/SKILL.md`.
 
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -105,20 +105,20 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Display the target paths.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-md-deps --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
-  Update the run record with the **step saver**.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill check-md-deps --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+  Update the run record with **save_step.py**.
 
 
 ## Step 1 - Scan the Dependencies
 
-- Run the **Dependency Scanner** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
+- Run **scan_md_deps.py** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
   - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
 
 - The script:
   1. Finds each target file's **header quote**, reads each **dependency** on it, and lists every **format problem** — malformed, misplaced or a second declaration.
   2. Resolves each link, computes the **fingerprint** now, and gives each dependency its **verdict**; a `cited` dependency also names the sections its fingerprint covers.
   3. For each `CHANGED` dependency whose document is in git: lists the commits since the dependency's date, finds the baseline — the newest commit whose content has the recorded fingerprint, or failing that the last commit on or before that date, marked approximate — and gives the diff of the fingerprinted text from the baseline to now.
-  4. For each target file with a **TW twin** beside it, runs the **Twin Differ** and gives the twin its **twin verdict**, with the baseline and the change set it prints.
+  4. For each target file with a **TW twin** beside it, runs **diff_md.py** and gives the twin its **twin verdict**, with the baseline and the change set it prints.
   5. Prints it all as one JSON, and writes nothing.
 
 - Act on its exit status:
@@ -128,7 +128,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Display, for each target file, its dependencies with their verdicts, its count of format problems, and its twin verdict when it has a TW twin.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - Write the Suggestions
@@ -142,7 +142,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
     Leave out check-wiki-doc's write-back to its architecture document: this step writes nothing but the run record.
   - Base every finding on the JSON and on what was read above — invent no change and no line.
     When it cannot be decided from them whether the target file still holds, make it a decision for the user, and say what is unknown.
-  - A suggestion to record names the target file and the link — what the **Dependency Checker**'s `record` takes — and is made only as MUST FOLLOW allows.
+  - A suggestion to record names the target file and the link — what **depends_on.py**'s `record` takes — and is made only as MUST FOLLOW allows.
 
 - Report the four **criteria** in order, each with its verdict, its findings and their **suggestions**:
   1. **Format**: for each format problem, the line as it should read, in full — or, for a second declaration, which line to keep; for an `UNRESOLVED` or `MISSING` link, the link that names the file, or a decision when it is not clear which file was meant; for `NOTHING_CITED`, the `cited` to drop, or the citation the target file lacks.
@@ -152,7 +152,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - End the report by saying that no file has been changed, and that the user names the suggestions to apply by their numbers.
 
-- Update the run record with the **step saver**, with `--last`: the report is what a run is for, and a run whose user names no suggestion ends here.
+- Update the run record with **save_step.py**, with `--last`: the report is what a run is for, and a run whose user names no suggestion ends here.
 
 
 ## Step 3 - Apply the Named Suggestions
@@ -162,15 +162,15 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 
 - Apply each named suggestion as the report wrote it:
   - an edit: change exactly the lines it names, and no other;
-  - a record: run the **Dependency Checker**'s `record` on the target file and the link it names, with `--cited` for a `cited` dependency.
+  - a record: run **depends_on.py**'s `record` on the target file and the link it names, with `--cited` for a `cited` dependency.
     When a twin sits beside the target file, `<name>-tw.md`, record it the same way: the `chinese` skill copies the header quote into the twin unchanged, so the two must keep the same record.
     - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
   - a twin: run the `chinese` skill on the target file — e.g. `/chinese skill-groups\common\skills\compile-skill\SKILL.md`.
     A twin updated and not committed shows as `FULL` in the scan that follows, its changes being uncommitted, until the pair is committed.
 
-- Run the **Dependency Scanner** again on the target files changed, as Step 1 does.
+- Run **scan_md_deps.py** again on the target files changed, as Step 1 does.
   - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md"`
 
 - Report each named suggestion as done, with the verdicts the scan now gives, and say which suggestions remain unapplied.
 
-- Update the run record with the **step saver**, with `--last` again, because it is the last step.
+- Update the run record with **save_step.py**, with `--last` again, because it is the last step.

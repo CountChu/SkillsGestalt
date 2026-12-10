@@ -128,7 +128,7 @@ workspace "AppDock" "Runs many docks in one program: each Forge registers its do
         }
 
         dynamic appDock "Dynamic-app-mount" "Open a mounted app" {
-            user -> appDock.public "Chooses the button of a mounted app"
+            user -> appDock.public "Chooses the button of a mounted app on a dock page or in the mode All apps"
             appDock.public -> appDock.node "GET the path of the href on the dock port"
             appDock.node -> mountedApp "Hands the request, without the prefix, to the mounted app"
             autoLayout lr

@@ -1,0 +1,13 @@
+skill: gen-rsdc-app
+run: '261203.1'
+prompts:
+- prompt: |-
+    /gen-rsdc-app
+    experiment/TaskBoard1621
+    TaskBoard1621
+    experiment/TaskBoard1621/docs
+    experiment/TaskBoard1621/docs/History.md
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:04:59'
+result: completed
+end: '2026-12-03 10:11:19'

@@ -163,7 +163,7 @@ case('rule 5 correct: atexit', lambda s: edit(s / 'scripts/run.py', '    try:\n 
      0, '[PASS] rule 5: demo')
 
 case('rule 6 incorrect: a literal report path', lambda s: edit(s / 'SKILL.md', '- Read the prompt.', '- Write the report to report/demo/x.md.'),
-     1, f'[FAIL] rule 6: {S}/SKILL.md:16 - a literal report path report/demo: write {{reportDir}}, which Step 0 resolves')
+     1, f'[FAIL] rule 6: {S}/SKILL.md:16 - a literal report path report/demo: write {{reportDir}}, which "Step 0" resolves')
 case('rule 6 exception: a code block', lambda s: edit(s / 'SKILL.md', '- Read the prompt.', '- Read the prompt.\n\n```\nreport/demo/x.md\n```\n'),
      0, '[PASS] rule 6: demo')
 
@@ -182,7 +182,13 @@ case('rule 8 correct: the twin pair', lambda s: ((s / 'SKILL-tw.md').write_text(
 
 case('rule 9 incorrect: Step 0 names Step 1', lambda s: edit(s / 'SKILL.md', '- Read the prompt.', '- Read the output of Step 1.'),
      0, f'[WARN] rule 9: {S}/SKILL.md:16 - Step 0 names "Step 1", a later step: when it uses an output of that step, move the work; '
-        'when it only tells the flow, keep it')
+        'when it only tells the flow, keep it; a step of a different skill or document goes between quotation marks, as "Step 5"')
+case('rule 9 exception: a step of a different skill in quotation marks',
+     lambda s: edit(s / 'SKILL.md', '- Read the prompt.', '- Export the views as "Step 1" of **c4/SKILL.md** tells.'),
+     0, '[PASS] rule 9: demo')
+case('rule 9 exception: a step number that this skill does not have',
+     lambda s: edit(s / 'SKILL.md', '- Read the prompt.', '- Export the views as Step 5 of **c4/SKILL.md** tells.'),
+     0, '[PASS] rule 9: demo')
 
 case('rule 10 incorrect: import anthropic', lambda s: edit(s / 'scripts/run.py', 'import shutil, tempfile', 'import anthropic\nimport shutil, tempfile'),
      1, f'[FAIL] rule 10: {S}/scripts/run.py:1 - the script imports anthropic: a program of a skill does not call an LLM; give that work to a step of the agent')
@@ -208,6 +214,10 @@ case('rule 12 exception: a line with never above the gate', lambda s: edit(s / '
 case('rule 13 incorrect: a file that the tree does not give', lambda s: edit(s / 'README.md', '  writes  out.txt\n', '  writes  the result\n'),
      0, f'[WARN] rule 13: {S}/SKILL.md:22 - Step 1 writes out.txt, and the Files Each Step Uses of README.md does not give it for that step: '
         'add it to the tree, or correct the step')
+case('rule 13 exception: {K} in the step and K in the tree', lambda s: (
+     edit(s / 'SKILL.md', '- Write `out.txt` into the Working Dir.', '- Write `out-{K}.txt` into the Working Dir.'),
+     edit(s / 'README.md', '  writes  out.txt\n', '  writes  out-K.txt\n')),
+     0, '[PASS] rule 13: demo')
 case('rule 13 exception: no tree', lambda s: (s / 'README.md').write_text('# demo\n', encoding='utf-8'),
      0, '[PASS] rule 13: demo')
 
@@ -226,7 +236,7 @@ case('rule 15 exception: a SKILL.md with no Workflow', lambda s: edit(s / 'SKILL
 case('rule 15 incorrect: no step of the Workflow runs the step saver',
      lambda s: (edit(s / 'SKILL.md', '- Update the run record with the step saver, `save_step.py`.\n', ''),
                 edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n')),
-     1, f'[FAIL] rule 15: {S}/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step')
+     1, f'[FAIL] rule 15: {S}/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in "Step 0", and update the run record with it in each step')
 case('rule 14 exception: a step that writes the words', lambda s: (edit(s / 'SKILL.md', '# Workflow\n', MUST + '\n# Workflow\n'),
                                                                    edit(s / 'SKILL.md', '- Read the prompt.', '- On a no, write `result: stopped`.')),
      0, '[PASS] rule 14: demo')

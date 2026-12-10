@@ -83,7 +83,7 @@ flowchart TB
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   這些 record 是每個 step 的 step 檔，以及 MD report 中每個 step 的一節。
   Working Dir 中的每個資料檔也是 record。
-  每個 step 也把它的時間與 AI model 加進 run record，圖中不畫這個 record。
+  這個 skill 也會寫 run record，圖中不畫這個 record。
   圓角方框是 step。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 並閱讀 MD report。
 - 實線箭頭沿著資料移動的方向搬移資料。

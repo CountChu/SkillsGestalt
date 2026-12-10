@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -17,15 +17,15 @@ The paths in the diagrams are short: `write-note-new-files/` is `skill-groups/co
 # Overview
 
 The write-note-new-files skill writes the "New Notes" section of the daily note.
-It reads the list of the new files from the data file of the Obsidian plugin for recently added files.
+It reads the list of the new files from data.json, the data file of the Obsidian plugin for recently added files.
 Use it to put a link to each new note of the wiki into the daily note of the day.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | finds the data file, the date and the Forge name | config.yaml, the prompt |  |
-| Step 1 - Read newFiles | reads the list of the new files | the data file |  |
+| Step 0 - Warmup | finds data.json, the date and the Forge name | config.yaml, the prompt |  |
+| Step 1 - Read newFiles | reads the list of the new files | data.json |  |
 | Step 2 - Write the "New Notes" Section | writes a link to each new file into the daily note | the daily note, the wiki | the daily note |
 
 # When the Skill Runs
@@ -43,7 +43,7 @@ flowchart TB
     USER{{"User"}}
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
-    DATAJSON[/"Recently-added-files data: wiki/.obsidian/plugins/recently-added-files/data.json"/]
+    DATAJSON[/"wiki/.obsidian/plugins/recently-added-files/data.json"/]
     VAULT[/"Wiki files: wiki/**/*.md"/]
     DAILY[("Daily note: notes/note-yyMMdd-day.md")]
     INPUTS>"Data file path, date, time and Forge name"]
@@ -72,7 +72,7 @@ flowchart TB
 How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
-  The data file of the Obsidian plugin and the wiki files are external inputs: the skill only reads them.
+  The data.json of the Obsidian plugin and the wiki files are external inputs: the skill only reads them.
   The record is the daily note, which Step 2 makes when it is not there.
   Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
@@ -80,7 +80,7 @@ How to read the diagram:
   When the prompt has a `tags:` line, Step 0 tells the user that the skill does not support tags.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes: Step 2 reads the daily note when it is there, and makes or merges its New Notes section.
-  Step 0 reads the data file only to make sure that it exists.
+  Step 0 reads data.json only to make sure that it exists.
   Step 1 reads the wiki files to keep only the entries that exist, and Step 2 reads them to count the files of each basename.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
@@ -91,7 +91,7 @@ How to read the diagram:
 ## Step Purposes
 
 - Step 0 - Warmup
-  It finds the data file and the date before the skill reads the list, thus a missing data file stops the run with no change.
+  It finds data.json and the date before the skill reads the list, thus a missing data.json stops the run with no change.
 - Step 1 - Read newFiles
   It makes the list of the new files that exist, without the daily note itself, and shows it before a file changes; an empty list stops the run before the skill makes a daily note.
 - Step 2 - Write the "New Notes" Section
@@ -101,18 +101,18 @@ How to read the diagram:
 
 **No step runs a script: Step 0, Step 1 and Step 2 do not**, because each step reads a short list or a Markdown note that a person also changes, and merges lines by their meaning, such as a wikilink and a Markdown link to the same file.
 Step 2 runs `common/scripts/obsidian_link.py` only to get the cross-vault link of a file, when the daily note is not in `wiki/`.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
 Step 0 - Warmup
   reads   config.yaml: llmWikiDir, noteDir, skillGroups
   reads   the name of the root directory of the workspace: the Forge name
-  reads   the prompt: the path of the data file and the date, when it gives them
+  reads   the prompt: the path of data.json and the date, when it gives them
   checks  that wiki/.obsidian/plugins/recently-added-files/data.json, or the path of the prompt, exists
 
 Step 1 - Read newFiles
-  reads   the data file: recentFiles.newFiles
+  reads   data.json: recentFiles.newFiles
   checks  that wiki/<path> of each entry exists
 
 Step 2 - Write the "New Notes" Section

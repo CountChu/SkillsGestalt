@@ -1,0 +1,44 @@
+skill: imp-app
+run: '261203.1'
+prompts:
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    vibe
+    Read dashboard/task-summary.md of this workspace and show each task as one row, with its number, its title and its status.
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:03:03'
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    reverse
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:04:54'
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    update
+    Add a filter by status above the table.
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:13:06'
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    update
+    Show the number of tasks of each status above the table.
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:14:10'
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    test
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:14:57'
+- prompt: |-
+    /imp-app
+    experiment/TaskBoard1621
+    doc
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:15:48'
+result: completed
+end: '2026-12-03 10:20:34'

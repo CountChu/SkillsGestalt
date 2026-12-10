@@ -11,7 +11,6 @@ description: {SKILL_DESCRIPTION}
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Temp Dir** — a Working Dir in `temp\` at the root of the workspace.
@@ -28,23 +27,21 @@ description: {SKILL_DESCRIPTION}
 
 # CONFIGURATION
 
-- **{TOOL_1}** — `{TOOL_1_PATH}`.
+- **{TOOL_1_FILE}** — `{TOOL_1_PATH}`.
 
 - **Working Dir** — the Temp Dir, `temp\{SKILL_NAME}\{yymmdd}.{N}\`.
 - **Working Dir** — the Checkpoint Dir, `checkpoints\{SKILL_NAME}\{yymmdd}.{N}\`.
 
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **Handoff file** — `handoff\{SKILL_NAME}\{yymmdd}.{N}.md`.
 - **MD report** — `{reportDir}\{SKILL_NAME}\{REPORT_FILENAME}.md`.
 
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
-  A `run step 0` starts a new run.
-  Each other `run step N` continues the last run of the skill.
+- **This skill has no `run step N` selector — each run does all the steps.**
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `{STEP_1_OUTPUT}`, in the Working Dir.**
 - **Each file in the Working Dir has one writer step only.**
@@ -52,7 +49,7 @@ description: {SKILL_DESCRIPTION}
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a repair to the parser or a `run step 1` writes the full file again.
+  For example, a repair to the parser writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **Before the skill stops, show the paths of the MD report and of the run record.**
   Show only the two paths, and do not show their contents.
@@ -64,7 +61,7 @@ description: {SKILL_DESCRIPTION}
     Use the forward slash as the separator in it.
     For example: `[{yymmdd}.{N}.yaml](database/skill-runs/{SKILL_NAME}/{yymmdd}.{N}.yaml)`.
   - Do this for each run, and also for a run of only one step.
-    If the MD report file is not there, for example after a `run step 0`, show only the path of the run record.
+    If the MD report file is not there, for example when the run stops in Step 0, show only the path of the run record.
     If the run stops before it writes the run record, show no path, and tell the user where it stopped.
 
 # Prompt Examples
@@ -77,13 +74,6 @@ description: {SKILL_DESCRIPTION}
 ```
 
 ## Prompt 2
-
-```
-/{SKILL_NAME}
-run step 0
-```
-
-## Prompt 3
 
 ```
 {NATURAL_LANGUAGE_PROMPT}
@@ -118,11 +108,11 @@ run step 0
 
 - If a necessary input is missing, tell the user to supply it.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill {SKILL_NAME} --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with the parsed inputs, the canonical skill invocation, the Run Number and the values from `config.yaml`.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - {STEP_1_TITLE}
@@ -140,7 +130,7 @@ run step 0
     - **{ROW_1}**
     - **{ROW_2}**: {ROW_2_RENDER_RULE}
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - {STEP_2_TITLE}
@@ -172,4 +162,4 @@ run step 0
     - **{COLUMN_2}**: {COLUMN_2_RENDER_RULE}
   - **Notes**: {STEP_2_NOTES}
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.

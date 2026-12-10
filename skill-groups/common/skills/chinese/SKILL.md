@@ -17,7 +17,7 @@ description: Translates one English Markdown file into Traditional Chinese, writ
   The `tw` is Taiwan's, as in the locale `zh-TW` — 繁體中文 as written in Taiwan — and is not short for twin.
   It is a twin, not just a translation: the same document in another language, with the source file's skeleton — its headings, fenced blocks, tables and links — kept unchanged, and kept in step with it: a section changed in one is changed in the other in the same run.
   In this skill, *twin* alone always names the TW twin; a different twin always has a word that tells whose twin it is, as the template's twin or the baseline twin.
-  It is this skill's output; the only other files a run writes to are its run record and the **keep-English list**, and the list only to add a term.
+  It is this skill's output; the only other files a run writes to are its run record and **tw-keep-english.md**, and the list only to add a term.
 - **line for line** — how a TW twin is laid out when its source file has no frontmatter: as many lines as the source, each the translation of the line at the same number — a blank line where the source has one, a list item where it has one at the same indent, a table row with as many cells, and every fence line and fenced line byte for byte.
   The two can then be compared mechanically, and a section changed in one is found at the same line in the other.
   A source with a frontmatter — every `SKILL.md` — is exempt: its translated `description` becomes a folded block and its twin gains a **pairing line**, so its lines cannot keep their numbers, and it is matched heading by heading instead.
@@ -25,8 +25,8 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 - **glossary term** — a term the source file defines as a `- **name** — definition` bullet under its `# TERMINOLOGY` or `# DEDICATED TERMINOLOGY` heading, or under a heading named `Terminology` at any level — an RSDC's `2.1 Terminology`.
   A bullet that opens with bold anywhere else — a rule under MUST FOLLOW — is not one.
   A file that defines its terms in a glossary of another shape — a list of terms, a table of definitions — has glossary terms too, but only reading finds them.
-- **kept-English span** — a stretch of the source file that must reach the TW twin unchanged: every `#` heading line, every fenced code block, every inline-code span, every link target and wiki link (`[[name]]`), every line of the header quote (the `>` lines at the head of the file, each a link to a document it depends on and the inline code after it), the frontmatter's keys and every value but the `description`, every **glossary term** wherever it names the defined thing — bold or not — every term on the **keep-English list** wherever it is used in the meaning the list gives it, and every `{PLACEHOLDER}` token and every `{placeholder}` token.
-- **keep-English list** — the shared list of terms every 繁體中文 twin keeps in English in its prose, with the rule that decides which terms belong on it and the Chinese renderings each one replaces.
+- **kept-English span** — a stretch of the source file that must reach the TW twin unchanged: every `#` heading line, every fenced code block, every inline-code span, every link target and wiki link (`[[name]]`), every line of the header quote (the `>` lines at the head of the file, each a link to a document it depends on and the inline code after it), the frontmatter's keys and every value but the `description`, every **glossary term** wherever it names the defined thing — bold or not — every term of **tw-keep-english.md** wherever it is used in the meaning the list gives it, and every `{PLACEHOLDER}` token and every `{placeholder}` token.
+- **tw-keep-english.md** — the shared list of terms every 繁體中文 twin keeps in English in its prose, with the rule that decides which terms belong on it and the Chinese renderings each one replaces.
   Every skill that writes a twin shares it, so a term decided once reads the same in all of them.
 - **pairing line** — the line of the TW twin that links back to the source file.
   Under a frontmatter it is added: one line directly under the frontmatter, linking back to the source file and stating that a section changed on one side must be changed on the other in the same run — the only content this skill adds that the source file does not have.
@@ -36,7 +36,7 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 - **shared line** — a line of the source file that is, whitespace at either end aside, a line of its **template**: not blank, fenced, a heading, a quote or a table's rule, and holding no `{PLACEHOLDER}` left to fill — a sentence, a row or a label the document took from the template unchanged.
   Its TW twin line is copied from the template's twin, the line at the same number there, so that every document filled from one template words what they share alike, as the template's twin was reviewed to word it.
 - **parity check** — the comparison that proves the TW twin kept the source file's skeleton: the same heading lines in the same order, the same fenced blocks byte for byte, the same table column counts, the same link targets, the same inline-code spans and section citations in every section, every **glossary term** bolded at least as often, a frontmatter that still parses with the same keys — or none where the source has none — and, **line for line**, the same line count and the same kind of line at every number.
-  Given the **keep-English list**, it also warns about every flagged rendering it finds in the TW twin's prose, it warns about every `**` the TW twin set where the page would show the asterisks, and, for a source without a frontmatter that names a **template**, it warns about every **shared line** worded otherwise than the template's twin words it.
+  Given **tw-keep-english.md**, it also warns about every flagged rendering it finds in the TW twin's prose, it warns about every `**` the TW twin set where the page would show the asterisks, and, for a source without a frontmatter that names a **template**, it warns about every **shared line** worded otherwise than the template's twin words it.
 - **baseline** — the commit that last changed the TW twin, with the source file as that commit holds it: the version of the source the twin was last translated from, when the two were committed together — as Step 4 commits them.
   A `git diff` from it to the source as it stands is what has changed since the twin was written.
 - **change set** — what the source file has changed since its **baseline**, as Step 1's `diff_md.py` reads it from `git diff`: for a twin written **line for line**, each hunk's source lines and the twin lines they replace; for one matched heading by heading, the sections a hunk touches — translated whole — and the twin sections they replace.
@@ -46,15 +46,15 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 
 - **source file** — the `.md` path the prompt gives, workspace-relative or absolute; or `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md` when the prompt names a skill instead.
   Resolved in Step 0.
-- **keep-English list** — `{skillGroups.common}\references\tw-keep-english.md`.
+- **tw-keep-english.md** — `{skillGroups.common}\references\tw-keep-english.md`.
 - **template** — the `-tmp` file that the header quote of the source file names, and the template's twin, when there is one.
   Step 1 and Step 3 compare the source file against them.
 - **Scripts** — `{skillGroups.common}\skills\chinese\scripts\scan_md.py`, `{skillGroups.common}\skills\chinese\scripts\diff_md.py` and `{skillGroups.common}\skills\chinese\scripts\check_parity.py`.
-- **Header-quote script** — `{skillGroups.common}\scripts\depends_on.py`, which `scan_md.py` and `check_parity.py` load; Step 0 checks that it exists.
+- **depends_on.py** — `{skillGroups.common}\scripts\depends_on.py`, which `scan_md.py` and `check_parity.py` load; Step 0 checks that it exists.
 
 - **TW twin** — `<name>-tw.md`, in the source file's own directory, where `<name>` is the source file's name without `.md`.
 - **Run record** — `database\skill-runs\chinese\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -63,12 +63,12 @@ description: Translates one English Markdown file into Traditional Chinese, writ
   This skill writes no step file, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the source file, the TW twin and their git history are the only state any step needs.
   A `run step N` run still gets its Run Number and writes its run record first, as Step 0 does; Step N is then its last step.
 - **This skill produces no MD report and no step file.**
-  The TW twin is its output; the only other files it writes to are its run record and the **keep-English list**, and the list only to add a term the run decided.
+  The TW twin is its output; the only other files it writes to are its run record and **tw-keep-english.md**, and the list only to add a term the run decided.
   Its one other write is the commit Step 4 makes, and only on the user's yes.
   `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes, and rule 12 fails a commit step with no gate before it.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Commit only on the user's yes, and only this run's files.**
-  Step 4 commits the TW twin, its source file and the **keep-English list**, where they changed, on the branch already checked out — never another file that is staged or modified, and never with a push, a new branch or an amend.
+  Step 4 commits the TW twin, its source file and **tw-keep-english.md**, where they changed, on the branch already checked out — never another file that is staged or modified, and never with a push, a new branch or an amend.
   A commit made without asking puts the user's unfinished edits to the source into history along with the twin.
 - **The source file is read-only.**
   Never edit, reformat, renumber or "fix" it — not even when the translation exposes a real defect in it.
@@ -199,18 +199,18 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - Derive the TW twin path: the source file's own directory, and its name with `-tw` inserted before `.md`.
   If it already exists, say so; whether it is updated in place or overwritten is Step 1's to settle.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Display the resolved source file path and TW twin path.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Inventory the Kept-English Spans and the Changes
 
 - Run the script `scan_md.py` with the `--file` and `--keep` arguments.
   - `--file`: the source file resolved in Step 0.
-  - `--keep`: the **keep-English list**.
+  - `--keep`: **tw-keep-english.md**.
   - Example: `{python} {skillGroups.common}/skills/chinese/scripts/scan_md.py --file "skill-groups/common/skills/check-skill/SKILL.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - The script prints its inventory to **stdout** and writes no file:
@@ -222,7 +222,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   6. Every `{PLACEHOLDER}` token and every `{placeholder}` token.
      A placeholder in a retired form is neither: a warning lists it, with the command that converts it in the source file and its twin.
   7. Each table block's column count.
-  8. Every term on the **keep-English list** that the prose uses, with how often.
+  8. Every term of **tw-keep-english.md** that the prose uses, with how often.
   9. The shape: whether the twin is written **line for line**, and if so its pairing line — the line above the first section that links to a `-tw.md` file, with the target the twin's same line links back to — or that there is none.
   10. The **template**: the `[[name]]` the header quote names, where it and its twin were found, and every **shared line** the source holds — its line number and the template twin's wording of it — or that the header quote names none, or why the template it names gives no shared lines.
   11. The CJK share of the prose, how many heading lines carry CJK, whether the `description` does, and a **verdict** of `translatable` or `ALREADY-CHINESE`.
@@ -262,12 +262,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - Display a short summary of the inventory: heading count, fence count, term count, keep-English term count, link count, table count, shared line count, and whether the twin is written line for line — and the verdict, with how many lines or sections it leaves to translate.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - Translate into the TW Twin
 
-- Read the **keep-English list**, and the source file — all of it for a full translation, the change set and the lines around it for one in place.
+- Read **tw-keep-english.md**, and the source file — all of it for a full translation, the change set and the lines around it for one in place.
   Use the Step 1 inventory as the list of kept-English spans, and its verdict to decide what this step does: `UNCHANGED`, nothing, and the step ends here; `INCREMENTAL`, the update in place below; `FULL`, the whole twin built below.
 
 - These rules apply to each instruction that follows:
@@ -276,7 +276,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   - **Copy every shared line** from the template's twin as Step 1 printed it, with the source line's indent, instead of translating it — in an update in place as in a full build.
   - **Keep each glossary term English wherever it names the defined thing**, bold or not, and translate the same word where it is used in its ordinary sense.
     The `description` is no exception: a term it uses as the term stays English there too.
-  - **Keep every term on the keep-English list English** where it is used in the meaning the list gives it.
+  - **Keep every term of tw-keep-english.md English** where it is used in the meaning the list gives it.
     For a term the list lacks, apply the list's rule; if it stays English, add it to the list before the step ends, as the list's section "Adding a term" tells.
   - **Copy the technical words.**
     A source line `> Technical words: a, b.` becomes `> 技術用字：a、b。` in the TW twin: the same words, in the same order and case, untranslated.
@@ -319,7 +319,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - Display the TW twin path, and how many lines or sections were translated.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 3 - Parity Check
@@ -327,7 +327,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - Run the script `check_parity.py` with the `--en`, `--tw` and `--keep` arguments.
   - `--en`: the source file resolved in Step 0.
   - `--tw`: the TW twin beside it.
-  - `--keep`: the **keep-English list**.
+  - `--keep`: **tw-keep-english.md**.
   - Example: `{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - The script prints one line per comparison to **stdout** and exits non-zero if any of them fails:
@@ -359,7 +359,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   Read the source's unbolded uses of that term: an ordinary word translated is right; a term translated is a mismatch, corrected like any other.
   A use in a shared line keeps the rendering of the template's twin, and is no mismatch.
 
-- It also prints a `[WARN]` line for each rendering the **keep-English list** flags that it finds in the twin's prose, with the lines it is on.
+- It also prints a `[WARN]` line for each rendering **tw-keep-english.md** flags that it finds in the twin's prose, with the lines it is on.
   Read each one: the flagged word used for the listed term is a mismatch, corrected like any other; the same word in a sentence about something else is right and stays.
 
 - It also prints a `[WARN]` line for each line of the twin holding a `**` that the page would show as asterisks, with the text around it.
@@ -386,7 +386,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - Display the parity result.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 4 - Offer to Commit
@@ -400,12 +400,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - Gather, for each repository involved, what its commit would hold, and nothing else:
   - the TW twin;
   - the source file, when git shows it changed — the twin now translates those edits;
-  - the **keep-English list**, when this run added a term to it.
+  - **tw-keep-english.md**, when this run added a term to it.
     Under `run step 4`, which cannot know that, ask about it when git shows it changed.
     It lies in the repository of `{skillGroups.common}`, which may not be the twin's: then each repository gets a commit of its own.
 
 - Ask the user whether to commit, showing for each repository its files, its branch, the commit subject, and anything else already staged there, which the commit leaves out.
-  Name it plainly when a file in the commit holds changes this run did not make — edits to the source file the user may not mean to commit yet, or earlier terms in the keep-English list.
+  Name it plainly when a file in the commit holds changes this run did not make — edits to the source file the user may not mean to commit yet, or earlier terms in tw-keep-english.md.
   - The subject follows the repository's recent subjects, read with `git log -5 --format=%s`: where they name the skill or document changed, it names the source file's.
 
 - On a yes, for each repository:
@@ -415,6 +415,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - On a no, commit nothing, and say that the next run will find the twin with uncommitted changes, so it cannot update it in place until it is committed.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 - Display each commit's hash and subject, or that nothing was committed, then close with the TW twin path and the run record path as clickable Markdown links.

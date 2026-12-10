@@ -5,10 +5,10 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -21,7 +21,7 @@
 check-skill skill 檢查 prompt 指名的每一個 skill 的 SKILL.md 與 README.md。
 它把它們與 SKILL 與 README template，以及 workspace 的規則比對。
 人或 skill 寫出或修改 skill 之後，使用它。
-它在審核頁上列出每一個問題與它的修正，由使用者指名要套用的項目。
+它在 review.html 上列出每一個問題與它的修正，使用者在這個頁面上指名要套用的項目。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
 
@@ -29,19 +29,19 @@ check-skill skill 檢查 prompt 指名的每一個 skill 的 SKILL.md 與 README
 |---|---|---|---|
 | Step 0 - Warmup | 開始這次執行並找出判準 | config.yaml、checking-criteria.md | run record |
 | Step 1 - Resolve Skills and Select Checks | 找出 prompt 選擇的 skill 與檢查 | prompt | step_1.yaml |
-| Step 2 - Scan the Checked Skills | 收集每一個 skill 的事實 | 每一個 skill | facts 檔、lint 檔 |
-| Step 3 - Apply the Selected Checks | 套用每一項選擇的檢查 | checking-criteria.md、facts 檔、lint 檔、兩份 template | 發現 |
-| Step 4 - Report the Findings | 建出各項發現的審核頁 | 發現 | entries.json、審核頁 |
-| Step 5 - Update the Skills Dashboard | 把每一個 skill 的結果寫進 skills dashboard | 發現 | skills dashboard |
-| Step 6 - Apply the Named Entries | 套用使用者指名的項目 | 選擇、每一個 skill | 每一個 skill、skills dashboard |
+| Step 2 - Scan the Checked Skills | 收集每一個 skill 的事實 | 每一個 skill | facts.yaml、lint.txt |
+| Step 3 - Apply the Selected Checks | 套用每一項選擇的檢查 | checking-criteria.md、facts.yaml、lint.txt、兩份 template | 發現 |
+| Step 4 - Report the Findings | 建出各項發現的 review.html | 發現 | entries.json、review.html |
+| Step 5 - Update skills.md | 把每一個 skill 的結果寫進 skills.md | 發現 | skills.md |
+| Step 6 - Apply the Named Entries | 套用使用者指名的項目 | 選擇、每一個 skill | 每一個 skill、skills.md |
 
 除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
 
 - `scripts/scan_skill.py` —— skill 的事實
 - `scripts/lint_skill.py` —— lint 檢查，由 lint_skill.md 說明
-- `scripts/make_review.py` —— 各項發現的審核頁，以及使用者的選擇
+- `scripts/make_review.py` —— 各項發現的 review.html，以及使用者的選擇
 - `scripts/review_server.js` —— 審核伺服器，保存使用者的選擇
-- `scripts/update_dashboard.py` —— skills dashboard
+- `scripts/update_dashboard.py` —— skills.md
 - `references/checking-criteria.md` —— 各項檢查與它們的判準
 
 # When the Skill Runs
@@ -60,28 +60,28 @@ flowchart TB
     PROMPT>"Prompt"]
     ANSWERS>"Answers"]
     CONFIG[/"config.yaml"/]
-    STMPL[/"SKILL template"/]
-    RTMPL[/"README template"/]
+    STMPL[/"SKILL-tmp.md"/]
+    RTMPL[/"README-tmp.md"/]
     DECL[/"files the header quotes declare"/]
     FOLLOWED[/"references outside the skill that it follows"/]
-    CRIT[/"checking criteria"/]
+    CRIT[/"checking-criteria.md"/]
     DFDDOC[/"DFD.md"/]
     TYPES[/"data-types.md"/]
     GSCRIPTS[/"skill-group scripts"/]
     AGENTSMD[/"AGENTS.md"/]
-    OTHERS[/"SKILL.md of every other skill"/]
+    OTHERS[/"every other skill"/]
     SETTINGS>"Run settings"]
     SEL>"Selection"]
-    FACTS[("facts file")]
-    LINT[("lint file")]
+    FACTS[("facts.yaml")]
+    LINT[("lint.txt")]
     FINDINGS>"Findings"]
     REPORT>"Report"]
     CHECKED[("checked skill")]
-    DASH[("Skills Dashboard")]
-    ITEMS[("entries file")]
-    PAGE[("review page")]
-    STATUS[("status file")]
-    SERVER{{"Review Server"}}
+    DASH[("skills.md")]
+    ITEMS[("entries.json")]
+    PAGE[("review.html")]
+    STATUS[("review-status.json")]
+    SERVER{{"review_server.js"}}
     CHOICES>"Choices"]
 
     USER --> PROMPT
@@ -113,7 +113,7 @@ flowchart TB
     FINDINGS --> S4
     S4 --> REPORT
     REPORT --> USER
-    SETTINGS --> S5(["Step 5 - Update the Skills Dashboard"])
+    SETTINGS --> S5(["Step 5 - Update skills.md"])
     SEL --> S5
     FINDINGS --> S5
     S5 <--> DASH
@@ -152,28 +152,28 @@ flowchart TB
 
 圖的讀法：
 
-- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 header quote 所宣告的檔案、checked skill 遵循、位在它之外的 reference——step 寫出名稱的 reference、Obey 行寫出名稱的檔，以及 step 交出工作的 skill 的 `SKILL.md`——Step 3 為 check 3 與準則 1.4、4.4 讀它們、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking criteria、DFD.md、data-types.md、`AGENTS.md`（Step 3 為準則 5.6 讀它），以及其他每一個 skill 的 `SKILL.md`（Step 2 拿它定義的名稱與 checked skill 的名稱比對）——沒有任何 step 會寫入它們。
-  旗形是 one-run data：prompt 與 Answers、Step 0 解析出的執行設定、Step 1 做出的選取、Step 3 記下的 finding、Step 4 印出的報告，以及使用者在 review page 的卡片上設定的 Choices。
-  facts file、lint file、entries file、review page 與 status file 都是 record：Working Dir 裡的資料檔，skill 不會刪掉它們。
-  圓柱是 record：checked skill——它的 SKILL.md 與 README.md、它們的 twin、它的 script 與參考檔——facts file、lint file、entries file、review page、status file，以及 Skills Dashboard。
+- 平行四邊形是 external input：`config.yaml`、兩份 template、checked skill 的 header quote 所宣告的檔案、checked skill 遵循、位在它之外的 reference——step 寫出名稱的 reference、Obey 行寫出名稱的檔，以及 step 交出工作的 skill 的 `SKILL.md`——Step 3 為 check 3 與準則 1.4、4.4 讀它們、skill group 的 `scripts/` 裡的 script（Step 2 列出它們，step 執行其中一支時 Step 3 讀它）、checking-criteria.md、DFD.md、data-types.md、`AGENTS.md`（Step 3 為準則 5.6 與 5.7 讀它），以及其他每一個 skill（Step 2 拿它的 `SKILL.md` 定義的名稱與 checked skill 的名稱比對，並列出它的 `scripts/`）——沒有任何 step 會寫入它們。
+  旗形是 one-run data：prompt 與 Answers、Step 0 解析出的執行設定、Step 1 做出的選取、Step 3 記下的 finding、Step 4 印出的報告，以及使用者在 review.html 的卡片上設定的 Choices。
+  facts.yaml、lint.txt、entries.json、review.html 與 review-status.json 這些檔案都是 record：Working Dir 裡的資料檔，skill 不會刪掉它們。
+  圓柱是 record：checked skill——它的 SKILL.md 與 README.md、它們的 twin、它的 script 與參考檔——facts.yaml、lint.txt、entries.json、review.html、review-status.json，以及 skills.md。
   每個 step 也會更新 run record，而圖中不畫這個 record。
   圓角方框是 step。
-- 六角形是 skill 之外的 role：使用者，提供 prompt、Answers——在選單中選的 check，以及看完報告後的 `apply` 或指名的 entry——與 Choices，並閱讀報告與 review page；Step 0 詢問時使用者打的 skill 名稱，算是 prompt 的一部分。
-  Review Server `review_server.js` 也是 role：它先讀 review page，確認每個 choice 都是該頁上某個 entry 的 choice，再把 Choices 寫進 status file；它不是 step，因為它在執行結束後仍繼續運作，並服務每一次執行的頁面。
-  Step 4 讀它對 probe 的回答，也就是它所服務的 review 根目錄，以決定給出 review page 的連結還是路徑；這份回答只決定 Step 4 怎麼做，所以它的箭頭是黑色。
+- 六角形是 skill 之外的 role：使用者，提供 prompt、Answers——在選單中選的 check，以及看完報告後的 `apply` 或指名的 entry——與 Choices，並閱讀報告與 review.html；Step 0 詢問時使用者打的 skill 名稱，算是 prompt 的一部分。
+  review server `review_server.js` 也是 role：它先讀 review.html，確認每個 choice 都是該頁上某個 entry 的 choice，再把 Choices 寫進 review-status.json；它不是 step，因為它在執行結束後仍繼續運作，並服務每一次執行的頁面。
+  Step 4 讀它對 probe 的回答，也就是它所服務的 review 根目錄，以決定給出 review.html 的連結還是路徑；這份回答只決定 Step 4 怎麼做，所以它的箭頭是黑色。
 - 實線箭頭沿著資料移動的方向搬移資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-  prompt 中的 skill 名稱、Step 1 解析出的路徑與這次執行的日期，會成為 Skills Dashboard 的列；finding 則成為它的計數，並透過報告成為 Step 6 所做的編輯，所以它們的箭頭是藍色。
-  Step 2 把選取的 skill 名稱、兩份 template 的標題與共用 term、所宣告檔案的指紋、checked skill 的各行，以及其他 skill 定義的名稱寫進 facts file，所以帶來這些資料的箭頭是藍色。
-  Step 2 也把 Skill Linter 印出的內容寫進 lint file，每一行都帶著 checked skill 的一個檔案與一行，所以它的箭頭是藍色。
-  Step 3 為每項 finding 記下它的檔案、行號，以及取自 facts 或 checked skill 的整行原文，Step 4 再把它們寫進 entries file，所以從 facts file、lint file 與 checked skill 到 Step 3 的箭頭是藍色。
-  Step 4 把 finding、Step 1 解析出的 skill，以及 checked skill 的各行寫進 entries file 與 review page，而重新產生的頁面會從 status file 的 choice 開始，所以這些箭頭是藍色。
-  Choices 會成為 status file，status file 會成為 Step 6 套用的 entry，所以它們的箭頭也是藍色。
-  只決定某個 step 怎麼做的資料，例如 `config.yaml`、criteria、DFD.md、data-types.md、Answers、Step 4 用來找出 Working Dir 的執行設定、Step 6 只用來把每個 choice 對應到 entry 的 entries file、Review Server 讀到的 review page，或 Step 3 所讀到的 template，維持黑色。
+  prompt 中的 skill 名稱、Step 1 解析出的路徑與這次執行的日期，會成為 skills.md 的列；finding 則成為它的計數，並透過報告成為 Step 6 所做的編輯，所以它們的箭頭是藍色。
+  Step 2 把選取的 skill 名稱、兩份 template 的標題與共用 term、所宣告檔案的指紋、checked skill 的各行，以及其他 skill 定義的名稱寫進 facts.yaml，所以帶來這些資料的箭頭是藍色。
+  Step 2 也把 lint_skill.py 印出的內容寫進 lint.txt，每一行都帶著 checked skill 的一個檔案與一行，所以它的箭頭是藍色。
+  Step 3 為每項 finding 記下它的檔案、行號，以及取自 facts 或 checked skill 的整行原文，Step 4 再把它們寫進 entries.json，所以從 facts.yaml、lint.txt 與 checked skill 到 Step 3 的箭頭是藍色。
+  Step 4 把 finding、Step 1 解析出的 skill，以及 checked skill 的各行寫進 entries.json 與 review.html，而重新產生的頁面會從 review-status.json 的 choice 開始，所以這些箭頭是藍色。
+  Choices 會成為 review-status.json，review-status.json 會成為 Step 6 套用的 entry，所以它們的箭頭也是藍色。
+  只決定某個 step 怎麼做的資料，例如 `config.yaml`、criteria、DFD.md、data-types.md、Answers、Step 4 用來找出 Working Dir 的執行設定、Step 6 只用來把每個 choice 對應到 entry 的 entries.json、review_server.js 讀到的 review.html，或 Step 3 所讀到的 template，維持黑色。
   Step 0 為了捨棄 criteria 沒有定義的編號而讀到的準則編號，以及 Step 6 在沒有跑過 Step 0 到 5 的 session 裡、為了 Step 0 解析的值而讀的 `config.yaml`，也維持黑色。
-- 有兩個 record 是輪流編輯的：checked skill 在這次執行之前就已存在，Skills Dashboard 也是，只有第一次執行時由 Step 5 建立它。
-  Skills Dashboard 先由 Step 5、再由 Step 6 編輯，兩者都會讀取自己要合併進去的那張表，所以誰也不會抹掉對方寫的東西。
+- 有兩個 record 是輪流編輯的：checked skill 在這次執行之前就已存在，skills.md 也是，只有第一次執行時由 Step 5 建立它。
+  skills.md 先由 Step 5、再由 Step 6 編輯，兩者都會讀取自己要合併進去的那張表，所以誰也不會抹掉對方寫的東西。
   checked skill 由 Step 1 到 Step 4 照它被找到時的樣子讀取，只有 Step 6 會依使用者指名的 entry 寫入它。
 
 ## Step Purposes
@@ -183,23 +183,23 @@ flowchart TB
 - Step 1 - Resolve Skills and Select Checks
   在讀進任何一個檔案之前，就把「檢查什麼」與「檢查哪些項目」兩件事一併定案，讓後續沒有任何 step 需要去猜一項沒有發話的 check 是通過了、還是從未被選取。
 - Step 2 - Scan the Checked Skills
-  把蒐集與判定分開——一次掃描就記錄下每個檔案含有什麼，讓每一項讀取事實的 check 都以同一份 facts file 為依據，而不是重讀一遍該 skill、各自認定自己看到了什麼。
+  把蒐集與判定分開——一次掃描就記錄下每個檔案含有什麼，讓每一項讀取事實的 check 都以同一份 facts.yaml 為依據，而不是重讀一遍該 skill、各自認定自己看到了什麼。
 - Step 3 - Apply the Selected Checks
   讓六項只在「讀什麼」上有差別的 check 共用同一個判定迴圈，這樣一次縮到單一判準的執行，就不必再拖著五個空轉的 step。
 - Step 4 - Report the Findings
   逐項 check，把每個問題與解決它的變更放在同一個編號與同一張卡片之下，讓使用者靠編號或點選逐項決定，而不必在問題與它的修正之間來回捲動，也不必去找它所引用的那一行。
-- Step 5 - Update the Skills Dashboard
+- Step 5 - Update skills.md
   留下對話結束後一次執行唯一的痕跡——少了它，下週就沒有任何東西能說出哪些 skill 被檢查過、何時檢查的，以及還有什麼沒解決。
 - Step 6 - Apply the Named Entries
-  只執行使用者選定的那些 entry，並在 dashboard 上標記該 skill，因為一個被編輯過、那一列卻仍讀作「已檢查」的 skill，比根本沒有那一列更糟；它從 status file 而不是對話中取得 choice，所以 choice 可以在另一個 session 裡做。
+  只執行使用者選定的那些 entry，並在 dashboard 上標記該 skill，因為一個被編輯過、那一列卻仍讀作「已檢查」的 skill，比根本沒有那一列更糟；它從 review-status.json 而不是對話中取得 choice，所以 choice 可以在另一個 session 裡做。
 
 ## Files Each Step Uses
 
-**Step 2、Step 4 與 Step 5 以 script 完成自己的工作；Step 0、Step 1、Step 3 與 Step 6 不用**，因為蒐集事實、排出 review page 與合併 dashboard 都是精確的工作，程式做起來一行也不會漏；而解析 prompt 取決於使用者的用詞，判定一項偏差與撰寫報告是閱讀與判斷，處理一個 entry 則是改寫文字並保住它的意思。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+**Step 2、Step 4 與 Step 5 以 script 完成自己的工作；Step 0、Step 1、Step 3 與 Step 6 不用**，因為蒐集事實、排出 review.html 與合併 dashboard 都是精確的工作，程式做起來一行也不會漏；而解析 prompt 取決於使用者的用詞，判定一項偏差與撰寫報告是閱讀與判斷，處理一個 entry 則是改寫文字並保住它的意思。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
-Step 4 自己寫報告與 entries file；它的 script 只檢查每個 line reference 並排出頁面，Step 4 也會確認 review server 在運作。
-Step 6 另外執行兩個不做它本身工作的 script：review builder，只用來讀回 choice；dashboard 的 script，只用來標記它編輯過的 skill。
+Step 4 自己寫報告與 entries.json；它的 script 只檢查每個 line reference 並排出頁面，Step 4 也會確認 review_server.js 在運作。
+Step 6 另外執行兩個不做它本身工作的 script：make_review.py，只用來讀回 choice；dashboard 的 script，只用來標記它編輯過的 skill。
 
 ```
 Step 0 - Warmup
@@ -229,20 +229,20 @@ Step 2 - Scan the Checked Skills
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
           ├─ reads the SKILL.md of each other skill under the skillGroups roots: the names that its glossary
           │  and its # CONFIGURATION define
-          ├─ lists the scripts in the scripts/ of each skill group: a script a step names can be there
+          ├─ lists the scripts in the scripts/ of each skill group and of each skill: a script a step names can be there
           ├─ loads common/scripts/depends_on.py: reads every file that a header quote of the skill declares,
           │  and gives the value of each {skillGroups.…} link of SKILL.md
-          └─ writes the facts file: checkpoints/check-skill/{yymmdd}.{N}/facts.yaml
-  reads   the facts file
+          └─ writes facts.yaml: checkpoints/check-skill/{yymmdd}.{N}/facts.yaml
+  reads   facts.yaml
   runs    lint_skill.py
           ├─ reads config.yaml
           ├─ reads every text file in <skill>/, SKILL.md and README.md among them
-          └─ gives the lint file: checkpoints/check-skill/{yymmdd}.{N}/lint.txt
+          └─ gives lint.txt: checkpoints/check-skill/{yymmdd}.{N}/lint.txt
 
 Step 3 - Apply the Selected Checks
   reads   check-skill/references/checking-criteria.md
-  reads   the facts file
-  reads   the lint file, for checks 1, 2 and 5
+  reads   facts.yaml
+  reads   lint.txt, for checks 1, 2 and 5
   reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md, and the leftover-placeholder rule of <skill>/SKILL.md
   reads   for check 2: config.yaml, and <skill>/config.yaml when there is one
   reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18, 1.20, 1.21 and 2.9: <skill>/SKILL.md whole
@@ -255,20 +255,22 @@ Step 3 - Apply the Selected Checks
           in <skill>/scripts/, in <skill>/ itself, or in the scripts/ of a skill group,
           and every reference in <skill>/ that gives the agent a command to run
   reads   for criterion 5.6: AGENTS.md
+  reads   for criterion 5.7: the When the Skill Is Changed of <skill>/README.md, common/rules/run-data-rules.md,
+          and the Test Apps of AGENTS.md
   reads   for criterion 1.23: the Overview and the Files Each Step Uses of <skill>/README.md
   reads   for check 6: common/references/DFD.md and data-types.md, and <skill>/SKILL.md and <skill>/README.md whole
   reads   for criterion 6.5: every script that writes data a step uses
 
 Step 4 - Report the Findings
-  writes  the entries file: checkpoints/check-skill/{yymmdd}.{N}/entries.json
+  writes  entries.json: checkpoints/check-skill/{yymmdd}.{N}/entries.json
   runs    make_review.py build
           ├─ reads entries.json, the files of <skill>/ it cites, and review-status.json when it exists
-          └─ writes the review page: checkpoints/check-skill/{yymmdd}.{N}/review.html
-  runs    review_server.js --probe, and starts the review server when none answers
-          └─ the review server serves checkpoints/check-skill/ on http://127.0.0.1:8792/,
+          └─ writes review.html: checkpoints/check-skill/{yymmdd}.{N}/review.html
+  runs    review_server.js --probe, and starts review_server.js when none answers
+          └─ review_server.js serves checkpoints/check-skill/ on http://127.0.0.1:8792/,
              and writes review-status.json when the user changes a choice
 
-Step 5 - Update the Skills Dashboard
+Step 5 - Update skills.md
   runs    update_dashboard.py, once for each checked skill
           └─ edits dashboard/skills.md
 
@@ -301,11 +303,14 @@ check-skill/SKILL.md
  │     the six checks and the inputs Step 3 gives each one, and the fact groups the criteria read
  ├─⇄ check-skill/scripts/scan_skill.py
  │     the facts Step 2 lists and the arguments it passes, and the fact groups the criteria read
+ │     └─⇄ check-skill/scripts/test_scan_skill.py: the cases that examine its facts of the scripts, the saves,
+ │           the data files and the glossary terms
  ├─⇄ check-skill/scripts/lint_skill.py, lint_skill.md and lint_skill-tw.md
- │     the rules of the lint file that Step 2 writes, and the criteria that take their findings from it
+ │     the rules of lint.txt that Step 2 writes, and the criteria that take their findings from it
  │     └─⇄ check-skill/scripts/test_lint_skill.py: the cases that examine the script
  ├─⇄ check-skill/scripts/update_dashboard.py
  │     the --result format of Step 5, and the dashboard's cells: one for each check
+ │     └─⇄ check-skill/scripts/test_update_dashboard.py: the cases that examine a narrowed check
  ├─⇄ check-skill/scripts/make_review.py and review_server.js
  │     the keys of entries.json that Step 4 gives, the line reference {{<file>:N}}, the choices
  │     apply, skip, ? and the option letters, the file names entries.json, review.html and
@@ -318,7 +323,7 @@ check-skill/SKILL.md
  ├─▶ common/references/DFD.md: the shapes and the lines check 6 holds a Dataflow to
  ├─▶ common/references/data-types.md: the types of data and the defects check 6 holds a Dataflow to
  ├─▶ common/scripts/depends_on.py: the header quote format, and the statuses criterion 1.13 reads
- ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds the facts file and the review page,
+ ├─▶ common/rules/run-data-rules.md: the Run Number, the run record and the Working Dir that holds facts.yaml and review.html,
  │     and what criteria 1.15, 5.7 and 5.8 hold a skill to
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py (--twin: the twin's sentences one for one)
@@ -339,12 +344,14 @@ the skill that writes what this one checks
 
 outputs already written
  └─ dashboard/skills.md: a cell keeps the verdict of the criteria it was checked by,
-    until a run re-applies the check; a new check is a new column in update_dashboard.py
+    until a run re-applies the check, and a narrowed check only adds a note to a full result;
+    a new check is a new column in update_dashboard.py
 ```
 
 改動之後，做適用於它的檢查：
 
 - `run_skill_checks.py check-skill`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
+- `test_scan_skill.py`、`test_lint_skill.py` 與 `test_update_dashboard.py`：每個 case 都通過。
 - 對 asd-ste、gen-skill 與 check-skill 執行 `scan_skill.py`，workspace 沒有 `config.yaml` 時加上 `--config`：每一個都有 README.md、沒有缺少的標題、Step Purposes 與 Files Each Step Uses 都沒有漏掉 step，而且 header quote 的每一項都是 UNCHANGED。
 - `/check-skill check-skill`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 

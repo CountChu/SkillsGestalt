@@ -4,13 +4,13 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 > [[SkillCompiler-RSDC]]  `cited`  `2026-11-28`  `71fc4adea4d1`
 
-skill 每次執行時，都會讀取整份 SKILL.md，以及它的 compile SOP [SKILL-Compile.md](references/SKILL-Compile.md)。
-因此，執行時不需要的部分都放在這份 README.md，compile SOP 與它所依據的設計文件 [SkillCompiler-RSDC.md](references/SkillCompiler-RSDC.md) 之間的關係，也寫在這裡。
+skill 每次執行時，都會讀取整份 SKILL.md，以及它的 SOP [SKILL-Compile.md](references/SKILL-Compile.md)。
+因此，執行時不需要的部分都放在這份 README.md，SKILL-Compile.md 與它所依據的設計文件 [SkillCompiler-RSDC.md](references/SkillCompiler-RSDC.md) 之間的關係，也寫在這裡。
 SKILL.md 沒有連到這份 README.md 或設計文件的連結，所以沒有任何一次執行會讀它們。
 
 修改本 skill 之前，先讀這份 README.md。
@@ -37,10 +37,10 @@ skill 一再執行，而它的 workflow 不再改變時，使用它。
 
 除了 SKILL.md，skill 目錄裡各個 step 用到的檔：
 
-- `scripts/scan_source.py` —— Source Scanner，判斷 SKILL.md 能不能編譯
-- `scripts/check_compiled.py` —— compiled script 的 Contract Checker
-- `references/SKILL-Compile.md` —— compile SOP
-- `references/SkillCompiler-RSDC.md` —— Source Scanner 與 Contract Checker 的設計
+- `scripts/scan_source.py` —— 判斷 SKILL.md 能不能編譯的 script
+- `scripts/check_compiled.py` —— 對 compiled script 之 contract 的檢查
+- `references/SKILL-Compile.md` —— 一次編譯的 SOP
+- `references/SkillCompiler-RSDC.md` —— scan_source.py 與 check_compiled.py 的設計
 
 # When the Skill Runs
 
@@ -59,7 +59,7 @@ flowchart TB
     ANSWERS>"Answers"]
     CONFIG[/"config.yaml"/]
     SRC[/"Skill Source: <target>/SKILL.md"/]
-    GUIDE[/"compile SOP: SKILL-Compile.md"/]
+    GUIDE[/"SKILL-Compile.md"/]
     PATHS>"Resolved paths and --force"]
     INV>"step inventory and fingerprint"]
     TABLE>"Classification table"]
@@ -110,29 +110,29 @@ flowchart TB
 圖的讀法：
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
-  external input 是 `config.yaml`、Skill Source 與 compile SOP，沒有任何 step 寫入它們。
+  external input 是 `config.yaml`、Skill Source 與 SKILL-Compile.md，沒有任何 step 寫入它們。
   record 是 Compiled Script，以及 Step 4 的執行所寫出的 target skill 輸出。
   每個 step 也更新 run record，圖中不畫這個 record；本 skill 不寫 step file。
-  圓角方框是 step；雙邊框是執行 SkillCompiler 系統程式的 step——Step 1 執行 Source Scanner，Step 3 執行 Contract Checker——它們的工作由 SkillCompiler-RSDC §2.4 *Dataflow* 的讀寫表寫出。
+  圓角方框是 step；雙邊框是執行 SkillCompiler 系統程式的 step——Step 1 執行 scan_source.py，Step 3 執行 check_compiled.py——它們的工作由 SkillCompiler-RSDC §2.4 *Dataflow* 的讀寫表寫出。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與 Answers，並閱讀 Classification table、check results 與 Result table。
   Answers 是使用者在 Step 0 的回答——某個名稱在不只一個 root 下都對得上時指的是哪個 skill，以及 prompt 沒指名時要編譯的 target skill——與在 Step 2 的回答：每個沒有執行程式的 Deterministic step 是 chore、core work 還是 cognitive，以及是否覆寫既有的 Compiled Script。
 - 實線箭頭沿著資料移動的方向搬移資料。
   雙頭箭頭是某個 step 既讀又寫的資料：Step 2 讀取既有的 Compiled Script，取得它的 docstring 所記錄的決定，再重新寫出 script；Step 4 的執行找到 target skill 先前的輸出，並寫出新的輸出。
-  Step 3 與 Step 4 也會執行 Compiled Script，並在 compile SOP Step 3 修正它時，再整份寫出它。
+  Step 3 與 Step 4 也會執行 Compiled Script，並在 SKILL-Compile.md Step 3 修正它時，再整份寫出它。
   Step 0 只讀 Compiled Script 在不在：沒有它，`run step 3` 或 `run step 4` 就停止。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   Skill Source——在 Step 2 是整份，在 Step 1 則經由它產出的 step inventory 與 source fingerprint——與 Answers 成為 Compiled Script 的內容，Step 3 與 Step 4 在修正它時會再寫一次，而 Step 4 的執行寫出 target skill 的輸出。
   其餘箭頭一律是黑色。
-  例如 `config.yaml`、Step 0 解析出的路徑與 prompt 是否給了 `--force`，以及 compile SOP。
+  例如 `config.yaml`、Step 0 解析出的路徑與 prompt 是否給了 `--force`，以及 SKILL-Compile.md。
 
 ## Step Purposes
 
 - Step 0 - Warmup
   確定 prompt 指的是**哪一個**檔案、它的 script 會放在哪裡——靠猜的執行會編譯錯 skill，或寫進別的 skill 的目錄，而後面的 step 都察覺不到，因為每個 step 都只檢查交給它的那個檔案。
 - Step 1 - Validate the Skill Source
-  判定**那個**檔案是否根本是本 skill 能編譯的來源——若折進 Step 2，verdict 就會出自閱讀，而不是出自 Source Scanner。
+  判定**那個**檔案是否根本是本 skill 能編譯的來源——若折進 Step 2，verdict 就會出自閱讀，而不是出自 scan_source.py。
 - Step 2 - Classify and Compile the Step Actions
-  把分類 step、寫出 script 的閱讀，與它之前的 Source Scanner、之後的 Contract Checker 分開——若與 Step 1 或 Step 3 合併，同一個 step 就會既執行程式、又以閱讀做判斷，程式的 verdict 也就不再獨立於那份閱讀之外。
+  把分類 step、寫出 script 的閱讀，與它之前的 scan_source.py、之後的 check_compiled.py 分開——若與 Step 1 或 Step 3 合併，同一個 step 就會既執行程式、又以閱讀做判斷，程式的 verdict 也就不再獨立於那份閱讀之外。
 - Step 3 - Check the Compiled Script Contracts
   把由程式進行的 contract 檢查，與需要判斷的 Step 4 證明分開，並排在它之前：違反 contract 的 script 一旦在 workspace 中執行，什麼事都可能做。
 - Step 4 - Prove the Deterministic Step Actions
@@ -141,9 +141,9 @@ flowchart TB
 ## Files Each Step Uses
 
 **Step 1 與 Step 3 執行 script，Step 0、2 與 4 不執行**，因為 Step 0 要決定使用者的意思，沒有 script 做得到，而 Step 2 與 Step 4 是一次編譯所需要的判斷：為 step 分類、寫出 script，以及判斷它的執行產出了什麼。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
-Step 2 只在 `run step 2` 時再執行一次 Source Scanner，以重新推導 Step 1 印出的內容；Step 4 執行 Compiled Script，只是把它當成要證明的程式。
+Step 2 只在 `run step 2` 時再執行一次 scan_source.py，以重新推導 Step 1 印出的內容；Step 4 執行 Compiled Script，只是把它當成要證明的程式。
 
 ```
 Step 0 - Warmup
@@ -183,7 +183,7 @@ Step 4 - Prove the Deterministic Step Actions
   writes  <target>/skill.py again, when a difference lies in the script
 ```
 
-沒有任何一次執行會讀 SKILL-tw.md、這份 README.md 或 README-tw.md、compile SOP 的 twin，或設計文件與它的 twin。
+沒有任何一次執行會讀 SKILL-tw.md、這份 README.md 或 README-tw.md、SKILL-Compile.md 的 twin，或設計文件與它的 twin。
 
 # When the Skill Is Changed
 
@@ -198,7 +198,7 @@ compile-skill/SKILL.md
  ├─⇄ compile-skill/README.md and README-tw.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
- ├─⇄ compile-skill/references/SKILL-Compile.md (the compile SOP)
+ ├─⇄ compile-skill/references/SKILL-Compile.md
  │     the steps cite its steps by number and heading, and MUST FOLLOW maps them onto this skill's:
  │     a step of it renamed, renumbered, added or removed changes both
  ├─⇄ compile-skill/scripts/scan_source.py and check_compiled.py
@@ -208,11 +208,11 @@ compile-skill/SKILL.md
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py (--twin: the twin's sentences one for one)
 
-compile-skill/references/SKILL-Compile.md (the compile SOP)
+compile-skill/references/SKILL-Compile.md
  ├─⇄ compile-skill/references/SKILL-Compile-tw.md: line for line, through the chinese skill
  └─▶ compile-skill/references/SkillCompiler-RSDC.md (the design document)
-       the compile SOP is written from it, and holds no link to it, so that no run reads the design document:
-       a change to the sections listed below the tree goes into the compile SOP in the same run
+       SKILL-Compile.md is written from it, and holds no link to it, so that no run reads the design document:
+       a change to the sections listed below the tree goes into SKILL-Compile.md in the same run
 
 compile-skill/references/SkillCompiler-RSDC.md (the design document)
  ├─⇄ compile-skill/references/SkillCompiler-RSDC-tw.md: line for line, through the chinese skill
@@ -231,19 +231,19 @@ the templates and the tools
 
 outputs already written
  └─ every <target>/skill.py compiled before a change, such as InvestForge's report-inv-week/skill.py
-       its fingerprint covers only its own SKILL.md: a change to the compile SOP or the design document
+       its fingerprint covers only its own SKILL.md: a change to SKILL-Compile.md or the design document
        does not make it stale, so compile it again when the change touches what a Compiled Script must be
 ```
 
-compile SOP 是依據設計文件的這些節寫成的：§1.4 *System Goals*、§2.1 *Terminology*、§2.2 *Artifact Types*、§2.4 *Dataflow*、§2.5 *Naming and Data Structures*、§2.6 *Derivation Rules*、§2.8 *CLI*、§2.9 *Invariants*、§3.3 *Core Component Responsibilities*、§3.4 *Execution Flow*、§4.1 *Key Development Guidelines*、§4.2 *Implementation Guidelines and Tools*、§4.3 *Safety and Robustness* 與 §4.4 *Verification Obligations*。
+SKILL-Compile.md 是依據設計文件的這些節寫成的：§1.4 *System Goals*、§2.1 *Terminology*、§2.2 *Artifact Types*、§2.4 *Dataflow*、§2.5 *Naming and Data Structures*、§2.6 *Derivation Rules*、§2.8 *CLI*、§2.9 *Invariants*、§3.3 *Core Component Responsibilities*、§3.4 *Execution Flow*、§4.1 *Key Development Guidelines*、§4.2 *Implementation Guidelines and Tools*、§4.3 *Safety and Robustness* 與 §4.4 *Verification Obligations*。
 它的 Step 1 到 Step 4 是 Compiler 在 Compile 與 Verify 中的部分，§3.3 *Core Component Responsibilities* 把它們交給系統外的 Compiler：Classify、Write、Check contracts 或 Prove the steps 所要求的修正，以及 Prove the steps 中的判斷。
-Validate 與 Check contracts 屬於 Source Scanner 與 Contract Checker：由 SKILL.md 執行它們，就像它執行 Compiled Script 一樣。
-這份 README.md 的 header quote 只記錄這些節的指紋，所以設計文件其餘部分的改動，例如它的 Defects，不會要求重讀 compile SOP。
+Validate 與 Check contracts 屬於 scan_source.py 與 check_compiled.py：由 SKILL.md 執行它們，就像它執行 Compiled Script 一樣。
+這份 README.md 的 header quote 只記錄這些節的指紋，所以設計文件其餘部分的改動，例如它的 Defects，不會要求重讀 SKILL-Compile.md。
 
 改動之後，做適用於它的檢查：
 
 - `run_skill_checks.py compile-skill`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
-  `depends_on.py check` 給出 CHANGED 時，重新記錄該檔案之前，也讓 compile SOP 跟上那個改動。
+  `depends_on.py check` 給出 CHANGED 時，重新記錄該檔案之前，也讓 SKILL-Compile.md 跟上那個改動。
 - `/check-skill compile-skill`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - 改動涉及 Compiled Script 必須是什麼時：編譯一個拋棄式的 skill，它有一個 Deterministic step 與一個 Cognitive step，確認 Step 3 與 Step 4 通過，再刪除它。
 
@@ -256,7 +256,7 @@ Validate 與 Check contracts 屬於 Source Scanner 與 Contract Checker：由 SK
 
 # Tracked Dependencies
 
-為了讓 SKILL.md 與 compile SOP 保持精簡，並讓設計文件不進入任何一次執行，這份 README.md 列出它們所依賴的檔案。
+為了讓 SKILL.md 與 SKILL-Compile.md 保持精簡，並讓設計文件不進入任何一次執行，這份 README.md 列出它們所依賴的檔案。
 
 ```
 compile-skill/README.md (and README-tw.md, which copies its header quote)
@@ -267,8 +267,8 @@ compile-skill/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/templates/SKILL-tmp.md
   ─▶ common/templates/README-tmp.md
   ─▶ common/skills/chinese/SKILL.md
-  ─▶ compile-skill/references/SkillCompiler-RSDC.md: only the sections the compile SOP is written from
+  ─▶ compile-skill/references/SkillCompiler-RSDC.md: only the sections SKILL-Compile.md is written from
 ```
 
-`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md、compile SOP 與這份 README.md 跟那個改動一致。
+`depends_on.py check` 顯示某個檔案為 CHANGED 時，讓 SKILL.md、SKILL-Compile.md 與這份 README.md 跟那個改動一致。
 然後以 `depends_on.py record` 重新記錄那個檔案。

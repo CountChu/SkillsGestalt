@@ -4,9 +4,9 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `0a599cb8b96c`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 > [save_step.md](../../scripts/save_step.md)  `2026-12-02`  `bc3966b27551`
 > [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-11-29`  `b80ff1642015`
 > [check_md_style.py](../../scripts/check_md_style.py)  `2026-11-29`  `207a6f537f30`
@@ -21,7 +21,7 @@
 # Overview
 
 這個 skill 讓一份 Markdown 檔變短。
-它把檔案的每一個文字行與清單行標成可刪或不可刪，附上已經寫出這一行的地方與一個信心程度，再開啟一個審查頁面，讓使用者在上面勾選要刪的行。
+它把檔案的每一個文字行與清單行標成可刪或不可刪，附上已經寫出這一行的地方與一個信心程度，再開啟一個頁面 review.html，讓使用者在上面勾選要刪的行。
 接著它刪除勾選的行，讓 chinese skill 修改 twin，再執行各項檢查。
 當一份 SKILL.md、一份寫規則的檔案或一份 README 重複了另一個地方、某個 script 或某個 hook 已經寫出的內容時，就對它使用這個 skill。
 
@@ -32,14 +32,14 @@
 | Step 0 - Warmup | 找出目標檔、它的 twin 與它的 skill，並取得 Run Number | config.yaml、prompt | step file：step_0.yaml |
 | Step 1 - List the Lines | 列出可標記的行、它們的項目與分段、目標檔指名的檔案，以及 template line | step_0.yaml、目標檔、它的 template | lines.json、step file：step_1.yaml |
 | Step 2 - Mark the Lines | 讓每一段各由一個 subagent 標記每一行，附上它的來源與信心程度 | step_0.yaml、lines.json、目標檔、指名的檔案 | marks-<n>.json、step file：step_2.yaml |
-| Step 3 - Review the Marks | 建立審查頁面，並讓審查伺服器把它提供給使用者 | step_0.yaml、lines.json、marks-<n>.json | review.html、step file：step_3.yaml |
+| Step 3 - Review the Marks | 建立 review.html，並讓 review_server.js 把它提供給使用者 | step_0.yaml、lines.json、marks-<n>.json | review.html、step file：step_3.yaml |
 | Step 4 - Cut the Lines | 刪除勾選的行、修改 twin、執行各項檢查，並在使用者同意時 commit | step_0.yaml、lines.json、marks-<n>.json、review-status.json | 目標檔、它的 twin、step file：step_4.yaml |
 
 skill 目錄裡 SKILL.md 以外、會被 step 用到的檔案：
 
 - `scripts/list_lines.py` —— 列出可標記的行、項目、分段與指名的檔案，並在刪除之後把清單重新編號
-- `scripts/make_review.py` —— 建立審查頁面，並顯示勾選
-- `scripts/review_server.js` —— 在 port 8793 提供審查頁面與其面板中的檔，並寫入勾選
+- `scripts/make_review.py` —— 建立 review.html，並顯示勾選
+- `scripts/review_server.js` —— 在 port 8793 提供每一個 review.html 與其面板中的檔，並寫入勾選
 - `scripts/apply_cuts.py` —— 從目標檔刪除勾選的行
 - `scripts/test_reduce_md.py` —— 這四個 script 的測試
 
@@ -110,14 +110,14 @@ flowchart TB
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   record 包括每個 step 的 step file、Working Dir 中的資料檔、目標檔與它的 twin。
-  每個 step 也會把它的時間與它的 AI 模型加進 run record，圖中不畫這份 record。
+  這個 skill 也會寫 run record，圖中不畫這份 record。
   圓角方框是 step。
-- 六角形是 skill 之外的 role：使用者，提供 prompt、在審查頁面上勾選行，並回答 Step 4 的問題。
+- 六角形是 skill 之外的 role：使用者，提供 prompt、在 review.html 上勾選行，並回答 Step 4 的問題。
 - 實線箭頭沿著資料移動的方向搬移資料。
   雙頭箭頭是某個 step 既讀又寫的資料：Step 4 讀目標檔，並從中刪除行。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-- 使用者在審查頁面上勾選行，審查伺服器把勾選寫進 `review-status.json`；圖中把這畫成一條從使用者出發的箭頭。
+- 使用者在 review.html 上勾選行，review_server.js 把勾選寫進 `review-status.json`；圖中把這畫成一條從使用者出發的箭頭。
   伺服器是一個執行中的程式，不是資料，而且沒有任何 step 寫那個檔案。
 - Step 0 的 step file 把目標檔、它的 twin、它的 skill 與 Run Number 交給後續的 step。
   進入 Step 1 的箭頭是藍色，因為 Step 1 把目標檔的路徑寫進 `lines.json`。
@@ -130,12 +130,12 @@ flowchart TB
   由程式每次以同樣的方式找出行、項目與分段，所以 Step 2 的各個 subagent 標記的是同一批行，兩段之間也不會漏掉任何一行。
 - Step 2 - Mark the Lines
   標記是一種需要整份檔案與它所指名之檔案的判斷，而分段讓多個 subagent 能同時進行。
-  note 用繁體中文寫，因為使用者在 review page 上讀它。
+  note 用繁體中文寫，因為使用者在 review.html 上讀它。
 - Step 3 - Review the Marks
   由使用者決定刪掉什麼，而一個可以勾選的頁面能呈現數百行的標記，這是對話做不到的。
   各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：出處在檔案中也被這次刪除帶走的行，以及勾選它的 item 就會被刪掉的 fix-conflict 或 keep 行。
 - Step 4 - Cut the Lines
-  它只在使用者勾選之後才修改檔案，而且依行清單刪除，所以在 Step 1 之後改過的檔案不會在錯的行被刪。
+  它只在使用者勾選之後才修改檔案，而且依 lines.json 刪除，所以在 Step 1 之後改過的檔案不會在錯的行被刪。
   它拒絕會從檔案中帶走一條規則的刪除，因為頁面只是顯示它，使用者仍然可以勾選它。
 
 ## Files Each Step Uses
@@ -173,7 +173,7 @@ Step 3 - Review the Marks
   runs    reduce-md/scripts/make_review.py build
           ├─ reads work/lines.json and work/marks-<n>.json
           └─ writes work/review.html
-  runs    reduce-md/scripts/review_server.js, in the background, when no review server runs
+  runs    reduce-md/scripts/review_server.js, in the background, when no review_server.js runs
           └─ writes work/review-status.json when the user ticks a line
   writes  the step file: step_3.yaml
 
@@ -208,10 +208,10 @@ reduce-md/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ reduce-md/scripts/list_lines.py, make_review.py, review_server.js and apply_cuts.py
  │     what each step says that each script does, its arguments, its files and its exit status
- │     and the meaning of each mark and confidence, which make_review.py writes on the review page
+ │     and the meaning of each mark and confidence, which make_review.py writes on review.html
  │     └─⇄ reduce-md/scripts/test_reduce_md.py: the cases that examine the scripts
  ├─▶ common/skills/chinese/SKILL.md: how Step 4 has the twin changed
- ├─▶ common/scripts/save_step.md: the step saver, which each step runs
+ ├─▶ common/scripts/save_step.md: save_step.py, which each step runs
  ├─▶ common/scripts/run_skill_checks.py and check_md_style.py: the checks of Step 4
  ├─▶ common/scripts/commit_own.py: the commit of Step 4
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -239,7 +239,7 @@ the templates and the tools
 
 outputs already written
  └─ the Working Dirs of earlier runs: a change to the shape of lines.json, of a marks file or of
-      review-status.json leaves them in the old shape, and a review server that runs keeps the old code
+      review-status.json leaves them in the old shape, and review_server.js, when it runs, keeps the old code
       until it is stopped
 ```
 

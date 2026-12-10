@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [scan_md_deps.py](../check-md-deps/scripts/scan_md_deps.py)  `2026-11-18`  `b90193939912`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 
@@ -139,7 +139,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 1, Step 4 and Step 5 run a script, and Step 0, Step 2 and Step 3 do not**, because the fingerprints, the header records and the HTML graph are deterministic, while finding the documents, judging them against the criteria and writing the report are readings of meaning.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```

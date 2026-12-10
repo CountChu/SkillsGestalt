@@ -21,7 +21,7 @@ description: >-
   其中的 `tw` 指台灣，取自語系代碼 `zh-TW`——台灣使用的繁體中文——而不是 twin 的縮寫。
   它是 twin，而不只是譯文：同一份文件換成另一種語言，source file 的骨架——標題、fenced block、表格與連結——原封不動，並與它保持同步：任一份改了某節，另一份必須在同一次執行中一起改。
   在本 skill 中，單獨的 twin 一律指 TW twin；別的 twin 一律帶一個說明是誰的 twin 的字，例如 template 的 twin 或 baseline twin。
-  它是本 skill 的輸出；一次執行會寫入的其他檔案只有它的 run record 與 **keep-English list**，而 keep-English list 只用來新增 term。
+  它是本 skill 的輸出；一次執行會寫入的其他檔案只有它的 run record 與 **tw-keep-english.md**，而這份清單只用來新增 term。
 - **line for line** — source file 沒有 frontmatter 時，TW twin 的排法：行數與來源檔相同，每一行都是同一行號那一行的譯文——來源檔是空行的地方是空行，是清單項目的地方是同樣縮排的清單項目，表格列有同樣多的儲存格，每一條 fence 行與 fence 裡的每一行都逐字相同。
   這樣兩份就能以機械方式比對，一份裡改過的節，在另一份的同一行就找得到。
   有 frontmatter 的來源檔——每一份 `SKILL.md`——不在此列：它譯好的 `description` 會變成一個 folded block，它的 twin 也多出一行 **pairing line**，所以它的各行無法保住行號，改為逐個標題比對。
@@ -29,8 +29,8 @@ description: >-
 - **glossary term** — source file 在它的 `# TERMINOLOGY` 或 `# DEDICATED TERMINOLOGY` 標題底下，或在任何層級名為 `Terminology` 的標題底下（例如 RSDC 的 `2.1 Terminology`），以 `- **name** — definition` 條列項目定義的 term。
   在其他地方以粗體開頭的條列項目——例如 MUST FOLLOW 底下的一條規則——不是 glossary term。
   以其他形式的 glossary 定義 term 的檔案——一份 term 清單、一張定義表——同樣有 glossary term，只是只有閱讀才找得到。
-- **kept-English span** — source file 中必須原封不動進入 TW twin 的片段：每一行 `#` 標題、每一個 fenced code block、每一個 inline-code span、每一個連結目標與 wiki link（`[[name]]`）、檔頭引用區的每一行（文件開頭的 `>` 行，每一行是一個連到它所依賴之文件的連結，以及其後的 inline code）、frontmatter 的鍵以及 `description` 以外的每一個值、每一個 **glossary term**（凡是指稱所定義之物的地方，不論是否粗體）、**keep-English list** 上的每一個 term（凡是以清單所給的意思使用的地方），以及每一個 `{PLACEHOLDER}` token 與每一個 `{placeholder}` token。
-- **keep-English list** — 每一份繁體中文 twin 在散文中都保留英文的 term 共用清單，附有決定哪些 term 屬於它的規則，以及每個 term 所取代的中文譯法。
+- **kept-English span** — source file 中必須原封不動進入 TW twin 的片段：每一行 `#` 標題、每一個 fenced code block、每一個 inline-code span、每一個連結目標與 wiki link（`[[name]]`）、檔頭引用區的每一行（文件開頭的 `>` 行，每一行是一個連到它所依賴之文件的連結，以及其後的 inline code）、frontmatter 的鍵以及 `description` 以外的每一個值、每一個 **glossary term**（凡是指稱所定義之物的地方，不論是否粗體）、**tw-keep-english.md** 的每一個 term（凡是以清單所給的意思使用的地方），以及每一個 `{PLACEHOLDER}` token 與每一個 `{placeholder}` token。
+- **tw-keep-english.md** — 每一份繁體中文 twin 在散文中都保留英文的 term 共用清單，附有決定哪些 term 屬於它的規則，以及每個 term 所取代的中文譯法。
   每一個會寫 twin 的 skill 都共用它，所以一個 term 決定一次，在所有 twin 中讀起來都一樣。
 - **pairing line** — TW twin 中連回 source file 的那一行。
   有 frontmatter 時它是新增的：緊接在 frontmatter 底下的一行，連回 source file，並聲明任一邊改了某節，另一邊必須在同一次執行中一起改——這是本 skill 唯一會加入、而 source file 沒有的內容。
@@ -40,7 +40,7 @@ description: >-
 - **shared line** — source file 中，除去兩端空白之後與其 **template** 某一行完全相同的行：那一行不是空行、fence 內的行、標題、引用或表格的分隔列，也不含尚待填寫的 `{PLACEHOLDER}`——也就是文件原封不動取自 template 的句子、表格列或標籤。
   它在 TW twin 中的那一行，照抄 template twin 同一行號的那一行，好讓填自同一份 template 的每一份文件，共有的內容都用同樣的寫法，也就是 template twin 審定過的寫法。
 - **parity check** — 證明 TW twin 保住了 source file 骨架的比對：同樣的標題行、同樣的順序，同樣逐字相同的 fenced block，同樣的表格欄數，同樣的連結目標，每一節同樣的 inline-code span 與章節引用，每一個 **glossary term** 粗體的次數至少一樣多，frontmatter 仍能解析且鍵相同——來源檔沒有時，twin 也沒有——以及在 **line for line** 時，行數相同、每一個行號上的行種類也相同。
-  給定 **keep-English list** 時，它也會對 TW twin 散文中找到的每一個被標記的譯法發出警告，對 TW twin 中每一個會讓頁面顯示出星號的 `**` 發出警告；source 沒有 frontmatter 而且指名了 **template** 時，也會對寫法與 template twin 不同的每一個 **shared line** 發出警告。
+  給定 **tw-keep-english.md** 時，它也會對 TW twin 散文中找到的每一個被標記的譯法發出警告，對 TW twin 中每一個會讓頁面顯示出星號的 `**` 發出警告；source 沒有 frontmatter 而且指名了 **template** 時，也會對寫法與 template twin 不同的每一個 **shared line** 發出警告。
 - **baseline** — 最後一次改動 TW twin 的 commit，連同那個 commit 所保存的 source file：也就是 twin 上一次翻譯時所依據的來源檔版本——前提是兩者一起 commit，正如 Step 4 commit 它們的方式。
   從它到目前的 source file 所做的 `git diff`，就是 twin 寫成之後改動的內容。
 - **change set** — source file 自它的 **baseline** 以來改動的內容，由 Step 1 的 `diff_md.py` 從 `git diff` 讀出：以 **line for line** 寫成的 twin，是每個 hunk 的來源行，以及它們所取代的 twin 行；逐個標題比對的 twin，則是 hunk 碰到的各節——整節翻譯——以及它們所取代的 twin 各節。
@@ -50,15 +50,15 @@ description: >-
 
 - **source file** — prompt 給的 `.md` 路徑，相對於 workspace 或絕對路徑皆可；prompt 指名的是一個 skill 時，則是 `{skillGroups[<group>]}\skills\<skill-name>\SKILL.md`。
   於 Step 0 解析。
-- **keep-English list** — `{skillGroups.common}\references\tw-keep-english.md`。
+- **tw-keep-english.md** — `{skillGroups.common}\references\tw-keep-english.md`。
 - **template** — source file 的檔頭引用區所指名的 `-tmp` 檔案，以及 template 的 twin（有的話）。
   Step 1 與 Step 3 拿 source file 和它們比對。
 - **Scripts** — `{skillGroups.common}\skills\chinese\scripts\scan_md.py`、`{skillGroups.common}\skills\chinese\scripts\diff_md.py` 與 `{skillGroups.common}\skills\chinese\scripts\check_parity.py`。
-- **Header-quote script** — `{skillGroups.common}\scripts\depends_on.py`，`scan_md.py` 與 `check_parity.py` 會載入它；Step 0 檢查它存在。
+- **depends_on.py** — `{skillGroups.common}\scripts\depends_on.py`，`scan_md.py` 與 `check_parity.py` 會載入它；Step 0 檢查它存在。
 
 - **TW twin** — `<name>-tw.md`，位於 source file 自己的目錄，其中 `<name>` 是 source file 去掉 `.md` 的檔名。
 - **Run record** — `database\skill-runs\chinese\{yymmdd}.{N}.yaml`。
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 
 # MUST FOLLOW
 
@@ -67,12 +67,12 @@ description: >-
   本 skill 不寫 step 檔，所以每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 source file、TW twin 與它們的 git history 是任何 step 唯一需要的狀態。
   `run step N` 的執行仍然先取得它的 Run Number 並寫出它的 run record，做法與 Step 0 相同；這時 Step N 就是它的最後一個 step。
 - **本 skill 不產出 MD report，也不產出 step 檔。**
-  TW twin 是它的輸出；它會寫入的其他檔案只有它的 run record 與 **keep-English list**，而 keep-English list 只用來新增本次執行決定的 term。
+  TW twin 是它的輸出；它會寫入的其他檔案只有它的 run record 與 **tw-keep-english.md**，而這份清單只用來新增本次執行決定的 term。
   它唯一的另一項寫入，是 Step 4 所做的 commit，而且只在使用者答應時才做。
   `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning，rule 12 在 commit 的 step 前面沒有關卡時讓它 FAIL。
-- **step saver** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - **只在使用者答應時 commit，而且只 commit 本次執行的檔案。**
-  Step 4 在目前所在的分支上，commit TW twin、它的 source file 與 **keep-English list** 中有改動的那幾份——絕不包含其他已暫存或已修改的檔案，也絕不推送、不建立新分支、不改寫既有的 commit。
+  Step 4 在目前所在的分支上，commit TW twin、它的 source file 與 **tw-keep-english.md** 中有改動的那幾份——絕不包含其他已暫存或已修改的檔案，也絕不推送、不建立新分支、不改寫既有的 commit。
   沒有先問就做的 commit，會把使用者對來源檔尚未完成的修改，連同 twin 一起寫進歷史紀錄。
 - **source file 是唯讀的。**
   絕不編輯、重新排版、重新編號或「修正」它——即使翻譯暴露出它真正的缺陷也一樣。
@@ -203,18 +203,18 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - 推導 TW twin 的路徑：source file 自己的目錄，加上在 `.md` 前面插入 `-tw` 的檔名。
   若該檔已存在，先說明；要就地更新還是覆寫，由 Step 1 決定。
 
-- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+- 以 **save_step.py** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill chinese --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 顯示解析出的 source file 路徑與 TW twin 路徑。
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 1 - Inventory the Kept-English Spans and the Changes
 
 - 以 `--file` 與 `--keep` 參數執行 script `scan_md.py`。
   - `--file`：Step 0 解析出的 source file。
-  - `--keep`：**keep-English list**。
+  - `--keep`：**tw-keep-english.md**。
   - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/scan_md.py --file "skill-groups/common/skills/check-skill/SKILL.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - script 把清冊印到 **stdout**，不寫任何檔案：
@@ -226,7 +226,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   6. 每一個 `{PLACEHOLDER}` token 與每一個 `{placeholder}` token。
      已停用寫法的 placeholder 兩者都不是：一則警告會列出它，並附上在 source file 與其 twin 中轉換它的指令。
   7. 每一個表格區塊的欄數。
-  8. 散文中用到的每一個 **keep-English list** term，以及出現次數。
+  8. 散文中用到的 **tw-keep-english.md** 的每一個 term，以及出現次數。
   9. 形狀：twin 是否以 **line for line** 寫成；若是，它的 pairing line——第一節之上連到某個 `-tw.md` 檔的那一行，以及 twin 同一行要連回的目標——或說明沒有這一行。
   10. **template**：檔頭引用區指名的 `[[name]]`、它與它的 twin 在哪裡找到，以及 source 中的每一個 **shared line**——它的行號與 template twin 對它的寫法——或說明檔頭引用區沒有指名 template，或它指名的 template 為什麼不提供 shared line。
   11. 散文中 CJK 字元的比例、帶有 CJK 的標題行數、`description` 是否帶有 CJK，以及 `translatable` 或 `ALREADY-CHINESE` 的 **verdict**。
@@ -266,12 +266,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 顯示清冊的簡短摘要：標題數、fence 數、term 數、keep-English term 數、連結數、表格數、shared line 數，以及 twin 是否以 line for line 寫成——還有 verdict，以及它留下多少行或多少節要翻譯。
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 2 - Translate into the TW Twin
 
-- 讀取 **keep-English list**，以及 source file——整份翻譯時讀全部，就地更新時讀 change set 及其周圍的各行。
+- 讀取 **tw-keep-english.md**，以及 source file——整份翻譯時讀全部，就地更新時讀 change set 及其周圍的各行。
   以 Step 1 的清冊作為 kept-English span 的清單，並以它的 verdict 決定這個 step 做什麼：`UNCHANGED`，什麼都不做，這個 step 就此結束；`INCREMENTAL`，進行下方的就地更新；`FULL`，建立下方的整份 twin。
 
 - 下列規則適用於後續的每一個指示：
@@ -280,7 +280,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   - **每一個 shared line 都照抄** template 的 twin，照 Step 1 印出的樣子、縮排跟 source 那一行相同，不翻譯——就地更新與完整建立時都一樣。
   - **glossary term 凡是指稱所定義之物，不論是否粗體，都保留英文**，同一個字用於一般意義時則翻譯。
     `description` 也不例外：它當作 term 使用的 term，在那裡同樣保留英文。
-  - **keep-English list 上的每一個 term 都保留英文**，只要它是以清單所給的意思使用。
+  - **tw-keep-english.md 的每一個 term 都保留英文**，只要它是以清單所給的意思使用。
     清單上沒有的 term，就套用清單的規則；若它保留英文，就在這個 step 結束前，照清單的「Adding a term」一節把它加入清單。
   - **照抄技術用字。**
     source 的一行 `> Technical words: a, b.`，在 TW twin 中寫成 `> 技術用字：a、b。`：相同的字，順序與大小寫都相同，不翻譯。
@@ -323,7 +323,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 顯示 TW twin 的路徑，以及翻譯了多少行或多少節。
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 3 - Parity Check
@@ -331,7 +331,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - 以 `--en`、`--tw` 與 `--keep` 參數執行 script `check_parity.py`。
   - `--en`：Step 0 解析出的 source file。
   - `--tw`：它旁邊的 TW twin。
-  - `--keep`：**keep-English list**。
+  - `--keep`：**tw-keep-english.md**。
   - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/check_parity.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md"`
 
 - script 為每一項比對在 **stdout** 印出一行，任何一項失敗就以非零值結束：
@@ -363,7 +363,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   閱讀來源檔中該 term 未加粗的用法：一般用字被翻譯是對的；term 被翻譯就是不相符，要像其他不相符一樣修正。
   共用行裡的用法保留 template 的 twin 的譯法，不算不相符。
 
-- 它也會為 **keep-English list** 標記、而它在 twin 散文中找到的每一個譯法印出一行 `[WARN]`，並附上所在的行。
+- 它也會為 **tw-keep-english.md** 標記、而它在 twin 散文中找到的每一個譯法印出一行 `[WARN]`，並附上所在的行。
   逐一閱讀：被標記的字用來指稱清單上的 term，就是不相符，要像其他不相符一樣修正；同一個字用在講別的事的句子裡，則是對的，維持原樣。
 
 - 它也會為 twin 中每一行含有頁面會顯示成星號的 `**` 的行印出一行 `[WARN]`，並附上周圍的文字。
@@ -390,7 +390,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 顯示 parity 的結果。
 
-- 以 **step saver** 更新 run record。
+- 以 **save_step.py** 更新 run record。
 
 
 ## Step 4 - Offer to Commit
@@ -404,12 +404,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 - 為涉及的每一個 repository，列出它的 commit 會包含什麼，此外什麼都不包含：
   - TW twin；
   - source file，在 git 顯示它有改動時——twin 現在翻譯的正是那些修改；
-  - **keep-English list**，在本次執行有在其中新增 term 時。
+  - **tw-keep-english.md**，在本次執行有在其中新增 term 時。
     在 `run step 4` 下無從得知這一點，所以 git 顯示它有改動時，就問一下。
     它位於 `{skillGroups.common}` 的 repository，不一定是 twin 所在的 repository：這時每一個 repository 各自 commit。
 
 - 詢問使用者是否要 commit，並為每一個 repository 列出它的檔案、它的分支、commit 的主旨，以及那裡已經暫存、但這次 commit 不會包含的其他東西。
-  commit 中有檔案帶著本次執行沒做的改動時，要明白說出來——例如使用者可能還不打算 commit 的來源檔修改，或 keep-English list 中先前加入的 term。
+  commit 中有檔案帶著本次執行沒做的改動時，要明白說出來——例如使用者可能還不打算 commit 的來源檔修改，或 tw-keep-english.md 中先前加入的 term。
   - 主旨依照該 repository 最近的主旨，以 `git log -5 --format=%s` 讀取：最近的主旨寫的是改動的 skill 或文件名稱時，這次就寫 source file 所屬的那一個。
 
 - 使用者答應時，對每一個 repository：
@@ -419,6 +419,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 使用者拒絕時，什麼都不 commit，並說明下一次執行會發現 twin 帶著尚未 commit 的修改，所以在它 commit 之前，無法就地更新它。
 
-- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。
+- 以 **save_step.py** 更新 run record，加上 `--last`，因為它是最後一個 step。
 
 - 顯示每一個 commit 的 hash 與主旨，或說明什麼都沒有 commit，最後以可點擊的 Markdown 連結呈現 TW twin 與 run record 的路徑作結。

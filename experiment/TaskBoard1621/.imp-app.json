@@ -1,0 +1,50 @@
+{
+  "phase": "doc",
+  "history": [
+    {
+      "command": "vibe",
+      "at": "2026-12-03T10:04:38+0800",
+      "run": "261203.1",
+      "note": "Built the task table: the python kernel reads the section 所有 Task of dashboard/task-summary.md and the page shows each task as one row with number, title and status; 13 unit tests pass."
+    },
+    {
+      "command": "reverse",
+      "at": "2026-12-03T10:12:45+0800",
+      "run": "261203.1",
+      "note": "Wrote the design pair (51 checks pass, STE pass) and the wireframe pair from the source and the live page; C4 model of 4 containers and 4 components; vibe is now closed."
+    },
+    {
+      "command": "update",
+      "at": "2026-12-03T10:14:01+0800",
+      "run": "261203.1",
+      "note": "Added a filter by status above the table: a select of the statuses of the rows, the page shows only the rows of the selected status and the count of shown and all rows; reverse is now closed."
+    },
+    {
+      "command": "update",
+      "at": "2026-12-03T10:14:48+0800",
+      "run": "261203.1",
+      "note": "Showed the number of tasks of each status above the table: the kernel counts the rows of each status into the field counts, and the page lists each status with its number."
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-03T10:20:22+0800",
+      "run": "261203.1",
+      "note": "Wrote the two update rounds (filter by status, counts of each status) and the hidden-list defect into the design pair and the wireframe pair; C4 model drawn again (2 descriptions changed); RSDC check --c4 PASS 51/0; code hashes recorded."
+    }
+  ],
+  "codeHashes": {
+    "README.txt": "61ea66ea31e34363f4a3f1a04addd378b7a85744458facbb373759a681533574",
+    "app.config.json": "19ce07a0d3a74dceefbd4ca68cba6360d3ac9f1578796041dd926881bd640ca7",
+    "app.js": "9db1a85cf85b35f139e8b229846aedc73342d92ee54af69f46a1850b3b45edad",
+    "public/app.css": "05df91a625486b1b7e57d6d75745ac021cf20ecd05f49c552484bd6cc309216c",
+    "public/index.html": "dc5590f286c2c367210030a41cc38da731bd1a35c20a046b0ff9036bfd11c9b8",
+    "public/page.js": "bc20cb3423fbcd887e0089edabf3a4855e0fd7ee06554c88aad29cfc2832b214",
+    "scripts/tasks.py": "2e1231943b26dede11a16e1479f34efb46ef7c1bc23192f787e60358a49d4baa",
+    "server.js": "5de646e7f9b9a12847cd5076f1a49f89e7c4fc18221b94903aa12c716ae06851",
+    "start.cmd": "d1bbee67ec6b4b15e1145156866ff3bcbf68fb264658e4cbd87827d11e03d8db",
+    "tests/server.test.js": "e6cf8a28c143a2a6acc99c854f3c3d8cf0e7296471802f604f4f597470b23122",
+    "tests/test_tasks.py": "f0daaf50027fb6c360f8112b313c0c8b5899d0164e0036c6f171fc1c7a2247e1"
+  },
+  "codeHashesAt": "2026-12-03T10:20:22+0800",
+  "codeHashesCommit": null
+}

@@ -12,7 +12,7 @@ description: The skill creates a daily note Markdown file in the notes directory
 
 - **Daily note** — the note of one day, which this skill makes and adds sections to, and which other skills read and change.
 - **Referenced note** — the wiki Markdown file that the `notes:` line of the prompt names.
-- **Gate** — the script `gate.py`, which stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
+- **gate.py** — the script that stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
 - **Cross-vault link** — the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py "<path>" --md --text <name>` prints for a file: an `obsidian://` link that opens the file in its vault.
   When the **Daily note** is not in `{llmWikiDir}\`, each link from it to a Markdown file is a cross-vault link, because a relative path and a path from the root of a vault do not go from one Obsidian vault to a different vault.
   Show each warning that the script writes.
@@ -20,10 +20,10 @@ description: The skill creates a daily note Markdown file in the notes directory
 # CONFIGURATION
 
 - **Referenced note** — in `{llmWikiDir}\`.
-- **Gate** — `{skillGroups.common}\skills\write-note\scripts\gate.py`.
+- **gate.py** — `{skillGroups.common}\skills\write-note\scripts\gate.py`.
 
 - **Run record** — `database\skill-runs\write-note\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **Daily note** — `{noteDir}\note-{yyMMdd}-{day}.md`.
 
 # MUST FOLLOW
@@ -36,10 +36,10 @@ description: The skill creates a daily note Markdown file in the notes directory
   Preserve URLs, code, command names, identifiers, and proper nouns verbatim.
 - Preserve the meaning faithfully.
   Do not paraphrase away technical detail.
-- **Step 0 runs the Gate before the run writes a file: `gate.md` gives its rules for `llmWikiDir`, the referenced note and a `tags:` line.**
+- **Step 0 runs gate.py before the run writes a file: `gate.md` gives its rules for `llmWikiDir`, the referenced note and a `tags:` line.**
 - **The skill does not support tags.**
   Do not read or change the `Tags:` lines and the `- **Tags**:` field that a daily note already has.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the paths of the daily note and of the run record.**
   Show the path of the daily note only if the run wrote it.
   Write the path of the run record as a Markdown link that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/write-note/{yymmdd}.{N}.yaml)`.
@@ -85,7 +85,7 @@ Pipeline 觸發後 結果會 mail 給我
   - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads lives under `{llmWikiDir}\`.
   - **`noteDir`** (optional): the directory of the daily notes, from the root of the workspace, for example `notes/daily`.
     When `config.yaml` has no `noteDir`, it is `{llmWikiDir}\write-note`.
-    The `[PASS]` line of rule 1 of the **Gate** gives it.
+    The `[PASS]` line of rule 1 of **gate.py** gives it.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\write-note\`.
   - **Forge name**: the name of the root directory of the workspace, for example `InvestForge`.
@@ -93,7 +93,7 @@ Pipeline 觸發後 結果會 mail 給我
   - Replace each `{python}`, `{llmWikiDir}`, `{noteDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
-    The **Gate** examines `llmWikiDir`.
+    **gate.py** examines `llmWikiDir`.
 
 - Parse the user's prompt for:
   - **Date**: Target note date in `yyyy-MM-dd`.
@@ -102,14 +102,14 @@ Pipeline 觸發後 結果會 mail 給我
     If not provided, omit the source heading.
   - **Body**: The raw note text (may contain non-English characters and URLs).
   - **Tags line** (not supported): a `tags: <tag1>, <tag2>` line.
-    If the prompt has one, give `--tags` to the **Gate**.
+    If the prompt has one, give `--tags` to **gate.py**.
   - **Note reference** (optional): a reference to an existing note/report MD given as `notes: <name>` (e.g. `notes: pr-fix_0709`).
-    Give `--notes <name>` to the **Gate**: the `[PASS]` line of its rule 2 gives the wiki-relative path of the note, or the absolute path of a note out of the wiki, for the `Note:` line.
+    Give `--notes <name>` to **gate.py**: the `[PASS]` line of its rule 2 gives the wiki-relative path of the note, or the absolute path of a note out of the wiki, for the `Note:` line.
     Omit if not provided.
   - **Notes directory**: Defaults to `{noteDir}`.
     Use the user-supplied path if provided.
 
-- Run the **Gate**, with `--notes` and `--tags` when the prompt has these lines.
+- Run **gate.py**, with `--notes` and `--tags` when the prompt has these lines.
   - Example: `{python} {skillGroups.common}/skills/write-note/scripts/gate.py --notes pr-fix_0709 --tags`
   - If it exits `2`, show each `[FAIL]` line, and stop: the run writes nothing.
   - Show each `[WARN]` line to the user, and continue.
@@ -128,9 +128,9 @@ Pipeline 觸發後 結果會 mail 給我
 
 - Save the canonical skill invocation, thus the `prompts` of the run record can store it.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-note --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-note --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Create or Append Note File
@@ -186,7 +186,7 @@ Pipeline 觸發後 結果會 mail 給我
 
 - Add the `notes:` line (only if a **Note reference** was parsed in Step 0):
   - Append a plain (non-blockquote) `Note: [<name>](<relative-path>)` line at the end of the section body (before the next `## ` heading or EOF), using the resolved MD path as a **vault-root-relative** link (from the `{llmWikiDir}\` vault root use `/<dir>/<name>.md`, e.g. `/triage-test-case/<name>.md`; URL-encode spaces `%20`).
-    When the daily note is not in `{llmWikiDir}\`, the link is a **Cross-vault link** to the path that the **Gate** gave: `{llmWikiDir}\<path>` for a wiki-relative path, or else the absolute path.
+    When the daily note is not in `{llmWikiDir}\`, the link is a **Cross-vault link** to the path that **gate.py** gave: `{llmWikiDir}\<path>` for a wiki-relative path, or else the absolute path.
   - Idempotency: if a plain `Note:` line — or a legacy `Notes:` line — for the same `<name>` already exists in the section, do not duplicate it.
     The `>Note:` blockquote added by **Auto-add references** is a separate form and does not count.
 
@@ -194,7 +194,7 @@ Pipeline 觸發後 結果會 mail 給我
 
 - Display the saved file path and a short preview (the appended section).
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 
 # Translation Rules

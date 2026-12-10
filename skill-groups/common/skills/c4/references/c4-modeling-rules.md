@@ -33,6 +33,8 @@ Each one is also a keyword of the DSL or a type that Structurizr shows, thus a ç
 - **The model comes from the source of the app only.**
   Read its entry points, its configuration files, its modules and its pages, and its README when it has one.
   Do not read an RSDC or its twin: an RSDC embeds the views of this model, and a model read from the RSDC would only copy the RSDC back into it.
+  The one exception is model.yaml of a previous run of the c4 skill on the same app: Step 1 can start from it when the code diff that the prompt gives has no structural change, and then it reads again, whole, each file that the code diff touches.
+  The source gave that model.yaml, and the files that the code diff touches give each change: thus a change that keeps the structure costs a read of only the files that it changes, and not of the whole source.
   For a skill, the system is the programs that its `SKILL.md` runs, not its steps: read `SKILL.md` only to find these programs and the commands that run them.
 - **Each item cites the file it comes from.**
   Its `source` is the path of that file from the root of the app, also when the C4 Dir is in a different directory, for example `scripts/fetch_report.py`, or two or more paths separated by `, `.
@@ -111,7 +113,7 @@ Each one is also a keyword of the DSL or a type that Structurizr shows, thus a ç
 
 - Each element has a description of one sentence: a person, a software system, a container, a component and a deployment node.
 - Each container and each component has a technology.
-- Each person, software system, container and component has a `properties` block with the key `source`, the `source` of its item in the model file: `properties { "source" "scripts/fetch_report.py" }`.
+- Each person, software system, container and component has a `properties` block with the key `source`, the `source` of its item in model.yaml: `properties { "source" "scripts/fetch_report.py" }`.
   A deployment node has none.
 - When the user selects no Deployment view, the software system also has the property `deployment` with the value `none`.
 - Write a relationship as a verb phrase.
@@ -128,11 +130,11 @@ Each one is also a keyword of the DSL or a type that Structurizr shows, thus a ç
 
 ### Updating a Workspace File
 
-- When the workspace file is already there, an element whose id it has keeps the name that it has there.
+- When workspace.dsl is already there, an element whose id it has keeps the name that it has there.
   The user can have given the element the name that an RSDC uses for it, so that the RSDC and its embedded views agree.
-- When the source gives no deployment, the deployment environment of the workspace file that is there stays, and so does the property `deployment` of its software system: the user gave them in an earlier run.
-- A workspace file whose elements have no property `source` was drawn from an RSDC by an earlier c4: its deployment does not stay, because it names the containers by ids that the source does not give.
-- All the rest comes from the model file again: the descriptions, the technologies, the sources, the relationships and the views.
+- When the source gives no deployment, the deployment environment of workspace.dsl that is there stays, and so does the property `deployment` of its software system: the user gave them in an earlier run.
+- When the elements of workspace.dsl have no property `source`, an earlier c4 drew it from an RSDC: its deployment does not stay, because it names the containers by ids that the source does not give.
+- All the rest comes from model.yaml again: the descriptions, the technologies, the sources, the relationships and the views.
 - `check_dsl.py --previous` lists what changed: the elements added, removed and renamed, and the relationships added and removed.
 
 ### Themes

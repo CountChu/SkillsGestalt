@@ -1,7 +1,7 @@
 # Task 156 - check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作
 
 **Status**：
-- 尚未開始——已記下 imp-app 的三個例子，還沒收集資料、問使用者新判準放在哪裡
+- 尚未開始——已記下 imp-app 的三個例子，第三個例子 2026-12-04 仍未修；還沒收集資料、問使用者新判準放在哪裡
 
 **Goal**：
 - check-skill 有一條判準，比對 `# MUST FOLLOW` 與 `# Workflow` 開頭對整個 run 的承諾，跟各 step 實際的動作：
@@ -22,6 +22,7 @@
 | [[Task 153]] - imp-app 的 MUST FOLLOW 與 step 不一致的兩處 | 它修的兩處是這種不一致的例子，它的 Step 7 開了本 task |
 | [[Task 145]] - 修正 check-skill run 261118.20 找到的 7 個 checker 缺陷 | 也替 check-skill 加過判準與 scanner fact，例如 1.19 |
 | [[Task 165]] - wikiDir 拆成 reportDir 與 llmWikiDir，每個 workspace 都是 vault | 它改 check-skill 的連結與 Skills Dashboard 的位置；兩邊改同一個 SKILL pair 時錯開。 |
+| [[Task 216]] - 修正 check-skill run 261203.4 到 261203.6 找到的 3 個 checker 誤判與 2 個 criterion 空白 | 它的 Step 9 讓 criterion 1.4 抓 step 自己寫 run record，是本 task 主題的一個特例。 |
 
 ## 1. 背景
 
@@ -29,15 +30,16 @@
 - imp-app 的三個例子：
   - Step 1 的 Prove 與 Step 2 的頁面掃描啟動 app，卻沒說停掉它，而 MUST FOLLOW 說 vibe、reverse、update 與 doc 不留伺服器在跑；[[Task 153]] 的 `1192eec` 已修。
   - MUST FOLLOW 說「Every command appends to the lifecycle record」，但 test 與 start 不寫；[[Task 153]] 的 `1192eec` 改了說法。
-  - 還沒修：MUST FOLLOW（SKILL.md:229、247）與 Workflow 開頭（SKILL.md:377）說 test 與 start 不寫 app dir，但 Step 0（SKILL.md:448）對 **adopted** app dir 不分 command 都寫 lifecycle record 與一筆 `adopted`，而 test 與 start 可以對它執行（SKILL.md:459）。
-- 行號是 commit `029004cb` 時 imp-app 的 SKILL.md；check-skill run 261120.6 的 `checker_defects` 也記著第三個例子。
+  - 還沒修：MUST FOLLOW（SKILL.md:172、180）與 Workflow 開頭（SKILL.md:310）說 test 與 start 不寫 app dir，但 Step 0（SKILL.md:394）對 **adopted** app dir 不分 command 都寫 lifecycle record 與一筆 `adopted`，而 test 與 start 可以對它執行。
+- 行號是 commit `19cfe9ec` 時 imp-app 的 SKILL.md；check-skill run 261120.6 的 `checker_defects` 也記著第三個例子。
+- 一個特例已有專門的準則：[[Task 216]] 的 Step 9 讓 criterion 1.4 把「step 自己寫 run record、不用 save_step.py」算成 issue，這是 MUST FOLLOW 說用 save_step.py、step 卻自己寫的不一致；新準則不必再管這一種。
 
 ### 白話說明
 
 check-skill（用來檢查別的 skill 寫得對不對的 skill；skill 是給 AI agent 照著做的一份操作說明）有一份檢查準則，但少了一條：比對 skill 開頭的總規則，跟後面各 step（其中的一段操作）實際做的事。
 例如 imp-app 這個 skill 開頭說測試與啟動這兩個 command（skill 的子指令）不寫入 app 的資料夾，但有一步對接手的舊 app 不分 command 都會寫入，前後矛盾。
 這種矛盾以前只能記成「檢查工具本身的缺陷」，因為沒有一條準則管它，所以這個 task（一項記錄在案、可以跨多次工作接著做的待辦工作）要補上這條準則。
-目前還沒開始，已記下 imp-app 的三個例子，其中兩個已在別的 task 修好，另一個還沒修。
+目前還沒開始，已記下 imp-app 的三個例子，其中兩個已在別的 task 修好，另一個 2026-12-04 確認還沒修。
 下一步先查現有的準則、其他 skill 有多少類似的句子，再問使用者新準則放在哪一項檢查、算問題還是建議。
 準則做好後，用它檢查 imp-app，報出還沒修的那一處，再照使用者的選擇修好。
 一句話：替 check-skill 加一條準則，抓出 skill 開頭的總規則與後面 step 不一致的地方。
@@ -117,8 +119,22 @@ check-skill（用來檢查別的 skill 寫得對不對的 skill；skill 是給 A
 
 ### 2026-11-27
 
+#### 當天摘要
+
+- 收到 [[Task 174]] 分派的一點
+  - check-skill run 261127.3 沒有準則比對 step file 存的 key 與 MUST FOLLOW 的「step file 寫出它存的檔」：imp-app Step 2 存了 `reverse-{K}-{what}.yaml` 與 `reverse-{K}-server.log`，`step_2.yaml` 的 key 卻沒寫出它們。
+  - 這個例子已由 [[Task 173]] Step 8 修好，缺的準則是本 task 的主題。
+
+#### 當天成果
+
+- 狀態：尚未開始——已記下 imp-app 的三個例子，還沒收集資料、問使用者新判準放在哪裡
+- 記下 [[Task 174]] 交來的一點。
+
+### 2026-12-04
+
 <!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
 
-#### 收到 [[Task 174]] 分派的一點
+#### 查證現況
 
-- check-skill run 261127.3 沒有準則比對 step file 存的 key 與 MUST FOLLOW 的「step file 寫出它存的檔」：imp-app Step 2 存了 `reverse-{K}-{what}.yaml` 與 `reverse-{K}-server.log`，`step_2.yaml` 的 key 卻沒寫出它們；這個例子已由 [[Task 173]] Step 8 修好，缺的準則是本 task 的主題，[[Task 174]] 把它交給本 task。
+- imp-app 的第三個例子仍未修：SKILL.md:180 與 310 說 test 與 start 不寫 lifecycle record，Step 0 的 SKILL.md:394 對 **adopted** app dir 不分 command 都寫；背景的行號改成 commit `19cfe9ec` 時的行號。
+- [[Task 216]] 的 Step 9 讓 criterion 1.4 抓 step 自己寫 run record，這是本 task 主題的一個特例；記進背景與 Related。

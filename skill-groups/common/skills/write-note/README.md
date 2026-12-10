@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -95,9 +95,9 @@ How to read the diagram:
 
 ## Files Each Step Uses
 
-**Step 0 runs a script, the Gate, and Step 1 does not**, because Step 1 translates the text, writes a heading that summarizes it and finds the text of each link, while examining `llmWikiDir`, the referenced note and a `tags:` line is a fixed check.
+**Step 0 runs a script, gate.py, and Step 1 does not**, because Step 1 translates the text, writes a heading that summarizes it and finds the text of each link, while examining `llmWikiDir`, the referenced note and a `tags:` line is a fixed check.
 Step 1 runs `common/scripts/obsidian_link.py` only to get the cross-vault link of a file, when the daily note is not in `wiki/`.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -129,7 +129,7 @@ write-note/SKILL.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
  ├─⇄ write-note/scripts/gate.py, gate.md and gate-tw.md
- │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     what Step 0 says gate.py does, its rules and their messages, and its exit codes
  │     └─⇄ write-note/scripts/test_gate.py: the cases that examine the script
  ├─⇄ common/skills/write-note-new-files: it reads and writes
  │     the daily note in the format that Step 1 gives (its header, its ## <N>. <Title> sections,

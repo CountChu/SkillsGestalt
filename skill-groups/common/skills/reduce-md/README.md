@@ -4,9 +4,9 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `0a599cb8b96c`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 > [save_step.md](../../scripts/save_step.md)  `2026-12-02`  `bc3966b27551`
 > [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-11-29`  `b80ff1642015`
 > [check_md_style.py](../../scripts/check_md_style.py)  `2026-11-29`  `207a6f537f30`
@@ -21,7 +21,7 @@ The paths in the diagrams are short: `reduce-md/` is `skill-groups/common/skills
 # Overview
 
 The skill makes a Markdown file shorter.
-It marks each text line and list line of the file as deletable or not, with the place that already gives the line and a confidence, and opens a review page on which the user ticks the lines to delete.
+It marks each text line and list line of the file as deletable or not, with the place that already gives the line and a confidence, and opens a page, review.html, on which the user ticks the lines to delete.
 Then it deletes the ticked lines, has the chinese skill change the twin, and runs the checks.
 Use it on a SKILL.md, a rule file or a README that repeats what a different place, a script or a hook already gives.
 
@@ -32,14 +32,14 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step 0 - Warmup | finds the target file, its twin and its skill, and gets the Run Number | config.yaml, the prompt | the step file: step_0.yaml |
 | Step 1 - List the Lines | lists the markable lines, their items and parts, the files that the target names, and the template lines | step_0.yaml, the target file, its template | lines.json, the step file: step_1.yaml |
 | Step 2 - Mark the Lines | has one subagent for each part mark each line, with its source and confidence | step_0.yaml, lines.json, the target file, the named files | marks-<n>.json, the step file: step_2.yaml |
-| Step 3 - Review the Marks | builds the review page, and has the review server give it to the user | step_0.yaml, lines.json, marks-<n>.json | review.html, the step file: step_3.yaml |
+| Step 3 - Review the Marks | builds review.html, and has review_server.js give it to the user | step_0.yaml, lines.json, marks-<n>.json | review.html, the step file: step_3.yaml |
 | Step 4 - Cut the Lines | deletes the ticked lines, changes the twin, runs the checks, and commits on the user's yes | step_0.yaml, lines.json, marks-<n>.json, review-status.json | the target file, its twin, the step file: step_4.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `scripts/list_lines.py` — lists the markable lines, the items, the parts and the named files, and numbers a list again after a cut
-- `scripts/make_review.py` — builds the review page, and shows the ticks
-- `scripts/review_server.js` — gives the review pages and the files of their panel on port 8793, and writes the ticks
+- `scripts/make_review.py` — builds review.html, and shows the ticks
+- `scripts/review_server.js` — gives each review.html and the files of its panel on port 8793, and writes the ticks
 - `scripts/apply_cuts.py` — deletes the ticked lines from the target file
 - `scripts/test_reduce_md.py` — the test of the four scripts
 
@@ -110,14 +110,14 @@ How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step, the data files in the Working Dir, the target file and its twin.
-  Each step also adds its time and its AI model to the run record, and the diagram does not show this record.
+  The skill also writes the run record, and the diagram does not show this record.
   A rounded box is a step.
-- A hexagon is a role external to the skill: the user, who supplies the prompt, ticks the lines on the review page, and answers the questions of Step 4.
+- A hexagon is a role external to the skill: the user, who supplies the prompt, ticks the lines on review.html, and answers the questions of Step 4.
 - A solid arrow moves data, in the direction in which the data moves.
   A two-headed arrow is data that one step reads and also writes: Step 4 reads the target file, and deletes lines from it.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-- The user ticks the lines on the review page, and the review server writes the ticks into `review-status.json`; the diagram draws this as one arrow from the user.
+- The user ticks the lines on review.html, and review_server.js writes the ticks into `review-status.json`; the diagram draws this as one arrow from the user.
   The server is a program that runs, not data, and no step writes that file.
 - The step file of Step 0 gives the subsequent steps the target file, its twin, its skill and the Run Number.
   The arrow into Step 1 is blue, because Step 1 writes the path of the target file into `lines.json`.
@@ -130,12 +130,12 @@ How to read the diagram:
   A program finds the lines, the items and the parts the same way each time, so the subagents of Step 2 mark the same lines and no line is left out between two parts.
 - Step 2 - Mark the Lines
   A mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
-  The notes are in Traditional Chinese, because the user reads them on the review page.
+  The notes are in Traditional Chinese, because the user reads them on review.html.
 - Step 3 - Review the Marks
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
   The subagents mark the parts apart, so a program finds what no single part shows: a line whose sources in the file the cut also takes, and a fix-conflict or keep line that a tick on its item would delete.
 - Step 4 - Cut the Lines
-  It changes the file only after the user has ticked, and it deletes by the line list, so a file that changed after Step 1 is not cut at the wrong lines.
+  It changes the file only after the user has ticked, and it deletes by lines.json, so a file that changed after Step 1 is not cut at the wrong lines.
   It refuses a cut that takes a rule from the file, because the page only shows it, and the user can tick it anyway.
 
 ## Files Each Step Uses
@@ -173,7 +173,7 @@ Step 3 - Review the Marks
   runs    reduce-md/scripts/make_review.py build
           ├─ reads work/lines.json and work/marks-<n>.json
           └─ writes work/review.html
-  runs    reduce-md/scripts/review_server.js, in the background, when no review server runs
+  runs    reduce-md/scripts/review_server.js, in the background, when no review_server.js runs
           └─ writes work/review-status.json when the user ticks a line
   writes  the step file: step_3.yaml
 
@@ -208,10 +208,10 @@ reduce-md/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ reduce-md/scripts/list_lines.py, make_review.py, review_server.js and apply_cuts.py
  │     what each step says that each script does, its arguments, its files and its exit status
- │     and the meaning of each mark and confidence, which make_review.py writes on the review page
+ │     and the meaning of each mark and confidence, which make_review.py writes on review.html
  │     └─⇄ reduce-md/scripts/test_reduce_md.py: the cases that examine the scripts
  ├─▶ common/skills/chinese/SKILL.md: how Step 4 has the twin changed
- ├─▶ common/scripts/save_step.md: the step saver, which each step runs
+ ├─▶ common/scripts/save_step.md: save_step.py, which each step runs
  ├─▶ common/scripts/run_skill_checks.py and check_md_style.py: the checks of Step 4
  ├─▶ common/scripts/commit_own.py: the commit of Step 4
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -239,7 +239,7 @@ the templates and the tools
 
 outputs already written
  └─ the Working Dirs of earlier runs: a change to the shape of lines.json, of a marks file or of
-      review-status.json leaves them in the old shape, and a review server that runs keeps the old code
+      review-status.json leaves them in the old shape, and review_server.js, when it runs, keeps the old code
       until it is stopped
 ```
 

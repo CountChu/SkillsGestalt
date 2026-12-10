@@ -5,11 +5,11 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [locate.py](../../scripts/locate.py)  `2026-12-03`  `347b92e99c7c`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -28,9 +28,9 @@ gen-skill skill 依 SKILL 與 README template 做出一個新的 skill。
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | 找出 skill 的名稱與對話中的 workflow | config.yaml、對話 | run record |
-| Step 1 - Ask which output files the skill produces | 問使用者 skill 產生哪些輸出，以及是否要 twin | prompt | 回答 |
-| Step 2 - Copy the SKILL template | 把 SKILL template 複製到新的目錄 | SKILL-tmp.md | SKILL.md |
-| Step 3 - Build SKILL.md | 以 workflow 填好 SKILL.md | skill-writing.md、對話 | SKILL.md |
+| Step 1 - Ask which output files the skill produces | 問使用者 skill 產生哪些輸出、一次執行能否從某個 step 接續，以及是否要 twin | prompt | 回答 |
+| Step 2 - Copy SKILL-tmp.md | 把 SKILL-tmp.md 複製到新的目錄 | SKILL-tmp.md | SKILL.md |
+| Step 3 - Build SKILL.md | 以 workflow 填好 SKILL.md | skill-writing.md、run-step-n.md、對話 | SKILL.md |
 | Step 4 - Create the stubs | 為 step 提到的每一個 script 與 reference 做出 stub | SKILL.md | stub |
 | Step 5 - Build README.md | 依 template 填好 README.md | README-tmp.md、skill-writing.md、DFD.md、SKILL.md | README.md |
 | Step 6 - Create the TW twins | 使用者同意時，讓 chinese skill 寫出 twin | SKILL.md、README.md | SKILL-tw.md、README-tw.md |
@@ -54,10 +54,11 @@ flowchart TB
     ANSWERS>"Answers"]
     CONFIG[/"config.yaml"/]
     SKILLS[/"skills already written"/]
-    STMPL[/"SKILL template"/]
-    RTMPL[/"README template"/]
+    STMPL[/"SKILL-tmp.md"/]
+    RTMPL[/"README-tmp.md"/]
     DECL[/"rules and references the header quote declares"/]
     TYPES[/"data-types.md"/]
+    RSN[/"run-step-n.md"/]
     INPUTS>"Parsed inputs"]
     CHOICES>"Output choices"]
     SKILLMD[("SKILL.md")]
@@ -78,7 +79,7 @@ flowchart TB
     S0 --> INPUTS
     ANSWERS --> S1(["Step 1 - Ask which output files the skill produces"])
     S1 --> CHOICES
-    INPUTS --> S2(["Step 2 - Copy the SKILL template"])
+    INPUTS --> S2(["Step 2 - Copy SKILL-tmp.md"])
     STMPL --> S2
     S2 --> SKILLMD
     INPUTS --> S3(["Step 3 - Build SKILL.md"])
@@ -114,13 +115,14 @@ flowchart TB
     TYPES --> S5
     S7 <--> READMEMD
     S7 <--> TWINS
+    RSN --> S3
 
-    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,3,4,5,8,9,10,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,35,47 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
 
-- 平行四邊形是 external input：`config.yaml`、`skillGroups` 各根目錄下已經寫好的 skill、兩份 template、新 skill 的 header quote 宣告的規則與參考文件——`skill-writing.md` 與 `DFD.md` 也在其中——，以及 Step 5 用來判斷每項資料種類的 `data-types.md`；沒有任何 step 會改動它們。
+- 平行四邊形是 external input：`config.yaml`、`skillGroups` 各根目錄下已經寫好的 skill、兩份 template、新 skill 的 header quote 宣告的規則與參考文件——`skill-writing.md` 與 `DFD.md` 也在其中——、Step 5 用來判斷每項資料種類的 `data-types.md`，以及 `run-step-n.md`，即新 skill 保留 `run step N` 選擇子時 Step 3 加入的那些部分；沒有任何 step 會改動它們。
   旗形是 one-run data：prompt、它上方的對話與 Answers、Step 0 解析出的輸入，以及 Step 1 詢問到的輸出選擇。
   圓柱是 record：新 skill 的 `SKILL.md`、它的 script 與參考檔的 stub、它的 `README.md`、它的 TW twins、keep-English list，以及 git history。
   每個 step 也更新 run record，而圖中不畫這份 record；本 skill 不寫 step 檔。
@@ -130,8 +132,8 @@ flowchart TB
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
   新 skill 的名稱、描述與各個 step，以及決定其章節的回答，都成為 `SKILL.md` 與 `README.md` 的內容，所以它們的箭頭是藍色。
-  兩份檔案所複製的 template、宣告的檔案，以及 `SKILL.md` 寫到的 script 與參考檔也是：Step 5 會把宣告的那些檔案的指紋記錄在 header quote 中，Step 4 會把那些 script 與參考檔做成佔位檔。
-  Step 7 讀取 `config.yaml` 與已經寫好的 skill，只是為了用 Locator 找到新 skill，所以從它們出發的箭頭是黑色。
+  兩份檔案所複製的 template、Step 3 複製進 `SKILL.md` 的 `run-step-n.md` 的各部分、宣告的檔案，以及 `SKILL.md` 寫到的 script 與參考檔也是：Step 5 會把宣告的那些檔案的指紋記錄在 header quote 中，Step 4 會把那些 script 與參考檔做成佔位檔。
+  Step 7 讀取 `config.yaml` 與已經寫好的 skill，只是為了用 locate.py 找到新 skill，所以從它們出發的箭頭是黑色。
   只決定某個 step 怎麼做的資料，例如 Step 0 讀的 `config.yaml` 與已經寫好的 skill、Step 2 複製到、Step 4 與 Step 6 寫入或交出的路徑，Step 1 用來核對 `none` 回答的 workflow、Step 3 寫作所依的規則、關於 twin 的回答，或 Step 7 顯示的那一行，維持黑色。
 - 有五個 record 是輪流編輯的。
   Step 2 整份寫出 `SKILL.md`，Step 3 填寫它，並讀取它所填寫的內容；本 skill 沒有 `run step N`，所以 Step 2 只會在新的一次執行中重跑，而那次執行要等使用者同意覆寫之後，才會重新寫出這個 skill。
@@ -144,8 +146,8 @@ flowchart TB
 - Step 0 - Warmup
   在寫入任何檔案之前，先確定新 skill 的名稱、描述、群組與各個 step——以猜測的名稱或群組寫出的 skill，會落在沒有人會去找的地方，或蓋掉一個已經存在的 skill。
 - Step 1 - Ask which output files the skill produces
-  一開始就把決定兩份文件形狀的選擇問清楚——MD report、step 檔、Working Dir 與一組 twin，各自決定 SKILL.md 與 README.md 兩邊的章節，晚一點才問到的答案，會改寫已經寫好的內容。
-- Step 2 - Copy the SKILL template
+  一開始就把決定兩份文件形狀的選擇問清楚——MD report、step 檔、Working Dir、`run step N` 選擇子與一組 twin，各自決定 SKILL.md 與 README.md 兩邊的章節，晚一點才問到的答案，會改寫已經寫好的內容。
+- Step 2 - Copy SKILL-tmp.md
   讓 SKILL.md 從 template 的完整複本開始，使 template 帶有的每一節在填寫之前都已就位——憑記憶寫出的 SKILL.md，會漏掉沒有人記得的那幾節。
 - Step 3 - Build SKILL.md
   寫出新 skill 執行時需要的內容，而且只寫這些——workflow 是 SKILL.md 中對這個 skill 的判斷、而不是 template 之複本的那一部分，也是建立這個 skill 的理由。
@@ -160,8 +162,8 @@ flowchart TB
 
 ## Files Each Step Uses
 
-**Step 5 與 Step 7 各執行一個 script——Dependency Checker 用來記錄 header quote，Locator 用來像 agent 一樣找到新 skill；Step 0 到 Step 4 與 Step 6 都不執行自己的 script**，因為推斷一個 skill 的各個 step、寫出它們與它們的 Purpose、畫出它們的 Dataflow，都是對所建立之 skill 的判斷，複製 template 只是一次檔案複製，而 Step 6 把工作交給 chinese skill，由它執行自己的 script。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+**Step 5 與 Step 7 各執行一個 script——depends_on.py 用來記錄 header quote，locate.py 用來像 agent 一樣找到新 skill；Step 0 到 Step 4 與 Step 6 都不執行自己的 script**，因為推斷一個 skill 的各個 step、寫出它們與它們的 Purpose、畫出它們的 Dataflow，都是對所建立之 skill 的判斷，複製 template 只是一次檔案複製，而 Step 6 把工作交給 chinese skill，由它執行自己的 script。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
 
 ```
@@ -174,20 +176,22 @@ Step 0 - Warmup
           common/references/DFD.md
           common/references/data-types.md
           common/rules/skill-writing.md
+          gen-skill/references/run-step-n.md
           common/scripts/depends_on.py
           common/scripts/locate.py
   checks  whether a skill of the same name exists under any skillGroups root
   writes  database/skill-runs/gen-skill/{yymmdd}.{N}.yaml: the run record
 
 Step 1 - Ask which output files the skill produces
-  asks    the user: an MD report, step files, the Working Dir, and the TW twins
+  asks    the user: an MD report, step files, the Working Dir, a run step N selector, and the TW twins
 
-Step 2 - Copy the SKILL template
+Step 2 - Copy SKILL-tmp.md
   reads   common/templates/SKILL-tmp.md
   writes  <skill>/SKILL.md
 
 Step 3 - Build SKILL.md
   reads   common/rules/skill-writing.md
+  reads   gen-skill/references/run-step-n.md, when Step 1's answer to run step N was yes
   edits   <skill>/SKILL.md
 
 Step 4 - Create the stubs
@@ -235,6 +239,9 @@ gen-skill/SKILL.md
  │     Step 3 names the template's placeholders and the sections it edits or removes:
  │     a placeholder or a section added, renamed or removed there changes Step 3 with it
  │     a template in STE: MUST FOLLOW drops its STE header-quote lines and its header note from the copy
+ ├─⇄ gen-skill/references/run-step-n.md and run-step-n-tw.md
+ │     Step 3 puts its parts in place of parts of SKILL-tmp.md:
+ │     a change to the run step N item of MUST FOLLOW or to the Run Number item of Step 0 there changes it
  ├─⇄ common/templates/README-tmp.md and README-tmp-tw.md
  │     Step 5 names the template's placeholders, its header quote lines and its sections
  │     Step 5 removes the lines that name a twin when the new skill has none: a twin line added there changes Step 5 with it

@@ -26,9 +26,17 @@ When a command operates again, its step adds one entry to its step file with `--
 A command that makes files with a number in their names gets the number `{K}` with `--next-k`, and the script writes no file:
 
 ```
-python save_step.py --skill imp-app --run 261129.2 --step 3 --append 'updates={"n": 2}'
+python save_step.py --skill imp-app --run 261129.2 --step 3 --append updates=@checkpoints/imp-app/261129.2/step_3-updates.json
 python save_step.py --skill imp-app --run 261129.2 --next-k "update-{K}-probes.txt" --next-k "update-{K}-server.log"
 ```
+
+A value of `--json` or `--append` is JSON, or `@` and the path of a file that holds the JSON.
+Write a value that has text in it to a file, and give the path of the file with `@`.
+Windows PowerShell 5.1 removes the double quotation marks in an argument, before it gives the argument to Python.
+Thus, an argument such as `--json confirmed='["a", "b"]'` operates in bash, but it fails in Windows PowerShell 5.1.
+Put the file in the Working Dir of the run, with the name `step_<N>-<key>.json`, for example `step_2-confirmed.json`.
+Give its path from the current directory, as for `--summary`.
+A value without text, such as `true`, `3` or `[]`, can be in the argument.
 
 The script finds the Working Dir in the CONFIGURATION section of the `SKILL.md` of the skill.
 A skill with the Checkpoint Dir writes its step files in `checkpoints/<skill>/<run>/`, and a skill with the Temp Dir writes them in `temp/<skill>/<run>/`.
@@ -86,6 +94,7 @@ A skill without a Working Dir writes no step file, and a save only updates its r
 Each rule gives a number, the rule, its cause, its exceptions, its result and examples.
 When a write does not obey a rule, the script does not write a file, and it gives one message.
 A FAIL makes the exit status 2.
+A WARN does not stop the write: the script writes, it gives the message, and the exit status is 0.
 
 ## 1. The Skill Is in a Skill Group
 
@@ -165,18 +174,20 @@ A FAIL makes the exit status 2.
 
 ## 8. Each Value Is key=value, One Time
 
-- **Rule**: Each `--set` and `--json` is `key=value`, a `--json` value is JSON, and no key is in `--summary` and also in `--set` or `--json`.
+- **Rule**: Each `--set` and `--json` is `key=value`, a `--json` value is JSON or `@` and a file that holds JSON, and no key is in `--summary` and also in `--set` or `--json`.
 - **Cause**: The script writes each key one time in the step file.
   A value that it cannot read, or a second value for the same key, changes the step file without a message.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `--set source=a.md --json count=3`.
+- **Correct**: `--set source=a.md --json count=3 --json confirmed=@step_2-confirmed.json`, and the file holds `["asd/old", "top.log"]`.
 - **Incorrect**: `--set oops`.
 - **The message**: `[FAIL] rule 8: oops - not key=value`.
+- **Incorrect**: `--json confirmed=@none.json`, and the file is not there.
+- **The message**: `[FAIL] rule 8: confirmed - cannot read @none.json: ...`.
 
 ## 9. An Appended Item Goes Into a List
 
-- **Rule**: Each `--append` is `key=value`, its value is JSON, and the save has a step file.
+- **Rule**: Each `--append` is `key=value`, its value is JSON or `@` and a file that holds JSON, and the save has a step file.
   The key is not also in `--set`, `--json` or `--summary`.
   Each `--append` of the same key adds one item, in the sequence of the arguments.
   In the step file that is there, the value of the key is a list, or the key is not there.
@@ -185,8 +196,8 @@ A FAIL makes the exit status 2.
   A key in `--append` and also in `--set` changes it without a message too.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `--append 'updates={"n": 2}'`, and `step_3.yaml` holds `updates` with one item.
-- **Incorrect**: `--append 'appDir={"n": 1}'`, and `step_1.yaml` holds `appDir: x`.
+- **Correct**: `--append updates=@step_3-updates.json`, the file holds `{"n": 2}`, and `step_3.yaml` holds `updates` with one item.
+- **Incorrect**: `--append appDir=@step_1-appDir.json`, the file holds `{"n": 1}`, and `step_1.yaml` holds `appDir: x`.
 - **The message**: `[FAIL] rule 9: appDir - checkpoints/demo/261129.1/step_1.yaml holds a value that is not a list: --append adds an item only to a list`.
 
 ## 10. A Pattern of --next-k Gives {K} One Time
@@ -201,3 +212,32 @@ A FAIL makes the exit status 2.
 - **Correct**: `--next-k "update-{K}-probes.txt"`, `--next-k "vibe-{K}-*"` or `--next-k "doc-{K}/"`.
 - **Incorrect**: `--next-k "update-probes.txt"`.
 - **The message**: `[FAIL] rule 10: update-probes.txt - a pattern gives {K} one time, and is the name of one file or directory in the Working Dir, for example update-{K}-probes.txt`.
+
+## 11. A Save of Step 0 Without a Prompt Goes Into a New Run
+
+- **Rule**: When a save has `--step 0` and no `--prompt`, the run record of its run has `result: stopped` and `stopped_at` `step_0` or `step_1`.
+- **Cause**: Step 0 gets a new Run Number with `--new-run`, and then the run record has `stopped_at: step_0`.
+  When the run record has a different state, the save goes into a different run, for example a run of a different session.
+  Before this rule, such a save changed a completed run of a different session to `stopped`.
+- **Exceptions**: A save with `--prompt` and `--model`.
+  A command that continues the run, as `run step N`, adds its item to `prompts`.
+  Thus, its Step 0 can open a completed run again.
+- **Result**: FAIL.
+- **Correct**: `--run 261128.3 --step 0 --set source=a.md`, after `--new-run` got the Run Number `261128.3`.
+- **Correct**: `--run 261128.3 --step 0 --prompt "/demo x run step 3" --model "claude-opus-5-5"`, and the run has `result: completed`.
+- **Incorrect**: `--run 261128.3 --step 0 --set source=a.md`, and the run has `result: completed`, or it stopped at `step_3`.
+- **The message**: `[FAIL] rule 11: --run 261128.3 --step 0 - the run record has result completed: a save of Step 0 without --prompt goes only into a run that Step 0 started, with result stopped and stopped_at step_0 or step_1 - get a new Run Number with --new-run, or give --prompt and --model for a command that continues the run`.
+
+## 12. A Save Into a Completed Run Keeps It Completed
+
+- **Rule**: When the run record of a run has `result: completed`, a save into that run has `--last` or `--prompt`.
+- **Cause**: A save without `--last` writes `result: stopped` and `stopped_at`.
+  Some steps operate after the last step, and save again into a completed run.
+  For example, a step applies the entries that the user names in the report.
+  Without `--last`, the run record tells that the run stopped, but the run completed.
+- **Exceptions**: A save with `--prompt` and `--model`: a command that continues the run writes `result: stopped` until its last step.
+- **Result**: WARN.
+  The script writes the step file and the run record.
+- **Correct**: `--run 261128.3 --step 6 --last`, and the run has `result: completed`.
+- **Incorrect**: `--run 261128.3 --step 6`, and the run has `result: completed`.
+- **The message**: `[WARN] rule 12: --run 261128.3 --step 6 - the run record has result completed, and this save has no --prompt and no --last: it sets the result to stopped - give --last to keep it completed, or --prompt and --model for a command that continues the run`.

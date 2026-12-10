@@ -1,0 +1,27 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: TaskBoard1621 - Pages"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Reads the tasks on the page.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    subgraph 4 ["TaskBoard1621"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 5 ["Pages"]
+        style 5 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        6("<div style='font-weight: bold'>Index</div><div style='font-size: 70%; margin-top: 0px'>[Component: HTML, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Requests the tasks from the<br />server, shows the counts of<br />each status, filters the rows<br />by status, and shows each<br />task as one row or the<br />message.</div>")
+        style 6 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      7("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request for the tasks to<br />the Python kernel.</div>")
+      style 7 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Reads the tasks</div><div style='font-size: 70%'></div>" .->6
+    6-. "<div>Requests the tasks</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->7
+
+  end

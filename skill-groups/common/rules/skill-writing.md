@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: action, criterion, Dataflow, LLM, natural language.
+> Technical words: action, criterion, Dataflow, LLM, natural language, quotation.
 
 These rules tell how to write the `SKILL.md` and the `README.md` of a skill.
 You use these rules when you write a skill, not when you operate a skill.
@@ -43,6 +43,10 @@ Thus, a `SKILL.md` does not contain these rules.
 - **A Python script writes each text file with LF: it gives `newline='\n'` to `write_text()` and to `open()`.**
   Without it, the script writes CRLF on Windows and LF on a Mac.
   Rule 16 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) gives a WARN for a script of a skill that does not give it.
+- **When a script or a step names a step of a different skill or document, it puts the step between quotation marks, for example `"Step 0"`.**
+  The criterion 1.19 of `check-skill` compares each other `Step N` of a script with the steps of its `SKILL.md`.
+  Rule 9 of [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) shows each other later `Step N` of a step as a forward reference.
+  Thus, if a step of a different document does not have the quotation marks, `check-skill` shows it as a problem.
 - **Each step has a Purpose**: one sentence that gives the cause to have this step.
   That is, it tells how the skill becomes worse if you put the step and an adjacent step together.
   The Purpose is not a summary of the work of the step, because the instructions of the step give that information.

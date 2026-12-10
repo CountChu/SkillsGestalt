@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DodoCtl</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .tree-tools {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tree-tools button {
+            padding: 4px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .tree-tools button:disabled {
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        .task-tree {
+            max-width: 1000px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 6px;
+        }
+
+        .tree {
+            list-style: none;
+        }
+
+        /* One level of nesting: indented, with a guide line down the left. */
+        .tree .tree {
+            margin-left: 17px;
+            border-left: 1px solid #e3e3e3;
+        }
+
+        .node-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 32px;
+            padding: 2px 8px 2px 2px;
+            border-radius: 4px;
+        }
+
+        .node-row:hover {
+            background: #f5f8fc;
+        }
+
+        .toggle,
+        .toggle-spacer {
+            flex: none;
+            width: 20px;
+            height: 20px;
+        }
+
+        .toggle {
+            border: none;
+            background: none;
+            color: #555;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .node-label {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .node-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .node-file {
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .node-badge {
+            flex: none;
+            font-size: 11px;
+            color: #0066cc;
+            border: 1px solid #b9d3ee;
+            border-radius: 3px;
+            padding: 0 4px;
+        }
+
+        .node-note {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 11px;
+            font-style: italic;
+            color: #999;
+            white-space: nowrap;
+        }
+
+        .node-muted .node-name {
+            color: #aaa;
+            font-weight: 400;
+        }
+
+        .action-index {
+            flex: none;
+            min-width: 18px;
+            text-align: right;
+            color: #aaa;
+        }
+
+        .action-text {
+            flex: 1;
+            min-width: 0;
+            color: #555;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .action-python {
+            color: #6f42c1;
+        }
+
+        .task-status {
+            flex: none;
+            min-width: 60px;
+            text-align: center;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-idle {
+            background: #eee;
+            color: #999;
+        }
+
+        .status-running {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pass {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-run {
+            flex: none;
+            padding: 4px 14px;
+            border: none;
+            border-radius: 4px;
+            background: #0066cc;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-run:hover {
+            background: #0052a3;
+        }
+
+        .status-blocked {
+            background: #ffe5cc;
+            color: #8a4b00;
+        }
+
+        .btn-force {
+            flex: none;
+            padding: 4px 10px;
+            border: 1px solid #c96b00;
+            border-radius: 4px;
+            background: #fff;
+            color: #8a4b00;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-force[hidden] {
+            display: none;
+        }
+
+        .btn-run:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .output-toggle {
+            flex: none;
+            padding: 3px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .output-area {
+            display: none;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 2px 8px 6px 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .output-area.visible {
+            display: block;
+        }
+
+        .output-area .stderr {
+            color: #f48771;
+        }
+
+        .input-row {
+            display: none;
+            margin: 0 8px 6px 30px;
+        }
+
+        .input-row.visible {
+            display: flex;
+            gap: 6px;
+        }
+
+        .input-row input {
+            flex: 1;
+            font-family: monospace;
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        .input-row button {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            background: #0066cc;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .input-row button:hover {
+            background: #0052a3;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>DodoCtl</h1>
+    <div class="tree-tools" id="treeTools">
+        <button type="button" id="expandAll" disabled>Expand all</button>
+        <button type="button" id="collapseAll" disabled>Collapse all</button>
+    </div>
+    <div class="task-tree" id="taskTree">Loading tasks...</div>
+
+    <script>
+        // The page's file is always the first configured one (design 2.9); the
+        // address does not choose it, so a ?file= parameter is ignored.
+        let currentFile = "";
+
+        const basename = (p) => p.split("/").pop();
+        const enc = encodeURIComponent;
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // The page's file (design 2.9): the configured entry the `file` query parameter
+        // names, or else the first. The heading names only a configured file, so a
+        // refused one is never announced as open (defect 1 of 2.10).
+        async function loadPageFile() {
+            let files, title = "DodoCtl";
+            try {
+                const res = await fetch("./api/dodo-files");
+                files = await res.json();
+                const info = await fetch("./api/app").then((r) => r.json());
+                if (info && typeof info.title === "string" && info.title) title = info.title;
+            } catch {
+                return;
+            }
+            document.title = title;
+            if (files.length > 0) {
+                const asked = new URLSearchParams(location.search).get("file");
+                const chosen = files.find((f) => f.path === asked) || files[0];
+                currentFile = chosen.path;
+                document.querySelector("h1").textContent = `${title} — ${basename(currentFile)}`;
+            } else {
+                document.querySelector("h1").textContent = title;
+            }
+        }
+
+        // ---- Task lists (design 2.9): one request per file, kept for the life of the page.
+
+        const taskLists = new Map();   // file -> Promise<{ list, byName }>
+
+        function taskListOf(file) {
+            if (!taskLists.has(file)) {
+                const loading = fetch(`./api/tasks?file=${enc(file)}`).then(async (res) => {
+                    const body = await res.json();
+                    if (!res.ok || !Array.isArray(body)) {
+                        throw new Error(body && body.error ? body.error : `HTTP ${res.status}`);
+                    }
+                    return { list: body, byName: new Map(body.map(t => [t.name, t])) };
+                });
+                // A failed request is not kept, so expanding again asks again.
+                loading.catch(() => taskLists.delete(file));
+                taskLists.set(file, loading);
+            }
+            return taskLists.get(file);
+        }
+
+        // ---- Run targets (design 2.9): a file, a task and, for an action, its index.
+        // Every node of one target shows the same run, drawn before or after it began.
+
+        // via: the key of the run above that set this state, or null for a target's own.
+        const runs = new Map();   // target key -> { status, label, log, via, views }
+
+        function runOf(key) {
+            if (!runs.has(key)) {
+                runs.set(key, { status: "idle", label: "—", log: "", via: null, views: new Set() });
+            }
+            return runs.get(key);
+        }
+
+        function taskTarget(file, task) {
+            return {
+                file, task, action: null,
+                key: JSON.stringify([file, task, null]),
+                runUrl: `./api/run/${enc(task)}?file=${enc(file)}`,
+                inputUrl: `./api/input/${enc(task)}`,
+            };
+        }
+
+        function actionTarget(file, task, index) {
+            return {
+                file, task, action: index,
+                key: JSON.stringify([file, task, index]),
+                runUrl: `./api/run/${enc(task)}?file=${enc(file)}&action=${index}`,
+                inputUrl: `./api/input/${enc(task)}?action=${index}`,
+            };
+        }
+
+        function runLabel(target) {
+            const where = target.file !== currentFile ? `${basename(target.file)} › ` : "";
+            const what = target.action === null ? target.task : `${target.task} action ${target.action + 1}`;
+            return where + what;
+        }
+
+        // Every run target a run of `target` runs beneath it (design 2.9): a task's
+        // dependencies and actions, the tasks an action calls doit for, and so on down.
+        // Worked out from the task lists rather than the drawn nodes, so it covers nodes
+        // not drawn yet; only offered tasks of configured files, each walked once.
+        async function offeredIn(file) {
+            try {
+                return (await taskListOf(file)).byName;
+            } catch {
+                return new Map();
+            }
+        }
+
+        async function descendantsOf(target) {
+            const found = new Set();
+            const walked = new Set();
+            const offered = offeredIn;
+            const underAction = async (action) => {
+                const call = action.invokes;
+                if (!call || !call.file) return;
+                const byName = await offered(call.file);
+                for (const name of call.tasks) {
+                    if (!byName.has(name)) continue;
+                    found.add(JSON.stringify([call.file, name, null]));
+                    await underTask(call.file, name);
+                }
+            };
+            const underTask = async (file, name) => {
+                const id = JSON.stringify([file, name]);
+                if (walked.has(id)) return;
+                walked.add(id);
+                const byName = await offered(file);
+                const task = byName.get(name);
+                if (!task) return;
+                for (const dep of task.task_dep) {
+                    if (!byName.has(dep)) continue;
+                    found.add(JSON.stringify([file, dep, null]));
+                    await underTask(file, dep);
+                }
+                for (let index = 0; index < task.actions.length; index++) {
+                    found.add(JSON.stringify([file, name, index]));
+                    await underAction(task.actions[index]);
+                }
+            };
+            if (target.action === null) {
+                await underTask(target.file, target.task);
+            } else {
+                const task = (await offered(target.file)).get(target.task);
+                if (task && task.actions[target.action]) await underAction(task.actions[target.action]);
+            }
+            found.delete(target.key);
+            return [...found];
+        }
+
+        // A target below a run follows that run (design 2.9); one running on its own is
+        // left to its own run.
+        function settleBelow(key, status, label, log, via) {
+            const run = runOf(key);
+            if (run.status === "running" && !run.via) return;
+            Object.assign(run, { status, label, log, via });
+            for (const view of run.views) paint(run, view, true);
+        }
+
+        const LABELS = { idle: "—", running: "Running", pass: "Pass", fail: "Fail" };
+
+        function noteFor(status, target) {
+            const run = runLabel(target);
+            const line = {
+                running: `Running as part of ${run}; its log holds the output.`,
+                pass: `Pass — ran as part of ${run}; its log holds the output.`,
+                fail: `Fail — failed as part of ${run}; its log holds the output.`,
+            }[status];
+            return line ? escapeHtml(`${line}\n`) : "";
+        }
+
+        function settleUnder(target, key, status) {
+            settleBelow(key, status, LABELS[status], noteFor(status, target), status === "idle" ? null : target.key);
+        }
+
+        // The tasks an action invokes through a nested doit call: offered tasks of a
+        // configured file only, as targets of their own.
+        async function invokedBy(file, task, index) {
+            const own = (await offeredIn(file)).get(task);
+            const call = own && own.actions[index] && own.actions[index].invokes;
+            if (!call || !call.file) return [];
+            const byName = await offeredIn(call.file);
+            return call.tasks.filter((name) => byName.has(name)).map((name) => taskTarget(call.file, name));
+        }
+
+        // The invoked tasks of each failed action of a run, read down once its output is
+        // all in (design 2.9): run target key -> [[task targets], ...].
+        const failedCalls = new Map();
+
+        // doit's own failure lines: `TaskFailed - taskid:X` (or TaskError), then
+        // `Command failed: '<action>' returned N`. Not anchored to a line start: a
+        // prompt the task printed can stand before them on the same line.
+        function failurePairs(text) {
+            const pairs = [];
+            const re = /Task(?:Failed|Error) - taskid:(\S+)[ \t]*\r?\nCommand failed: '([\s\S]*?)' returned -?\d+/g;
+            let m;
+            while ((m = re.exec(text)) !== null) pairs.push({ task: m[1], action: m[2] });
+            return pairs;
+        }
+
+        // The index of the action a pair names in a task, or -1.
+        async function failedActionOf(task, pairs) {
+            const own = (await offeredIn(task.file)).get(task.task);
+            if (!own) return -1;
+            for (const pair of pairs) {
+                if (pair.task !== task.task) continue;
+                const index = own.actions.findIndex((a) => a.kind === "cmd" && a.text === pair.action);
+                if (index >= 0) return index;
+            }
+            return -1;
+        }
+
+        // Follow a failed task that a nested call ran down to the action that failed:
+        // the actions before it Pass with what lies below them, it Fail, the rest idle.
+        async function readDown(failed, pairs, target, seen) {
+            if (seen.has(failed.key)) return;
+            seen.add(failed.key);
+            const index = await failedActionOf(failed, pairs);
+            if (index < 0) return;   // no matching pair: the rule of a single call stands
+            for (let i = 0; i < index; i++) {
+                const done = actionTarget(failed.file, failed.task, i);
+                settleUnder(target, done.key, "pass");
+                (await descendantsOf(done)).forEach((key) => settleUnder(target, key, "pass"));
+            }
+            settleUnder(target, actionTarget(failed.file, failed.task, index).key, "fail");
+            await readCall(await invokedBy(failed.file, failed.task, index), pairs, target, seen);
+        }
+
+        // The tasks one failed action invoked: the ones a pair names fail and are read
+        // down; when no pair names any, a single one fails and several go back to idle.
+        async function readCall(tasks, pairs, target, seen) {
+            if (tasks.length === 0) return;
+            const named = [];
+            for (const t of tasks) {
+                if ((await failedActionOf(t, pairs)) >= 0) named.push(t);
+            }
+            if (named.length === 0) {
+                tasks.forEach((t) => settleUnder(target, t.key, tasks.length === 1 ? "fail" : "idle"));
+                return;
+            }
+            tasks.forEach((t) => settleUnder(target, t.key, named.includes(t) ? "fail" : "idle"));
+            for (const t of named) await readDown(t, pairs, target, seen);
+        }
+
+        // The tasks a run follows through a nested call while they run, read from doit's
+        // `.  {task}` lines (design 2.9): run target key -> [{ task, current }], in the
+        // order they started, so the last is the deepest.
+        const openCalls = new Map();
+
+        // One `.  {name}` line of a run: the deepest open task with an action that
+        // invokes `name` runs that action now, and its actions before it have passed.
+        async function liveStart(target, name) {
+            const open = openCalls.get(target.key);
+            if (!open) return;
+            for (let depth = open.length - 1; depth >= 0; depth--) {
+                const entry = open[depth];
+                const own = (await offeredIn(entry.task.file)).get(entry.task.task);
+                if (!own) continue;
+                const from = Math.max(entry.current, 0);
+                let index = -1;
+                for (let i = from; i < own.actions.length; i++) {
+                    const call = own.actions[i].invokes;
+                    if (call && call.file && call.tasks.includes(name)) { index = i; break; }
+                }
+                if (index < 0) continue;
+                const done = new Set();
+                for (let i = from; i < index; i++) {
+                    const before = actionTarget(entry.task.file, entry.task.task, i);
+                    settleUnder(target, before.key, "pass");
+                    for (const key of await descendantsOf(before)) {
+                        settleUnder(target, key, "pass");
+                        done.add(key);
+                    }
+                }
+                // What passed is no longer open, nor anything deeper than this level.
+                open.splice(depth + 1);
+                entry.current = index;
+                settleUnder(target, actionTarget(entry.task.file, entry.task.task, index).key, "running");
+                const byName = await offeredIn(own.actions[index].invokes.file);
+                if (byName.has(name)) {
+                    const task = taskTarget(own.actions[index].invokes.file, name);
+                    if (!done.has(task.key)) {
+                        settleUnder(target, task.key, "running");
+                        open.push({ task, current: -1 });
+                    }
+                }
+                return;
+            }
+        }
+
+        // A process's command line against an action's text (design 2.9): the same words,
+        // quotes removed, but the action's first word need only begin the program's
+        // basename; a Python running a script, such as doit, is read from the script.
+        function words(s) {
+            return s.replace(/['"]/g, "").trim().split(/\s+/).filter(Boolean);
+        }
+
+        function commandIsAction(command, text) {
+            let p = words(command);
+            const a = words(text);
+            if (a.length === 0) return false;
+            const isPython = (w) => /^python/i.test(basename(w));
+            if (p.length > a.length && isPython(p[0]) && !isPython(a[0])) p = p.slice(1);
+            if (p.length !== a.length) return false;
+            if (!basename(p[0]).toLowerCase().startsWith(basename(a[0]).toLowerCase())) return false;
+            return p.slice(1).every((w, i) => w === a[i + 1]);
+        }
+
+        // The string actions below a run, to match the processes against.
+        async function actionsBelow(keys) {
+            const out = [];
+            for (const key of keys) {
+                const [file, task, index] = JSON.parse(key);
+                if (index === null) continue;
+                const own = (await offeredIn(file)).get(task);
+                const action = own && own.actions[index];
+                if (action && action.kind === "cmd") out.push({ file, task, index, key, text: action.text });
+            }
+            return out;
+        }
+
+        // One `procs` frame: each action seen running shows Running with its task, and
+        // the actions of its task before it have passed.
+        async function applyProcs(target, commands, candidates) {
+            for (const command of commands) {
+                for (const c of candidates) {
+                    if (!commandIsAction(command, c.text)) continue;
+                    // Only a task that is running can run an action: the same command in
+                    // a task not reached yet is not this process.
+                    const own = c.file === target.file && c.task === target.task;
+                    if (!own && runOf(taskTarget(c.file, c.task).key).status !== "running") continue;
+                    const now = runOf(c.key).status;
+                    if (now === "pass" || now === "fail") continue;
+                    for (let i = 0; i < c.index; i++) {
+                        const before = actionTarget(c.file, c.task, i);
+                        if (runOf(before.key).status === "pass") continue;
+                        settleUnder(target, before.key, "pass");
+                        (await descendantsOf(before)).forEach((key) => settleUnder(target, key, "pass"));
+                    }
+                    settleUnder(target, c.key, "running");
+                }
+            }
+        }
+
+        // A task an action invokes runs in the nested doit's own process, which reports
+        // nothing, so it follows the action (design 2.9).
+        async function follow(tasks, state, target) {
+            if (state === "start") {
+                tasks.forEach((t) => settleUnder(target, t.key, "running"));
+                const open = openCalls.get(target.key);
+                if (open) {
+                    open.length = 0;   // a new action of the run's own file: what was open has ended
+                    tasks.forEach((task) => open.push({ task, current: -1 }));
+                }
+            } else if (state === "pass") {
+                for (const t of tasks) {
+                    settleUnder(target, t.key, "pass");
+                    (await descendantsOf(t)).forEach((key) => settleUnder(target, key, "pass"));
+                }
+            } else {
+                // Alone, the task failed with its action; among several, which one failed is unknown.
+                tasks.forEach((t) => settleUnder(target, t.key, tasks.length === 1 ? "fail" : "idle"));
+                // The output may name more; it is read once the run has ended.
+                if (tasks.length > 0 && failedCalls.has(target.key)) failedCalls.get(target.key).push(tasks);
+            }
+        }
+
+        // One progress frame of a whole-task run: a task or action of the run's own file.
+        async function applyProgress(target, frame) {
+            const key = JSON.stringify([target.file, frame.task, frame.action === undefined ? null : frame.action]);
+            if (key === target.key) return;   // the run's own task: its stream already shows it
+            settleUnder(target, key, frame.state === "start" ? "running" : frame.state);
+            if (frame.action !== undefined) {
+                await follow(await invokedBy(target.file, frame.task, frame.action), frame.state, target);
+            }
+        }
+
+        function paint(run, view, withLog) {
+            view.status.className = `task-status status-${run.status}`;
+            view.status.textContent = run.label;
+            view.btn.disabled = run.status === "running";
+            // Run anyway is offered only while the run's prerequisites hold it back (design 2.12).
+            if (view.force) view.force.hidden = run.status !== "blocked";
+            // Input goes through the node a run was started from, never one it reached.
+            view.inputRow.classList.toggle("visible", run.status === "running" && !run.via);
+            if (withLog) {
+                view.output.innerHTML = run.log;   // already escaped, chunk by chunk
+                view.output.scrollTop = view.output.scrollHeight;
+            }
+        }
+
+        function appendLog(run, html) {
+            run.log += html;
+            for (const view of run.views) {
+                view.output.insertAdjacentHTML("beforeend", html);
+                view.output.scrollTop = view.output.scrollHeight;
+            }
+        }
+
+        async function startRun(target, clicked, force) {
+            const run = runOf(target.key);
+            if (run.status === "running") return;
+            Object.assign(run, { status: "running", label: "Running", log: "", via: null });
+            for (const view of run.views) {
+                paint(run, view, true);
+                view.input.value = "";
+            }
+            clicked.output.classList.add("visible");
+            failedCalls.set(target.key, []);
+            openCalls.set(target.key, []);
+            let text = "";   // the run's output as written, for doit's failure lines
+            let line = "";   // the stdout line not yet ended, for doit's `.  {task}` lines
+            let candidates = null;   // the string actions below the run, once a procs frame needs them
+
+            // Everything below this run starts over first; every update after it - progress,
+            // the tasks an action invokes, the verdict - is chained behind this, in order.
+            const known = target.file !== undefined;
+            const invoked = known && target.action !== null ? invokedBy(target.file, target.task, target.action) : Promise.resolve([]);
+            let chain = (async () => {
+                const below = known ? await descendantsOf(target).catch(() => []) : [];
+                below.forEach((key) => settleUnder(target, key, "idle"));
+                await follow(await invoked, "start", target);   // an action run alone
+                return below;
+            })();
+            const below = chain;
+            const queue = (step) => { chain = chain.then(step).catch(() => {}); };
+
+            let settled = false;
+            const finish = (status) => {
+                if (settled) return;
+                settled = true;
+                Object.assign(run, { status: status.toLowerCase(), label: status, via: null });
+                for (const view of run.views) paint(run, view, false);
+                queue(async () => {
+                    const keys = await below;
+                    if (status === "Pass") {
+                        keys.forEach((key) => settleUnder(target, key, "pass"));
+                        await follow(await invoked, "pass", target);
+                    } else {
+                        // What was reported stays; whatever is still running under this run was never finished.
+                        keys.forEach((key) => {
+                            const r = runOf(key);
+                            if (r.status === "running" && r.via === target.key) settleUnder(target, key, "idle");
+                        });
+                        await follow(await invoked, "fail", target);
+                        // A failure below a nested call, read from the output (design 2.9).
+                        const pairs = failurePairs(text);
+                        const seen = new Set();
+                        if (pairs.length > 0) {
+                            for (const tasks of failedCalls.get(target.key) || []) await readCall(tasks, pairs, target, seen);
+                        }
+                    }
+                    failedCalls.delete(target.key);
+                    openCalls.delete(target.key);
+                });
+            };
+            const refuse = (message) => {
+                appendLog(run, `<span class="stderr">${escapeHtml(`${message}\n`)}</span>`);
+                finish("Fail");
+            };
+
+            try {
+                const res = await fetch(force ? `${target.runUrl}&force=1` : target.runUrl, { method: "POST" });
+                if (res.status === 409) {
+                    // Refused for its prerequisites (design 2.12): nothing ran.
+                    let unmet = [];
+                    try {
+                        unmet = (await res.json()).unmet || [];
+                    } catch {
+                        // keep the list empty
+                    }
+                    const lines = unmet.map((u) => `  ${u.file && u.file !== target.file ? `${u.file} › ` : ""}${u.task} ${u.reason}\n`).join("");
+                    appendLog(run, `<span class="stderr">${escapeHtml(`Not run - a prerequisite is not met:\n${lines}Run anyway runs it regardless.\n`)}</span>`);
+                    settled = true;
+                    Object.assign(run, { status: "blocked", label: "Blocked", via: null });
+                    for (const view of run.views) paint(run, view, false);
+                    queue(() => {
+                        failedCalls.delete(target.key);
+                        openCalls.delete(target.key);
+                    });
+                    return;
+                }
+                if (!res.ok) {
+                    let message = `HTTP ${res.status}`;
+                    try {
+                        const body = await res.json();
+                        if (body && body.error) message = body.error;
+                    } catch {
+                        // keep the status line
+                    }
+                    return refuse(message);
+                }
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const frames = buffer.split("\n\n");
+                    buffer = frames.pop();
+                    for (const frame of frames) {
+                        if (!frame.startsWith("data: ")) continue;
+                        const data = JSON.parse(frame.slice(6));
+                        if (data.type === "stdout") {
+                            text += data.text;
+                            appendLog(run, escapeHtml(data.text));
+                            if (known) {
+                                const lines = (line + data.text).split("\n");
+                                line = lines.pop();
+                                for (const l of lines) {
+                                    const m = /^\.  (\S+)\r?$/.exec(l);
+                                    if (m) queue(() => liveStart(target, m[1]));
+                                }
+                            }
+                        } else if (data.type === "stderr") {
+                            text += data.text;
+                            appendLog(run, `<span class="stderr">${escapeHtml(data.text)}</span>`);
+                        } else if (data.type === "procs" && known) {
+                            if (!candidates) candidates = below.then((keys) => actionsBelow(keys));
+                            const commands = data.commands;
+                            queue(async () => applyProcs(target, commands, await candidates));
+                        } else if (data.type === "progress" && known) {
+                            queue(() => applyProgress(target, data));
+                        } else if (data.type === "done") {
+                            finish(data.status);
+                        }
+                    }
+                }
+                if (!settled) refuse("The run ended without a verdict.");
+            } catch (e) {
+                refuse(e && e.message ? e.message : String(e));
+            }
+        }
+
+        async function sendInput(target, input) {
+            const text = input.value + "\n";
+            input.value = "";
+            await fetch(target.inputUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+            input.focus();
+        }
+
+        // ---- Nodes. li.tree-node > div.node-row, then the log and input row, then ul.tree.
+
+        const openers = new WeakMap();   // li -> open(yes) for every node that can open
+
+        function nodeShell(kind) {
+            const li = el("li", `tree-node node-${kind}`);
+            const row = el("div", "node-row");
+            li.append(row);
+            return { li, row };
+        }
+
+        function makeRunnable(li, row, target) {
+            const status = el("div", "task-status");
+            const btn = el("button", "btn-run", "Run");
+            const logBtn = el("button", "output-toggle", "Log");
+            btn.type = logBtn.type = "button";
+            row.append(btn, status, logBtn);   // label | Run | status | Log
+            // A whole task can be held back by its prerequisites (design 2.12); an action cannot.
+            const force = target.action === null ? el("button", "btn-force", "Run anyway") : null;
+            if (force) {
+                force.type = "button";
+                force.hidden = true;
+                row.insertBefore(force, logBtn);   // label | Run | status | Run anyway | Log
+            }
+
+            const output = el("div", "output-area");
+            const inputRow = el("div", "input-row");
+            const input = el("input");
+            input.type = "text";
+            input.placeholder = "Press Enter to send input...";
+            const send = el("button", "", "Send");
+            send.type = "button";
+            inputRow.append(input, send);
+            li.append(output, inputRow);
+
+            const view = { status, btn, output, inputRow, input, force };
+            const run = runOf(target.key);
+            run.views.add(view);
+            paint(run, view, true);
+
+            btn.addEventListener("click", () => startRun(target, view));
+            if (force) force.addEventListener("click", () => startRun(target, view, true));
+            logBtn.addEventListener("click", () => output.classList.toggle("visible"));
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") sendInput(target, input);
+            });
+            send.addEventListener("click", () => sendInput(target, input));
+        }
+
+        function makeExpandable(li, row, build) {
+            const toggle = el("button", "toggle", "▸");
+            toggle.type = "button";
+            toggle.setAttribute("aria-expanded", "false");
+            row.prepend(toggle);
+            const ul = el("ul", "tree");
+            ul.hidden = true;
+            li.append(ul);
+
+            let built = null;
+            const open = (yes) => {
+                if (yes && !built) {
+                    built = Promise.resolve()
+                        .then(() => build(ul))
+                        .catch((e) => ul.append(messageLeaf(`Failed to load tasks: ${e.message}`)));
+                }
+                ul.hidden = !yes;
+                toggle.textContent = yes ? "▾" : "▸";
+                toggle.setAttribute("aria-expanded", String(yes));
+                return built || Promise.resolve();
+            };
+            toggle.addEventListener("click", () => open(ul.hidden));
+            openers.set(li, open);
+        }
+
+        function labelFor(file, name, via) {
+            const label = el("span", "node-label");
+            if (via === "dep") label.append(el("span", "node-badge", "dep"));
+            if (file !== currentFile) label.append(el("span", "node-file", `${basename(file)} ›`));
+            label.append(el("span", "node-name", name));
+            return label;
+        }
+
+        // via: "top" | "dep" | "invoked". `path` holds the tasks above this one.
+        function taskNode(file, task, via, ancestors) {
+            const { li, row } = nodeShell("task");
+            row.append(labelFor(file, task.name, via));
+            makeRunnable(li, row, taskTarget(file, task.name));
+            const path = new Set(ancestors).add(JSON.stringify([file, task.name]));
+            if (task.task_dep.length || task.actions.length) {
+                makeExpandable(li, row, (ul) => buildTask(ul, file, task, path));
+            } else {
+                row.prepend(el("span", "toggle-spacer"));
+            }
+            return li;
+        }
+
+        // Dependencies first - doit runs them before the task's own actions - then actions.
+        async function buildTask(ul, file, task, path) {
+            const { byName } = await taskListOf(file);
+            for (const dep of task.task_dep) {
+                ul.append(containedNode(file, dep, "dep", byName, path));
+            }
+            // An action that is the task's only child and cannot open would run just what
+            // the task's own Run does, so it is drawn as text alone (design 2.9).
+            const sole = task.task_dep.length === 0 && task.actions.length === 1 && !task.actions[0].invokes;
+            task.actions.forEach((action, index) => {
+                ul.append(actionNode(file, task.name, action, index, path, sole));
+            });
+        }
+
+        function containedNode(file, name, via, byName, path) {
+            if (path.has(JSON.stringify([file, name]))) return leafNode(file, name, via, "cycle");
+            const task = byName.get(name);
+            if (!task) return leafNode(file, name, via, "not offered");
+            return taskNode(file, task, via, path);
+        }
+
+        function actionNode(file, taskName, action, index, path, sole) {
+            const { li, row } = nodeShell("action");
+            const label = el("span", "node-label");
+            label.append(el("span", "action-index", String(index + 1)));
+            const text = action.kind === "python" ? `${action.text}()` : action.text;
+            const shown = el("span", `action-text action-${action.kind}`, text);
+            shown.title = text;
+            label.append(shown);
+            row.append(label);
+            if (sole) {
+                li.classList.add("node-sole");
+                row.prepend(el("span", "toggle-spacer"));
+                return li;
+            }
+            makeRunnable(li, row, actionTarget(file, taskName, index));
+
+            const call = action.invokes;
+            if (call) {
+                makeExpandable(li, row, async (ul) => {
+                    // An unconfigured file is never requested (design 2.9, 4.2).
+                    const byName = call.file ? (await taskListOf(call.file)).byName : null;
+                    for (const name of call.tasks) {
+                        ul.append(call.file
+                            ? containedNode(call.file, name, "invoked", byName, path)
+                            : leafNode(null, name, "invoked", "not offered", call.as));
+                    }
+                });
+            } else {
+                row.prepend(el("span", "toggle-spacer"));
+            }
+            return li;
+        }
+
+        function leafNode(file, name, via, note, writtenAs) {
+            const { li, row } = nodeShell("task");
+            li.classList.add("node-muted");
+            row.append(el("span", "toggle-spacer"));
+            const label = file ? labelFor(file, name, via) : labelFor(writtenAs, name, via);
+            label.append(el("span", "node-note", note));
+            row.append(label);
+            return li;
+        }
+
+        function messageLeaf(text) {
+            const { li, row } = nodeShell("message");
+            row.append(el("span", "toggle-spacer"), el("span", "node-note", text));
+            return li;
+        }
+
+        // ---- Expand all / Collapse all (design 2.9). Neither runs anything.
+
+        async function expandAll() {
+            const queue = [...document.querySelectorAll("#taskTree > ul.tree > li")];
+            while (queue.length) {
+                const li = queue.shift();
+                const open = openers.get(li);
+                if (!open) continue;
+                await open(true);
+                queue.push(...li.querySelector(":scope > ul.tree").children);
+            }
+        }
+
+        function collapseAll() {
+            for (const li of document.querySelectorAll("#taskTree li")) {
+                const open = openers.get(li);
+                if (open) open(false);
+            }
+        }
+
+        async function loadTasks() {
+            await loadPageFile();
+
+            const container = document.getElementById("taskTree");
+            let list;
+            try {
+                ({ list } = await taskListOf(currentFile));
+            } catch (e) {
+                container.textContent = `Failed to load tasks: ${e.message}`;
+                return;
+            }
+
+            const ul = el("ul", "tree");
+            container.textContent = "";
+            container.append(ul);
+            const opening = [];
+            for (const task of list) {
+                const li = taskNode(currentFile, task, "top", new Set());
+                ul.append(li);
+                // One level open on load; everything contained stays shut.
+                const open = openers.get(li);
+                if (open) opening.push(open(true));
+            }
+            await Promise.all(opening);
+
+            document.getElementById("expandAll").disabled = false;
+            document.getElementById("collapseAll").disabled = false;
+        }
+
+        document.getElementById("expandAll").addEventListener("click", expandAll);
+        document.getElementById("collapseAll").addEventListener("click", collapseAll);
+        loadTasks();
+    </script>
+</body>
+
+</html>

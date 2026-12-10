@@ -1,0 +1,10 @@
+skill: chinese
+run: '261203.7'
+prompts:
+- prompt: |-
+    /chinese
+    experiment/TaskBoard1621/docs/Wireframe.md
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:20:04'
+result: completed
+end: '2026-12-03 10:20:09'

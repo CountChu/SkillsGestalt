@@ -240,7 +240,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Exceptions**: None.
 - **Result**: FAIL.
   A README with no `## Dataflow` is a WARN.
-- **Correct**: The diagram has the node `Step 2 - Run the RSDC Checker`.
+- **Correct**: The diagram has the node `Step 2 - Run check_rsdc.py`.
 - **Incorrect**: The diagram has 12 edges, and a `linkStyle` gives the index 12.
 - **The message**: `[FAIL] rule 16: every linkStyle index of the skill's DFD names an edge that exists: remove each index that has no edge, or correct it`.
 

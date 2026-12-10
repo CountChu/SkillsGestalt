@@ -37,26 +37,26 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
   它是這個 app 為什麼長成這樣的原因，而那是程式碼無法顯示的。
 - **python kernel** — **app dir** 的 `scripts\` 底下的 Python，只用標準函式庫，由伺服器衍生並轉送到頁面。
 - **mountable handler** — `server.js` 旁邊的 `app.js`，匯出 `createApp(options)` 並回傳伺服器原本會用來監聽的那個 `(req, res)` 函式。
-- **app config** — `server.js` 旁邊那份 `app.config.json`，也是 **the app** 唯一會讀的檔案。
+- **app.config.json** — `server.js` 旁邊那份設定檔，也是 **the app** 唯一會讀的檔案。
 - **design pair** — `{output dir}\{app name}-RSDC.md` 與它的繁體中文 twin `{app name}-RSDC-tw.md`。
-  依 **RSDC** 標準寫成，它們決定*這個 app 必須是什麼*。
+  依 **RSDC-Standard.md** 寫成，它們決定*這個 app 必須是什麼*。
 - **RSDC** — 一份有四章的設計文件，依序是 Requirements、Specification、Design 與 Coding；**design pair** 的每一半都是一份。
-- **design template** — 這個 skill 裡的 `assets\RSDC-App-tmp.md`，以及它的 twin `assets\RSDC-App-tmp-tw.md`。
+- **RSDC-App-tmp.md** — 這個 skill 的 `assets\` 裡的 template，以及它的 twin `assets\RSDC-App-tmp-tw.md`。
   它擁有一份 **design pair** 的**形狀**——它帶著哪些編號的章節、每一節放什麼——於是相隔一年寫出文件的兩個 app 可以用同一種方式讀。
-- **RSDC standard** — **design pair** 所依循的章節職責規範：四個部分各自回答哪一個問題，以及各自不得向後取用什麼。
-  **design template** 帶的是它的形狀，它帶的是理由；當某段內容該放哪一章有爭議時，以它為準。
-- **STE rules** — asd-ste skill 據以寫作的 ASD-STE100 Simplified Technical English 第 9 版摘要，不是這個 skill 自己的：英文半邊依循的用字、句子與段落規則，如 **RSDC standard** 所要求。
+- **RSDC-Standard.md** — **design pair** 所依循的章節職責規範：四個部分各自回答哪一個問題，以及各自不得向後取用什麼。
+  **RSDC-App-tmp.md** 帶的是它的形狀，這份標準帶的是理由；當某段內容該放哪一章有爭議時，以它為準。
+- **ste-rules.md** — asd-ste skill 據以寫作的 ASD-STE100 Simplified Technical English 第 9 版摘要，不是這個 skill 自己的：英文半邊依循的用字、句子與段落規則，如 **RSDC-Standard.md** 所要求。
 - **component** — **the app** 裡一個可實作、且只有一項工作的部件：伺服器、**mountable handler**、某一個頁面、**python kernel** 的某一個進入點。
   這些 components 就是 **C4 model** 的 components，每一個都帶著它來自的檔案。
 - **verification obligation** — **design pair** 的 Coding 部分中，Verification Obligations 的一列：一個主張、它證明的規則、證明它的觀察與由誰來做——或標 *not verified*，並寫明目前讀過了什麼。
 - **finding** — **requirements record** 與程式碼實際做的事之間的一項不一致：一條被要求過、卻從來沒有落地的規則，或一個沒有人要求過的行為。
-- **dependency checker** — 共用的 `depends_on.py`，不是這個 skill 自己的工具：它的 `record` 在一份文件檔頭引用區的一個連結後面，寫下所連檔案的日期與指紋，它的 `check` 把那個指紋與該檔案現在的內容比對。
-- **RSDC Checker** — 共用的 `check_rsdc.py`，gen-rsdc-skill 與 check-rsdc 也執行它：它拿一份 RSDC 對照其檔頭引用區所指名的 template——對 **design pair** 而言就是 **design template**——每一項檢查印出 `[PASS]`、`[FAIL]` 或 `[WARN]`。
+- **depends_on.py** — 共用的 script，不是這個 skill 自己的工具：它的 `record` 在一份文件檔頭引用區的一個連結後面，寫下所連檔案的日期與指紋，它的 `check` 把那個指紋與該檔案現在的內容比對。
+- **check_rsdc.py** — 共用的 script，gen-rsdc-skill 與 check-rsdc 也執行它：它拿一份 RSDC 對照其檔頭引用區所指名的 template——對 **design pair** 而言就是 **RSDC-App-tmp.md**——每一項檢查印出 `[PASS]`、`[FAIL]` 或 `[WARN]`。
   警告標出的是只有讀者才能判定的事。
-- **View Embedder** — 共用的 `embed_views.py`，gen-rsdc-skill 也執行它：它把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 原樣換成 view 檔 `views\structurizr-<key>.mmd`，某個 placeholder 沒有 view 檔時就什麼都不寫。
-- **chinese skill** — 共用的 `chinese` skill，不是這個 skill 自己的：它寫出英文半邊的繁體中文 twin，以它的 parity check 證明這份 twin，並提議 commit 這一對。
-- **c4 skill** — 共用的 `c4` skill，不是這個 skill 自己的：它寫出一個 app 的 **C4 model** 與 **view files**，並讓 Structurizr local 在上面一直跑著。
-- **C4 Dir** — `{app dir}\docs\c4\`，**c4 skill** 把 **the app** 的 C4 model 寫在這裡。
+- **embed_views.py** — 共用的 script，gen-rsdc-skill 也執行它：它把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 原樣換成 view 檔 `views\structurizr-<key>.mmd`，某個 placeholder 沒有 view 檔時就什麼都不寫。
+- **chinese/SKILL.md** — 共用的 `chinese` skill，不是這個 skill 自己的：它寫出英文半邊的繁體中文 twin，以它的 parity check 證明這份 twin，並提議 commit 這一對。
+- **c4/SKILL.md** — 共用的 `c4` skill，不是這個 skill 自己的：它寫出一個 app 的 **C4 model** 與 **view files**，並讓 Structurizr local 在上面一直跑著。
+- **C4 Dir** — `{app dir}\docs\c4\`，**c4/SKILL.md** 把 **the app** 的 C4 model 寫在這裡。
 - **C4 model** — **C4 Dir** 裡的 `workspace.dsl`：**the app** 的人、外部 system、containers、components、關係與 view，每個元素都有它的 id 與 property `source`，也就是它來自的 app 檔案。
 - **view files** — **C4 Dir** 裡的 `views\structurizr-<key>.mmd`：**C4 model** 的每一個 view 一份 mermaid 圖，**design pair** 原樣嵌入它們。
 - **context names** — **C4 model** 的 view `SystemContext` 裡每一個人與每一個外部 system 的名稱，以及它的 view `Containers` 裡每一個 store 的名稱：Step 2 和使用者定下它們，**design pair** 的 Terminology 與 Artifact Types 使用它們；讀寫表以這個名稱找到每一個 store。
@@ -65,22 +65,22 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
 
 下面每一條路徑都是這個 skill 的常數；被寫文件的那個 app 的一切，都從 prompt 指名的東西讀取。
 
-- **design template** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`，它的 twin `RSDC-App-tmp-tw.md` 就在旁邊。
-- **RSDC standard** — `{skillGroups.common}\references\RSDC-Standard.md`。
-- **STE rules** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`。
-- **dependency checker** — `{skillGroups.common}\scripts\depends_on.py`。
-- **RSDC Checker** — `{skillGroups.common}\scripts\check_rsdc.py`。
-- **View Embedder** — `{skillGroups.common}\scripts\embed_views.py`。
-- **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`。
-- **c4 skill** — `{skillGroups.common}\skills\c4\SKILL.md`。
+- **RSDC-App-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`，它的 twin `RSDC-App-tmp-tw.md` 就在旁邊。
+- **RSDC-Standard.md** — `{skillGroups.common}\references\RSDC-Standard.md`。
+- **ste-rules.md** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`。
+- **depends_on.py** — `{skillGroups.common}\scripts\depends_on.py`。
+- **check_rsdc.py** — `{skillGroups.common}\scripts\check_rsdc.py`。
+- **embed_views.py** — `{skillGroups.common}\scripts\embed_views.py`。
+- **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`。
+- **c4/SKILL.md** — `{skillGroups.common}\skills\c4\SKILL.md`。
 
-- **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-app\{yymmdd}.{N}\`：step file、**RSDC Checker** 存在 `c4-export\` 的 **C4 model** export、它的 STE 檢查對英文半邊印在 `ste\` 的內容，以及 `rsdc-check-tw.txt`，也就是它對 twin 印出的內容，以及 `englishFix-{K}\`，也就是 Step 4 對修正過的英文半邊重跑 **RSDC Checker** 與它的 STE 檢查時印出的內容。
+- **Working Dir** — Checkpoint Dir，`checkpoints\gen-rsdc-app\{yymmdd}.{N}\`：step file、**check_rsdc.py** 存在 `c4-export\` 的 **C4 model** export、它的 STE 檢查對英文半邊印在 `ste\` 的內容，以及 `rsdc-check-tw.txt`，也就是它對 twin 印出的內容，以及 `englishFix-{K}\`，也就是 Step 4 對修正過的英文半邊重跑 **check_rsdc.py** 與它的 STE 檢查時印出的內容。
 
 - **Run record** — `database\skill-runs\gen-rsdc-app\{yymmdd}.{N}.yaml`。
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`。
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **Handoff file** — `handoff\gen-rsdc-app\{yymmdd}.{N}.md`。
 - **design pair** — `{output dir}\{app name}-RSDC.md` 與 `{output dir}\{app name}-RSDC-tw.md`。
-- **C4 model** 與 **view files** — `{app dir}\docs\c4\workspace.dsl` 與 `{app dir}\docs\c4\views\`，由 **c4 skill** 寫出，Step 2 在其中改名稱。
+- **C4 model** 與 **view files** — `{app dir}\docs\c4\workspace.dsl` 與 `{app dir}\docs\c4\views\`，由 **c4/SKILL.md** 寫出，Step 2 在其中改名稱。
 
 # MUST FOLLOW
 
@@ -89,7 +89,7 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
   Step 0 在 Windows 上停止，不寫任何東西。
 - **這個 skill 沒有 `run step N` 選擇器——每一次執行都是完整執行。**
   Step 3 從對原始碼的一次閱讀、以及 Step 2 定下的名稱寫出設計；單獨執行它，就是兩者都沒有就寫出設計。
-- **step saver** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **這個 skill 不產生 MD report。**
   它的產出是 **design pair**。
@@ -102,22 +102,22 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
   在最後一個 step 之前停下的執行也這樣做：它顯示 run record，只有寫了 handoff file 時才顯示 handoff file。
   執行在寫出 run record 之前就停下時（Step 0 可能如此），不顯示路徑，並告訴使用者它停在哪裡。
 - **每一份文件都是一對，而兩個半邊一起移動。**
-  寫出 `{app name}-RSDC.md` 的那一次執行，會在同一次執行中讓 **chinese skill** 依它寫出 `{app name}-RSDC-tw.md`。
+  寫出 `{app name}-RSDC.md` 的那一次執行，會在同一次執行中讓 **chinese/SKILL.md** 依它寫出 `{app name}-RSDC-tw.md`。
   兩份一旦分岔，就不再說出這個 app 是什麼；它們在爭論它。
-- **英文半邊用 STE 寫，如 RSDC standard 所要求。**
-  這個 skill 加上的每一句，遵守 [ste-rules.md]({skillGroups.common}/skills/asd-ste/references/ste-rules.md)，也就是 **STE rules**；原樣照抄自 **design template** 的一行會通過 STE 檢查，照 template 的寫法保留，連同它給出的用字警告。
+- **英文半邊用 STE 寫，如 RSDC-Standard.md 所要求。**
+  這個 skill 加上的每一句，遵守 [ste-rules.md]({skillGroups.common}/skills/asd-ste/references/ste-rules.md)；原樣照抄自 **RSDC-App-tmp.md** 的一行會通過 STE 檢查，照 template 的寫法保留，連同它給出的用字警告。
   填入了 placeholder 的一行，是這個 skill 寫的一行。
 - **絕不手寫 twin。**
-  Step 4 把英文半邊交給 **chinese skill**，由它的 parity check 證明 twin；在這裡寫出的 twin 會跳過那項檢查。
+  Step 4 把英文半邊交給 **chinese/SKILL.md**，由它的 parity check 證明 twin；在這裡寫出的 twin 會跳過那項檢查。
 - **design pair 絕不指名這個 skill、執行它的那一方，或任何工具。**
   Step 3 與 Step 4 帶 `--forbid` 跑 RSDC check，[check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 的規則 1 對找到的每個名稱給出 FAIL。
   一份文件在不指名它勝過誰的情況下陳述它自己的權威：*任何與本文件不一致的實作，該改的是實作*。
 - **絕不把某個 app 寫死。**
-  任何 **app name**、**app dir** 路徑、通訊埠、標題或端點都不得出現在這個檔案裡、**design template** 裡，或這個 skill 的工具裡。
+  任何 **app name**、**app dir** 路徑、通訊埠、標題或端點都不得出現在這個檔案裡、**RSDC-App-tmp.md** 裡，或這個 skill 的工具裡。
   prompt 指名那個 app。
 - **這個 skill 不改任何程式碼，只留下 c4 skill 的 Structurizr local 在跑。**
   它讀 **the app**；它從不啟動它，除了 **design pair**、Step 2 在 **C4 model** 裡改的名稱連同重新 export 的 **view files**，以及 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) 的執行資料——step file、run record 與 **handoff file**——之外也不寫任何檔案。
-  它所執行的 **c4 skill** 寫出 **C4 Dir**，並在上面打開 Structurizr local，它一直跑到使用者停掉它為止；它所執行的 **chinese skill** 可能在它的 keep-English list 裡加一個詞，而且只在得到同意時才 commit。
+  它所執行的 **c4/SKILL.md** 寫出 **C4 Dir**，並在上面打開 Structurizr local，它一直跑到使用者停掉它為止；它所執行的 **chinese/SKILL.md** 可能在它的 keep-English list 裡加一個詞，而且只在得到同意時才 commit。
 - **每一個 view 都照它的 view file 原樣嵌入。**
   手畫或手改的圖是 **C4 model** 的第二份副本，會和程式碼漸行漸遠；名稱要在 **C4 model** 裡改，再重新 export 各個 view。
 - **output dir 裡已經有的 design pair 能不能被取代，由執行這個 skill 的一方決定。**
@@ -159,9 +159,9 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - 找出 `{python}`，也就是 workspace 根目錄的 `.venv` 裡的 Python。
   macOS 與 Linux 上它是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
-  後面 step 的每個 script 都以 `{python}` 執行：**dependency checker** 需要 `PyYAML`。
+  後面 step 的每個 script 都以 `{python}` 執行：**depends_on.py** 需要 `PyYAML`。
   每個指令都在新的 shell 裡執行，新的 shell 不會沿用另一個指令啟動的 `.venv`。
-  每個指令都在 workspace 的根目錄執行：**dependency checker** 從目前目錄讀相對路徑，其他 script 則從根目錄讀。
+  每個指令都在 workspace 的根目錄執行：**depends_on.py** 從目前目錄讀相對路徑，其他 script 則從根目錄讀。
   workspace 沒有 `.venv` 時，停下來。
   請使用者照 `common` skill group 的 forge-setup.md 第 3 步建立它。
 
@@ -198,7 +198,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
     指名的路徑不是檔案時就停下。
   - prompt 沒給的其他項目就問，絕不推測。
 
-- 檢查 **design template** 有沒有跟上 **RSDC standard**：以 `--standard` 與 `--template` 執行 **RSDC Checker**。
+- 檢查 **RSDC-App-tmp.md** 有沒有跟上 **RSDC-Standard.md**：以 `--standard` 與 `--template` 執行 **check_rsdc.py**。
   它的 rule 4 與 rule 5 把 template 與它的 twin 記下的版本與標準的版本比對，並把它們記下的指紋與 `RSDC-Standard.md`、`data-types.md` 現在的內容比對：只比版本號，會漏掉在同一個版本之內做的修改。
   它以 `1` 或 `2` 結束時，在寫出任何東西之前停下。
   說出它印出的每一行 `[FAIL]` 或錯誤，並說明 `RSDC-App-tmp.md` 與它的閱讀版 `RSDC-App-tmp-tw.md` 要先跟上標準——依標準的「Changes in This Version」，內容在同一個版本之內改過時則依它的 git 歷史——再重新記下它們的版本與連到標準的連結，作為一項獨立的變更。
@@ -209,16 +209,16 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - 存下 canonical skill invocation，讓 run record 的 `prompts` 記下它。
 
-- 以 **step saver** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
+- 以 **save_step.py** 取得 Run Number 並寫出 run record：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --new-run --prompt "<canonical skill invocation>" --model "<model>"`。
 
 - 存下 `step_0.yaml`，內容為：**app dir**、**app name**、**output dir**、**requirements record** 或 `none`，以及 template 檢查發現了什麼。
-  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+  以 **save_step.py** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 ## Step 1 - Have c4 Draw the C4 Model
 
 - 讀 `step_0.yaml`。
 
-- 對 **app dir** 執行 **c4 skill**，把路徑交給它：
+- 對 **app dir** 執行 **c4/SKILL.md**，把路徑交給它：
 
   ```
   /c4
@@ -228,11 +228,11 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - 它在 **C4 Dir** 裡寫出 **C4 model** 與 **view files**，並顯示 Structurizr local 的 URL 與它的伺服器的 PID；伺服器一直跑到使用者停掉它為止。
   - 把它問的每一個問題轉給 caller——或者，當執行這個 skill 的是另一個 skill 時，轉給它把問題轉交的那個人。
 
-- **c4 skill** 執行時，不改 **C4 model** 或 **view files**。
-  它在最後一個 step 之前停下時，這裡也停下：顯示它回報的東西，以 **step saver** 更新 run record，加上 `--stopped "<why>"`，並依 **MUST FOLLOW** 所說顯示 run record。
+- **c4/SKILL.md** 執行時，不改 **C4 model** 或 **view files**。
+  它在最後一個 step 之前停下時，這裡也停下：顯示它回報的東西，以 **save_step.py** 更新 run record，加上 `--stopped "<why>"`，並依 **MUST FOLLOW** 所說顯示 run record。
 
-- 存下 `step_1.yaml`，內容為：**c4 skill** 那次執行的 Run Number 與它的 run record 的路徑；**C4 model** 與 **view files** 的路徑；它 export 的每個 view 的 key 與檔案；deployment 從哪裡來；以及 Structurizr local 的 URL 與它的伺服器的 PID，或它沒有打開這件事。
-  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 存下 `step_1.yaml`，內容為：**c4/SKILL.md** 那次執行的 Run Number 與它的 run record 的路徑；**C4 model** 與 **view files** 的路徑；它 export 的每個 view 的 key 與檔案；deployment 從哪裡來；以及 Structurizr local 的 URL 與它的伺服器的 PID，或它沒有打開這件事。
+  以 **save_step.py** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 ## Step 2 - Match the Context Names
 
@@ -251,18 +251,18 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - 使用者改的每一個名稱，只改 **C4 model** 裡那個元素的名稱：保留它的 id、description 與 `source`。
   使用者改了 software system 的名稱時，也在 `workspace` 名稱與每個含有舊名稱的 view 標題裡，把舊名稱換成新名稱。
-  保留每一個 id 與每一個 view key：每個 view 的版面與 **c4 skill** 的下一次執行都靠它們找到元素。
-  **c4 skill** 更新 model 時保留每個元素的名稱，所以下一次執行也保留這個名稱。
-  然後在 **C4 Dir** 裡驗證 **C4 model**，再照 **c4 skill** 的 Step 5 重新 export 各個 view。
-  只做它移除 view 檔與 export 的部分，並檢查 `step_1.yaml` 的 view，而不是它的 `step_4.yaml` 的 view；不寫 **c4 skill** 那次執行的任何 step file 與 run record。
+  保留每一個 id 與每一個 view key：每個 view 的版面與 **c4/SKILL.md** 的下一次執行都靠它們找到元素。
+  **c4/SKILL.md** 更新 model 時保留每個元素的名稱，所以下一次執行也保留這個名稱。
+  然後在 **C4 Dir** 裡驗證 **C4 model**，再照 **c4/SKILL.md** 的 "Step 5" 重新 export 各個 view。
+  只做它移除 view 檔與 export 的部分，並檢查 `step_1.yaml` 的 view，而不是它的 `step_4.yaml` 的 view；不寫 **c4/SKILL.md** 那次執行的任何 step file 與 run record。
   - 範例：`structurizr validate -workspace workspace.dsl`
-  - 驗證失敗時，把名稱改回來，顯示它的錯誤，以 **step saver** 更新 run record，加上 `--stopped "<why>"`，並停下。
-  - `step_1.yaml` 的某個 view 沒有檔案時，顯示 export 的輸出，以 **step saver** 更新 run record，加上 `--stopped "<why>"`，並停下。
+  - 驗證失敗時，把名稱改回來，顯示它的錯誤，以 **save_step.py** 更新 run record，加上 `--stopped "<why>"`，並停下。
+  - `step_1.yaml` 的某個 view 沒有檔案時，顯示 export 的輸出，以 **save_step.py** 更新 run record，加上 `--stopped "<why>"`，並停下。
 
 - 使用者沒有改任何名稱時，不寫任何東西進 **C4 Dir**。
 
 - 存下 `step_2.yaml`，內容為：**context names**，每一個都帶著它的 id、Step 1 留下的 **C4 model** 名稱、已經存在的 **design pair** 的名稱或 `null`、使用者定下的名稱，以及它有沒有改；`systemName`，Step 1 留下的 **C4 model** 裡 software system 的名稱、使用者定下的名稱，以及它有沒有改；以及 `exported`，各個 view 重新 export 時為 true。
-  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+  以 **save_step.py** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 ## Step 3 - Derive the Design Pair from the Source
 
@@ -270,7 +270,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 
 - 沒有 **requirements record** 時，把這件事說出來，並只從原始碼工作。
 
-- **從上到下讀完這個 app 的全部原始碼**：`server.js`、**mountable handler**（`app.js`）、`public\`、**python kernel**（`scripts\`）、**app config**、`tests\`。
+- **從上到下讀完這個 app 的全部原始碼**：`server.js`、**mountable handler**（`app.js`）、`public\`、**python kernel**（`scripts\`）、**app.config.json**、`tests\`。
   然後取 **C4 model** 的 **components**，每一個都帶著它的 `source`，並說出每條邊界在哪裡、以及跨過它會壞掉什麼。
   原始碼裡有一項工作、**C4 model** 卻沒有 component 的部件，是 **C4 model** 的缺陷：把它連同它的檔案寫下來，不要只在 **design pair** 裡加上這個 component。
 
@@ -281,40 +281,40 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
 - 如果 **output dir** 裡已經有這個 **app name** 的 **design pair**，在寫之前把這件事說出來，附上它的路徑與行數：它的英文半邊會被整份取代，而它的 twin 會在同一次執行中跟著更新。
 
 - **寫出 design pair 的英文半邊**——`{output dir}\{app name}-RSDC.md`：
-  - **寫出 design template 承載的每一節，依它的順序，而它沒有的一節都不寫；它標為 Optional、而 app 沒有內容可寫的一節，照 design template 所說的寫。**
-    **design template** 擁有那個形狀；在這裡憑空發明的一節，會是下一個 app 不會有的一節，而被跳過的一節，會是讀者會去找的一節。
-  - **從 design template 取來的每一個句子，都照 template 的原文一字不改。**
-    **chinese skill** 只有在兩者完全相同時，才把那一行視為與 template 共有，也只有那時才照抄 template 的 twin 對它的寫法；在這裡改寫過的一行會被重新翻譯，兩個 app 的 twin 就會把同一條規則寫成兩種說法。
-  - **其他每一句都依 STE rules 寫，並照 design template 所說填寫 header note。**
-    你填入 placeholder 的一行也依 **STE rules** 寫，一行一句。
+  - **寫出 RSDC-App-tmp.md 承載的每一節，依它的順序，而它沒有的一節都不寫；它標為 Optional、而 app 沒有內容可寫的一節，照 RSDC-App-tmp.md 所說的寫。**
+    **RSDC-App-tmp.md** 擁有那個形狀；在這裡憑空發明的一節，會是下一個 app 不會有的一節，而被跳過的一節，會是讀者會去找的一節。
+  - **從 RSDC-App-tmp.md 取來的每一個句子，都照 template 的原文一字不改。**
+    **chinese/SKILL.md** 只有在兩者完全相同時，才把那一行視為與 template 共有，也只有那時才照抄 template 的 twin 對它的寫法；在這裡改寫過的一行會被重新翻譯，兩個 app 的 twin 就會把同一條規則寫成兩種說法。
+  - **其他每一句都依 ste-rules.md 寫，並照 RSDC-App-tmp.md 所說填寫 header note。**
+    你填入 placeholder 的一行也依 **ste-rules.md** 寫，一行一句。
     `Technical words:` 行只列這份文件用到的技術用語，取代 template 自己的那些。
-  - **在檔頭引用區連到 design template，並記下它。**
-    英文半邊在檔頭引用區、design template 所說的位置帶著 `> [[RSDC-App-tmp]]`；寫好之後，用 **dependency checker** 記下它，並傳入 workspace 的 `config.yaml`：放在另一個 workspace 的 design pair 要靠它才找得到 template。
-    **chinese skill** 會把檔頭引用區原樣抄進 twin，並透過那一行找到 template 的 twin；template 日後改了，也會顯示為一項改動。
+  - **在檔頭引用區連到 RSDC-App-tmp.md，並記下它。**
+    英文半邊在檔頭引用區、RSDC-App-tmp.md 所說的位置帶著 `> [[RSDC-App-tmp]]`；寫好之後，用 **depends_on.py** 記下它，並傳入 workspace 的 `config.yaml`：放在另一個 workspace 的 design pair 要靠它才找得到 template。
+    **chinese/SKILL.md** 會把檔頭引用區原樣抄進 twin，並透過那一行找到 template 的 twin；template 日後改了，也會顯示為一項改動。
     用同樣的方式記下 `[[ASD-STE100_ISSUE9.pdf]]` 與 `[[ste-custom]]`，每個連結一條指令，因為 `--target` 只收一個連結。
     - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "{output dir}/{app name}-RSDC.md" --target "[[RSDC-App-tmp]]" --config config.yaml`
   - **每一個人與每一個外部 system 都照 Step 2 定下的名稱命名**，在 Terminology 與 Artifact Types 裡：view `SystemContext` 顯示的就是這些名稱。
-  - **每一個 view 都從 view files 裡它的檔案原樣嵌入**，放在 **design template** 給它的 mermaid block 裡：view `SystemContext` 放在 System Context，view `Containers` 放在 Containers，Components 裡每一個有 components 的 container 一個小節，嵌入它的每一個 Component view。
-    每一個 mermaid block 只寫 `{VIEW:<key>}` 這一行，代表 view `views\structurizr-<key>.mmd`；英文半邊寫好之後，由 **View Embedder** 放進 view 檔。
+  - **每一個 view 都從 view files 裡它的檔案原樣嵌入**，放在 **RSDC-App-tmp.md** 給它的 mermaid block 裡：view `SystemContext` 放在 System Context，view `Containers` 放在 Containers，Components 裡每一個有 components 的 container 一個小節，嵌入它的每一個 Component view。
+    每一個 mermaid block 只寫 `{VIEW:<key>}` 這一行，代表 view `views\structurizr-<key>.mmd`；英文半邊寫好之後，由 **embed_views.py** 放進 view 檔。
     不要畫圖，也不要改圖。
   - Core Component Responsibilities 裡，給每一個 component 它在 **C4 model** 的 `source` 所寫的檔案，以及畫出它的 Component view；Execution Flow 裡，給使用者能啟動的每一個流程它在 **C4 model** 的 dynamic view 的 key。
   - 在 Coding 部分為 Specification 的每條規則給一項 **verification obligation**，讓每一個 **component** 都至少出現在一項裡，尚未證明的主張標 *not verified*——這些列是這個 app 對「已證明」將會擁有的唯一定義，沒有任何一列提到的規則，就沒有任何東西會檢查它。
     只有執行中的頁面才能證明的主張，除非 **requirements record** 引用了有人在頁面上看到的東西，否則標 *not verified*：這個 skill 從來不啟動 app。
     這個 skill 也不執行 `tests\` 裡的測試，所以不寫測試輸出：測試涵蓋的主張標 *not verified*，它那一列在目前讀過了什麼裡寫出那個測試。
   - **Presentation contract 的八個問題，全部作答。**
-  - **填寫 capability coverage 表，並照 RSDC standard 所說的跑它的兩個檢查。**
-  - 存檔前拿 **RSDC standard** 的各章規則核對寫好的各章。
+  - **填寫 capability coverage 表，並照 RSDC-Standard.md 所說的跑它的兩個檢查。**
+  - 存檔前拿 **RSDC-Standard.md** 的各章規則核對寫好的各章。
   - 把 **requirements record** 顯示出是辛苦學到的每一條規則寫下來，**連同教會它的那次失敗**。
     一條附著理由的規則，能活過下一次重寫。
   - 守住 **MUST FOLLOW** 裡那條單向規則：文件在不指名這個 skill、執行它的那一方或任何工具的情況下陳述它們的權威。
     寫「這個 app 解析」而不是「那個工具寫了」。
 
-- **把每一個 view 放進英文半邊**，用 **View Embedder**，從 **view files**：
+- **把每一個 view 放進英文半邊**，用 **embed_views.py**，從 **view files**：
   - 範例：`{python} {skillGroups.common}/scripts/embed_views.py --doc "{output dir}/{app name}-RSDC.md" --views "{app dir}/docs/c4/views"`
   - 它以 1 結束時，什麼都沒寫：修正它在英文半邊中指出的每一個 placeholder，再執行一次。
   - 它以 2 結束時，英文半邊或 **view files** 不在你給的路徑：修正路徑，再執行一次。
 
-- **對英文半邊與 C4 model 執行 RSDC Checker**，並修正英文半邊，直到沒有任何一項檢查失敗。
+- **對英文半邊與 C4 model 執行 check_rsdc.py**，並修正英文半邊，直到沒有任何一項檢查失敗。
   加上 `--c4` 時，它也拿英文半邊比對 **C4 model**，如 [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 的規則 37 到 41 所說。
   加上 `--work-dir` 時，它比對的 **C4 model** 的 export 留在 Working Dir 的 `c4-export/`。
   讀每一則警告，要嘛修正英文半邊，要嘛讓那則警告留著並寫明理由。
@@ -322,20 +322,20 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   `--forbid` 給出 **design pair** 不可以有的每個名稱：本 skill、執行它的 skill，以及工具。
   - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --c4 "{app dir}/docs/c4/workspace.dsl" --work-dir "checkpoints/gen-rsdc-app/{yymmdd}.{N}" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
 
-- **把英文半邊改成 STE**，依據 **RSDC Checker** 的 STE 檢查印在 Working Dir 的 `ste\{app name}-RSDC.txt` 裡的內容：
+- **把英文半邊改成 STE**，依據 **check_rsdc.py** 的 STE 檢查印在 Working Dir 的 `ste\{app name}-RSDC.txt` 裡的內容：
   - 為那個檔裡的每一個 `[FAIL]` 修正英文半邊。
   - 把每一個未核准的字換成那個檔給的核准字；那個字不合用時，就把句子重寫。
-  - 只照 **STE rules** 允許的方式把字放進 `Technical words:` 行。
-  - 原樣照抄自 **design template** 的每一行保持原樣，連同它的用字警告。
-  - 再執行一次 **RSDC Checker**，直到 STE 檢查通過。
+  - 只照 **ste-rules.md** 允許的方式把字放進 `Technical words:` 行。
+  - 原樣照抄自 **RSDC-App-tmp.md** 的每一行保持原樣，連同它的用字警告。
+  - 再執行一次 **check_rsdc.py**，直到 STE 檢查通過。
     只有用字警告可以留下，並附上原因：例如一個沒有同義核准字的字。
 
-- 存下 `step_3.yaml`，內容為這個 step 發現的東西，在這次執行結束時交回：**components**，連同每一個的原始碼住在哪裡、以及提到它的主張；**findings**，每一項連同 **requirements record** 裡的那一項或 `—`、程式碼做了什麼，以及記錄它的那一節；每一項缺陷，連同記錄它的那一節；嵌入的每個 view 的 key，連同它的那一節；**RSDC Checker** 對英文半邊的 verdict，連同每一則留著的警告和它的理由；以及它的 STE 檢查的 verdict，連同 `steLeft`：留下的每一個 `[FAIL]`，以及這個 skill 寫的一行裡留下的每一個用字警告，連同它的行號與原因。
-  以 **step saver** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
+- 存下 `step_3.yaml`，內容為這個 step 發現的東西，在這次執行結束時交回：**components**，連同每一個的原始碼住在哪裡、以及提到它的主張；**findings**，每一項連同 **requirements record** 裡的那一項或 `—`、程式碼做了什麼，以及記錄它的那一節；每一項缺陷，連同記錄它的那一節；嵌入的每個 view 的 key，連同它的那一節；**check_rsdc.py** 對英文半邊的 verdict，連同每一則留著的警告和它的理由；以及它的 STE 檢查的 verdict，連同 `steLeft`：留下的每一個 `[FAIL]`，以及這個 skill 寫的一行裡留下的每一個用字警告，連同它的行號與原因。
+  以 **save_step.py** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。
 
 ## Step 4 - Have chinese Write the Twin
 
-- 對 Step 3 寫出的英文半邊執行 **chinese skill**，把路徑交給它：
+- 對 Step 3 寫出的英文半邊執行 **chinese/SKILL.md**，把路徑交給它：
 
   ```
   /chinese
@@ -345,39 +345,39 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - 它在旁邊寫出 `{app name}-RSDC-tw.md`，並回報它翻譯了整份 twin 還是只翻譯改了的部分，以及它的 parity 結果。
   - 把它問的每一個問題——要不要覆寫 twin、要不要 commit 這一對——轉給 caller，或者，當執行這個 skill 的是另一個 skill 時，轉給它把問題轉交的那個人；一起 commit 的一對，才讓下一次執行只翻譯改了的部分。
 
-- 這裡什麼都不翻譯，**chinese skill** 執行時也不改英文半邊——它把它的來源當成唯讀。
-  它回報的英文半邊缺陷，等它結束之後才修正，然後再執行一次 **chinese skill**。
-  它在翻譯之前就回報這樣的缺陷時（例如它的 Step 1 碰到舊式的 placeholder），讓它停在那裡：修正英文半邊，對它再跑一次 Step 3 的 **RSDC Checker** 與 STE 檢查，然後再執行一次 **chinese skill**。
-  把 Working Dir 的目錄 `englishFix-{K}` 當成 `--work-dir` 給 **RSDC Checker**，這樣它不會蓋掉 `step_3.yaml` 指向的 export 與 STE 輸出。
+- 這裡什麼都不翻譯，**chinese/SKILL.md** 執行時也不改英文半邊——它把它的來源當成唯讀。
+  它回報的英文半邊缺陷，等它結束之後才修正，然後再執行一次 **chinese/SKILL.md**。
+  它在翻譯之前就回報這樣的缺陷時（例如它的 Step 1 碰到舊式的 placeholder），讓它停在那裡：修正英文半邊，對它再跑一次 Step 3 的 **check_rsdc.py** 與 STE 檢查，然後再執行一次 **chinese/SKILL.md**。
+  把 Working Dir 的目錄 `englishFix-{K}` 當成 `--work-dir` 給 **check_rsdc.py**，這樣它不會蓋掉 `step_3.yaml` 指向的 export 與 STE 輸出。
   - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-app --run {yymmdd}.{N} --next-k "englishFix-{K}/"` 給出 `{K}`。
   記下每一項修正與再跑一次的檢查的 verdict，在這一步最後存 `step_4.yaml` 時寫進它的 `englishFixes`；`step_3.yaml` 維持 Step 3 寫的樣子，因為每一個 step file 只放它自己那一步的輸出。
   在那之前不要用 `--append` 存 `englishFixes`：最後那次存檔會重寫 `step_4.yaml`，較早的項目就不見了。
 
-- **拿 twin 對照英文半邊檢查**，在 **chinese skill** 結束之後，用 **RSDC Checker** 的 `--tw` 與 `--keep`：
+- **拿 twin 對照英文半邊檢查**，在 **chinese/SKILL.md** 結束之後，用 **check_rsdc.py** 的 `--tw` 與 `--keep`：
   - 範例：`{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{output dir}/{app name}-RSDC.md" --tw "{output dir}/{app name}-RSDC-tw.md" --keep "{skillGroups.common}/references/tw-keep-english.md" --forbid gen-rsdc-app --forbid imp-app --forbid check_rsdc.py --forbid structurizr`
   - 把它印出的東西存到 Working Dir 的 `rsdc-check-tw.txt`。
-  - 透過 **chinese skill** 補上每一個 `[FAIL]`，絕不在 twin 裡手動改：起於英文半邊的錯，就在英文半邊改；翻譯的錯，就刪掉 twin，下一次執行 **chinese skill** 會整份建出它。
-    然後再執行一次 **chinese skill** 與這項檢查，並把它問的要不要 commit 這一對的問題再交給 caller。
+  - 透過 **chinese/SKILL.md** 補上每一個 `[FAIL]`，絕不在 twin 裡手動改：起於英文半邊的錯，就在英文半邊改；翻譯的錯，就刪掉 twin，下一次執行 **chinese/SKILL.md** 會整份建出它。
+    然後再執行一次 **chinese/SKILL.md** 與這項檢查，並把它問的要不要 commit 這一對的問題再交給 caller。
   - 讀每一個 `[WARN]`，並指名不是這次執行造成的每一個。
-    這次執行造成的每一個，用 `/chinese {output dir}/{app name}-RSDC.md run step 3` 補上：它的 parity check 指出那些行，由 **chinese skill** 在 twin 裡修正，所以不會為了一個 warning 刪掉 twin。
+    這次執行造成的每一個，用 `/chinese {output dir}/{app name}-RSDC.md run step 3` 補上：它的 parity check 指出那些行，由 **chinese/SKILL.md** 在 twin 裡修正，所以不會為了一個 warning 刪掉 twin。
 
 - **交回寫了什麼**，讓執行這個 skill 的一方記錄。
-  以這次執行的 Run Number 整份寫出 **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`；**c4 skill** 回報的東西從 `step_1.yaml` 讀，**context names** 從 `step_2.yaml` 讀，Step 3 發現的東西從 `step_3.yaml` 讀。
-  這一步的 `englishFixes` 有項目時，**RSDC Checker** 與它的 STE 檢查的 verdict 從它的最後一項取，因為英文半邊在 Step 3 之後改過。
+  以這次執行的 Run Number 整份寫出 **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`；**c4/SKILL.md** 回報的東西從 `step_1.yaml` 讀，**context names** 從 `step_2.yaml` 讀，Step 3 發現的東西從 `step_3.yaml` 讀。
+  這一步的 `englishFixes` 有項目時，**check_rsdc.py** 與它的 STE 檢查的 verdict 從它的最後一項取，因為英文半邊在 Step 3 之後改過。
   它包含：
   - **design pair** 作為兩個連結，附上它的兩個半邊是以哪些章節計數比對過的；
-  - **C4 model** 與 **view files** 作為兩個連結，附上 **c4 skill** 那次執行的 Run Number，以及 deployment 從哪裡來；
+  - **C4 model** 與 **view files** 作為兩個連結，附上 **c4/SKILL.md** 那次執行的 Run Number，以及 deployment 從哪裡來；
   - **context names**，使用者改了的每一個附上它在 **C4 model** 裡原本的名稱；
   - 一張 **Components** 表，欄位為 **Component**（它在 design pair 裡的名字）、**File**（它的原始碼在 **app dir** 裡住在哪裡）與 **Obligations**（提到它的那些 **verification obligations** 的主張，尚未證明的每一項標 *not verified*）；
   - 一張 **Findings** 表，欄位為 **Asked for**（那筆 **requirements record**，沒有時則是 `—`）、**What the code does** 與 **Recorded as**（現在承載它的那一節）；
   - 推導中發現的每一項缺陷，附上記錄它的那一節；
-  - **RSDC Checker** 對英文半邊發現了什麼：它的 verdict，以及每一則留著的警告和它的理由；
+  - **check_rsdc.py** 對英文半邊發現了什麼：它的 verdict，以及每一則留著的警告和它的理由；
   - 它的 STE 檢查對英文半邊發現了什麼：它的 verdict，以及留下的每一個用字警告，連同它的行號與原因；
-  - **chinese skill** 回報了什麼：它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit；
+  - **chinese/SKILL.md** 回報了什麼：它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit；
   - 以及沒有任何程式碼改動，只留下 Structurizr local 在跑：它的 URL、它的伺服器的 PID，以及 `kill <pid>` 會停掉它。
 
-- 存下 `step_4.yaml`，內容為：**chinese skill** 回報了什麼——它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit——以一個 `--json` 值給的 `englishFixes`，英文半邊的每一項修正與再跑一次的檢查的 verdict，或空的清單；`rsdc-check-tw.txt` 的路徑與其中 **RSDC Checker** 的 verdict，以及 **handoff file** 的路徑。
+- 存下 `step_4.yaml`，內容為：**chinese/SKILL.md** 回報了什麼——它翻譯了整份 twin 還是只翻譯改了的部分、它的 parity 結果，以及這一對有沒有被 commit——以一個 `--json` 值給的 `englishFixes`，英文半邊的每一項修正與再跑一次的檢查的 verdict，或空的清單；`rsdc-check-tw.txt` 的路徑與其中 **check_rsdc.py** 的 verdict，以及 **handoff file** 的路徑。
 
-- 以 **step saver** 更新 run record，加上 `--last`，因為它是最後一個 step。
+- 以 **save_step.py** 更新 run record，加上 `--last`，因為它是最後一個 step。
 
 - 依 **MUST FOLLOW** 所說，顯示 **handoff file** 與 run record 的路徑。

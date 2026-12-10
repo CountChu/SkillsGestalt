@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; }
+main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+#source { color: #5a6273; margin-top: 0; }
+#message { padding: 0.75rem; background: #fdecea; border: 1px solid #f5c2bd; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #e3e6ec; vertical-align: top; }
+th { background: #eef1f5; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.status { white-space: nowrap; }
+#count { color: #5a6273; }
+#filterBar { margin: 0.5rem 0; }
+#filterBar label { margin-right: 0.5rem; font-weight: 600; }
+#statusCounts { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; gap: 1rem; flex-wrap: wrap; }

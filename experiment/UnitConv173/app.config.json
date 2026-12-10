@@ -1,8 +1,0 @@
-{
-  "title": "UnitConv173",
-  "host": "127.0.0.1",
-  "port": 8173,
-  "python": null,
-  "maxRequestBytes": 2048,
-  "kernelTimeoutMs": 5000
-}

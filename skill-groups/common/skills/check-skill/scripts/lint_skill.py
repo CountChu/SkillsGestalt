@@ -199,7 +199,7 @@ def lint(run, skill_md, root):
     run.rule(5, name, found)
 
     # rule 6: no literal report path in SKILL.md
-    found = [f'{where}:{i + 1} - a literal report path {m.group(0)}: write {{reportDir}}, which Step 0 resolves'
+    found = [f'{where}:{i + 1} - a literal report path {m.group(0)}: write {{reportDir}}, which "Step 0" resolves'
              for i in body for m in ss.REPORT_PATH.finditer(lines[i])]
     run.rule(6, name, found)
 
@@ -220,15 +220,18 @@ def lint(run, skill_md, root):
 
     # rule 9: no forward reference
     found = []
-    for n, s, e in step_spans(lines):
+    spans = step_spans(lines)
+    own_steps = {n for n, _, _ in spans}
+    for n, s, e in spans:
         for i in range(s + 1, e):
             if in_fence[i]:
                 continue
             for r in ss.STEP_REF.finditer(lines[i]):
                 nums = [int(x) for x in r.groups() if x]
-                if any(x > n for x in nums) and not ss.OTHER_DOCUMENT_STEP.search(lines[i][:r.start()]):
+                if any(x > n for x in nums) and not ss.other_document_reason(lines[i], r, n, own_steps):
                     found.append(f'{where}:{i + 1} - Step {n} names "{r.group(0)}", a later step: '
-                                 'when it uses an output of that step, move the work; when it only tells the flow, keep it')
+                                 'when it uses an output of that step, move the work; when it only tells the flow, keep it; '
+                                 'a step of a different skill or document goes between quotation marks, as "Step 5"')
     run.rule(9, name, found, kind='WARN')
 
     # rule 10: no LLM in the programs of the skill
@@ -268,7 +271,8 @@ def lint(run, skill_md, root):
                 if not files_named:
                     continue
                 f = files_named[0]
-                if n in tree and Path(f).name not in tree[n]:
+                # {K} and K are one name: a tree writes reverse-K-x.txt for a step that writes reverse-{K}-x.txt.
+                if n in tree and ss.unbrace(Path(f).name) not in ss.unbrace(tree[n]):
                     found.append(f'{where}:{i + 1} - Step {n} writes {f}, and the Files Each Step Uses of README.md does not give it '
                                  'for that step: add it to the tree, or correct the step')
     run.rule(13, name, found, kind='WARN')
@@ -291,7 +295,7 @@ def lint(run, skill_md, root):
     runs = flow and any(STEP_SAVER.search(lines[i]) for i in range(flow[0], flow[1]) if not in_fence[i])
     found = [] if runs or not flow else [
         f'{where} - no step of the Workflow runs the step saver, save_step.py: '
-        'get the Run Number with it in Step 0, and update the run record with it in each step']
+        'get the Run Number with it in "Step 0", and update the run record with it in each step']
     run.rule(15, name, found)
 
     # rule 16: a script writes a text file with LF on each computer

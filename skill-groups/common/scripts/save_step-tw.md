@@ -26,9 +26,17 @@ python save_step.py --skill c4 --run 261128.3 --step 6 --last
 做出名稱帶編號的檔的 command，以 `--next-k` 取得編號 `{K}`，script 不寫任何檔：
 
 ```
-python save_step.py --skill imp-app --run 261129.2 --step 3 --append 'updates={"n": 2}'
+python save_step.py --skill imp-app --run 261129.2 --step 3 --append updates=@checkpoints/imp-app/261129.2/step_3-updates.json
 python save_step.py --skill imp-app --run 261129.2 --next-k "update-{K}-probes.txt" --next-k "update-{K}-server.log"
 ```
+
+`--json` 或 `--append` 的值是 JSON，或是 `@` 加上一個裝著 JSON 的檔的路徑。
+值裡有文字時，把值寫進一個檔，再以 `@` 給出這個檔的路徑。
+Windows PowerShell 5.1 把參數交給 Python 之前，會去掉參數裡的雙引號。
+所以像 `--json confirmed='["a", "b"]'` 這樣的參數在 bash 可以運作，在 Windows PowerShell 5.1 卻會失敗。
+把這個檔放在這次執行的 Working Dir，名稱是 `step_<N>-<key>.json`，例如 `step_2-confirmed.json`。
+給出它從目前目錄算起的路徑，和 `--summary` 一樣。
+沒有文字的值，例如 `true`、`3` 或 `[]`，可以直接寫在參數裡。
 
 script 從 skill 的 `SKILL.md` 的 CONFIGURATION 一節找出 Working Dir。
 用 Checkpoint Dir 的 skill 把 step file 寫在 `checkpoints/<skill>/<run>/`，用 Temp Dir 的 skill 寫在 `temp/<skill>/<run>/`。
@@ -86,6 +94,7 @@ script 從 skill 的 `SKILL.md` 的 CONFIGURATION 一節找出 Working Dir。
 每條規則給出編號、規則、原因、例外、結果與例子。
 一次寫入不合某條規則時，script 不寫任何檔，並給出一則訊息。
 FAIL 讓 exit status 成為 2。
+WARN 不擋下寫入：script 照樣寫入、給出訊息，而 exit status 是 0。
 
 ## 1. The Skill Is in a Skill Group
 
@@ -165,18 +174,20 @@ FAIL 讓 exit status 成為 2。
 
 ## 8. Each Value Is key=value, One Time
 
-- **規則**：每個 `--set` 與 `--json` 都是 `key=value`，`--json` 的值是 JSON，而且沒有一個 key 同時在 `--summary` 與 `--set` 或 `--json` 裡。
+- **規則**：每個 `--set` 與 `--json` 都是 `key=value`，`--json` 的值是 JSON，或是 `@` 加上一個裝著 JSON 的檔，而且沒有一個 key 同時在 `--summary` 與 `--set` 或 `--json` 裡。
 - **原因**：script 在 step file 裡每個 key 只寫一次。
   讀不懂的值，或同一個 key 的第二個值，會在沒有訊息的情況下改掉 step file。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`--set source=a.md --json count=3`。
+- **對**：`--set source=a.md --json count=3 --json confirmed=@step_2-confirmed.json`，而這個檔裝著 `["asd/old", "top.log"]`。
 - **錯**：`--set oops`。
 - **訊息**：`[FAIL] rule 8: oops - not key=value`。
+- **錯**：`--json confirmed=@none.json`，而這個檔不在。
+- **訊息**：`[FAIL] rule 8: confirmed - cannot read @none.json: ...`。
 
 ## 9. An Appended Item Goes Into a List
 
-- **規則**：每個 `--append` 都是 `key=value`，它的值是 JSON，而且這次存檔有 step file。
+- **規則**：每個 `--append` 都是 `key=value`，它的值是 JSON，或是 `@` 加上一個裝著 JSON 的檔，而且這次存檔有 step file。
   這個 key 不同時在 `--set`、`--json` 或 `--summary` 裡。
   同一個 key 的每個 `--append` 各加一項，照參數的順序。
   在已有的 step file 裡，這個 key 的值是一個 list，或者沒有這個 key。
@@ -185,8 +196,8 @@ FAIL 讓 exit status 成為 2。
   一個 key 同時在 `--append` 與 `--set` 裡，也會在沒有訊息的情況下改掉它。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`--append 'updates={"n": 2}'`，而 `step_3.yaml` 的 `updates` 有一項。
-- **錯**：`--append 'appDir={"n": 1}'`，而 `step_1.yaml` 裝著 `appDir: x`。
+- **對**：`--append updates=@step_3-updates.json`，這個檔裝著 `{"n": 2}`，而 `step_3.yaml` 的 `updates` 有一項。
+- **錯**：`--append appDir=@step_1-appDir.json`，這個檔裝著 `{"n": 1}`，而 `step_1.yaml` 裝著 `appDir: x`。
 - **訊息**：`[FAIL] rule 9: appDir - checkpoints/demo/261129.1/step_1.yaml holds a value that is not a list: --append adds an item only to a list`。
 
 ## 10. A Pattern of --next-k Gives {K} One Time
@@ -201,3 +212,32 @@ FAIL 讓 exit status 成為 2。
 - **對**：`--next-k "update-{K}-probes.txt"`、`--next-k "vibe-{K}-*"` 或 `--next-k "doc-{K}/"`。
 - **錯**：`--next-k "update-probes.txt"`。
 - **訊息**：`[FAIL] rule 10: update-probes.txt - a pattern gives {K} one time, and is the name of one file or directory in the Working Dir, for example update-{K}-probes.txt`。
+
+## 11. A Save of Step 0 Without a Prompt Goes Into a New Run
+
+- **規則**：存檔有 `--step 0` 而沒有 `--prompt` 時，它那次 run 的 run record 有 `result: stopped`，且 `stopped_at` 是 `step_0` 或 `step_1`。
+- **原因**：Step 0 以 `--new-run` 取得新的 Run Number，之後 run record 有 `stopped_at: step_0`。
+  run record 是別的狀態時，這次存檔就寫進了另一次 run，例如另一個工作階段的 run。
+  在這條規則之前，這樣的存檔把另一個工作階段已完成的 run 改成了 `stopped`。
+- **例外**：有 `--prompt` 與 `--model` 的存檔。
+  接續這次 run 的 command，例如 `run step N`，在 `prompts` 加上它的一項。
+  因此，它的 Step 0 可以再次打開一次已完成的 run。
+- **結果**：FAIL。
+- **對**：`--new-run` 取得 Run Number `261128.3` 之後，`--run 261128.3 --step 0 --set source=a.md`。
+- **對**：`--run 261128.3 --step 0 --prompt "/demo x run step 3" --model "claude-opus-5-5"`，而這次 run 有 `result: completed`。
+- **錯**：`--run 261128.3 --step 0 --set source=a.md`，而這次 run 有 `result: completed`，或它停在 `step_3`。
+- **訊息**：`[FAIL] rule 11: --run 261128.3 --step 0 - the run record has result completed: a save of Step 0 without --prompt goes only into a run that Step 0 started, with result stopped and stopped_at step_0 or step_1 - get a new Run Number with --new-run, or give --prompt and --model for a command that continues the run`。
+
+## 12. A Save Into a Completed Run Keeps It Completed
+
+- **規則**：一次 run 的 run record 有 `result: completed` 時，存進這次 run 的存檔有 `--last` 或 `--prompt`。
+- **原因**：沒有 `--last` 的存檔寫出 `result: stopped` 與 `stopped_at`。
+  有些 step 在最後一個 step 之後執行，並再次存進已完成的 run。
+  例如，一個 step 套用使用者在報告中指名的條目。
+  沒有 `--last` 時，run record 說這次 run 停下了，但它其實已完成。
+- **例外**：有 `--prompt` 與 `--model` 的存檔：接續這次 run 的 command 在它的最後一個 step 之前都寫 `result: stopped`。
+- **結果**：WARN。
+  script 照樣寫出 step file 與 run record。
+- **對**：`--run 261128.3 --step 6 --last`，而這次 run 有 `result: completed`。
+- **錯**：`--run 261128.3 --step 6`，而這次 run 有 `result: completed`。
+- **訊息**：`[WARN] rule 12: --run 261128.3 --step 6 - the run record has result completed, and this save has no --prompt and no --last: it sets the result to stopped - give --last to keep it completed, or --prompt and --model for a command that continues the run`。

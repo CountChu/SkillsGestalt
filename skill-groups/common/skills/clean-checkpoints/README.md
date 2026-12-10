@@ -6,8 +6,8 @@
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
 > [chore-rules.md](../../rules/chore-rules.md)  `2026-12-02`  `6ef485b4449f`
 > [task-rules.md](../../rules/task-rules.md)  `2026-12-02`  `4a7e424499e2`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-02`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-02`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -100,7 +100,7 @@ How to read the diagram:
 ## Step Purposes
 
 - Step 0 - Warmup
-  It finds the settings and the Run Number before the script runs, thus a stop for a missing `config.yaml` occurs before any measurement.
+  It finds the settings and the Run Number before clean_checkpoints.py runs, thus a stop for a missing `config.yaml` occurs before any measurement.
 - Step 1 - List the items
   Its measurement can take minutes on a large `checkpoints\`; as a step of its own, `run step 2` can show the list again without a new measurement.
 - Step 2 - Ask the user
@@ -111,7 +111,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 1 and Step 3 run a script, and Step 0 and Step 2 do not**, because the measurement, the verdicts and the moves are deterministic, but Step 2 shows a list and records the decision of the user.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -131,7 +131,9 @@ Step 1 - List the items
 
 Step 2 - Ask the user
   reads   WD/items.yaml
+  writes  WD/step_2-confirmed.json
   writes  the step file: step_2.yaml (confirmed)
+          └─ save_step.py reads WD/step_2-confirmed.json: confirmed
 
 Step 3 - Move to the recycle bin
   runs    clean_checkpoints.py recycle
@@ -164,12 +166,12 @@ clean-checkpoints/SKILL.md
  │     └─⇄ clean-checkpoints/scripts/test_clean_checkpoints.py: the cases that examine the script
  ├─⇄ config.shared.yaml at the root of SkillsGestalt: the cleanCheckpoints example
  ├─⇄ common/CHANGES.md: an entry when a key of cleanCheckpoints changes, because each Forge sets them
- ├─⇄ chores/clean-checkpoints.md at the root of SkillsGestalt: how the chore runs the skill
+ ├─⇄ chores/checkpoints-cleanup.md at the root of SkillsGestalt: how the chore runs the skill
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record, the Working Dir,
  │     and the Checkpoint Dir that the skill cleans
  ├─▶ common/rules/chore-rules.md: checkpoints/chores/ is for the chores, thus the skill keeps it
- ├─▶ common/rules/task-rules.md: the summary table and its status icons, which the script reads
+ ├─▶ common/rules/task-rules.md: the summary table and its status icons, which clean_checkpoints.py reads
  └─▶ common/rules/md-style.md: one sentence on each line
        └─ checked by reformat_md.py and check_reformat.py
 

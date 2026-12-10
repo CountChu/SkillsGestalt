@@ -100,7 +100,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **結果**：FAIL。
 - **對**：`{reportDir}/demo/{yymmdd}.{N}.md`。
 - **錯**：`report/demo/{yymmdd}.{N}.md`。
-- **訊息**：`[FAIL] rule 6: skill-groups/common/skills/demo/SKILL.md:50 - a literal report path report/demo: write {reportDir}, which Step 0 resolves`。
+- **訊息**：`[FAIL] rule 6: skill-groups/common/skills/demo/SKILL.md:50 - a literal report path report/demo: write {reportDir}, which "Step 0" resolves`。
 
 ## 7. SKILL.md Does Not Use a Scratchpad
 
@@ -133,11 +133,11 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **原因**：`skill-writing.md` 要每個 step 自己完整。
   用到後面 step 的輸出的 step 沒辦法執行。
 - **例外**：step 可以為了說明流程而提到後面的 step，例如「Step 3 讀這個檔」。
-  script 不檢查別的文件的 step，例如 `` `SKILL-tmp.md` Step 2 ``。
+  script 不檢查另一個 skill 或文件的 step：緊接在粗體名稱或 code span 之後的 Step N，例如 `` `SKILL-tmp.md` Step 2 ``；放在引號之間的 Step N，例如 `"Step 5" of **c4/SKILL.md**`；以及這個 skill 沒有那個編號的 Step N。
 - **結果**：WARN，因為 script 不知道為什麼提到它。
 - **對**：`Step 2` 讀 `Step 1` 的輸出。
 - **錯**：`Step 1` 讀 `Step 2` 的輸出。
-- **訊息**：`[WARN] rule 9: skill-groups/common/skills/demo/SKILL.md:70 - Step 1 names "Step 2", a later step: when it uses an output of that step, move the work; when it only tells the flow, keep it`。
+- **訊息**：`[WARN] rule 9: skill-groups/common/skills/demo/SKILL.md:70 - Step 1 names "Step 2", a later step: when it uses an output of that step, move the work; when it only tells the flow, keep it; a step of a different skill or document goes between quotation marks, as "Step 5"`。
 
 ## 10. A Script Does Not Use an LLM
 
@@ -178,6 +178,8 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **原因**：`skill-writing.md` 要 README.md 寫出每個 step 讀與寫的檔。
   script 只在以 Save 或 Write 開頭的行找檔。
 - **例外**：script 不檢查沒有 Files Each Step Uses tree 的 skill。
+  script 比較名稱之前，先從名稱拿掉每個 `{` 與 `}`。
+  因此，step 裡的 `reverse-{K}-x.txt` 與 tree 裡的 `reverse-K-x.txt` 是同一個檔。
 - **結果**：WARN，因為一個檔在 tree 裡可能用別的名稱。
 - **對**：Step 0 有 `` - Save `step_0.yaml` ``，Step 0 的 tree 有 `writes  the step file: step_0.yaml`。
 - **錯**：Step 0 有 `` - Save `step_0.yaml` ``，Step 0 的 tree 沒有它。
@@ -211,7 +213,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **結果**：FAIL。
 - **對**：Step 0 有 `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``。
 - **錯**：Step 0 有 `- Get the Run Number, and write the run record of the run.`，而沒有任何一行指名 `save_step.py`。
-- **訊息**：`[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`。
+- **訊息**：`[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in "Step 0", and update the run record with it in each step`。
 
 ## 16. A Script Writes a Text File with LF
 

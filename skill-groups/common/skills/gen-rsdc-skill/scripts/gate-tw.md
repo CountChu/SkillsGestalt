@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-28`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：fingerprint、gate、hash、RSDC、RSDC Checker、RSDC standard、RSDC template、rule doc、rule script、SHA-256、Source Scanner、twin。
+> 技術用字：fingerprint、gate、hash、RSDC、rule doc、rule script、SHA-256、twin。
 
 這些規則說明 `gen-rsdc-skill` skill 的 `gate.py` 怎麼檢查一次 run 不可以改的檔。
 `gate.py` 是這些規則的 rule script，本檔是它的 rule doc。
@@ -31,7 +31,7 @@ FAIL 讓 exit status 成為 2。
 ## 1. The Run Does Not Change the Guarded Files
 
 - **規則**：這份清單的每個檔，在 Step 12 的 fingerprint 與在 Step 0 的相同。
-  清單：RSDC standard、RSDC template 與它的 twin、Source Scanner 與 RSDC Checker。
+  清單：RSDC-Standard.md、RSDC-Skill-System-tmp.md 與它的 twin、scan_source.py 與 check_rsdc.py。
 - **原因**：這些檔說明 RSDC 有哪些項目，以及檢查怎麼檢查它。
   一次 run 改了這些檔之一時，RSDC 的問題可能通過檢查。
   如果你認為某個檢查不對，告訴使用者。

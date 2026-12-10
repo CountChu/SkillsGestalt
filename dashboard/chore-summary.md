@@ -11,8 +11,8 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-03 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-02 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-10 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-03 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -36,6 +36,16 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-10
+
+- 在 `m1` 做：使用者要發佈，先做本 chore，拿進 `countdell` 發佈的 `c5ca056`（SkillsGestalt 2026-12-09），變動 3 個檔；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
+  舊的 `m1` 存成 tag `archive/m1-261210-pull`；本機 `main` 從 `267e797` 移到 `c5ca056`；`m1` 的 110 個 commit rebase 上去。
+- 衝突：兩邊各開了一個 Task 213，`countdell` 的是「publish 的掃描加 secrets」，`m1` 的是「修正 imp-app 在 check-skill run 261203.1 與 Task 162.1 實跑的 finding」，已有 commit 用這個編號。
+  使用者選了 `m1` 的留 213，`countdell` 的改成 Task 226：rebase 用 `-X theirs` 先留 `m1` 這邊，再補回 `tasks/Task 226.md` 與摘要表的兩列；chore-summary 的兩筆紀錄沒有衝突，都留著。
+  `countdell` 下次 pull 時，它的 `tasks/Task 213.md` 會和 `m1` 的衝突：照本筆把它的改成 226。
+- `git diff main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
+- build-bundle 由這次 publish-gestalt 的最後一步做，不在這裡另做一次。
 
 #### 2026-12-03
 
@@ -191,6 +201,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-03
+
+- 在 `m1` 做：先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`。
+  以 `m1` 的 `3602386d` 做出快照 `267e797`，接在 `961903f` 之後，推到 `main`；變動 109 個檔、43 個 commit，主要是 [[Task 204]] 禁止同名的 skill 與 chore、[[Task 212]] 的 skill build-bundle、[[Task 139]] 的 criterion 4.8，以及 [[Task 199]]、[[Task 200]]、[[Task 201]]、[[Task 202]]、[[Task 206]] 與 [[Task 209]] 的修正。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有四段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 跟著從 `267e797` 重新開始（`5429f253`），舊的在 tag `archive/m1-261203`，指著 `3602386d`。
+  GitHub 上確認：`main` 有 36 個 commit，最新的是 `267e797`，tree 是本機做出的 `51f608a`，834 個檔裡沒有排除的路徑。
 
 #### 2026-12-02
 

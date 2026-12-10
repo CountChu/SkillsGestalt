@@ -17,7 +17,7 @@ description: Makes the git repository of the workspace into one git bundle with 
 
 # CONFIGURATION
 
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **Run record** — `database\skill-runs\build-bundle\{yymmdd}.{N}.yaml`.
 
 # MUST FOLLOW
@@ -25,7 +25,7 @@ description: Makes the git repository of the workspace into one git bundle with 
 - Run the workflow one step at a time, and show the number of each step.
 - **This skill has no `run step N` selector — every run is a whole run.**
   It has no step files, and a run of one step is shorter than a selector.
-- The **step saver** gets the Run Number and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Make the Bundle only with the script of Step 1.**
   The script writes a `.tmp` file, verifies it, and only then moves it over the **Bundle**.
   Do not write the **Bundle** with a different command: a sync tool can copy a file that is half written.
@@ -87,9 +87,9 @@ Make a git bundle of this repository, and put it in Dropbox.
     In a prompt in natural language, such as Prompt 3, it is a path or a directory that the prompt names, if there is one.
     A word such as "Dropbox" is not a path: use no **Destination** for it.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill build-bundle --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill build-bundle --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Make the bundle
@@ -109,4 +109,4 @@ Make a git bundle of this repository, and put it in Dropbox.
 
 - Show the lines that the script printed.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.

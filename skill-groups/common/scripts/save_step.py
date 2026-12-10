@@ -23,12 +23,15 @@ with no Working Dir writes no step file: a save only updates its run record.
   --summary  a findings file: the step file gets its path, as findings_file, and its verdict, failed
              and exit_status - never the findings themselves, which stay in that file.
   --set      key=value, the value as text.
-  --json     key=value, the value as JSON: true, 3, ["a", "b"], {"hash": "1a2b3c4"}.
+  --json     key=value, the value as JSON: true, 3, ["a", "b"], {"hash": "1a2b3c4"}; or key=@<file>, a
+             file that holds the JSON. Windows PowerShell 5.1 drops the double quotes inside an
+             argument, so a value with a text in it goes in a file of the Working Dir, such as
+             step_2-confirmed.json, whose path is read from the current directory, as --summary.
   --stopped  why the run stopped in this step: the step file gets it as stopped, and the run record
              gets result: stopped, stopped_at and stopped_reason, also with --no-step-file.
   --last     the last step of the run: the run record gets result: completed and end, from the clock.
   --no-step-file  write no step file, also for a skill that has a Working Dir.
-  --append   key=value, the value as JSON: one more item at the end of the list of that key, and
+  --append   key=value, the value as JSON or @<file>, as --json: one more item at the end of the list of that key, and
              one more for each --append of the same key, in their order. The save keeps the step
              file that is there and changes only the keys it gives, so a step of a command that
              repeats grows by one entry for each time it runs.
@@ -49,7 +52,12 @@ Usage:
                       [--append key=value]... [--stopped "<why>"] [--last] [--no-step-file]
   python save_step.py --skill <skill> --run <yymmdd.N> --next-k "<pattern>" [--next-k "<pattern>"]...
 
-Needs PyYAML. Exit status: 0 saved; 2 a rule of save_step.md fails, and the message names the rule.
+Before it writes, a save compares itself with the run record: a save of Step 0 without --prompt goes
+only into a run that Step 0 started (rule 11), and a save into a completed run without --prompt or
+--last prints a [WARN] (rule 12), and still writes.
+
+Needs PyYAML. Exit status: 0 saved, also after a [WARN]; 2 a rule of save_step.md fails, and the message
+names the rule.
 """
 from __future__ import annotations
 
@@ -264,6 +272,7 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
         raise SaveError(f'cannot read {record_path}: {e}', 3)
     if not isinstance(record, dict):
         raise SaveError(f'{record_path} does not hold a mapping', 3)
+    warnings = check_state(record, run, step, prompt is not None, last)
     folder = working_dir(root, skill, run)
     data = dict(outputs)
     if stopped:
@@ -298,7 +307,25 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
     else:   # until the last step, the record says where an interrupted run stops: at the next step
         record.update({'result': 'stopped', 'stopped_at': f'step_{step + 1}'})
     record_path.write_text(dump(record), encoding='utf-8', newline='\n')
-    return {'step_file': written, 'run_record': record_path, 'result': record['result']}
+    return {'step_file': written, 'run_record': record_path, 'result': record['result'], 'warnings': warnings}
+
+
+def check_state(record: dict, run: str, step: int, reopens: bool, last: bool) -> list[str]:
+    """Compare the save with the state of the run record before it writes: rule 11 refuses a save of
+    Step 0 into a run that is past its start, and rule 12 warns of a save that sets a completed run to
+    stopped. Returns the warnings."""
+    result, at = record.get('result'), record.get('stopped_at')
+    state = f'result {result}' + (f' and stopped_at {at}' if at else '')
+    if step == 0 and not reopens and not (result == 'stopped' and at in ('step_0', 'step_1')):
+        raise SaveError(f'--run {run} --step 0 - the run record has {state}: a save of Step 0 without --prompt '
+                        'goes only into a run that Step 0 started, with result stopped and stopped_at step_0 or '
+                        'step_1 - get a new Run Number with --new-run, or give --prompt and --model for a command '
+                        'that continues the run', 11)
+    if result == 'completed' and not reopens and not last:
+        return [f'rule 12: --run {run} --step {step} - the run record has result completed, and this save has no '
+                '--prompt and no --last: it sets the result to stopped - give --last to keep it completed, or '
+                '--prompt and --model for a command that continues the run']
+    return []
 
 
 def kept_step_file(path: Path, root: Path) -> dict:
@@ -316,6 +343,24 @@ def kept_step_file(path: Path, root: Path) -> dict:
     return data
 
 
+def json_value(value: str):
+    """A --json or --append value: JSON, or @<file>, a file that holds the JSON."""
+    if not value.startswith('@'):
+        try:
+            return json.loads(value)
+        except ValueError as e:
+            raise ValueError(f'the value is not JSON: {e}')
+    path = Path(value[1:])
+    try:
+        text = path.read_text(encoding='utf-8-sig')   # PowerShell 5.1 writes a BOM
+    except OSError as e:
+        raise ValueError(f'cannot read {value}: {e}')
+    try:
+        return json.loads(text)
+    except ValueError as e:
+        raise ValueError(f'{value} does not hold JSON: {e}')
+
+
 def pairs(items: list[str], parse) -> dict:
     """key=value arguments as a mapping, each value read by `parse`."""
     out = {}
@@ -326,7 +371,7 @@ def pairs(items: list[str], parse) -> dict:
         try:
             out[key.strip()] = parse(value)
         except ValueError as e:
-            raise SaveError(f'{key.strip()} - the value is not JSON: {e}', 8)
+            raise SaveError(f'{key.strip()} - {e}', 8)
     return out
 
 
@@ -341,12 +386,12 @@ def main() -> None:
     ap.add_argument('--step', type=int)
     ap.add_argument('--summary', type=Path, help='a findings file: its path and verdict go into the step file')
     ap.add_argument('--set', action='append', default=[], metavar='KEY=VALUE', help='a value as text')
-    ap.add_argument('--json', action='append', default=[], metavar='KEY=VALUE', help='a value as JSON')
+    ap.add_argument('--json', action='append', default=[], metavar='KEY=VALUE', help='a value as JSON, or @<file> that holds it')
     ap.add_argument('--stopped', help='why the run stopped in this step')
     ap.add_argument('--last', action='store_true', help='the last step: result completed')
     ap.add_argument('--no-step-file', action='store_true', help='write no step file')
     ap.add_argument('--append', action='append', default=[], metavar='KEY=VALUE',
-                    help='a value as JSON, added at the end of the list of the key; the step file keeps its other keys')
+                    help='a value as JSON or @<file>, added at the end of the list of the key; the step file keeps its other keys')
     ap.add_argument('--next-k', action='append', default=[], metavar='PATTERN',
                     help='with --run and no --step: print the next {K} of the files of the Working Dir that match')
     ap.add_argument('--root', type=Path, help=WORKSPACE_HELP)
@@ -366,19 +411,21 @@ def main() -> None:
             raise SaveError('a save needs --run and --step; Step 0 uses --new-run', 3)
         folder = working_dir(root, a.skill, a.run) or root
         outputs = summary_of(a.summary, folder, root) if a.summary else {}
-        given = {**pairs(a.set, str), **pairs(a.json, json.loads)}
+        given = {**pairs(a.set, str), **pairs(a.json, json_value)}
         clash = sorted(set(given) & set(outputs))
         if clash:   # a value given by hand would silently replace one the summary holds
             raise SaveError(f'{", ".join(clash)} - given twice: in --summary, and in --set or --json', 8)
         outputs.update(given)
         appended = {}
-        for key, item in [(k, v) for x in a.append for k, v in pairs([x], json.loads).items()]:
+        for key, item in [(k, v) for x in a.append for k, v in pairs([x], json_value).items()]:
             appended.setdefault(key, []).append(item)   # each --append of a key adds one item, in order
         done = save(root, a.skill, a.run, a.step, outputs, a.stopped, a.last, a.prompt, a.model, not a.no_step_file,
                     appended)
     except SaveError as e:
         print(f'[FAIL] {e}', file=sys.stderr)
         sys.exit(2)
+    for w in done['warnings']:
+        print(f'[WARN] {w}')
     where = done['step_file'].relative_to(root).as_posix() if done['step_file'] else 'no step file'
     print(f"saved step_{a.step} of run {a.run}: {where}, "
           f"updated {done['run_record'].relative_to(root).as_posix()}: result {done['result']}")

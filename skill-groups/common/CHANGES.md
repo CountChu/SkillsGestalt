@@ -5,7 +5,153 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-06
+
+- **imp-dodo-ctl：前置過時也擋下**（Task 225）：
+  前置通過今天的檢查之後，DodoCtl 沿本 app 設定的 `requires` 往上查；鏈上較上游的任務在要求它的任務之後 pass，`POST /api/run` 回 `409`，原因寫出那一環（[DodoCtl-RSDC](skills/imp-dodo-ctl/references/DodoCtl-RSDC.md) 2.12）。
+  例如 `crawl_1` 重跑之後，`signals` 要等 `crawl_2` 與 `crawl_3` 也重跑。
+  Forge 要做的：
+  - 有 dodo 控制頁的 Forge 執行 `build_app.py`，再重啟 AppDock；設定不必改。
+
+### 2026-12-05
+
+- **check-skill 的 criterion 4.8 先比定義的種類，再比字句，並逐對判斷**（Task 207）：
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 criterion 4.8 補了兩句：部分對整體、檔案對目錄、一個對一組是不同種類，不是同一個東西換句話說；`others` 有多個定義時，每一對各自判斷。
+  原因是同一份 facts，一次 run 把「設計文件的四個部分」與「一份設計文件」當成換句話說而漏判，另一次才判出。
+  Forge 要做的：
+  - 下一次對 skill 跑 `/check-skill` 時，4.8 可能多報這種名稱；把定義改成與其他 skill 同一種東西，或改名。
+
+- **另一個 skill 或文件的 step 放在引號之間，check-skill 就不把它當成 forward reference**（Task 207）：
+  [skill-writing.md](rules/skill-writing.md) 與中文版的規則從 script 擴大到 step：寫出另一個 skill 或文件的 step 時，寫成 `"Step 5"`，例如 `as "Step 5" of **c4/SKILL.md** tells`。
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `forward_references` 與 [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的 rule 9 略過引號之間的 Step N，也略過這個 skill 沒有那個編號的 Step N；略過的放進 `other_document_steps`，附上 `reason`。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 criterion 1.7 補了說明：`no_such_step` 的一筆若沒有寫出別的文件，就是寫錯的 step 編號。
+  Forge 要做的：
+  - 自己的 skill 若在 step 裡寫了另一個 skill 或文件的 Step N，而且名稱不在它前面，改成放在引號之間。
+
+- **check-skill 的 `unused_terms` 不再把 frontmatter 與 Prompt Examples 算成用法**（Task 207）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 算 glossary 與 `# CONFIGURATION` 的 term 有沒有用到時，只看 body；description 與 `# Prompt Examples` 裡的用法不記進 `used` 與 `variants`。
+  所以只在 description 或使用者 prompt 出現的 term 會列進 `unused_terms`，例如 reduce-md 的 **candidate source**。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 criterion 4.5 補了一句說明。
+  Forge 要做的：
+  - 下一次對 skill 跑 `/check-skill` 時，4.5 可能多報這種 term；在 body 用上它，或拿掉它的定義。
+
+- **check-skill 的新準則 5.9 找出單引號包住、裡面有雙引號的指令參數**（Task 207）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 多了 `commands.quoted_arguments`：`SKILL.md` 與 skill 的 Markdown reference（twin 除外）裡，code span 或 fence 中的指令，每一個像 `--json confirmed='["a", "b"]'` 的參數。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版加上 5.9 Argument quoting：這是 issue，因為 Windows PowerShell 5.1 會去掉內層雙引號；修法是把值放進檔案，例如 save_step.py 的 `key=@<file>`；`'[]'` 這種沒有雙引號的值不算。
+  Forge 要做的：
+  - 下一次對 skill 跑 `/check-skill` 時，5.9 可能報出這種參數；照 finding 改成從檔案讀值。
+
+- **save_step.py 的 `--json` 與 `--append` 可從檔案讀 JSON**（Task 207）：
+  [save_step.py](scripts/save_step.py) 的值可以寫成 `key=@<file>`，從檔案讀 JSON；檔案放在該次執行的 Working Dir，名稱是 `step_<N>-<key>.json`，路徑從目前目錄算起，和 `--summary` 一樣。
+  原因是 Windows PowerShell 5.1 把參數交給 Python 時會去掉內層雙引號，所以 `--json confirmed='["a", "b"]'` 在 bash 可以、在 PowerShell 5.1 會失敗。
+  [save_step.md](scripts/save_step.md) 與中文版的 rule 8、rule 9 與例子都改了；`true`、`3`、`[]` 這種沒有文字的值仍可直接寫。
+  Forge 要做的：
+  - 自己的 skill 若在 `--json` 或 `--append` 的參數裡用單引號包住含雙引號的 JSON，改成先寫檔、再給 `key=@<file>`。
+
+- **check-skill 找出用了 Run Number、圖上卻沒有從 Step 0 畫實線過來的 step**（Task 207）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `dataflow` 多了 `run_number_reads_not_drawn`：Step 0 之後的 step，自己那一節在 save_step.py 的存檔之外寫了 `{yymmdd}.{N}` 或 `--run`，Dataflow 卻沒有實線從 Step 0 寫出的資料連到它，就列出它與那幾行。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 criterion 6.3 多一句：讀這個 fact，沒有從 Step 0 讀值的地方畫來的箭頭就是 issue。
+  Forge 要做的：
+  - 下一次對 skill 跑 `/check-skill` 時，criterion 6.3 可能多報出少畫的箭頭；照 finding 加上實線，或在 review 中略過。
+
+- **check-skill 也找出 `# CONFIGURATION` 的 term 被直接寫成路徑的地方**（Task 207）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 對 `terms_defined_in_configuration` 的每一項，取定義開頭反引號裡的路徑或檔名作 `literals`，再把 glossary、`CONFIGURATION` 與 frontmatter 之外直接寫出它的每一行記成 `literal_uses`，例如 **Checkpoints** 與 `checkpoints\`。
+  開頭是指令或副檔名（例如 `rg`、`.md`）的不算；名稱本身是檔名的（例如 **save_step.py**）也不算；更長的名稱或底下的子路徑（例如 `clean-checkpoints\`、`checkpoints\demo\`）不算一次用法。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 criterion 4.1 多一句：這些用法照 glossary 的字面名稱來判斷。
+  Forge 要做的：
+  - 下一次對 skill 跑 `/check-skill` 時，criterion 4.1 可能多報出把路徑寫死、沒用 term 的地方；照 finding 改成 term，或在 review 中略過。
+
+### 2026-12-04
+
+- **check-skill 只跑部分 criterion 時，dashboard 不再蓋掉完整 check 的結果**（Task 211）：
+  [update_dashboard.py](skills/check-skill/scripts/update_dashboard.py) 遇到縮小範圍的 `--result`，持有完整結果的那一格保留它，縮小的結果以附註接在後面，例如 `❌ 5 · 1 (4.8: ✅ 0 · 0 2026-12-04)`；之後的完整 check 拿掉附註。
+  一列的 Checked 只跟完整 check 走；只有縮小 check 的 run 不為沒有列的 skill 加一列。
+  Forge 要做的：
+  - 下一次 `/check-skill` 改寫 `dashboard/skills.md` 時，圖例會多一句；之前被縮小 check 蓋掉的格子不會自己恢復，要再跑一次完整的 check。
+
+- **新 skill 預設沒有 `run step N`；保留的 skill 要在 Step 0 寫清楚怎麼接續**（Task 221）：
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 與中文版拿掉 `run step N` 的 term、MUST FOLLOW 的規則與 `run step 0` 的例子，改成「This skill has no `run step N` selector — each run does all the steps.」；自然語言的例子從 Prompt 3 變成 Prompt 2。
+  [gen-skill](skills/gen-skill/SKILL.md) 的 Step 1 在新 skill 有 step file 時問要不要 `run step N`，預設不要；要的話，Step 3 照新的 [run-step-n.md](skills/gen-skill/references/run-step-n.md) 加上 term、規則、例子，以及 Step 0 的接續做法：不拿新的 Run Number，用這個 skill 最後一個 run，Step N 第一次存檔帶 `--run`、`--prompt` 與 `--model`。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版的 criterion 4 多兩句：保留 `run step N` 的 skill，Step 0 沒寫怎麼接續，是 issue。
+  Forge 要做的：
+  - 已經有 `run step N` 的 skill 不必立刻改；下次對它跑 `/check-skill` 時 criterion 4 會報出來，再決定照 run-step-n.md 補上接續做法，或拿掉 `run step N`。
+  - 記錄 SKILL-tmp.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **README-tmp.md 的 Dataflow 圖例不再說每個 step 把時間加進 run record**（Task 221）：
+  [README-tmp.md](templates/README-tmp.md) 與中文版的圖例原本寫「Each step also adds its time and its AI model to the run record」，但 [save_step.md](scripts/save_step.md) 說 run record 不記每個 step 的時間；改成「The skill also writes the run record, and the diagram does not show this record.」。
+  照抄這句的 build-bundle、explain-findings、ask-note 與 reduce-md 的 README 跟著改。
+  Forge 要做的：
+  - Forge 的 skill 的 README 若照範本寫了這句，改成新的句子；有中文版的，用 chinese skill 改。
+  - 記錄 README-tmp.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **check-skill 修正 3 個 checker 誤判；script 寫別的文件的 step 時加雙引號**（Task 216）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `step_saves` 只認三種存檔的行：加粗的 **save_step.py** 或 **step saver**、帶 `--new-run` 或 `--step` 的 save_step.py 指令，與「- Save `step_N.yaml` with save_step.py」；只描述 save_step.py、在 Step 0 給它路徑、只帶 `--next-k` 的行不再算存檔。
+  `named_data_files` 不列沒有 step 提到的 skill group 的檔、twin 與 `step_{N}.yaml`；step 裡沒有的 `{X}` 代表任何名稱。
+  `script_step_references` 不列雙引號緊貼的 `"Step N"`；[skill-writing.md](rules/skill-writing.md) 與中文版多一條規則：script 寫出另一個 skill 或文件的 step 時，把它放在雙引號之間；[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.4、1.15 與 1.19 跟著說明。
+  [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的 rule 6 與 rule 15 的訊息，被檢查的 skill 的 Step 0 改寫成 `"Step 0"`。
+  [data-types.md](references/data-types.md) 與中文版多一條例外：一次 run 只讀取前一次 run 寫的 record 時，它是這次 run 的 external input；criterion 6.5 跟著說明，圖例沒寫是哪個 step 寫的、這次 run 怎麼找到那次 run，是 recommendation。
+  criterion 1.4 多一句：一個 step 要執行自己寫 run record，例如 `result: stopped`，而不用 save_step.py，是 issue。
+  `paths_after_configuration` 與 `names_after_configuration` 同一行完全相同的筆只列一次。
+  Forge 要做的：
+  - Forge 的 script 若寫了另一個 skill 或文件的 `Step N`，下次對它跑 `/check-skill` 時 1.19 會報出來；照報告加上雙引號。
+  - Forge 的 skill 若讀上一次 run 留下的檔，把它畫成 external input，並在圖例寫出是哪個 step 寫的、這次 run 怎麼找到那次 run。
+  - Forge 的 skill 若叫執行自己寫 run record，改成 save_step.py 加 `--stopped` 或 `--last`。
+  - 記錄 skill-writing.md、checking-criteria.md 或 data-types.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **新 skill explain-findings：把問題清單整理成附原文的 HTML**（Task 220）：
+  [explain-findings](skills/explain-findings/SKILL.md) 讀一份問題清單，例如 task 檔、一次 run 的檔案，或 prompt 裡的清單，為每件事寫白話說明、在哪裡與修法，並選出它所說的行。
+  [render_findings.py](skills/explain-findings/scripts/render_findings.py) 從目前的檔案或 git 的舊版讀出這些行，寫出 `findings.html`：Markdown 有格式、程式碼有顏色、每行有行號、問題行是黃底；Step 3 再逐行確認黃底行。
+  它寫在 `checkpoints/explain-findings/{yymmdd}.{N}/`，沒有 MD report，也沒有 twin；`findings.yaml` 的格式見 [render_findings.md](skills/explain-findings/scripts/render_findings.md)。
+  Forge 要做的：
+  - 不必做什麼；要用時以 `/explain-findings <task 檔或清單>` 執行。
+  - `dashboard/skills.md` 由 check-skill 寫的 Forge，下次對 common 跑 `/check-skill` 時會多一列 explain-findings。
+
+- **imp-dodo-ctl：前置 task 與執行紀錄**（Task 219）：
+  DodoCtl 把從頁面點的整個 task 記在 app dir 的 `.doit-db/records.json`，經巢狀 `doit` 呼叫到達的設定中檔案的 task 也記。
+  app config 多兩個可省略的 key：`doDoFiles` 項目的 `requires`（task → 前置清單）與 `peerApps`（其他 DodoCtl 的目錄，它們的紀錄也算）。
+  前置沒有紀錄、正在跑、上次失敗、被中斷、或今天沒有 pass 時，`POST /api/run` 回 `409`，頁面顯示 `Blocked` 與 Run anyway（[DodoCtl-RSDC](skills/imp-dodo-ctl/references/DodoCtl-RSDC.md) 2.12）。
+  Forge 要做的：
+  - 有 dodo 控制頁的 Forge 執行 `build_app.py`，再重啟 AppDock；不加 `requires` 時，行為不變。
+  - 要檢查順序的 Forge 在 `config.shared.yaml` 的 `dodoCtl.config` 加 `requires`，前置在別的控制頁時再加 `peerApps`，然後執行 `gen_config.py` 與 `build_app.py`。
+
+- **新 skill imp-dodo-ctl：通用的 dodo 控制頁**（Task 218）：
+  [imp-dodo-ctl](skills/imp-dodo-ctl/SKILL.md) 由 InvestForge 的 imp-inv-ctl 搬來，app 叫 DodoCtl；每個 Forge 以自己的名稱組裝一份。
+  skill config 不在 skill 裡，而是 Forge 的 `config.shared.yaml` 的 `dodoCtl` 區塊（`appDir` 與 `config`），`gen_config.py` 把它放進 `config.yaml`，[build_app.py](skills/imp-dodo-ctl/build_app.py) 讀它。
+  app config 多一個 key `title`，頁面的標題與 server 的啟動訊息用它，`GET /api/app` 給它；頁面又認 `?file=`：設定中的 `path` 才換檔，否則是第一個檔。
+  Forge 要做的：
+  - 要有 dodo 控制頁的 Forge，在 `config.shared.yaml` 加 `dodoCtl`，執行 `gen_config.py` 與 `build_app.py`，在 app dir 放 `node_modules/`，再以 `register_apps.py` 掛到自己的 dock。
+  - 用過 imp-inv-ctl 的 Forge（InvestForge）把它的 skill config 搬進 `dodoCtl`，拿掉 `.claude/skills/imp-inv-ctl`。
+
+- **`# CONFIGURATION` 指向單一檔案的名字改用檔名**（Task 217）：
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 與中文版的 `{TOOL_1}` 行改成 `` - **{TOOL_1_FILE}** — `{TOOL_1_PATH}`. ``，**Step saver** 改成 **save_step.py**，正文的 **step saver** 也改成 **save_step.py**。
+  gen-skill Step 3 寫 `# CONFIGURATION` 時，名字用工具的檔名，例如 **DFD.md**，glossary 裡代表一個 script 或資料檔的 term 也用檔名，例如 **gate.py**；另一個 skill 的 `SKILL.md` 帶 skill 目錄，例如 **chinese/SKILL.md**；給多個檔或目錄的行，例如 Working Dir，保留自己的名字。
+  gen-skill 與 check-skill 自己的 `# CONFIGURATION`、正文、README 與中文版跟著改；gen-skill 的 Step 2 改名為「Step 2 - Copy SKILL-tmp.md」，check-skill 的 Step 5 改名為「Step 5 - Update skills.md」。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版：1.3 把同一個檔的其他名字，例如 **DFD notation**，列為 recommendation；4.1 把檔名當成 term 本身；4.8 不比較名字是檔名的行。
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `cross_skill_terms` 不再列名字是檔名的 `# CONFIGURATION` 行；[test_scan_skill.py](skills/check-skill/scripts/test_scan_skill.py) 多 4 個案例。
+  Forge 要做的：
+  - 對 Forge 的 skill 跑 `/check-skill` 時，1.3 可能多報 `# CONFIGURATION` 裡沒用檔名的名字，以及 glossary 裡代表一個 script 或資料檔、卻沒用檔名的 term，例如 **Gate**；照報告把名字與正文改成檔名。
+  - 記錄 SKILL-tmp.md、checking-criteria.md 或 check-skill、gen-skill 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
 ### 2026-12-03
+
+- **check-skill 修正 8 個 checker 缺陷：criterion 1.4 也查每個 step 的存檔與 `--last`**（Task 214）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 的 `template_shape` 多兩個 fact：`step_saves` 列出每個 step 寫出 step saver 的行，與它是否給了 `--last` 或 `--stopped`；`named_data_files` 列出 `# MUST FOLLOW` 與 `# CONFIGURATION` 在反引號裡給的每個檔名，與段落中寫出它的 step，`{K}` 與 `K` 算同一個名稱。
+  `scripts_named_but_missing` 不再列 `__` 開頭的名稱與另一個 skill 的 `scripts/` 裡的 script；`scripts_on_disk_not_named` 不再列 `test_*.py`；`run_by_steps` 也算段落中寫出 glossary 粗體 term 的 step，那個 term 的定義以 script 開頭。
+  [lint_skill.py](skills/check-skill/scripts/lint_skill.py) 的 rule 13 比較前拿掉 `{` 與 `}`，step 的 `reverse-{K}-x.txt` 與 README tree 的 `reverse-K-x.txt` 不再給 `[WARN]`。
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 與中文版：1.4 沒有存檔的 step、結束一次執行的路徑最後一個 step 沒有 `--last`，都是 issue；1.15 也讀 `named_data_files`；1.16 不報沒有 step 執行的 test script；1.19 認得 glossary term；5.7 也讀 README 的「When the Skill Is Changed」，在系統暫存目錄的測試執行，或不在 `AGENTS.md` 的「Test Apps」所說地方的測試 app，是 recommendation；6.6 不報 Workflow 把每次執行導向一個 step 時、從不在同一次執行裡跑的兩個 step。
+  新增 [test_scan_skill.py](skills/check-skill/scripts/test_scan_skill.py)；check-skill 的 SKILL.md、README.md、lint_skill.md 與中文版跟著改。
+  Forge 要做的：
+  - 對 Forge 的 skill 跑 `/check-skill` 時，1.4 可能多報少了存檔或 `--last` 的 step，5.7 可能多報 README 裡在系統暫存目錄的測試執行；照報告決定改不改。
+  - Forge 自己讀 facts 檔的 script，若照 key 列出 `template_shape`，會多看到 `step_saves` 與 `named_data_files`。
+  - 記錄 checking-criteria.md、lint_skill.md 或 check-skill 的 SKILL.md 的檔，`depends_on.py check` 會報 CHANGED，讀過、確認仍成立後重記。
+
+- **step saver 擋下存進別人那次 run 的 Step 0**（Task 214）：
+  [save_step.py](scripts/save_step.py) 的 rule 11：`--step 0` 不帶 `--prompt` 時，run record 必須是 `result: stopped`，且 `stopped_at` 是 `step_0` 或 `step_1`，否則 FAIL，exit 2，什麼都不寫。
+  rule 12：run record 是 `completed`，存檔又沒帶 `--prompt` 或 `--last` 時，印出 `[WARN]`，照樣寫入，run 會變成 `stopped`。
+  [save_step.md](scripts/save_step.md) 與中文版加上這兩條規則；check-skill 的 Step 6 與中文版明寫 `--last`。
+  Forge 要做的：
+  - Forge 的 skill 在 Step 0 之外再存 `--step 0`，或以 `run step N` 接續舊的 run 時，確認那次存檔帶 `--prompt` 與 `--model`；否則它會 FAIL。
+  - Forge 的 skill 在最後一個 step 之後還有 step，例如套用使用者選的條目，確認它的存檔帶 `--last`；否則它會給 `[WARN]`，run record 變成 `stopped`。
 
 - **一個名稱只能是一個 skill 或一個 chore**（Task 204）：
   [locate.py](scripts/locate.py) 找到兩個同名的 skill、同名的 skill 與 chore，或兩個同名的 chore，就以 rule 6 FAIL，exit 2，列出每一個；不再印 `also` 行，也一定查 `agencies` 的 chore。

@@ -1,0 +1,36 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: TaskBoard1621 - Node server"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    3("<div style='font-weight: bold'>Hub</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A program that mounts the<br />request handler of the app<br />under a path of its own.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["TaskBoard1621"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 7 ["Node server"]
+        style 7 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        8("<div style='font-weight: bold'>Server</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Listens on the host and the<br />port of the app config.</div>")
+        style 8 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+        9("<div style='font-weight: bold'>App</div><div style='font-size: 70%; margin-top: 0px'>[Component: JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Answers each request: the<br />page, the health check and<br />the tasks.</div>")
+        style 9 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      10("<div style='font-weight: bold'>Python scripts</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python]</div><div style='font-size: 80%; margin-top:10px'>Reads the task summary file<br />and decides each row.</div>")
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      12[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the host, the<br />port, the Python, the task<br />summary file and the time<br />limit of the app.</div>")]
+      style 12 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      5("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML, CSS, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser that<br />shows the tasks as a table.</div>")
+      style 5 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    5-. "<div>Requests the tasks</div><div style='font-size: 70%'>[HTTP, JSON]</div>" .->9
+    8-. "<div>Creates the request handler</div><div style='font-size: 70%'>[JavaScript]</div>" .->9
+    9-. "<div>Reads the settings</div><div style='font-size: 70%'>[JSON file]</div>" .->12
+    9-. "<div>Starts the kernel for each<br />tasks request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->10
+    3-. "<div>Mounts the request handler</div><div style='font-size: 70%'>[JavaScript]</div>" .->9
+
+  end

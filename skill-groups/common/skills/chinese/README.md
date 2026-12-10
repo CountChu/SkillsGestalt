@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 
@@ -25,8 +25,8 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | finds the source file and its twin | config.yaml, the prompt | the run record |
-| Step 1 - Inventory the Kept-English Spans and the Changes | lists the spans that stay English, and the text that changed | the source file, the twin, the keep-English list | the inventory, the change set |
-| Step 2 - Translate into the TW Twin | translates the change set, or the full file | the source file, the inventory, the change set, the keep-English list | the TW twin |
+| Step 1 - Inventory the Kept-English Spans and the Changes | lists the spans that stay English, and the text that changed | the source file, the twin, tw-keep-english.md | the inventory, the change set |
+| Step 2 - Translate into the TW Twin | translates the change set, or the full file | the source file, the inventory, the change set, tw-keep-english.md | the TW twin |
 | Step 3 - Parity Check | compares the twin with the source file | the source file, the TW twin | the corrections of the TW twin |
 | Step 4 - Offer to Commit | commits the twin on the user's yes | the TW twin | a commit |
 
@@ -58,7 +58,7 @@ flowchart TB
     INV>"Inventory"]
     CHANGES>"Change set"]
     RESULT>"Parity result"]
-    KEEP[("keep-English list")]
+    KEEP[("tw-keep-english.md")]
     TWIN[("TW twin")]
     GIT[("git history")]
 
@@ -109,7 +109,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The external inputs are `config.yaml`, the source file, and the template that its header quote names, with the template's twin: no step writes them.
   The one-run data is the prompt and the answers of the user, the paths that Step 0 resolves, the inventory and the change set that Step 1 prints, and the parity result that Step 3 prints.
-  The records are the TW twin, the keep-English list and the git history.
+  The records are the TW twin, tw-keep-english.md and the git history.
   Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and the answers, and reads the parity result and the TW twin.
@@ -119,7 +119,7 @@ How to read the diagram:
   The template's twin goes into the TW twin through the inventory: Step 1 prints how the template's twin words each shared line, and Step 2 copies it, thus the three arrows from the template to Step 1, from Step 1 to the inventory and from the inventory to Step 2 are blue; when Step 3 corrects the TW twin, it also copies the template twin's wording and the kept-English spans of the source file, thus the two arrows from the template and from the source file to Step 3 are blue too.
   Examples are `config.yaml`, the paths that Step 0 resolves, the change set, and the baseline that Step 1 and Step 3 read from the git history.
 - The steps change the three records in turn, and each writer also reads the record that it changes.
-  Step 1 reads the keep-English list as earlier runs left it, before Step 2 adds a term to it.
+  Step 1 reads tw-keep-english.md as earlier runs left it, before Step 2 adds a term to it.
   Step 1 reads the TW twin, and Step 2 the lines that it keeps, before Step 2 writes what the change set names; in a full translation, Step 2 reads the twin that it replaces, for its title only.
   Step 3 corrects the TW twin that it checks, thus Step 2 and Step 3 change the TW twin in turn.
   Step 1 and Step 3 read the git history as earlier runs and the user left it, before Step 4 adds a commit to it.
@@ -141,7 +141,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 1 and Step 3 run a script, and Step 0, Step 2 and Step 4 do not**, because the inventory, the change set and the checks are exact comparisons that a program makes faster and without a miss, while Step 0 decides what the user meant, Step 2 is the translation itself, a judgement about meaning that no program can make, and Step 4 depends on the answer of the user, its commit being one `git` command.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -158,7 +158,7 @@ Step 0 - Warmup
 
 Step 1 - Inventory the Kept-English Spans and the Changes
   runs    scan_md.py --file --keep
-          ├─ reads the source file, the keep-English list, and the template and its twin
+          ├─ reads the source file, tw-keep-english.md, and the template and its twin
           │    that the header quote names
           └─ writes the inventory to stdout; exit 2 is ALREADY-CHINESE
   runs    diff_md.py --en --tw
@@ -166,19 +166,19 @@ Step 1 - Inventory the Kept-English Spans and the Changes
           └─ writes the change set and the verdict to stdout
 
 Step 2 - Translate into the TW Twin
-  reads   the source file, the inventory, the change set and the keep-English list
+  reads   the source file, the inventory, the change set and tw-keep-english.md
   writes  the TW twin: the change set, or the whole file for FULL
   writes  common/references/tw-keep-english.md, only to add a term that the run decided
 
 Step 3 - Parity Check
   runs    check_parity.py --en --tw --keep
-          ├─ reads the source file, the TW twin, the keep-English list, and the template's twin
+          ├─ reads the source file, the TW twin, tw-keep-english.md, and the template's twin
           └─ writes one line for each comparison to stdout
   runs    diff_md.py --en --tw --verify, after an update in place
   writes  the TW twin: the corrections of each mismatch
 
 Step 4 - Offer to Commit
-  runs    git commit of the TW twin, the source file and the keep-English list, on the user's yes
+  runs    git commit of the TW twin, the source file and tw-keep-english.md, on the user's yes
 ```
 
 No run reads SKILL-tw.md, this README.md or README-tw.md.

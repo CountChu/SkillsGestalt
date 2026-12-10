@@ -1,0 +1,8 @@
+skill: chinese
+run: '261204.31'
+prompts:
+- prompt: /chinese skill-groups/common/skills/imp-dodo-ctl/references/Wireframe.md
+  model: claude-opus-5-5
+  begin: '2026-12-04 22:09:57'
+result: completed
+end: '2026-12-04 22:11:03'

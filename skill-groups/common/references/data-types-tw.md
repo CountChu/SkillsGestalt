@@ -20,6 +20,11 @@
   一個例子是 system 只讀取的檔案。
   system 中沒有任何寫入者寫入 external input。
   system 外部的 role 可以在兩次執行之間手動修改它。
+  - **例外：前一次執行的 record。**
+    一次執行可以讀取 system 前一次執行所寫的 record，例如從那次執行的結果開始。
+    這次執行只讀取這份 record 時，對這次執行來說，它是 external input。
+    這次執行中沒有任何寫入者寫入它。
+    呈現資料怎麼流動的文件，必須說明前一次執行的哪個寫入者寫了這份 record，以及這次執行怎麼找到它。
 - **one-run data**：只在一次執行期間存在的資料。
   它屬於哪一種，不取決於它的來源：可以是 caller 提供的 request，也可以是 system 交回的結果。
 

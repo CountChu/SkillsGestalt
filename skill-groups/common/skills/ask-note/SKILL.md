@@ -38,13 +38,13 @@ description: >-
 
 # CONFIGURATION
 
-- **Workspace configuration** - the [config.yaml](config.yaml) at the root of the workspace.
+- **config.yaml** - the [config.yaml](config.yaml) at the root of the workspace.
 - **Notes Dir** - `{llmWikiDir}\{notesDir}\`, where `llmWikiDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) and `notesDir` is the prompt's optional first line; without it, the **Notes Dir** is `{noteDir}\`.
   Never hardcode the vault root.
-- **Scripts** - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`.
+- **search_notes.py** - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`.
 
 - **Run record** - `database\skill-runs\ask-note\{yymmdd}.{N}.yaml`.
-- **Step saver** - `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** - `{skillGroups.common}\scripts\save_step.py`.
 
 # MUST FOLLOW
 
@@ -62,7 +62,7 @@ description: >-
   A statement no row supports must be cut or rewritten until a row supports it.
 - **The Evidence Table is the last thing the run displays, except the link to the run record.**
   Nothing else follows it.
-- The **step saver** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - **Before the skill stops, show the path of the run record.**
   Show the path only, never its contents, as a clickable Markdown link - never as inline code or plain text.
   Its link target starts at the workspace and uses the forward slash: `[{yymmdd}.{N}.yaml](database/skill-runs/ask-note/{yymmdd}.{N}.yaml)`.
@@ -118,7 +118,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Save the canonical skill invocation, for the `prompts` of the run record.
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill ask-note --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill ask-note --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Before you run the workflow, make sure that the script that follows is there.
   - `{skillGroups.common}\skills\ask-note\scripts\search_notes.py`
@@ -137,7 +137,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Display the resolved **Notes Dir**, its `.md` count, and the **Question**.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 1 - Derive the Search Terms
@@ -157,12 +157,12 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Display the **Search Terms**, grouped by what each is standing in for, so the user can add one before the scan.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 2 - Scan the notes for the Search Terms
 
-- Run the script `search_notes.py` with the **Notes Dir** and the **Search Terms**.
+- Run **search_notes.py** with the **Notes Dir** and the **Search Terms**.
   - Example: `{python} {skillGroups.common}/skills/ask-note/scripts/search_notes.py --notes-dir "{noteDir}" --terms X750 passed succeeded buildId`
 
 - The script:
@@ -181,7 +181,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - If there are no **Hits** at all, return to Step 1 once with broader **Search Terms** and scan again before concluding the notes do not answer the **Question**.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 3 - Read the Hits and answer the Question
@@ -204,7 +204,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - Display the answer and the **Coverage** line.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 4 - Display the Evidence Table
@@ -223,7 +223,7 @@ Look through my daily notes and tell me which BMC version I last flashed on X750
 
 - If any **Search Term** matched nothing in Step 2, restate that here in one line - it bounds what this answer could have found.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 - This table is the last thing the run displays, except the link to the run record.
   Nothing else follows it.

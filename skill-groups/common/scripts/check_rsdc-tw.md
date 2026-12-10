@@ -240,7 +240,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **例外**：沒有。
 - **結果**：FAIL。
   README 沒有 `## Dataflow` 是 WARN。
-- **對**：圖上有 `Step 2 - Run the RSDC Checker` 這個 node。
+- **對**：圖上有 `Step 2 - Run check_rsdc.py` 這個 node。
 - **錯**：圖上有 12 條邊，一個 `linkStyle` 給 index 12。
 - **訊息**：`[FAIL] rule 16: every linkStyle index of the skill's DFD names an edge that exists: remove each index that has no edge, or correct it`。
 

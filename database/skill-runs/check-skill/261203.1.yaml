@@ -1,0 +1,8 @@
+skill: check-skill
+run: '261203.1'
+prompts:
+- prompt: /check-skill imp-app
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:24:22'
+result: completed
+end: '2026-12-03 10:32:49'

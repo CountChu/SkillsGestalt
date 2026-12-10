@@ -19,7 +19,7 @@
 | --- | --- |
 | [[Task 200]] - 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | 它 Step 2 的 check-skill run 261202.1 找到表 1；它修的 5 項不在表 1。 |
 | [[Task 184]] - 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 表 2 的 checker defect 是 check-skill 的問題。 |
-| [[Task 207]] - 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | 也是 `scan_skill.py` 與 check-skill 的 checker 缺陷；表 2 的 defect 可以和它一起修。 |
+| [[Task 207]] - 修正 check-skill run 261202.3 與 Task 206 找到的 6 個 checker 缺陷 | 也是 `scan_skill.py` 與 check-skill 的 checker 缺陷；表 2 的 defect 可以和它一起修。 |
 | [[Task 199]] - 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | 它改了 `scan_skill.py` 的 `unused_terms`，也重新 record gen-rsdc-app 的 README；表 1 與表 2 不受影響。 |
 
 ## 1. 背景

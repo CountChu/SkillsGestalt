@@ -25,7 +25,7 @@ FAIL 讓 exit status 成為 2，run 停下。
 ## 1. The Skill Runs on macOS and Linux Only
 
 - **規則**：這台電腦的 platform 是 macOS 或 Linux。
-- **原因**：**Viewer Opener** 以 process tools 找出執行中的伺服器，並在獨立的 session 中啟動伺服器。
+- **原因**：**open_viewer.py** 以 process tools 找出執行中的伺服器，並在獨立的 session 中啟動伺服器。
   Windows 沒有這種 session。
 - **例外**：無。
 - **結果**：FAIL。

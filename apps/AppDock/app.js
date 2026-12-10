@@ -149,11 +149,19 @@ ${body}
 `;
 }
 
+/** The name of the browser tab of an app: an app button opens its app in this tab, so that a
+ *  second choice of the same app goes back to the tab that is open. A mount is named by the
+ *  port of its dock and its path, and a link by its href, so that the dock page and the mode
+ *  All apps name one app with the same name. */
+function appTarget(port, a) {
+  return /^[a-z][a-z0-9+.-]*:/i.test(a.href) ? `app ${a.href}` : `app ${port}${a.href}`;
+}
+
 function renderDockPage(dock) {
   const buttons = dock.apps.length
     ? dock.apps.map((a) => {
       const note = a.note ? `\n      <span class="note">${esc(a.note)}</span>` : '';
-      return `    <a href="${esc(a.href)}">
+      return `    <a href="${esc(a.href)}" target="${esc(appTarget(dock.port, a))}">
       <span class="label">${esc(a.label)}</span>
       <span class="url">${esc(a.href)}</span>${note}
       <span class="forge">${esc(a.forge)}</span>
@@ -167,33 +175,87 @@ ${buttons}
   </div>`);
 }
 
-function renderOverview(state) {
+/** The two modes of the overview page: `docks`, the table, and `apps`, every app of every
+ *  dock. Each mode links to the other, so that the mode is in the address of the page. */
+const MODES = [['docks', 'Docks', './'], ['apps', 'All apps', './?mode=apps']];
+
+function modeSwitch(current) {
+  const items = MODES.map(([name, label, href]) => (name === current
+    ? `<strong>${label}</strong>`
+    : `<a class="plain" href="${href}">${label}</a>`));
+  return `  <p class="modes">${items.join(' · ')}</p>`;
+}
+
+/** The mounts of a dock that are not mounted, in red, or nothing. */
+function mountNote(d) {
+  const failed = d.mounts.filter((m) => m.error);
+  return failed.length
+    ? `<br><span class="bad">${failed.length} app(s) not mounted: `
+      + `${failed.map((m) => `${esc(m.prefix)} - ${esc(m.error)}`).join('; ')}</span>`
+    : '';
+}
+
+function dockStatus(d) {
+  return d.error ? `<span class="bad">${esc(d.error)}</span>` : '<span class="good">up</span>';
+}
+
+/** The address of an app button on the overview page: a mount answers on the port of its dock,
+ *  and a link, with a scheme of its own, is its href. */
+function appAddress(state, d, a) {
+  return /^[a-z][a-z0-9+.-]*:/i.test(a.href) ? a.href : `http://${state.host}:${d.port}${a.href}`;
+}
+
+function appButton(href, target, a) {
+  const note = a.note ? `\n        <span class="note">${esc(a.note)}</span>` : '';
+  const open = href === null
+    ? '<a class="off" aria-disabled="true">'
+    : `<a href="${esc(href)}" target="${esc(target)}">`;
+  return `      ${open}
+        <span class="label">${esc(a.label)}</span>
+        <span class="url">${esc(href === null ? a.href : href)}</span>${note}
+        <span class="forge">${esc(a.forge)}</span>
+      </a>`;
+}
+
+/** The mode `apps`: one section for each dock, with the buttons of its apps. The buttons of a
+ *  dock that is not open are shown, and do not link, because nothing answers on its port. */
+function renderAllApps(state) {
+  const sections = state.docks.map((d) => {
+    const buttons = d.apps.length
+      ? d.apps.map((a) => appButton(d.error ? null : appAddress(state, d, a), appTarget(d.port, a), a)).join('\n')
+      : '      <p class="empty">No app is in this dock.</p>';
+    return `  <section class="dock">
+    <h2>${esc(d.title)}</h2>
+    <p><a class="plain" href="http://${esc(state.host)}:${d.port}/">${d.port}</a> · ${dockStatus(d)}${mountNote(d)}</p>
+    <div class="buttons">
+${buttons}
+    </div>
+  </section>`;
+  }).join('\n');
+  return sections;
+}
+
+function renderOverview(state, mode = 'docks') {
   const rows = state.docks.map((d) => {
-    const status = d.error ? `<span class="bad">${esc(d.error)}</span>` : '<span class="good">up</span>';
-    const failed = d.mounts.filter((m) => m.error);
-    const mountNote = failed.length
-      ? `<br><span class="bad">${failed.length} app(s) not mounted: `
-        + `${failed.map((m) => `${esc(m.prefix)} - ${esc(m.error)}`).join('; ')}</span>`
-      : '';
     return `    <tr>
       <td>${esc(d.name)}</td>
       <td>${esc(d.title)}</td>
       <td><a class="plain" href="http://${esc(state.host)}:${d.port}/">${d.port}</a></td>
-      <td>${status}${mountNote}</td>
+      <td>${dockStatus(d)}${mountNote(d)}</td>
       <td>${esc(d.forges.join(', '))}</td>
       <td>${d.apps.length}</td>
     </tr>`;
   }).join('\n');
-  const table = state.docks.length
-    ? `  <table>
+  const empty = '  <p class="empty">No Forge is registered. A Forge registers its docks and apps with POST ./api/forges/&lt;forge&gt;.</p>';
+  const table = !state.docks.length ? empty : mode === 'apps' ? renderAllApps(state) : `  <table>
     <thead><tr><th>Dock</th><th>Title</th><th>Port</th><th>Status</th><th>Forges</th><th>Apps</th></tr></thead>
     <tbody>
 ${rows}
     </tbody>
-  </table>`
-    : '  <p class="empty">No Forge is registered. A Forge registers its docks and apps with POST ./api/forges/&lt;forge&gt;.</p>';
+  </table>`;
   return page(state.title, `  <h1>${esc(state.title)}</h1>
   <p>${state.docks.length} dock(s) from ${state.forgeCount} Forge(s).</p>
+${modeSwitch(mode)}
 ${table}`);
 }
 
@@ -464,7 +526,10 @@ async function createApp(options = {}) {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
     try {
-      if (p === '/' || p === '/index.html') return send(res, 200, 'text/html; charset=utf-8', renderOverview(state()));
+      if (p === '/' || p === '/index.html') {
+        const mode = url.searchParams.get('mode') === 'apps' ? 'apps' : 'docks';
+        return send(res, 200, 'text/html; charset=utf-8', renderOverview(state(), mode));
+      }
       if (p === '/app.css') return sendCss(res);
       if (p === '/healthz') {
         return sendJson(res, 200, { ok: true, title: app.title, port, registry: registryFile,

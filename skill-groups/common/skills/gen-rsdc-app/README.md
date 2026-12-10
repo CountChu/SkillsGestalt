@@ -4,10 +4,10 @@
 > [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-02`  `187cdbacf764`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-04`  `62e8236b2ce2`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
 > [embed_views.py](../../scripts/embed_views.py)  `2026-12-01`  `3df754e0ca68`
@@ -33,7 +33,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step 1 - Have c4 Draw the C4 Model | has the c4 skill draw the C4 model of the app | step_0.yaml | the C4 model, step_1.yaml |
 | Step 2 - Match the Context Names | gives the people, the external systems, the stores and the software system of the model the names of the RSDC | workspace.dsl, the English half | workspace.dsl, the view files, step_2.yaml |
 | Step 3 - Derive the Design Pair from the Source | writes the English half from the source, and checks it | the source of the app, RSDC-App-tmp.md, RSDC-Standard.md | the English half, c4-export/, ste/, step_3.yaml |
-| Step 4 - Have chinese Write the Twin | has the chinese skill write the twin | the English half, and to check it again, the C4 model, the STE rules and RSDC-App-tmp.md | the twin, the English half and the checks run again in englishFix-{K}/ (only to correct a defect that the chinese skill reports), rsdc-check-tw.txt, the handoff file, step_4.yaml |
+| Step 4 - Have chinese Write the Twin | has the chinese skill write the twin | the English half, and to check it again, the C4 model, ste-rules.md and RSDC-App-tmp.md | the twin, the English half and the checks run again in englishFix-{K}/ (only to correct a defect that the chinese skill reports), rsdc-check-tw.txt, the handoff file, step_4.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -54,10 +54,10 @@ flowchart TB
     CALLER{{"Caller"}}
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
-    STD[/"RSDC standard"/]
-    STER[/"STE rules"/]
-    TMPL[/"design template"/]
-    TTW[/"design template's twin"/]
+    STD[/"RSDC-Standard.md"/]
+    STER[/"ste-rules.md"/]
+    TMPL[/"RSDC-App-tmp.md"/]
+    TTW[/"RSDC-App-tmp-tw.md"/]
     SRC[/"app source"/]
     REQ[/"requirements record"/]
     CK0[("Step file: step_0.yaml")]
@@ -152,10 +152,10 @@ flowchart TB
 How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
-  The external inputs are `config.yaml`, the RSDC standard, `data-types.md`, the STE rules, the design template and its twin, the source in the app dir, the requirements record, and the STE sources, whose fingerprints Step 3 reads.
+  The external inputs are `config.yaml`, RSDC-Standard.md, `data-types.md`, ste-rules.md, RSDC-App-tmp.md and its twin, the source in the app dir, the requirements record, and the STE sources, whose fingerprints Step 3 reads.
   The one-run data is the prompt, and the answers of the caller: where the app runs, which the c4 skill asks, the context names, and the commit that the chinese skill offers.
   The records are the step file of each step, the C4 model and the view files, the two halves of the design pair, the keep-English list and the git history that the chinese skill can add to, the exports of the C4 model in `c4-export/` of the Working Dir, what the STE check prints in `ste/`, the checks that Step 4 runs again in `englishFix-{K}/`, the twin check in `rsdc-check-tw.txt`, and the handoff file.
-  Step 0 reads `data-types.md` only for its fingerprint, which the design template records.
+  Step 0 reads `data-types.md` only for its fingerprint, which RSDC-App-tmp.md records.
   Each step also updates the run record, and the diagram does not show this record.
   The diagram also does not show Structurizr local, which the c4 skill opens on the C4 model: it is a server that runs, not data.
   A rounded box is a step.
@@ -163,28 +163,28 @@ How to read the diagram:
 - A solid arrow moves data, in the direction in which the data moves.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  The prompt goes into `step_0.yaml`, and so does what the template check finds about the RSDC standard, `data-types.md`, the design template and its twin.
+  The prompt goes into `step_0.yaml`, and so does what the template check finds about RSDC-Standard.md, `data-types.md`, RSDC-App-tmp.md and its twin.
   The source and the answer on where the app runs become the C4 model and its view files, and what the c4 skill reports goes into `step_1.yaml`.
   The answer on the context names goes into the C4 model, its view files and `step_2.yaml`, and the names of a design pair that is already there go into `step_2.yaml`.
-  The source, the requirements record, the design template, the C4 model, its view files and the context names become the English half, and what Step 3 finds goes into `step_3.yaml`.
+  The source, the requirements record, RSDC-App-tmp.md, the C4 model, its view files and the context names become the English half, and what Step 3 finds goes into `step_3.yaml`.
   The fingerprints of the STE sources become part of the English half.
-  The C4 model goes into the exports that the RSDC Checker writes in `c4-export/`, and what its STE check prints on the English half goes into `ste/`.
+  The C4 model goes into the exports that check_rsdc.py writes in `c4-export/`, and what its STE check prints on the English half goes into `ste/`.
   `step_1.yaml`, `step_2.yaml` and `step_3.yaml` go into the handoff file.
   The English half and the template's twin become the twin; a term that the chinese skill keeps English goes into its list, the pair goes into the git history, and what the chinese skill reports goes into `step_4.yaml`.
-  What the RSDC Checker prints on the twin goes into `rsdc-check-tw.txt`.
-  When the chinese skill reports a defect of the English half, Step 4 corrects the English half, and what the RSDC Checker and its STE check print when they run again goes into `englishFix-{K}/`, and so do the exports of the C4 model.
-  Examples are `config.yaml`, the RSDC standard, the STE rules, the inputs in `step_0.yaml`, the view keys in `step_1.yaml`, and the answer to the commit.
+  What check_rsdc.py prints on the twin goes into `rsdc-check-tw.txt`.
+  When the chinese skill reports a defect of the English half, Step 4 corrects the English half, and what check_rsdc.py and its STE check print when they run again goes into `englishFix-{K}/`, and so do the exports of the C4 model.
+  Examples are `config.yaml`, RSDC-Standard.md, ste-rules.md, the inputs in `step_0.yaml`, the view keys in `step_1.yaml`, and the answer to the commit.
 - Each record has one writer, but for the C4 model, its view files and the English half.
   The c4 skill writes the C4 model and its view files in Step 1, and Step 2 changes only the name of each element that the user renamed, with the name of the workspace and the title of each view when the software system is renamed, and exports the views again.
   Step 3 writes the English half, and Step 4 corrects it only when the chinese skill reports a defect of it.
-  Then Step 4 reads the C4 model, the STE rules and the design template to check the English half again, as Step 3 does.
+  Then Step 4 reads the C4 model, ste-rules.md and RSDC-App-tmp.md to check the English half again, as Step 3 does.
   The c4 skill keeps that name when it updates the model in a subsequent run.
   Step 1 reads the C4 model that it updates; Step 2 reads the view files that it exports again, to remove each one and to make sure that each view has its file again, and the English half that Step 3 replaces, for its names only; Step 3 reads the English half that it replaces, to tell what is there; Step 4 reads the English half that it corrects, the twin that it updates, the list that it adds to, and the history in which it finds the baseline of the twin and to which it commits.
 
 ## Step Purposes
 
 - Step 0 - Warmup
-  It settles which app is documented, where its design pair goes, and whether the design template still has the shape of the standard, before the source is read, because a design written to a stale shape follows rules that the standard has since dropped.
+  It settles which app is documented, where its design pair goes, and whether RSDC-App-tmp.md still has the shape of the standard, before the source is read, because a design written to a stale shape follows rules that the standard has since dropped.
 - Step 1 - Have c4 Draw the C4 Model
   It has the skill that owns the C4 model draw it from the source of the app, before any part of the design pair is written, because each diagram of the design pair is a view of this model, and a diagram drawn here is a second copy of it.
 - Step 2 - Match the Context Names
@@ -197,7 +197,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 0 runs a script, Step 1 runs none of its own, Step 2 runs structurizr only to export the views again, and Step 3 and Step 4 run scripts only to put in the views, and to record and check what they wrote**, because to compare and record the fingerprints that a document keeps of the files it names, to check a document against the shape of its template and against the C4 model, and to export a view are deterministic, while to derive a design from source code, to draw the boundaries of the components and to settle a name with the user are judgement, and a program asked to derive the design can only say that it did; Step 1 and Step 4 hand the drawing and the translation to the c4 skill and the chinese skill, which run their own scripts.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -238,8 +238,8 @@ Step 2 - Match the Context Names
 
 Step 3 - Derive the Design Pair from the Source
   reads   the step files: step_0.yaml, step_1.yaml and step_2.yaml
-  reads   the source of the app, the requirements record, the design template, the RSDC standard,
-          the STE rules, the C4 model and the view files
+  reads   the source of the app, the requirements record, RSDC-App-tmp.md, RSDC-Standard.md,
+          ste-rules.md, the C4 model and the view files
   writes  {output dir}/{app name}-RSDC.md
   runs    common/scripts/embed_views.py --doc --views: it puts the view files in the English half
   runs    common/scripts/depends_on.py record --target "[[RSDC-App-tmp]]" --config
@@ -250,7 +250,7 @@ Step 3 - Derive the Design Pair from the Source
           └─ writes what its STE check prints in ste/{app name}-RSDC.txt of the Working Dir
   reads   ste/{app name}-RSDC.txt, and runs check_rsdc.py again after each correction
   writes  the step file: step_3.yaml, with the components, the findings, the defects,
-          the views embedded, the verdict and warnings of the RSDC Checker, and the STE
+          the views embedded, the verdict and warnings of check_rsdc.py, and the STE
           verdict with steLeft
 
 Step 4 - Have chinese Write the Twin
@@ -285,9 +285,9 @@ gen-rsdc-app/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ gen-rsdc-app/assets/RSDC-App-tmp.md and RSDC-App-tmp-tw.md
  │     the sections that Step 3 writes, and the mermaid blocks that it embeds the views in;
- │     the template records the RSDC standard, which Step 0 checks
+ │     the template records RSDC-Standard.md, which Step 0 checks
  │     └─▶ common/references/RSDC-Standard.md and data-types.md
- ├─▶ common/skills/asd-ste/references/ste-rules.md: the STE rules by which Step 3 writes the English half
+ ├─▶ common/skills/asd-ste/references/ste-rules.md: the rules by which Step 3 writes the English half
  ├─▶ common/scripts/check_rsdc.py: the template check of Step 0, with --standard and --template;
  │     the checks of Step 3 and its options --c4, --work-dir and --forbid;
  │     gen-rsdc-skill and check-rsdc run it too
@@ -322,7 +322,7 @@ After a change, do the checks that apply to it:
 
 - `run_skill_checks.py gen-rsdc-app`: it gives no `[FAIL]` line, and you read each `[WARN]`.
 - `/check-skill gen-rsdc-app`: each check shows no problem, or you make a decision about each result.
-- Run the skill on a copy of a small app in the temporary directory of the system: make sure that the RSDC Checker gives no `[FAIL]` line on the English half, and that the parity check of the chinese skill gives none on the twin.
+- Run the skill on a copy of a small app in the temporary directory of the system: make sure that check_rsdc.py gives no `[FAIL]` line on the English half, and that the parity check of the chinese skill gives none on the twin.
 
 # Tracked Dependencies
 

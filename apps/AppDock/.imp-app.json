@@ -24,22 +24,58 @@
       "at": "2026-12-01T17:05:35+0800",
       "run": "261201.2",
       "note": "doc 1: update 1 written into the design pair - the guard Address, the Origin check of GET /api/forges, and the answer 413 with connection: close; 4.5 gains 3 verified rows, 4.6 has no defect; the wireframe pair and the C4 model do not change; 27 unit tests pass; code hashes recorded at 1b5955ba"
+    },
+    {
+      "command": "update",
+      "at": "2026-12-03T11:58:10+0800",
+      "run": "261201.2",
+      "note": "update 2: the overview page has two views, the table of the docks and All apps, with the view in the address; 29 unit tests pass"
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-03T15:01:45+0800",
+      "run": "261201.2",
+      "note": "doc 2: update 2 written into the pairs - the view All apps of the overview page, the term View, the query parameter view of GET /, its purpose and its limits, two verified rows in 4.5; the wireframe pair from a scan of a throwaway copy, as the real AppDock on 8780 holds the user's registry; the C4 model keeps its structure, one phrase of Dynamic-app-mount changed; 29 unit tests pass; code hashes recorded at 3b761236"
+    },
+    {
+      "command": "update",
+      "at": "2026-12-03T15:12:19+0800",
+      "run": "261201.2",
+      "note": "update 3: the two views of the overview page are now modes, because the RSDC also uses view for a C4 diagram; the query parameter is mode, ./?mode=apps is All apps, and ?view=apps is the table; 29 unit tests pass"
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-03T15:20:44+0800",
+      "run": "261201.2",
+      "note": "doc 3: update 3 written into the pairs - the two views of the overview page are now modes: the term Mode replaces View in 2.1, the query parameter mode in 2.9, 3.4 and 4.1, the row Change the mode in 3.6, two rows of 4.5 with the new test names, and the address of a previous version, /?view=apps, gives the mode Docks; each view that means a C4 diagram stays; the wireframe pair from a scan of a throwaway copy, as the real AppDock on 8780 holds the user's registry; the C4 model keeps its structure, one phrase of Dynamic-app-mount changed; 29 unit tests pass; code hashes recorded at 41370885"
+    },
+    {
+      "command": "update",
+      "at": "2026-12-06T22:03:20+0800",
+      "run": "261201.2",
+      "note": "update 4: each app button opens its app in a browser tab named for the app, so a second choice goes back to that tab; port links and the mode switch keep the tab; 30 unit tests pass"
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-06T22:13:56+0800",
+      "run": "261201.2",
+      "note": "doc 4: update 4 written into the design pair (2.8 two bullets and questions 2 and 3, 3.4, 3.6, 4.1, 4.5 one row, the technical word tab) and the wireframe pair (Scanned, 1, 3); check_rsdc --c4 PASS 51, --tw PASS with the warning that was there before; c4 run 261206.1 changes nothing; 30 unit tests pass"
     }
   ],
   "codeHashes": {
     "README.txt": "17388d24907bf85b3ed6d5f0acb14c88d6cc7703d1cc36d5f743d056fef27708",
     "app.config.json": "80b1266e9a3d34164aab0ed1169a2232d8ca189033916f614fc5230a129ed030",
-    "app.js": "c114e9da2b528c5802d948b6312cd245a0eb8fa4d2a372bb6335952451dc3b1a",
-    "public/app.css": "d4347aa8f6941bcd2aa8f29a74517246637fa143553bb57ff9a094f22eda63a9",
+    "app.js": "4353d3667d31434f4533d443c2daa8009a6ea5d5af7ebdb558aca927b9f64cf6",
+    "public/app.css": "2f7d90104bfccbe209bc10dea2e8af22752a5072f4397192bf424da2ef6d4c99",
     "scripts/registry.py": "776d04b2e5fbeb9d2b40eff01e0b532822c6d37f259a4941cd3189f912673447",
     "server.js": "22ec6de11892d518546afb9793018db29c08cf82d0b0efdb558b0a2ad9f24961",
     "start.cmd": "5afce056c63e6d7336e934f815fa8f55ed97a96ee0ab0a6be622d0553c8f9d59",
-    "tests/app.test.js": "af0398c434bebec791c59c58e5da67aa515bcde3e063719d1fdd3f4ef475ee15",
+    "tests/app.test.js": "225836dc8325ccd80c178d64bedd7b26e6ec0542a89c620c23032b7b51f746f5",
     "tests/fixtures/hello-a/app.js": "1d4cd4bb75df74122518095622fd5a8d99509a4cda20b69672aad73f59e42b92",
     "tests/fixtures/hello-b/app.js": "29fa9777e8ae849f304c0b8b4fb4c06f0e79bc8815bc0d0c5717cf8c20179ee0",
     "tests/fixtures/hello-c/app.js": "dd24d14eef55dc70d54abfb6d3b5124046c82ce884e798fdfa9e2cc5ea57582e",
     "tests/test_registry.py": "f2bc07573f63c969fbedafb68066e67e20d5c05187b826d8b4ba3e9f4b97f3ec"
   },
-  "codeHashesAt": "2026-12-01T17:05:31+0800",
-  "codeHashesCommit": "1b5955bad01275612845b1967c701a5cc1e3dbf8"
+  "codeHashesAt": "2026-12-06T22:13:56+0800",
+  "codeHashesCommit": "a58e611d460b35d3cb23f6533ad8de8505d191d9"
 }

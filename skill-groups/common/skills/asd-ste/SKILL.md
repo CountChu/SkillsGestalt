@@ -17,44 +17,44 @@ description: Rewrites one English Markdown file in ASD-STE100 Simplified Technic
 # DEDICATED TERMINOLOGY
 
 - **source file** — the English Markdown file this run rewrites: a reference, a rule doc, a template, a skill's `SKILL.md` — any `.md`.
-- **draft** — the file this run writes beside the source file, for the user to review, at the path the **draft tool** gives.
+- **draft** — the file this run writes beside the source file, for the user to review, at the path **draft.py** gives.
   It is the source file said again in STE: the same headings, fenced blocks, links and placeholders, and the same statements, with the prose rewritten.
   Once the user approves it, Step 7 puts it in the source file's place.
-- **STE file** — a file already in STE: its header quote declares the **STE specification**.
+- **STE file** — a file already in STE: its header quote declares **ASD-STE100_ISSUE9.pdf**.
   A draft is one, and so is a source file that a draft has replaced.
-- **STE specification** — `ASD-STE100_ISSUE9.pdf`, ASD-STE100 Simplified Technical English, Issue 9.
+- **ASD-STE100_ISSUE9.pdf** — ASD-STE100 Simplified Technical English, Issue 9.
   No step reads it: Step 3 only fingerprints it, for the **header quote**.
-- **STE rules digest** — this skill's own summary of the writing rules and the general recommendations of Part 1, with the number of each, followed by the replacements documents like these need most and the House Rules that say how STE is applied to a Markdown file.
+- **ste-rules.md** — this skill's own summary of the writing rules and the general recommendations of Part 1, with the number of each, followed by the replacements documents like these need most and the House Rules that say how STE is applied to a Markdown file.
   Step 2 writes by it.
-- **STE dictionary** — the words of Part 2 as one JSON file: each approved word with its parts of speech and the forms it may take, and each unapproved word with the approved words that replace it.
+- **ste-dictionary.json** — the words of Part 2 as one JSON file: each approved word with its parts of speech and the forms it may take, and each unapproved word with the approved words that replace it.
   It also records the issue, the date and the fingerprint of the PDF it was built from.
 - **project-approved words** — the words this project approves beyond Issue 9, as a table: each word with its parts of speech, its forms, its meaning and why the user approved it.
   `check_ste.py` accepts each one as an approved word, and prints an `[INFO]` line that names each one a file uses.
-- **project rules** — the writing rules this project adds beyond Issue 9 and the House Rules of the **STE rules digest**, as a second table beside the **project-approved words**: each rule with an example, how it is checked and why the user added it.
+- **project rules** — the writing rules this project adds beyond Issue 9 and the House Rules of **ste-rules.md**, as a second table beside the **project-approved words**: each rule with an example, how it is checked and why the user added it.
   `check_ste.py` gives a `[WARN]` line where the prose may break a rule that the table marks as checked, as it does for two negatives that give a positive meaning.
-- **US spelling list** — the shared list of British spellings, each with its American spelling, behind the rule "Write English in American spelling" of [md-style.md](skill-groups/common/rules/md-style.md) (STE rule 1.14).
+- **us-spelling.json** — the shared list of British spellings, each with its American spelling, behind the rule "Write English in American spelling" of [md-style.md](skill-groups/common/rules/md-style.md) (STE rule 1.14).
   `check_ste.py` finds each one, and its -s, -ed, -ing and -er forms, in the prose and in every kept span.
-- **technical word** — a word the draft uses that the STE dictionary does not approve in that use: a word it does not approve at all, or an approved word in a technical meaning the dictionary does not give it (STE rule 1.3), such as *record* for data a system keeps.
+- **technical word** — a word the draft uses that ste-dictionary.json does not approve in that use: a word it does not approve at all, or an approved word in a technical meaning the dictionary does not give it (STE rule 1.3), such as *record* for data a system keeps.
   It is a technical noun of the source file's subject (STE rule 1.5), such as *repository* or *Dataflow*, or a technical verb (STE rule 1.12), such as *parse*.
   The **header note** lists every one the draft uses, and `check_ste.py` reports none of them.
   A name that md-style.md lets keep its British spelling is listed there too, so that the spelling check passes it.
 - **kept span** — a stretch of the source file that reaches the draft byte for byte: every `#` heading line, every fenced block, every inline-code span, every link target and wiki link (`[[name]]`), every `{PLACEHOLDER}` token and every `{placeholder}` token, the frontmatter's keys and every value but `description`, and every line of the source file's own header quote.
-- **header quote** — the run of `>` lines at the head of a Markdown file, under its frontmatter or its title: the file's own version first, when it gives one, such as `> Version: 261013`, then one dependency on each line, a link followed by the date and the fingerprint the **Dependency Checker** records, each in inline code.
-  The draft's header quote is the source file's own, when it has one, followed by one line that declares the STE specification, such as `` > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-11`  `d1f4ea9e7cd6` ``.
+- **header quote** — the run of `>` lines at the head of a Markdown file, under its frontmatter or its title: the file's own version first, when it gives one, such as `> Version: 261013`, then one dependency on each line, a link followed by the date and the fingerprint **depends_on.py** records, each in inline code.
+  The draft's header quote is the source file's own, when it has one, followed by one line that declares ASD-STE100_ISSUE9.pdf, such as `` > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-11`  `d1f4ea9e7cd6` ``.
   One more line declares ste-custom.md, `> [[ste-custom]]`, recorded the same way: the draft follows the **project rules**, also when its prose uses none of the **project-approved words**.
 - **header note** — the block quote under the header quote of the draft, three lines: a link to the source file, the statement that the source file is correct where the two do not agree, and `Technical words:` followed by every **technical word** the draft uses.
   Once the draft replaces the source file, the first line loses its link and the second line goes.
 - **STE check** — the comparison Step 3's `check_ste.py` makes: every kept span of the source file is in the draft, and the draft keeps every STE rule a program can measure.
   A `[FAIL]` is a rule broken; a `[WARN]` is a word or a sentence that the agent has to decide about.
   With `--ste` alone, `check_ste.py` checks an STE file by the rules a program can measure, with no source file to compare.
-- **Dependency Checker** — the shared `depends_on.py`: it reads a header quote, fingerprints the files it names, and records each date and fingerprint.
+- **depends_on.py** — the shared script: it reads a header quote, fingerprints the files it names, and records each date and fingerprint.
 - **dependent** — a document whose header quote records the source file, in any workspace that uses this one's skill group.
   Step 7 records the source file again in each one that still holds after the replacement.
-- **draft tool** — this skill's `draft.py`: it gives the paths a run uses for a source file and says whether the source file is a TW twin or an STE file, puts the approved draft and its TW twin in the place of the source file and its TW twin, and lists the dependents.
+- **draft.py** — this skill's script: it gives the paths a run uses for a source file and says whether the source file is a TW twin or an STE file, puts the approved draft and its TW twin in the place of the source file and its TW twin, and lists the dependents.
 - **findings file** — the JSON file `check_ste.py` writes with `--findings`: every finding it reports, in full, where the printed report shortens a list.
   Step 1 writes `step_1-findings.json` and Step 3 writes `step_3-findings.json`, in the Working Dir.
   The step's step file names it and gives its verdict, but does not copy it.
-- **step saver** — the shared `save_step.py` of `common/scripts`, which each skill runs: in Step 0 it gets the Run Number and writes the run record; for each step it writes the step file — the values the step gives, and the path and verdict of a findings file — and updates the run record.
+- **save_step.py** — the shared script of `common/scripts`, which each skill runs: in Step 0 it gets the Run Number and writes the run record; for each step it writes the step file — the values the step gives, and the path and verdict of a findings file — and updates the run record.
 - **TW twin** — a file's 繁體中文 version, which the `chinese` skill writes beside it.
 - **pairing line** — the line of a TW twin, above its first heading, that links back to its English file; the `chinese` skill adds one under a frontmatter.
 - **review page** — the HTML page Step 6 builds for the user who reviews the draft: the source file and the draft side by side, each in a column that scrolls on its own; the two **TW twins** side by side the same way; and the draft and its TW twin line by line.
@@ -62,8 +62,8 @@ description: Rewrites one English Markdown file in ASD-STE100 Simplified Technic
   Each item of the review notes that has no item under it opens with its **review status**; an item that has items under it is only their title, with no review status.
 - **review notes** — the part of the review page that Step 6 writes itself: each place a reviewer should compare, and why.
 - **line reference** — how the review notes give a line: `{{en-o:N}}` is line N of the source file, `{{en-d:N}}` of the draft, `{{tw-o:N}}` of the source file's TW twin and `{{tw-d:N}}` of the draft's TW twin; `N-M` is a range, and `N,M` a list.
-  The **review builder** turns each one into a link that opens its line.
-- **review builder** — this skill's `make_review.py`: it builds the review page from the four files, the step files of the run and the review notes, and writes no page while a line reference names no line.
+  **make_review.py** turns each one into a link that opens its line.
+- **make_review.py** — this skill's script: it builds the review page from the four files, the step files of the run and the review notes, and writes no page while a line reference names no line.
 - **review status** — the mark a reviewer sets on an item of the review notes: `[ ]` pending, `[v]` approved, `[?]` to be explained or `[x]` rejected, each click moving it on to the next.
   `[?]` says that the reviewer does not follow how the item is handled: the agent explains each such item in the conversation, and leaves the review notes as they are.
   `[v]` says that the draft passes at that place as it stands, not that the source wording stays: an approval of the review replaces the whole source file with the draft, so no mark keeps the source wording.
@@ -71,72 +71,72 @@ description: Rewrites one English Markdown file in ASD-STE100 Simplified Technic
   On `[x]`, the agent changes the draft as the reviewer decides, then runs Steps 3 and 6 again.
   An item is known by its own text, so an item that changes between two builds of the review page is pending again.
   A new run of the same source file starts from the review statuses of the newest earlier run that has them.
-- **review server** — this skill's `review_server.js`, which runs on Node.js: it serves every review page under `checkpoints\asd-ste\` of the workspace it is started in, lists them with the source file of each run and how far each review is, and writes the review statuses that a page it serves sends into `step_6-status.json` in that page's Working Dir.
+- **review_server.js** — this skill's server, which runs on Node.js: it serves every review page under `checkpoints\asd-ste\` of the workspace it is started in, lists them with the source file of each run and how far each review is, and writes the review statuses that a page it serves sends into `step_6-status.json` in that page's Working Dir.
   It runs until the user stops it; a review page opened as a file shows the review statuses of its build, and saves none.
 
 # CONFIGURATION
 
 - **source file** — the `.md` path the prompt gives, or the one file of the name it gives, found in Step 0.
-- **STE rules digest** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`.
-- **STE dictionary** — `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json`.
+- **ste-rules.md** — `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`.
+- **ste-dictionary.json** — `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json`.
 - **project-approved words** — `{skillGroups.common}\skills\asd-ste\references\ste-custom.md`, its Words table.
 - **project rules** — `{skillGroups.common}\skills\asd-ste\references\ste-custom.md`, its Rules table.
-- **US spelling list** — `{skillGroups.common}\references\us-spelling.json`.
-- **STE specification** — `ASD-STE100_ISSUE9.pdf`, found as the Dependency Checker finds `[[ASD-STE100_ISSUE9.pdf]]`: under the draft's vault, then under each `skillGroups` root.
+- **us-spelling.json** — `{skillGroups.common}\references\us-spelling.json`.
+- **ASD-STE100_ISSUE9.pdf** — `ASD-STE100_ISSUE9.pdf`, found as depends_on.py finds `[[ASD-STE100_ISSUE9.pdf]]`: under the draft's vault, then under each `skillGroups` root.
   In the SkillsGestalt workspace it is `external\ASD-STE100_ISSUE9.pdf`.
-- **Dependency Checker** — `{skillGroups.common}\scripts\depends_on.py`.
-- **draft tool** — `{skillGroups.common}\skills\asd-ste\scripts\draft.py`.
-- **step saver** — `{skillGroups.common}\scripts\save_step.py`.
-- **review builder** — `{skillGroups.common}\skills\asd-ste\scripts\make_review.py`.
-- **review server** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`, at `http://127.0.0.1:8790/`, where the run `{yymmdd}.{N}` has its review page at `http://127.0.0.1:8790/{yymmdd}.{N}/`.
-- **parity check** — the `chinese` skill's `{skillGroups.common}\skills\chinese\scripts\check_parity.py`, with the keep-English list `{skillGroups.common}\references\tw-keep-english.md`.
-- **STE checker** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`.
-- **Markdown style rules** — `{skillGroups.common}\rules\md-style.md`.
-- **chinese skill** — `{skillGroups.common}\skills\chinese\SKILL.md`.
-- **Node.js** — the `node` program, which runs the review server.
+- **depends_on.py** — `{skillGroups.common}\scripts\depends_on.py`.
+- **draft.py** — `{skillGroups.common}\skills\asd-ste\scripts\draft.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
+- **make_review.py** — `{skillGroups.common}\skills\asd-ste\scripts\make_review.py`.
+- **review_server.js** — `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`, at `http://127.0.0.1:8790/`, where the run `{yymmdd}.{N}` has its review page at `http://127.0.0.1:8790/{yymmdd}.{N}/`.
+- **check_parity.py** — the `chinese` skill's `{skillGroups.common}\skills\chinese\scripts\check_parity.py`, with the keep-English list `{skillGroups.common}\references\tw-keep-english.md`.
+- **check_ste.py** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`.
+- **md-style.md** — `{skillGroups.common}\rules\md-style.md`.
+- **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`.
+- **Node.js** — the `node` program, which runs review_server.js.
 - **ripgrep** — the `rg` program, which finds the source file by its name; without it, the agent's file-search tool.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\asd-ste\{yymmdd}.{N}\`, one for each run, named by its Run Number.
-  Its `step_0.yaml` names the source file of the run, so that `run step N` and a later run find it: the draft tool's `runs` lists the runs of a source file, newest first.
+  Its `step_0.yaml` names the source file of the run, so that `run step N` and a later run find it: draft.py's `runs` lists the runs of a source file, newest first.
   It holds the step files, `step_0.yaml` to `step_7.yaml`, and the files Steps 1, 3 and 6 write: `step_1-inventory.txt`, `step_1-findings.json`, `step_3-check.txt`, `step_3-findings.json`, `step_6-notes.html`, `step_6-review.html` and `step_6-status.json`.
-  It also holds `recheck\`, the directory where the draft tool's `recheck` checks a draft again, in the Working Dir of the newest run of the draft's source file, before it moves the two files of the check from there into that Working Dir.
+  It also holds `recheck\`, the directory where draft.py's `recheck` checks a draft again, in the Working Dir of the newest run of the draft's source file, before it moves the two files of the check from there into that Working Dir.
 
 - **Run record** — `database\skill-runs\asd-ste\{yymmdd}.{N}.yaml`.
-- **draft** — the path the draft tool gives, in the source file's own directory.
-- **TW twin** — the source file's, beside it, and the draft's, beside the draft, at the paths the draft tool gives.
-- **Dependents** — the header quote of each **dependent** that still holds, in the file at the path that the draft tool's `dependents` prints.
+- **draft** — the path draft.py gives, in the source file's own directory.
+- **TW twin** — the source file's, beside it, and the draft's, beside the draft, at the paths draft.py gives.
+- **Dependents** — the header quote of each **dependent** that still holds, in the file at the path that draft.py's `dependents` prints.
 
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
 - **Honor a `run step N` selector**: run Step N, and then stop.
   Step N runs in the newest run of the source file the prompt names, and updates that run's run record: its first save gives `--prompt` and `--model`; `run step 0` starts a new run.
-  Find that run with the draft tool: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`, with a path, a file name or a name without `.md`, lists the runs whose `step_0.yaml` names a matching source file, newest first; when they name more than one source file, list them for the user to choose from.
+  Find that run with draft.py: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`, with a path, a file name or a name without `.md`, lists the runs whose `step_0.yaml` names a matching source file, newest first; when they name more than one source file, list them for the user to choose from.
   Read the paths Step 0 resolved, and every earlier step's output, from the step files of that run.
   When a step file that Step N needs is missing, name the step to run first, and stop.
 - **This skill produces no MD report; it writes a run record.**
   The draft is its output, and the Working Dir records how each run made it and holds the review page Step 6 builds for the user.
   Its other writes are the commit Step 4 makes and the TW twin Step 5 has the `chinese` skill write, each only on the user's yes, and the replacement and the records Step 7 makes, only on the user's approval.
   `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
-- **Save each step's step file, and update the run record, with the step saver, never by hand.**
+- **Save each step's step file, and update the run record, with save_step.py, never by hand.**
   A list copied into the YAML by hand loses entries without a word.
   Step 7, the last step, saves with `--last`.
 - **Each file in the Working Dir has one writer step only.**
-  Step 1 writes `step_1-inventory.txt` and `step_1-findings.json`, Step 3 writes `step_3-check.txt` and `step_3-findings.json`, and Step 6 writes `step_6-notes.html` and, through the review builder, `step_6-review.html`; the review server that Step 6 starts writes `step_6-status.json`; each step writes its own step file; no other step changes them.
+  Step 1 writes `step_1-inventory.txt` and `step_1-findings.json`, Step 3 writes `step_3-check.txt` and `step_3-findings.json`, and Step 6 writes `step_6-notes.html` and, through make_review.py, `step_6-review.html`; review_server.js, which Step 6 starts, writes `step_6-status.json`; each step writes its own step file; no other step changes them.
   The one exception is `draft.py recheck`, which ste-custom.md says to run once a day: it checks a draft again as Step 3 does, and writes Step 3's files — `step_3-check.txt`, `step_3-findings.json` and `step_3.yaml` — in the newest run of the draft's source file, as Step 3 run again under `run step 3` would, and updates the run record of that run.
 - **The review statuses carry over from one run to the next of the same source file.**
-  They are the user's review, which the review server writes after the run has ended; no other skill reads them, so they are not a handoff file.
+  They are the user's review, which review_server.js writes after the run has ended; no other skill reads them, so they are not a handoff file.
   Step 6 of a run that has no `step_6-status.json` of its own builds the review page from the one in the Working Dir of the newest earlier run of the same source file that has one, and says which run; the first status the reviewer then sets saves them all into this run's own `step_6-status.json`.
-- **A run that stops early still saves the step file of the step it stops in**, with `--stopped` and the reason: a refused source, a `NOT-ENGLISH` or `SOURCE-FIRST` verdict, a no to the overwrite, a check that cannot pass, a TW twin that is missing, a replacement the draft tool refuses.
+- **A run that stops early still saves the step file of the step it stops in**, with `--stopped` and the reason: a refused source, a `NOT-ENGLISH` or `SOURCE-FIRST` verdict, a no to the overwrite, a check that cannot pass, a TW twin that is missing, a replacement draft.py refuses.
 - **The source file is read-only until the user approves the draft.**
   Never edit, reformat or "fix" it — not even when the rewrite exposes a real defect in it.
   Report the defect and leave it for the user.
   Only Step 7 writes it, and only by putting the approved draft in its place.
 - **Refuse a source that is a TW twin, an STE file, or not English.**
   A twin's English file is the one to rewrite, an STE file is STE already, and STE is written in English.
-  Step 0 turns away a TW twin and an STE file by what the draft tool says; for the language, Step 1's `check_ste.py` decides, and its verdict is binding.
+  Step 0 turns away a TW twin and an STE file by what draft.py says; for the language, Step 1's `check_ste.py` decides, and its verdict is binding.
 - **Never change a kept span.**
   A heading, an identifier, a path, a link target or a placeholder that changes stops matching what it names or what names it, and the STE check rejects it.
 - **Keep every statement.**
@@ -150,7 +150,7 @@ description: Rewrites one English Markdown file in ASD-STE100 Simplified Technic
 - **Commit only on the user's yes, and only the draft.**
   `lint_skill.py` rule 12 fails a commit step with no gate before it.
   Step 7 commits nothing: the replacement and the records span files that the user commits, in each workspace.
-- **Before the skill ends, display the draft path, the review page's link on the review server — or its path, when no review server runs — once Step 6 has built it, and the run record path** — after Step 7, the source file path in place of the draft's — the paths only, never their contents, rendered as clickable Markdown links and never as inline code or plain text.
+- **Before the skill ends, display the draft path, the review page's link on review_server.js — or its path, when no review_server.js runs — once Step 6 has built it, and the run record path** — after Step 7, the source file path in place of the draft's — the paths only, never their contents, rendered as clickable Markdown links and never as inline code or plain text.
   Show each file with the Markdown link that `{python} {skillGroups.common}/scripts/obsidian_link.py <path> --md` prints, and the review page with its `http://` link.
   Do this for each run, and also for a run of only one step.
 
@@ -215,7 +215,7 @@ run step 7
 
 - Find `{python}`, the Python of the `.venv` at the workspace root: `.venv/bin/python` on macOS and Linux, `.venv\Scripts\python.exe` on Windows.
   Run every script of the steps below with it: each command runs in a new shell, which does not keep a `.venv` that another command activated.
-  The Dependency Checker and the step saver import `PyYAML`, which `{skillGroups.common}\requirements.txt` lists; `check_ste.py` and the draft tool need only the Python standard library, but the draft tool's `runs` and `recheck` read step files with `PyYAML` as well.
+  depends_on.py and save_step.py import `PyYAML`, which `{skillGroups.common}\requirements.txt` lists; `check_ste.py` and draft.py need only the Python standard library, but draft.py's `runs` and `recheck` read step files with `PyYAML` as well.
   If the workspace has no `.venv`, stop, and tell the user to make one as step 3 of [forge-setup.md](skill-groups/common/references/forge-setup.md) tells.
 
 - Read [config.yaml](config.yaml), the configuration file at the root of the workspace, if it is there, and find this value:
@@ -232,7 +232,7 @@ run step 7
   - `{skillGroups.common}\skills\asd-ste\scripts\make_review.py`
   - `{skillGroups.common}\skills\asd-ste\scripts\review_server.js`
   - `{skillGroups.common}\skills\asd-ste\references\ste-rules.md`
-  - `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json` — when it is missing, stop, and say that `convert_spec.py` builds it again from the STE specification (`{python} {skillGroups.common}/skills/asd-ste/scripts/convert_spec.py --pdf <ASD-STE100_ISSUE9.pdf> --json <ste-dictionary.json>`, with `pypdf` and `cryptography` installed).
+  - `{skillGroups.common}\skills\asd-ste\references\ste-dictionary.json` — when it is missing, stop, and say that `convert_spec.py` builds it again from ASD-STE100_ISSUE9.pdf (`{python} {skillGroups.common}/skills/asd-ste/scripts/convert_spec.py --pdf <ASD-STE100_ISSUE9.pdf> --json <ste-dictionary.json>`, with `pypdf` and `cryptography` installed).
     Do not build it in this run.
   - `{skillGroups.common}\skills\asd-ste\references\ste-custom.md`
   - `{skillGroups.common}\references\us-spelling.json`
@@ -252,11 +252,11 @@ run step 7
     With none, ask the user to type the path and wait for the answer.
     With several, list them and ask which one — never pick the first.
 
-- Run the draft tool on the source file, from the workspace root: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py paths "<source file>"`.
+- Run draft.py on the source file, from the workspace root: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py paths "<source file>"`.
   It prints, as JSON, the source file's TW twin, its draft and the draft's TW twin, whether each file exists, and whether the source file is a TW twin (`twin`) or an STE file (`ste`).
   It exits `2` when the source file cannot be read.
 
-- Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with the step saver: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number, as run-data-rules.md tells, and write the run record of the run, with save_step.py: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   It prints, as JSON, the Run Number, the Working Dir it made and the run record.
   A source file that cannot be found has no run yet: the run starts once the user names the file.
 
@@ -272,8 +272,8 @@ run step 7
 
 - Display the resolved source file path, the draft path and the Run Number.
 
-- Save `step_0.yaml` with the step saver: `source_file`, `source_twin`, `draft`, `draft_exists` and `draft_twin`, each as the draft tool printed it.
-  The step saver updates the run record as well.
+- Save `step_0.yaml` with save_step.py: `source_file`, `source_twin`, `draft`, `draft_exists` and `draft_twin`, each as draft.py printed it.
+  save_step.py updates the run record as well.
   - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 0 --set source_file="skill-groups/common/references/DFD.md" --set source_twin="skill-groups/common/references/DFD-tw.md" --set draft="<draft>" --json draft_exists=true --set draft_twin="<draft's TW twin>"`
 
 
@@ -281,9 +281,9 @@ run step 7
 
 - Run the script `check_ste.py` with the `--src`, `--dict`, `--custom`, `--spelling`, `--report` and `--findings` arguments.
   - `--src`: the source file resolved in Step 0.
-  - `--dict`: the **STE dictionary**.
+  - `--dict`: **ste-dictionary.json**.
   - `--custom`: the **project-approved words**.
-  - `--spelling`: the **US spelling list**.
+  - `--spelling`: **us-spelling.json**.
   - `--report`: `step_1-inventory.txt` in the Working Dir.
   - `--findings`: `step_1-findings.json` in the Working Dir, this step's **findings file**.
   - Example: `{python} {skillGroups.common}/skills/asd-ste/scripts/check_ste.py --src "skill-groups/common/references/DFD.md" --dict "{skillGroups.common}/skills/asd-ste/references/ste-dictionary.json" --custom "{skillGroups.common}/skills/asd-ste/references/ste-custom.md" --spelling "{skillGroups.common}/references/us-spelling.json" --report "checkpoints/asd-ste/{yymmdd}.{N}/step_1-inventory.txt" --findings "checkpoints/asd-ste/{yymmdd}.{N}/step_1-findings.json"`
@@ -315,8 +315,8 @@ run step 7
 
 - Display a short summary of the inventory: the heading, fence, link and table counts, how many sentences are over the limit, how many unapproved words, words outside the dictionary and British spellings the prose uses, and each British spelling in a kept span.
 
-- Save `step_1.yaml` with the step saver: with `--summary`, the findings file's name and its verdict — not its findings, which stay in the findings file; and `report_file`, the name of the inventory file.
-  The step saver updates the run record as well.
+- Save `step_1.yaml` with save_step.py: with `--summary`, the findings file's name and its verdict — not its findings, which stay in the findings file; and `report_file`, the name of the inventory file.
+  save_step.py updates the run record as well.
   - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 1 --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_1-findings.json" --set report_file=step_1-inventory.txt`
 
 
@@ -327,14 +327,14 @@ run step 7
 - If the draft exists, say so, and ask the user whether to overwrite it with a full rewrite.
   A no ends the run with no draft written, and `step_2.yaml` saved, as the last bullet of this step says, with `--stopped`.
 
-- Read the **STE rules digest** whole, the source file whole, and the Step 1 inventory — under `run step 2`, `step_1.yaml`, with `step_1-inventory.txt` and `step_1-findings.json` beside it.
+- Read **ste-rules.md** whole, the source file whole, and the Step 1 inventory — under `run step 2`, `step_1.yaml`, with `step_1-inventory.txt` and `step_1-findings.json` beside it.
 
 - These rules apply to each instruction that follows:
   - **Copy every kept span byte for byte**, as the inventory lists them.
   - **Keep every statement.**
     No rule, condition, number, example or reason is dropped, merged away or added.
     A long sentence becomes several sentences or a vertical list, never a shorter claim.
-  - **Write by the STE rules digest and the project rules**: approved words — those of the STE dictionary and the project-approved words — in their approved part of speech, meaning and form; a technical word only where rule 1.5 or 1.12 allows one; at most 20 words in an instruction and 25 in a description; the active voice; one topic in each sentence and in each paragraph; at most six sentences in a paragraph; no semicolon and no contraction.
+  - **Write by ste-rules.md and the project rules**: approved words — those of ste-dictionary.json and the project-approved words — in their approved part of speech, meaning and form; a technical word only where rule 1.5 or 1.12 allows one; at most 20 words in an instruction and 25 in a description; the active voice; one topic in each sentence and in each paragraph; at most six sentences in a paragraph; no semicolon and no contraction.
   - **Settle every `[TODO]` the inventory printed**: replace each unapproved word with its replacement, or build the sentence again; replace each word outside the dictionary, or keep it as a technical word when it is one; write each British spelling in its American spelling, or keep a name that md-style.md lets keep it, as a technical word.
   - **Put one sentence on each line**, as [md-style.md](skill-groups/common/rules/md-style.md) requires.
   - **Keep one name for one thing.**
@@ -344,17 +344,18 @@ run step 7
 - Build the draft:
   1. **Frontmatter** — only where the source file has one: every key and every value unchanged, but the `description`, which is rewritten in STE in the same scalar style.
   2. **Title** — the source file's title line, unchanged, when its first line under the frontmatter is one.
-  3. **Header quote** — the source file's own header quote lines, unchanged, then `> [[ASD-STE100_ISSUE9.pdf]]` with nothing after it, and `> [[ste-custom]]` with nothing after it, also when the prose uses no project-approved word: the dates and the fingerprints are the Dependency Checker's to write.
+  3. **Header quote** — the source file's own header quote lines, unchanged, then `> [[ASD-STE100_ISSUE9.pdf]]` with nothing after it, and `> [[ste-custom]]` with nothing after it, also when the prose uses no project-approved word: the dates and the fingerprints are depends_on.py's to write.
   4. **Header note** — a blank line, then the three-line block quote the digest's House Rules give: the link to the source file by its file name, the statement that the source file is correct where the two do not agree, and `Technical words:` followed by every technical word the draft uses, in alphabetical order.
   5. **Body** — the source file's headings and fenced blocks where they stand, and between them the prose rewritten, with the digest's House Rules for tables, emphasis, quoted text and the source file's references to itself.
 
-- Write the draft to the path the draft tool gave in Step 0, as UTF-8 without a BOM, using the file-creation tool.
+- Write the draft to the path draft.py gave in Step 0, as UTF-8 without a BOM, using the file-creation tool.
 
 - Display the draft path, the number of technical words, and every statement kept in its source wording, with why.
 
-- Save `step_2.yaml` with the step saver: `overwrite`, whether a draft that existed was overwritten; `technical_words`, the list the header note gives; and `kept_wording`, each statement kept in its source wording, with its line in the draft, its text and why — the lists given with `--json`.
-  The step saver updates the run record as well.
-  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 2 --json overwrite=true --json technical_words='["caller", "query"]' --json kept_wording='[]'`
+- Save `step_2.yaml` with save_step.py: `overwrite`, whether a draft that existed was overwritten; `technical_words`, the list the header note gives; and `kept_wording`, each statement kept in its source wording, with its line in the draft, its text and why — the lists given with `--json`.
+  Write each value that has text in it to `step_2-<key>.json` in the Working Dir, and give its path with `@`: Windows PowerShell 5.1 removes the double quotation marks in an argument.
+  save_step.py updates the run record as well.
+  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 2 --json overwrite=true --json technical_words=@checkpoints/asd-ste/{yymmdd}.{N}/step_2-technical_words.json --json kept_wording='[]'`
 
 
 ## Step 3 - STE Check
@@ -362,9 +363,9 @@ run step 7
 - Run the script `check_ste.py` with the `--src`, `--ste`, `--dict`, `--custom`, `--spelling`, `--report` and `--findings` arguments.
   - `--src`: the source file resolved in Step 0.
   - `--ste`: the draft.
-  - `--dict`: the **STE dictionary**.
+  - `--dict`: **ste-dictionary.json**.
   - `--custom`: the **project-approved words**.
-  - `--spelling`: the **US spelling list**.
+  - `--spelling`: **us-spelling.json**.
   - `--report`: `step_3-check.txt` in the Working Dir.
   - `--findings`: `step_3-findings.json` in the Working Dir, this step's **findings file**.
   - Example: `{python} {skillGroups.common}/skills/asd-ste/scripts/check_ste.py --src "skill-groups/common/references/DFD.md" --ste "<draft>" --dict "{skillGroups.common}/skills/asd-ste/references/ste-dictionary.json" --custom "{skillGroups.common}/skills/asd-ste/references/ste-custom.md" --spelling "{skillGroups.common}/references/us-spelling.json" --report "checkpoints/asd-ste/{yymmdd}.{N}/step_3-check.txt" --findings "checkpoints/asd-ste/{yymmdd}.{N}/step_3-findings.json"`
@@ -379,15 +380,15 @@ run step 7
      Neither file holds a placeholder in a retired form.
   6. The tables have the same column counts.
   7. The header quote keeps the source file's own lines and declares `[[ASD-STE100_ISSUE9.pdf]]`.
-     A recorded fingerprint other than the one the STE dictionary was built from is a `[WARN]`.
+     A recorded fingerprint other than the one ste-dictionary.json was built from is a `[WARN]`.
      It declares `[[ste-custom]]` as well, also when the prose uses no project-approved word, because the draft follows the **project rules**.
   8. The header note links to the source file.
      A header note without a `Technical words:` line is a `[WARN]`.
   9. Every sentence is within its limit, each line holds one sentence, each paragraph holds at most six, and the prose has no semicolon and no contraction.
-  10. No kept span holds a British spelling of the US spelling list that the header note does not list as a technical word.
+  10. No kept span holds a British spelling of us-spelling.json that the header note does not list as a technical word.
       The draft copies a kept span from the source file, so the source file has to change first.
 
-- It also prints a `[WARN]` line for each unapproved word, with its replacements; for each word the STE dictionary does not list; for each British spelling in the prose, with its American spelling; for each sentence that looks passive; for each double negative, which a **project rule** forbids; for each Latin abbreviation (GR-6), with the English words to write; for each *make sure* with no *that* after it (GR-1); and for each technical word listed but never used.
+- It also prints a `[WARN]` line for each unapproved word, with its replacements; for each word ste-dictionary.json does not list; for each British spelling in the prose, with its American spelling; for each sentence that looks passive; for each double negative, which a **project rule** forbids; for each Latin abbreviation (GR-6), with the English words to write; for each *make sure* with no *that* after it (GR-1); and for each technical word listed but never used.
   It prints a `[WARN]` line for the technical words that the dictionary does not approve as a noun or an adjective, with their replacements.
   An `[INFO]` line names the technical words that the dictionary does not approve only as a verb: the draft uses them only as nouns (STE rule 1.7).
   A word the header note lists as a technical word is not reported, and neither are its plural and its verb forms; a technical word used only in a heading counts as used.
@@ -409,7 +410,7 @@ run step 7
 - If a `[FAIL]` is the source file's own defect — an unclosed fence, a table row with the wrong column count, a placeholder in a retired form, a British spelling in a kept span — say so plainly, leave the source file alone, and report it as something for the user to fix.
   The check cannot pass, so save `step_3.yaml`, as the last bullet of this step says, with `--stopped` and the defect.
 
-- Once the script exits `0`, record the STE specification in the header quote:
+- Once the script exits `0`, record ASD-STE100_ISSUE9.pdf in the header quote:
   - Run `{python} {skillGroups.common}/scripts/depends_on.py record "<draft>" --target "[[ASD-STE100_ISSUE9.pdf]]"`, with `--config config.yaml` when the workspace has one.
   - Run the same command again with `--target "[[ste-custom]]"`.
   - `--target` leaves the source file's own dependency lines as the source file recorded them: the draft vouches only for the specification, and the project-approved words and rules, it was just checked against.
@@ -417,10 +418,11 @@ run step 7
 
 - Display the check result: each check's pass or fail, and every warning left, with why it stays.
 
-- Save `step_3.yaml` with the step saver: with `--summary`, the name and the verdict of the findings file of the last check; `report_file`, the name of the check report; `check_runs`, how many times the check ran; `warnings_left`, each warning left with why it stays; and `fingerprint`, the date and the fingerprint the Dependency Checker recorded, or `fingerprint_not_recorded` with why; and `custom_fingerprint`, the same for ste-custom.md.
-  The step saver updates the run record as well.
+- Save `step_3.yaml` with save_step.py: with `--summary`, the name and the verdict of the findings file of the last check; `report_file`, the name of the check report; `check_runs`, how many times the check ran; `warnings_left`, each warning left with why it stays; and `fingerprint`, the date and the fingerprint depends_on.py recorded, or `fingerprint_not_recorded` with why; and `custom_fingerprint`, the same for ste-custom.md.
+  Write each value that has text in it to `step_3-<key>.json` in the Working Dir, such as `{"date": "2026-10-11", "fingerprint": "d1f4ea9e7cd6"}` for `fingerprint`, and give its path with `@`.
+  save_step.py updates the run record as well.
   `draft.py recheck` saves this step the same way, in the newest run of the draft's source file.
-  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 3 --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_3-findings.json" --set report_file=step_3-check.txt --json check_runs=2 --json warnings_left='[]' --json fingerprint='{"date": "2026-10-11", "fingerprint": "d1f4ea9e7cd6"}' --json custom_fingerprint='{"date": "2026-10-11", "fingerprint": "<fingerprint>"}'`
+  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 3 --summary "checkpoints/asd-ste/{yymmdd}.{N}/step_3-findings.json" --set report_file=step_3-check.txt --json check_runs=2 --json warnings_left='[]' --json fingerprint=@checkpoints/asd-ste/{yymmdd}.{N}/step_3-fingerprint.json --json custom_fingerprint=@checkpoints/asd-ste/{yymmdd}.{N}/step_3-custom_fingerprint.json`
 
 
 ## Step 4 - Offer to Commit
@@ -443,25 +445,26 @@ run step 7
 
 - Display the commit's hash and subject, or that nothing was committed.
 
-- Save `step_4.yaml` with the step saver: `skipped` with why, when the step was skipped; otherwise `answer`, yes or no, and `commit`, the commit's hash and subject, when there is one.
-  The step saver updates the run record as well.
-  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 4 --set answer=yes --json commit='{"hash": "5c98468", "subject": "<subject>"}'`
+- Save `step_4.yaml` with save_step.py: `skipped` with why, when the step was skipped; otherwise `answer`, yes or no, and `commit`, the commit's hash and subject, when there is one.
+  Write `commit` to `step_4-commit.json` in the Working Dir, such as `{"hash": "5c98468", "subject": "<subject>"}`, and give its path with `@`.
+  save_step.py updates the run record as well.
+  - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 4 --set answer=yes --json commit=@checkpoints/asd-ste/{yymmdd}.{N}/step_4-commit.json`
 
 
 ## Step 5 - Offer the TW Twin
 
 - Skip the step, saying why, when the draft fails the STE check — the `verdict` in `step_3.yaml`.
 
-- Ask the user whether the `chinese` skill should write the draft's TW twin, at the path the draft tool gave in Step 0.
+- Ask the user whether the `chinese` skill should write the draft's TW twin, at the path draft.py gave in Step 0.
 
 - On a yes, run the `chinese` skill against the draft, handing it the draft's path — e.g. `/chinese <draft>`.
-  It translates the draft, keeps its header quote and every kept-English span, ends with its own parity check, and offers its own commit of the twin.
+  It translates the draft, keeps its header quote and every kept-English span, ends with its own check_parity.py, and offers its own commit of the twin.
   - Do not translate the file here, and do not edit the draft while the `chinese` skill runs — it treats its source as read-only.
 
 - On a no, say that no twin was written.
 
-- Save `step_5.yaml` with the step saver: `skipped` with why, when the step was skipped; otherwise `answer`, yes or no, and `twin_file`, the TW twin's path, when one was written.
-  The step saver updates the run record as well.
+- Save `step_5.yaml` with save_step.py: `skipped` with why, when the step was skipped; otherwise `answer`, yes or no, and `twin_file`, the TW twin's path, when one was written.
+  save_step.py updates the run record as well.
   - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 5 --set answer=no`
 
 
@@ -488,41 +491,41 @@ run step 7
   - An HTML fragment of two parts, each an `<h3>` heading followed by an `<ol>` list: what to look at in the draft, then what to look at in its TW twin.
   - Each item names one place to compare and why a reviewer should look at it.
     Such a place is a sentence whose claim may have moved in the rewrite, set beside the source sentence; one thing with two names, or two things with one name; a term that the draft's TW twin renders other than the source file's TW twin does; a list or a paragraph whose shape changed; or the header quote and the header note.
-  - Write each item as a short title only, with a list under it of one sentence in each sub-item: the review builder gives each sub-item a status box, and the title none.
+  - Write each item as a short title only, with a list under it of one sentence in each sub-item: make_review.py gives each sub-item a status box, and the title none.
     Where one sentence sets more than one pair of source and draft lines side by side, give each pair a sub-item of its own; a sentence that says why a reviewer should look is a sub-item too, and an item of one sentence still has its title and one sub-item.
     Follow each English quotation of the source file or the draft, also a quotation of one word, with its 繁體中文 in parentheses: the wording that the source file's TW twin, or the draft's TW twin, gives it.
-  - Give every line as a **line reference**, never as a bare number, so that the review builder can link it; `{{` and `}}` mean nothing else in the review notes.
-  - Do not list again what the review builder lists by itself — the STE check's result, the warnings left, the technical words and the statements kept in source wording — but name one of them where it raises a question for the reviewer.
+  - Give every line as a **line reference**, never as a bare number, so that make_review.py can link it; `{{` and `}}` mean nothing else in the review notes.
+  - Do not list again what make_review.py lists by itself — the STE check's result, the warnings left, the technical words and the statements kept in source wording — but name one of them where it raises a question for the reviewer.
 
-- Run the review builder with the `--src`, `--ste`, `--src-tw`, `--ste-tw`, `--checkpoint`, `--notes`, `--out` and `--status` arguments.
+- Run make_review.py with the `--src`, `--ste`, `--src-tw`, `--ste-tw`, `--checkpoint`, `--notes`, `--out` and `--status` arguments.
   - `--src` and `--ste`: the source file and the draft.
   - `--src-tw` and `--ste-tw`: their TW twins.
-  - `--checkpoint`: the Working Dir of this run, whose `step_2.yaml` and `step_3.yaml` the review builder reads.
+  - `--checkpoint`: the Working Dir of this run, whose `step_2.yaml` and `step_3.yaml` make_review.py reads.
   - `--notes`: `step_6-notes.html` in the Working Dir, the review notes.
   - `--out`: `step_6-review.html` in the Working Dir, the **review page**.
   - `--status`: the review statuses the review page starts with, found above.
   - Example: `{python} {skillGroups.common}/skills/asd-ste/scripts/make_review.py --src "skill-groups/common/references/DFD.md" --ste "<draft>" --src-tw "skill-groups/common/references/DFD-tw.md" --ste-tw "<draft's TW twin>" --checkpoint "checkpoints/asd-ste/{yymmdd}.{N}" --notes "checkpoints/asd-ste/{yymmdd}.{N}/step_6-notes.html" --out "checkpoints/asd-ste/{yymmdd}.{N}/step_6-review.html" --status "checkpoints/asd-ste/{yymmdd}.{N}/step_6-status.json"`
 
-- The review builder prints to **stdout** the review page path, the section and line counts, how many line references the review notes hold, and how many items each review status has, and exits `0` once it has written the page.
+- make_review.py prints to **stdout** the review page path, the section and line counts, how many line references the review notes hold, and how many items each review status has, and exits `0` once it has written the page.
   It exits `1`, and writes no page, when a line reference names no line of its file, with a `[FAIL]` line for each one: correct the review notes, never the four files, and run the command again until it exits `0`.
   It exits `2` when a file cannot be read, or when the Working Dir has no `step_3.yaml`.
 
-- Make sure that the **review server** runs.
+- Make sure that **review_server.js** runs.
   It serves `checkpoints/asd-ste` under the root of the workspace it is started in: the nearest directory, from the current directory up, whose `config.yaml` has `skillGroups`.
   It never finds the root from its own location, because a workspace can read this skill in place from a different workspace.
-  One review server serves one workspace: a review server that a different workspace started can hold port 8790, and the probe prints the review root it serves.
+  **review_server.js** serves one workspace: when a different workspace started it, it can hold port 8790, and the probe prints the review root it serves.
   It needs Node.js: when `node --version` fails, say so, and give the review page's path in place of its link.
   - Ask whether one answers: `node {skillGroups.common}/skills/asd-ste/scripts/review_server.js --probe`.
-  - Exit `0`: a review server answers, and serves the review page already.
+  - Exit `0`: review_server.js answers, and serves the review page already.
   - Exit `1`: nothing answers, so start one in the background, where it keeps serving after the run ends, then ask again.
     On macOS and Linux, run `nohup node {skillGroups.common}/skills/asd-ste/scripts/review_server.js > /dev/null 2>&1 &`; in PowerShell, run `Start-Process node -ArgumentList '{skillGroups.common}/skills/asd-ste/scripts/review_server.js' -WindowStyle Hidden`.
   - Exit `2`: another program holds port 8790; say so, and give the review page's path in place of its link.
 
-- Display the review page's link, `http://127.0.0.1:8790/{yymmdd}.{N}/`, as a clickable Markdown link — or its path, when no review server runs — and the number of items in the review notes.
+- Display the review page's link, `http://127.0.0.1:8790/{yymmdd}.{N}/`, as a clickable Markdown link — or its path, when no review_server.js runs — and the number of items in the review notes.
   When the agent has a browser panel, open the link there as well.
 
-- Save `step_6.yaml` with the step saver: `notes_file` and `review_file`, the names of the two files; `notes`, the number of items in the review notes; `line_references`, the number the review builder printed; `status_from`, the path of the review statuses the page started with, when it is another run's; and `review_url`, the review page's link, or `review_server` with why no review server runs.
-  The step saver updates the run record as well.
+- Save `step_6.yaml` with save_step.py: `notes_file` and `review_file`, the names of the two files; `notes`, the number of items in the review notes; `line_references`, the number make_review.py printed; `status_from`, the path of the review statuses the page started with, when it is another run's; and `review_url`, the review page's link, or `review_server` with why no review_server.js runs.
+  save_step.py updates the run record as well.
   - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 6 --set notes_file=step_6-notes.html --set review_file=step_6-review.html --json notes=12 --json line_references=42 --set review_url=http://127.0.0.1:8790/{yymmdd}.{N}/`
 
 - Close with the draft path, the TW twin paths that exist, the review page's link — or its path — when the step built one, and the run record path, as clickable Markdown links.
@@ -539,7 +542,7 @@ run step 7
   - A change the user asks for is made to the draft, or to its TW twin through the `chinese` skill; Steps 3 and 6 then run again, and this step asks again.
   - Any other answer leaves every file as it is.
 
-- On a pass, run the draft tool from the workspace root: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py replace "<source file>"`.
+- On a pass, run draft.py from the workspace root: `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py replace "<source file>"`.
   It writes the draft over the source file, and the draft's TW twin over the source file's TW twin, with the header note cut to two lines as the digest's House Rule 5 gives, and the TW twin's pairing line pointed back at the source file; the header quote stays as it is.
   It then deletes the draft and its TW twin, and prints what it did.
   It exits `1`, and writes nothing, when the draft's TW twin is missing while the source file has one, when a header note is not in the form House Rule 5 gives, or when the draft's TW twin has a frontmatter but no pairing line that links to the draft: say which, and stop.
@@ -554,14 +557,14 @@ run step 7
 
 - Check the result, and run each check again after a correction until it passes:
   - `check_ste.py` with `--ste` set to the source file, and `--dict`, `--custom` and `--spelling` as in Step 3: no `[FAIL]`.
-  - the **parity check** on the source file and its TW twin: no failure.
+  - **check_parity.py** on the source file and its TW twin: no failure.
   - `depends_on.py check` on each dependent recorded again: the source file is `UNCHANGED`.
 
 - Display the source file and its TW twin as replaced, the files deleted, each dependent with whether it was recorded again or why not, and each check's result.
   Say that nothing was committed: the user commits the changes in each workspace.
 
-- Save `step_7.yaml` with the step saver, and `--last`, because this is the last step: `skipped` with why, when the step was skipped; otherwise `answer`, what the user answered; and, after a replacement, `replaced`, the lines the draft tool printed; `dependents`, each one with its link and whether it was recorded again; and `checks`, each check with its result.
-  The step saver updates the run record, and writes `result: completed`.
+- Save `step_7.yaml` with save_step.py, and `--last`, because this is the last step: `skipped` with why, when the step was skipped; otherwise `answer`, what the user answered; and, after a replacement, `replaced`, the lines draft.py printed; `dependents`, each one with its link and whether it was recorded again; and `checks`, each check with its result.
+  save_step.py updates the run record, and writes `result: completed`.
   - Example: `{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 7 --last --set answer=pass --json replaced='[]' --json dependents='[]' --json checks='[]'`
 
 - Close with the source file path, its TW twin's path, and the run record path, as clickable Markdown links.

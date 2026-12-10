@@ -1,0 +1,27 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: TaskBoard1621 - Python scripts"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2("<div style='font-weight: bold'>Task summary</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The Markdown file of the<br />workspace that lists all the<br />tasks in a table.</div>")
+    style 2 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 4 ["TaskBoard1621"]
+      style 4 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 10 ["Python scripts"]
+        style 10 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        11("<div style='font-weight: bold'>Tasks</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Answers one tasks request<br />from stdin with the rows of<br />the task summary file and the<br />counts of each status as JSON<br />on stdout.</div>")
+        style 11 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      7("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>Serves the page and relays<br />each request for the tasks to<br />the Python kernel.</div>")
+      style 7 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    7-. "<div>Starts the kernel for each<br />tasks request</div><div style='font-size: 70%'>[Child process, JSON on stdin]</div>" .->11
+    11-. "<div>Reads the table of all the<br />tasks</div><div style='font-size: 70%'>[File read]</div>" .->2
+
+  end

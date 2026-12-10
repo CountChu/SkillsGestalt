@@ -4,10 +4,10 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-11-28`  `887ed407e5cf`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [check-wiki-doc/SKILL.md](../check-wiki-doc/SKILL.md)  `2026-12-04`  `e34f8e1da5ed`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 > [diff_md.py](../chinese/scripts/diff_md.py)  `2026-11-26`  `2d1c7e386b6f`
 
@@ -54,7 +54,7 @@ flowchart TB
     TARGET[("Target files")]
     LINKED[/"Documents depended on"/]
     TWIN[("TW twins")]
-    FACTS>"JSON of the Dependency Scanner"]
+    FACTS>"JSON of scan_md_deps.py"]
     REPORT>"Report"]
     NAMED>"Suggestions named"]
 
@@ -86,7 +86,7 @@ How to read the diagram:
 
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The external inputs are `config.yaml` and the documents that the target files depend on.
-  The one-run data is the prompt, the target paths that Step 0 parses from it, the JSON of the Dependency Scanner, the report, and the suggestions that the user names.
+  The one-run data is the prompt, the target paths that Step 0 parses from it, the JSON of scan_md_deps.py, the report, and the suggestions that the user names.
   The records are the target files, which only Step 3 writes, and the TW twins, which Step 3 has the chinese skill write.
   Each step also updates the run record, and the diagram does not show this record.
   A rounded box is a step.
@@ -112,7 +112,7 @@ How to read the diagram:
 ## Files Each Step Uses
 
 **Step 1 runs a script, and Step 3 runs one for each suggestion that records; Step 0 and Step 2 do not**, because finding what changed, and where a header quote breaks its format, is a comparison that a program makes exhaustively, while deciding whether a target file still holds after a document it relies on changed, and what to write instead, is a reading.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -166,7 +166,7 @@ check-md-deps/SKILL.md
  ├─▶ common/scripts/depends_on.py: the format of a header quote, the fingerprint, and record,
  │     which Step 3 runs
  ├─▶ common/skills/chinese/scripts/diff_md.py: the twin verdict and the change set, which the
- │     Dependency Scanner runs; and the chinese skill, which Step 3 runs for a twin suggestion
+ │     scan_md_deps.py runs; and the chinese skill, which Step 3 runs for a twin suggestion
  ├─▶ common/skills/check-wiki-doc/SKILL.md: Step 4 - Report the Results, the report format of Step 2
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the Run Number and the run record of a run

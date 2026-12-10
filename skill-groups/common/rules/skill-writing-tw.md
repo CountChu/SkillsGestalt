@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：action、criterion、Dataflow、LLM、natural language。
+> 技術用字：action、criterion、Dataflow、LLM、natural language、quotation。
 
 這些規則說明怎麼寫 skill 的 `SKILL.md` 與 `README.md`。
 你在寫 skill 時使用這些規則，而不是在執行 skill 時。
@@ -43,6 +43,10 @@
 - **Python script 以 LF 寫每個文字檔：它給 `write_text()` 與 `open()` 加上 `newline='\n'`。**
   沒有它，script 在 Windows 上寫出 CRLF，在 Mac 上寫出 LF。
   skill 的 script 沒有給它時，[lint_skill.md](../skills/check-skill/scripts/lint_skill.md) 的規則 16 給出 WARN。
+- **script 或 step 寫出另一個 skill 或文件的 step 時，把那個 step 放在引號之間，例如 `"Step 0"`。**
+  `check-skill` 的 criterion 1.19 拿 script 裡其他的每個 `Step N`，和它的 `SKILL.md` 的 step 比對。
+  [lint_skill.md](../skills/check-skill/scripts/lint_skill.md) 的 rule 9 把 step 裡其他每個後方的 `Step N` 當成 forward reference 報出來。
+  所以，另一份文件的 step 沒有引號時，`check-skill` 會把它當成問題報出來。
 - **每個 step 都有一條 Purpose**：一句話，說明為什麼要有這個 step。
   也就是說，它說明把這個 step 與相鄰的 step 合在一起時，skill 會怎樣變差。
   Purpose 不是這個 step 做了什麼的摘要，因為 step 的指示就給出了這項資訊。

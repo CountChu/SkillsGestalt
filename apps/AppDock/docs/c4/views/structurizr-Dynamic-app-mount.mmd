@@ -18,7 +18,7 @@ graph LR
     3("<div style='font-weight: bold'>Mounted app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>An app whose app.js AppDock<br />requires, and to which a dock<br />hands each request under the<br />path of its href.</div>")
     style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
 
-    1-. "<div>1. Chooses the button of a<br />mounted app</div><div style='font-size: 70%'></div>" .->6
+    1-. "<div>1. Chooses the button of a<br />mounted app on a dock page or<br />in the mode All apps</div><div style='font-size: 70%'></div>" .->6
     6-. "<div>2. GET the path of the href<br />on the dock port</div><div style='font-size: 70%'>[HTTP]</div>" .->7
     7-. "<div>3. Hands the request, without<br />the prefix, to the mounted<br />app</div><div style='font-size: 70%'>[Node.js require]</div>" .->3
 

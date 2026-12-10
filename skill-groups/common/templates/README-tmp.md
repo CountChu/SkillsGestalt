@@ -83,7 +83,7 @@ How to read the diagram:
 - A parallelogram is an external input, a flag is one-run data, and a cylinder is a record.
   The records are the step file of each step and the section of each step in the MD report.
   Each data file in the Working Dir is also a record.
-  Each step also adds its time and its AI model to the run record, and the diagram does not show this record.
+  The skill also writes the run record, and the diagram does not show this record.
   A rounded box is a step.
 - A hexagon is a role external to the skill: the user, who supplies the prompt and reads the MD report.
 - A solid arrow moves data, in the direction in which the data moves.

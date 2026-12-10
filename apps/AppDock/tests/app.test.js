@@ -290,3 +290,85 @@ test('GET /api/forges checks the Origin', async () => {
     await dock.stop();
   }
 });
+
+test('the overview page has two modes, and the mode apps shows each app of each dock', async () => {
+  const s = await setup();
+  const dock = await startDock(s.registry);
+  try {
+    const none = await request(dock.port, 'GET', '/?mode=apps');
+    assert.ok(none.text.includes('No Forge is registered'));
+
+    await request(dock.port, 'POST', '/api/forges/ForgeA', { body: s.forgeA });
+    await request(dock.port, 'POST', '/api/forges/ForgeB', { body: s.forgeB });
+
+    const docks = await request(dock.port, 'GET', '/');
+    assert.ok(docks.text.includes('<table>'), 'the mode docks is the default');
+    assert.ok(docks.text.includes('<strong>Docks</strong>'));
+    assert.ok(docks.text.includes('href="./?mode=apps"'));
+    assert.ok(!docks.text.includes('Hello C'), 'the mode docks shows no app');
+    const other = await request(dock.port, 'GET', '/?mode=other');
+    assert.ok(other.text.includes('<table>'), 'an unknown mode is the mode docks');
+    const old = await request(dock.port, 'GET', '/?view=apps');
+    assert.ok(old.text.includes('<table>') && old.text.includes('<strong>Docks</strong>'),
+      'the old parameter view is not read: /?view=apps is the mode docks');
+
+    const apps = await request(dock.port, 'GET', '/?mode=apps');
+    assert.equal(apps.status, 200);
+    assert.ok(!apps.text.includes('<table>'));
+    assert.ok(apps.text.includes('<strong>All apps</strong>'));
+    assert.ok(apps.text.includes('href="./"'));
+    assert.ok(apps.text.includes('<h2>Home</h2>') && apps.text.includes('<h2>Lab</h2>'));
+    assert.ok(apps.text.includes(`href="http://127.0.0.1:${s.ports.home}/hello-a/"`), 'a mount links to the port of its dock');
+    assert.ok(apps.text.includes(`href="http://127.0.0.1:${s.ports.lab}/hello-c/?x=1"`));
+    assert.ok(apps.text.includes('href="https://example.org/"'), 'a link keeps its href');
+    for (const text of ['Hello A', 'Hello B', 'Hello C', 'Site', 'first', 'ForgeA', 'ForgeB']) {
+      assert.ok(apps.text.includes(text), text);
+    }
+  } finally {
+    await dock.stop();
+  }
+});
+
+test('an app button opens its app in a tab named for the app, the same on the dock page and in the mode apps', async () => {
+  const s = await setup();
+  const dock = await startDock(s.registry);
+  try {
+    await request(dock.port, 'POST', '/api/forges/ForgeA', { body: s.forgeA });
+    await request(dock.port, 'POST', '/api/forges/ForgeB', { body: s.forgeB });
+    const page = (await request(s.ports.home, 'GET', '/')).text;
+    const apps = (await request(dock.port, 'GET', '/?mode=apps')).text;
+    const mount = `target="app ${s.ports.home}/hello-a/"`;
+    assert.ok(page.includes(`href="/hello-a/" ${mount}`), 'a mount on the dock page');
+    assert.ok(apps.includes(`href="http://127.0.0.1:${s.ports.home}/hello-a/" ${mount}`),
+      'the same mount in the mode apps has the same target');
+    const link = 'href="https://example.org/" target="app https://example.org/"';
+    assert.ok(page.includes(link) && apps.includes(link), 'a link is named by its href');
+    assert.ok(apps.includes(`target="app ${s.ports.lab}/hello-c/?x=1"`), 'each app has a name of its own');
+    assert.ok(!page.includes('target="_blank"') && !apps.includes('target="_blank"'));
+    const docks = (await request(dock.port, 'GET', '/')).text;
+    assert.ok(!docks.includes('target='), 'the mode docks: the port links and the mode switch keep the tab');
+    for (const a of apps.match(/<a class="plain"[^>]*>/g)) {
+      assert.ok(!a.includes('target='), `a port link or the mode switch keeps the tab: ${a}`);
+    }
+  } finally {
+    await dock.stop();
+  }
+});
+
+test('in the mode apps, the buttons of a dock that is not open do not link', async () => {
+  const s = await setup();
+  const busy = http.createServer((q, r) => r.end('busy'));
+  await new Promise((r) => busy.listen(s.ports.lab, '127.0.0.1', r));
+  const dock = await startDock(s.registry);
+  try {
+    await request(dock.port, 'POST', '/api/forges/ForgeB', { body: s.forgeB });
+    const apps = (await request(dock.port, 'GET', '/?mode=apps')).text;
+    assert.ok(apps.includes('in use'));
+    assert.ok(apps.includes('<a class="off" aria-disabled="true">'), 'a button that does not link has no target');
+    assert.ok(!apps.includes(`href="http://127.0.0.1:${s.ports.lab}/hello-c/`), 'no link into a dock that is not open');
+    assert.ok(apps.includes(`href="http://127.0.0.1:${s.ports.home}/hello-b/"`));
+  } finally {
+    await dock.stop();
+    busy.close();
+  }
+});

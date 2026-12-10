@@ -18,7 +18,7 @@
 | Task | Reason |
 | --- | --- |
 | [[Task 175]] - 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | 它 Step 8 的 check-skill run 261201.3 找到表 1；跟它的修正有關的 finding 由它的 Step 9 修，不在表 1。 |
-| [[Task 207]] - 修正 check-skill run 261202.3 找到的 2 個 checker 缺陷 | 本 task Step 3 的 check-skill run 261202.3 找到的 checker 缺陷在那裡。 |
+| [[Task 207]] - 修正 check-skill run 261202.3 與 Task 206 找到的 6 個 checker 缺陷 | 本 task Step 3 的 check-skill run 261202.3 找到的 checker 缺陷在那裡。 |
 | [[Task 199]] - 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | 共用 script 的問題在那裡；它已結案，拿掉 `clean_checkpoints.py` 的死碼，test 加了一個 case。 |
 
 ## 1. 背景

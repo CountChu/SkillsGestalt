@@ -8,6 +8,12 @@ touch keeps the date of the run that last applied it. Dates are yyyy-mm-dd: --ru
 --mark-modified only flags the skill as edited since its cells were written; a later run that
 re-applies every one of that skill's checks in full clears the flag, and a partial one does not.
 
+A check narrowed to some criteria never hides a result of the full check: when the cell holds one,
+the cell keeps it, and the narrowed result follows it as a note, e.g. "4.8: <verdict> 0 · 0 2026-12-04";
+a later full check drops the note. A narrowed result goes into a cell that holds no full result, as
+"(4.8 only)". The row's Checked date is the date of its newest full check, and a run of only narrowed
+checks adds no row for a skill that has none.
+
 --result takes one check per flag:
   <check>:<issues>:<recommendations>              e.g. 1:3:1
   <check>:<issues>:<recommendations>:<criteria>   a check narrowed to some criteria, e.g. 1:0:1:1.3+1.5
@@ -61,6 +67,8 @@ LEGEND = "\n".join((
     f"check holding that check's newest result as `<verdict> <issues> {DOT} <recommendations>`.",
     "A cell older than its row's **Checked** date carries its own date, and a check narrowed to some "
     "criteria names them.",
+    "When the cell holds a result of the full check, a narrowed check does not replace it: its result "
+    "follows after a semicolon, with its criteria and its date.",
     f"{CLEAN} no finding {DOT} {RECS} recommendations only {DOT} {ISSUES} issues {DOT} "
     f"{NA} not applicable {DOT} {NEVER} never applied.",
     f"**Needs check** {MARK} means the skill was edited after its cells were written, so they describe "
@@ -75,6 +83,10 @@ STAMP = re.compile(r"^\d{6}-\d{2}$")
 CRITERIA = re.compile(r"^\d+\.\d+(?:\+\d+\.\d+)*$")
 COUNTS_CELL = re.compile(
     rf"^(?P<v>{CLEAN}|{RECS}|{ISSUES}) (?P<i>\d+) {DOT} (?P<r>\d+)(?: \((?P<ann>[^)]*)\))?$"
+)
+EXTRA_NOTE = re.compile(
+    rf"^(?P<c>\d+\.\d+(?:\+\d+\.\d+)*): (?:{CLEAN}|{RECS}|{ISSUES}) (?P<i>\d+) {DOT} (?P<r>\d+) "
+    r"(?P<d>\d{4}-\d{2}-\d{2})$"
 )
 NA_CELL = re.compile(rf"^{NA} n/a(?: \((?P<ann>[^)]*)\))?$")
 LINK = re.compile(r"^\[(?P<name>[^\]]+)\]\((?P<url>[^)]*)\)$")
@@ -98,8 +110,13 @@ def verdict(issues, recs):
 class Cell:
     """One check's newest result for one skill; `date` is the date of the run that applied it."""
 
-    def __init__(self, kind, issues=0, recs=0, criteria=None, date=None):
+    def __init__(self, kind, issues=0, recs=0, criteria=None, date=None, extra=None):
         self.kind, self.issues, self.recs, self.criteria, self.date = kind, issues, recs, criteria, date
+        self.extra = extra  # a narrowed result that a full result keeps beside it, as a Cell
+
+    def full(self):
+        """A result of the whole check: n/a, or counts not narrowed to some criteria."""
+        return self.kind == "na" or (self.kind == "counts" and not self.criteria)
 
     def render(self, row_date):
         if self.kind == "never":
@@ -108,7 +125,11 @@ class Cell:
         # A cell as new as its row needs no date; an older one must never pass for current.
         if self.date and self.date != row_date:
             notes.append(self.date)
-        tail = f" ({', '.join(notes)})" if notes else ""
+        parts = [", ".join(notes)] if notes else []
+        if self.extra:
+            x = self.extra
+            parts.append(f"{x.criteria}: {verdict(x.issues, x.recs)} {x.issues} {DOT} {x.recs} {x.date}")
+        tail = f" ({'; '.join(parts)})" if parts else ""
         if self.kind == "na":
             return f"{NA} n/a{tail}"
         return f"{verdict(self.issues, self.recs)} {self.issues} {DOT} {self.recs}{tail}"
@@ -156,8 +177,15 @@ def parse_cell(text, row_date):
     na = None if m else NA_CELL.match(text)
     if not (m or na):
         raise ValueError(f"unreadable cell {text!r}")
-    criteria, date = None, row_date
-    for note in filter(None, (s.strip() for s in ((m or na).group("ann") or "").split(","))):
+    criteria, date, extra = None, row_date, None
+    notes = []
+    for part in filter(None, (p.strip() for p in ((m or na).group("ann") or "").split(";"))):
+        x = EXTRA_NOTE.match(part)
+        if x:
+            extra = Cell("counts", int(x.group("i")), int(x.group("r")), x.group("c"), x.group("d"))
+        else:
+            notes += [n.strip() for n in part.split(",")]
+    for note in filter(None, notes):
         if note.endswith(" only") and CRITERIA.match(note[: -len(" only")]):
             criteria = note[: -len(" only")]
             continue
@@ -166,8 +194,8 @@ def parse_cell(text, row_date):
         except ValueError:
             raise ValueError(f"unreadable note {note!r} in cell {text!r}") from None
     if na:
-        return Cell("na", date=date)
-    return Cell("counts", int(m.group("i")), int(m.group("r")), criteria, date)
+        return Cell("na", date=date, extra=extra)
+    return Cell("counts", int(m.group("i")), int(m.group("r")), criteria, date, extra)
 
 
 def parse_row(path, rec, heading):
@@ -332,6 +360,10 @@ def main():
             ap.error("--run must be a {yymmdd-hh} stamp, e.g. 260927-17")
         results = parse_results(args.result, ap)
         url = skill_url(args.path, path, args.workspace) if args.path else None
+        if row is None and not any(c.full() for c in results.values()):
+            print(f"{args.skill}: no row added - this run narrowed every check to some criteria, "
+                  "and a row starts with a full check")
+            return 0
         if row is None:
             row = Row(args.skill, None, None, None, {n: Cell("never") for n in CHECKS}, False)
             rows[args.skill] = row
@@ -346,10 +378,16 @@ def main():
             row.needs = False
         for n, cell in results.items():
             cell.date = run_date
-            row.cells[n] = cell
+            if not cell.full() and row.cells[n].kind == "counts" and row.cells[n].full():
+                # A narrowed check must not hide the full one: the full result stays, with this one as its note.
+                row.cells[n].extra = cell
+            else:
+                row.cells[n] = cell
         row.group = args.group
         row.url = url or row.url
-        row.checked = max(c.date for c in row.cells.values() if c.kind != "never")
+        dates = [c.date for c in row.cells.values() if c.full()] or [
+            c.date for c in row.cells.values() if c.kind != "never"]
+        row.checked = max(dates)
 
     after = row.view()
     existed = path.exists()

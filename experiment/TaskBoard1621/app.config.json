@@ -1,0 +1,8 @@
+{
+  "title": "TaskBoard1621",
+  "host": "127.0.0.1",
+  "port": 8621,
+  "python": null,
+  "summaryFile": "../../dashboard/task-summary.md",
+  "kernelTimeoutMs": 5000
+}

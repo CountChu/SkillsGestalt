@@ -4,8 +4,8 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 > [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
 
@@ -25,8 +25,8 @@ chinese skill 把一份英文 Markdown 檔翻譯成繁體中文，寫成放在�
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | 找出原檔與它的 twin | config.yaml、prompt | run record |
-| Step 1 - Inventory the Kept-English Spans and the Changes | 列出保留英文的片段，以及改變的文字 | 原檔、twin、keep-English 清單 | 清冊、變更集 |
-| Step 2 - Translate into the TW Twin | 翻譯變更集，或整份檔 | 原檔、清冊、變更集、keep-English 清單 | TW twin |
+| Step 1 - Inventory the Kept-English Spans and the Changes | 列出保留英文的片段，以及改變的文字 | 原檔、twin、tw-keep-english.md | 清冊、變更集 |
+| Step 2 - Translate into the TW Twin | 翻譯變更集，或整份檔 | 原檔、清冊、變更集、tw-keep-english.md | TW twin |
 | Step 3 - Parity Check | 比對 twin 與原檔 | 原檔、TW twin | TW twin 的修正 |
 | Step 4 - Offer to Commit | 使用者同意時 commit twin | TW twin | 一個 commit |
 
@@ -58,7 +58,7 @@ flowchart TB
     INV>"Inventory"]
     CHANGES>"Change set"]
     RESULT>"Parity result"]
-    KEEP[("keep-English list")]
+    KEEP[("tw-keep-english.md")]
     TWIN[("TW twin")]
     GIT[("git history")]
 
@@ -109,7 +109,7 @@ flowchart TB
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
   external input 是 `config.yaml`、source file，以及 source file 的 header quote 所指名的 template，連同 template 的 twin：沒有任何 step 寫它們。
   one-run data 是 prompt 與使用者的回答、Step 0 解析出的路徑、Step 1 印出的清冊與 change set，以及 Step 3 印出的 parity 結果。
-  record 是 TW twin、keep-English list 與 git history。
+  record 是 TW twin、tw-keep-english.md 與 git history。
   每個 step 也更新 run record，圖中不畫這個 record。
   圓角方框是 step。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與回答，並閱讀 parity 結果與 TW twin。
@@ -119,7 +119,7 @@ flowchart TB
   template 的 twin 經由清冊進入 TW twin：Step 1 印出 template 的 twin 對每一行 shared line 的寫法，再由 Step 2 照抄，所以從 template 到 Step 1、從 Step 1 到清冊、從清冊到 Step 2 的三個箭頭是藍色；Step 3 修正 TW twin 時，也照抄 template 的 twin 的寫法與 source file 的 kept-English span，所以從 template 與 source file 到 Step 3 的兩個箭頭也是藍色。
   例如 `config.yaml`、Step 0 解析出的路徑、change set，以及 Step 1 與 Step 3 從 git history 讀到的 baseline。
 - 各個 step 依序改動這三個 record，而每個 writer 也讀它所改動的 record。
-  Step 1 讀的是先前的執行留下的 keep-English list，之後 Step 2 才在其中加入一個 term。
+  Step 1 讀的是先前的執行留下的 tw-keep-english.md，之後 Step 2 才在其中加入一個 term。
   Step 1 讀 TW twin、Step 2 讀它保留的行，之後 Step 2 才寫出 change set 所指名的內容；整份翻譯時，Step 2 讀它要取代的 twin，只為了取得它的標題。
   Step 3 修正它所檢查的 TW twin，所以 Step 2 與 Step 3 依序改動 TW twin。
   Step 1 與 Step 3 讀的是先前的執行與使用者留下的 git history，之後 Step 4 才在其中加入一個 commit。
@@ -141,7 +141,7 @@ flowchart TB
 ## Files Each Step Uses
 
 **Step 1 與 Step 3 執行 script，Step 0、Step 2 與 Step 4 不執行**，因為清冊、change set 與各項檢查都是精確的比對，程式做得更快而且不會漏，而 Step 0 判斷使用者的意思，Step 2 就是翻譯本身，是程式做不到的語意判斷，Step 4 則取決於使用者的回答，它的 commit 只是一個 `git` 指令。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
 
 ```
@@ -158,7 +158,7 @@ Step 0 - Warmup
 
 Step 1 - Inventory the Kept-English Spans and the Changes
   runs    scan_md.py --file --keep
-          ├─ reads the source file, the keep-English list, and the template and its twin
+          ├─ reads the source file, tw-keep-english.md, and the template and its twin
           │    that the header quote names
           └─ writes the inventory to stdout; exit 2 is ALREADY-CHINESE
   runs    diff_md.py --en --tw
@@ -166,19 +166,19 @@ Step 1 - Inventory the Kept-English Spans and the Changes
           └─ writes the change set and the verdict to stdout
 
 Step 2 - Translate into the TW Twin
-  reads   the source file, the inventory, the change set and the keep-English list
+  reads   the source file, the inventory, the change set and tw-keep-english.md
   writes  the TW twin: the change set, or the whole file for FULL
   writes  common/references/tw-keep-english.md, only to add a term that the run decided
 
 Step 3 - Parity Check
   runs    check_parity.py --en --tw --keep
-          ├─ reads the source file, the TW twin, the keep-English list, and the template's twin
+          ├─ reads the source file, the TW twin, tw-keep-english.md, and the template's twin
           └─ writes one line for each comparison to stdout
   runs    diff_md.py --en --tw --verify, after an update in place
   writes  the TW twin: the corrections of each mismatch
 
 Step 4 - Offer to Commit
-  runs    git commit of the TW twin, the source file and the keep-English list, on the user's yes
+  runs    git commit of the TW twin, the source file and tw-keep-english.md, on the user's yes
 ```
 
 沒有任何一次執行會讀 SKILL-tw.md、這份 README.md 或 README-tw.md。

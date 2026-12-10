@@ -5,10 +5,10 @@
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
 > [report-md-rules.md](../../rules/report-md-rules.md)  `2026-12-02`  `3e108c2d1a4e`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-02`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-02`  `896c1f1afaa3`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-02`  `75455d28f32a`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-02`  `187cdbacf764`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-04`  `62e8236b2ce2`
 > [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
 > [embed_views.py](../../scripts/embed_views.py)  `2026-12-02`  `3df754e0ca68`
 > [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
@@ -34,14 +34,14 @@ c4 skill 畫出 C4 model，使用者在 skill 引用 RSDC 之前先審核它。
 |---|---|---|---|
 | Step 0 - Warmup | 找出目標 skill 並開始這次執行 | config.yaml、prompt | step_0.yaml |
 | Step 1 - Locate the Skill Source and Its RSDC | 找出 SKILL.md、RSDC 與它們的 twin | 目標 skill | step_1.yaml |
-| Step 2 - Check the RSDC Template Against the Standard | 檢查 template 與標準是否一致 | RSDC-Standard.md、template | step_2.yaml |
+| Step 2 - Check RSDC-Skill-System-tmp.md | 檢查 template 與標準是否一致 | RSDC-Standard.md、template | step_2.yaml |
 | Step 3 - Scan the Skill Source | 列出 skill 的 step 與它們執行的程式 | SKILL.md | step_3.yaml |
 | Step 4 - Delimit the System | 找出哪些 script 與資料屬於這套系統 | SKILL.md、目標的 script 與資料 | step_4.yaml |
 | Step 5 - Have c4 Draw the C4 Model | 讓 c4 skill 畫出系統的 C4 model | step_1.yaml | C4 model、step_5.yaml |
 | Step 6 - Match the Context Names | 讓 model 使用 RSDC 的名稱 | C4 model、RSDC | C4 model、step_6.yaml |
-| Step 7 - Write the RSDC | 依 template 寫出 RSDC | 標準、template、STE rules、script、C4 model | RSDC、step_7.yaml |
+| Step 7 - Write the RSDC | 依 template 寫出 RSDC | 標準、template、ste-rules.md、script、C4 model | RSDC、step_7.yaml |
 | Step 8 - Review the RSDC | 把審查的發現交給使用者，並套用使用者選擇的修改 | RSDC | RSDC、step_8.yaml |
-| Step 9 - Check the RSDC | 執行 RSDC Checker，並把 RSDC 改成 STE | RSDC、STE 的輸出 | RSDC、step_9.yaml |
+| Step 9 - Check the RSDC | 執行 check_rsdc.py，並把 RSDC 改成 STE | RSDC、STE 的輸出 | RSDC、step_9.yaml |
 | Step 10 - Make the Skill Cite the RSDC | 讓 SKILL.md 與 README.md 引用 RSDC | SKILL.md、README.md、RSDC | SKILL.md、README.md、step_10.yaml |
 | Step 11 - Check the Skill's Citations | 檢查引用，並記錄 RSDC | step_3.yaml、SKILL.md、README.md、RSDC | 修正、step_11.yaml |
 | Step 12 - Write the MD Report | 寫出這次執行的 MD report | step file | MD report、step_12.yaml |
@@ -67,10 +67,10 @@ flowchart TB
     PROMPT>"Prompt"]
     ANS>"Answers"]
     CONFIG[/"config.yaml"/]
-    STD[/"RSDC standard"/]
-    STER[/"STE rules"/]
-    TMPL[/"RSDC template"/]
-    SKTMPL[/"README template"/]
+    STD[/"RSDC-Standard.md"/]
+    STER[/"ste-rules.md"/]
+    TMPL[/"RSDC-Skill-System-tmp.md"/]
+    SKTMPL[/"README-tmp.md"/]
     CODE[/"target scripts and data"/]
     SRC[("Skill Source")]
     RSDC[("RSDC")]
@@ -105,7 +105,7 @@ flowchart TB
     SRC --> S1
     ANS --> S1
     S1 --> CK1
-    STD --> S2(["Step 2 - Check the RSDC Template Against the Standard"])
+    STD --> S2(["Step 2 - Check RSDC-Skill-System-tmp.md"])
     TMPL --> S2
     S2 --> CK2
     CK1 --> S3[["Step 3 - Scan the Skill Source"]]
@@ -198,22 +198,22 @@ flowchart TB
 圖的讀法：
 
 - 平行四邊形是 external input，旗形是 one-run data，圓柱是 record。
-  external input 是 `config.yaml`、RSDC standard、`data-types.md`、STE rules、RSDC template、README template，以及 target scripts and data。
+  external input 是 `config.yaml`、RSDC-Standard.md、`data-types.md`、ste-rules.md、RSDC-Skill-System-tmp.md、README-tmp.md，以及 target scripts and data。
   one-run data 是 prompt 與 Answers。
   record 是每個 step 的 step 檔、MD report、Skill Source、Skill README、RSDC、C4 model 與它的 view files、Working Dir 的 `c4-export/` 裡的 C4 model export，以及 STE 檢查印在 `ste/` 的內容。
-  Step 1 讀 RSDC 與 Skill README 只為了找到它們與它們的 twin，Step 2 讀 `data-types.md` 只為了它的 fingerprint，RSDC template 記錄了這個 fingerprint。
-  Step 0 與 Step 12 讀 RSDC standard 與 RSDC template 只為了它們的 fingerprint，透過 Gate 讀。
-  Gate 也讀 Source Scanner 與 RSDC Checker 的 fingerprint，圖中不畫這兩支程式。
+  Step 1 讀 RSDC 與 Skill README 只為了找到它們與它們的 twin，Step 2 讀 `data-types.md` 只為了它的 fingerprint，RSDC-Skill-System-tmp.md 記錄了這個 fingerprint。
+  Step 0 與 Step 12 讀 RSDC-Standard.md 與 RSDC-Skill-System-tmp.md 只為了它們的 fingerprint，透過 gate.py 讀。
+  gate.py 也讀 scan_source.py 與 check_rsdc.py 的 fingerprint，圖中不畫這兩支程式。
   每個 step 也更新 run record，圖中不畫這個 record。
   圖中也不畫 c4 skill 在 C4 model 上開啟的 Structurizr local：它是一個執行中的 server，不是資料。
   圓角方框是 step。
 - 雙邊框是執行 RSDC 系統程式的 step。
-  Step 3 與 Step 11 執行 Source Scanner，它的讀寫表在 [SkillCompiler-RSDC](../compile-skill/references/SkillCompiler-RSDC.md) 的 §2.4 *Dataflow*，Step 11 另外還執行 RSDC Checker。
+  Step 3 與 Step 11 執行 scan_source.py，它的讀寫表在 [SkillCompiler-RSDC](../compile-skill/references/SkillCompiler-RSDC.md) 的 §2.4 *Dataflow*，Step 11 另外還執行 check_rsdc.py。
 - 六角形是 skill 外部的 role：使用者，提供 prompt 與 Answers，並閱讀 MD report、RSDC、Skill Source 與 Skill README。
 - 實線箭頭沿著資料移動的方向搬移資料。
 - 藍色箭頭搬移的資料會進入某個 record，或成為某個 record 的內容。
   其餘箭頭一律是黑色。
-  例如 `config.yaml`、RSDC standard、STE rules，以及 Step 0 與 Step 1 解析出的路徑。
+  例如 `config.yaml`、RSDC-Standard.md、ste-rules.md，以及 Step 0 與 Step 1 解析出的路徑。
 - C4 model 與它的 view files 有兩個 writer：c4 skill 在 Step 5 寫它們，Step 6 只改使用者定下的名稱、移除 system 不包含的 component，並重新 export 各個 view。
   Step 6 讀它重新 export 的 view files，以移除每一個檔。
 
@@ -223,8 +223,8 @@ flowchart TB
   它把這次執行設定好：它的 config、它為哪一個 skill 設計、是完整執行還是只跑一個 step，以及每個 step 存入哪一次執行的 Working Dir、更新哪一次執行的 run record，因此後面沒有任何 step 要再找一次它的檔案放在哪裡。
 - Step 1 - Locate the Skill Source and Its RSDC
   它確定這次執行依據哪些檔案設計、寫進哪些檔案，因為靠猜的執行會寫進別的 skill 的 `references/`，而後面的每個 step 只檢查交給它的檔案。
-- Step 2 - Check the RSDC Template Against the Standard
-  在讀取 system 或寫出任何文件之前，由程式判斷 RSDC template 是否仍是 standard 目前的形狀，因為照落後於 standard 的形狀寫成的 RSDC 會通過 RSDC Checker，卻仍違反 standard，而混在 Step 0 的檢查裡用眼睛比對的版本，是 agent 可能漏看的；只比版本會漏掉在同一版本下做的改動，所以內容也要比對。
+- Step 2 - Check RSDC-Skill-System-tmp.md
+  在讀取 system 或寫出任何文件之前，由程式判斷 RSDC-Skill-System-tmp.md 是否仍是 standard 目前的形狀，因為照落後於 standard 的形狀寫成的 RSDC 會通過 check_rsdc.py，卻仍違反 standard，而混在 Step 0 的檢查裡用眼睛比對的版本，是 agent 可能漏看的；只比版本會漏掉在同一版本下做的改動，所以內容也要比對。
 - Step 3 - Scan the Skill Source
   由程式、而不是靠閱讀，得知哪些 step 執行哪些程式，因為 system 是依這些程式畫出來的，而一個沒有執行任何程式的 skill，最好在讀任何東西之前就拒絕。
 - Step 4 - Delimit the System
@@ -238,7 +238,7 @@ flowchart TB
 - Step 8 - Review the RSDC
   它抓出只有讀者抓得到的問題，因為從頭寫到尾的草稿會重複它的規則，也會留下一些沒有後果的規則，而沒有程式分得出一條規則與它的重述。
 - Step 9 - Check the RSDC
-  在最後一次手動修改之後，由程式確認程式能檢查的部分：遺留的 RSDC template placeholder 或指示、編號、forward reference、Dataflow 的各部分、圖的線條樣式，以及 goals table；因此讀者漏掉的東西不會傳到引用 RSDC 的 skill。
+  在最後一次手動修改之後，由程式確認程式能檢查的部分：遺留的 RSDC-Skill-System-tmp.md placeholder 或指示、編號、forward reference、Dataflow 的各部分、圖的線條樣式，以及 goals table；因此讀者漏掉的東西不會傳到引用 RSDC 的 skill。
 - Step 10 - Make the Skill Cite the RSDC
   它把 Skill Source 變成 upper document，因為在它引用 RSDC 之前，它保有 system 規則的自己的副本，而副本會漂移。
 - Step 11 - Check the Skill's Citations
@@ -248,8 +248,8 @@ flowchart TB
 
 ## Files Each Step Uses
 
-**Step 2、3、6、9 與 11 執行 script，Step 0 與 Step 12 只為了 Gate 而執行一支，Step 7 只為了放進各個 view 與記錄檔頭引用區而執行 script，Step 10 只為了記錄檔頭引用區而執行一支，Step 1、4 與 8 不執行，Step 5 把工作交給 c4 skill**，因為執行 script 的 step 拿文字比對固定的規則——版本、編號、引用、改了名的 model——程式能完整檢查，而其他 step 要判斷使用者的意思、system 在哪裡結束、設計說什麼，以及怎麼把一次執行講給讀者聽，只有閱讀做得到；c4 skill 執行它自己的 script。
-每個 step 也執行 step saver `common/scripts/save_step.py`，但只為了記錄這次執行。
+**Step 2、3、6、9 與 11 執行 script，Step 0 與 Step 12 只為了 gate.py 而執行一支，Step 7 只為了放進各個 view 與記錄檔頭引用區而執行 script，Step 10 只為了記錄檔頭引用區而執行一支，Step 1、4 與 8 不執行，Step 5 把工作交給 c4 skill**，因為執行 script 的 step 拿文字比對固定的規則——版本、編號、引用、改了名的 model——程式能完整檢查，而其他 step 要判斷使用者的意思、system 在哪裡結束、設計說什麼，以及怎麼把一次執行講給讀者聽，只有閱讀做得到；c4 skill 執行它自己的 script。
+每個 step 也執行 `common/scripts/save_step.py`，但只為了記錄這次執行。
 這是程式就能做的固定寫入。
 
 Step N 寫 `step_{N}.yaml`，沒有其他 step 改它。
@@ -277,9 +277,9 @@ Step 1 - Locate the Skill Source and Its RSDC
   reads   {target}/: SKILL-tw.md, README.md and README-tw.md, whether they exist
   writes  the step file: step_1.yaml: skillSource, rsdc, skillTwin, skillReadme, readmeTwin, rsdcTwin
 
-Step 2 - Check the RSDC Template Against the Standard
+Step 2 - Check RSDC-Skill-System-tmp.md
   runs    common/scripts/check_rsdc.py --standard
-          └─ reads the RSDC standard, data-types.md, and the RSDC template and its twin
+          └─ reads RSDC-Standard.md, data-types.md, and RSDC-Skill-System-tmp.md and its twin
   writes  the step file: step_2.yaml: standardVersion, templateVersion, twinVersion, pins, exitStatus
 
 Step 3 - Scan the Skill Source
@@ -309,7 +309,7 @@ Step 6 - Match the Context Names
 
 Step 7 - Write the RSDC
   reads   the step files: step_4.yaml, step_5.yaml and step_6.yaml
-  reads   the RSDC standard, the RSDC template, the STE rules, the target scripts and data, the C4 model
+  reads   RSDC-Standard.md, RSDC-Skill-System-tmp.md, ste-rules.md, the target scripts and data, the C4 model
           and the view files
   writes  {target}/references/<system name>-RSDC.md
   runs    common/scripts/embed_views.py --doc --views: it puts the view files in the RSDC
@@ -325,19 +325,19 @@ Step 8 - Review the RSDC
 
 Step 9 - Check the RSDC
   runs    common/scripts/check_rsdc.py --rsdc --skill-name --c4 --work-dir
-          ├─ reads the RSDC, the RSDC template and the C4 model
+          ├─ reads the RSDC, RSDC-Skill-System-tmp.md and the C4 model
           ├─ writes the exports of the C4 model in c4-export/ of the Working Dir
           └─ writes what its STE check prints in ste/<system name>-RSDC.txt of the Working Dir
   reads   ste/<system name>-RSDC.txt
-  reads   the STE rules
+  reads   ste-rules.md
   writes  the RSDC: the corrections of each [FAIL], and of each STE finding
   writes  the step file: step_9.yaml: verdict, runs, warningsLeft, ste, steLeft
 
 Step 10 - Make the Skill Cite the RSDC
   reads   the Skill Source, the Skill README when it exists, chapters 1 and 2 of the RSDC,
-          and the README template
+          and README-tmp.md
   writes  the Skill Source: the citations, and the parts that the system now owns removed
-  writes  the Skill README: its ## Dataflow, or the whole file from the README template
+  writes  the Skill README: its ## Dataflow, or the whole file from README-tmp.md
           when the target skill has none, with what the Skill Source held of it
   runs    common/scripts/depends_on.py record, on a Skill README that it writes whole
   writes  the step file: step_10.yaml: changes, readmeWritten, findings, applied
@@ -375,15 +375,15 @@ gen-rsdc-skill/SKILL.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
  ├─⇄ gen-rsdc-skill/scripts/gate.py, gate.md and gate-tw.md
- │     what Steps 0 and 12 say the Gate does, the files it guards, its messages and its exit codes
+ │     what Steps 0 and 12 say gate.py does, the files it guards, its messages and its exit codes
  │     └─⇄ gen-rsdc-skill/scripts/test_gate.py: the cases that examine the script
  ├─⇄ gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md and RSDC-Skill-System-tmp-tw.md
- │     the sections that Step 7 writes; the template records the RSDC standard, which Step 2 checks
+ │     the sections that Step 7 writes; the template records RSDC-Standard.md, which Step 2 checks
  │     └─▶ common/references/RSDC-Standard.md and data-types.md
  ├─⇄ common/scripts/check_rsdc.py: the checks of Step 2, Step 9 and Step 11, and their exit status;
  │     --skill reads the Dataflow from the README.md beside the SKILL.md that Step 10 edits;
  │     gen-rsdc-app and check-rsdc run it too
- ├─▶ common/skills/asd-ste/references/ste-rules.md: the STE rules by which the skill writes the RSDC
+ ├─▶ common/skills/asd-ste/references/ste-rules.md: the rules by which the skill writes the RSDC
  ├─▶ common/skills/compile-skill/scripts/scan_source.py: the step inventory and the exit status
  │     of Step 3 and Step 11; this README.md records SkillCompiler-RSDC.md, which its Dataflow cites
  ├─▶ common/scripts/depends_on.py: record, which Step 7 and Step 11 run

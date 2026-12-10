@@ -7,7 +7,7 @@
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: body, browser, button, byte, child process, digit, dock, fixture, Forge, header note, host, hub, JSON, kernel, mermaid, model, mount, overview page, port, prefix, queue, registration, registry, stdin, stdout, subsection, technical word, timeout.
+> Technical words: body, browser, button, byte, child process, digit, dock, fixture, Forge, header note, host, hub, JSON, kernel, mermaid, model, mount, overview page, port, prefix, query parameter, queue, registration, registry, stdin, stdout, subsection, tab, technical word, timeout.
 
 - **App**: AppDock — one program that runs many docks: each Forge registers its docks and apps, and each dock serves its buttons and apps.
 - **Started with**: `node server.js`
@@ -89,7 +89,11 @@ This section gives the definition of each of these nouns one time.
 - **Control port** — the port of the app itself, which serves the overview page and the registration routes.
 - **Dock** — a port that the app opens for one or more Forges.
   It serves one page of buttons, one button for each app of the dock, and the mounted apps of the dock.
-- **Overview page** — the page of the control port, with one row for each dock.
+- **Overview page** — the page of the control port.
+  It has two modes: the mode Docks, with one row for each dock, and the mode All apps, with the buttons of all the docks.
+- **Mode** — the data that the overview page shows: the mode Docks or the mode All apps.
+  The address of the page gives the mode, thus the mode stays when the user opens the address again.
+  This document uses the word view for a diagram of the C4 model, thus the overview page has modes and not views.
 - **Mount** — an app of a dock that the dock serves itself, below the path of its link.
   The dock removes this path prefix from each request, and gives the request to the request handler of the mounted app.
 - **Link** — an app of a dock that has no app directory.
@@ -345,6 +349,36 @@ Last, it tells if the data that the user sees agrees with the operation that the
 - **The address and the Forge of each button.**
   Each button shows its label, its address, its optional note and the Forge that registered it.
   An incorrect address or port is the most usual problem, and the user cannot find it when the page does not show the address.
+- **The apps of all the docks on one page.**
+  The user wants to see the apps of all the docks at one time, and open each app from the overview page.
+  Before this mode, the user opened each dock page one at a time to find an app.
+  The mode All apps shows one part for each dock, with its title, its port, its state and the buttons of its apps.
+  A button of a mount opens the mount on the port of its dock.
+  A button of a link opens the address of the link.
+- **The tab of each app.**
+  The user opens many apps from one page of buttons.
+  Before this change, a button opened its app in the tab of the page of buttons.
+  Thus the page of buttons closed, and the user went back to it to open a different app.
+  Now each button opens its app in a different tab, and the page of buttons stays open.
+  The links of the docks and of the two modes stay in the tab of the page, because they do not open an app.
+- **One tab for each app.**
+  When the user selects the button of an app again, the browser uses the tab of that app again.
+  The dock page and the mode All apps use the same tab for one app.
+  Thus the number of the tabs does not increase at each selection.
+  But the browser opens the address again in that tab, thus the app shows its first page again.
+  The user did not select a new tab at each selection, because one tab for each app is sufficient.
+- **The limits of the two modes.**
+  The mode Docks stays the default, because it shows the state of each dock in one table.
+  The mode Docks shows no app.
+  The mode All apps shows no name, no Forge list and no number of the apps of a dock.
+  Thus the user changes the mode to see the other data.
+  The mode is in the address and not in a script, thus each change of the mode is one more request to the control port.
+- **The query parameter of a previous version.**
+  An address with the query parameter `view` of a previous version shows the mode Docks, because the app reads only the query parameter `mode`.
+- **The buttons that do not open an app.**
+  In the mode All apps, a button of a dock that is not open is gray and does not open.
+  The user sees the app, but cannot open it until the dock opens.
+  A button of a mount that is not mounted opens the error page of the mount, as on the dock page.
 - **The Forges of each conflict.**
   A refusal with status 409 names each Forge, dock and app of the conflict.
   If it does not, the Forge cannot know which registration it must change.
@@ -353,23 +387,30 @@ Last, it tells if the data that the user sees agrees with the operation that the
 
 1. *Which data does the user see when there is no result?
    Where does the app show the number of the items that it did not use?*
-   With no Forge registered, the overview page shows a line that tells that no Forge is registered, and how a Forge registers.
-   A dock with no app shows a line that tells that no app is in the dock.
+   With no Forge, the two modes show a line that tells that no Forge is registered, and how a Forge registers.
+   Each dock with no app shows that it has no app, on the dock page and in the mode All apps.
    The overview page shows the number of the docks and of the Forges.
    For each dock, it shows the number of the mounts that are not mounted.
 2. *Which flows can the user start?
    For the flows that the user cannot start, which is the cause?*
    The user must be able to open the overview page, open a dock page from its port, and open an app from its button.
+   The user can also change the mode, and open an app from the mode All apps.
    The user cannot register, change or remove a Forge from a page: only a Forge does this, through the registration routes.
    This is by design, because a registration makes the app load code from a directory.
 3. *Did a person see that each retrieval operates correctly in the user's own environment?*
    The app gets no data from a different location.
    On this computer, a person saw the overview page in a browser with no Forge, and then with two test Forges and four docks.
    The person also saw a dock whose port was in use, a dock with no app, and a mount that did not open.
+   In a copy of the app on a different port, a person saw the mode All apps with two test Forges and four docks.
+   A button of a mount opened the mount, and a button of a dock that was not open did not open.
+
+   In a copy of the app, a person selected the button `Hello A` two times in the mode All apps, and then on the dock page.
+   The browser opened one tab for `Hello A`, and used it again each time.
 4. *If a person can also get the material from a location that is not this app, does the app give that address?*
    Yes: each button of a link opens the address of the link, and each button shows that address.
 5. *After the user makes the view smaller, does the number on the screen agree with the items of the next step?*
-   There is none: no page has a view that the user can make smaller.
+   There is none: the user cannot make a list smaller on a page.
+   The mode All apps shows each app of each dock.
 6. *Which limit does the app put on the number of items for one step?
    How does the app reject a larger number, and can the step stop before it does all the items?*
    One registration has the docks and the apps of one Forge, in a body of 1 MB or less.
@@ -397,8 +438,11 @@ A caller does not import a different module of the app, and does not read its in
 On the control port:
 
 - `GET /`, `GET /index.html`, `GET /app.css` — runs no stage.
-  - **Takes** — no data
-  - **Answers** — the overview page and its style sheet
+  - **Takes** — for the page, the optional query parameter `mode`
+  - **Answers** — the overview page and its style sheet.
+    With `mode=apps`, the page is in the mode All apps.
+    With each other value of `mode`, or with no `mode`, the page is in the mode Docks.
+    The app does not read the query parameter `view` of a previous version, thus `/?view=apps` gives the mode Docks.
   - **Refuses** — each other path, with status 404
 - `GET /api/forges` — runs Relay.
   - **Takes** — no data
@@ -735,6 +779,10 @@ A button of a link opens a different address, and the app does no operation for 
 1. `createApp` calls `readAppConfig`, then `findPython`, then `readRegistry`.
 2. It calls `kernelSync` with the action `plan`, and `Docks.apply` opens each dock of the plan.
 3. For each request, the handler selects the route by the path, and then by the method.
+   For `/`, it reads the query parameter `mode`, and `renderOverview` makes the mode Docks or the mode All apps.
+   `renderAllApps` makes one section for each dock, and `appAddress` gives the address of each button.
+   On the dock page and in the mode All apps, `appTarget` gives the name of the tab of each button.
+   It gives no address to a button of a dock with an error.
 4. For `/api/forges` and each path below it, `fromThisComputer` does the guard Address first, with the addresses of `LOCAL`.
    For `GET /api/forges` and each route of a Forge, `refuseForeign` does the guards Origin and Content type.
    For a `POST`, `readBody` keeps the body to `BODY_LIMIT`, 1 MB.
@@ -801,9 +849,10 @@ It also gives the name that the user knows it by.
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
-| Open the overview page | App | one page with one table | the title of the app config |
-| Open a dock page | App | one link for each dock, in the column Port of the overview page | the port of the dock |
-| Open an app from its button | App | one button for each app of the dock, on the dock page | the label of the app |
+| Open the overview page | App | one page with two modes: one table, or one section for each dock | the title of the app config |
+| Change the mode | App | one line of two links below the number of the docks, with the current mode in bold and with no link | `Docks` and `All apps` |
+| Open a dock page | App | one link for each dock, in the column Port of the mode Docks, and below the title of each dock in the mode All apps | the port of the dock |
+| Open an app from its button | App | one button for each app of the dock, on the dock page, and one button for each app of each dock, in the mode All apps; each app opens in one tab of its own | the label of the app |
 
 # 4. Coding — "How should the code be written?"
 
@@ -826,6 +875,16 @@ It gives these items:
   Then the page sends requests to the root of the hub, not to the app.
 - **The link of a dock in the overview page is absolute, with the host and the port of the dock.**
   A dock is a different port, thus no relative address can open it.
+  For the same cause, a button of a mount in the mode All apps is absolute, with the host and the port of its dock.
+  A button of a link keeps the address of the link.
+- **The `target` of each button of an app is the name of that app, and not `_blank`.**
+  For a mount, the name is `app`, the port of its dock and its path, for example `app 9101/hello-a/`.
+  For a link, the name is `app` and the address of the link.
+  The dock page and the mode All apps must make the same name for one app.
+  If not, the two pages open two tabs for one app.
+  A button of a dock that is not open, the link of a dock and the links of the modes have no `target`.
+- **The address of the overview page gives the mode, and the page has no script.**
+  A link changes the mode, thus the page continues to be markup and one style sheet.
 - **Each rule of a registration is in the kernel only.**
   If the server examines a field of a registration, the two examinations become different.
   Also, the unit tests of the kernel do not see the rule of the server.
@@ -893,6 +952,9 @@ It is not sufficient to read the code that must do that operation.
 | Server starts nothing when a program requires `app.js`, and `createApp` answers with no port bound | 2.10, 4.1 | `createApp()` answered `/healthz` with no port bound | HTTP request |
 | The overview page shows the state of each dock, the mounts that are not mounted, and the line for no Forge | 2.8 | the overview page in a browser at 1280 by 720, with two test Forges: `up` in green, `port 9103 is in use by a different program` in red, `1 app(s) not mounted` with the prefix and the error; with no Forge, `No Forge is registered.` | a person who uses the page in a browser |
 | Each button of a dock page shows its label, its address, its optional note and its Forge, and a dock with no app shows its line | 2.8 | the dock pages in a browser at 1280 by 720: the button `Hello A` showed `/hello-a/`, `the first fixture` and `ProbeA`; an empty dock showed `No app is in this dock.` | a person who uses the page in a browser |
+| The overview page has two modes: the mode Docks is the default and the mode of an unknown value and of `/?view=apps`, and the mode All apps shows each app of each dock | 2.8, 2.9 | `the overview page has two modes, and the mode apps shows each app of each dock` in `tests/app.test.js`; in a copy of the app, in a browser at 1280 by 720, with two test Forges: the link `All apps` opened `./?mode=apps`, the button `Hello A` opened the mount on the port of its dock, the link `Docks` opened the table, and `/?view=apps` gave the table | unit test; a person who uses the page in a browser |
+| In the mode All apps, the buttons of a dock that is not open do not link | 2.8 | `in the mode apps, the buttons of a dock that is not open do not link` in `tests/app.test.js`; in a copy of the app, in a browser, the button `Hello B` of a dock with its port in use was gray, had no address, and opened nothing | unit test; a person who uses the page in a browser |
+| Each button of an app opens its app in one tab of its own, the dock page and the mode All apps use the same tab for one app, and the other links stay in the tab of the page | 2.8, 4.1 | `an app button opens its app in a tab named for the app, the same on the dock page and in the mode apps` in `tests/app.test.js`; in a copy of the app, in a browser at 1280 by 720, with two test Forges: two choices of `Hello A` in the mode All apps and one on the dock page gave one tab for `Hello A` | unit test; a person who uses the page in a browser |
 | App answers a body larger than 1 MB with status 413 and its problem, and writes no registry | 2.9 Body | `a body over 1 MB gets the answer 413, and nothing is registered` in `tests/app.test.js`; on this computer, a body of 1048673 bytes got status 413 with `the body is larger than 1 MB` | unit test; HTTP request |
 | App refuses each method of the registration routes from a different address with 403, and the overview routes stay open | 2.9 Address, 2.8, 4.3 | `the registration API takes requests only from this computer` in `tests/app.test.js`; on this computer, with a start on the host `0.0.0.0`, `/api/forges` from the network address of this computer got 403, and `/` got 200 | unit test; HTTP request |
 | App refuses `GET /api/forges` with a different origin | 2.9 Origin | `GET /api/forges checks the Origin` in `tests/app.test.js`; on this computer, the origin `https://evil.example` got 403, and no origin got 200 | unit test; HTTP request |

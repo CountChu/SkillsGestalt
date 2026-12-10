@@ -30,7 +30,7 @@ The glossary owns each definition — a step uses the term rather than restating
 
 - **target skill** — the skill this run designs for, named on the prompt by its directory name or by the path of its `SKILL.md`.
 - **Skill Source** — the target skill's `SKILL.md`: its instructions, never the code of the programs it runs.
-  The name is compile-skill's, for the file it compiles, and is kept so that this skill and the Source Scanner call the file by one name.
+  The name is compile-skill's, for the file it compiles, and is kept so that this skill and scan_source.py call the file by one name.
   Step 10 edits it, and Step 11 corrects its citations and records in it the RSDC it cites.
 - **system** — the programs the target skill runs to do its work — Python scripts, deterministic and without an LLM — as Step 4 settles them.
 - **system name** — the PascalCase name Step 4 gives the system, such as `StopPriceChecker`.
@@ -46,31 +46,31 @@ The glossary owns each definition — a step uses the term rather than restating
   The two together are the **RSDC pair**.
 - **upper document** — the Skill Source, which cites the RSDC.
   The RSDC is the lower document, and never names the target skill (MUST FOLLOW).
-- **RSDC standard** — `RSDC-Standard.md`: what every RSDC must contain.
-- **STE rules** — the digest of ASD-STE100 Simplified Technical English, Issue 9, by which the asd-ste skill writes, not this skill's own: the rules for words, sentences and paragraphs that the RSDC follows, as the RSDC standard asks.
-- **RSDC template** — this skill's `RSDC-Skill-System-tmp.md`, with its twin `RSDC-Skill-System-tmp-tw.md`: the shape of every RSDC — its chapter and section headings in order, the sections a system may leave out, and the tables and sentences every such RSDC shares — and, in the twin, the wording of those sentences in the RSDC twin, which the `chinese` skill finds through the link the RSDC keeps to the template in its header quote, `> [[RSDC-Skill-System-tmp]]`.
+- **RSDC-Standard.md** — the standard: what every RSDC must contain.
+- **ste-rules.md** — the digest of ASD-STE100 Simplified Technical English, Issue 9, by which the asd-ste skill writes, not this skill's own: the rules for words, sentences and paragraphs that the RSDC follows, as RSDC-Standard.md asks.
+- **RSDC-Skill-System-tmp.md** — the template of this skill, with its twin `RSDC-Skill-System-tmp-tw.md`: the shape of every RSDC — its chapter and section headings in order, the sections a system may leave out, and the tables and sentences every such RSDC shares — and, in the twin, the wording of those sentences in the RSDC twin, which the `chinese` skill finds through the link the RSDC keeps to the template in its header quote, `> [[RSDC-Skill-System-tmp]]`.
   A step points at it and never restates the section list.
-- **stage** — an activity of a dataflow, in the RSDC standard's sense.
+- **stage** — an activity of a dataflow, in the sense of RSDC-Standard.md.
   The system's stages are named in the RSDC; the target skill's own Dataflow draws its steps instead (Step 10).
-- **step inventory** — the Source Scanner's list of the Skill Source's steps, each with the programs it runs.
+- **step inventory** — the list of the Skill Source's steps that scan_source.py prints, each with the programs it runs.
   Step 3 keeps it in `step_3.yaml`.
 - **target scripts and data** — the target skill's scripts — every program of the step inventory, and every module they load from the workspace — and their data: the inputs the programs read, and the outputs of the target skill's most recent runs.
   The facts of the RSDC are read from them (Steps 4 and 7); this skill never writes them.
-- **Gate** — this skill's `gate.py`, which records the fingerprints of the RSDC standard, the RSDC template, the Source Scanner and the RSDC Checker in Step 0, and compares them in Step 12, as its rule doc `gate.md` tells.
-- **Source Scanner** — compile-skill's `scan_source.py`, which validates a `SKILL.md` and prints its step inventory.
+- **gate.py** — the script of this skill that records the fingerprints of RSDC-Standard.md, RSDC-Skill-System-tmp.md, scan_source.py and check_rsdc.py in Step 0, and compares them in Step 12, as its rule doc `gate.md` tells.
+- **scan_source.py** — the script of compile-skill that validates a `SKILL.md` and prints its step inventory.
   This skill runs it and never edits it.
-- **RSDC Checker** — the shared `check_rsdc.py`, which gen-rsdc-app and check-rsdc also run: the checks a program can make on the RSDC template against the RSDC standard, on the RSDC alone, on the RSDC pair, and on the Skill Source's citations of the RSDC, reading the shape it checks from the template the RSDC's header quote names.
+- **check_rsdc.py** — the shared script, which gen-rsdc-app and check-rsdc also run: the checks a program can make on RSDC-Skill-System-tmp.md against RSDC-Standard.md, on the RSDC alone, on the RSDC pair, and on the Skill Source's citations of the RSDC, reading the shape it checks from the template the RSDC's header quote names.
   It exits `0` when no check failed, `1` when one did, and `2` on a malformed command or an unreadable file.
-- **Dependency Checker** — the shared `depends_on.py`: in a document's header quote — the `>` lines at its head, one link to each document it depends on, such as `> [[StopPriceChecker-RSDC]]` — it records after each link that document's fingerprint as it stood when someone last confirmed the one against the other, and later says which have changed since.
-  Step 7 records the RSDC template in the RSDC with it, and Step 11 the RSDC in the Skill Source.
-- **View Embedder** — the shared `embed_views.py`, which gen-rsdc-app also runs: it replaces each line `{VIEW:<key>}` in a mermaid block of a document with the view file `views/structurizr-<key>.mmd`, unchanged, and writes nothing when a placeholder has no view file.
+- **depends_on.py** — the shared script: in a document's header quote — the `>` lines at its head, one link to each document it depends on, such as `> [[StopPriceChecker-RSDC]]` — it records after each link that document's fingerprint as it stood when someone last confirmed the one against the other, and later says which have changed since.
+  Step 7 records RSDC-Skill-System-tmp.md in the RSDC with it, and Step 11 the RSDC in the Skill Source.
+- **embed_views.py** — the shared script, which gen-rsdc-app also runs: it replaces each line `{VIEW:<key>}` in a mermaid block of a document with the view file `views/structurizr-<key>.mmd`, unchanged, and writes nothing when a placeholder has no view file.
 - **SKILL twin** — the target skill's `SKILL-tw.md`, when it has one.
   It is the `chinese` skill's to write.
 - **Skill README** — the target skill's `README.md`, beside the Skill Source: the parts of the skill that a run does not need, its Dataflow among them.
-  Step 10 writes its `## Dataflow`, and writes the whole file from the README template when the target skill has none.
+  Step 10 writes its `## Dataflow`, and writes the whole file from README-tmp.md when the target skill has none.
 - **README twin** — the target skill's `README-tw.md`, when it has one.
   It is the `chinese` skill's to write.
-- **c4 skill** — the shared `c4` skill: it writes the **C4 model** and the **view files** of the programs a skill runs, and leaves Structurizr local running on them.
+- **c4/SKILL.md** — the shared `c4` skill: it writes the **C4 model** and the **view files** of the programs a skill runs, and leaves Structurizr local running on them.
 - **C4 Dir** — `references/c4/` of the target skill, beside the RSDC, where the c4 skill writes the C4 model.
 - **C4 model** — `workspace.dsl` in the C4 Dir: the people, the external systems, the containers, the components, the relationships and the views of the programs, each element with its id and the property `source`, the file it comes from.
 - **view files** — `views/structurizr-<key>.mmd` in the C4 Dir: one mermaid diagram for each view of the C4 model, which the RSDC embeds unchanged.
@@ -79,21 +79,21 @@ The glossary owns each definition — a step uses the term rather than restating
 
 # CONFIGURATION
 
-- **RSDC standard** — `{skillGroups.common}/references/RSDC-Standard.md`.
-- **STE rules** — `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`.
-- **RSDC template** — [RSDC-Skill-System-tmp.md](assets/RSDC-Skill-System-tmp.md) and its twin [RSDC-Skill-System-tmp-tw.md](assets/RSDC-Skill-System-tmp-tw.md), in `{skillGroups.common}/skills/gen-rsdc-skill/assets/`.
-- **Source Scanner** — `{skillGroups.common}/skills/compile-skill/scripts/scan_source.py`.
-- **RSDC Checker** — `{skillGroups.common}/scripts/check_rsdc.py`.
-- **Gate** — `{skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py`.
-- **Dependency Checker** — `{skillGroups.common}/scripts/depends_on.py`.
-- **View Embedder** — `{skillGroups.common}/scripts/embed_views.py`.
-- **c4 skill** — `{skillGroups.common}/skills/c4/SKILL.md`.
-- **README template** — `{skillGroups.common}/templates/README-tmp.md`.
+- **RSDC-Standard.md** — `{skillGroups.common}/references/RSDC-Standard.md`.
+- **ste-rules.md** — `{skillGroups.common}/skills/asd-ste/references/ste-rules.md`.
+- **RSDC-Skill-System-tmp.md** — [RSDC-Skill-System-tmp.md](assets/RSDC-Skill-System-tmp.md) and its twin [RSDC-Skill-System-tmp-tw.md](assets/RSDC-Skill-System-tmp-tw.md), in `{skillGroups.common}/skills/gen-rsdc-skill/assets/`.
+- **scan_source.py** — `{skillGroups.common}/skills/compile-skill/scripts/scan_source.py`.
+- **check_rsdc.py** — `{skillGroups.common}/scripts/check_rsdc.py`.
+- **gate.py** — `{skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py`.
+- **depends_on.py** — `{skillGroups.common}/scripts/depends_on.py`.
+- **embed_views.py** — `{skillGroups.common}/scripts/embed_views.py`.
+- **c4/SKILL.md** — `{skillGroups.common}/skills/c4/SKILL.md`.
+- **README-tmp.md** — `{skillGroups.common}/templates/README-tmp.md`.
 
-- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`, holding one step file per step, and the exports of the **C4 model** that the **RSDC Checker** saves in `c4-export\` in Step 9, and what its STE check printed on the RSDC in `ste\`; a `run step N` uses the Working Dir of the run Step 0 finds for it.
+- **Working Dir** — the Checkpoint Dir, `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`, holding one step file per step, and the exports of the **C4 model** that **check_rsdc.py** saves in `c4-export\` in Step 9, and what its STE check printed on the RSDC in `ste\`; a `run step N` uses the Working Dir of the run Step 0 finds for it.
 
 - **Run record** — `database\skill-runs\gen-rsdc-skill\{yymmdd}.{N}.yaml`, with the same Run Number as the Working Dir.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **MD report** — `{reportDir}/gen-rsdc-skill/gen-rsdc-skill-{target}-{yymmdd}.{N}.md`, written by Step 12 alone, where `{target}` is the target skill's directory name and `{yymmdd}.{N}` is the Run Number, and where `reportDir` comes from the workspace [config.yaml](config.yaml) (resolved in Step 0) — never hardcode the report directory.
 - **Skill Source** — `{skillGroups[<group>]}/skills/<skill-name>/SKILL.md`, resolved in Step 1.
 - **Skill README** — `README.md` beside the Skill Source, resolved in Step 1.
@@ -114,7 +114,7 @@ The glossary owns each definition — a step uses the term rather than restating
 - **Embed each view as its view file holds it.**
   A diagram drawn or changed by hand is a second copy of the C4 model, and it drifts from the code; a name is changed in the C4 model, and the views are exported again.
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **`step_{N}.yaml` has exactly one writer: Step N.**
   No other step adds to, edits or deletes it, not even to supersede it; a later step that concludes something writes that into its own file.
@@ -123,13 +123,13 @@ The glossary owns each definition — a step uses the term rather than restating
   This erases the results of all the subsequent steps, and no message tells you.
 - **A step that stops the skill first saves its own `step_{N}.yaml`, with `stopped` saying why, and Step 12 still runs** — once Step 0 has resolved the Working Dir — so that the MD report says where and why the run stopped.
   A run that stops without a word in its report reads as one that never ran.
-- **The RSDC standard and the RSDC template decide what an RSDC is; this file decides how one is written.**
+- **RSDC-Standard.md and RSDC-Skill-System-tmp.md decide what an RSDC is; this file decides how one is written.**
   Read the standard and the template whole on every run that writes or reviews an RSDC, never from the memory of an earlier run.
   A step names the part of the standard it follows instead of restating it — a rule copied into this file is a second copy, and the two will drift.
-- **Write the RSDC in STE, as the RSDC standard asks.**
-  Write each sentence that this skill adds to the RSDC or changes in it by the **STE rules**; a line copied from the RSDC template as it stands passes the STE check, and stays as the template words it, with the word warnings that it gives.
+- **Write the RSDC in STE, as RSDC-Standard.md asks.**
+  Write each sentence that this skill adds to the RSDC or changes in it by **ste-rules.md**; a line copied from RSDC-Skill-System-tmp.md as it stands passes the STE check, and stays as the template words it, with the word warnings that it gives.
   A line in which a placeholder is filled is a line that this skill writes.
-- **Never edit the RSDC standard, the RSDC template, the Source Scanner or the RSDC Checker during a run**, and never to make a check pass: Step 12 runs the **Gate**, as `gate.md` tells.
+- **Never edit RSDC-Standard.md, RSDC-Skill-System-tmp.md, scan_source.py or check_rsdc.py during a run**, and never to make a check pass: Step 12 runs **gate.py**, as `gate.md` tells.
   A check that seems wrong is reported to the user, and settled in a change of its own.
 - **Never change what the target skill or its programs do.**
   This skill writes documents.
@@ -138,7 +138,7 @@ The glossary owns each definition — a step uses the term rather than restating
   The Skill Source is the upper document: it cites the RSDC, and the RSDC never names the target skill — not its name, its steps, its `SKILL.md`, its directory, its MD report, its step files, its agent.
   An agent holding only the RSDC must still be able to run the system; a design that names its caller stops being enough on its own, and renaming one of the skill's steps silently falsifies it.
 - **The RSDC defines in chapter 2 every name the skill depends on**: the programs it runs and their arguments (CLI), the request it gives, the records it reads back, and the constants it keeps in step (Rule Constants).
-  Step 11 runs the **RSDC Checker** with `--skill`: rule 3 of `check_rsdc.md` gives a WARN for each program and flag that chapter 2 does not give.
+  Step 11 runs **check_rsdc.py** with `--skill`: rule 3 of `check_rsdc.md` gives a WARN for each program and flag that chapter 2 does not give.
 - **The skill cites only chapters 1 and 2 of the RSDC.**
   When a step needs something that lives in chapter 3 or 4, that thing is a contract — it moves into chapter 2, and the step cites it there.
   This holds for a skill that runs its system; a skill whose work is to write the programs themselves reads their Design, and is not what this skill is for.
@@ -146,7 +146,7 @@ The glossary owns each definition — a step uses the term rather than restating
 - **The command line is the only interface between the skill and the system.**
   The skill runs each program as `{python} <program> <arguments>` and reads back its exit status, the lines it prints and the records it writes; it never imports a program to call its functions.
   An import ties the skill to the system's inside, which a refactor may rearrange without changing a single argument — breaking the skill without an error.
-- **Where the skill keeps the programs is the skill's to say**, under its CONFIGURATION and its Directory Structure — so the RSDC has no Directory Structure section, the one place this skill departs from the RSDC standard.
+- **Where the skill keeps the programs is the skill's to say**, under its CONFIGURATION and its Directory Structure — so the RSDC has no Directory Structure section, the one place this skill departs from RSDC-Standard.md.
   An RSDC holding the tree would name the skill's directory, and go stale whenever the skill moved.
 - **Before the skill stops, show the paths of the MD report, the run record, the RSDC, the Skill Source and the Skill README.**
   Show only the paths, and do not show their contents.
@@ -192,7 +192,7 @@ run step 11
 
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
-  Run each script of the steps that follow with `{python}`: the Source Scanner imports `PyYAML`.
+  Run each script of the steps that follow with `{python}`: scan_source.py imports `PyYAML`.
   Check it with `{python} -c "import yaml"`, and if it is missing, stop and name it.
   Each command runs in a new shell, and a new shell does not use the `.venv` that a different command started.
   If the workspace has no `.venv`, stop.
@@ -232,14 +232,14 @@ run step 11
 - Save the canonical skill invocation, so that the `prompts` of the run record can carry it.
 
 - Find the run, its Working Dir and its MD report:
-  - **A whole run** gets the Run Number and writes the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+  - **A whole run** gets the Run Number and writes the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill gen-rsdc-skill --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
     Its Working Dir is `checkpoints\gen-rsdc-skill\{yymmdd}.{N}\`, and the path of its MD report carries the target skill and the same Run Number; Step 12 writes the file.
   - **A `run step N`** gets no Run Number of its own: it takes the run with the largest Run Number in `checkpoints\gen-rsdc-skill\` whose `step_0.yaml` names the same target skill, and uses the Working Dir and the MD report of that run.
-    It updates the run record of that run with the **step saver**, and its first save gives `--prompt` and `--model`, as run-data-rules.md tells.
+    It updates the run record of that run with **save_step.py**, and its first save gives `--prompt` and `--model`, as run-data-rules.md tells.
   - If a `run step N` finds no such run, say so and stop: Step N reads back what an earlier run saved, and no run has.
     Before it stops, it gets a Run Number and writes the run record as a whole run does, so that Step 12 can say why the run stopped.
 
-- Run the **Gate**: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --record`.
+- Run **gate.py**: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --record`.
   Keep the JSON that it prints, for `fingerprints`.
 
 - Save `step_0.yaml` with:
@@ -248,9 +248,9 @@ run step 11
   - `runStep`: N, or `null` on a whole run.
   - `checkpointDir`
   - `mdReport`
-  - `fingerprints`: the JSON of the **Gate**.
+  - `fingerprints`: the JSON of **gate.py**.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - `step_0.yaml` holds the latest invocation of its run: a `run step N` writes it again.
 
@@ -283,26 +283,26 @@ run step 11
   - `readmeTwin`: whether it exists.
   - `rsdcTwin`: whether it exists.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - `step_1.yaml` holds the latest invocation of its run, like `step_0.yaml`: a `run step N` writes it again.
 
 - Display the resolved Skill Source path, the RSDC path or that there is none yet, and whether the SKILL twin, the Skill README, the README twin and the RSDC twin exist.
 
 
-## Step 2 - Check the RSDC Template Against the Standard
+## Step 2 - Check RSDC-Skill-System-tmp.md
 
 - Every run passes through this step, a `run step N` included (MUST FOLLOW).
 
-- Run the **RSDC Checker** on the RSDC standard.
-  It reads the standard's version on the Version line its header quote opens with, and the version the RSDC template and its twin record where they name the standard; it checks that each of the two gives its own version the same way; and it compares the fingerprint they record after each of their links to the standard — `> [[RSDC-Standard]]` and `> [[data-types]]`, in their header quote — with that file's content now.
+- Run **check_rsdc.py** on RSDC-Standard.md.
+  It reads the standard's version on the Version line its header quote opens with, and the version RSDC-Skill-System-tmp.md and its twin record where they name the standard; it checks that each of the two gives its own version the same way; and it compares the fingerprint they record after each of their links to the standard — `> [[RSDC-Standard]]` and `> [[data-types]]`, in their header quote — with that file's content now.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --standard "{skillGroups.common}/references/RSDC-Standard.md"`
 
 - Act on its exit status:
-  - `0`: the RSDC template and its twin record the standard's version, and its content as it is now; continue.
+  - `0`: RSDC-Skill-System-tmp.md and its twin record the standard's version, and its content as it is now; continue.
   - `1`: a version or a fingerprint differs.
     **Stop the skill here**, before any later step reads or writes anything.
-    Name what it printed, and say that the RSDC template and its twin — with the RSDC Checker and this file, where the change touches what they check or say — are brought up to the standard first, from the standard's "Changes in This Version", or from its git history where the content changed under the same version, and that their version is then updated and their links to the standard recorded anew with the **Dependency Checker**, in a change of their own (MUST FOLLOW).
+    Name what it printed, and say that RSDC-Skill-System-tmp.md and its twin — with check_rsdc.py and this file, where the change touches what they check or say — are brought up to the standard first, from the standard's "Changes in This Version", or from its git history where the content changed under the same version, and that their version is then updated and their links to the standard recorded anew with **depends_on.py**, in a change of their own (MUST FOLLOW).
   - `2`: a file is missing, records no version, does not link the standard, or records no fingerprint after a link to it.
     Report what it printed, and stop.
 
@@ -313,14 +313,14 @@ run step 11
   - `pins`: for each file of the standard the template links, the fingerprint the template and its twin record, and the file's fingerprint now
   - `exitStatus`
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the three versions and each file's fingerprint, recorded and now, and whether they agree.
 
 
 ## Step 3 - Scan the Skill Source
 
-- Run the **Source Scanner** on the Skill Source.
+- Run **scan_source.py** on the Skill Source.
   - Example: `{python} {skillGroups.common}/skills/compile-skill/scripts/scan_source.py --file "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md"`
 
 - Act on its exit status:
@@ -336,7 +336,7 @@ run step 11
   - `exitStatus`
   - `stepInventory`: each step's number and title, and the programs it runs, each marked as inside the target skill's directory or not.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the step inventory as a table with columns **Step**, **Title** and **Programs**, each program marked as inside the target skill's directory or not.
 
@@ -387,14 +387,14 @@ run step 11
   - `corrections`: the changes the user made before confirming.
   - `disagreements`
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 
 ## Step 5 - Have c4 Draw the C4 Model
 
 - Read the Skill Source back from `step_1.yaml`: the c4 skill reads the directory that holds it.
 
-- Run the **c4 skill** on the directory of the Skill Source, handing it the path:
+- Run **c4/SKILL.md** on the directory of the Skill Source, handing it the path:
 
   ```
   /c4
@@ -414,7 +414,7 @@ run step 11
   - `deployment`: where the deployment comes from.
   - `structurizr`: the URL of Structurizr local and the PID of its server, or that it did not open.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the C4 model path, the number of views, and the URL and the PID of Structurizr local.
 
@@ -447,7 +447,7 @@ run step 11
   - For each name the user changes, change only the name of that element: keep its id, its description and its `source`.
     What the c4 skill keeps when it updates the model is as "Updating a Workspace File" of its `c4-modeling-rules.md` gives it.
   - For each component the user confirms, remove it and each relationship that names it.
-  - Then, in the C4 Dir, validate the C4 model with **structurizr**, and export the views again as Step 5 of the c4 skill, "Export the views", tells.
+  - Then, in the C4 Dir, validate the C4 model with **structurizr**, and export the views again as "Step 5" of the c4 skill, "Export the views", tells.
   - If the validation fails, put back the C4 model as Step 5 left it, show the errors, and **stop the skill here**.
   - When the software system already has the system name, and the user changes no name and removes no component, write nothing into the C4 Dir.
 
@@ -457,7 +457,7 @@ run step 11
   - `removed`: each component removed, with its id and its `source`.
   - `exported`: true when the views were exported again.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the names as settled, the components removed, and whether the views were exported again.
 
@@ -466,23 +466,23 @@ run step 11
 
 - Read the delimitation back from `step_4.yaml`, the C4 model and the view files from `step_5.yaml`, and the context names from `step_6.yaml`.
 
-- Read the RSDC standard, the RSDC template and the **STE rules**, whole.
+- Read RSDC-Standard.md, RSDC-Skill-System-tmp.md and **ste-rules.md**, whole.
 
 - If the RSDC exists, display its path and line count, and ask whether to rewrite it — with the Delimitation table in view, so the answer is given knowing what would replace it.
   A refusal ends the run, with no RSDC written.
   A rewrite replaces the whole file.
 
-- Write the RSDC in the Skill Source's `references/`, starting from the RSDC template:
-  - The shape is the template's: copy it, fill every `{PLACEHOLDER}`, delete its template block and the other lines that open with `>`, as the template tells — and directly below `> [[data-types]]` add the link to the RSDC template itself, `> [[RSDC-Skill-System-tmp]]` — repeat a block for each stage, record or program the system has, and leave out only a section marked **Optional**, numbering on the sections after it.
+- Write the RSDC in the Skill Source's `references/`, starting from RSDC-Skill-System-tmp.md:
+  - The shape is the template's: copy it, fill every `{PLACEHOLDER}`, delete its template block and the other lines that open with `>`, as the template tells — and directly below `> [[data-types]]` add the link to RSDC-Skill-System-tmp.md itself, `> [[RSDC-Skill-System-tmp]]` — repeat a block for each stage, record or program the system has, and leave out only a section marked **Optional**, numbering on the sections after it.
     Every section it carries is written, in its order, and none it does not: a section invented in one RSDC is one the next will not have, and a section skipped is one a reader will look for.
-  - What each section holds is the RSDC standard's, with the template's instructions under each section.
+  - What each section holds is what RSDC-Standard.md gives, with the template's instructions under each section.
   - Every name is taken verbatim from the delimitation, and each person, each external system and each store is named as Step 6 settled it, in Terminology, Artifact Types and the read/write table: the view `SystemContext` shows the people and the external systems, and the view `Containers` shows the stores.
   - Embed each view from its file in the view files, unchanged, in the mermaid block the template gives it: the view `SystemContext` in System Context, the view `Containers` in Containers, and in Components one subsection for each container with components, with each of its Component views.
-    Write only the line `{VIEW:<key>}` in each mermaid block, for the view `views/structurizr-<key>.mmd`; the **View Embedder** puts in the view file after the file is written.
+    Write only the line `{VIEW:<key>}` in each mermaid block, for the view `views/structurizr-<key>.mmd`; **embed_views.py** puts in the view file after the file is written.
     Do not draw a diagram, and do not change one.
   - In Core Component Responsibilities, give each component the files of its `source` in the C4 model and the Component view that draws it; in Execution Flow, give each command of the CLI the key of its dynamic view in the C4 model.
-  - Write each sentence that is not taken from the template by the **STE rules**, and fill the header note as the template tells.
-    Write a line in which you fill a placeholder by the **STE rules** too, with one sentence on each line.
+  - Write each sentence that is not taken from the template by **ste-rules.md**, and fill the header note as the template tells.
+    Write a line in which you fill a placeholder by **ste-rules.md** too, with one sentence on each line.
     The `Technical words:` line gives only the technical words that the RSDC uses, in place of the template's own.
   - Every fact comes from the target scripts and data: each behaviour stated is one read in the code, and each Verification Obligation marked observed names the runs and the counts it was observed on, counted now on the outputs Step 4 read.
 
@@ -494,12 +494,12 @@ run step 11
 
 - Write the file as UTF-8 without a byte-order mark, with the file-creation tool.
 
-- Put each view into the RSDC with the **View Embedder**, from the view files in the C4 Dir:
+- Put each view into the RSDC with **embed_views.py**, from the view files in the C4 Dir:
   - Example: `{python} {skillGroups.common}/scripts/embed_views.py --doc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --views "{skillGroups[<group>]}/skills/check-stop-price/references/c4/views"`
   - If it ends with 1, it wrote nothing: correct each placeholder that it names in the RSDC, and run it again.
   - If it ends with 2, the RSDC or the view files are not at the path that you gave: correct the path, and run it again.
 
-- Record the RSDC template on its line of the RSDC's header quote with the **Dependency Checker**, passing the workspace `config.yaml`, through which an RSDC kept in another workspace finds the template.
+- Record RSDC-Skill-System-tmp.md on its line of the RSDC's header quote with **depends_on.py**, passing the workspace `config.yaml`, through which an RSDC kept in another workspace finds the template.
   Through that line the `chinese` skill copies every sentence the RSDC shares with the template from the template's twin, and a later check can tell when the template changed.
   Record `[[ASD-STE100_ISSUE9.pdf]]` and `[[ste-custom]]` in the same way, with one command for each link, because `--target` takes one link.
   - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --target "[[RSDC-Skill-System-tmp]]" --config config.yaml`
@@ -508,10 +508,10 @@ run step 11
   - `rsdc`: its path.
   - `lines`
   - `outcome`: `new` when this run wrote the first RSDC, `rewritten` when it replaced one, or `refused` when the user kept the existing one.
-  - `templateRecorded`: the fingerprint and date recorded after the link to the RSDC template — absent when the user kept the existing RSDC.
+  - `templateRecorded`: the fingerprint and date recorded after the link to RSDC-Skill-System-tmp.md — absent when the user kept the existing RSDC.
   - `views`: the key of each view embedded, with its section — absent when the user kept the existing RSDC.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the RSDC path and its line count, whether it is new, rewritten or kept, and the template fingerprint recorded.
 
@@ -520,10 +520,10 @@ run step 11
 
 - Read the RSDC section by section, collecting:
   - every repetition, sorted into three classes: **A**, one rule in three or more places, kept in the one section that owns it — Invariants, when every stage must obey it — while the others cite it or drop it; **B**, two near-verbatim copies, of which one is kept; **C**, small repeats — a definition or a reason given twice, an example tied to today's values.
-    What the RSDC standard asks to point back — the goals table, the capability table, the verification table, the vision against the goals — is not repetition;
+    What RSDC-Standard.md asks to point back — the goals table, the capability table, the verification table, the vision against the goals — is not repetition;
   - every rule that does not say what breaks when it is broken;
   - every goal of 1.4 whose row in the goals table names nothing that actually carries it;
-  - every rule of chapter 2 that says what something looks like rather than what it must do — the RSDC standard's test;
+  - every rule of chapter 2 that says what something looks like rather than what it must do — the test of RSDC-Standard.md;
   - every contradiction.
 
 - Display the findings as one numbered list per class — A, B, C and contradictions — each item naming its sections and the change proposed.
@@ -538,14 +538,14 @@ run step 11
   - `applied`: the items the user chose, and every contradiction.
   - `lines`
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display how many changes were made, and the new line count.
 
 
 ## Step 9 - Check the RSDC
 
-- Run the **RSDC Checker** on the RSDC, with the target skill's name and the C4 model.
+- Run **check_rsdc.py** on the RSDC, with the target skill's name and the C4 model.
   With `--c4`, it also compares the files and the views of the components, and the dynamic views of Execution Flow, with the C4 model.
   With `--work-dir`, the exports of the C4 model that it compares stay in `c4-export/` of the Working Dir.
   It reads the shape from the template the RSDC's header quote names — the link Step 7 recorded.
@@ -560,12 +560,12 @@ run step 11
 
 - Read every `[WARN]`: correct a real defect; leave a false alarm, and say why it stays.
 
-- **Bring the RSDC into STE** with what the STE check of the **RSDC Checker** printed in `ste/<system name>-RSDC.txt` of the Working Dir:
+- **Bring the RSDC into STE** with what the STE check of **check_rsdc.py** printed in `ste/<system name>-RSDC.txt` of the Working Dir:
   - Correct the RSDC for each `[FAIL]` in that file.
   - Replace each unapproved word with the approved word that the file gives, or write the sentence again where that word does not fit.
-  - Put a word on the `Technical words:` line only as the **STE rules** allow.
-  - Leave each line copied from the RSDC template as it stands, with its word warnings.
-  - Run this step again, until the STE check passes: a `[FAIL]` of the STE check fails the **RSDC Checker**, so none stays.
+  - Put a word on the `Technical words:` line only as **ste-rules.md** allows.
+  - Leave each line copied from RSDC-Skill-System-tmp.md as it stands, with its word warnings.
+  - Run this step again, until the STE check passes: a `[FAIL]` of the STE check fails **check_rsdc.py**, so none stays.
     Only a word warning can stay, with its cause: for example, a word that has no approved word with the same meaning.
 
 - Save `step_9.yaml` with:
@@ -575,14 +575,14 @@ run step 11
   - `ste`: the verdict of the STE check.
   - `steLeft`: each word warning that stays in a line that this skill wrote, with its line and its cause.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the verdict line, each warning left with the reason it stays, and the STE verdict with each STE word warning that stays.
 
 
 ## Step 10 - Make the Skill Cite the RSDC
 
-- Read the Skill Source whole, the Skill README when it exists, chapters 1 and 2 of the RSDC, and the README template, `{skillGroups.common}/templates/README-tmp.md`.
+- Read the Skill Source whole, the Skill README when it exists, chapters 1 and 2 of the RSDC, and README-tmp.md.
 
 - Edit the Skill Source part by part.
   Everything the system now owns leaves it, replaced by a citation; what the skill keeps, it states once:
@@ -594,23 +594,23 @@ run step 11
   - **MUST FOLLOW** gains four rules: tokens are spent in the skill, never in the system — never do by reading what a program does; `<system name>-RSDC` is the source of record for the system — a step names the section it builds against, and where the two disagree the RSDC wins and the disagreement is reported rather than resolved in the run; `<system name>-RSDC` is never edited during a run — a change to the system is made deliberately, to both halves of the pair under the same number; and `<system name>-RSDC` never names the skill — the names the skill depends on are defined in its chapter 2, the skill cites none of its chapters 3 and 4, and where the programs are kept is stated under CONFIGURATION and Directory Structure.
   - **Dataflow**: never a section of the Skill Source, because each run reads all of it, and a run does not need the Dataflow.
     It is the `## Dataflow` of the Skill README, and a `# Dataflow` that the Skill Source still has moves there.
-    It is drawn as the README template's `## Dataflow` is: one diagram of the Workflow's steps and the data each reads and writes, with its legend, and no table or prose beside it — the steps already say what each one reads and writes.
+    It is drawn as the `## Dataflow` of README-tmp.md is: one diagram of the Workflow's steps and the data each reads and writes, with its legend, and no table or prose beside it — the steps already say what each one reads and writes.
     A step that runs a program of the system is the double-edged box, `[["…"]]`, that [DFD.md]({skillGroups.common}/references/DFD.md) gives, never drawn open: its inside is the system's, and the legend cites `§2.4 *Dataflow*` for it — redrawn here, it would be a second copy of the RSDC's Dataflow, and the two would drift.
     Its arrows are what the step hands the program, the records the program writes, and the step's own step file: the program writes only its records, and the step only its step file.
   - **Report Contract**, a `# Report Contract` section with `## Presentation Contract` and `## Presentation Form`, when the skill writes an MD report.
     The report is the skill's, so its contract lives here and not in the RSDC; it keeps plain everything the RSDC's Presentation Contract says, and the step that writes the report reads this contract, not the RSDC.
   - **Workflow**: a step that runs a program gives its full command — `{python} <program>` with every argument the CLI sets — and what to do on each exit status.
 
-- When the target skill has no Skill README, write it from the README template: its Dataflow, its Step Purposes, its Files Each Step Uses, When the Skill Is Changed and Tracked Dependencies.
+- When the target skill has no Skill README, write it from README-tmp.md: its Dataflow, its Step Purposes, its Files Each Step Uses, When the Skill Is Changed and Tracked Dependencies.
   Move into it each part of the Skill Source that a run does not need — a `# Dataflow` or `# Steps at a Glance` section, the Purpose of a step, the paragraph that introduces the Purposes, and a bold sentence that answers the scripted-versus-not rule — and delete that part from the Skill Source.
-  Then record its header quote with the **Dependency Checker**.
+  Then record its header quote with **depends_on.py**.
   - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/README.md"`
 
 - When the Skill README exists, change only its `## Dataflow`.
 
 - These rules apply to each edit:
   - Cite only chapters 1 and 2 of the RSDC, by number and heading — `§2.7 *Derivation Rules*`, or a subsection by its own heading, `§2.7 *The Verdict*`.
-    Write each citation in the prose, never in inline code: the **Dependency Checker** reads a citation in inline code as an example, and records nothing for it.
+    Write each citation in the prose, never in inline code: **depends_on.py** reads a citation in inline code as an example, and records nothing for it.
   - Keep what the target skill does: the same steps, commands, outputs and order.
     A contradiction between the Skill Source and the programs found here is shown to the user before anything changes because of it.
   - Keep the Skill Source's own conventions: its glossary's form, its path style, the wording of its shared sections.
@@ -623,23 +623,23 @@ run step 11
   - `findings`: the repetition findings.
   - `applied`: the findings applied.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display the paths of the Skill Source and the Skill README, and what changed, part by part.
 
 
 ## Step 11 - Check the Skill's Citations
 
-- Run the **Source Scanner** on the Skill Source, as Step 3 does.
+- Run **scan_source.py** on the Skill Source, as Step 3 does.
   It must exit `0`.
   Its step inventory must also list the steps of the step inventory in `step_3.yaml`; a step that changed without the user's agreement is put back.
 
-- Run the **RSDC Checker** on the RSDC and the Skill Source.
+- Run **check_rsdc.py** on the RSDC and the Skill Source.
   It reads the Dataflow of the skill from the Skill README beside the Skill Source, and fails a `# Dataflow` that the Skill Source still has.
   - Example: `{python} {skillGroups.common}/scripts/check_rsdc.py --rsdc "{skillGroups[<group>]}/skills/check-stop-price/references/StopPriceChecker-RSDC.md" --skill "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md"`
 
 - Act on its exit status:
-  - `0`: record the RSDC on its line of the Skill Source's header quote with the **Dependency Checker** — the sections of it the skill cites, as they are now — so that a later check can tell when one of them changes; then continue.
+  - `0`: record the RSDC on its line of the Skill Source's header quote with **depends_on.py** — the sections of it the skill cites, as they are now — so that a later check can tell when one of them changes; then continue.
     - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "{skillGroups[<group>]}/skills/check-stop-price/SKILL.md" --target "[[StopPriceChecker-RSDC]]" --cited`
   - `1`: correct the Skill Source or the Skill README for each `[FAIL]`, and run this step again until it passes.
     When the skill needs a name the RSDC does not define, the RSDC lacks a contract: add it to chapter 2 of the RSDC, and run the Step 9 script again as well.
@@ -653,7 +653,7 @@ run step 11
   - `contractsAdded`: the names added to chapter 2 of the RSDC, if any.
   - `dependencyRecorded`: the fingerprint recorded in the Skill Source, and its date.
 
-- Update the run record with the **step saver**.
+- Update the run record with **save_step.py**.
 
 - Display both verdicts, the fingerprint recorded, and the contracts added, if any.
 
@@ -662,7 +662,7 @@ run step 11
 
 - Every run ends with this step, a `run step N` and a run a step has stopped included (MUST FOLLOW), once Step 0 has found the run.
 
-- Run the **Gate**: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
+- Run **gate.py**: `{python} {skillGroups.common}/skills/gen-rsdc-skill/scripts/gate.py --compare <Working Dir>/step_0.yaml`.
   If it exits `2`, write each `[FAIL]` line in the **Run** section of the MD report, and show it to the user.
   If it exits `1`, `step_0.yaml` cannot be read or has no fingerprints: write the line that it printed in the **Run** section of the MD report, and show it to the user.
 
@@ -694,6 +694,6 @@ run step 11
   - `mdReport`: its path.
   - `sections`: the sections written or updated.
 
-- Update the run record with the **step saver**, with `--last`, or with `--stopped "<why>"` when a step stopped the skill.
+- Update the run record with **save_step.py**, with `--last`, or with `--stopped "<why>"` when a step stopped the skill.
 
 - Close with the paths of the MD report, the run record, the RSDC, the Skill Source and the Skill README as clickable Markdown links (MUST FOLLOW), name each twin this run left stale, and give the URL and the PID of the Structurizr local left running.

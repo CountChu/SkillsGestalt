@@ -1,0 +1,10 @@
+skill: chinese
+run: '261203.4'
+prompts:
+- prompt: |-
+    /chinese
+    experiment/TaskBoard1621/docs/TaskBoard1621-RSDC.md
+  model: claude-opus-5-5
+  begin: '2026-12-03 10:09:19'
+result: completed
+end: '2026-12-03 10:11:07'

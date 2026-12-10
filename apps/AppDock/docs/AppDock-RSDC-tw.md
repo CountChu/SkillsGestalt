@@ -7,7 +7,7 @@
 > [[ste-custom]]  `2026-11-26`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> 技術用字：body、browser、button、byte、child process、digit、dock、fixture、Forge、header note、host、hub、JSON、kernel、mermaid、model、mount、overview page、port、prefix、queue、registration、registry、stdin、stdout、subsection、technical word、timeout。
+> 技術用字：body、browser、button、byte、child process、digit、dock、fixture、Forge、header note、host、hub、JSON、kernel、mermaid、model、mount、overview page、port、prefix、query parameter、queue、registration、registry、stdin、stdout、subsection、tab、technical word、timeout。
 
 - **App**: AppDock —— 一支執行許多 dock 的程式：每個 Forge 註冊它的 dock 與 app，每個 dock 提供它的按鈕與 app。
 - **Started with**: `node server.js`
@@ -89,7 +89,11 @@ user 重新開機後，同樣的按鈕與同樣的 app 都還在，沒有任何 
 - **Control port** —— app 自己的 port，提供 overview page 與 registration 路由。
 - **Dock** —— app 為一個或多個 Forge 打開的 port。
   它提供一頁按鈕（dock 的每個 app 一個按鈕），以及 dock 的各個已 mount 的 app。
-- **Overview page** —— control port 的頁面，每個 dock 一列。
+- **Overview page** —— control port 的頁面。
+  它有兩個 mode：mode Docks，每個 dock 一列；以及 mode All apps，含所有 dock 的按鈕。
+- **Mode** —— overview page 顯示的資料：mode Docks 或 mode All apps。
+  頁面的位址決定 mode，所以 user 再次打開這個位址時，mode 保持不變。
+  本文件用 view 這個字指 C4 model 的一張圖，所以 overview page 有的是 mode，而不是 view。
 - **Mount** —— dock 自己提供的、位於其 link 路徑之下的一個 dock 的 app。
   dock 從每個 request 去掉這個路徑前綴，再把 request 交給 mounted app 的 request handler。
 - **Link** —— 沒有 app 目錄的一個 dock 的 app。
@@ -345,6 +349,36 @@ app 如何得到它沒有直接看到的每一個值。
 - **每個按鈕的位址與 Forge。**
   每個按鈕顯示它的標籤、它的位址、它的選用註記，以及註冊它的 Forge。
   位址或 port 不正確是最常見的問題，頁面不顯示位址時，user 找不出它。
+- **一頁上所有 dock 的 app。**
+  user 想要一次看到所有 dock 的 app，並從 overview page 打開每一個 app。
+  在這個 mode 之前，user 要一次打開一個 dock 頁面，才找得到一個 app。
+  mode All apps 為每個 dock 顯示一個部分，含它的標題、它的 port、它的狀態，以及它的 app 的按鈕。
+  mount 的按鈕在其 dock 的 port 上打開該 mount。
+  link 的按鈕打開該 link 的位址。
+- **每個 app 的分頁。**
+  user 從同一頁按鈕打開許多 app。
+  在這次改動之前，按鈕在按鈕頁的分頁中打開它的 app。
+  因此按鈕頁關閉了，user 要回到它，才能打開另一個 app。
+  現在每個按鈕在另一個分頁中打開它的 app，按鈕頁保持開著。
+  dock 的 link 與兩個 mode 的 link 留在該頁的分頁中，因為它們不打開 app。
+- **每個 app 一個分頁。**
+  user 再次選擇某個 app 的按鈕時，瀏覽器再次使用那個 app 的分頁。
+  dock 頁面與 mode All apps 對同一個 app 使用同一個分頁。
+  因此分頁的數目不會在每次選擇時增加。
+  但瀏覽器會在那個分頁中再次打開該位址，因此 app 再次顯示它的第一頁。
+  user 沒有選擇每次選擇都開新分頁，因為每個 app 一個分頁就夠了。
+- **兩個 mode 的限制。**
+  mode Docks 保持為預設，因為它在一個表格中顯示每個 dock 的狀態。
+  mode Docks 不顯示任何 app。
+  mode All apps 不顯示 dock 的名稱、Forge 清單，也不顯示 dock 的 app 數量。
+  所以 user 要切換 mode，才看得到另一部分資料。
+  mode 在位址中而不在 script 中，所以每次切換 mode 都是對 control port 多一個 request。
+- **先前版本的 query parameter。**
+  帶有先前版本之 query parameter `view` 的位址顯示 mode Docks，因為 app 只讀取 query parameter `mode`。
+- **打不開 app 的按鈕。**
+  在 mode All apps 中，未打開之 dock 的按鈕是灰色的，而且打不開。
+  user 看得到這個 app，但在 dock 打開之前打不開它。
+  未 mount 成功之 mount 的按鈕打開該 mount 的錯誤頁面，與 dock 頁面上一樣。
 - **每個 conflict 的 Forge。**
   狀態 409 的 refusal 指名該 conflict 的每個 Forge、dock 與 app。
   若不這樣做，Forge 無從得知自己必須改哪一筆 registration。
@@ -353,23 +387,30 @@ app 如何得到它沒有直接看到的每一個值。
 
 1. *沒有結果時，使用者看到哪些資料？
    app 在哪裡顯示它沒有用到的項目數量？*
-   沒有註冊任何 Forge 時，overview page 顯示一行字，說明沒有註冊任何 Forge，以及 Forge 如何註冊。
-   沒有 app 的 dock 顯示一行字，說明這個 dock 中沒有 app。
+   沒有 Forge 時，兩個 mode 都顯示一行字，說明沒有註冊任何 Forge，以及 Forge 如何註冊。
+   每個沒有 app 的 dock 都顯示它沒有 app，在 dock 頁面上與 mode All apps 中皆然。
    overview page 顯示 dock 的數量與 Forge 的數量。
    對每個 dock，它顯示未 mount 成功的 mount 數量。
 2. *使用者能啟動哪些流程？
    使用者不能啟動的流程，原因是什麼？*
    user 必須能打開 overview page、從 port 打開一個 dock 頁面，並從按鈕打開一個 app。
+   user 也可以切換 mode，並從 mode All apps 打開一個 app。
    user 無法從頁面註冊、修改或移除 Forge：只有 Forge 透過 registration 路由做這件事。
    這是刻意的設計，因為一筆 registration 會讓 app 從一個目錄載入程式碼。
 3. *有人看到每一項擷取在使用者自己的環境中都正確運作了嗎？*
    app 不從其他地方取得資料。
    在這台電腦上，有人在瀏覽器中看到沒有 Forge 的 overview page，之後又看到有兩個測試 Forge 與四個 dock 的 overview page。
    此人也看到了一個 port 被占用的 dock、一個沒有 app 的 dock，以及一個沒有打開的 mount。
+   在 app 位於另一個 port 的一份副本中，有人看到了有兩個測試 Forge 與四個 dock 的 mode All apps。
+   mount 的按鈕打開了該 mount，而未打開之 dock 的按鈕沒有打開。
+
+   在 app 的一份副本中，有人在 mode All apps 中選擇了按鈕 `Hello A` 兩次，然後在 dock 頁面上選擇它。
+   瀏覽器為 `Hello A` 打開了一個分頁，並在每次選擇時再次使用它。
 4. *如果有人也能從這個 app 以外的位置取得這些內容，app 會給出那個位址嗎？*
    有：每個 link 的按鈕打開該 link 的位址，而且每個按鈕都顯示那個位址。
 5. *使用者把檢視範圍縮小之後，畫面上的數字與下一個動作的項目相符嗎？*
-   沒有：沒有任何頁面有 user 可以縮小的檢視。
+   沒有：user 無法在頁面上把清單縮小。
+   mode All apps 顯示每個 dock 的每個 app。
 6. *app 對一個動作的項目數量設了什麼上限？
    app 如何拒絕更大的數量，這個動作又是否可能在做完所有項目之前停止？*
    一筆 registration 包含一個 Forge 的 dock 與 app，本文在 1 MB 以內。
@@ -397,8 +438,11 @@ caller 不 import app 的其他模組，也不讀它內部的檔案。
 在 control port 上：
 
 - `GET /`、`GET /index.html`、`GET /app.css` —— 不執行任何 stage。
-  - **Takes** —— 沒有資料
-  - **Answers** —— overview page 與它的樣式表
+  - **Takes** —— 頁面可帶選用的 query parameter `mode`
+  - **Answers** —— overview page 與它的樣式表。
+    帶 `mode=apps` 時，頁面為 mode All apps。
+    帶 `mode` 的其他任何值，或不帶 `mode` 時，頁面為 mode Docks。
+    app 不讀取先前版本的 query parameter `view`，所以 `/?view=apps` 得到 mode Docks。
   - **Refuses** —— 其他每一個路徑，以狀態 404
 - `GET /api/forges` —— 執行 Relay。
   - **Takes** —— 沒有資料
@@ -735,6 +779,10 @@ link 的按鈕打開另一個位址，app 不為它做任何操作。
 1. `createApp` 呼叫 `readAppConfig`，再呼叫 `findPython`，再呼叫 `readRegistry`。
 2. 它以動作 `plan` 呼叫 `kernelSync`，再由 `Docks.apply` 打開計畫中的每個 dock。
 3. 對每個 request，handler 先依路徑、再依 method 選出路由。
+   對 `/`，它讀取 query parameter `mode`，再由 `renderOverview` 產生 mode Docks 或 mode All apps。
+   `renderAllApps` 為每個 dock 產生一個區段，`appAddress` 給出每個按鈕的位址。
+   在 dock 頁面上與 mode All apps 中，`appTarget` 給出每個按鈕的分頁名稱。
+   它不給錯誤 dock 的按鈕任何位址。
 4. 對 `/api/forges` 與它之下的每個路徑，`fromThisComputer` 先以 `LOCAL` 的位址執行 guard Address。
    對 `GET /api/forges` 與 Forge 的每個路由，`refuseForeign` 執行 guard Origin 與 Content type。
    對 `POST`，`readBody` 把本文保留到 `BODY_LIMIT`，即 1 MB。
@@ -801,9 +849,10 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
 
 | Capability | Component | Form | Name the user sees |
 |---|---|---|---|
-| 打開 overview page | App | 一頁，含一個表格 | app config 的標題 |
-| 打開一個 dock 頁面 | App | 每個 dock 一個 link，在 overview page 的 Port 欄 | dock 的 port |
-| 從按鈕打開一個 app | App | dock 頁面上，dock 的每個 app 一個按鈕 | app 的標籤 |
+| 打開 overview page | App | 一頁，有兩個 mode：一個表格，或每個 dock 一個區段 | app config 的標題 |
+| 切換 mode | App | dock 數量下方的一行，含兩個 link，目前的 mode 以粗體顯示且不是 link | `Docks` 與 `All apps` |
+| 打開一個 dock 頁面 | App | 每個 dock 一個 link，在 mode Docks 的 Port 欄，以及 mode All apps 中每個 dock 的標題下方 | dock 的 port |
+| 從按鈕打開一個 app | App | dock 頁面上，dock 的每個 app 一個按鈕；mode All apps 中，每個 dock 的每個 app 一個按鈕；每個 app 在它自己的一個分頁中打開 | app 的標籤 |
 
 # 4. Coding — "How should the code be written?"
 
@@ -826,6 +875,16 @@ app 的檔案在檔案系統中的位置，以及把它們分層的規則。
   頁面會向 hub 的根目錄送出 request，而不是向這個 app。
 - **overview page 中 dock 的 link 是絕對位址，含 dock 的 host 與 port。**
   dock 是另一個 port，所以任何相對位址都打不開它。
+  基於同樣的原因，mode All apps 中 mount 的按鈕是絕對位址，含其 dock 的 host 與 port。
+  link 的按鈕保留該 link 的位址。
+- **app 的每個按鈕的 `target` 是那個 app 的名稱，而不是 `_blank`。**
+  對 mount，名稱是 `app`、其 dock 的 port 與它的路徑，例如 `app 9101/hello-a/`。
+  對 link，名稱是 `app` 與該 link 的位址。
+  dock 頁面與 mode All apps 必須為同一個 app 產生同一個名稱。
+  否則兩個頁面會為同一個 app 打開兩個分頁。
+  未打開之 dock 的按鈕、dock 的 link 與 mode 的 link 都沒有 `target`。
+- **overview page 的位址決定 mode，而且頁面沒有 script。**
+  由一個 link 切換 mode，所以頁面仍然只是 markup 與一個樣式表。
 - **registration 的每一條規則只在 kernel 中。**
   若伺服器檢查 registration 的某個欄位，這兩處檢查會變得不一樣。
   而且 kernel 的單元測試看不到伺服器的規則。
@@ -893,6 +952,9 @@ app 沒有任何這類問題。
 | 程式 require `app.js` 時 Server 不啟動任何東西，且 `createApp` 在未綁定 port 時回答 | 2.10, 4.1 | `createApp()` 在未綁定 port 時回答了 `/healthz` | HTTP request |
 | overview page 顯示每個 dock 的狀態、未 mount 成功的 mount，以及沒有 Forge 時的那一行 | 2.8 | 瀏覽器中 1280 by 720 的 overview page，有兩個測試 Forge：綠色的 `up`、紅色的 `port 9103 is in use by a different program`、帶前綴與錯誤的 `1 app(s) not mounted`；沒有 Forge 時為 `No Forge is registered.` | 在瀏覽器中使用頁面的人 |
 | dock 頁面的每個按鈕顯示它的標籤、位址、選用註記與 Forge，沒有 app 的 dock 顯示它的那一行 | 2.8 | 瀏覽器中 1280 by 720 的 dock 頁面：按鈕 `Hello A` 顯示 `/hello-a/`、`the first fixture` 與 `ProbeA`；空的 dock 顯示 `No app is in this dock.` | 在瀏覽器中使用頁面的人 |
+| overview page 有兩個 mode：mode Docks 是預設，也是未知值與 `/?view=apps` 的 mode；mode All apps 顯示每個 dock 的每個 app | 2.8, 2.9 | `tests/app.test.js` 中的 `the overview page has two modes, and the mode apps shows each app of each dock`；在 app 的一份副本中，於 1280 by 720 的瀏覽器裡，有兩個測試 Forge：link `All apps` 打開了 `./?mode=apps`，按鈕 `Hello A` 在其 dock 的 port 上打開了該 mount，link `Docks` 打開了表格，`/?view=apps` 得到表格 | 單元測試；在瀏覽器中使用頁面的人 |
+| 在 mode All apps 中，未打開之 dock 的按鈕不帶 link | 2.8 | `tests/app.test.js` 中的 `in the mode apps, the buttons of a dock that is not open do not link`；在 app 的一份副本中，於瀏覽器裡，port 被占用之 dock 的按鈕 `Hello B` 是灰色的、沒有位址，也沒有打開任何東西 | 單元測試；在瀏覽器中使用頁面的人 |
+| app 的每個按鈕在它自己的一個分頁中打開它的 app，dock 頁面與 mode All apps 對同一個 app 使用同一個分頁，其他 link 留在該頁的分頁中 | 2.8, 4.1 | `tests/app.test.js` 中的 `an app button opens its app in a tab named for the app, the same on the dock page and in the mode apps`；在 app 的一份副本中，於 1280 by 720 的瀏覽器裡，有兩個測試 Forge：在 mode All apps 中選擇 `Hello A` 兩次、在 dock 頁面上選擇一次，`Hello A` 只有一個分頁 | 單元測試；在瀏覽器中使用頁面的人 |
 | App 以狀態 413 與它的問題回答大於 1 MB 的本文，且不寫入 registry | 2.9 Body | `tests/app.test.js` 中的 `a body over 1 MB gets the answer 413, and nothing is registered`；在這台電腦上，1048673 位元組的本文得到狀態 413 與 `the body is larger than 1 MB` | 單元測試；HTTP request |
 | App 以 403 拒絕來自不同位址、對 registration 路由的每個 method，overview 路由保持開放 | 2.9 Address, 2.8, 4.3 | `tests/app.test.js` 中的 `the registration API takes requests only from this computer`；在這台電腦上，以 host `0.0.0.0` 啟動時，從這台電腦的網路位址存取 `/api/forges` 得到 403，`/` 得到 200 | 單元測試；HTTP request |
 | App 拒絕帶不同來源的 `GET /api/forges` | 2.9 Origin | `tests/app.test.js` 中的 `GET /api/forges checks the Origin`；在這台電腦上，來源 `https://evil.example` 得到 403，沒有來源時得到 200 | 單元測試；HTTP request |

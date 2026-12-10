@@ -33,6 +33,8 @@ C4 model 與 Structurizr DSL 的名稱。
 - **model 只來自 app 的原始碼。**
   讀它的進入點、設定檔、模組與頁面，有 README 時也讀 README。
   不要讀 RSDC 或它的 twin：RSDC 會嵌入這個 model 的 view，從 RSDC 讀出的 model 只會把 RSDC 抄回 model 裡。
+  唯一的例外是 c4 skill 在同一個 app 上一次執行的 model.yaml：prompt 給的 code diff 沒有 structural change 時，Step 1 可以從它開始，然後把 code diff 碰到的每個檔案再整檔讀一次。
+  那份 model.yaml 是原始碼給出的，而 code diff 碰到的檔案給出每一項變更：因此不改結構的變更，只需讀它改到的檔案，而不必讀整份原始碼。
   對 skill 而言，system 是它的 `SKILL.md` 執行的程式，不是它的 step：讀 `SKILL.md` 只是為了找出這些程式，以及執行它們的命令。
 - **每一項都引用它所來自的檔案。**
   它的 `source` 是那個檔案從 app 根目錄起的路徑，C4 Dir 在另一個目錄時也一樣，例如 `scripts/fetch_report.py`，或以 `, ` 分隔的兩個以上的路徑。
@@ -111,7 +113,7 @@ C4 model 與 Structurizr DSL 的名稱。
 
 - 每個 element 都有一句話的描述：person、software system、container、component 與 deployment node。
 - 每個 container 與每個 component 都有 technology。
-- 每個 person、software system、container 與 component 都有 key 為 `source` 的 `properties` 區塊，值是 model file 中它那一項的 `source`：`properties { "source" "scripts/fetch_report.py" }`。
+- 每個 person、software system、container 與 component 都有 key 為 `source` 的 `properties` 區塊，值是 model.yaml 中它那一項的 `source`：`properties { "source" "scripts/fetch_report.py" }`。
   deployment node 沒有。
 - 使用者選擇不要 Deployment view 時，software system 還有值為 `none` 的 property `deployment`。
 - relationship 寫成動詞片語。
@@ -128,11 +130,11 @@ C4 model 與 Structurizr DSL 的名稱。
 
 ### Updating a Workspace File
 
-- workspace file 已經存在時，它有的 id 的 element，保留它在那裡的名稱。
+- workspace.dsl 已經存在時，它有的 id 的 element，保留它在那裡的名稱。
   使用者可能已經給這個 element 取了 RSDC 用的名稱，讓 RSDC 和它嵌入的 view 一致。
-- 原始碼沒給部署時，已有的 workspace file 的 deployment environment 留下，它的 software system 的 property `deployment` 也留下：那是使用者在先前的執行中給的。
-- element 沒有 property `source` 的 workspace file，是舊版 c4 從 RSDC 畫的：它的部署不留下，因為它以原始碼不給的 id 指稱各個 container。
-- 其餘全部再從 model file 來：描述、technology、source、relationship 與 view。
+- 原始碼沒給部署時，已有的 workspace.dsl 的 deployment environment 留下，它的 software system 的 property `deployment` 也留下：那是使用者在先前的執行中給的。
+- workspace.dsl 的 element 沒有 property `source` 時，是舊版 c4 從 RSDC 畫了它：它的部署不留下，因為它以原始碼不給的 id 指稱各個 container。
+- 其餘全部再從 model.yaml 來：描述、technology、source、relationship 與 view。
 - `check_dsl.py --previous` 列出改了什麼：新增、刪除與改名的 element，以及新增與刪除的 relationship。
 
 ### Themes

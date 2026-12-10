@@ -124,6 +124,73 @@ def case_next_k(d):
     return all(r[0] == 0 for r in (first, both, star, doc)) and got == ['1', '3', '8', '4'], json.dumps(got)
 
 
+def case_step_0_new_run(d):
+    a = new(d)
+    c, o = call(d, '--skill', 'demo', '--run', a['run'], '--step', '0', '--set', 'source=a.md')
+    rec = record(d, 'demo', a['run'])
+    return c == 0 and '[WARN]' not in o and rec['stopped_at'] == 'step_1', o + json.dumps(rec)
+
+
+def case_step_0_reopen(d):
+    a = new(d)
+    call(d, '--skill', 'demo', '--run', a['run'], '--step', '4', '--last')
+    c, o = call(d, '--skill', 'demo', '--run', a['run'], '--step', '0', '--prompt', '/demo x', '--model', 'm')
+    rec = record(d, 'demo', a['run'])
+    ok = c == 0 and '[WARN]' not in o and len(rec['prompts']) == 2 and rec['stopped_at'] == 'step_1'
+    return ok, o + json.dumps(rec)
+
+
+def completed(d):
+    run = new(d)['run']
+    call(d, '--skill', 'demo', '--run', run, '--step', '4', '--last')
+    return run
+
+
+def stopped_at_3(d):
+    run = new(d)['run']
+    call(d, '--skill', 'demo', '--run', run, '--step', '2')
+    return run
+
+
+def case_step_0_refused(d):
+    run = stopped_at_3(d)
+    path = d / 'database/skill-runs/demo' / f'{run}.yaml'
+    before = path.read_text(encoding='utf-8')
+    c, o = call(d, '--skill', 'demo', '--run', run, '--step', '0', '--set', 'source=a.md')
+    ok = (c == 2 and '[FAIL] rule 11: ' in o and path.read_text(encoding='utf-8') == before
+          and not (d / 'checkpoints/demo' / run / 'step_0.yaml').exists())
+    return ok, o
+
+
+def case_warn_completed(d):
+    run = completed(d)
+    c1, o1 = call(d, '--skill', 'demo', '--run', run, '--step', '6', '--set', 'applied=1')
+    rec = record(d, 'demo', run)
+    step6 = yaml.safe_load((d / 'checkpoints/demo' / run / 'step_6.yaml').read_text(encoding='utf-8'))
+    c2, o2 = call(d, '--skill', 'demo', '--run', run, '--step', '6', '--last')
+    ok = (c1 == 0 and '[WARN] rule 12: ' in o1 and 'has result completed, and this save has no --prompt and no --last' in o1
+          and rec['result'] == 'stopped' and step6 == {'applied': '1'}
+          and c2 == 0 and '[WARN]' not in o2 and record(d, 'demo', run)['result'] == 'completed')
+    return ok, o1 + o2 + json.dumps(rec)
+
+
+def case_last_keeps_completed(d):
+    run = completed(d)
+    c, o = call(d, '--skill', 'demo', '--run', run, '--step', '6', '--last')
+    return c == 0 and '[WARN]' not in o and record(d, 'demo', run)['result'] == 'completed', o
+
+
+def case_json_file(d):
+    a = new(d)
+    w = d / a['working_dir']
+    (w / 'step_2-confirmed.json').write_text('["asd/old", "top.log"]', encoding='utf-8')
+    (w / 'step_2-updates.json').write_text('{"n": 1}', encoding='utf-8-sig')   # with a BOM, as PowerShell 5.1 writes
+    c, o = call(d, '--skill', 'demo', '--run', a['run'], '--step', '2', '--json', 'n=3',
+                '--json', f'confirmed=@{w / "step_2-confirmed.json"}', '--append', f'updates=@{w / "step_2-updates.json"}')
+    step2 = yaml.safe_load((w / 'step_2.yaml').read_text(encoding='utf-8')) if c == 0 else None
+    return step2 == {'n': 3, 'confirmed': ['asd/old', 'top.log'], 'updates': [{'n': 1}]}, o + json.dumps(step2)
+
+
 def expect_fail(rule, line, setup):
     def run_case(d):
         code, out = setup(d)
@@ -154,6 +221,12 @@ CASES = [
         lambda d: call(d, '--skill', 'demo', '--run', new(d)['run'], '--step', '3', '--summary', str(d / 'none.json')))),
     ('rule 8 incorrect: a value that is not key=value', expect_fail(8, 'oops - not key=value',
         lambda d: call(d, '--skill', 'demo', '--run', new(d)['run'], '--step', '1', '--set', 'oops'))),
+    ('rule 8 correct: --json and --append read the JSON from a file with @', case_json_file),
+    ('rule 8 incorrect: an @ file that is not there', expect_fail(8, 'confirmed - cannot read @',
+        lambda d: call(d, '--skill', 'demo', '--run', new(d)['run'], '--step', '2', '--json', f'confirmed=@{d / "none.json"}'))),
+    ('rule 8 incorrect: an @ file that does not hold JSON', expect_fail(8, 'does not hold JSON',
+        lambda d: ((d / 'bad.json').write_text('[asd/old, top.log]', encoding='utf-8'),
+                   call(d, '--skill', 'demo', '--run', new(d)['run'], '--step', '2', '--json', f'confirmed=@{d / "bad.json"}'))[1])),
     ('rule 9 correct: --append adds one entry, and keeps the other keys', case_append),
     ('rule 9 incorrect: --append to a key that is not a list', expect_fail(9, 'appDir - checkpoints/demo/',
         lambda d: (lambda r: (call(d, '--skill', 'demo', '--run', r, '--step', '1', '--set', 'appDir=x'),
@@ -161,6 +234,16 @@ CASES = [
     ('rule 10 correct: --next-k gives one {K} for the files of one command', case_next_k),
     ('rule 10 incorrect: a pattern without {K}', expect_fail(10, 'update-probes.txt - a pattern gives {K} one time',
         lambda d: call(d, '--skill', 'demo', '--run', new(d)['run'], '--next-k', 'update-probes.txt'))),
+    ('rule 11 correct: Step 0 saved into the run that --new-run started', case_step_0_new_run),
+    ('rule 11 correct: Step 0 with --prompt reopens a completed run', case_step_0_reopen),
+    ('rule 11 incorrect: Step 0 without --prompt into a completed run', expect_fail(11, '--step 0 - the run record has result completed:',
+        lambda d: call(d, '--skill', 'demo', '--run', completed(d), '--step', '0', '--set', 'source=a.md'))),
+    ('rule 11 incorrect: Step 0 without --prompt into a run stopped at step_3', expect_fail(11, 'has result stopped and stopped_at step_3:',
+        lambda d: call(d, '--skill', 'plain', '--run', (lambda r: (call(d, '--skill', 'plain', '--run', r, '--step', '2'), r)[1])(new(d, 'plain')['run']),
+                       '--step', '0'))),
+    ('rule 11 incorrect: the refused save writes no step file and keeps the run record', case_step_0_refused),
+    ('rule 12 correct: a save into a completed run with --last keeps it completed', case_last_keeps_completed),
+    ('rule 12 warning: a save into a completed run without --prompt or --last still writes', case_warn_completed),
 ]
 
 failed = 0

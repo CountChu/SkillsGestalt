@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>TaskBoard1621</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <main>
+    <h1>TaskBoard1621</h1>
+    <p id="source">每個 task 一列：編號、標題與狀態。</p>
+    <p id="message" hidden></p>
+    <ul id="statusCounts" hidden></ul>
+    <p id="filterBar" hidden>
+      <label for="statusFilter">Status</label>
+      <select id="statusFilter">
+        <option value="">全部</option>
+      </select>
+    </p>
+    <table id="tasks" hidden>
+      <thead>
+        <tr><th scope="col">Task</th><th scope="col">Title</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="count" hidden></p>
+  </main>
+  <script src="./page.js"></script>
+</body>
+</html>

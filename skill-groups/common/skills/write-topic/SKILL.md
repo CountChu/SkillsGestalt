@@ -16,17 +16,17 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 - **Topic file** — the wiki page `<Title>.md` that this skill creates or appends.
 - **Forbidden title character** — the character `#`, `^`, `[`, `]` or `|`.
   The title is the name of the topic file, and an Obsidian link cannot find a file that has one of these characters in its name.
-- **Gate** — the script `gate.py`, which stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
+- **gate.py** — the script that stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
 
 # CONFIGURATION
 
-- **Gate** — `{skillGroups.common}\skills\write-topic\scripts\gate.py`.
+- **gate.py** — `{skillGroups.common}\skills\write-topic\scripts\gate.py`.
 - **Images directory** — `{llmWikiDir}\images\`.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\write-topic\{yymmdd}.{N}\`.
 
 - **Run record** — `database\skill-runs\write-topic\{yymmdd}.{N}.yaml`.
-- **Step saver** — `{skillGroups.common}\scripts\save_step.py`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **Topic file** — `{llmWikiDir}\write-topic\<Title>.md`.
   `llmWikiDir` comes from the [config.yaml](config.yaml) of the workspace, and Step 0 finds its value.
 
@@ -36,11 +36,11 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 - **This skill has no `run step N` selector — every run is a whole run.**
 - The topic filename is `<Title>.md` (verbatim title with spaces, e.g., `TSG.md`, `Agent Feature in Teams.md`).
   The full path is `{llmWikiDir}\write-topic\<Title>.md`.
-- **Step 0 runs the Gate before the run writes a file: `gate.md` gives its rules for `llmWikiDir` and the forbidden title characters.**
+- **Step 0 runs gate.py before the run writes a file: `gate.md` gives its rules for `llmWikiDir` and the forbidden title characters.**
   Do not change the title yourself: Step 0 asks the user for a different title.
 - The topic file is a wiki page, not an MD report of one run.
   It collects sections over many runs, so its header has no `Run record` and no `Prompt` field, and a run never removes its existing content.
-- The **step saver** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill stops, show the paths of the topic file and of the run record.**
   Show only the two paths as clickable Markdown links, not as inline code or plain text.
@@ -95,7 +95,7 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
   - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
-    The **Gate** examines `llmWikiDir`.
+    **gate.py** examines `llmWikiDir`.
 
 - Parse the user's prompt for required inputs:
   - **Output language**: Inspect the first non-empty line after `/write-topic`.
@@ -115,11 +115,11 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
 
 - If the title or body is missing, ask the user.
 
-- Run the **Gate**, with the title, and with `--topics-dir` when the prompt gives a topics directory.
+- Run **gate.py**, with the title, and with `--topics-dir` when the prompt gives a topics directory.
   - Example: `{python} {skillGroups.common}/skills/write-topic/scripts/gate.py --title "Agent Feature in Teams"`
   - If its rule 1 fails, show the `[FAIL]` line, and stop: the run writes nothing.
   - If its rule 2 fails, show the `[FAIL]` line, and ask the user for a different title: offer the title that the line gives.
-    Run the **Gate** again with the title of the answer, and use it as the Title in the rest of the run.
+    Run **gate.py** again with the title of the answer, and use it as the Title in the rest of the run.
     If the user gives no title that passes, stop the run: it writes no file, thus it has no path to show.
 
 - Ensure the topics directory exists.
@@ -131,11 +131,11 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
 
 - Save the canonical skill invocation (the `/write-topic` line and the fields that this step parses, without any wrapper text around them).
 
-- Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-topic --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
+- Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill write-topic --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
   Put the canonical skill invocation into the item of its `prompts`.
 
 - Save `step_0.yaml`, with: the output language, title, source, author, body, topics directory, the header date-time and the Forge name.
-  Update the run record with the **step saver**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.
 
 
 ## Step 1 - Create or Append Topic File
@@ -185,7 +185,7 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
 
 - Save `step_1.yaml`, with: the topic file path, whether the file was created or appended, and the heading of the new section.
 
-- Update the run record with the **step saver**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step.
 
 - Display a short preview (the new or appended section), and then the paths of the topic file and of the run record, as MUST FOLLOW tells.
 

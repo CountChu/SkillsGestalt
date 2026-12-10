@@ -100,7 +100,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Result**: FAIL.
 - **Correct**: `{reportDir}/demo/{yymmdd}.{N}.md`.
 - **Incorrect**: `report/demo/{yymmdd}.{N}.md`.
-- **The message**: `[FAIL] rule 6: skill-groups/common/skills/demo/SKILL.md:50 - a literal report path report/demo: write {reportDir}, which Step 0 resolves`.
+- **The message**: `[FAIL] rule 6: skill-groups/common/skills/demo/SKILL.md:50 - a literal report path report/demo: write {reportDir}, which "Step 0" resolves`.
 
 ## 7. SKILL.md Does Not Use a Scratchpad
 
@@ -133,11 +133,11 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Cause**: `skill-writing.md` tells each step to be complete.
   A step that uses an output of a subsequent step cannot operate.
 - **Exceptions**: A step can name a subsequent step to tell the flow, for example "Step 3 reads this file".
-  The script does not examine a step of a different document, as in `` `SKILL-tmp.md` Step 2 ``.
+  The script does not examine a step of a different skill or document: a Step N right after a bold name or a code span, as in `` `SKILL-tmp.md` Step 2 ``; a Step N between quotation marks, as in `"Step 5" of **c4/SKILL.md**`; and a Step N that no step of the skill has.
 - **Result**: WARN, because the script cannot know the cause of the name.
 - **Correct**: `Step 2` reads the output of `Step 1`.
 - **Incorrect**: `Step 1` reads the output of `Step 2`.
-- **The message**: `[WARN] rule 9: skill-groups/common/skills/demo/SKILL.md:70 - Step 1 names "Step 2", a later step: when it uses an output of that step, move the work; when it only tells the flow, keep it`.
+- **The message**: `[WARN] rule 9: skill-groups/common/skills/demo/SKILL.md:70 - Step 1 names "Step 2", a later step: when it uses an output of that step, move the work; when it only tells the flow, keep it; a step of a different skill or document goes between quotation marks, as "Step 5"`.
 
 ## 10. A Script Does Not Use an LLM
 
@@ -178,6 +178,8 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Cause**: `skill-writing.md` tells README.md to give the files that each step reads and writes.
   The script finds a file only in a line that starts with Save or Write.
 - **Exceptions**: The script does not examine a skill that has no Files Each Step Uses tree.
+  Before the script compares the names, it removes each `{` and `}` from them.
+  Thus, `reverse-{K}-x.txt` in a step and `reverse-K-x.txt` in the tree are the same file.
 - **Result**: WARN, because a file can have a different name in the tree.
 - **Correct**: Step 0 has `` - Save `step_0.yaml` ``, and the tree of Step 0 has `writes  the step file: step_0.yaml`.
 - **Incorrect**: Step 0 has `` - Save `step_0.yaml` ``, and the tree of Step 0 does not give it.
@@ -211,7 +213,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Result**: FAIL.
 - **Correct**: Step 0 has `` - Get the Run Number and write the run record with the **step saver**: `{python} {skillGroups.common}/scripts/save_step.py --skill demo --new-run ...` ``.
 - **Incorrect**: Step 0 has `- Get the Run Number, and write the run record of the run.`, and no line names `save_step.py`.
-- **The message**: `[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in Step 0, and update the run record with it in each step`.
+- **The message**: `[FAIL] rule 15: skill-groups/common/skills/demo/SKILL.md - no step of the Workflow runs the step saver, save_step.py: get the Run Number with it in "Step 0", and update the run record with it in each step`.
 
 ## 16. A Script Writes a Text File with LF
 

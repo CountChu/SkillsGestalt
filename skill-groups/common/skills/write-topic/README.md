@@ -5,8 +5,8 @@
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
 > [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-11-30`  `87ac3bd7f52c`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-11-30`  `896c1f1afaa3`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -90,8 +90,8 @@ How to read the diagram:
 
 ## Files Each Step Uses
 
-**Step 0 runs a script, the Gate, and Step 1 runs a script only for the link of the topic file**, because Step 1 translates the text and writes the headings of its sections, while examining `llmWikiDir` and the title is a fixed check, and an `obsidian://` link is a fixed computation from the path.
-Each step also runs the step saver, `common/scripts/save_step.py`, but only to record the run.
+**Step 0 runs a script, gate.py, and Step 1 runs a script only for the link of the topic file**, because Step 1 translates the text and writes the headings of its sections, while examining `llmWikiDir` and the title is a fixed check, and an `obsidian://` link is a fixed computation from the path.
+Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
@@ -125,7 +125,7 @@ write-topic/SKILL.md
  │     the Dataflow, Step Purposes and Files Each Step Uses name each step exactly as its heading:
  │     a step added, removed or renamed changes all three
  ├─⇄ write-topic/scripts/gate.py, gate.md and gate-tw.md
- │     what Step 0 says the Gate does, its rules and their messages, and its exit codes
+ │     what Step 0 says gate.py does, its rules and their messages, and its exit codes
  │     └─⇄ write-topic/scripts/test_gate.py: the cases that examine the script
  ├─▶ common/rules/task-rules.md: the same forbidden characters in the title of a new topic,
  │     because the title is the name of the file that an Obsidian link finds

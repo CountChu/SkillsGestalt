@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-28`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: fingerprint, gate, hash, RSDC, RSDC Checker, RSDC standard, RSDC template, rule doc, rule script, SHA-256, Source Scanner, twin.
+> Technical words: fingerprint, gate, hash, RSDC, rule doc, rule script, SHA-256, twin.
 
 These rules tell how `gate.py` of the `gen-rsdc-skill` skill examines the files that a run must not change.
 `gate.py` is the rule script of these rules, and this file is its rule doc.
@@ -31,7 +31,7 @@ A FAIL makes the exit status 2.
 ## 1. The Run Does Not Change the Guarded Files
 
 - **Rule**: Each file of this list has the same fingerprint in Step 12 as in Step 0.
-  The list: the RSDC standard, the RSDC template and its twin, the Source Scanner and the RSDC Checker.
+  The list: RSDC-Standard.md, RSDC-Skill-System-tmp.md and its twin, scan_source.py and check_rsdc.py.
 - **Cause**: These files tell which items an RSDC has, and how the checks examine it.
   When a run changes one of these files, a problem of the RSDC can go through a check.
   If you think that a check is incorrect, tell the user.
