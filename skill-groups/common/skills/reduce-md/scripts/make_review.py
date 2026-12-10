@@ -314,7 +314,7 @@ async function save(){
 function cell(tr, text, cls){ const td=document.createElement('td'); if(cls) td.className=cls; td.textContent=text; tr.appendChild(td); return td; }
 function link(parent, text, fn){ const a=document.createElement('a'); a.className='go'; a.textContent=text; a.onclick=e=>{ e.preventDefault(); fn(); }; parent.appendChild(a); }
 function lineCell(tr, n){ const td=document.createElement('td'); td.className='n'; link(td, 'L'+n, ()=>openFile(DATA.file, n, n)); tr.appendChild(td); }
-const SRC = /([A-Za-z0-9_.{}\/-]+\.(?:md|py|js|ya?ml|json)):(\d+)(?:-(\d+))?/g;
+const SRC = /([A-Za-z0-9_.{}\\/-]+\\.(?:md|py|js|ya?ml|json)):(\\d+)(?:-(\\d+))?/g;
 function sourceCell(tr, text){
   const td=document.createElement('td'); let at=0;
   for(const m of text.matchAll(SRC)){ td.append(text.slice(at, m.index)); const a=+m[2], b=m[3]?+m[3]:a; link(td, m[0], ()=>openFile(m[1], a, b)); at=m.index+m[0].length; }
@@ -371,7 +371,7 @@ for(const r of DATA.rows){
   const fx=(r.below||[]).filter(b=>byN[b]&&byN[b].mark==='fix-conflict'), kp=(r.below||[]).filter(b=>byN[b]&&byN[b].mark.startsWith('keep-'));
   if(r.mark.startsWith('cut-')&&fx.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='不能勾：底下有 fix-conflict '+fx.map(b=>'L'+b).join('、'); tt.appendChild(s); }
   else if(r.mark.startsWith('cut-')&&kp.length){ const s=document.createElement('span'); s.className='also warn'; s.textContent='不能勾：底下有 keep '+kp.map(b=>'L'+b+'（'+byN[b].mark+'）').join('、'); tt.appendChild(s); }
-  if(r.template){ const s=document.createElement('span'); s.className='also tmpl'; s.append('template 行 '); link(s, r.template, ()=>{ const m=r.template.match(/^(.*):(\d+)$/); openFile(m[1], +m[2], +m[2]); }); s.append('：不能勾，要刪請先改 template'); tt.appendChild(s); }
+  if(r.template){ const s=document.createElement('span'); s.className='also tmpl'; s.append('template 行 '); link(s, r.template, ()=>{ const m=r.template.match(/^(.*):(\\d+)$/); openFile(m[1], +m[2], +m[2]); }); s.append('：不能勾，要刪請先改 template'); tt.appendChild(s); }
   else if(r.mark.startsWith('cut-')&&!r.tickable&&(r.below||[]).some(b=>byN[b]&&byN[b].template)){ const s=document.createElement('span'); s.className='also tmpl'; s.textContent='不能勾：底下有 template 行'; tt.appendChild(s); }
   const mate=DATA.pairs.find(p=>p.includes(r.n)); if(mate){ const s=document.createElement('span'); s.className='also'; s.textContent='互為出處：L'+mate.find(x=>x!==r.n)+(mate[0]===r.n?'，預設留這行':''); tt.appendChild(s); }
   cell(tr,r.mark,'m').title=(MEANING[r.mark]||['',''])[1]; cell(tr,r.confidence); sourceCell(tr,r.source||''); cell(tr,r.note||'');

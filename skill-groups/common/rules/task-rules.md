@@ -228,14 +228,37 @@ Work that you must do again each time that a condition occurs is a chore, not a 
 
 - **In `6. 知識`, write the information from this task that you can write into a topic of `write-topic`.**
   Use the three `###` sections of the format.
-  In `適合寫成新 topic`, give the title, the content and the source of a new topic.
-  In `適合併進現有 topic`, give the topic and the information to add to it.
   In `不算知識`, give the facts that are only for this work, for example the path of one file.
   Also give there a problem of a tool, which a different task must repair.
+- **In `適合寫成新 topic`, write one section `#### <Title>` for each new topic.**
+  The heading is the title of the topic.
+  Do not write the title in an item, as `- 題名：<Title>` did before.
+- **In `適合併進現有 topic`, write one section `#### <Title>` for each topic that exists.**
+  Its first item is `- 併進 [[<Title>]]`, and the information to add to the topic follows it.
+- **In `適合寫成新 topic` and `適合併進現有 topic`, put each item in a `####` section.**
+  An item before the first `####` section is the format before 2026-12-10.
+  Rule 31 of check_tasks.md examines this in each task that is not 完成 or 取消.
+- **In the section of a topic, put the items in groups by subject.**
+  Each group is an item with a short name and a colon, for example `- 定義：`, and its sub items.
+  When a sentence has parts that `；` joins, write each part as a sub item.
+  The last group is `- 來源：`, with one sub item for each source.
+- **Write a procedure as numbered steps, not as a table.**
+  Before the steps, write a bold line, for example `**在 FW502 燒 HPM FRU 的 steps**`.
+  Write each step as `N. <動作>：<在哪裡>。`.
+  Put the commands of a step in a code block below it, with the indent of its sub items.
+  Below the code block, write the result as the sub item `結果：`, and a warning as the sub item `注意：`.
+  When you know the shell of a code block, give its language, for example `sh` or `powershell`.
+  Do not give a language for a command line that has no language, for example the CLI of a device.
+- **Do not put spaces at the end of a line in a code block.**
+  Rule 14 of the hooks stops a commit that has them, also in a code block.
+  When the spaces are necessary, write below the block which lines have them.
+- **Usually, give the facts in a table, and the explanations in text.**
 - **Do not put `#`, `^`, `[`, `]` or `|` in the title of a new topic.**
   The title is the name of the topic file.
   In Obsidian, a link cannot find a file that has one of these characters in its name.
-- **When you write an item of `6. 知識` into a topic, put ✅ before it and a link to the topic.**
+- **When you write a topic of `6. 知識` into `write-topic`, make the first item of its section show it.**
+  For a new topic, the first item is `- ✅ 已寫進 [[<Title>]]`.
+  For a topic that exists, change `- 併進 [[<Title>]]` to `- ✅ 已併進 [[<Title>]]`.
   If the topic is in the vault of the task file, use a wikilink, for example `[[<Title>]]`.
   If the topic is in a different vault, use a Markdown link to an Obsidian URI, for example `[<Title>](obsidian://open?vault=<vault>&file=<path>)`.
   `<vault>` is the name of the vault directory, and `<path>` is the path of the topic file from that directory.

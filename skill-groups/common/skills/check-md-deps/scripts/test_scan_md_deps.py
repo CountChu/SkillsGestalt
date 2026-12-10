@@ -16,8 +16,15 @@ Every case prints one line, [PASS] or [FAIL], each failure followed by the lines
 It writes only into the temporary directory it makes.
 Exit status: 0 every case passed; 1 a case failed.
 """
-import json, shutil, subprocess, sys, tempfile
+import json, os, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
+
+
+def writable(func, path, _exc):
+    """Make a read-only file writable, and remove it again: git writes its objects read-only, and on Windows
+    shutil.rmtree cannot remove a read-only file (Task 229)."""
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / 'scan_md_deps.py'
@@ -119,7 +126,8 @@ code, j, out = scan(d, 'none.md')
 results.append(('incorrect: a file that is not there gives exit 2', code == 2 and 'no such file or directory' in out, out))
 after = subprocess.run(['git', '-C', str(d), 'status', '--porcelain'], capture_output=True, text=True).stdout
 results.append(('the scanner writes no file', before == after, before + after))
-shutil.rmtree(d)
+# onexc is new in Python 3.12, and onerror is deprecated there; a clone can have an older Python
+shutil.rmtree(d, **({'onexc': writable} if sys.version_info >= (3, 12) else {'onerror': writable}))
 
 bad = 0
 for name, ok, out in results:

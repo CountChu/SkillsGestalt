@@ -58,7 +58,7 @@ def run(repo: Path, data, root=None) -> tuple:
     # Relative paths, from a subdirectory of the workspace: the script finds the root above it.
     cmd = [PY, str(HERE / "render_findings.py"), "--findings", "out/findings.yaml", "--out-dir", "out"]
     out = subprocess.run(cmd + (["--root", str(root)] if root else []), capture_output=True, text=True,
-                         cwd=fy.parent)
+                         encoding="utf-8", cwd=fy.parent)
     return out.returncode, out.stdout + out.stderr, fy.parent
 
 

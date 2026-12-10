@@ -97,10 +97,27 @@ check-skill 本身也是一個 skill，它對一個 skill 做 6 項檢查，再�
 
 ## 6. 知識
 
-- 閒置時自動跑用得到的工具（2026-11-25，Claude 桌面 app 的 Code 分頁）：
+### 適合寫成新 topic
+
+#### 閒置時自動跑用得到的工具
+
+- 範圍：Claude 桌面 app 的 Code 分頁。
+- 工具：
   - 額度：`get_usage` 給 5 小時與每週的用量百分比與重置時間，也給 session 的 context 用量。
-  - 定時啟動：排程工作（scheduled task）以 cron 或一次性的時間開一個新 session；app 要開著，關著時要等下次打開才跑。
-  - 閒置：沒有直接的訊號；`list_sessions` 給每個 session 的狀態與 `lastActivityAt`，由它們判斷。
+  - 定時啟動：排程工作（scheduled task）以 cron 或一次性的時間開一個新 session。
+  - app 要開著；關著時，要等下次打開才跑。
+  - 閒置：沒有直接的訊號。
+  - `list_sessions` 給每個 session 的狀態與 `lastActivityAt`，由它們判斷是否閒置。
+- 來源：
+  - 2026-11-25 在 Claude 桌面 app 的 Code 分頁查到的工具。
+
+### 適合併進現有 topic
+
+—
+
+### 不算知識
+
+—
 
 ## 7. 日誌
 

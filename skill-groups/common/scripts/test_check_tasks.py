@@ -194,6 +194,9 @@ WAIT = '等待中——等 PM：新版韌體何時支援這個功能。'
 wait = edit(edit(edit(B, T21, '- 尚未開始——還沒做。', '- ' + WAIT), SUM, '| └─ [[Task 2.1]] | 子項 | ⬜ | — |', '| └─ [[Task 2.1]] | 子項 | ⏸ | — |'),
             SUM, '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⬜ | — |', '| └─ [[Task 2.1]] | 2026-11-02 | 子項 | ⏸ | — |')
 
+# 6. 知識 in the format of 2026-12-10: a new topic in a section of its own (rules 29 and 31)
+KN = '## 6. 知識\n\n### 適合寫成新 topic\n\n#### Git Hooks\n\n'
+
 cases = [
     # rule, name, files, expected status line, expected detail (or None)
     (0, 'base', B, None, None),
@@ -283,9 +286,18 @@ cases = [
      'Task 2: line 22 - 表 2, where 表 1 comes next'),
     (28, 'incorrect indent', edit(B, T2, '## 1. 背景\n\n—', '## 1. 背景\n\n- 資料：\n\n  **表 1：資料**\n\n  | a | b |\n  | --- | --- |\n  | 1 | 2 |'), '[FAIL] rule 28:',
      'Task 2: line 24 - the table is indented: start it at the left margin'),
-    (29, 'correct', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- ✅ 用 git hook 檢查 commit：[[Task 1]]'), None, None),
-    (29, 'incorrect', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- ✅ 用 git hook 檢查 commit'), '[FAIL] rule 29:',
-     'Task 2: line 45 - ✅ with no link: add the link to the topic'),
+    (29, 'correct', edit(B, T2, '## 6. 知識\n\n—', KN + '- ✅ 已寫進 [[Task 1]]'), None, None),
+    (29, 'incorrect', edit(B, T2, '## 6. 知識\n\n—', KN + '- ✅ 已寫進 Git Hooks'), '[FAIL] rule 29:',
+     'Task 2: line 49 - ✅ with no link: add the link to the topic'),
+    (31, 'correct', edit(B, T2, '## 6. 知識\n\n—', KN + '- 定義：\n  - hook 是 git 在 commit 前後跑的程式。'), None, None),
+    (31, 'correct: a complete task in the format before 2026-12-10', edit(B, 'tasks/Task 1.md', '## 6. 知識\n\n—',
+     '## 6. 知識\n\n### 適合寫成新 topic\n\n- 題名：Git Hooks。'), None, None),
+    (31, 'incorrect: a title item', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n### 適合寫成新 topic\n\n- 題名：Git Hooks。'),
+     '[FAIL] rule 31:', 'Task 2: line 47 - an item of 適合寫成新 topic before its first "#### <Title>" section: '
+     'put each topic in a section of its own, as task-rules.md tells'),
+    (31, 'incorrect: an item before the three sections', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- hook 是 git 的程式。'),
+     '[FAIL] rule 31:', 'Task 2: line 45 - an item before the three "###" sections: '
+     'put each topic in a section of its own, as task-rules.md tells'),
 ]
 
 bad = 0

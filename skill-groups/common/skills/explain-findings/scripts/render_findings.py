@@ -14,6 +14,10 @@ from pathlib import Path
 
 import yaml
 
+for _stream in (sys.stdout, sys.stderr):  # a Windows console or pipe can be cp1252: print the Chinese text as UTF-8
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 LANGS = {"md": "Markdown", "py": "Python", "yaml": "YAML", "mermaid": "Mermaid", "text": "Text"}
 FINDING_KEYS = ("n", "kind", "title", "state", "plain", "excerpts", "where", "fix")
 E = html.escape

@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import posixpath
 import shutil
 import sys
 from pathlib import Path
@@ -117,7 +118,7 @@ def outside(value: str, app_dir: Path) -> Path | None:
     p = Path(value.replace("\\", "/"))
     if p.is_absolute() or p.drive:
         return None
-    norm = os.path.normpath(p.as_posix())
+    norm = posixpath.normpath(p.as_posix())   # os.path on Windows writes \ and the test below would never match
     if norm != ".." and not norm.startswith("../"):
         return None
     return (app_dir / norm).resolve()

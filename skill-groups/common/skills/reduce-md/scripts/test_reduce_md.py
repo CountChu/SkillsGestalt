@@ -274,7 +274,8 @@ def case_server(d):
         status = json.loads((d / 'checkpoints/reduce-md/261129.1/review-status.json').read_text(encoding='utf-8'))
         shown = json.loads(urllib.request.urlopen(base + 'file?path=demo.md').read())
         codes = []
-        for q in ('/etc/hosts', '../outside.md', 'checkpoints/reduce-md/261129.1/review.html'):
+        # an absolute path to a file that is there on each system, outside the workspace: this test itself
+        for q in (str(Path(__file__).resolve()), '../outside.md', 'checkpoints/reduce-md/261129.1/review.html'):
             try:
                 urllib.request.urlopen(base + 'file?path=' + urllib.parse.quote(q))
                 codes.append(200)

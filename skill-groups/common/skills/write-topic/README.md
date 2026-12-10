@@ -4,7 +4,7 @@
 > [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [task-rules.md](../../rules/task-rules.md)  `2026-11-29`  `0c01ac08301e`
+> [task-rules.md](../../rules/task-rules.md)  `2026-12-10`  `420fd9d19c95`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 

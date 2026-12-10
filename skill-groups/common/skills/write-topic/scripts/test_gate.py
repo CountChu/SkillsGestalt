@@ -23,7 +23,9 @@ def run(config, args):
         (d / 'config.yaml').write_text('skillGroups:\n  common: skill-groups/common\n' + config, encoding='utf-8')
         (d / 'wiki').mkdir()
         r = subprocess.run([sys.executable, str(SCRIPT), '--workspace', str(d), *args], capture_output=True, text=True)
-        return r.returncode, r.stdout.replace(str(d / 'wiki'), '<wiki>').splitlines()
+        # gate.py writes a path with forward slashes; on Windows str() of the path has backslashes (Task 228)
+        out = r.stdout.replace(str(d / 'wiki'), '<wiki>').replace((d / 'wiki').as_posix(), '<wiki>')
+        return r.returncode, out.splitlines()
     finally:
         shutil.rmtree(d)
 

@@ -228,14 +228,37 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
 
 - **在 `6. 知識` 裡，寫這個 task 中可以寫進 `write-topic` 的 topic 的內容。**
   用格式裡的三個 `###` section。
-  在 `適合寫成新 topic` 裡，寫新 topic 的標題、內容與來源。
-  在 `適合併進現有 topic` 裡，寫要併進哪個 topic，以及要補的內容。
   在 `不算知識` 裡，寫只屬於這次工作的事實，例如某一個檔案的路徑。
   該由另一個 task 修的工具問題，也寫在那裡。
+- **在 `適合寫成新 topic` 裡，每個新 topic 寫一個 `#### <Title>` section。**
+  標題就是 topic 的標題。
+  不要把標題寫在一個項目裡，像以前的 `- 題名：<Title>` 那樣。
+- **在 `適合併進現有 topic` 裡，每個現有的 topic 寫一個 `#### <Title>` section。**
+  它的第一項是 `- 併進 [[<Title>]]`，後面接要補進那個 topic 的內容。
+- **在 `適合寫成新 topic` 與 `適合併進現有 topic` 裡，每個項目都放在一個 `####` section 裡。**
+  在第一個 `####` section 之前的項目，是 2026-12-10 以前的格式。
+  check_tasks.md 的規則 31 在每個不是完成或取消的 task 檢查這一點。
+- **在一個 topic 的 section 裡，依主題把項目分組。**
+  每一組是一個項目，寫一個短的名稱加冒號，例如 `- 定義：`，再接它的 sub item。
+  一句話有用 `；` 連起來的幾個部分時，每個部分寫成一個 sub item。
+  最後一組是 `- 來源：`，一個來源一個 sub item。
+- **操作的程序寫成編號的 steps，不要寫成表格。**
+  steps 之前寫一行粗體，例如 `**在 FW502 燒 HPM FRU 的 steps**`。
+  每個 step 寫成 `N. <動作>：<在哪裡>。`。
+  一個 step 的指令放在它下面的 code block 裡，縮排和它的 sub item 一樣。
+  在 code block 下面，結果寫成 sub item `結果：`，警告寫成 sub item `注意：`。
+  知道一個 code block 是哪個 shell 時，標它的語言，例如 `sh` 或 `powershell`。
+  沒有語言的命令列，例如一個裝置的 CLI，不標語言。
+- **code block 的行尾不要有空格。**
+  hook 的規則 14 會擋下有行尾空格的 commit，在 code block 裡也一樣。
+  非要有空格時，在 block 下面寫出哪幾行有。
+- **通常，事實用表格寫，解釋用文字寫。**
 - **新 topic 的標題不要用 `#`、`^`、`[`、`]` 或 `|`。**
   標題就是 topic 檔的檔名。
   在 Obsidian 裡，連結找不到檔名含有其中任何一個字元的檔案。
-- **`6. 知識` 的一個項目寫進 topic 之後，在它前面加上 ✅，並加一個連到那個 topic 的連結。**
+- **把 `6. 知識` 的一個 topic 寫進 `write-topic` 之後，讓它的 section 的第一項標出來。**
+  新 topic 的第一項是 `- ✅ 已寫進 [[<Title>]]`。
+  現有的 topic，把 `- 併進 [[<Title>]]` 改成 `- ✅ 已併進 [[<Title>]]`。
   topic 在 task 檔所在的 vault 時，用 wikilink，例如 `[[<Title>]]`。
   topic 在別的 vault 時，用連到 Obsidian URI 的 Markdown 連結，例如 `[<Title>](obsidian://open?vault=<vault>&file=<path>)`。
   `<vault>` 是 vault 目錄的名稱，`<path>` 是 topic 檔從那個目錄算起的路徑。

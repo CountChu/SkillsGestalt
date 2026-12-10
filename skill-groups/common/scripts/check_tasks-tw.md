@@ -433,3 +433,17 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 - **對**：`1. 背景` 的最後是 `### 白話說明`，最後一行是 `一句話：先問清楚用途與費用，再決定要不要試。`。
 - **錯**：`1. 背景` 以它的文字結束，沒有 `### 白話說明`。
 - **訊息**：`[FAIL] rule 30: …`，下面是 `Task 2: 1. 背景 does not end with "### 白話說明": add it, as Task-tmp.md shows`。
+
+## 31. Each Topic of 6. 知識 Is in a Section of Its Own
+
+- **規則**：狀態是尚未開始、進行中或等待中的 task，`適合寫成新 topic` 與 `適合併進現有 topic` 的每個項目都在一個 `#### <Title>` section 裡。
+  `6. 知識` 在它的三個 `###` section 之前沒有項目。
+  只有 `—` 的一行不算項目。
+- **原因**：從 2026-12-10 起，task-rules.md 規定每個 topic 一個 `####` section，讀者看標題就找得到每個 topic。
+  以前一個 topic 是一個項目 `- 題名：<Title>`，底下有很多長的 sub item。
+- **例外**：script 不檢查狀態是完成或取消的 task，也不檢查舊版格式的檔。
+  script 每個 section 只寫一則訊息，在第一個不在 `####` section 裡的項目。
+- **結果**：FAIL。
+- **對**：`### 適合寫成新 topic`，接著 `#### HPM 與 FRU`，再接項目 `- 定義：`。
+- **錯**：`### 適合寫成新 topic`，接著項目 `- 題名：HPM 與 FRU。`。
+- **訊息**：`[FAIL] rule 31: …`，下面是 `Task 2: line 40 - an item of 適合寫成新 topic before its first "#### <Title>" section: put each topic in a section of its own, as task-rules.md tells`。

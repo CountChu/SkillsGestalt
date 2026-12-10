@@ -5,7 +5,7 @@
 > [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
 > [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
 > [chore-rules.md](../../rules/chore-rules.md)  `2026-12-02`  `6ef485b4449f`
-> [task-rules.md](../../rules/task-rules.md)  `2026-12-02`  `4a7e424499e2`
+> [task-rules.md](../../rules/task-rules.md)  `2026-12-10`  `420fd9d19c95`
 > [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
 > [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
 

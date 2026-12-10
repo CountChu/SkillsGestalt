@@ -111,6 +111,9 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 229]] | 2026-12-10 | common 的 6 支 skill 測試在 Windows 上 FAIL | ✅ | — |
+| [[Task 228]] | 2026-12-10 | 修 write-topic 的 test_gate.py：Windows 上路徑的斜線對不上 | ✅ | — |
+| [[Task 227]] | 2026-12-10 | 更新 task 的「知識」格式：依 topic 分 section、sub item、steps 與 code block | ✅ | — |
 | [[Task 226]] | 2026-12-07 | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
 | [[Task 225]] | 2026-12-06 | imp-dodo-ctl：前置過時就擋下，沿 requires 往上查 | ✅ | — |
 | [[Task 224]] | 2026-12-06 | AppDock 的 app 按鈕在新分頁開，同一個 app 重用同一個分頁 | ✅ | — |

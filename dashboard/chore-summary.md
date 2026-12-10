@@ -12,7 +12,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
 | [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-10 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-09 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-10 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -209,6 +209,13 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-10
+
+- 在 `countdell` 做：先做 [[pull-gestalt]]，拿進 `m1` 的 `9c79b03`；之後 `incoming` 印出 `nothing to pull`，`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
+  變動只有執行紀錄，使用者仍要發佈：以 `countdell` 的 `687ca30` 做出快照 `be4d25a`，接在 `9c79b03` 之後，推到 `main`；變動 1 個檔，是 2026-12-09 發佈與本日 pull 的執行紀錄。
+  `countdell` 從 `be4d25a` 重新開始（`2eae7f1`），舊的歷史在 `archive/countdell-261210`。
+  這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `be4d25a`，只比 `9c79b03` 多 1 個 commit，作者是 `CountChu`，訊息沒有 `Co-Authored-By`；`origin/main` 的 tree 沒有排除的路徑。
 
 #### 2026-12-09
 

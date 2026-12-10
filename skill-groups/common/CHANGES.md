@@ -5,6 +5,16 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-10
+
+- **task 的「6. 知識」每個 topic 一個 `####` section，check_tasks.py 加規則 31**（Task 227）：
+  [task-rules.md](rules/task-rules.md) 與中文版的「`6. 知識`」一節：`適合寫成新 topic` 每個新 topic 寫一個 `#### <Title>`，不再寫 `- 題名：` 那一項；`適合併進現有 topic` 每個現有 topic 也寫一個 `#### <Title>`，第一項是 `- 併進 [[<Title>]]`。
+  section 裡依主題分組，用 sub item，最後一組是 `- 來源：`；操作的程序寫成編號的 steps，指令放在 code block，結果與注意是 block 下面的 sub item；寫進 topic 之後，第一項改成 `- ✅ 已寫進 [[<Title>]]` 或 `- ✅ 已併進 [[<Title>]]`。
+  [check_tasks.md](scripts/check_tasks.md) 的規則 31：尚未開始、進行中或等待中的 task，這兩個 section 在第一個 `####` 之前有項目，或 `## 6. 知識` 在三個 `###` 之前有項目，就 FAIL；完成與取消的 task 不檢查。
+  Forge 要做的：
+  - 跑 check_tasks.py：規則 31 列出要搬的 task，把它們的「6. 知識」照 task-rules.md 搬成新格式，以自己的 task 編號 commit。
+  - 沒搬之前，hook 的規則 10 會擋下改到 task 的 commit。
+
 ### 2026-12-06
 
 - **imp-dodo-ctl：前置過時也擋下**（Task 225）：

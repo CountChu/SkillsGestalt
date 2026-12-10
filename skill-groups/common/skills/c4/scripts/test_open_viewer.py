@@ -13,10 +13,16 @@ Run it after a change to open_viewer.py:
 
 Every case prints one line, [PASS] or [FAIL], each failure followed by what the script gave.
 It writes only into the temporary directory it makes, and stops each server that a case starts.
-Exit status: 0 every case passed; 1 a case failed.
+On Windows the test prints [SKIP] and does nothing: the c4 skill runs on macOS and Linux only, and the fake
+structurizr command is a script with a #! line, which Windows does not run.
+Exit status: 0 every case passed, or the test was skipped; 1 a case failed.
 """
 import os, signal, subprocess, sys, tempfile, time
 from pathlib import Path
+
+if sys.platform == 'win32':
+    print('[SKIP] the c4 skill runs on macOS and Linux only: open_viewer.py is not tested on Windows')
+    sys.exit(0)
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / 'open_viewer.py'
