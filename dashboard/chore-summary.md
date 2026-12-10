@@ -39,6 +39,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-10
 
+- 在 `m1` 再做一次：使用者又要發佈，先做本 chore，拿進 `countdell` 發佈的 `be4d25a` 與 `cbc4a42`（都是 SkillsGestalt 2026-12-10），變動 24 個檔，有 [[Task 227]] 的「6. 知識」新格式與 rule 31、[[Task 228]] 與 [[Task 229]] 的 Windows 測試修正；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
+  舊的 `m1` 存成 tag `archive/m1-261210-pull-1`；本機 `main` 從 `9c79b03` 移到 `cbc4a42`；`m1` 的 2 個 commit rebase 上去。
+- 衝突：`dashboard/chore-summary.md` 的 publish-gestalt 2026-12-10，兩邊各加了一筆（`countdell` 發佈 `be4d25a`、`m1` 發佈 `9c79b03`）：兩筆都留，`be4d25a` 在上面，因為它較晚。
+- `git diff main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS，rule 31 沒有擋下 `m1` 的 task。
+- build-bundle 由這次 publish-gestalt 的最後一步做，不在這裡另做一次。
 - 在 `countdell` 做：使用者要發佈，先做本 chore，拿進 `m1` 發佈的 `9c79b03`（SkillsGestalt 2026-12-10），變動 214 個檔；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
   經使用者同意，舊的 `countdell` 存成 tag `archive/countdell-261210-pull`；本機 `main` 從 `c5ca056` 移到 `9c79b03`；`countdell` 的 2 個 commit rebase 上去，以 `--autostash` 留著 Obsidian 改的 `.obsidian/` 設定檔。
   新快照把這台的 Task 213 改名為 [[Task 226]]，因為 `m1` 已有 Task 213。
@@ -216,6 +221,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   變動只有執行紀錄，使用者仍要發佈：以 `countdell` 的 `687ca30` 做出快照 `be4d25a`，接在 `9c79b03` 之後，推到 `main`；變動 1 個檔，是 2026-12-09 發佈與本日 pull 的執行紀錄。
   `countdell` 從 `be4d25a` 重新開始（`2eae7f1`），舊的歷史在 `archive/countdell-261210`。
   這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `be4d25a`，只比 `9c79b03` 多 1 個 commit，作者是 `CountChu`，訊息沒有 `Co-Authored-By`；`origin/main` 的 tree 沒有排除的路徑。
+- 在 `m1` 做：先做 [[pull-gestalt]]，拿進 `countdell` 的 `c5ca056`，它的 Task 213 改成 Task 226。
+  以 `m1` 的 `643a8ee2` 做出快照 `9c79b03`，接在 `c5ca056` 之後，推到 `main`；變動 214 個檔、110 個 commit，主要是 [[Task 217]] 的名字改用檔名、[[Task 221]] 的 template 預設沒有 `run step N`、[[Task 207]]、[[Task 214]] 與 [[Task 216]] 的 checker 缺陷、[[Task 220]] 的 explain-findings 與 [[Task 225]] 的 imp-dodo-ctl。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有五段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 從 `9c79b03` 重新開始（`de6da994`），舊的歷史在 `archive/m1-261210`。
+  `gh` 確認：GitHub 的 `main` 是 `9c79b03`，前一個是 `c5ca056`，共 38 個 commit；tree 有 893 項，沒有截斷，沒有排除的路徑。
 
 #### 2026-12-09
 
