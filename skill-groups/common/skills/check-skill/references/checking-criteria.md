@@ -58,6 +58,7 @@ Report a missing section only when the skill plainly needs it.
    A name keeps a form of its own, and is not a finding, when the file name would name a different file of the same skill too, as **skill config** for the `assets\config.yaml` of imp-app beside the workspace `config.yaml`, when it is the name of a role or a component, as **mountable handler** or the **app config** of imp-dodo-ctl, or when a rule doc or a message of a script of the same skill uses the name too, as **lifecycle record** in imp-app.
    Such a definition is a recommendation: the skill runs the same, but the glossary owns definitions, and a second one drifts from the first.
    `# CONFIGURATION` gives its lines in the template's order: the tools that two or more steps use, then the Working Dir line, then the last outputs; a line out of that order, such as a template among the outputs, is a recommendation.
+   A tool that only one step uses is a recommendation in `# CONFIGURATION`: that step names it with its path; the check of Step 0 that the file is there is not a use.
    The Working Dir lines of the working-data group are criterion 15's to judge.
 4. **MUST FOLLOW contract** — does it declare the step-by-step rule, its `run step N` rule — how the selector behaves, or an explicit statement that the skill has none — and its output contract (MD report / step files, or an explicit statement that it produces neither)?
    A skill that honours `run step N` also tells in Step 0 how a `run step N` other than `run step 0` continues the last run: which run it continues, that it gets no new Run Number, and that the first save of Step N gives `--prompt` and `--model`, as [run-step-n.md](../../gen-skill/references/run-step-n.md) gives them.
@@ -175,6 +176,18 @@ Report a missing section only when the skill plainly needs it.
     A list that also names a different file of the skill directory that a step uses, such as a `config.yaml` of the skill, is not a finding.
     Judge what the table says too: a Reads or Writes cell that plainly disagrees with what Files Each Step Uses gives for the step is a recommendation, and a short name, as `the step file` for `step_3.yaml`, is not a finding.
     A `README.md` with no `# Overview` is criterion 2's to report, never this criterion's.
+24. **Step titles** — does the title of each `## Step N` tell the main work of its step, and does the step do what its title tells?
+    Read the title of each step, and then its whole section.
+    The main work of a step is an output that a later step or the user uses: a file that it writes, a commit, or a question to the user.
+    A script that only checks or records that output, and each update of the run record with save_step.py, is part of that work, not a different main work.
+    Work that a step does only on a condition, such as a repair when a check fails, is its main work only when the step exists for it.
+    A title tells the work of the agent in the step: a step that stops for the user to do a work, such as a review, names the page or the file that it gives the user, not the work of the user.
+    Work that a different skill does when the step runs it, such as a commit of the chinese skill, is the work of that skill: the title names only the run of the skill.
+    A title that tells work the step does not do is a recommendation, as `## Step 3 - Commit the Twin` for a step that only shows a diff.
+    A step whose main work its title does not tell is a recommendation too, as `## Step 2 - Read the Files` for a step that also writes the MD report.
+    Both are recommendations: the run still does what the step says, but a reader who scans the titles finds a different Workflow.
+    A title that is shorter than the step, and leaves out a small part such as a display line or the save of the step file, is not a finding.
+    Step 0 is criterion 5's to judge, never this criterion's.
 
 ## 2. Config conformance
 

@@ -53,6 +53,7 @@ Then write a horizontal rule, the line `> 📌 **對應 task**：`, and one line
 - Ask a minimum of five questions.
   - When your tool asks at most four questions at a time, ask in two rounds.
   - When the user gives a different number of questions for one request, use that number for only that request.
+  - When the user asks for a review page in place of the questions in the chat, ask with the explain-findings skill: give each question its options.
 - Before a loop or a subagent, ask all the questions first.
   - For a loop or for more than one step, ask a minimum of five questions for all the steps before the first step.
     Also ask if you commit after each step.

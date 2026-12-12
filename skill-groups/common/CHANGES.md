@@ -5,7 +5,30 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-12
+
+- **check-skill 判準 1.3：只有一個 step 用的工具列在 CONFIGURATION 是 recommendation**（Task 184）：
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.3 加一句：那個 step 以路徑指名它；Step 0 檢查檔在不在，不算用到。
+  Forge 要做的：
+  - 下一次對自己的 skill 跑 `/check-skill` 時，可能多出這一條 recommendation；照判準決定要不要把工具搬進用它的 step。
+
+- **check-skill 加判準 1.24 Step titles：step 的標題要說出它的主要動作**（Task 184）：
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 §1 加了 1.24：標題說了 step 沒做的事，或 step 的主要動作（寫的檔、commit、問使用者）標題沒說，都是 recommendation；只檢查或記錄產出的 script、有條件才做的修正、使用者的工作與另一個 skill 的工作不算；Step 0 不在此列。
+  Forge 要做的：
+  - 下一次對自己的 skill 跑 `/check-skill` 時，會多出 1.24 的 recommendation；照判準決定改不改標題。
+
 ### 2026-12-10
+
+- **explain-findings 能問問題：finding 加選項，review_server.js 存回答，Step 4 讀回答；AGENTS-tmp.md 的 Questions 提到它**（Task 232）：
+  [render_findings.md](skills/explain-findings/scripts/render_findings.md)：findings.yaml 的 finding 可加 `options`（第一個是建議），`where` 與 `fix` 改成選填，`n` 不可重複；有選項的頁面多了選項、補充欄、全部選建議與「存下目前的選擇」按鈕；不能存時請使用者在 chat 說出選擇；`--answers` 讀 `answers.json`。
+  新的 [review_server.js](skills/explain-findings/scripts/review_server.js) 在 port 8793 服務 `checkpoints/explain-findings`，寫 `answers.json`，`/src` 顯示原文檔並標出行。
+  [explain-findings/SKILL.md](skills/explain-findings/SKILL.md) 加了 Prompt 4（「給我 review page」）、Prompt 5（`run step 4`）與 Step 4 - Read the answers。
+  有選項的 finding 必須有 `explain`：較長的白話解釋，頁面上收在「白話解釋」按鈕下，可用 `####` 小標題、表格、清單與 code block。
+  [AGENTS-tmp.md](templates/AGENTS-tmp.md) 的 Questions 加一句：使用者要 review page 時，用 explain-findings 問，每題給選項。
+  Forge 要做的：
+  - 跑 `gen_config.py`，讓 AGENTS.md 有新的那一句。
+  - 要存回答，電腦要有 Node.js；沒有時使用者在 chat 說出選擇。
+  - port 8793 已被別的程式用時，用 explain-findings 問問題前先停掉它。
 
 - **task 的「6. 知識」每個 topic 一個 `####` section，check_tasks.py 加規則 31**（Task 227）：
   [task-rules.md](rules/task-rules.md) 與中文版的「`6. 知識`」一節：`適合寫成新 topic` 每個新 topic 寫一個 `#### <Title>`，不再寫 `- 題名：` 那一項；`適合併進現有 topic` 每個現有 topic 也寫一個 `#### <Title>`，第一項是 `- 併進 [[<Title>]]`。

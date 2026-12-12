@@ -58,6 +58,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    若檔名也會指同一個 skill 的另一個檔，例如 imp-app 的 `assets\config.yaml` 與 workspace 的 `config.yaml` 並存時的 **skill config**，名稱是一個 role 或 component 的名稱，例如 **mountable handler** 或 imp-dodo-ctl 的 **app config**，或同一個 skill 的 rule doc 或 script 的訊息也用這個名稱，例如 imp-app 的 **lifecycle record**，名稱就保留自己的寫法，不是 finding。
    這樣的定義是 recommendation：skill 照樣能執行，但定義歸 glossary 所有，第二份定義會和第一份漸行漸遠。
    `# CONFIGURATION` 的各行照 template 的順序：兩個以上的 step 用到的工具、Working Dir 那一行、最後的輸出；順序不對的行，例如輸出之中的 template，是 recommendation。
+   只有一個 step 用到的工具列在 `# CONFIGURATION`，是 recommendation：那個 step 以路徑指名它；Step 0 檢查檔在不在，不算用到。
    working data 那一組中的 Working Dir 行，由判準 15 判斷。
 4. **MUST FOLLOW contract** — 它是否宣告了逐步執行規則、它的 `run step N` 規則——選擇子的行為，或明確聲明本 skill 沒有這個選擇子——以及它的輸出契約（MD report / step 檔，或明確聲明兩者皆不產出）？
    遵守 `run step N` 的 skill，也在 Step 0 說明 `run step 0` 以外的 `run step N` 如何接續上一次執行：它接續哪一次執行、它不取得新的 Run Number，以及 Step N 的第一次存檔給出 `--prompt` 與 `--model`，如 [run-step-n.md](../../gen-skill/references/run-step-n.md) 所給。
@@ -175,6 +176,18 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
     清單另外列出 step 使用的、skill directory 中的其他檔，例如 skill 的 `config.yaml`，不是 finding。
     也要判斷表的內容：Reads 或 Writes 一格與 Files Each Step Uses 對那個 step 給的明顯不一致，是 recommendation；簡短的名稱，例如以 `the step file` 代表 `step_3.yaml`，不是 finding。
     沒有 `# Overview` 的 `README.md` 由判準 2 回報，不由本判準回報。
+24. **Step titles** — 每一個 `## Step N` 的標題是否說出它的 step 的主要工作，step 是否做了標題說的事？
+    請讀每一個 step 的標題，再讀它的整節。
+    step 的主要工作是後面的 step 或使用者會用到的產出：它寫的檔、commit，或問使用者的問題。
+    只檢查或記錄那個產出的 script，以及每一次用 save_step.py 更新 run record，都是那個工作的一部分，不是另一個主要工作。
+    step 只在某個條件下做的工作，例如檢查失敗時的修正，只有在 step 就是為它而有時，才是它的主要工作。
+    標題說的是 agent 在 step 中的工作：停下來讓使用者做一件工作的 step，例如審查，寫出它交給使用者的頁面或檔，不寫使用者的工作。
+    step 執行另一個 skill 時那個 skill 所做的工作，例如 chinese skill 的 commit，是那個 skill 的工作：標題只寫出執行那個 skill。
+    標題說了 step 沒做的工作，是 recommendation，例如只顯示 diff 的 step 叫 `## Step 3 - Commit the Twin`。
+    step 的主要工作標題沒說，也是 recommendation，例如也寫 MD report 的 step 叫 `## Step 2 - Read the Files`。
+    兩者都是 recommendation：run 仍照 step 所說的做，但只看標題的讀者看到的是不同的 Workflow。
+    標題比 step 短，省略了小部分，例如顯示的那一行或 step 檔的儲存，不是 finding。
+    Step 0 由判準 5 判斷，不由本判準判斷。
 
 ## 2. Config conformance
 

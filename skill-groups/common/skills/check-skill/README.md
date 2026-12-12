@@ -245,7 +245,7 @@ Step 3 - Apply the Selected Checks
   reads   lint.txt, for checks 1, 2 and 5
   reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md, and the leftover-placeholder rule of <skill>/SKILL.md
   reads   for check 2: config.yaml, and <skill>/config.yaml when there is one
-  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18, 1.20, 1.21 and 2.9: <skill>/SKILL.md whole
+  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18, 1.20, 1.21, 1.24 and 2.9: <skill>/SKILL.md whole
   reads   for criteria 1.4, 1.21, 2.9 and 4.4: each reference in <skill>/ that a step has the agent follow
   reads   for criteria 1.4, 1.21 and 4.4: each reference outside <skill>/ that a step has the agent follow,
           and each file that an Obey line of MUST FOLLOW names

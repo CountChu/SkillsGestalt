@@ -1,12 +1,12 @@
 # explain-findings
 
-> [DFD.md](../../references/DFD.md)  `2026-12-04`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-04`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-04`  `ff8cab543ae1`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-04`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [save_step.md](../../scripts/save_step.md)  `2026-12-04`  `bd21680a68e2`
+> [DFD.md](../../references/DFD.md)  `2026-12-10`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-10`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-10`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-10`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-10`  `a1a036cce1b8`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-10`  `b4b31ec19352`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-10`  `400fd343f867`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -18,21 +18,24 @@ The paths in the diagrams are short: `explain-findings/` is `skill-groups/common
 explain-findings turns a list of findings into an HTML page that a person can read.
 Use it when a check, a task or the user found problems, and a person must understand each one with the lines it is about, for example before the person decides how to fix them.
 The run writes the plain explanations and chooses the lines; render_findings.py reads the lines from the files or from git, so a line that moved is found and not copied from memory.
+Use it also when the user asks for a review page in place of questions in the chat: each question is a finding with options, review_server.js keeps the answers that the user picks, and Step 4 reads them back.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | parses the source from the prompt, and starts the run | config.yaml | the step file: step_0.yaml |
-| Step 1 - Write the findings | writes a plain explanation of each finding, and chooses its excerpts | the source, the files it names | findings.yaml, the step file: step_1.yaml |
+| Step 1 - Write the findings | writes a plain explanation of each finding, a longer one for each question, and chooses its excerpts | the source, the files it names | findings.yaml, the step file: step_1.yaml |
 | Step 2 - Draw the page | runs render_findings.py, which reads each excerpt and draws the page | findings.yaml, the files and the git revisions of the excerpts | findings.html, highlights.yaml, the step file: step_2.yaml |
-| Step 3 - Check the highlighted lines | reads each highlighted line again, and corrects a line that is not the one that the finding is about | highlights.yaml, findings.yaml | the step file: step_3.yaml |
+| Step 3 - Check the highlighted lines | reads each highlighted line again, and corrects a line that is not the one that the finding is about; with questions, tells the user to answer them | highlights.yaml, findings.yaml | the step file: step_3.yaml |
+| Step 4 - Read the answers | reads the answers that the user saved or gave in the chat, and shows them in the chat | answers.json or the choices in the chat, findings.yaml | the step file: step_4.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
-- `scripts/render_findings.py` — reads findings.yaml and each excerpt, and writes findings.html and highlights.yaml.
-- `scripts/render_findings.md` — the shape of findings.yaml, the formats of the excerpts and the exit status of the script.
-- `scripts/test_render_findings.py` — the cases that examine render_findings.py; no step runs it.
+- `scripts/render_findings.py` — reads findings.yaml and each excerpt, and writes findings.html and highlights.yaml; with `--answers`, prints the answers of answers.json.
+- `scripts/render_findings.md` — the shape of findings.yaml and of answers.json, the formats of the excerpts and the exit status of the script.
+- `scripts/review_server.js` — serves each findings.html and the files that its excerpts link to, and writes answers.json.
+- `scripts/test_render_findings.py` — the cases that examine render_findings.py and review_server.js; no step runs it.
 
 # When the Skill Runs
 
@@ -47,10 +50,12 @@ Thus, the person or the agent that reads the document knows which step a box ide
 ```mermaid
 flowchart TB
     USER{{"User"}}
+    SERVER{{"review_server.js"}}
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
     SRC[/"Source: a file or a list in the prompt"/]
     FILES[/"The files and the git revisions of the excerpts"/]
+    PASTED>"The choices in the chat"]
     CK0[("Step file: step_0.yaml")]
     FY[("findings.yaml")]
     CK1[("Step file: step_1.yaml")]
@@ -58,6 +63,8 @@ flowchart TB
     HL[("highlights.yaml")]
     CK2[("Step file: step_2.yaml")]
     CK3[("Step file: step_3.yaml")]
+    ANS[("answers.json")]
+    CK4[("Step file: step_4.yaml")]
 
     USER --> PROMPT
     PROMPT --> S0(["Step 0 - Warmup"])
@@ -80,8 +87,20 @@ flowchart TB
     CK0 --> S2
     CK0 --> S3
     S3 -.-> S1
+    HTML --> SERVER
+    FILES --> SERVER
+    SERVER --> USER
+    USER --> SERVER
+    SERVER --> ANS
+    ANS --> S4(["Step 4 - Read the answers"])
+    USER --> PASTED
+    PASTED --> S4
+    FY --> S4
+    S4 --> CK4
+    S4 --> USER
+    CK0 --> S4
 
-    linkStyle 0,1,3,4,5,6,7,8,9,10,11,12,13,14,16 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,3,4,5,6,7,8,9,10,11,12,13,14,16,24,25,26,27,28,30 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -90,7 +109,7 @@ How to read the diagram:
   The records are the step file of each step and the data files in the Working Dir.
   The skill also writes the run record, and the diagram does not show this record.
   A rounded box is a step.
-- A hexagon is a role external to the skill: the user, who supplies the prompt and reads findings.html.
+- A hexagon is a role external to the steps: the user, who supplies the prompt, reads findings.html and picks the answers, and review_server.js, which Step 2 starts and which keeps running after the run.
 - A solid arrow moves data, in the direction in which the data moves.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
@@ -100,6 +119,10 @@ How to read the diagram:
 - The step file of Step 0 gives the subsequent steps the source and the Run Number.
   The arrow into Step 1 is blue, because Step 1 writes where the findings come from into findings.yaml.
 - The dotted arrow moves no data: when a highlighted line is wrong, Step 3 does Step 1 again, and then Step 2 and Step 3, at most two times.
+- The arrows of review_server.js and of Step 4 are there only when a finding is a question.
+  review_server.js, not a step, writes answers.json: the user picks the answers on the page, and the server keeps them.
+  Step 4 reads answers.json, or the choices that the user gives in the chat, for example when the page could not save.
+- The arrow from findings.yaml into Step 4 is black: Step 4 reads the questions only to show the answers in their order.
 
 ## Step Purposes
 
@@ -111,10 +134,12 @@ How to read the diagram:
   A script reads the lines and draws them, so the page shows what the files hold, and not what the run remembers.
 - Step 3 - Check the highlighted lines
   The script can tell that a line exists, but not that it is the line that the finding is about; without this step, a line that moved is shown as the problem.
+- Step 4 - Read the answers
+  The run reads the answers only when the user says that they are made, maybe in a later command; without this step, the work that asked the questions goes on before the user answers.
 
 ## Files Each Step Uses
 
-**Step 2 runs a script, and Steps 1 and 3 do not**, because to explain a finding, to choose its lines and to decide if a line is the correct one need judgement, and to read the lines and draw them does not.
+**Steps 2 and 4 run a script, and Steps 1 and 3 do not**, because to explain a finding, to choose its lines and its options, and to decide if a line is the correct one need judgement, and to read the lines, draw them and read the saved answers do not.
 
 ```
 Step 0 - Warmup
@@ -122,6 +147,7 @@ Step 0 - Warmup
   checks  that these exist:
           explain-findings/scripts/render_findings.py
           explain-findings/scripts/render_findings.md
+          explain-findings/scripts/review_server.js
   writes  the step file: step_0.yaml
 
 Step 1 - Write the findings
@@ -138,12 +164,22 @@ Step 2 - Draw the page
           ├─ reads the files and the git revisions of the excerpts
           ├─ writes findings.html
           └─ writes highlights.yaml
+  runs    review_server.js --probe, when a finding is a question, and starts review_server.js when nothing answers
+          ├─ serves findings.html, and the files that its excerpts link to
+          └─ writes answers.json, when the user saves the page
   writes  the step file: step_2.yaml
 
 Step 3 - Check the highlighted lines
   reads   the step file: step_0.yaml
   reads   highlights.yaml and findings.yaml
   writes  the step file: step_3.yaml
+
+Step 4 - Read the answers
+  reads   the choices that the user gave in the chat, or
+  runs    render_findings.py --answers
+          ├─ reads findings.yaml
+          └─ reads answers.json
+  writes  the step file: step_4.yaml
 ```
 
 No run reads this README.md.
@@ -161,7 +197,10 @@ explain-findings/SKILL.md
  ├─⇄ explain-findings/scripts/render_findings.py and render_findings.md
  │     what Step 1 writes into findings.yaml, and what Step 2 says that the script does,
  │     its arguments, its files and its exit status
- │     └─⇄ explain-findings/scripts/test_render_findings.py: the cases that examine the script
+ │     └─⇄ explain-findings/scripts/test_render_findings.py: the cases that examine the script and the server
+ ├─⇄ explain-findings/scripts/review_server.js
+ │     the port 8793, --probe, the shape of answers.json, the root checkpoints/explain-findings,
+ │     and the data-id and data-choices of a card of findings.html
  ├─▶ common/scripts/save_step.md: save_step.py, which each step runs
  ├─▶ common/rules/skill-writing.md: how the steps are written
  ├─▶ common/rules/run-data-rules.md: the step files, the run record and the Working Dir of a run
@@ -177,8 +216,8 @@ the templates and the tools
  └─ common/skills/check-skill: checks SKILL.md and this file against the two templates
 
 outputs already written
- └─ the Working Dirs of earlier runs: a change to the shape of findings.yaml leaves their findings.yaml
-      in the old shape, and render_findings.py can then refuse it
+ └─ the Working Dirs of earlier runs: a change to the shape of findings.yaml or answers.json leaves
+      their files in the old shape, and render_findings.py can then refuse them
 ```
 
 After a change, do the checks that apply to it:

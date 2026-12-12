@@ -206,7 +206,9 @@ def source_pairing_link(lines, inside):
 
 def template_pair(path):
     """The template the file at `path` was filled from, as its header quote names it - a `[[name]]` whose name
-    ends in -tmp, looked for in the file's vault and then in {skillGroups.common} - and that template's twin.
+    ends in -tmp, looked for in the file's vault and then in {skillGroups.common}, or else a Markdown link to a
+    `<stem>-tmp.md` whose `<stem>` is the file's own stem, as README.md names README-tmp.md - and that
+    template's twin.
 
     Returns (name, template, twin, shared, problem). All five are None when the header quote names no template.
     `problem` says why a template named cannot be used: it is not found, it has no twin, or the twin is not line
@@ -219,15 +221,20 @@ def template_pair(path):
 
     owner = Path(path)
     try:
-        named = [e for e in depends_on.entries(owner, depends_on.read_lines(owner))
-                 if e.kind == "note" and e.target.endswith("-tmp")]
+        links = depends_on.entries(owner, depends_on.read_lines(owner))
+        named = [e for e in links if e.kind == "note" and e.target.endswith("-tmp")]
     except depends_on.Fault as exc:
         return None, None, None, None, str(exc)
     if not named:
-        return None, None, None, None, None
+        named = [e for e in links if e.kind == "path" and e.target.endswith("-tmp.md")
+                 and Path(e.target).name[:-len("-tmp.md")] == owner.stem]
+        if not named:
+            return None, None, None, None, None
     name = named[0].target
+    if named[0].kind == "path":
+        name = Path(name).name[:-len(".md")]
     if len(named) > 1:
-        return name, None, None, None, "the header quote names several templates: " + ", ".join(f"[[{e.target}]]" for e in named)
+        return name, None, None, None, "the header quote names several templates: " + ", ".join(e.link for e in named)
     try:
         template = depends_on.resolve(named[0], owner, None, None)
     except depends_on.Fault:
@@ -364,7 +371,7 @@ def main():
     taken = shared_lines(lines, inside, shared) if shared else []
     print("\n-- template --")
     if name is None and problem is None:
-        print("  none: the header quote names no [[...-tmp]], so every line is translated")
+        print("  none: the header quote names no [[...-tmp]] and no link to the file's own -tmp.md, so every line is translated")
     elif problem:
         print(f"  [[{name or '?'}]]: {problem} - so no line is copied, and every line is translated")
     else:

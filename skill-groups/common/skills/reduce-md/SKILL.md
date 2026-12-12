@@ -54,7 +54,6 @@ description: Marks each line of a Markdown file as deletable or not, with the pl
 
 - **Run record** — `database\skill-runs\reduce-md\{yymmdd}.{N}.yaml`.
 - **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
-- **target file** and **twin** — the two files that Step 4 changes.
 
 # MUST FOLLOW
 
@@ -205,7 +204,7 @@ run step 3
 - Update the run record with **save_step.py**.
 
 
-## Step 3 - Review the Marks
+## Step 3 - Make the Review Page
 
 - Make **review.html** with **make_review.py**: `{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py build --run {yymmdd}.{N}`.
   - Exit `0`: it wrote the page, and it shows the number of each **mark**.
@@ -250,7 +249,7 @@ run step 3
 - Update the run record with **save_step.py**.
 
 
-## Step 4 - Cut the Lines
+## Step 4 - Cut the Lines and Commit
 
 - Do this step only when the user writes `done`, or a `run step 4`.
 

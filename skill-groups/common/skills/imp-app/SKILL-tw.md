@@ -396,6 +396,7 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
     明白地說出這個 skill 並沒有寫出那裡的東西，所以關於 **fixed shape** 的任何事都不對它做假設。
   - **對一個還沒有 code hashes 的 app 執行 `update` 時**，在 **lifecycle record** 已經在、而任何東西改動之前，以 `--record` 執行 **code_hashes.py**：那開啟了這個 app 的第一個 **cycle**，而 **doc** 之後就是對著它找出改了什麼。
     - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
+    - 有 **code file** 沒有 commit 時，它不記 commit，它的 `commitNote` 說明原因：告訴使用者先 commit 程式碼。
 
 - 把這次的 canonical skill invocation 存起來：resolver 把它交給新的執行，而 resolver 重新開啟的執行由 Step 0 的存檔給出它。
 
@@ -745,7 +746,7 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
 - **有 code file 改動時，在寫任何東西之前先執行 unit tests**，用 **run_app_tests.py**：
   - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
-  - 一個失敗的測試表示這個 **cycle** 還沒完成：引用它說了什麼，以 **save_step.py** 更新 run record，加上 `--stopped "<why>"`，然後停下——修它是一次 **update**。
+  - 一個失敗的測試，或一個測試都沒跑到，表示這個 **cycle** 還沒完成：引用它說了什麼，以 **save_step.py** 更新 run record，加上 `--stopped "<why>"`，然後停下——修它是一次 **update**。
 
 - **當一項改動落在 wireframe pair 時，在寫它之前先看正在跑的頁面。**
   一份從程式碼寫出的 wireframe，是作者以為頁面有的東西，而 **test** 拿頁面對照它來讀。

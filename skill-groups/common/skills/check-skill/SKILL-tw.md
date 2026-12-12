@@ -15,7 +15,6 @@ description: >-
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 中的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
 
 # DEDICATED TERMINOLOGY
@@ -83,6 +82,7 @@ description: >-
 - **review-status.json** — **Working Dir** 中的 `review-status.json`。
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`，位於 workspace 根目錄之下。
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **skills.md** — `dashboard\skills.md`，位於 workspace 根目錄之下。
 - **Checked skill** — 每個 **checked skill** 的 **skill directory**，`{skillGroups[<group>]}\skills\<skill-name>\`。
 
@@ -302,7 +302,7 @@ report-pipeline
 
   | # | Check | Input |
   |---|-------|-------|
-  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15、1.18、1.20 與 1.21 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15、1.18、1.20 與 1.21 使用的、每個 step 執行的每一支 script，以及供準則 1.4 與 1.21 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
+  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15、1.18、1.20、1.21 與 1.24 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15、1.18、1.20 與 1.21 使用的、每個 step 執行的每一支 script，以及供準則 1.4 與 1.21 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
   | 2 | Config conformance | workspace 的 [config.yaml](config.yaml)，外加 `config_shape` 與 `dir_config_shape` fact group、checked skill 自己的 `config.yaml`（如果有），以及判準 2.9 要讀的每個 **checked skill** 的**整份** `SKILL.md`，與它的 **skill directory** 裡 step 要 agent 遵循的每一份 reference |
   | 3 | Description accuracy | 每個 **checked skill** 的**整份** `SKILL.md`——它的 `description` 欄位、它的 `# MUST FOLLOW` 契約，以及每一個 step 區段——step 把 description 的某項主張交給它去做的每一個 reference 或 script，以及 `template_shape.frontmatter.description_chars` |
   | 4 | Terminology usage | `terminology` fact group、每個 **checked skill** 的**整份** `SKILL.md`——供準則 4.4、4.6 與 4.7 使用，因為重述的定義、glossary 重述的規則、同一個東西的另一個名稱、不含這個 term 的表格標頭或章節名稱，以及含小寫字的粗體名稱，都不在任何 fact 裡——以及 step 要 agent 遵循的每一份 reference，不論在它的 **skill directory** 裡或外、`# MUST FOLLOW` 的 Obey 行寫出名稱的每一個檔，與 step 交出工作的每個 skill 的 `SKILL.md`，供準則 4.4 使用。facts 顯示 `has_glossary: false` 的 skill 不在範圍內——它的 verdict 是 ➖ `no glossary — not applicable`，且不產生任何 finding，而不是替它捏造它從未主張過的 term；它缺少 glossary 是否為 issue，由準則 1.2 判斷 |

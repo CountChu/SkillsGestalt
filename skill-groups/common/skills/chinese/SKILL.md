@@ -31,7 +31,7 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 - **pairing line** — the line of the TW twin that links back to the source file.
   Under a frontmatter it is added: one line directly under the frontmatter, linking back to the source file and stating that a section changed on one side must be changed on the other in the same run — the only content this skill adds that the source file does not have.
   Without a frontmatter nothing is added, so the twin stays **line for line**: when the top of the source file — above its first section — links to a `-tw.md` file, the line holding that link is translated as the pairing line, the link pointed back at the English file — the same target with `-tw.md` replaced by `.md`; when it does not, the twin has no pairing line either.
-- **template** — the file a source file was filled from, as its header quote names it: a `[[name]]` ending in `-tmp`, such as `> [[RSDC-App-tmp]]`, found in the source file's vault or else in `{skillGroups.common}`, with the template's twin beside it, **line for line** with it.
+- **template** — the file a source file was filled from, as its header quote names it: a `[[name]]` ending in `-tmp`, such as `> [[RSDC-App-tmp]]`, found in the source file's vault or else in `{skillGroups.common}`, or else a Markdown link to `<stem>-tmp.md` where `<stem>` is the source file's own name without `.md`, as a `README.md` names `README-tmp.md`; the template's twin is beside it, **line for line** with it.
   A source file whose header quote names no template has none.
 - **shared line** — a line of the source file that is, whitespace at either end aside, a line of its **template**: not blank, fenced, a heading, a quote or a table's rule, and holding no `{PLACEHOLDER}` left to fill — a sentence, a row or a label the document took from the template unchanged.
   Its TW twin line is copied from the template's twin, the line at the same number there, so that every document filled from one template words what they share alike, as the template's twin was reviewed to word it.
@@ -224,7 +224,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   7. Each table block's column count.
   8. Every term of **tw-keep-english.md** that the prose uses, with how often.
   9. The shape: whether the twin is written **line for line**, and if so its pairing line — the line above the first section that links to a `-tw.md` file, with the target the twin's same line links back to — or that there is none.
-  10. The **template**: the `[[name]]` the header quote names, where it and its twin were found, and every **shared line** the source holds — its line number and the template twin's wording of it — or that the header quote names none, or why the template it names gives no shared lines.
+  10. The **template**: the `[[name]]` or the Markdown link the header quote names, where it and its twin were found, and every **shared line** the source holds — its line number and the template twin's wording of it — or that the header quote names none, or why the template it names gives no shared lines.
   11. The CJK share of the prose, how many heading lines carry CJK, whether the `description` does, and a **verdict** of `translatable` or `ALREADY-CHINESE`.
       Fenced blocks and inline-code spans are excluded from the measure, so an English file that merely quotes a Chinese string is not caught by it.
 

@@ -32,8 +32,8 @@
 | Step 0 - Warmup | 找出目標檔、它的 twin 與它的 skill，並取得 Run Number | config.yaml、prompt | step file：step_0.yaml |
 | Step 1 - List the Lines | 列出可標記的行、它們的項目與分段、目標檔指名的檔案，以及 template line | step_0.yaml、目標檔、它的 template | lines.json、step file：step_1.yaml |
 | Step 2 - Mark the Lines | 讓每一段各由一個 subagent 標記每一行，附上它的來源與信心程度 | step_0.yaml、lines.json、目標檔、指名的檔案 | marks-<n>.json、step file：step_2.yaml |
-| Step 3 - Review the Marks | 建立 review.html，並讓 review_server.js 把它提供給使用者 | step_0.yaml、lines.json、marks-<n>.json | review.html、step file：step_3.yaml |
-| Step 4 - Cut the Lines | 刪除勾選的行、修改 twin、執行各項檢查，並在使用者同意時 commit | step_0.yaml、lines.json、marks-<n>.json、review-status.json | 目標檔、它的 twin、step file：step_4.yaml |
+| Step 3 - Make the Review Page | 建立 review.html，並讓 review_server.js 把它提供給使用者 | step_0.yaml、lines.json、marks-<n>.json | review.html、step file：step_3.yaml |
+| Step 4 - Cut the Lines and Commit | 刪除勾選的行、修改 twin、執行各項檢查，並在使用者同意時 commit | step_0.yaml、lines.json、marks-<n>.json、review-status.json | 目標檔、它的 twin、step file：step_4.yaml |
 
 skill 目錄裡 SKILL.md 以外、會被 step 用到的檔案：
 
@@ -85,17 +85,17 @@ flowchart TB
     NAMED --> S2
     S2 --> MARKS
     S2 --> CK2
-    MARKS --> S3(["Step 3 - Review the Marks"])
+    MARKS --> S3(["Step 3 - Make the Review Page"])
     LINES --> S3
     S3 --> PAGE
     S3 --> CK3
     PAGE --> USER
     USER --> STATUS
-    STATUS --> S4(["Step 4 - Cut the Lines"])
+    STATUS --> S4(["Step 4 - Cut the Lines and Commit"])
     LINES --> S4
     MARKS --> S4
     TARGET <--> S4
-    S4 --> TWIN
+    TWIN <--> S4
     S4 --> CK4
     CK0 --> S2
     CK0 --> S3
@@ -131,10 +131,10 @@ flowchart TB
 - Step 2 - Mark the Lines
   標記是一種需要整份檔案與它所指名之檔案的判斷，而分段讓多個 subagent 能同時進行。
   note 用繁體中文寫，因為使用者在 review.html 上讀它。
-- Step 3 - Review the Marks
+- Step 3 - Make the Review Page
   由使用者決定刪掉什麼，而一個可以勾選的頁面能呈現數百行的標記，這是對話做不到的。
   各個 subagent 分開標記各段，所以由程式找出任何一段都看不到的東西：出處在檔案中也被這次刪除帶走的行，以及勾選它的 item 就會被刪掉的 fix-conflict 或 keep 行。
-- Step 4 - Cut the Lines
+- Step 4 - Cut the Lines and Commit
   它只在使用者勾選之後才修改檔案，而且依 lines.json 刪除，所以在 Step 1 之後改過的檔案不會在錯的行被刪。
   它拒絕會從檔案中帶走一條規則的刪除，因為頁面只是顯示它，使用者仍然可以勾選它。
 
@@ -168,7 +168,7 @@ Step 2 - Mark the Lines
           └─ writes work/marks-<n>.json
   writes  the step file: step_2.yaml
 
-Step 3 - Review the Marks
+Step 3 - Make the Review Page
   reads   the step file: step_0.yaml
   runs    reduce-md/scripts/make_review.py build
           ├─ reads work/lines.json and work/marks-<n>.json
@@ -177,7 +177,7 @@ Step 3 - Review the Marks
           └─ writes work/review-status.json when the user ticks a line
   writes  the step file: step_3.yaml
 
-Step 4 - Cut the Lines
+Step 4 - Cut the Lines and Commit
   reads   the step file: step_0.yaml
   runs    reduce-md/scripts/make_review.py selections
           └─ reads work/lines.json, work/marks-<n>.json and work/review-status.json

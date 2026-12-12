@@ -58,7 +58,6 @@ description: >-
 
 - **Run record** — `database\skill-runs\reduce-md\{yymmdd}.{N}.yaml`。
 - **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
-- **target file** 與 **twin** — Step 4 修改的兩份檔案。
 
 # MUST FOLLOW
 
@@ -209,7 +208,7 @@ run step 3
 - 以 **save_step.py** 更新 run record。
 
 
-## Step 3 - Review the Marks
+## Step 3 - Make the Review Page
 
 - 以 **make_review.py** 做出 **review.html**：`{python} {skillGroups.common}/skills/reduce-md/scripts/make_review.py build --run {yymmdd}.{N}`。
   - 結束碼 `0`：它寫出了頁面，並顯示每一種 **mark** 的數目。
@@ -254,7 +253,7 @@ run step 3
 - 以 **save_step.py** 更新 run record。
 
 
-## Step 4 - Cut the Lines
+## Step 4 - Cut the Lines and Commit
 
 - 只有在使用者寫 `done`，或執行 `run step 4` 時，才做這個 step。
 

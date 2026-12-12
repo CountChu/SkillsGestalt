@@ -32,8 +32,8 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step 0 - Warmup | finds the target file, its twin and its skill, and gets the Run Number | config.yaml, the prompt | the step file: step_0.yaml |
 | Step 1 - List the Lines | lists the markable lines, their items and parts, the files that the target names, and the template lines | step_0.yaml, the target file, its template | lines.json, the step file: step_1.yaml |
 | Step 2 - Mark the Lines | has one subagent for each part mark each line, with its source and confidence | step_0.yaml, lines.json, the target file, the named files | marks-<n>.json, the step file: step_2.yaml |
-| Step 3 - Review the Marks | builds review.html, and has review_server.js give it to the user | step_0.yaml, lines.json, marks-<n>.json | review.html, the step file: step_3.yaml |
-| Step 4 - Cut the Lines | deletes the ticked lines, changes the twin, runs the checks, and commits on the user's yes | step_0.yaml, lines.json, marks-<n>.json, review-status.json | the target file, its twin, the step file: step_4.yaml |
+| Step 3 - Make the Review Page | builds review.html, and has review_server.js give it to the user | step_0.yaml, lines.json, marks-<n>.json | review.html, the step file: step_3.yaml |
+| Step 4 - Cut the Lines and Commit | deletes the ticked lines, changes the twin, runs the checks, and commits on the user's yes | step_0.yaml, lines.json, marks-<n>.json, review-status.json | the target file, its twin, the step file: step_4.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -85,17 +85,17 @@ flowchart TB
     NAMED --> S2
     S2 --> MARKS
     S2 --> CK2
-    MARKS --> S3(["Step 3 - Review the Marks"])
+    MARKS --> S3(["Step 3 - Make the Review Page"])
     LINES --> S3
     S3 --> PAGE
     S3 --> CK3
     PAGE --> USER
     USER --> STATUS
-    STATUS --> S4(["Step 4 - Cut the Lines"])
+    STATUS --> S4(["Step 4 - Cut the Lines and Commit"])
     LINES --> S4
     MARKS --> S4
     TARGET <--> S4
-    S4 --> TWIN
+    TWIN <--> S4
     S4 --> CK4
     CK0 --> S2
     CK0 --> S3
@@ -131,10 +131,10 @@ How to read the diagram:
 - Step 2 - Mark the Lines
   A mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
   The notes are in Traditional Chinese, because the user reads them on review.html.
-- Step 3 - Review the Marks
+- Step 3 - Make the Review Page
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
   The subagents mark the parts apart, so a program finds what no single part shows: a line whose sources in the file the cut also takes, and a fix-conflict or keep line that a tick on its item would delete.
-- Step 4 - Cut the Lines
+- Step 4 - Cut the Lines and Commit
   It changes the file only after the user has ticked, and it deletes by lines.json, so a file that changed after Step 1 is not cut at the wrong lines.
   It refuses a cut that takes a rule from the file, because the page only shows it, and the user can tick it anyway.
 
@@ -168,7 +168,7 @@ Step 2 - Mark the Lines
           └─ writes work/marks-<n>.json
   writes  the step file: step_2.yaml
 
-Step 3 - Review the Marks
+Step 3 - Make the Review Page
   reads   the step file: step_0.yaml
   runs    reduce-md/scripts/make_review.py build
           ├─ reads work/lines.json and work/marks-<n>.json
@@ -177,7 +177,7 @@ Step 3 - Review the Marks
           └─ writes work/review-status.json when the user ticks a line
   writes  the step file: step_3.yaml
 
-Step 4 - Cut the Lines
+Step 4 - Cut the Lines and Commit
   reads   the step file: step_0.yaml
   runs    reduce-md/scripts/make_review.py selections
           └─ reads work/lines.json, work/marks-<n>.json and work/review-status.json

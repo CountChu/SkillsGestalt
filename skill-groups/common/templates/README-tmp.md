@@ -4,7 +4,9 @@
 > [md-style.md]({COMMON_PATH}/rules/md-style.md)
 > [skill-writing.md]({COMMON_PATH}/rules/skill-writing.md)
 > [report-md-rules.md]({COMMON_PATH}/rules/report-md-rules.md)
+> [obsidian_link.py]({COMMON_PATH}/scripts/obsidian_link.py)
 > [run-data-rules.md]({COMMON_PATH}/rules/run-data-rules.md)
+> [save_step.md]({COMMON_PATH}/scripts/save_step.md)
 > [SKILL-tmp.md]({COMMON_PATH}/templates/SKILL-tmp.md)
 > [README-tmp.md]({COMMON_PATH}/templates/README-tmp.md)
 > [chinese/SKILL.md]({COMMON_PATH}/skills/chinese/SKILL.md)
@@ -184,7 +186,9 @@ To keep SKILL.md short, this README.md gives the files external to the skill tha
   ─▶ common/rules/md-style.md
   ─▶ common/rules/skill-writing.md
   ─▶ common/rules/report-md-rules.md
+  ─▶ common/scripts/obsidian_link.py
   ─▶ common/rules/run-data-rules.md
+  ─▶ common/scripts/save_step.md
   ─▶ common/templates/SKILL-tmp.md
   ─▶ common/templates/README-tmp.md
   ─▶ common/skills/chinese/SKILL.md

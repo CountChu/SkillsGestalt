@@ -35,7 +35,7 @@ description: >-
 - **pairing line** — TW twin 中連回 source file 的那一行。
   有 frontmatter 時它是新增的：緊接在 frontmatter 底下的一行，連回 source file，並聲明任一邊改了某節，另一邊必須在同一次執行中一起改——這是本 skill 唯一會加入、而 source file 沒有的內容。
   沒有 frontmatter 時什麼都不新增，twin 才能保持 **line for line**：當 source file 的開頭——第一節之上——連到某個 `-tw.md` 檔時，含有那個連結的那一行就譯成 pairing line，連結改指回英文檔——同一個目標，把 `-tw.md` 換成 `.md`；沒有這樣的連結時，twin 也就沒有 pairing line。
-- **template** — source file 所填寫自的檔案，由它的檔頭引用區指名：一個以 `-tmp` 結尾的 `[[name]]`，例如 `> [[RSDC-App-tmp]]`；先在 source file 的 vault 裡找，找不到再到 `{skillGroups.common}` 找；它旁邊有 template 的 twin，與它 **line for line**。
+- **template** — source file 所填寫自的檔案，由它的檔頭引用區指名：一個以 `-tmp` 結尾的 `[[name]]`，例如 `> [[RSDC-App-tmp]]`；先在 source file 的 vault 裡找，找不到再到 `{skillGroups.common}` 找；或者是一個指向 `<stem>-tmp.md` 的 Markdown link，其中 `<stem>` 是 source file 自己去掉 `.md` 的檔名，例如 `README.md` 指名 `README-tmp.md`；它旁邊有 template 的 twin，與它 **line for line**。
   檔頭引用區沒有指名 template 的 source file，就沒有 template。
 - **shared line** — source file 中，除去兩端空白之後與其 **template** 某一行完全相同的行：那一行不是空行、fence 內的行、標題、引用或表格的分隔列，也不含尚待填寫的 `{PLACEHOLDER}`——也就是文件原封不動取自 template 的句子、表格列或標籤。
   它在 TW twin 中的那一行，照抄 template twin 同一行號的那一行，好讓填自同一份 template 的每一份文件，共有的內容都用同樣的寫法，也就是 template twin 審定過的寫法。
@@ -228,7 +228,7 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   7. 每一個表格區塊的欄數。
   8. 散文中用到的 **tw-keep-english.md** 的每一個 term，以及出現次數。
   9. 形狀：twin 是否以 **line for line** 寫成；若是，它的 pairing line——第一節之上連到某個 `-tw.md` 檔的那一行，以及 twin 同一行要連回的目標——或說明沒有這一行。
-  10. **template**：檔頭引用區指名的 `[[name]]`、它與它的 twin 在哪裡找到，以及 source 中的每一個 **shared line**——它的行號與 template twin 對它的寫法——或說明檔頭引用區沒有指名 template，或它指名的 template 為什麼不提供 shared line。
+  10. **template**：檔頭引用區指名的 `[[name]]` 或 Markdown link、它與它的 twin 在哪裡找到，以及 source 中的每一個 **shared line**——它的行號與 template twin 對它的寫法——或說明檔頭引用區沒有指名 template，或它指名的 template 為什麼不提供 shared line。
   11. 散文中 CJK 字元的比例、帶有 CJK 的標題行數、`description` 是否帶有 CJK，以及 `translatable` 或 `ALREADY-CHINESE` 的 **verdict**。
       fenced block 與 inline-code span 不列入計算，所以只是引用了一段中文字串的英文檔案不會被它誤判。
 

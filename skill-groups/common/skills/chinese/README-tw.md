@@ -199,7 +199,8 @@ chinese/SKILL.md
  ├─⇄ chinese/scripts/scan_md.py, diff_md.py and check_parity.py
  │     what Step 1 and Step 3 say each script does, its arguments, its output and its exit status;
  │     check-md-deps runs diff_md.py too
- │     └─⇄ chinese/scripts/test_check_parity.py: the cases that examine check_parity.py and diff_md.py
+ │     ├─⇄ chinese/scripts/test_check_parity.py: the cases that examine check_parity.py and diff_md.py
+ │     └─⇄ chinese/scripts/test_scan_md.py: the cases that examine how scan_md.py finds the template
  ├─▶ common/references/tw-keep-english.md: the terms that stay English, and the rule for a new term
  ├─▶ common/scripts/depends_on.py: the header quote that scan_md.py and check_parity.py read
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -230,6 +231,7 @@ outputs already written
 - `run_skill_checks.py chinese`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
 - `/check-skill chinese`：每一項檢查都沒有問題，或你對每一個結果都做出決定。
 - `run_skill_checks.py chinese` 也會執行 `test_check_parity.py`：`diff_md.py` 先給出 `FULL`、再給出 `INCREMENTAL`，而且 `check_parity.py` 的每一項檢查都讓正確的例子通過、擋下錯誤的例子。
+- `run_skill_checks.py chinese` 也會執行 `test_scan_md.py`：`scan_md.py` 找得到 `[[name]]` 的 template 與指向相配 `-tmp.md` 的 Markdown link 的 template，而指向不同 stem 的 link 則沒有 template。
 
 # Tracked Dependencies
 

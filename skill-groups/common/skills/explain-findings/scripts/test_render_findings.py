@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Test render_findings.py in a new temporary git repository.
+"""Test render_findings.py and review_server.js in a new temporary git repository.
 
 Each case writes a findings.yaml into a repository that has one Markdown file in two commits, and runs
 render_findings.py on it. It compares the exit status, the output files and a part of findings.html with the case,
 and removes the repository after it.
+The cases of the options also start review_server.js on a free port, when Node.js is there, save answers through it,
+and read them with render_findings.py --answers.
 
   python3 test_render_findings.py
 
@@ -11,10 +13,15 @@ Every case prints one line, [PASS] or [FAIL], each failure followed by what the 
 It writes only into the temporary directories it makes.
 Exit status: 0 every case passed; 1 a case failed.
 """
+import json
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import yaml
@@ -66,7 +73,8 @@ CASES = [
     ("a file as it is now, formatted, with the highlighted line",
      [{"label": "now", "lang": "md", "file": "doc.md", "lines": [3, 4], "highlight": [4]}],
      0, ["<strong>a.yaml</strong>", "<code>a.yaml</code>", "class='row hl'><div class='ln'>4</div>",
-         "<span class='lbl-t'>now</span><span class='lang'>Markdown</span></div><div class='box md-box'><div class='row"],
+         "<span class='lbl-t'>now</span><span class='lang'>Markdown</span></div><div class='srcl'><a class='src' "
+         "href='../doc.md' data-file='doc.md' data-l='3' data-e='4'>doc.md:3-4</a></div><div class='box md-box'><div class='row"],
      [{"line": 4, "text": NEW.split("\n")[3]}]),
     ("a file at a git revision",
      [{"label": "before", "lang": "md", "file": "doc.md", "rev": "HEAD^", "lines": [3, 3], "highlight": [3]}],
@@ -98,6 +106,117 @@ CASES = [
 ]
 
 
+EXPLAIN = "#### What it asks\nWhich **option**.\n\n| Option | Cost |\n|---|---|\n| A | `none` |\n\n- a point\n"
+
+
+def question(n="3", options=None, explain=EXPLAIN):
+    q = {"n": n, "kind": "question", "title": f"Question {n}", "state": "open", "plain": "Pick one.",
+            "excerpts": [{"label": "now", "lang": "md", "file": "doc.md", "lines": [3, 3]}],
+            "options": options if options is not None else [{"label": "Keep", "description": "keep it"}, {"label": "Drop"}]}
+    if explain is not None:
+        q["explain"] = explain
+    return q
+
+
+OPTION_CASES = [
+    ("a finding with options shows them, the recommended option first and picked",
+     [question()], 0,
+     ["class='card ask' data-id='3' data-choices='A B' id='q0'", "value='0' checked", "A. Keep (recommended)",
+      "<small>keep it</small>", "<th>Recommended</th><th>Picked</th>", "id='allrec'", "id='ef-data'",
+      "<button id='savebtn' type='button'>Save the current choices</button>", "id='savebtn2'", "Not saved yet"]),
+    ("a finding with options needs no where and no fix",
+     [question(), {"n": "4", "kind": "k", "title": "t", "state": "s", "plain": "p"}], 0, ["<td></td><td></td>"]),
+    ("explain is folded under a button, with its heading, table, list and inline Markdown",
+     [question()], 0,
+     ["<button type='button' class='pb'>Explain in plain words</button></div><div class='explain' hidden>",
+      "<div class='ph'>What it asks</div>", "Which <strong>option</strong>.",
+      "<table class='pt'><thead><tr><th>Option</th><th>Cost</th></tr></thead><tbody><tr><td>A</td><td><code>none</code></td>",
+      "<span class='mk'>•</span>a point"]),
+    ("a finding with options and no explain stops the script", [question(explain=None)], 2, ["needs explain"]),
+    ("an empty explain stops the script", [question(explain="  ")], 2, ["must be a text that is not empty"]),
+    ("one option stops the script", [question(options=[{"label": "Only"}])], 2, ["two or more options"]),
+    ("an option with no label stops the script", [question(options=[{"label": "A"}, {"description": "d"}])], 2,
+     ["option B has no label"]),
+    ("an n that is used again stops the script", [question("3"), question("3")], 2, ["is used again"]),
+    ("an n with a space stops the script when the finding has options", [question("3 a")], 2, ["letters, digits"]),
+]
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def http(method: str, url: str, body=None) -> tuple:
+    req = urllib.request.Request(url, method=method, data=None if body is None else json.dumps(body).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()
+
+
+def answers(repo: Path) -> tuple:
+    out = subprocess.run([PY, str(HERE / "render_findings.py"), "--findings", "out/findings.yaml", "--out-dir", "out",
+                          "--answers"], capture_output=True, text=True, encoding="utf-8", cwd=repo)
+    return out.returncode, out.stdout + out.stderr
+
+
+def server_cases(repo: Path) -> list:
+    """The problems of the server and of --answers, after a page with two questions is drawn in repo/out."""
+    problems = []
+    data = {"title": "T", "lang": "zh-Hant", "findings": [question("3"), question("5")]}
+    code, printed, _ = run(repo, data)
+    if code != 0:
+        return [f"the page of two questions: exit {code}: {printed}"]
+    (repo / "out" / "answers.json").unlink(missing_ok=True)
+    code, printed = answers(repo)
+    if code != 2 or "is not there" not in printed:
+        problems.append(f"--answers with no answers.json: exit {code}, expected 2: {printed}")
+    if shutil.which("node") is None:
+        print("       (no Node.js: the cases of the server are skipped)")
+        return problems
+    port = free_port()
+    srv = subprocess.Popen(["node", str(HERE / "review_server.js"), "--workspace", str(repo), "--root", ".",
+                            "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(50):
+            try:
+                if http("GET", base + "/healthz")[0] == 200:
+                    break
+            except OSError:
+                time.sleep(0.1)
+        status, _ = http("GET", base + "/out/")
+        if status != 200:
+            problems.append(f"GET /out/: {status}, expected 200")
+        status, body = http("PUT", base + "/out/answers", {"answers": {"3": {"c": "B", "comment": "ok"}}})
+        if status != 200 or json.loads(body).get("answered") != 1:
+            problems.append(f"PUT an answer: {status} {body}")
+        for bad, want in (({"9": {"c": "A"}}, "no finding 9"), ({"3": {"c": "C"}}, "not an option")):
+            status, body = http("PUT", base + "/out/answers", {"answers": bad})
+            if status != 400 or want not in body:
+                problems.append(f"PUT {bad}: {status} {body}, expected 400 with {want!r}")
+        status, body = http("GET", base + "/src/doc.md?l=3&e=3")
+        if status != 200 or "id=\"L3\" class=\"m\"" not in body:
+            problems.append(f"GET /src/doc.md: {status}, or line 3 is not marked")
+        status, _ = http("GET", base + "/src/.git/config")
+        if status != 403:
+            problems.append(f"GET /src/.git/config: {status}, expected 403")
+        code, printed = answers(repo)
+        if code != 1 or "- 3：B. Drop；補充：ok" not in printed or "[MISSING] 5" not in printed:
+            problems.append(f"--answers with one answer of two: exit {code}, expected 1: {printed}")
+        http("PUT", base + "/out/answers", {"answers": {"3": {"c": "B", "comment": "ok"}, "5": {"c": "A", "comment": ""}}})
+        code, printed = answers(repo)
+        if code != 0 or "- 5：A. Keep" not in printed:
+            problems.append(f"--answers with each answer: exit {code}, expected 0: {printed}")
+    finally:
+        srv.terminate()
+        srv.wait(timeout=5)
+    return problems
+
+
 def main() -> int:
     repo = make_repo()
     failed = 0
@@ -127,9 +246,24 @@ def main() -> int:
                 print("       " + printed.strip().replace("\n", "\n       "))
             else:
                 print(f"[PASS] {name}")
+        for name, findings, code, needles in OPTION_CASES:
+            got, printed, out = run(repo, {"title": "T", "lang": "en", "findings": findings})
+            page = (out / "findings.html").read_text(encoding="utf-8") if (out / "findings.html").exists() else ""
+            text = page if code == 0 else printed
+            problems = ([f"exit {got}, expected {code}"] if got != code else []) + [f"no {n!r}" for n in needles if n not in text]
+            failed += bool(problems)
+            print(f"[{'FAIL' if problems else 'PASS'}] {name}")
+            for p in problems:
+                print(f"       {p}")
+        problems = server_cases(repo)
+        failed += bool(problems)
+        print(f"[{'FAIL' if problems else 'PASS'}] review_server.js keeps the answers, and --answers prints them")
+        for p in problems:
+            print(f"       {p}")
     finally:
         shutil.rmtree(repo, ignore_errors=True)
-    print(f"{len(CASES) - failed} passed, {failed} failed")
+    total = len(CASES) + len(OPTION_CASES) + 1
+    print(f"{total - failed} passed, {failed} failed")
     return 1 if failed else 0
 
 

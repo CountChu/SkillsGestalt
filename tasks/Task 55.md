@@ -138,9 +138,19 @@
 
 ### 2026-11-30
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 併入 Task 144
+- 併入 Task 144
+  - 使用者決定把 [[Task 144]] 併入本 task：兩個 task 處理同一件事，本 task 的第一次巡檢就是 [[Task 144]] 要做的。
+  - 對本 workspace 重掃一次，排除記錄性的目錄，結果寫進「1. 背景」的表 1；`skill-groups/archived` 的 MISSING 加進要問的問題。
 
-- 使用者決定把 [[Task 144]] 併入本 task：兩個 task 處理同一件事，本 task 的第一次巡檢就是 [[Task 144]] 要做的。
-- 對本 workspace 重掃一次，排除記錄性的目錄，結果寫進「1. 背景」的表 1；`skill-groups/archived` 的 MISSING 加進要問的問題。
+#### 當天成果
+
+- 狀態：尚未開始——[[Task 144]] 併入本 task；2026-11-30 掃本 workspace，152 筆 CHANGED 都在 common，留作第一次巡檢的對象；做法還沒決定。
+- commit：287419e7。
+
+### 2026-12-12
+
+#### Task 184 轉來的 header CHANGED
+
+- [[Task 184]] 的第 9 項：gen-skill、check-skill 與 imp-app 的 README.md，以及 check-skill 的 checking-criteria.md，header 有 CHANGED 的依賴；使用者決定轉給本 task 的巡檢。

@@ -11,7 +11,6 @@ description: Checks named skills' SKILL.md and README.md against the SKILL and R
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
 
 # DEDICATED TERMINOLOGY
@@ -79,6 +78,7 @@ description: Checks named skills' SKILL.md and README.md against the SKILL and R
 - **review-status.json** — `review-status.json` in the **Working Dir**.
 
 - **Run record** — `database\skill-runs\check-skill\{yymmdd}.{N}.yaml`, under the workspace root.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **skills.md** — `dashboard\skills.md`, under the workspace root.
 - **Checked skill** — the **skill directory** of each **checked skill**, `{skillGroups[<group>]}\skills\<skill-name>\`.
 
@@ -298,7 +298,7 @@ report-pipeline
 
   | # | Check | Input |
   |---|-------|-------|
-  | 1 | Template alignment | the templates at `{skillGroups.common}\templates\SKILL-tmp.md` and `{skillGroups.common}\templates\README-tmp.md`, plus the `template_shape`, `readme_shape`, `terminology` and `leftovers` fact groups, and, for criterion 1.8, the rule for a leftover placeholder that the steps of a skill writing from a template give, and, for criteria 1.4, 1.15, 1.18, 1.20 and 1.21, each **checked skill**'s **whole** `SKILL.md`, and, for criteria 1.15, 1.18, 1.20 and 1.21, every script that a step runs, and, for criteria 1.4 and 1.21, each reference that the steps or `# MUST FOLLOW` have the agent follow |
+  | 1 | Template alignment | the templates at `{skillGroups.common}\templates\SKILL-tmp.md` and `{skillGroups.common}\templates\README-tmp.md`, plus the `template_shape`, `readme_shape`, `terminology` and `leftovers` fact groups, and, for criterion 1.8, the rule for a leftover placeholder that the steps of a skill writing from a template give, and, for criteria 1.4, 1.15, 1.18, 1.20, 1.21 and 1.24, each **checked skill**'s **whole** `SKILL.md`, and, for criteria 1.15, 1.18, 1.20 and 1.21, every script that a step runs, and, for criteria 1.4 and 1.21, each reference that the steps or `# MUST FOLLOW` have the agent follow |
   | 2 | Config conformance | the workspace [config.yaml](config.yaml), plus the `config_shape` and `dir_config_shape` fact groups, and the checked skill's own `config.yaml` when it has one, and, for criterion 2.9, each **checked skill**'s **whole** `SKILL.md` and each reference in its **skill directory** that a step has the agent follow |
   | 3 | Description accuracy | each **checked skill**'s **whole** `SKILL.md` — its `description` field, its `# MUST FOLLOW` contract and every step section — each reference or script that a step leaves a claim of the description to, and `template_shape.frontmatter.description_chars` |
   | 4 | Terminology usage | the `terminology` fact group, each **checked skill**'s **whole** `SKILL.md` — for criteria 4.4, 4.6 and 4.7, since a restated definition, a rule that the glossary restates, another name for the thing, a table header or a section name without the term, and a bold name with a word in lowercase are in no fact — and each reference that a step has the agent follow, in its **skill directory** or outside it, each file that an Obey line of `# MUST FOLLOW` names, and the `SKILL.md` of each skill that a step hands its work to, for criterion 4.4. A skill whose facts say `has_glossary: false` is out of scope — its verdict is ➖ `no glossary — not applicable` and it finds nothing, rather than inventing terms it never claimed; whether its missing glossary is an issue is criterion 1.2's to judge |

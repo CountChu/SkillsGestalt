@@ -11,7 +11,6 @@ description: Creates a new skill from the SKILL and README templates - it parses
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
 - **Step file** — the `step_{N}.yaml` in the Working Dir.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
-- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **MD report** — the Markdown report that a skill writes into the report directory of the workspace, in a folder that has the name of that skill.
 
 # DEDICATED TERMINOLOGY
@@ -43,6 +42,7 @@ description: Creates a new skill from the SKILL and README templates - it parses
 - **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`.
 
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`.
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`.
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`, where `<group>` is the **Skill group** chosen in Step 0.
 - **TW twins** — `SKILL-tw.md` and `README-tw.md`, in the **new skill directory**.
 
@@ -56,7 +56,7 @@ description: Creates a new skill from the SKILL and README templates - it parses
   Its output is the **new skill directory**: the `SKILL.md` Step 2 copies and Step 3 fills in, any **stub** Step 4 creates in `scripts\` or `references\`, the `README.md` Step 5 writes, and the **TW twins** when the user asked for them in Step 1.
   Beside it, every run writes its own **Run record**.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
-- Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
+- Obey [skill-writing.md]({skillGroups.common}/rules/skill-writing.md) for how Step 3 and Step 5 write the new `SKILL.md` and `README.md`.
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
   Write the path as a Markdown link that opens with a click.
@@ -126,8 +126,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` — the parts Step 3 adds when the new skill keeps a `run step N` selector.
   - **depends_on.py** and **locate.py**.
 
-- The prompt agrees with one of the examples in **Prompt Examples**.
-  Parse it as:
+- Parse the prompt, which usually agrees with one of the examples in **Prompt Examples**:
   - **Prompt 1**:
     - **Skill name** = line 2 (e.g. `compare-builds`).
     - **Skill description** = line 3.
@@ -136,8 +135,9 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
     - **Skill name** = the slash-command name on the first line after `example:` (e.g. `/compare-builds` becomes `compare-builds`).
     - Treat the remaining example lines as conversation context for inferring the workflow steps, not as gen-skill inputs.
 
-- If the skill name or description cannot be parsed from these forms, ask the user for it.
-  Ignore any other prompt shape.
+- When a different prompt shape gives the skill name and description, show them to the user, and ask the user to confirm them.
+- If the skill name or description cannot be parsed from the prompt, ask the user for it.
+- Write the skill description in English: when the prompt gives it in a different language, translate it, and ask the user to confirm it.
 
 - These are not parsed from the prompt:
   - **Skill group**: if the prompt or the conversation above it names the group, propose that group.
@@ -157,7 +157,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   Update the run record with **save_step.py**.
 
 
-## Step 1 - Ask which output files the skill produces
+## Step 1 - Ask the choices of the new skill
 
 - Ask the user which of these the new skill produces, and accept `both`, `md`, `steps`, or `none`:
   - an **MD report** under `{reportDir}\<skill-name>\`.
@@ -201,6 +201,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{SKILL_NAME}` → the skill name parsed in Step 0.
   - `{SKILL_DESCRIPTION}` → the skill description parsed in Step 0.
   - `{SKILL_GROUP}` → the **Skill group** chosen in Step 0.
+    When the **Skill group** is `common`, `{skillGroups.{SKILL_GROUP}}` and `{skillGroups.common}` name the same directory: write `{skillGroups.common}` for both, and name it only one time in the Step 0 item that replaces them.
   - `{NATURAL_LANGUAGE_PROMPT}` → a realistic natural-language example prompt.
   - `{REPORT_FILENAME}` → the MD report filename pattern from Step 1.
 
@@ -208,7 +209,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - Keep the Working Dir term and the term of the one kind Step 1 chose, and remove the other kind.
     With `none`, remove all three and the Step file term.
   - Remove the MD report term when Step 1 said no MD report.
-  - Remove each other term that the new skill does not use.
+  - Remove each other term that the new skill does not use, such as the Handoff file term when no other skill reads its output.
 
 - Edit DEDICATED TERMINOLOGY: in place of the `{TERM_1}` and `{TERM_2}` lines, define each noun of the new skill's own domain that its steps use, such as an input that the prompt names, one line for each; remove the section when the skill has no term of its own.
 
@@ -230,6 +231,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - Name each data file of a run in the data-file line, or remove the line when the skill writes no data file.
   - No Working Dir → remove the one-writer-per-file item with the item after it, which gives its reason — without a Working Dir they govern nothing.
   - Keep the save_step.py line and the display-the-paths line in every skill, because every skill writes a run record; keep the run-data-rules line only in a skill that has a Working Dir.
+    With `none`, also remove "writes the step files" from the save_step.py line: the skill writes no step file.
     Add no clause after the save_step.py line that save_step.md already gives, such as `result: stopped`, `stopped_at` or the system clock: `lint_skill.py` rule 14 fails it.
 
 - When Step 1 said yes to `run step N`, add the parts of `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` to TERMINOLOGY, MUST FOLLOW, the Prompt Examples and Step 0, as it tells.
@@ -253,6 +255,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Replace the `{STEP_N_TITLE}` placeholder sections — and every placeholder inside them, including the ones not named `{STEP_N_*}` (e.g. `{SCRIPT_1_ACTION_1}`, `{ROW_1}`, `{COLUMN_1}`) — with the workflow steps inferred in Step 0.
   Add or remove step sections as needed, starting each from the template's Step 1 when it runs a script and from its Step 2 when it needs a judgement.
   Keep a fixed sentence of those sections only where it holds for the new step, and change it where it does not.
+  With `none`, remove `--run {yymmdd}.{N}` from each command of those sections: without a Working Dir, a script has no run directory to write in.
   Keep a step's `Save step_N.yaml` line only when the skill produces step files, and its `Save the MD report file` line only when the step adds a section to the MD report; when a script of the step writes the step file itself, say so in place of the line.
   The first step that keeps its `Save the MD report file` line creates the MD report with its header, as report-md-rules.md tells; say so in that step.
   Keep each line that updates the run record with save_step.py.
@@ -289,13 +292,16 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{MORE_PATH_ABBREVIATIONS}` → one line for each further short name the diagrams use, such as the file a run works on or the Working Dir, or nothing when there is none.
 
 - Keep the header quote lines that apply to the new skill, and remove the rest:
-  - Always: `DFD.md`, `md-style.md`, `skill-writing.md`, `run-data-rules.md`, `SKILL-tmp.md` and `README-tmp.md`.
-  - `report-md-rules.md` when it writes an MD report.
+  - Always: `DFD.md`, `md-style.md`, `skill-writing.md`, `save_step.md`, `SKILL-tmp.md` and `README-tmp.md`.
+  - `run-data-rules.md` when it has a Working Dir, as the MUST FOLLOW of `SKILL.md` keeps its line.
+  - `report-md-rules.md` and `obsidian_link.py` when it writes an MD report.
   - `chinese/SKILL.md` when Step 1's answer asked for **TW twins**.
   - Add a line for every other shared file outside the **new skill directory** that a step follows, reads or runs, such as a shared script or another skill — a path link written as the template's lines are.
     `config.yaml`, an input that the prompt names and the Python of the `.venv` get no line: a change in them is no change that the skill must follow.
 
-- Without **TW twins**, remove each mention of a twin from the copy: the twin lines of the fenced trees, the `--twin` note of the md-style line, the `check_parity.py` check, and each other name of `SKILL-tw.md` or `README-tw.md`.
+- Without **TW twins**, remove each mention of a twin from the copy: the twin lines of the fenced trees, the `--twin` note of the md-style line, the SKILL-tw branch of the fenced tree with its `check_parity.py` line, and each other name of `SKILL-tw.md` or `README-tw.md`.
+
+- With `none`, the new skill writes no step file: in the step table of the Overview and in the Files Each Step Uses tree, write the parsed inputs in place of each step file of the template, such as `step_0.yaml`, where Step 0 gives a value to a step, and remove the step file elsewhere.
 
 - **Overview**: replace `{WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}` with a short paragraph: what the skill does, and when to use it.
   Write one row of the step table for each step, named exactly as its heading, with what the step does and the names of the data that it reads and writes, as the Files Each Step Uses tree lists them.
@@ -306,6 +312,9 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   Draw an arrow from `step_0.yaml` into each step that uses a value Step 0 saved in it, such as the Run Number.
   It is blue into a step that writes such a value into a record, as the step that writes the header of the MD report does with the canonical skill invocation, and black into each other step.
   Drop what Step 1 said the skill does not produce, number the blue arrows in `linkStyle` anew, and bring the legend beneath it in line with what the diagram now draws.
+  When no arrow goes into a step from the data that a subsequent step writes, remove the template's sentence that says that the diagram also shows such a step.
+  With `none`, there is no `step_0.yaml`: draw one flag, `Parsed inputs`, from Step 0 into each step that uses a value that Step 0 parsed.
+  In the legend, write the part about the step file of Step 0 again so that it tells of the parsed inputs; when no arrow is blue, remove `linkStyle` and each part of the legend about the blue arrows, and write one line that says that every arrow is black.
 
 - **Step Purposes**: one item for each step, its heading on the first line and its Purpose indented beneath — one sentence saying why the step exists as a step, what the skill would lose by folding it into its neighbour, and never a summary of what the step does.
 
@@ -336,7 +345,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - If Step 1's answer was `no`, say that no twin was written, and go on to the last item of this step.
 
-- If it was `yes`, run the `chinese` skill against the **new skill directory**'s `SKILL.md`, then against its `README.md`, handing it each path — e.g. `/chinese {skillGroups[<group>]}/skills/<skill-name>/SKILL.md`.
+- If it was `yes`, run the skill of **chinese/SKILL.md** against the **new skill directory**'s `SKILL.md`, then against its `README.md`, handing it each path — e.g. `/chinese {skillGroups[<group>]}/skills/<skill-name>/SKILL.md`.
   Each run writes one of the **TW twins** beside its source, keeps every heading, inline-code span, link target and placeholder token in English — the `README.md`'s header quote among them — and ends with its own parity check, then offers to commit the twin with its source, which it does only on the user's yes, and it may add a term to the keep-English list; the run on `SKILL.md` also adds the pairing line under the twin's frontmatter.
 
 - Do not translate either file here, and do not edit the generated `SKILL.md` or `README.md` while doing it — the `chinese` skill treats its source as read-only.
@@ -354,7 +363,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - Display the line that it printed.
 
-- Read the head of the new `SKILL.md`, `README.md` and **TW twins**: the lines between the title and the first heading below it.
+- Read the head of the new `SKILL.md` and `README.md`, and of the **TW twins** when Step 1's answer asked for them: the lines between the title and the first heading below it.
   None of them holds `[[ASD-STE100_ISSUE9.pdf]]`, `[[ste-custom]]`, or a header note that says the file is in STE, such as `> This file is in ASD-STE100` or `> 本檔案以 ASD-STE100`.
   - If a file holds one, remove those lines, display the file and the lines removed, and read its head again.
 

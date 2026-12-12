@@ -12,7 +12,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
 
 ## 2. 尚未完成的
 
@@ -21,12 +20,12 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 223]] | 修正 Task 207 試跑找到的 3 個 checker 缺陷 | ⬜ | — |
-| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
 | [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ⬜ | — |
 | [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ⬜ | [[Task 132.9]] ✅、[[Task 217]] ✅ |
 | [[Task 216]] | 修正 check-skill run 261203.4 到 261203.6 找到的 3 個 checker 誤判與 2 個 criterion 空白 | ✅ | — |
 | [[Task 214]] | 修正 check-skill 的 checker 缺陷、save_step.py 的 run 檢查，與 imp-app、c4 實跑找到的問題 | ✅ | — |
 | [[Task 211]] | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ✅ | — |
+| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ✅ | — |
 | [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 
 **表 2.2：相依記錄與定期巡檢的 chore**
@@ -95,6 +94,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 72]] | 建 Agentic Panel | ⬜ | — |
+| [[Task 232]] | explain-findings 加上選項：把要問使用者的問題做成可回答的 review page | ✅ | — |
 | [[Task 220]] | 建立 explain-findings skill：把找到的問題白話解釋，附上有格式的原文，產生 HTML | ✅ | — |
 | [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | ✅ | — |
 
@@ -113,6 +113,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 232]] | 2026-12-10 | explain-findings 加上選項：把要問使用者的問題做成可回答的 review page | ✅ | — |
 | [[Task 231]] | 2026-12-11 | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
 | [[Task 230]] | 2026-12-10 | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |
 | [[Task 229]] | 2026-12-10 | common 的 6 支 skill 測試在 Windows 上 FAIL | ✅ | — |
@@ -160,7 +161,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 187]] | 2026-11-30 | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
 | [[Task 186]] | 2026-11-30 | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
 | [[Task 185]] | 2026-11-30 | hooks.py 在 Windows 讀不出檢查程式的 UTF-8 輸出 | ✅ | — |
-| [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | 🔄 | — |
+| [[Task 184]] | 2026-11-30 | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ✅ | — |
 | [[Task 183]] | 2026-11-29 | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
 | [[Task 182]] | 2026-11-29 | reduce-md skill：逐行標記 md 能不能刪，先用在 imp-app 的 SKILL.md | ✅ | — |
 | [[Task 181]] | 2026-11-29 | 用 script 找 skill 與 chore 的位置 | ✅ | — |

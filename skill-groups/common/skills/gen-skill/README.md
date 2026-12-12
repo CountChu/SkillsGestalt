@@ -28,7 +28,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | finds the name of the skill and the workflow in the conversation | config.yaml, the conversation | the run record |
-| Step 1 - Ask which output files the skill produces | asks the user which outputs the skill makes, if a run can continue from a step, and if it gets twins | the prompt | the answers |
+| Step 1 - Ask the choices of the new skill | asks the user which outputs the skill makes, if a run can continue from a step, and if it gets twins | the prompt | the answers |
 | Step 2 - Copy SKILL-tmp.md | copies SKILL-tmp.md into the new directory | SKILL-tmp.md | SKILL.md |
 | Step 3 - Build SKILL.md | fills the SKILL.md with the workflow | skill-writing.md, run-step-n.md, the conversation | SKILL.md |
 | Step 4 - Create the stubs | makes a stub for each script and reference that a step names | SKILL.md | the stubs |
@@ -77,7 +77,7 @@ flowchart TB
     CONFIG --> S0
     SKILLS --> S0
     S0 --> INPUTS
-    ANSWERS --> S1(["Step 1 - Ask which output files the skill produces"])
+    ANSWERS --> S1(["Step 1 - Ask the choices of the new skill"])
     S1 --> CHOICES
     INPUTS --> S2(["Step 2 - Copy SKILL-tmp.md"])
     STMPL --> S2
@@ -145,7 +145,7 @@ How to read the diagram:
 
 - Step 0 - Warmup
   Settle the name, the description, the group and the steps of the new skill before any file is written — a skill written under a guessed name or group lands where nobody looks for it, or over a skill that already exists.
-- Step 1 - Ask which output files the skill produces
+- Step 1 - Ask the choices of the new skill
   Settle up front the choices that shape both documents — an MD report, step files, the Working Dir, a `run step N` selector and a pair of twins each decide sections of SKILL.md and README.md alike, and an answer asked for later would rewrite what was already written.
 - Step 2 - Copy SKILL-tmp.md
   Start SKILL.md as an exact copy of the template, so that every section the template carries is there before any is filled — a SKILL.md written from memory drops the sections nobody remembered.
@@ -182,7 +182,7 @@ Step 0 - Warmup
   checks  whether a skill of the same name exists under any skillGroups root
   writes  database/skill-runs/gen-skill/{yymmdd}.{N}.yaml: the run record
 
-Step 1 - Ask which output files the skill produces
+Step 1 - Ask the choices of the new skill
   asks    the user: an MD report, step files, the Working Dir, a run step N selector, and the TW twins
 
 Step 2 - Copy SKILL-tmp.md

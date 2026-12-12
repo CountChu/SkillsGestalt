@@ -28,7 +28,7 @@ gen-skill skill 依 SKILL 與 README template 做出一個新的 skill。
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | 找出 skill 的名稱與對話中的 workflow | config.yaml、對話 | run record |
-| Step 1 - Ask which output files the skill produces | 問使用者 skill 產生哪些輸出、一次執行能否從某個 step 接續，以及是否要 twin | prompt | 回答 |
+| Step 1 - Ask the choices of the new skill | 問使用者 skill 產生哪些輸出、一次執行能否從某個 step 接續，以及是否要 twin | prompt | 回答 |
 | Step 2 - Copy SKILL-tmp.md | 把 SKILL-tmp.md 複製到新的目錄 | SKILL-tmp.md | SKILL.md |
 | Step 3 - Build SKILL.md | 以 workflow 填好 SKILL.md | skill-writing.md、run-step-n.md、對話 | SKILL.md |
 | Step 4 - Create the stubs | 為 step 提到的每一個 script 與 reference 做出 stub | SKILL.md | stub |
@@ -77,7 +77,7 @@ flowchart TB
     CONFIG --> S0
     SKILLS --> S0
     S0 --> INPUTS
-    ANSWERS --> S1(["Step 1 - Ask which output files the skill produces"])
+    ANSWERS --> S1(["Step 1 - Ask the choices of the new skill"])
     S1 --> CHOICES
     INPUTS --> S2(["Step 2 - Copy SKILL-tmp.md"])
     STMPL --> S2
@@ -145,7 +145,7 @@ flowchart TB
 
 - Step 0 - Warmup
   在寫入任何檔案之前，先確定新 skill 的名稱、描述、群組與各個 step——以猜測的名稱或群組寫出的 skill，會落在沒有人會去找的地方，或蓋掉一個已經存在的 skill。
-- Step 1 - Ask which output files the skill produces
+- Step 1 - Ask the choices of the new skill
   一開始就把決定兩份文件形狀的選擇問清楚——MD report、step 檔、Working Dir、`run step N` 選擇子與一組 twin，各自決定 SKILL.md 與 README.md 兩邊的章節，晚一點才問到的答案，會改寫已經寫好的內容。
 - Step 2 - Copy SKILL-tmp.md
   讓 SKILL.md 從 template 的完整複本開始，使 template 帶有的每一節在填寫之前都已就位——憑記憶寫出的 SKILL.md，會漏掉沒有人記得的那幾節。
@@ -182,7 +182,7 @@ Step 0 - Warmup
   checks  whether a skill of the same name exists under any skillGroups root
   writes  database/skill-runs/gen-skill/{yymmdd}.{N}.yaml: the run record
 
-Step 1 - Ask which output files the skill produces
+Step 1 - Ask the choices of the new skill
   asks    the user: an MD report, step files, the Working Dir, a run step N selector, and the TW twins
 
 Step 2 - Copy SKILL-tmp.md

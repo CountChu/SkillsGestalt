@@ -395,6 +395,7 @@ The price is that a **vibe** or an **update** can finish with the app never havi
     Say plainly that this skill did not write what is there, so nothing about the **fixed shape** is assumed of it.
   - **For an `update` of an app that has no code hashes**, run **code_hashes.py** with `--record`, after the **lifecycle record** is there and before anything changes: that opens the app's first **cycle**, and **doc** later finds what changed against it.
     - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
+    - When a **code file** is not committed, it records no commit, and its `commitNote` says why: tell the user to commit the code.
 
 - Save the canonical skill invocation: the resolver gives it to a new run, and the save of Step 0 gives it to a run that the resolver reopened.
 
@@ -744,7 +745,7 @@ The price is that a **vibe** or an **update** can finish with the app never havi
 
 - **When a code file changed, run the unit tests before writing anything**, with **run_app_tests.py**:
   - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/run_app_tests.py --app-dir artifacts/InvCov --out "checkpoints/imp-app/{yymmdd}.{N}"`
-  - A failing test means the **cycle** is not finished: quote what it said, update the run record with **save_step.py**, with `--stopped "<why>"`, and stop — fixing it is an **update**.
+  - A failing test, or no test run at all, means the **cycle** is not finished: quote what it said, update the run record with **save_step.py**, with `--stopped "<why>"`, and stop — fixing it is an **update**.
 
 - **When a change lands in the wireframe pair, look at the running page before writing it.**
   A wireframe written from the code is what the author believes the page has, and **test** reads the page against it.

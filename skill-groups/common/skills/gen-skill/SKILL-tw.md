@@ -15,7 +15,6 @@ description: >-
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
 - **Step file** — Working Dir 中的 `step_{N}.yaml`。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
-- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **MD report** — skill 寫進 workspace 的 report 目錄的 Markdown 報告，放在以該 skill 命名的資料夾中。
 
 # DEDICATED TERMINOLOGY
@@ -47,6 +46,7 @@ description: >-
 - **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`。
 
 - **Run record** — `database\skill-runs\gen-skill\{yymmdd}.{N}.yaml`。
+- **save_step.py** — `{skillGroups.common}\scripts\save_step.py`。
 - **new skill directory** — `{skillGroups[<group>]}\skills\<skill-name>\`，其中 `<group>` 是 Step 0 選定的 **Skill group**。
 - **TW twins** — `SKILL-tw.md` 與 `README-tw.md`，位於 **new skill directory** 之中。
 
@@ -60,7 +60,7 @@ description: >-
   它的產物是 **new skill directory**：Step 2 複製、Step 3 填寫的那份 `SKILL.md`、Step 4 在 `scripts\` 或 `references\` 建立的任何 **stub**、Step 5 寫出的 `README.md`，以及使用者在 Step 1 要求時的 **TW twins**。
   除此之外，每一次執行都寫出自己的 **Run record**。
 - **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
-- 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- Step 3 與 Step 5 怎麼寫新的 `SKILL.md` 與 `README.md`，遵守 [skill-writing.md]({skillGroups.common}/rules/skill-writing.md)。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示這個路徑，不要顯示它的內容。
   把這個路徑寫成點一下就能開啟的 Markdown 連結。
@@ -130,8 +130,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{skillGroups.common}\skills\gen-skill\references\run-step-n.md`——新 skill 保留 `run step N` 選擇子時，Step 3 加入的部分。
   - **depends_on.py** 與 **locate.py**。
 
-- prompt 符合 **Prompt Examples** 中的某一個例子。
-  依下列方式解析：
+- 解析 prompt，它通常符合 **Prompt Examples** 中的某一個例子：
   - **Prompt 1**：
     - **Skill name** = 第 2 行（例如 `compare-builds`）。
     - **Skill description** = 第 3 行。
@@ -140,8 +139,9 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
     - **Skill name** = `example:` 之後第一行的斜線指令名稱（例如 `/compare-builds` 取為 `compare-builds`）。
     - 其餘的範例行視為推斷 workflow steps 用的對話脈絡，而非 gen-skill 的輸入。
 
-- 若無法從這些形式解析出 skill 名稱或描述，向使用者索取。
-  忽略任何其他形狀的 prompt。
+- 其他形狀的 prompt 給出 skill 名稱與描述時，把它們顯示給使用者，並請使用者確認。
+- 若無法從 prompt 解析出 skill 名稱或描述，向使用者索取。
+- skill 描述用英文寫：prompt 用別的語言給出描述時，把它翻成英文，並請使用者確認。
 
 - 下列項目不從 prompt 解析：
   - **Skill group**：若 prompt 或它上方的對話指明了群組，就提議那個群組。
@@ -161,7 +161,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   以 **save_step.py** 更新 run record。
 
 
-## Step 1 - Ask which output files the skill produces
+## Step 1 - Ask the choices of the new skill
 
 - 詢問使用者新 skill 產出下列哪些，並接受 `both`、`md`、`steps` 或 `none`：
   - 位於 `{reportDir}\<skill-name>\` 之下的一份 **MD report**。
@@ -205,6 +205,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{SKILL_NAME}` → Step 0 解析出的 skill 名稱。
   - `{SKILL_DESCRIPTION}` → Step 0 解析出的 skill 描述。
   - `{SKILL_GROUP}` → Step 0 選定的 **Skill group**。
+    **Skill group** 是 `common` 時，`{skillGroups.{SKILL_GROUP}}` 與 `{skillGroups.common}` 指同一個目錄：兩者都寫成 `{skillGroups.common}`，並在取代它們的那一項 Step 0 中只寫一次。
   - `{NATURAL_LANGUAGE_PROMPT}` → 一個實際可用的自然語言範例 prompt。
   - `{REPORT_FILENAME}` → Step 1 得到的 MD report 檔名樣式。
 
@@ -212,7 +213,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - 保留 Working Dir 這個 term 與 Step 1 選定的那一種的 term，並移除另一種。
     選 `none` 時三個都移除，Step file 這個 term 也移除。
   - Step 1 說沒有 MD report 時移除 MD report 這個 term。
-  - 移除新 skill 用不到的其他每一個 term。
+  - 移除新 skill 用不到的其他每一個 term，例如沒有其他 skill 讀它的輸出時的 Handoff file 這個 term。
 
 - 編輯 DEDICATED TERMINOLOGY：在 `{TERM_1}` 與 `{TERM_2}` 那兩行的位置，為新 skill 的 step 用到、它自己領域的每一個名詞寫出定義，例如 prompt 指名的輸入，一個一行；該 skill 沒有自己的 term 時，移除這一節。
 
@@ -234,6 +235,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - 在資料檔那一行寫出一次執行的每一份資料檔；該 skill 不寫資料檔時移除那一行。
   - 沒有 Working Dir → 移除「每份檔案只有一個寫入者」那一項和緊接在後、說明其原因的那一項——沒有 Working Dir，它們就什麼也規範不到。
   - 每個 skill 都保留 save_step.py 那一行與顯示路徑那一行，因為每個 skill 都寫 run record；run-data-rules 那一行只在有 Working Dir 的 skill 保留。
+    選 `none` 時，也從 save_step.py 那一行刪掉「writes the step files」：該 skill 不寫 step file。
     save_step.py 那一行之後，不要加 save_step.md 已經寫了的條文，例如 `result: stopped`、`stopped_at` 或系統時鐘：`lint_skill.py` rule 14 會讓它 FAIL。
 
 - Step 1 對 `run step N` 回答 yes 時，依 `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` 所說，把它的各部分加進 TERMINOLOGY、MUST FOLLOW、Prompt Examples 與 Step 0。
@@ -257,6 +259,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 用 Step 0 推斷出的 workflow steps 取代 `{STEP_N_TITLE}` placeholder 區段——以及其中的每一個 placeholder，包含名稱不是 `{STEP_N_*}` 的那些（例如 `{SCRIPT_1_ACTION_1}`、`{ROW_1}`、`{COLUMN_1}`）。
   依需要增加或刪除 step 區段：執行 script 的 step 從 template 的 Step 1 改起，需要判斷的 step 從它的 Step 2 改起。
   那些區段中的固定句子，只在對新 step 成立時才保留，不成立就改寫。
+  選 `none` 時，從這些節的每一個指令刪掉 `--run {yymmdd}.{N}`：沒有 Working Dir，script 就沒有 run 目錄可寫。
   只有在該 skill 產出 step 檔時才保留一個 step 的 `Save step_N.yaml` 那一行，只有在該 step 為 MD report 加一節時才保留它的 `Save the MD report file` 那一行；step 的 script 自己寫 step 檔時，在那一行的位置寫明這件事。
   第一個保留 `Save the MD report file` 那一行的 step，依 report-md-rules.md 建立 MD report 與它的表頭；在那個 step 裡寫明這一點。
   保留每一行以 save_step.py 更新 run record 的句子。
@@ -293,13 +296,16 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{MORE_PATH_ABBREVIATIONS}` → 圖中用到的其他每一個簡寫各一行，例如一次執行所處理的檔案或 Working Dir；沒有的話就什麼也不寫。
 
 - 保留 header quote 中適用於新 skill 的行，移除其餘的行：
-  - 一律保留：`DFD.md`、`md-style.md`、`skill-writing.md`、`run-data-rules.md`、`SKILL-tmp.md` 與 `README-tmp.md`。
-  - 寫 MD report 時保留 `report-md-rules.md`。
+  - 一律保留：`DFD.md`、`md-style.md`、`skill-writing.md`、`save_step.md`、`SKILL-tmp.md` 與 `README-tmp.md`。
+  - 有 Working Dir 時保留 `run-data-rules.md`，因為 `SKILL.md` 的 MUST FOLLOW 保留它那一行。
+  - 寫 MD report 時保留 `report-md-rules.md` 與 `obsidian_link.py`。
   - Step 1 的回答要了 **TW twins** 時，保留 `chinese/SKILL.md`。
   - **new skill directory** 之外、任何 step 會遵守、讀取或執行的其他每一個共用檔案，各加一行，例如共用的 script 或另一個 skill——寫成和 template 中各行一樣的路徑連結。
     `config.yaml`、prompt 指名的輸入與 `.venv` 的 Python 不加行：它們的變更，不是 skill 必須跟著改的變更。
 
-- 沒有 **TW twins** 時，從複本中刪掉每一處提到 twin 的地方：fenced block 的樹中的 twin 那幾行、md-style 那一行的 `--twin` 說明、`check_parity.py` 那項檢查，以及其他每一處 `SKILL-tw.md` 或 `README-tw.md` 的名稱。
+- 沒有 **TW twins** 時，從複本中刪掉每一處提到 twin 的地方：fenced block 的樹中的 twin 那幾行、md-style 那一行的 `--twin` 說明、fenced block 的樹中的 SKILL-tw 分支與它的 `check_parity.py` 那一行，以及其他每一處 `SKILL-tw.md` 或 `README-tw.md` 的名稱。
+
+- 選 `none` 時，新 skill 不寫 step 檔：在 Overview 的 step 表與 Files Each Step Uses 的樹中，Step 0 把值交給某個 step 之處，把 template 的每一個 step 檔，例如 `step_0.yaml`，換成解析出的輸入，其他地方則刪掉 step 檔。
 
 - **Overview**：把 `{WHAT_THE_SKILL_DOES_AND_WHEN_TO_USE_IT}` 換成一段短文：這個 skill 做什麼、何時用。
   step 表每個 step 一列，名稱與它的標題完全相同，寫出這個 step 做什麼，以及它讀與寫的資料的名稱，與 Files Each Step Uses 的樹所列的相同。
@@ -310,6 +316,9 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   從 `step_0.yaml` 畫一個箭頭到每一個用到 Step 0 存在其中之值的 step，例如 Run Number。
   進到「把這種值寫進 record」的 step 的箭頭是藍色，例如把 canonical skill invocation 寫進 MD report 表頭的那個 step；進到其他 step 的是黑色。
   Step 1 說該 skill 不產出的東西一併拿掉，重新為 `linkStyle` 中的藍色箭頭編號，並讓圖下方的圖例與圖現在所畫的一致。
+  沒有箭頭從後續 step 所寫的資料進入某個 step 時，刪掉 template 中說圖也畫出這種 step 的那一句。
+  選 `none` 時沒有 `step_0.yaml`：畫一個旗形 `Parsed inputs`，從 Step 0 指向每一個用到 Step 0 所解析的值的 step。
+  在圖例中，把講 Step 0 的 step 檔的那一段改寫成講解析出的輸入；沒有藍色箭頭時，刪掉 `linkStyle` 與圖例中講藍色箭頭的每一段，並寫一行說所有箭頭都是黑色。
 
 - **Step Purposes**：每個 step 一項，第一行是它的標題，縮排的下一行是它的 Purpose——一句話說明這個 step 為何要獨立存在、把它折進相鄰的 step 裡 skill 會損失什麼，絕不是這個 step 做了什麼的摘要。
 
@@ -340,7 +349,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 若 Step 1 的回答是 `no`，說明沒有寫出任何 twin，然後直接做這個 step 的最後一項。
 
-- 若是 `yes`，就先對 **new skill directory** 的 `SKILL.md`、再對它的 `README.md` 執行 `chinese` skill，把各自的路徑交給它——例如 `/chinese {skillGroups[<group>]}/skills/<skill-name>/SKILL.md`。
+- 若是 `yes`，就先對 **new skill directory** 的 `SKILL.md`、再對它的 `README.md` 執行 **chinese/SKILL.md** 的 skill，把各自的路徑交給它——例如 `/chinese {skillGroups[<group>]}/skills/<skill-name>/SKILL.md`。
   每一次執行都在來源檔旁邊寫出 **TW twins** 中的一份，讓每一個 heading、inline-code span、link target 與 placeholder token 都保留英文——`README.md` 的 header quote 也在其中——並以它自己的 parity check 收尾，接著提議把 twin 與它的來源一起 commit，只在使用者答應時才 commit，而且可能在 keep-English list 中加入一個 term；對 `SKILL.md` 的那一次執行，還會在 twin 的 frontmatter 下方加上 pairing line。
 
 - 不要在這裡翻譯任何一份檔案，也不要在過程中編輯所產生的 `SKILL.md` 或 `README.md`——`chinese` skill 視其來源檔為唯讀。
@@ -358,7 +367,7 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 
 - 顯示它印出的那一行。
 
-- 讀新的 `SKILL.md`、`README.md` 與 **TW twins** 的開頭：標題與它下面第一個標題之間的行。
+- 讀新的 `SKILL.md` 與 `README.md` 的開頭，以及 Step 1 的回答要了 **TW twins** 時 twin 的開頭：標題與它下面第一個標題之間的行。
   它們都不可以有 `[[ASD-STE100_ISSUE9.pdf]]`、`[[ste-custom]]`，或說這個檔以 STE 寫成的 header note，例如 `> This file is in ASD-STE100` 或 `> 本檔案以 ASD-STE100`。
   - 某個檔有的話，刪掉那些行，顯示那個檔與刪掉的行，再讀一次它的開頭。
 
