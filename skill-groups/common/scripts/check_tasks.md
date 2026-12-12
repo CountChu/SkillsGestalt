@@ -402,15 +402,18 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 - **Rule**: In a file of the layout of `Task-tmp.md`, each table starts at the left margin.
   The line before it, which is not empty, is `**表 N：<name>**`.
   N starts at 1 in the file, and each table has the next number.
+  A group of sub tables can be in the place of one table: `**表 N.1：<name>**`, `**表 N.2：<name>**`, and the next numbers.
+  The table after the group is 表 N+1.
 - **Cause**: A different part of the file refers to a table by its number.
   An indented table is not a table in some Markdown viewers.
 - **Exceptions**: The Related table of the head has no number, because its bold line is its name.
   The script does not examine a fenced block.
 - **Result**: FAIL.
 - **Correct**: `**表 1：資料**`, and below it, the table.
+  Also `**表 2.1：Task 49.1**` and `**表 2.2：Task 49.2**` after 表 1, and then `**表 3：標記**`.
 - **Incorrect**: The table with no bold line before it.
 - **The message**: `[FAIL] rule 28: …`, and below it, `Task 2: line 20 - no "**表 1：<name>**" line before the table`.
-  The other lines are `表 2, where 表 1 comes next` and `the table is indented: start it at the left margin`.
+  The other lines are `表 3, where 表 2 or 表 2.1 comes next` and `the table is indented: start it at the left margin`.
 
 ## 29. An Item of 6. 知識 with ✅ Has the Link to Its Topic
 

@@ -58,7 +58,8 @@ RUN_FILE_RE = re.compile(rf'(?:^|[\s;&|(]){RUNNER}\s+(?:-\S+\s+)*([^\s`;&|)]+\.(
 RUN_PATH_RE = re.compile(r'(?:^|[;&|(]\s*)(\.{1,2}/[^\s`;&|)]+|\{skillGroups\.\w+\}/[^\s`;&|)]+)')
 GROUP_PATH_RE = re.compile(r'^\{skillGroups\.(\w+)\}/')
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-WIKI_RE = re.compile(r'!?\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]')
+# A wikilink in a table cell escapes its alias bar as \|, so the target stops at a backslash too.
+WIKI_RE = re.compile(r'!?\[\[([^\]|#\\]+)(?:#[^\]|]*)?(?:\\?\|[^\]]*)?\]\]')
 MD_LINK_RE = re.compile(r'\]\(([^)\s]+)\)')
 RUNS = '## 執行紀錄'
 RUN_CHORE_RE = re.compile(r'^### (.+?)\s*$')

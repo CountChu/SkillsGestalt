@@ -80,7 +80,8 @@ def head_match(lines: list[str], label: str, pat: re.Pattern) -> str | None:
     return m.group(1) if m else None
 FILE_DEP_RE = re.compile(rf'\[\[Task ({ID})\]\]')
 ROW_DEP_RE = re.compile(rf'^\[\[Task ({ID})\]\] (⬜|🔄|⏸|✅|⊘)$')
-WIKI_RE = re.compile(r'!?\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]')
+# A wikilink in a table cell escapes its alias bar as \|, so the target stops at a backslash too.
+WIKI_RE = re.compile(r'!?\[\[([^\]|#\\]+)(?:#[^\]|]*)?(?:\\?\|[^\]]*)?\]\]')
 DAY_RE = re.compile(r'^### (\d{4}-\d{2}-\d{2})\s*$')
 LOG_RE = re.compile(r'^## \d+\. 日誌\s*$')
 NONE = '—'
@@ -419,7 +420,7 @@ def templates_here(names: tuple[str, ...], root: Path) -> dict[str, list[str]]:
     return {n: (common / n).read_text(encoding='utf-8-sig').split('\n') for n in names if (common / n).is_file()}
 DATE_RE = re.compile(r'\d{4}-\d{2}-\d{2}')
 STAMP_RE = re.compile(r'[（(]\d{4}-\d{2}-\d{2}(?:\s?[^\s，,、；;）)]{1,6})?[）)]')
-TABLE_NAME_RE = re.compile(r'^\*\*表 (\d+)：\S.*\*\*$')
+TABLE_NAME_RE = re.compile(r'^\*\*表 (\d+)(?:\.(\d+))?：\S.*\*\*$')  # 表 N, or the sub table 表 N.M
 
 
 def prose(lines: list[str], keep_headings: bool = False, keep_links: bool = False):
@@ -965,10 +966,11 @@ def main() -> None:
                 stamps += [f'Task {n}: line {i} - "{m.group(0)}": remove it, the log gives the date' for m in STAMP_RE.finditer(t)]
     rep.check(27, not stamps, 'no date stamp in 3. 規劃, and no date in a heading other than a day section', stamps)
 
-    # 28. tables: not indented, each after its "**表 N：<name>**" line, numbered from 1
+    # 28. tables: not indented, each after its "**表 N：<name>**" line, numbered from 1;
+    # sub tables 表 N.1, 表 N.2, ... take the place of 表 N
     tabs = []
     for n in planned:
-        want, prev, fenced, body = 1, '', False, files[n]
+        last, prev, fenced, body = (0, 0), '', False, files[n]
         for i, l in enumerate(body, 1):
             if l.lstrip().startswith(('```', '~~~')):
                 fenced = not fenced
@@ -981,12 +983,14 @@ def main() -> None:
             if prev == RELATED:
                 continue
             m = TABLE_NAME_RE.match(prev)
+            nexts = [f'{last[0] + 1}', f'{last[0] + 1}.1'] + ([f'{last[0]}.{last[1] + 1}'] if last[1] else [])
             if not m:
-                tabs.append(f'Task {n}: line {i} - no "**表 {want}：<name>**" line before the table')
+                tabs.append(f'Task {n}: line {i} - no "**表 {last[0] + 1}：<name>**" line before the table')
                 continue
-            if int(m.group(1)) != want:
-                tabs.append(f'Task {n}: line {i} - 表 {m.group(1)}, where 表 {want} comes next')
-            want = int(m.group(1)) + 1
+            got = m.group(1) + (f'.{m.group(2)}' if m.group(2) else '')
+            if got not in nexts:
+                tabs.append(f'Task {n}: line {i} - 表 {got}, where 表 {" or 表 ".join(nexts)} comes next')
+            last = (int(m.group(1)), int(m.group(2) or 0))
     rep.check(28, not tabs, 'each table of a task file starts at the left margin, after its "**表 N：<name>**" line, numbered from 1', tabs)
 
     # 29. an item of 6. 知識 with ✅ gives the link to its topic

@@ -68,6 +68,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 226]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
+| [[Task 231]] | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
+| [[Task 230]] | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |
 | [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
 | [[Task 210]] | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
 | [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
@@ -111,6 +113,8 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 231]] | 2026-12-11 | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
+| [[Task 230]] | 2026-12-10 | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |
 | [[Task 229]] | 2026-12-10 | common 的 6 支 skill 測試在 Windows 上 FAIL | ✅ | — |
 | [[Task 228]] | 2026-12-10 | 修 write-topic 的 test_gate.py：Windows 上路徑的斜線對不上 | ✅ | — |
 | [[Task 227]] | 2026-12-10 | 更新 task 的「知識」格式：依 topic 分 section、sub item、steps 與 code block | ✅ | — |

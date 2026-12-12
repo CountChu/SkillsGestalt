@@ -402,15 +402,18 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 - **規則**：`Task-tmp.md` 格式的檔，每張表格都從左邊界開始。
   它前面不是空的那一行，是 `**表 N：<name>**`。
   N 在檔裡從 1 開始，每張表格用下一個號碼。
+  一組子表可以放在一張表格的位置：`**表 N.1：<name>**`、`**表 N.2：<name>**`，以及之後的號碼。
+  這組子表之後的表格是表 N+1。
 - **原因**：檔的其他地方用號碼指一張表格。
   縮排的表格，在有些 Markdown 檢視器裡不是表格。
 - **例外**：head 的 Related 表沒有號碼，因為它的粗體行就是它的名稱。
   script 不檢查 fenced block。
 - **結果**：FAIL。
 - **對**：`**表 1：資料**`，下面是表格。
+  也可以在表 1 之後用 `**表 2.1：Task 49.1**` 與 `**表 2.2：Task 49.2**`，再接 `**表 3：標記**`。
 - **錯**：表格前面沒有粗體行。
 - **訊息**：`[FAIL] rule 28: …`，下面是 `Task 2: line 20 - no "**表 1：<name>**" line before the table`。
-  其他的行是 `表 2, where 表 1 comes next` 與 `the table is indented: start it at the left margin`。
+  其他的行是 `表 3, where 表 2 or 表 2.1 comes next` 與 `the table is indented: start it at the left margin`。
 
 ## 29. An Item of 6. 知識 with ✅ Has the Link to Its Topic
 

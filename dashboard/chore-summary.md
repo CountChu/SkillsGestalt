@@ -11,7 +11,7 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-10 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-12 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-10 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
@@ -36,6 +36,13 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-12
+
+- 在 `countdell` 做：使用者要發佈，先做本 chore，拿進 `m1` 發佈的 `3d2f419`（SkillsGestalt 2026-12-10），變動 1 個檔，是 `m1` 的執行紀錄；`incoming` 的掃描是 `nothing found`，作者是 `CountChu`。
+  經使用者同意，舊的 `countdell` 存成 tag `archive/countdell-261212-pull`；本機 `main` 從 `cbc4a42` 移到 `3d2f419`；`countdell` 的 4 個 commit rebase 上去，沒有衝突，以 `--autostash` 留著 Obsidian 改的 `.obsidian/` 設定檔。
+  `git diff main countdell` 是還沒發佈的 [[Task 230]]、[[Task 231]] 與執行紀錄：這個 clone 的 `external/` 本來就沒有進 git。
+  `gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 
 #### 2026-12-10
 
@@ -216,6 +223,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 ### publish-gestalt
 
 #### 2026-12-10
+
+- 在 `countdell` 的第二次：先做 [[pull-gestalt]]，`incoming` 印出 `nothing to pull`。
+  第一次 `check` 有 30 筆 `[FIND]`，都在 [[Task 227]]：一個 Forge 的名稱、它在 ADO 的 commit 連結與它的 vault 的 Obsidian 連結；照第 2 步改成「一個 Forge」或「那個 Forge」，commit 只留短 hash（`0f4aca4`），再跑 `check` 是 `nothing found`。
+  以 `countdell` 的 `0f4aca4` 做出快照 `cbc4a42`，接在 `be4d25a` 之後，推到 `main`；變動 24 個檔、15 個 commit，是 [[Task 227]]（「6. 知識」的新格式與 check_tasks.py 的規則 31）、[[Task 228]]、[[Task 229]]（common 的 skill 測試在 Windows 上通過）與執行紀錄；沒有給 `--co-author`。
+  `countdell` 從 `cbc4a42` 重新開始（`cf306e4`），舊的歷史在 `archive/countdell-261210-1`。
+  這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `cbc4a42`，只比 `be4d25a` 多 1 個 commit，作者是 `CountChu`，訊息沒有 `Co-Authored-By`；`origin/main` 的 tree 沒有排除的路徑。
 
 - 在 `countdell` 做：先做 [[pull-gestalt]]，拿進 `m1` 的 `9c79b03`；之後 `incoming` 印出 `nothing to pull`，`check` 與 `publish` 的掃描都是 `nothing found`，沒有給 `--co-author`。
   變動只有執行紀錄，使用者仍要發佈：以 `countdell` 的 `687ca30` 做出快照 `be4d25a`，接在 `9c79b03` 之後，推到 `main`；變動 1 個檔，是 2026-12-09 發佈與本日 pull 的執行紀錄。
