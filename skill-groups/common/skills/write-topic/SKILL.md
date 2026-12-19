@@ -17,10 +17,14 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 - **Forbidden title character** — the character `#`, `^`, `[`, `]` or `|`.
   The title is the name of the topic file, and an Obsidian link cannot find a file that has one of these characters in its name.
 - **gate.py** — the script that stops a run in Step 0, before it writes a file, when an input breaks a rule of its rule doc, `gate.md`.
+- **Task source** — a Source that the prompt gives as `Task N` or `Task N.M`: a task of the workspace, in the file `{tasksDir}\Task N.md`.
+  `{tasksDir}` is `tasksDir` of `config.yaml`, or `tasks` at the root of the workspace when it is not set.
+  Its link is `[Task N @ <Forge name>](<obsidian link of the task file>)`, because many workspaces write into the same topic files, and the name of a task is not unique among them.
 
 # CONFIGURATION
 
 - **gate.py** — `{skillGroups.common}\skills\write-topic\scripts\gate.py`.
+- **obsidian_link.py** — `{skillGroups.common}\scripts\obsidian_link.py`.
 - **Images directory** — `{llmWikiDir}\images\`.
 
 - **Working Dir** — the Checkpoint Dir, `checkpoints\write-topic\{yymmdd}.{N}\`.
@@ -74,6 +78,16 @@ title: 疑難排解指南
 content: 這是一份供維運團隊使用的結構化操作手冊。
 ```
 
+## Prompt 3
+
+```
+/write-topic
+Chinese
+title: RM - Flash Gen12 BIOS, CPLD and BMC
+source: Task 49.11
+content: 用 RM 刷 Gen12 的 BIOS、DC-SCM CPLD 與 BMC 的指令。
+```
+
 
 # Workflow
 
@@ -90,8 +104,9 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
   - **`llmWikiDir`**: the root of the shared LLM wiki, an Obsidian vault that many workspaces write into — every wiki file this skill reads or writes lives under `{llmWikiDir}\`.
   - **`skillGroups`**: the map from the name of a group to the root of its skills.
     The directory of this skill is `{skillGroups.common}\skills\write-topic\`.
+  - **`tasksDir`**: the folder of the tasks, for a **Task source**; `tasks` when it is not set.
   - **Forge name**: the name of the root directory of the workspace, for example `InvestForge`.
-    Each section that this skill writes starts with the line `Forge: <Forge name>`, because other workspaces write into the same files.
+    The `Source:` line of each section that this skill writes names the Forge, because other workspaces write into the same files.
   - Replace each `{python}`, `{llmWikiDir}` and `{skillGroups.common}` in this `SKILL.md` with the value that you found.
     Do this also in the commands and in each link target.
   - If `config.yaml` is missing, or if a necessary key is not in it, stop, and tell the user to supply it.
@@ -104,7 +119,7 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
     Treat the selector as control metadata and do not include it in the topic content.
   - **Title**: Topic title (free-form, e.g., `TSG`, `Agent Feature in Teams`).
     Used as both the H1 and the file name.
-  - **Source**: Original source URL or document reference (e.g., ADO wiki link).
+  - **Source**: Original source URL or document reference (e.g., ADO wiki link), or a **Task source**.
     Optional.
   - **Author**: Original author of the source content.
     Optional.
@@ -114,6 +129,12 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
     Use the user-supplied path if provided.
 
 - If the title or body is missing, ask the user.
+
+- If the Source is a **Task source**, make its link.
+  - If the task file is not there, show its path, and ask the user for the correct task.
+  - Run **obsidian_link.py** with the path of the task file, `--md` and `--text "Task N @ <Forge name>"`, and use the link that it prints as the Source.
+    Example: `{python} {skillGroups.common}/scripts/obsidian_link.py "tasks/Task 49.11.md" --md --text "Task 49.11 @ InvestForge"`
+  - If the script exits 1, stop, and tell the user that the workspace is not an Obsidian vault.
 
 - Run **gate.py**, with the title, and with `--topics-dir` when the prompt gives a topics directory.
   - Example: `{python} {skillGroups.common}/skills/write-topic/scripts/gate.py --title "Agent Feature in Teams"`
@@ -148,8 +169,6 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
   - **Title**: `# <Title>` (e.g., `# TSG`).
   - **Header fields** (bullet list immediately after the title):
     - **Skill**: write-topic
-    - **Source**: Markdown link to the source URL (or omit if no source).
-    - **Author**: Source author name (or omit if no author).
     - **Created**: current date-time
     - **Updated**: current date-time
   - A horizontal rule (`---`) separating the header from the body.
@@ -160,7 +179,16 @@ content: 這是一份供維運團隊使用的結構化操作手冊。
   - Append the new section at the end (under a new numbered `##` heading derived from the user prompt — see **Section numbering** below — or merge into an existing matching section if the user explicitly says so).
 
 - Body conventions:
-  - The first line of each new section, under its `##` heading, is `Forge: <Forge name>`; a section merged into an existing one gets the line too, above the merged text.
+  - The first line of each new section, under its `##` heading, is the `Source:` line; a section merged into an existing one gets the line too, above the merged text.
+    - For a **Task source**: `Source: <link of the Task source>`, whose text already names the Forge.
+    - For a different Source: `Source: <Markdown link to the source URL> @ <Forge name>`.
+    - With no Source: `Source: <Forge name>`.
+  - When the prompt gives an Author, the next line is `Author: <name>`.
+  - A section has no `Forge:` line.
+    A section that an earlier run wrote can have one: do not change or remove it.
+    The source and the author go with the section, because the sections of one topic can come from different sources.
+  - The header has no `Source` and no `Author`.
+    A file that an earlier run wrote can have them in its header: do not change or remove them.
   - Translate prose into the selected output language: clear, concise English by default, or Traditional Chinese when `Chinese` was selected.
   - Apply the selected language only to the newly created or appended content.
     Do not translate or otherwise rewrite existing topic content.

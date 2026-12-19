@@ -93,7 +93,7 @@ ICONS = {'尚未開始': '⬜', '進行中': '🔄', '等待中': '⏸', '完成
 OPEN = ('尚未開始', '進行中', '等待中')   # the statuses of a task that is not complete
 WAIT_RE = re.compile(r'^等 ?[^：\s][^：]*：\s*\S')   # 等待中——等 <who>：<what> (rule 26)
 PLAIN = '白話說明'   # the last section of 1. 背景 in a task that is not complete (rule 30)
-TOPIC_SECTIONS = ('適合寫成新 topic', '適合併進現有 topic')   # the sections of 6. 知識 with a "####" for each topic (rule 31)
+TOPIC_SECTIONS = ('適合寫成新 topic', '適合併進現有 topic', '不算知識')   # the sections of 6. 知識 with a "####" for each topic or matter (rule 31)
 LEGEND = 'Status：⬜ 尚未開始'
 LEGEND_ITEMS = [f'{icon} {word}' for word, icon in ICONS.items()]   # each one is in the legend (rule 9)
 GAP_PREFIX = '空號：'
@@ -1025,7 +1025,7 @@ def main() -> None:
             plain.append(f'Task {n}: line {text[-1][0]} - the last line of "### {PLAIN}" does not start with 一句話：: add the summary in one sentence')
     rep.check(30, not plain, f'each task that is 尚未開始, 進行中 or 等待中 ends 1. 背景 with "### {PLAIN}", whose last line starts with 一句話：', plain)
 
-    # 31. in an open task, each item of 適合寫成新 topic and 適合併進現有 topic is in a "#### <Title>" section,
+    # 31. in an open task, each item of 適合寫成新 topic, 適合併進現有 topic and 不算知識 is in a "#### <Title>" section,
     #     and no item is before the three "###" sections
     loose = []
     for n in planned:
@@ -1047,10 +1047,10 @@ def main() -> None:
                     and not l.lstrip().startswith('<!--'):
                 where = f'of {section} before its first "#### <Title>" section' if section else 'before the three "###" sections'
                 loose.append(f'Task {n}: line {i + 1} - an item {where}: '
-                             'put each topic in a section of its own, as task-rules.md tells')
+                             'put each topic or matter in a section of its own, as task-rules.md tells')
                 seen = True   # one message for each section
-    rep.check(31, not loose, 'in each task that is 尚未開始, 進行中 or 等待中, each item of 適合寫成新 topic and '
-              '適合併進現有 topic is in a "#### <Title>" section', loose)
+    rep.check(31, not loose, 'in each task that is 尚未開始, 進行中 or 等待中, each item of 適合寫成新 topic, '
+              '適合併進現有 topic and 不算知識 is in a "#### <Title>" section', loose)
 
     print(f'\nverdict: {"PASS" if not rep.failed else "FAIL"} - {rep.passed} passed, {rep.failed} failed'
           + (f', {late_rows[0]} warning(s)' if late_rows[0] else ''))

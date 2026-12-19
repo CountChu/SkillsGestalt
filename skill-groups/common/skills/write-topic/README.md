@@ -31,6 +31,8 @@ The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `scripts/gate.py` — stops a run in Step 0 when `llmWikiDir` is not there or the title has a forbidden title character
 
+Step 0 and Step 1 also run `common/scripts/obsidian_link.py`, which is not in the directory of the skill.
+
 # When the Skill Runs
 
 ## Dataflow
@@ -47,6 +49,7 @@ flowchart TB
     PROMPT>"Prompt"]
     CONFIG[/"config.yaml"/]
     IMAGES[/"Images directory: wiki/images/"/]
+    TASKF[/"Task file: tasks/Task N.md"/]
     CK0[("Step file: WD/step_0.yaml")]
     CK1[("Step file: WD/step_1.yaml")]
     TOPIC[("Topic file: wiki/write-topic/Title.md")]
@@ -61,6 +64,7 @@ flowchart TB
     S1 <--> TOPIC
     S1 --> CK1
     S1 --> USER
+    TASKF --> S0
 
     linkStyle 0,1,3,4,5,7,8 stroke:#2563eb,stroke-width:2.5px
 ```
@@ -78,7 +82,7 @@ How to read the diagram:
   A two-headed arrow is data that one step reads and also writes: Step 1 reads the topic file when it is there, keeps its content, and adds a section.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Examples are `config.yaml`, and the images directory, which only tells Step 1 whether an image gets an embed or a placeholder.
+  Examples are `config.yaml`, the task file of a Task source, which Step 0 only finds to make its link, and the images directory, which only tells Step 1 whether an image gets an embed or a placeholder.
 - The step file of Step 0 gives Step 1 the output language, the title, the source, the author, the body, the topics directory, the header date-time and the Forge name.
 
 ## Step Purposes
@@ -90,16 +94,18 @@ How to read the diagram:
 
 ## Files Each Step Uses
 
-**Step 0 runs a script, gate.py, and Step 1 runs a script only for the link of the topic file**, because Step 1 translates the text and writes the headings of its sections, while examining `llmWikiDir` and the title is a fixed check, and an `obsidian://` link is a fixed computation from the path.
+**Step 0 runs a script, gate.py, and obsidian_link.py for a Task source, and Step 1 runs a script only for the link of the topic file**, because Step 1 translates the text and writes the headings of its sections, while examining `llmWikiDir` and the title is a fixed check, and an `obsidian://` link is a fixed computation from the path.
 Each step also runs `common/scripts/save_step.py`, but only to record the run.
 A program does this fixed write.
 
 ```
 Step 0 - Warmup
-  reads   config.yaml: llmWikiDir, skillGroups
+  reads   config.yaml: llmWikiDir, skillGroups, tasksDir
   reads   the name of the root directory of the workspace: the Forge name
   reads   the prompt: the language, the title, the source, the author and the body
   runs    write-topic/scripts/gate.py: llmWikiDir and the forbidden title characters, as gate.md gives them
+  reads   the task file, tasks/Task N.md, when the source is a Task source: only that it is there
+  runs    common/scripts/obsidian_link.py: the link of a Task source, Task N @ <Forge name>
   writes  wiki/write-topic/, when the directory is not there
   writes  the step file: step_0.yaml
 

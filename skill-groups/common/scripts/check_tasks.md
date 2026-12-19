@@ -439,14 +439,14 @@ At this time, only `Task 62.md` and `Task 136.md` have that layout.
 
 ## 31. Each Topic of 6. 知識 Is in a Section of Its Own
 
-- **Rule**: In a task with the status 尚未開始, 進行中 or 等待中, each item of `適合寫成新 topic` and `適合併進現有 topic` is in a section `#### <Title>`.
+- **Rule**: In a task with the status 尚未開始, 進行中 or 等待中, each item of `適合寫成新 topic`, `適合併進現有 topic` and `不算知識` is in a section `#### <Title>`.
   No item is in `6. 知識` before its three `###` sections.
   A line with only `—` is not an item.
-- **Cause**: task-rules.md gives one `####` section for each topic since 2026-12-10, thus a reader finds each topic by its heading.
+- **Cause**: task-rules.md gives one `####` section for each topic since 2026-12-10, and for each matter of `不算知識` since 2026-12-17, thus a reader finds each one by its heading.
   Before, a topic was an item `- 題名：<Title>` with many long sub items.
 - **Exceptions**: The script does not examine a task with the status 完成 or 取消, or a file of the earlier layout.
   The script writes one message for each section, at the first item that is not in a `####` section.
 - **Result**: FAIL.
 - **Correct**: `### 適合寫成新 topic`, then `#### HPM 與 FRU`, then the item `- 定義：`.
 - **Incorrect**: `### 適合寫成新 topic`, then the item `- 題名：HPM 與 FRU。`.
-- **The message**: `[FAIL] rule 31: …`, and below it, `Task 2: line 40 - an item of 適合寫成新 topic before its first "#### <Title>" section: put each topic in a section of its own, as task-rules.md tells`.
+- **The message**: `[FAIL] rule 31: …`, and below it, `Task 2: line 40 - an item of 適合寫成新 topic before its first "#### <Title>" section: put each topic or matter in a section of its own, as task-rules.md tells`.

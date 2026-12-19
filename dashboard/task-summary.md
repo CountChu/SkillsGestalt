@@ -67,6 +67,9 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 226]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ⬜ | — |
+| [[Task 235]] | 把 chore write-task-knowledge 從一個 Forge 搬來，給每個 Forge 用 | ✅ | — |
+| [[Task 234]] | write-topic 接受 source: Task N，Source 寫成「Task N @ Forge 名稱」 | ✅ | — |
+| [[Task 233]] | task 的「不算知識」也每件事一個 `####` section | ✅ | — |
 | [[Task 231]] | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
 | [[Task 230]] | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |
 | [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
@@ -113,6 +116,9 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 235]] | 2026-12-19 | 把 chore write-task-knowledge 從一個 Forge 搬來，給每個 Forge 用 | ✅ | — |
+| [[Task 234]] | 2026-12-17 | write-topic 接受 source: Task N，Source 寫成「Task N @ Forge 名稱」 | ✅ | — |
+| [[Task 233]] | 2026-12-17 | task 的「不算知識」也每件事一個 `####` section | ✅ | — |
 | [[Task 232]] | 2026-12-10 | explain-findings 加上選項：把要問使用者的問題做成可回答的 review page | ✅ | — |
 | [[Task 231]] | 2026-12-11 | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
 | [[Task 230]] | 2026-12-10 | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |

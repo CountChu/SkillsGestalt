@@ -5,6 +5,24 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-19
+
+- **chore write-task-knowledge 從一個 Forge 搬來，每個 Forge 都能把 task 的知識寫進 LLM wiki**（Task 235）：
+  新的 chore [write-task-knowledge](../../chores/write-task-knowledge.md)：使用者要求時，用 write-topic 把 task 的「6. 知識」寫進 `{llmWikiDir}/write-topic/`，並在 task 寫回 ✅。
+  新的 [gen_task_knowledge.py](scripts/gen_task_knowledge.py) 在 workspace 的根目錄執行，把每個 task 的知識寫成 `dashboard/task-knowledge.md`；規則在 [gen_task_knowledge.md](scripts/gen_task_knowledge.md)。
+  Forge 要做的：
+  - 要做這個 chore 的 Forge：確認 `config.local.yaml` 的 `llmWikiDir` 是存在的資料夾，跑 `gen_task_knowledge.py`，在 `dashboard/chore-summary.md` 加一列，Chore 寫純文字 `write-task-knowledge`，標題與「何時要做」照 chore 檔。
+  - 原本有這個 chore 的 Forge：刪掉自己的 `chores/write-task-knowledge.md` 與 `scripts/gen_task_knowledge.py`，那一列改成純文字；執行紀錄留著。
+
+### 2026-12-17
+
+- **task 的「不算知識」也每件事一個 `####` section，check_tasks.py 的規則 31 也檢查它**（Task 233）：
+  [task-rules.md](rules/task-rules.md) 與中文版的「`6. 知識`」一節：`不算知識` 每件事寫一個 `#### <Title>`，同一件事的項目照原樣放進去，不必分成 topic 的那些組；三個 `###` 的項目都要在 `####` 裡。
+  [check_tasks.md](scripts/check_tasks.md) 的規則 31：尚未開始、進行中或等待中的 task，`不算知識` 在第一個 `####` 之前有項目，也會 FAIL；訊息改成 `put each topic or matter in a section of its own`。
+  Forge 要做的：
+  - 跑 check_tasks.py：規則 31 列出要搬的 task，把它們的「不算知識」搬成 `####` section，以自己的 task 編號 commit。
+  - 完成與取消的 task 不檢查；要一致，也可以一起搬。
+
 ### 2026-12-12
 
 - **check-skill 判準 1.3：只有一個 step 用的工具列在 CONFIGURATION 是 recommendation**（Task 184）：

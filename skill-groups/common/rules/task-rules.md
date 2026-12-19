@@ -235,8 +235,10 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Do not write the title in an item, as `- 題名：<Title>` did before.
 - **In `適合併進現有 topic`, write one section `#### <Title>` for each topic that exists.**
   Its first item is `- 併進 [[<Title>]]`, and the information to add to the topic follows it.
-- **In `適合寫成新 topic` and `適合併進現有 topic`, put each item in a `####` section.**
-  An item before the first `####` section is the format before 2026-12-10.
+- **In `不算知識`, write one section `#### <Title>` for each matter.**
+  Put the items about one matter in one section, as they are: they do not need the groups of a topic.
+- **In each of the three `###` sections, put each item in a `####` section.**
+  An item before the first `####` section of `適合寫成新 topic` or `適合併進現有 topic` is the format before 2026-12-10, and of `不算知識` the format before 2026-12-17.
   Rule 31 of check_tasks.md examines this in each task that is not 完成 or 取消.
 - **In the section of a topic, put the items in groups by subject.**
   Each group is an item with a short name and a colon, for example `- 定義：`, and its sub items.
