@@ -22,7 +22,7 @@
 | [[Task 114]] - 處理 check-skill 兩次檢查剩下的 finding 與 checker 缺陷，並重新檢查 | 在它的第二次與最後一次重新檢查找到這些缺陷；它修過的兩批 checker 缺陷記在它的表 5 與表 8。 |
 | [[Task 115]] - 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | 最後一次重新檢查的另 1 個 checker 缺陷，gen-skill 的 placeholder 掃描，記在它的表 2。 |
 | [[Task 117]] - 修正 check-skill run 261113.3 找到的 3 個 checker 缺陷 | 表 6 的 3 個 checker 缺陷記在那裡；它修好之後的檢查，清掉本 task 的 Step 6 留下的 needs check。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
 
 ## 1. 背景
 
@@ -210,6 +210,17 @@ check-skill 不寫 MD report，那兩次的報告只在對話裡，所以每一�
 - 改名
   - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 106 改成 Task 116；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
     在這之前的 commit 以 `task 106:` 開頭。
+
+#### 當天成果
+
+- 狀態：完成——10 個 checker 缺陷修好了，表 5 的 5 個 item 照 Step 6 修好了，表 6 另開 [[Task 117]]；使用者決定不再重新檢查就結案。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

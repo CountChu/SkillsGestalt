@@ -1,0 +1,28 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: DodoCtl"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      11("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser: the<br />task tree with its Run, Run<br />anyway and Log buttons, and<br />the input row.</div>")
+      style 11 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />page and the API, starts the<br />Python children and keeps the<br />run records.</div>")
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      16("<div style='font-weight: bold'>Python children</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3]</div><div style='font-size: 80%; margin-top:10px'>The Python processes that the<br />server starts: the parser of<br />a dodo file, and the runners<br />of a task or of one action.</div>")
+      style 16 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page,<br />expands the task tree, runs a<br />task or one action, and types<br />input for a running task.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    3("<div style='font-weight: bold'>Dodo file</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The dodo files of the user<br />that the configuration names,<br />with their task functions and<br />actions.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    1-. "<div>1. Opens the page, or expands<br />a node of another dodo file</div><div style='font-size: 70%'></div>" .->11
+    11-. "<div>2. GET ./api/dodo-files,<br />./api/app and ./api/tasks</div><div style='font-size: 70%'>[HTTP, JSON and server-sent events]</div>" .->13
+    13-. "<div>3. Starts the parser of the<br />dodo file</div><div style='font-size: 70%'>[Process, JSON on stdout]</div>" .->16
+    16-. "<div>4. Imports the dodo file and<br />calls each task function</div><div style='font-size: 70%'>[Python import]</div>" .->3
+
+  end

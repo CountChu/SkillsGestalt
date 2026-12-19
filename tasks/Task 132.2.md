@@ -239,7 +239,7 @@
   節號本來就從 template 讀；新加的 view 檢查以節名找節。
 - ✅ Step 4 - check_rsdc.py 照 [[Task 132.6]] 的第 2 章檢查：System Context 是 2.3 一節，Dataflow 的小節只有讀寫表與其後三節。
 - ✅ Step 5 - check-rsdc 的 `--skill` 把只寫節號、沒寫節名的 § 引用判 FAIL。
-  [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 規定引用要寫節號加節名；[[Task 132.6]] 重新編號後，這種引用會悄悄指到別的節，[depends_on.py](../skill-groups/common/scripts/depends_on.py) 也只能照號碼找節。
+  [gen-rsdc-skill](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 規定引用要寫節號加節名；[[Task 132.6]] 重新編號後，這種引用會悄悄指到別的節，[depends_on.py](../skill-groups/common/scripts/depends_on.py) 也只能照號碼找節。
 - ✅ Step 6 - check-rsdc 的 SKILL.md、README 與 twin 跟著改；CHANGES.md 加 entry。
 - ✅ Step 7 - 重記 check-rsdc `README.md` 與 `README-tw.md` 的 RSDC-Standard.md、兩個 template 與 tw-keep-english.md 指紋：[[Task 132.1]] 換了它們，那時 README 還在描述 DFD 的檢查，所以沒有重記。
   也加記 data-types.md，並重記 check_rsdc.py。
@@ -311,6 +311,17 @@
   - 套用 run 261117.9 的 8 項（chinese run 261117.22、261117.23），`/check-skill check-rsdc` 這項待辦完成。
 - 結案
   - 完成：對 InvFinSight-RSDC 跑 check-rsdc run 261117.1，七項都執行，review page 顯示 14 個 item；狀態改成完成。
+
+#### 當天成果
+
+- 狀態：完成——check_rsdc.py 已改讀讀寫表、System Context 與第 3 章的 view；`/check-skill check-rsdc` 四次 run 的項目都已套用，對 InvFinSight-RSDC 跑的 `/check-rsdc` 七項都執行，review page 顯示每個 item。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

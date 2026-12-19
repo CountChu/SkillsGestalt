@@ -29,7 +29,7 @@
 
 ## 1. 背景
 
-讓 compile-skill 的 [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) 跟上 Skill-System template。
+讓 compile-skill 的 [SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md) 跟上 Skill-System template。
 共用的規則與決定，見 [[Task 18]]。
 
 ## 2. 結論
@@ -179,6 +179,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-20 照 Skill-System template 手動對齊，英文版從 658 行變成 801 行；單獨、中英對照與 compile-skill 的 `--skill` 三種檢查都 PASS，引用它節號的地方一起改。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Test the names of the archive/ tags of publish_snapshot.py: a tag never moves.
+"""Test the names of the archive/ tags of publish_snapshot.py, and its scan secrets.
 
 The cases make a git repository in a new temporary directory, with a config.yaml whose workBranch is w.
-They test free_tag, the tag that restart_work makes after a release, and the subcommand archive.
-They do not test check, publish or incoming. It needs git on the PATH.
+They test free_tag, the tag that restart_work makes after a release, and the subcommand archive: a tag never moves.
+They test the scan secrets: the passwords that a note writes, the placeholders that are not passwords, and the
+allow list of hashes. They do not test check, publish or incoming. It needs git on the PATH, and detect-secrets.
+
+The made-up passwords of the cases are joined from parts when the cases run, so that the scan secrets of a
+release does not find them in this file.
 
 Run it after a change to publish_snapshot.py:
 
@@ -121,6 +125,35 @@ def main():
         case('archive: a suffix that is not one lower-case word stops with 2', bad.returncode == 2, bad.stdout + bad.stderr)
         other = run_archive(d, '--work', 'main', '--suffix', 'pull')
         case('archive: a branch that is not workBranch stops with 2', other.returncode == 2, other.stdout + other.stderr)
+
+        # the scan secrets: made-up values, joined from parts
+        word, cn, fake = 'pass' + 'word', '\u5bc6' + '\u78bc', 'Sum' + 'mer2026'
+        notes = {
+            'zh.md': f'- {cn}\uff1a{fake}\n',
+            'en.md': f'- Administrator {word}: {fake}x\n',
+            'cmd.md': f'- `cmdkey /add:fs01 /user:u /pass:{fake}y`\n',
+            'held.md': f'- {cn}\uff1a(removed; ask the team)\n- {word}: <your {word}>\n- {word}: {{PASSWORD}}\n',
+        }
+        hits = m.secret_hits(list(notes.items()))
+        found = sorted({p for p, *_ in hits})
+        case('secrets: a password after the Chinese word, the English word and /pass: is found',
+             found == ['cmd.md', 'en.md', 'zh.md'], hits)
+        case('secrets: a placeholder is not a password', 'held.md' not in found, hits)
+        case('secrets: a finding keeps a SHA-1, not the value', all(len(h) == 40 and fake not in h for *_, h in hits), hits)
+        for name, text in notes.items():
+            (d / name).write_text(text, encoding='utf-8')
+        git(d, 'add', *notes)
+        git(d, 'commit', '-q', '-m', 'notes')
+        tree = git(d, 'rev-parse', 'HEAD^{tree}')
+        m.SCANS = ['secrets']
+        first = m.scan(tree, [])
+        case('secrets: scan gives each finding with its kind and no value',
+             len(first) == 3 and all(': secret: ' in f and fake not in f for f in first), first)
+        n = m.allow_secrets(m.SECRETS_FOUND)
+        case('secrets: allow_secrets adds the hash of each finding', n == 3 and len(m.allowed_secrets()) == 3, n)
+        case('secrets: the allow list holds no value', fake not in (d / m.SECRETS_ALLOW).read_text(encoding='utf-8'),
+             (d / m.SECRETS_ALLOW).read_text(encoding='utf-8'))
+        case('secrets: a value of the allow list is not a finding again', m.scan(tree, []) == [], m.scan(tree, []))
     finally:
         os.chdir(old)
         shutil.rmtree(d, ignore_errors=True)

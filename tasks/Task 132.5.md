@@ -30,7 +30,7 @@
 - 這些 RSDC 還是舊格式，它們記錄的 RSDC-Standard.md 與 template 指紋現在是 CHANGED：
   - `MermaidView-RSDC.md`
   - [ReviewPage-RSDC.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC.md)
-  - [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)
+  - [SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md)
   - [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md)
   - InvestForge 的 `InvFinSight/docs/InvFinSight-RSDC.md`，不在這個 workspace；已移出這個 task，交給 InvestForge。
 - 各份 RSDC 的程式與 c4 的 C4 Dir：
@@ -203,7 +203,7 @@
 - ✅ Step 4 - 決定 imp-home 的 gen 是否也把 `references/c4/` 複製到 target 的 `docs/c4/`，或讓 target 自己跑 c4（複製；結構偏離時才跑 c4）。
 - ✅ Step 5 - MermaidView-RSDC：source 分散、mod 的 source 不見，移到 [[Task 141]]。
 - ✅ Step 6 - SkillCompiler-RSDC（compile-skill）：先決定重新設計的範圍，見「收集的資料」的「SkillCompiler 移到最後」。
-  - 引用它的節號跟著改：[compile-skill 的 README](../skill-groups/common/skills/compile-skill/README.md) 第 101 行的 §2.3 *Dataflow*；第 226 行的 §2.3 到 §2.8；第 4 章的 §4.1 到 §4.4 不變（Platform Traps 是 Optional）；第 227 行要改成 3.3 與 3.4 的 §3.1 *Core Component Responsibilities* 與 §3.2 *Execution Flow*；[gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 第 327 行的 §2.3 *Dataflow*。
+  - 引用它的節號跟著改：[compile-skill 的 README](../skill-groups/archived/skills/compile-skill/README.md) 第 101 行的 §2.3 *Dataflow*；第 226 行的 §2.3 到 §2.8；第 4 章的 §4.1 到 §4.4 不變（Platform Traps 是 Optional）；第 227 行要改成 3.3 與 3.4 的 §3.1 *Core Component Responsibilities* 與 §3.2 *Execution Flow*；[gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 第 327 行的 §2.3 *Dataflow*。
   - 第 101 行與 gen-rsdc-skill 第 327 行說 Dataflow 會 draws；新格式的 Dataflow 不畫圖，這個字也要改。
   - compile-skill 的 README 與 twin 第 208 行說 SkillCompiler-RSDC 依賴「RSDC-Standard.md, DFD.md and the RSDC template of gen-rsdc-skill」，DFD.md 換成 data-types.md（[[Task 132.7]]）。
 
@@ -303,6 +303,17 @@
 
 - 改連結
   - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——Home、ReviewPage 與 SkillCompiler 三份 RSDC 都已轉成新格式，imp-home 的 gen 也把 C4 model 複製到 target；MermaidView 移到 [[Task 141]]，InvFinSight-RSDC 交給 InvestForge。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；3 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

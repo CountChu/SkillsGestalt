@@ -29,9 +29,12 @@ SCRIPT = HERE / 'check_rsdc.py'
 SKILLS = HERE.parent / 'skills'
 REFS = HERE.parent / 'references'
 APP = SKILLS / 'asd-ste' / 'references' / 'ReviewPage-RSDC'
-SKILL_RSDC = SKILLS / 'compile-skill' / 'references' / 'SkillCompiler-RSDC'
-TEMPLATE = SKILLS / 'gen-rsdc-skill' / 'assets' / 'RSDC-Skill-System-tmp'
-SKILLED = SKILLS / 'compile-skill'
+# The skill system cases read copies kept beside this test, since compile-skill and gen-rsdc-skill moved
+# to skill-groups/archived (Task 247): the RSDC of a skill system, the skill that cites it, and its template.
+FILES = HERE / 'test_check_rsdc_files'
+SKILL_RSDC = FILES / 'compile-skill' / 'references' / 'SkillCompiler-RSDC'
+TEMPLATE = FILES / 'gen-rsdc-skill' / 'assets' / 'RSDC-Skill-System-tmp'
+SKILLED = FILES / 'compile-skill'
 KEEP = REFS / 'tw-keep-english.md'
 PY = sys.executable
 sys.path.insert(0, str(HERE))

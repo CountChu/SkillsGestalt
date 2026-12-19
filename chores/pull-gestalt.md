@@ -41,7 +41,7 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
 10. 在摘要表 `## 執行紀錄` 的 `### pull-gestalt` 下記一筆：拿進來的快照、tag、衝突與改了什麼；摘要表的「上次執行」改成當天。
     commit 以 `chore pull-gestalt: ` 開頭。
 11. 執行 skill [build-bundle](../skill-groups/common/skills/build-bundle/SKILL.md)，不給目的地：它把 repo 的每個分支與 tag 做成一個 bundle。
-    bundle 的路徑是根目錄 `config.local.yaml` 的 `gestaltBundle`，沒有這個鍵時是 Dropbox/2-Areas-I 下的 `SkillsGestalt.bundle`；兩者都在 `.bundle` 前加上 `-{mm}`，`{mm}` 是執行當天的月份，例如 `SkillsGestalt-12.bundle`。
+    bundle 的路徑是根目錄 `config.local.yaml` 的 `gestaltBundle`，在 `.bundle` 前加上 `-{mm}`，`{mm}` 是執行當天的月份，例如 `SkillsGestalt-12.bundle`；沒有這個鍵時，skill 停下，要使用者設定它。
     repo 不在 Dropbox 裡（[[Task 210]]），GitHub 上也只有快照，所以 work branch 的歷史與 `archive/*` tag 只靠這個檔備份；skill 先寫暫存檔，驗證過再換掉，Dropbox 才不會同步到寫了一半的檔。
     skill 停下時，告訴使用者它印出的原因：這台電腦的 work branch 歷史與 `archive/*` tag 沒有備份。
 
@@ -64,4 +64,5 @@ SkillsGestalt 可能在不只一台電腦上，各有自己的工作分支，例
 - [[Task 101]]：讓 Dropbox 不同步 `.git`，加上最後一步的 bundle 備份。
 - [[Task 210]]：repo 搬出 Dropbox，bundle 備份改寫到 `config.local.yaml` 的 `gestaltBundle`。
 - [[Task 212]]：bundle 備份改由 skill build-bundle 做，沒設 `gestaltBundle` 時寫到 Dropbox/2-Areas-I。
+- [[Task 236]]：build-bundle 不再有 Dropbox 的預設資料夾，沒設 `gestaltBundle` 時停下。
 - [[Task 109]]：第 9 步改跑 `gen_config.py`。

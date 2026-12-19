@@ -725,7 +725,7 @@ def main() -> int:
 
     step3 = step_file(3)
     if step3 is None:
-        fail(f'{a.checkpoint} has no step_3.yaml: run step 3 first')
+        fail(f'{a.checkpoint} has no step_3.yaml: run Step 3 of the draft command first')
     step2 = step_file(2)
     try:
         notes = a.notes.read_text(encoding='utf-8').lstrip('\ufeff')

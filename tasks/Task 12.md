@@ -23,7 +23,7 @@
 
 ## 1. 背景
 
-兩份 template 是 [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md)（335 行，imp-app 用）與 [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)（365 行，gen-rsdc-skill 用）。
+兩份 template 是 [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md)（335 行，imp-app 用）與 [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)（365 行，gen-rsdc-skill 用）。
 兩者都依 [RSDC 標準](../skill-groups/common/references/RSDC-Standard.md)（261010）寫，章節的大架構相同；差異分三類。
 
 **丙、為什麼值得對齊：app 的 RSDC 目前沒有任何機械檢查**
@@ -243,6 +243,17 @@ HTTP API 與 Mountable Handler（對 CLI 與 Rule Constants）；Directory Struc
 - 改格式
   - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
   - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 兩份 template 逐節對齊完畢：甲類 17 項、乙類 5 項都照建議做完，「要問使用者的問題」4 點都已決定（見下方「進度」與「結果」）。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

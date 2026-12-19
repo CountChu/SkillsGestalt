@@ -1,7 +1,7 @@
 # Task 72 - 建 Agentic Panel
 
 **Status**：
-- 尚未開始——設計是它從 SkillCompiler-RSDC 移出時的樣子，還沒有人開始做。
+- 取消——skill 取消 `run step N` 之後，Compiled Script 與 Agentic Panel 的基礎已經不在（spike 261214.2），compile-skill 由 [[Task 247]] 封存；設計留在「收集的資料」。
 
 **Goal**：
 - 建好 Agentic Panel：一個獨立的全域 UI 應用程式，透過 Compiled Script 的 introspection 執行 skill 的 step，並遵守「收集的資料」的 What it must keep。
@@ -21,7 +21,7 @@
 
 ## 1. 背景
 
-本 task 是圍繞 skill compiler、但它的 design document——[SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)——沒有涵蓋的待辦工作。
+本 task 是圍繞 skill compiler、但它的 design document——[SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md)——沒有涵蓋的待辦工作。
 本 task 依賴那份文件；那份文件從不依賴本 task。
 design document 不點名 Agentic Panel：對它來說，panel 只是又一個 caller（§2.1 *Terminology*）——一個依 Compiled Script 的 introspection 建立互動流程的使用者介面（§2.7 *CLI*）。
 它自己的設計已從那份文件移出，因為沒有任何 compiler 會產出它，而 design document 也不點名使用它所規定之內容的應用程式。
@@ -39,7 +39,8 @@ design document 不點名 Agentic Panel：對它來說，panel 只是又一個 c
 
 ## 2. 結論
 
-—
+- 取消：skill 取消 `run step N` 之後，Compiled Script 與 Agentic Panel 的基礎已經不在（spike 261214.2），compile-skill 由 [[Task 247]] 封存。
+- 「收集的資料」留著它從 SkillCompiler-RSDC 移出時的設計，SkillCompiler-RSDC 在 `skill-groups/archived/skills/compile-skill/references/`。
 
 ## 3. 規劃
 
@@ -57,7 +58,7 @@ design document 不點名 Agentic Panel：對它來說，panel 只是又一個 c
 
 #### What it must keep
 
-以下是 design document（[SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)）的規則，只引用、不重述，使 Agentic Panel 在規則改變時跟著遵守：
+以下是 design document（[SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md)）的規則，只引用、不重述，使 Agentic Panel 在規則改變時跟著遵守：
 
 - 它只透過 Compiled Script 的 introspection 與執行來使用 script（§2.7 *CLI*）。
 - 它以 exit status 分辨成功、refusal、stale script 的 refusal 與 handoff，絕不把 refusal 或 handoff 當成成功（§2.2 *Artifact Types* 中的 outcome 定義；§2.7 *CLI* 中的 exit status）。
@@ -98,7 +99,8 @@ system/
 
 ## 4. 要做的
 
-- ⬜ Step 1 - 照「收集的資料」的 Component、Location 與 Implementation choices 建 Agentic Panel，並遵守 What it must keep。
+- ⊘ Step 1 - 照「收集的資料」的 Component、Location 與 Implementation choices 建 Agentic Panel，並遵守 What it must keep。
+  取消：skill 取消 `run step N` 之後，Compiled Script 與 Agentic Panel 的基礎已經不在（spike 261214.2），compile-skill 由 [[Task 247]] 封存。
 
 ## 5. 驗證
 
@@ -112,6 +114,34 @@ system/
 
 ### 2026-10-04
 
-#### 提出
+#### 當天摘要
 
-- 寫進 compile-skill 的 Tasks.md，是那裡唯一的一項，Status 是 not started。
+- 提出
+  - 寫進 compile-skill 的 Tasks.md，是那裡唯一的一項，Status 是 not started。
+
+#### 當天成果
+
+- 狀態：尚未開始——寫進 compile-skill 的 Tasks.md，Status 是 not started。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；2 個連結的目標路徑改成那裡，字句沒有改。
+
+#### 當天成果
+
+- 狀態：尚未開始——設計是它從 SkillCompiler-RSDC 移出時的樣子，還沒有人開始做。
+
+### 2026-12-15
+
+#### 當天摘要
+
+- 取消
+  - spike 261214.2 發現 skill 取消 `run step N` 之後，Compiled Script 與 Agentic Panel 的基礎已經不在。
+  - [[Task 247]] 封存 compile-skill，並把本 task 改成取消；設計留著。
+
+#### 當天成果
+
+- 狀態：取消——skill 取消 `run step N` 之後，Compiled Script 與 Agentic Panel 的基礎已經不在（spike 261214.2），compile-skill 由 [[Task 247]] 封存；設計留在「收集的資料」。

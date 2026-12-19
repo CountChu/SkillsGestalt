@@ -1,17 +1,16 @@
 ---
 name: asd-ste
 description: >-
-  把一份英文 Markdown 檔改寫成 ASD-STE100 Simplified Technical English（STE，Issue 9）的 draft，寫在它旁邊，使用者核准之後再讓 draft 取代那個檔案。標題、fenced block、inline code、連結目標、placeholder 與來源檔自己的 header quote 都維持不變，每一項陳述也都保留；散文依 STE 寫作規則與字典改寫，每行一句。script 檢查 kept span、句子的上限與每一個詞；執行時會提議 commit draft、請 chinese skill 寫出它的繁體中文 twin，並產生一份由本機 Node.js review server 提供的 HTML review page。使用者核准後，它取代 source file 與它的 twin，在每一份仍成立的 dependent 中重新記錄 source file，並檢查結果。每個 step 把輸出存在這次執行的 step file，供 run step N 讀回，而 run record 記下每個 prompt 與 model。它拒絕 -tw.md twin、STE file，以及非英文的來源檔。觸發語："rewrite in STE"、"Simplified Technical English"、"ASD-STE100"。
+  把一份英文 Markdown 檔改寫成 ASD-STE100 Simplified Technical English（STE，Issue 9）的 draft，寫在它旁邊，使用者核准之後再讓 draft 取代那個檔案。標題、fenced block、inline code、連結目標、placeholder 與來源檔自己的 header quote 都維持不變，每一項陳述也都保留；散文依 STE 寫作規則與字典改寫，每行一句。script 檢查 kept span、句子的上限與每一個詞；執行時會提議 commit draft、請 chinese skill 寫出它的繁體中文 twin，並產生一份由本機 Node.js review server 提供的 HTML review page。使用者核准後，它取代 source file 與它的 twin，在每一份仍成立的 dependent 中重新記錄 source file，並檢查結果。它有兩個 command。draft command 寫出 draft、檢查它並產生 review page；replace command 在使用者審核之後，讓 draft 取代 source file。每個 step 把輸出存在這次執行的 step file，而 run record 記下每個 command 的 prompt 與 model。它拒絕 -tw.md twin、STE file，以及非英文的來源檔。觸發語："rewrite in STE"、"Simplified Technical English"、"ASD-STE100"。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/asd-ste/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [ste-rules.md](references/ste-rules.md)  `2026-11-21`  `95af3501355c`
 
 # TERMINOLOGY
 
-- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號，`{yymmdd}.{N}`。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
@@ -20,6 +19,10 @@ description: >-
 
 # DEDICATED TERMINOLOGY
 
+- **command** — prompt 第三行的字：`draft` 或 `replace`。
+  每個 prompt 有一個，由它決定執行哪些 step。
+- **`draft` command** — 在一次新的執行中執行 Step 0 到 Step 6 的 command：它寫出 draft、檢查它、提議 commit 它並請人寫出它的 TW twin，再產生 review page。
+- **`replace` command** — 在使用者審核 draft 之後，於同一份 source file 的一次 `draft` command 執行中，執行 Step 0 與 Step 7 的 command：它讓 draft 取代 source file。
 - **source file** — 本次執行所改寫的英文 Markdown 檔：一份參考文件、一份 rule doc、一份 template、一個 skill 的 `SKILL.md`——任何 `.md` 都可以。
 - **draft** — 本次執行寫在 source file 旁邊、給使用者審核的檔案，位於 **draft.py** 所給的路徑。
   它是用 STE 重新說一遍的 source file：同樣的標題、fenced block、連結與 placeholder，同樣的陳述，只有散文經過改寫。
@@ -36,7 +39,7 @@ description: >-
   `check_ste.py` 把每一個都當成核准詞，並印出一行 `[INFO]`，列出檔案用到的每一個。
 - **project rules** — 本專案在 Issue 9 與 **ste-rules.md** 的 House Rules 之外另加的寫作規則，做成 **project-approved words** 旁邊的第二張表：每條規則附上一個例子、檢查的方式，以及使用者加上它的原因。
   散文可能違反表中標為會檢查的規則時，`check_ste.py` 會印出一行 `[WARN]`，用兩個否定詞表達肯定意思的句子就是一例。
-- **us-spelling.json** — 共用的英式拼法清單，每一個都附上它的美式拼法，是 [md-style.md](skill-groups/common/rules/md-style.md) 的規則「Write English in American spelling」所依據的清單（STE rule 1.14）。
+- **us-spelling.json** — 共用的英式拼法清單，每一個都附上它的美式拼法，是 [md-style.md]({skillGroups.common}/rules/md-style.md) 的規則「Write English in American spelling」所依據的清單（STE rule 1.14）。
   `check_ste.py` 在散文與每一個 kept span 中找出每一個，以及它的 -s、-ed、-ing 與 -er 形。
 - **technical word** — draft 用到、而 ste-dictionary.json 不核准這種用法的詞：一個完全不核准的詞，或一個核准詞用在字典沒給它的技術意思上（STE rule 1.3），例如以 *record* 指 system 保留的資料。
   它是 source file 主題的技術名詞（STE rule 1.5），例如 *repository* 或 *Dataflow*，或是技術動詞（STE rule 1.12），例如 *parse*。
@@ -44,10 +47,7 @@ description: >-
   md-style.md 允許保留英式拼法的名稱也列在那裡，讓拼法檢查放過它。
 - **kept span** — source file 中逐位元組原樣進入 draft 的片段：每一行 `#` 標題、每一個 fenced block、每一個 inline-code span、每一個連結目標與 wiki link（`[[name]]`）、每一個 `{PLACEHOLDER}` token 與每一個 `{placeholder}` token、frontmatter 的鍵以及 `description` 以外的每一個值，以及 source file 自己 header quote 的每一行。
 - **header quote** — Markdown 檔開頭、在它的 frontmatter 或標題底下的那一串 `>` 行：檔案有自己的版本時，第一行就是它，例如 `> Version: 261013`；其餘每行一個依賴，一個連結，接著是 **depends_on.py** 記錄的日期與指紋，各自放在 inline code 中。
-  draft 的 header quote 是 source file 自己的 header quote（如果有的話），後面再接一行宣告 ASD-STE100_ISSUE9.pdf 的行，例如 `` > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-11`  `d1f4ea9e7cd6` ``。
-  再加一行宣告 ste-custom.md：`> [[ste-custom]]`，記錄方式相同；即使散文沒用到任何 **project-approved words**，draft 也要遵守 **project rules**。
 - **header note** — draft 中位於 header quote 底下的引用區塊，共三行：連到 source file 的連結、兩者不一致時以 source file 為準的陳述，以及 `Technical words:` 後面接著 draft 用到的每一個 **technical word**。
-  draft 取代 source file 之後，第一行拿掉連結，第二行刪除。
 - **STE check** — Step 3 的 `check_ste.py` 所做的比對：source file 的每一個 kept span 都在 draft 中，而且 draft 遵守程式能量測的每一條 STE 規則。
   `[FAIL]` 是違反了一條規則；`[WARN]` 是 agent 必須自行判斷的一個詞或一個句子。
   只給 `--ste` 時，`check_ste.py` 以程式能量測的規則檢查一份 STE file，不和任何 source file 比對。
@@ -69,12 +69,10 @@ description: >-
   **make_review.py** 把每一個都變成連結，點了就打開它那一行。
 - **make_review.py** — 本 skill 的 script：它從四份檔案、這次執行的 step file 與 review notes 產生 review page；只要有 line reference 指不到任何一行，就不寫出頁面。
 - **review status** — 審核者在 review notes 的一項上設定的標記：`[ ]` 待審、`[v]` 審核通過、`[?]` 待解釋或 `[x]` 不通過，每點一下就換到下一個。
-  `[?]` 表示審核者看不懂這一項的處理方式：agent 在對話裡逐項解釋，review notes 維持原樣。
+  `[?]` 表示審核者看不懂這一項的處理方式。
   `[v]` 表示 draft 的這一處照現狀通過，不是保留原文：審核通過後，draft 會整份取代 source file，所以沒有任何標記能保留原文。
   `[x]` 表示 draft 的這一處必須修改，所以審核者同意某一項的建議、想要別的寫法，或要沿用原文時，都標 `[x]`，不標 `[v]`，並在對話中說明要怎麼改。
-  遇到 `[x]`，agent 照審核者的決定修改 draft，再重跑 Step 3 與 Step 6。
   一項以它自己的文字來辨認，所以在兩次產生 review page 之間改過的項目，會回到待審。
-  同一份 source file 的新執行，從較早、且有 review status 的最新一次執行的 review status 開始。
 - **review_server.js** — 本 skill 的 server，以 Node.js 執行：它提供它啟動時所在 workspace 的 `checkpoints\asd-ste\` 底下的每一份 review page，列出它們、每次執行的 source file 與各自的審核進度，並把它所提供的頁面送來的 review status 寫進那份頁面 Working Dir 中的 `step_6-status.json`。
   它一直執行，直到使用者把它關掉；以檔案直接開啟的 review page 會顯示建頁時的 review status，但一個也不儲存。
 
@@ -96,13 +94,12 @@ description: >-
 - **check_parity.py** — `chinese` skill 的 `{skillGroups.common}\skills\chinese\scripts\check_parity.py`，搭配 keep-English list `{skillGroups.common}\references\tw-keep-english.md`。
 - **check_ste.py** — `{skillGroups.common}\skills\asd-ste\scripts\check_ste.py`。
 - **md-style.md** — `{skillGroups.common}\rules\md-style.md`。
-- **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`。
 - **Node.js** — `node` 程式，用來執行 review_server.js。
 - **ripgrep** — `rg` 程式，依名稱找出 source file；沒有它時，改用 agent 的檔案搜尋工具。
 
 - **Working Dir** — Checkpoint Dir，`checkpoints\asd-ste\{yymmdd}.{N}\`，每一次執行一個，以它的 Run Number 命名。
-  其中的 `step_0.yaml` 指名這次執行的 source file，讓 `run step N` 與後來的執行找得到它：draft.py 的 `runs` 由新到舊列出一份 source file 的各次執行。
-  裡面有 step file `step_0.yaml` 到 `step_7.yaml`，以及 Step 1、Step 3 與 Step 6 寫出的檔案：`step_1-inventory.txt`、`step_1-findings.json`、`step_3-check.txt`、`step_3-findings.json`、`step_6-notes.html`、`step_6-review.html` 與 `step_6-status.json`。
+  其中的 `step_0.yaml` 指名這次執行的 source file，讓 `replace` command 與後來的執行找得到它：draft.py 的 `runs` 由新到舊列出一份 source file 的各次執行。
+  裡面有 step file `step_0.yaml` 到 `step_7.yaml`，以及 Step 1、Step 3 與 Step 6 寫出的檔案：`step_1-inventory.txt`、`step_1-findings.json`、`step_3-check.txt`、`step_3-findings.json`、`step_6-notes.html`、`step_6-review.html` 與 `step_6-status.json`；以及 Step 2、Step 3 與 Step 4 交給 save_step.py 的值：`step_2-<key>.json`、`step_3-fingerprint.json`、`step_3-custom_fingerprint.json` 與 `step_4-commit.json`。
   它也有 `recheck\`，即 draft.py 的 `recheck` 再檢查一次 draft 的目錄，位在 draft 的 source file 最新的那一次執行的 Working Dir 中，之後它把這次檢查的兩份檔案從那裡移進那個 Working Dir。
 
 - **Run record** — `database\skill-runs\asd-ste\{yymmdd}.{N}.yaml`。
@@ -113,27 +110,29 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  Step N 在 prompt 指名的 source file 最新的那一次執行中執行，並更新那次執行的 run record：它第一次存檔時給 `--prompt` 與 `--model`；`run step 0` 則開始一次新的執行。
+- **只執行 command 的 step，一次跑完**：`draft` command 執行 Step 0 到 Step 6，`replace` command 執行 Step 0 與 Step 7。
+  `replace` command 在同一份 source file 的 `draft` command 那次執行中執行：最新的那一次，或 Run Number 寫在 prompt 第四行的那一次。
   以 draft.py 找到那次執行：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py runs "<source file>"`，給它路徑、檔名或去掉 `.md` 的名稱，它就由新到舊列出 `step_0.yaml` 指名相符 source file 的各次執行；它們指名的 source file 不只一份時，列給使用者選。
-  從那次執行的 step file 讀取 Step 0 解析出的路徑，以及先前每一個 step 的輸出。
-  Step N 需要的 step file 不存在時，說明要先執行哪一個 step，然後停止。
+  `replace` command 從那次執行的 step file 讀取 Step 0 解析出的路徑，以及 Step 3 與 Step 6 的輸出，不再寫一次 `step_0.yaml`。
+  它第一次存 `step_7.yaml` 時給 `--prompt` 與 `--model`，藉此把它的 prompt 加進那次執行的 run record。
 - **本 skill 不產出 MD report，但會寫 run record。**
   draft 是它的輸出，Working Dir 則記錄每一次執行如何產出它，並存放 Step 6 為使用者產生的 review page。
   它其他的寫入，是 Step 4 所做的 commit，以及 Step 5 請 `chinese` skill 寫出的 TW twin，兩者都只在使用者答應時才做；還有 Step 7 所做的取代與記錄，只在使用者核准時才做。
   `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
 - **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
+  原因有：被拒絕的來源檔、`NOT-ENGLISH` 或 `SOURCE-FIRST` verdict、不同意覆寫、無法通過的檢查、缺少的 TW twin、draft.py 拒絕的取代。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **以 save_step.py 存每個 step 的 step file，並更新 run record，絕不手寫。**
   手抄進 YAML 的清單，會在毫無提示的情況下漏掉項目。
-  最後一個 step，Step 7，以 `--last` 存檔。
+  `draft` command 的最後一個 step，Step 6，與 `replace` command 的最後一個 step，Step 7，以 `--last` 存檔。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   Step 1 寫 `step_1-inventory.txt` 與 `step_1-findings.json`，Step 3 寫 `step_3-check.txt` 與 `step_3-findings.json`，Step 6 寫 `step_6-notes.html`，並透過 make_review.py 寫 `step_6-review.html`；Step 6 啟動的 review_server.js 寫 `step_6-status.json`；每個 step 寫自己的 step file；其他 step 都不改動它們。
-  唯一的例外是 ste-custom.md 說每天執行一次的 `draft.py recheck`：它像 Step 3 一樣再檢查一次 draft，並在 draft 的 source file 最新的那一次執行中寫出 Step 3 的檔案——`step_3-check.txt`、`step_3-findings.json` 與 `step_3.yaml`——就像在 `run step 3` 底下重跑 Step 3 一樣，再更新那次執行的 run record。
+  唯一的例外是 ste-custom.md 說每天執行一次的 `draft.py recheck`：它像 Step 3 一樣再檢查一次 draft，並在 draft 的 source file 最新的那一次執行中寫出 Step 3 的檔案——`step_3-check.txt`、`step_3-findings.json` 與 `step_3.yaml`——就像重跑 Step 3 一樣，再更新那次執行的 run record。
 - **review status 會從同一份 source file 的一次執行延續到下一次。**
   它們是使用者的審核，由 review_server.js 在執行結束之後寫入；沒有別的 skill 讀它們，所以它們不是 handoff file。
   一次執行還沒有自己的 `step_6-status.json` 時，Step 6 以同一份 source file 較早、且有這個檔案的最新一次執行的 Working Dir 中的那一份產生 review page，並說明是哪一次執行；審核者接著設定的第一個 review status，會把它們全部存進這次執行自己的 `step_6-status.json`。
-- **提早停止的執行，仍要存下它停在的那一個 step 的 step file**，加上 `--stopped` 與原因：被拒絕的來源檔、`NOT-ENGLISH` 或 `SOURCE-FIRST` verdict、不同意覆寫、無法通過的檢查、缺少的 TW twin、draft.py 拒絕的取代。
 - **使用者核准 draft 之前，source file 是唯讀的。**
   絕不編輯、重新排版或「修正」它——即使改寫暴露出它真正的缺陷也一樣。
   回報缺陷，留給使用者處理。
@@ -156,16 +155,16 @@ description: >-
   Step 7 什麼都不 commit：取代與記錄涉及的檔案，由使用者在各個 workspace 中 commit。
 - **skill 結束前，顯示 draft 的路徑、Step 6 產生 review page 之後它在 review_server.js 上的連結——沒有 review_server.js 執行時改為它的路徑——以及 run record 的路徑**——Step 7 之後改為顯示 source file 的路徑，取代 draft 的——只顯示路徑，絕不顯示內容，並呈現為可點擊的 Markdown 連結，絕不用 inline code 或純文字。
   每個檔以 `{python} {skillGroups.common}/scripts/obsidian_link.py <path> --md` 印出的 Markdown 連結顯示，review page 以它的 `http://` 連結顯示。
-  每一次執行都要這樣做，只有一個 step 的執行也一樣。
+  每個 command 結束時都要這樣做。
 
 # Prompt Examples
-
 
 ## Prompt 1
 
 ```
 /asd-ste
 skill-groups/common/references/DFD.md
+draft
 ```
 
 ## Prompt 2
@@ -173,6 +172,7 @@ skill-groups/common/references/DFD.md
 ```
 /asd-ste
 DFD.md
+draft
 ```
 
 ## Prompt 3
@@ -180,20 +180,21 @@ DFD.md
 ```
 /asd-ste
 DFD
+draft
 ```
 
 ## Prompt 4
 
 ```
-/asd-ste
-DFD
-run step 3
+把 skill-groups/common/references/DFD.md 用 ASD-STE100 的風格重寫成草稿，給我審核
 ```
 
 ## Prompt 5
 
 ```
-把 skill-groups/common/references/DFD.md 用 ASD-STE100 的風格重寫成草稿，給我審核
+/asd-ste
+DFD
+replace
 ```
 
 ## Prompt 6
@@ -201,17 +202,9 @@ run step 3
 ```
 /asd-ste
 DFD
-run step 6
+replace
+261213.93
 ```
-
-## Prompt 7
-
-```
-/asd-ste
-DFD
-run step 7
-```
-
 
 # Workflow
 
@@ -220,7 +213,7 @@ run step 7
 - 找出 `{python}`，也就是 workspace 根目錄的 `.venv` 裡的 Python：macOS 與 Linux 上是 `.venv/bin/python`，Windows 上是 `.venv\Scripts\python.exe`。
   後面 step 的每個 script 都以它執行：每個指令都在新的 shell 裡執行，新的 shell 不會沿用另一個指令啟動的 `.venv`。
   depends_on.py 與 save_step.py 會 import `PyYAML`，它列在 `{skillGroups.common}\requirements.txt`；`check_ste.py` 與 draft.py 只需要 Python 標準函式庫，但 draft.py 的 `runs` 與 `recheck` 也以 `PyYAML` 讀取 step file。
-  workspace 沒有 `.venv` 時，停下來，請使用者照 [forge-setup.md](skill-groups/common/references/forge-setup.md) 第 3 步建立它。
+  workspace 沒有 `.venv` 時，停下來，請使用者照 [forge-setup.md]({skillGroups.common}/references/forge-setup.md) 第 3 步建立它。
 
 - 讀取 [config.yaml](config.yaml)，也就是 workspace 根目錄的設定檔（有的話），並找出這個值：
   - **`skillGroups`**：從群組名稱到其 skills 根目錄的對應表。
@@ -245,7 +238,10 @@ run step 7
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   解析它，並找出這些項目：
   - **source file**（必填）：一個 `.md` 檔的路徑，相對於 workspace 或絕對路徑皆可，如 Prompt 1；一個檔名，如 Prompt 2；或一個不含 `.md` 的名稱，如 Prompt 3，代表該名稱加上 `.md`。
-  - **`run step N`**（選填）：放在結尾的 step 選擇子。
+  - **command**（必填）：第三行的 `draft` 或 `replace`。
+    以文字要求寫出 STE draft 的 prompt，如 Prompt 4，是 `draft` command。
+  - **Run Number**（選填，只用於 `replace` command）：第四行的 `{yymmdd}.{N}`，如 Prompt 6。
+  - prompt 沒有 command 時，在寫入任何東西之前停止，並說明第三行必須是 `draft` 或 `replace`。
 
 - 解析 source file：
   - 一個存在的路徑——絕對路徑，或相對於某個 workspace 資料夾——就是 source file。
@@ -255,6 +251,13 @@ run step 7
   - 只有一個符合時，它就是 source file。
     一個都沒有時，請使用者輸入路徑，並等待回答。
     有好幾個時，列出它們並詢問是哪一個——絕不挑第一個。
+
+- `replace` command 依 MUST FOLLOW 的**只執行 command 的 step，一次跑完**找到 `draft` command 的那次執行，不執行 draft.py 的 `paths`，也不取新的 Run Number。
+  - 取清單中最新的那一次，或 prompt 給的 Run Number 那一次。
+  - 清單中沒有執行、prompt 給的 Run Number 不在清單中，或 draft.py 為那次執行給的 `checkpoint_dir` 沒有 `step_6.yaml` 時，什麼都不寫就停止，並說明必須先執行 `draft` command。
+  - 從那次執行的 `step_0.yaml` 讀取 `source_file`、`source_twin`、`draft` 與 `draft_twin`。
+  - 顯示 source file 路徑、draft 路徑與 Run Number，然後接著做 Step 7。
+    下面的項目只用於 `draft` command。
 
 - 在 workspace 根目錄對 source file 執行 draft.py：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py paths "<source file>"`。
   它以 JSON 印出 source file 的 TW twin、它的 draft 與 draft 的 TW twin，每個檔案是否存在，以及 source file 是不是 TW twin（`twin`）或 STE file（`ste`）。
@@ -326,12 +329,10 @@ run step 7
 
 ## Step 2 - Rewrite in STE
 
-- **這個 step 沒有 script**——用更少、更簡單的字把同一件事說出來而不遺漏任何一點，是沒有任何程式做得到的閱讀與寫作，所以請自己依照下面的指示進行。
-
 - 如果 draft 已經存在，說明這一點，並詢問使用者是否以完整的改寫覆寫它。
   回答 no 時，本次執行結束，不寫出 draft，並依本 step 最後一項所述存下 `step_2.yaml`，加上 `--stopped`。
 
-- 完整閱讀 **ste-rules.md**、完整閱讀 source file，以及 Step 1 的清冊——在 `run step 2` 底下，就是 `step_1.yaml`，以及旁邊的 `step_1-inventory.txt` 與 `step_1-findings.json`。
+- 完整閱讀 **ste-rules.md**、完整閱讀 source file，以及 Step 1 的清冊——`step_1.yaml`，以及旁邊的 `step_1-inventory.txt` 與 `step_1-findings.json`。
 
 - 下列規則適用於後續的每一個指示：
   - **逐位元組照抄每一個 kept span**，以清冊所列為準。
@@ -340,7 +341,7 @@ run step 7
     一個長句變成好幾個句子或一份直式清單，絕不變成一個較短的主張。
   - **依 ste-rules.md 與 project rules 寫作**：使用核准詞——ste-dictionary.json 的詞與 project-approved words——的核准詞性、意義與詞形；只在 rule 1.5 或 1.12 允許時使用 technical word；指示句最多 20 個字，描述句最多 25 個字；使用主動語態；每個句子、每個段落各只有一個主題；一個段落最多六句；不用分號，也不用縮約形。
   - **處理清冊印出的每一個 `[TODO]`**：把每個非核准詞換成它的替換詞，或重新造句；把每個字典外的詞換掉，或在它確實是 technical word 時保留它；把每個英式拼法寫成它的美式拼法，或把 md-style.md 允許保留的名稱當成 technical word 保留。
-  - **每行只放一個句子**，如 [md-style.md](skill-groups/common/rules/md-style.md) 所要求。
+  - **每行只放一個句子**，如 [md-style.md]({skillGroups.common}/rules/md-style.md) 所要求。
   - **一件東西只用一個名稱。**
     source file 用來指稱某一項目的 term，在 draft 的每一個句子裡都是同一個 term。
   - 如果某項陳述無法在不改變其主張的情況下用 STE 說出，就保留它的 technical word 或它在來源中的措辭，而不要把主張轉述掉，並在本 step 結尾的顯示中列出它。
@@ -348,9 +349,9 @@ run step 7
 - 建構 draft：
   1. **Frontmatter**——只在 source file 有 frontmatter 時：每一個鍵與每一個值都不變，只有 `description` 以 STE 改寫，並維持相同的 scalar 樣式。
   2. **標題**——source file 的標題行，原樣不變，條件是它在 frontmatter 底下的第一行是標題。
-  3. **Header quote**——source file 自己的 header quote 行，原樣不變，接著是後面什麼都不加的 `> [[ASD-STE100_ISSUE9.pdf]]`，再接著後面什麼都不加的 `> [[ste-custom]]`，散文沒用到 project-approved word 時也一樣：日期與指紋由 depends_on.py 寫入。
-  4. **Header note**——一個空行，接著是 digest 的 House Rules 給出的三行引用區塊：以檔名連到 source file 的連結、兩者不一致時以 source file 為準的陳述，以及 `Technical words:` 後面依字母順序接著 draft 用到的每一個 technical word。
-  5. **內文**——source file 的標題與 fenced block 留在原位，其間是改寫後的散文，並遵守 digest 的 House Rules 中關於表格、強調、引文，以及 source file 自我指稱的規定。
+  3. **Header quote**——照 **ste-rules.md** 的 House Rule 5 寫：日期與指紋由 depends_on.py 寫入。
+  4. **Header note**——一個空行，接著照 **ste-rules.md** 的 House Rule 5 寫 header note。
+  5. **內文**——source file 的標題與 fenced block 留在原位，其間是改寫後的散文，並遵守 **ste-rules.md** 的 House Rules 中關於表格、強調、引文，以及 source file 自我指稱的規定。
 
 - 以不含 BOM 的 UTF-8，使用檔案建立工具，把 draft 寫到 Step 0 時 draft.py 給出的路徑。
 
@@ -480,7 +481,7 @@ run step 7
   兩者不同、或 `step_3.yaml` 中沒有它時，表示 **project-approved words** 或 **project rules** 在上次 STE check 之後改過：先重跑 Step 3，再繼續本 step。
 
 - 找出 CONFIGURATION 所指名的兩份 **TW twin**。
-  缺少其中一份時就停止，並說明缺的是哪一份、由誰寫出：draft 的由 Step 5 寫出，在 `run step 5` 底下也一樣；source file 的由 `chinese` skill 寫出。
+  缺少其中一份時就停止，並說明缺的是哪一份、由誰寫出：draft 的由 Step 5 寫出；source file 的由 `chinese` skill 寫出。
   先依本 step 最後一項所述存下 `step_6.yaml`，加上 `--stopped` 與缺少的那一份 TW twin。
 
 - 完整閱讀 source file、draft 與兩份 TW twin，以及 `step_2.yaml` 與 `step_3.yaml`。
@@ -513,6 +514,7 @@ run step 7
 - make_review.py 把 review page 的路徑、節數與行數、review notes 含有多少個 line reference，以及每一種 review status 各有幾項印到 **stdout**，寫出頁面後以 `0` 結束。
   當某個 line reference 指不到它那份檔案的任何一行時，它以 `1` 結束、不寫出頁面，並為每一個印出一行 `[FAIL]`：修正 review notes，絕不修正那四份檔案，然後再執行一次指令，直到它以 `0` 結束。
   檔案無法讀取，或 Working Dir 沒有 `step_3.yaml` 時，它以 `2` 結束。
+  它印出 `[WARN]` 時：review notes 是空的，或有 parser 看不到的 `<li>`，因此沒有一項有狀態方框，就修正 review notes，再執行一次指令；review status 的檔案讀不到，因此每一項都從待審開始，就說明是哪一個檔案，不要改 review notes。
 
 - 確認 **review_server.js** 正在執行。
   它提供它啟動時所在 workspace 的根目錄下的 `checkpoints/asd-ste`：從目前的目錄往上，最近一個 `config.yaml` 含有 `skillGroups` 的目錄。
@@ -520,7 +522,7 @@ run step 7
   **review_server.js** 只服務一個 workspace：由另一個 workspace 啟動時，它可能占用 port 8790，而探測會印出它服務的 review root。
   它需要 Node.js：`node --version` 失敗時，說明這一點，並改為給出 review page 的路徑，而不是它的連結。
   - 詢問是否有一個在回應：`node {skillGroups.common}/skills/asd-ste/scripts/review_server.js --probe`。
-  - 以 `0` 結束：review_server.js 在回應，它已經在提供 review page。
+  - 以 `0` 結束：review_server.js 在回應；確認它印出的 root 是這個 workspace 的 `checkpoints/asd-ste`，不是的話就說明這一點，並改為給出 review page 的路徑，而不是它的連結。
   - 以 `1` 結束：沒有任何回應，所以在背景啟動一個，讓它在執行結束後繼續提供頁面，然後再詢問一次。
     在 macOS 與 Linux 上執行 `nohup node {skillGroups.common}/skills/asd-ste/scripts/review_server.js > /dev/null 2>&1 &`；在 PowerShell 中執行 `Start-Process node -ArgumentList '{skillGroups.common}/skills/asd-ste/scripts/review_server.js' -WindowStyle Hidden`。
   - 以 `2` 結束：別的程式占用了 port 8790；說明這一點，並改為給出 review page 的路徑，而不是它的連結。
@@ -529,10 +531,11 @@ run step 7
   agent 有瀏覽器面板時，也在那裡打開這個連結。
 
 - 以 save_step.py 存 `step_6.yaml`：`notes_file` 與 `review_file` 這兩個檔名；`notes`，review notes 的項目數；`line_references`，make_review.py 印出的數目；`status_from`，頁面一開始的 review status 來自另一次執行時，它的路徑；以及 `review_url`，review page 的連結，或是 `review_server` 加上沒有 review_server.js 執行的原因。
-  save_step.py 也會更新 run record。
-  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 6 --set notes_file=step_6-notes.html --set review_file=step_6-review.html --json notes=12 --json line_references=42 --set review_url=http://127.0.0.1:8790/{yymmdd}.{N}/`
+  加上 `--last`，因為這是 `draft` command 的最後一個 step：save_step.py 更新 run record，並寫出 `result: completed`。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 6 --last --set notes_file=step_6-notes.html --set review_file=step_6-review.html --json notes=12 --json line_references=42 --set review_url=http://127.0.0.1:8790/{yymmdd}.{N}/`
 
 - 最後以可點擊的 Markdown 連結列出 draft 的路徑、存在的 TW twin 路徑、本 step 產生 review page 時它的連結——或它的路徑——以及 run record 的路徑。
+  本 step 產生 review page 時，另以 fenced block 顯示使用者審核之後要給的 `replace` command prompt：`/asd-ste`、source file 路徑、`replace` 與 Run Number。
 
 
 ## Step 7 - Replace the Source
@@ -545,11 +548,12 @@ run step 7
   - 只有明確的通過，才會取代 source file。
   - 使用者要求的修改，改在 draft 上，或經由 `chinese` skill 改在它的 TW twin 上；接著重跑 Step 3 與 Step 6，本 step 再問一次。
   - 其他任何回答，都讓每一份檔案維持原樣。
+  - 在對話裡逐項解釋 **review status** 為 `[?]` 的每一項——Working Dir 的 `step_6-status.json` 給出它們——**review notes** 維持原樣。
 
 - 通過時，在 workspace 根目錄執行 draft.py：`{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py replace "<source file>"`。
-  它把 draft 寫到 source file 上，把 draft 的 TW twin 寫到 source file 的 TW twin 上，header note 依 digest 的 House Rule 5 刪成兩行，TW twin 的 pairing line 改為連回 source file；header quote 維持原樣。
+  它把 draft 寫到 source file 上，把 draft 的 TW twin 寫到 source file 的 TW twin 上，header note 照 **ste-rules.md** 的 House Rule 5 改寫，TW twin 的 pairing line 改為連回 source file；header quote 維持原樣。
   接著它刪除 draft 與它的 TW twin，並印出它做了什麼。
-  當 source file 有 TW twin、而 draft 的 TW twin 不存在，某個 header note 不符合 House Rule 5 給出的形式，或 draft 的 TW twin 有 frontmatter、卻沒有連到 draft 的 pairing line 時，它以 `1` 結束，什麼都不寫：說明是哪一種，並停止。
+  當 source file 有 TW twin、而 draft 的 TW twin 不存在，某個 header note 不符合 House Rule 5 給出的形式，或 draft 的 TW twin 有 frontmatter、卻沒有連到 draft 的 pairing line 時，它以 `1` 結束，什麼都不寫：說明是哪一種，依本 step 最後一項所述存下 `step_7.yaml`，加上 `--stopped` 與拒絕的原因，然後停止。
 
 - 找出 dependent：執行 `{python} {skillGroups.common}/skills/asd-ste/scripts/draft.py dependents "<source file>" --root .`，本 workspace 的每一個 `skillGroups` 根目錄再各加一個 `--root`。
   不要加別的 workspace 的資料夾：使用本 workspace 的 skill group 的 workspace，自己重記它的 dependent。
@@ -567,8 +571,9 @@ run step 7
 - 顯示已取代的 source file 與它的 TW twin、刪除的檔案、每一個 dependent 是否重新記錄或為什麼沒有，以及每一項檢查的結果。
   說明什麼都沒有 commit：由使用者在各個 workspace 中 commit 這些修改。
 
-- 以 save_step.py 存 `step_7.yaml`，並加上 `--last`，因為這是最後一個 step：略過本 step 時，`skipped` 與原因；否則 `answer`，使用者的回答；取代之後再加上 `replaced`，draft.py 印出的那幾行；`dependents`，每一個 dependent 與它的連結、是否重新記錄；以及 `checks`，每一項檢查與它的結果。
+- 以 save_step.py 存 `step_7.yaml`，並加上 `--last`，因為這是 `replace` command 的最後一個 step：略過本 step 時，`skipped` 與原因；否則 `answer`，使用者的回答；取代之後再加上 `replaced`，draft.py 印出的那幾行；`dependents`，每一個 dependent 與它的連結、是否重新記錄；以及 `checks`，每一項檢查與它的結果。
   save_step.py 會更新 run record，並寫入 `result: completed`。
-  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 7 --last --set answer=pass --json replaced='[]' --json dependents='[]' --json checks='[]'`
+  本 step 第一次存檔時給 `--prompt` 與 `--model`：`replace` command 的 canonical skill invocation 與 model。
+  - 範例：`{python} {skillGroups.common}/scripts/save_step.py --skill asd-ste --run "{yymmdd}.{N}" --step 7 --last --prompt "<canonical skill invocation>" --model "<model>" --set answer=pass --json replaced='[]' --json dependents='[]' --json checks='[]'`
 
 - 最後以可點擊的 Markdown 連結列出 source file 的路徑、它的 TW twin 的路徑，以及 run record 的路徑。

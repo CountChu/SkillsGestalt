@@ -1,11 +1,11 @@
 # Terms Kept in English in 繁體中文 Twins
 
-> Version: 261127
+> Version: 261212
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: alias, automated, baseline, bug, build, checkpoint, class, clean mode, cognitive, context, data structure, delimiter, diff, docstring, dynamic, element, epoch, external input, feature, fenced block, flag, folded block scalar, handoff, hard break, here-string, hexagon, hook, idempotent-only mode, inline-code span, interactive, interpolation, introspection, line break, match, math, model, no-op, non-breaking space, null, one-run data, pairing line, pipe, pipeline, plain scalar, pull request, raw mode, regular expression, rendering, rule doc, rule script, scalar, schema, section partial, span, stale, statement, string literal, test case, traceback, wireframe, word character, work item.
+> Technical words: alias, automated, baseline, blob, bug, build, checkpoint, class, clean mode, cognitive, context, data structure, delimiter, diff, docstring, dynamic, element, epoch, external input, feature, fenced block, flag, folded block scalar, handoff, hard break, here-string, hexagon, hook, idempotent-only mode, index, inline-code span, interactive, interpolation, introspection, line break, match, math, model, no-op, non-breaking space, null, one-run data, pairing line, pipe, pipeline, plain scalar, pull request, raw mode, regular expression, rendering, rule doc, rule script, scalar, schema, section partial, span, stale, statement, string literal, test case, traceback, wireframe, word character, work item.
 
 Each `-tw` twin keeps the terms of the list that follows in English in its prose.
 Examples of a twin are the `SKILL-tw.md` of a skill, the `-RSDC-tw.md` of a design document and the `-tw.md` of a wireframe.
@@ -77,6 +77,7 @@ Thus, a person reads each warning, and then makes a decision.
 | caller | 呼叫者, 呼叫端, 呼叫方 | 呼叫者, 呼叫端 | It is the name of the role external to the system that starts the system and supplies its request, and twins use three renderings for it. 呼叫方 occurs too frequently to flag, for example in 呼叫方式. |
 | canonical skill invocation | 標準形式的 skill 呼叫, 標準的 skill 呼叫, 標準化的 skill 叫用方式, 標準化的 skill 呼叫形式, 標準化的 skill 呼叫式, 正規化的 skill 呼叫形式 | 標準形式的 skill 呼叫, 標準的 skill 呼叫, 標準化的 skill 叫用方式, 標準化的 skill 呼叫形式, 標準化的 skill 呼叫式, 正規化的 skill 呼叫形式 | It is the name of the `/<skill-name>` command and its parsed arguments, as Step 0 keeps them, and twins use six renderings for it. |
 | checkpoint | 檢查點 | 檢查點 | It is the name of a record. |
+| chore | 雜務, 例行工作 | 雜務 | It is the name of a type in the system: each chore is a file in `chores/`, and `check_chores.py` examines it. Sentences also use 例行工作 to tell about a chore, thus it occurs too frequently to flag. |
 | clean mode | 乾淨模式, 清理模式 | 乾淨模式, 清理模式 | It is the name of a mode of `reformat-md`, which `--mode clean` selects. |
 | cognitive | 認知型, 認知性 | 認知型, 認知性 | It is the name of a type of step, and twins use two renderings for it. |
 | commit | 提交, 送交 | 提交 | It is the name of a record of `git`, and twins use more than one rendering for it. |
@@ -97,6 +98,10 @@ Thus, a person reads each warning, and then makes a decision.
 | Forge | 工坊, 鍛造坊 | 工坊, 鍛造坊 | It is the name of a type of agency in the glossary, and it has no standard Chinese rendering. |
 | frontmatter | 前置資料, 頁首資訊, 前言 | 前置資料, 頁首資訊 | Twins use two renderings for it, and it is the name of a part of a file that the checks parse. |
 | Gestalt | 完形, 格式塔 | 格式塔 | It is the name of a type of agency in the glossary. Twins can use two renderings for it, and 完形 is correct in a sentence that gives the sense of the German word. |
+| git blob | 資料物件, 二進位大型物件 | — | It is the name of a type of object of `git`, and it has no standard Chinese rendering. |
+| git HEAD | 頭指標 | — | It is the name that `git` gives to the commit that you work on, and a command writes it as `HEAD`. |
+| git index | 索引, 暫存區 | — | It is the name of the part of a repository that `git add` writes to. 索引 occurs too frequently to flag. |
+| git stage | 暫存 | — | It is the name of an operation of `git` that adds a change to the git index. It is not the stage of an RSDC. 暫存 occurs too frequently to flag, for example in 暫存檔. |
 | glossary | 詞彙表, 術語表, 字彙表 | 詞彙表, 術語表, 字彙表 | Twins use four renderings for it: 詞彙表, 術語表, 字彙表, and the English word glossary. |
 | guard | 防護, 守衛, 檢查 | 守衛 | It is the name of a type of rule of an RSDC: a list of permitted values or a limit that a route enforces. |
 | handler | 處理器, 處理常式, 處理函式 | 處理器, 處理常式, 處理函式 | It is the name of the code that a program uses for one type of input or event, and twins use three renderings for it. |
@@ -139,21 +144,26 @@ Thus, a person reads each warning, and then makes a decision.
 | schema | 綱要, 結構描述 | 綱要, 結構描述 | It is the name of the structure that a file or a record must agree with, and twins use more than one rendering for it. |
 | script | 腳本, 指令碼 | 腳本, 指令碼 | Twins use two renderings for it: 腳本, and the English word script. |
 | section partial | 章節片段, 局部檔 | 章節片段, 局部檔 | It is the name of a file that holds one section of the output of a run, and it has no standard Chinese rendering. The run writes it adjacent to its checkpoint. |
+| session | 工作階段, 會話, 對話 | 工作階段, 會話 | It is the name of one period of work with an agent, and twins use three renderings for it: 工作階段, 對話, and the English word session. 對話 occurs too frequently to flag. |
 | shell | 殼層, 命令列 | 殼層 | It is the name of the program that starts the commands that a person or an agent writes, and twins use more than one rendering for it. 命令列 is a command line, and it occurs too frequently to flag. |
 | skill | 技能 | 技能 | It is the name of a type in the system. |
 | stage | 階段 | — | It is the name of a process of the Dataflow of an RSDC. 階段 occurs too frequently to flag, because 工作階段 is a session and 準備階段 is a period. |
 | stale | 過期 | 過期 | It is the name of a state. |
 | step | 步驟 | 步驟 | Twins use two renderings for it: 步驟, and the English word step. |
+| sub task | 子任務 | — | It is the name of a type in the system: a task with a number that has two parts, for example 62.1, in a file in `tasks/`. 子任務 contains 任務, which occurs too frequently to flag. |
 | system | 系統 | — | It is the name of the item that a DFD or a design document shows. Its roles are external to it, and its processes and records are in it. 系統 occurs too frequently to flag, because 作業系統 is an operating system. |
+| task | 任務 | — | It is the name of a type in the system: each task is a file in `tasks/`, and `check_tasks.py` examines it. 任務 occurs too frequently to flag. |
 | template | 範本, 模板 | 範本, 模板 | Twins use two renderings for it: 範本, and the English word template. |
 | term | 術語, 技術詞 | 術語, 技術詞 | Twins use two renderings for it: 術語, and the English word term. |
 | test case | 測試案例, 測試用例 | 測試案例, 測試用例 | It is the name of a type of work item in Azure DevOps, and twins can use two renderings for it. |
 | token | 詞元, 權杖, 標記 | 詞元 | Twins use three renderings for it, when it is the unit that an LLM counts and when it is a part of a parsed string. |
 | traceback | 回溯, 追蹤訊息 | — | It is the name of the output of a program when an error stops it, and it has no standard Chinese rendering. |
 | twin | 孿生檔, 雙胞胎 | 孿生檔, 雙胞胎 | Twins use three renderings for it: 孿生檔, 雙胞胎, and the English word twin. |
+| vault | 保險庫, 筆記庫 | 保險庫, 筆記庫 | It is the name of the directory of notes of Obsidian, which `--vault` of `check_tasks.py` gives. |
 | verdict | 判定結果, 裁決 | — | It is the name of an outcome. |
 | view | 視圖, 檢視 | 視圖 | It is the name of a diagram of a C4 model, for example a Component view or a dynamic view. 檢視 occurs too frequently to flag, because it is also the word for "examine". |
 | wiki | 維基 | — | It is the name of the location where the skills write their notes, as `llmWikiDir` sets it. 維基 occurs too frequently to flag, for example in 維基百科. |
+| wikilink | 維基連結 | 維基連結 | It is the name of a type of link of Obsidian, and it has no standard Chinese rendering. |
 | wireframe | 線框圖, 線框稿 | 線框圖, 線框稿 | It is the name of a type of document in the system, and it has no standard Chinese rendering. |
 | word character | 文字字元, 單字字元 | 文字字元, 單字字元 | It is the name of a class of characters in a regular expression, and twins use two renderings for it. |
 | work item | 工作項目 | 工作項目 | It is the name of a type of item in Azure DevOps. |

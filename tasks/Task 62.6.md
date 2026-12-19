@@ -19,7 +19,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | Chore 3 的 Skills Dashboard 照本 task 決定的位置。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | Chore 3 的 Skills Dashboard 照本 task 決定的位置。 |
 | [[Task 7]] - 決定如何處理 gen-rsdc-skill 與 chinese 的 Dataflow 揭露的多寫入者與往回讀取 | 臨時 config 的做法。 |
 
 ## 1. 背景
@@ -169,6 +169,17 @@
 
 - 改格式
   - 拿掉一個 topic 標題裡的日期，日期已在 day section 的標題裡（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-20 根目錄有了 config.yaml，wikiDir 是新的 vault SkillsLlmWiki，使用者在 Obsidian 把它打開成 vault；使用者看過。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

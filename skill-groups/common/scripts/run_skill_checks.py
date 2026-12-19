@@ -18,7 +18,7 @@ beside it; a message names the rule by its number there.
 
 For each skill, in this sequence:
   rule 2  check_parity.py for each X-tw.md of the skill with its X.md
-  rule 3  depends_on.py check on the README.md of the skill
+  rule 3  depends_on.py check --config config.yaml on the README.md of the skill
   rule 4  run_tests.py on the directory of the skill, when it has a test_*.py or a test_*.js
   rule 5  each command of the ```checks block of the README.md
   rule 6  check_change_tree.py --files with the changed files
@@ -92,6 +92,8 @@ def skill_dir(root, config, name):
     if p.is_dir() and (p / 'SKILL.md').is_file():
         return p
     for rel in (config.get('skillGroups') or {}).values():
+        if not rel:      # a group with no path, such as an empty external:
+            continue
         d = (root / rel / 'skills' / name).resolve()
         if d.is_dir():
             return d
@@ -169,7 +171,8 @@ def check_skill(run, d, files):
             run.line('FAIL', f'rule 2: {run.rel(tw)} - check_parity.py gives exit {code}: correct the twin through the chinese skill', out)
 
     # rule 3: the header quote of the README.md
-    code, out = (None, '') if 3 in run.skip else run.cmd([sys.executable, str(DEPENDS_ON), 'check', str(readme)])
+    code, out = (None, '') if 3 in run.skip else run.cmd([sys.executable, str(DEPENDS_ON), 'check', str(readme),
+                                                               '--config', str(run.root / 'config.yaml')])
     if 3 in run.skip:
         pass
     elif code == 0:

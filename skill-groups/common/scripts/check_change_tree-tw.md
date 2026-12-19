@@ -1,7 +1,7 @@
 # Change Tree Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-27`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-27`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：change tree、hook、rule doc、rule script、tree。
@@ -76,10 +76,11 @@ WARN 不擋 commit，FAIL 擋下 commit。
 - **原因**：每個 skill 在它的 `README.md` 寫出哪些檔一起改。
 - **例外**：沒有這個標題的 `README.md` 沒有 change tree。
   script 不檢查那個 skill，也不為它寫出 WARN 或 FAIL。
+  script 略過 `skillGroups` 裡沒有路徑的 skill group，例如空的 `external:`。
 - **結果**：無。
   script 寫出它讀了幾個 change tree。
 - **對**：有 `# When the Skill Is Changed` 標題，底下有一個 fenced block 的 `README.md`。
-  根 `compile-skill/references/SKILL-Compile.md (the compile SOP)` 給出 `compile-skill/references/SKILL-Compile.md`。
+  根 `asd-ste/references/ReviewPage-RSDC.md (the design of the review page)` 給出 `asd-ste/references/ReviewPage-RSDC.md`。
 - **錯**：不在 fenced block 裡的 change tree。
   script 找不到它。
 

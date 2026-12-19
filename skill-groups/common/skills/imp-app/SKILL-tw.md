@@ -13,11 +13,10 @@ description: >-
   以及一份 lifecycle record `.imp-app.json`，由它強制這個順序。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/imp-app/SKILL.md) 的繁體中文版；真正會執行的是 SKILL.md，任一份改了某節，另一份必須在同一次執行中、以相同編號一起改。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版；真正會執行的是 SKILL.md，任一份改了某節，另一份必須在同一次執行中、以相同編號一起改。
 
 # TERMINOLOGY
 
-- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號，`{yymmdd}.{N}`。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step file、資料檔與暫存檔。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
@@ -173,6 +172,7 @@ description: >-
 - **`test`、`start` 與 `deploy` 不改任何 code file 與 app document。**
   前兩者之中任何一個發現缺陷時**指名它並停下**；修它是一次 **update**，或在 **vibe** 還開著時是一次 **vibe**。
   它們唯一寫進 **app dir** 的，是 **History.md** 裡 **test** 與 **deploy** 的那一筆，以及 **deploy** 的 **lifecycle record** 那一筆。
+  對 **adopted** 的 **app dir**，**deploy** 也寫 Step 0 的 `adopted` 那一筆，因為 **lifecycle.py** 只往已經存在的 **lifecycle record** 追加 **deploy** 那一筆。
 - **`vibe`、`reverse`、`update` 與 `doc` 不留下一個正在跑的 app 伺服器。**
   寫與驗證是分開被要求的，因此一次疊代不必被收取一道沒有人現在想要的審閱的代價。
   所以這四者各自在結尾說出它**沒有**觀察到什麼，並指名 **test** 或 **start**。
@@ -187,7 +187,6 @@ description: >-
   讀 **History.md** 的 step 依標題的 **command** 挑出那幾筆：**vibe** 讀 **vibe**、**update** 與 **doc** 的那幾筆；**update** 與 **doc** 讀這個 **cycle** 的 **update**，也就是最後一筆 **doc** 之後的那幾筆；**reverse** 把整個檔交給 **gen-rsdc-app**。
   第一筆之前的文字，例如 `## Before History.md` 底下的，是有它自己格式的舊記錄：當成文字讀，絕不改它。
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
 - **save_step.py** 取得 Run Number、寫 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)——每一次探測、每一份 **throwaway copy** 與每一份被擷取下來的輸出，都放進 Working Dir。
 - **design pair** 各章該寫什麼、不得向後取用什麼，遵守 [RSDC-Standard.md]({skillGroups.common}/references/RSDC-Standard.md)；某段內容該放哪一章有爭議時，以它為準。
@@ -197,7 +196,7 @@ description: >-
   後續做出決定的 step，把決定寫進它自己的 step 檔。
   即使後續 step 的決定取代了那份檔案中的資料，這條規則也同樣適用。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
-  例如，一次 parser 修正或一次 `run step 1`，都會把整份檔案重寫一次。
+  例如，一次重跑 Step 1 的 parser 修正，會把整份檔案重寫一次。
   這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
 - **一個會重複的 command 的 step file，每次呼叫增長一筆。**
   **save_step.py** 以 `--append` 加這一筆，如 `save_step.md` 的規則 9 所說；`step_0.yaml` 與 `step_2.yaml` 只承載目前這一次呼叫。
@@ -217,8 +216,8 @@ description: >-
   **server origin** 是一個 `http://` URL，就以它自己作為連結，而且只由啟動過伺服器的那些 **command** 顯示——**test**、**start**，以及一次能在它的 **target** 上把這個 app 啟動起來的 **deploy**，那一次會在旁邊顯示 **target origin**；**vibe**、**reverse**、**update** 與 **doc** 省略它，因為它們沒有留下正在跑的 app 伺服器。
   **app dir**、**History.md** 與 run record 保持相對於 workspace、使用正斜線的目標（例如 `[{yymmdd}.{N}.yaml](database/skill-runs/imp-app/{yymmdd}.{N}.yaml)`）。
   這次執行往 **History.md** 追加了一筆時，說它改了，而且這個 skill 沒有 commit 它。
-  - 每一次執行都要這樣做，只有一個 step 的執行也一樣。
-    **History.md** 不在時，例如 `run step 0` 之後，或在其他 **command** 之前的一次 **start** 之後，只顯示 **app dir** 與 run record 的路徑。
+  - 每一次執行都要這樣做。
+    **History.md** 不在時，例如在其他 **command** 之前的一次 **start** 之後，只顯示 **app dir** 與 run record 的路徑。
     執行在 **resolve_session.py** 寫出 run record 之前就停下時，不顯示任何路徑，並告訴使用者停在哪裡。
   - 由 subagent 執行這個 skill 時，它把這些連結寫進它的報告。
 
@@ -280,19 +279,10 @@ nuc-win
 ```
 /imp-app
 artifacts/InvCov
-start
-run step 0
-```
-
-## Prompt 8
-
-```
-/imp-app
-artifacts/InvCov
 doc
 ```
 
-## Prompt 9
+## Prompt 8
 
 ```
 /imp-app
@@ -309,6 +299,7 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
 
 **沒有任何 command 同時改動這個 app 又判斷它。**
 **vibe**、**reverse**、**update** 與 **doc** 以磁碟上的檔案結束，並且不留下正在跑的 app 伺服器；**test** 與 **start** 除了 **History.md** 裡 **test** 那一筆以外，什麼都不寫進 **app dir**，**deploy** 除了它在 **History.md** 的那一筆與那筆 **lifecycle record** 以外，也什麼都不寫進那裡。
+對 **adopted** 的 **app dir**，**deploy** 的 **lifecycle record** 那一筆接在 Step 0 寫的 `adopted` 那一筆之後。
 那道切分正是讓一次疊代只付它所改動的代價的東西，也正是讓一次執行不會暗示它檢查了它從未看過的東西的東西。
 代價是一次 **vibe** 或一次 **update** 可以在這個 app 事後從未被提供服務的情況下結束——這件事被說出來，而不是被藏起來，而這也是使用者在 **doc** 把每一次 **update** 寫下來之前，先用 **start** 試用它的原因。
 
@@ -362,7 +353,6 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   - **referenced notes** — 一行需求可能指名一份 wiki note（例如 `note-260824-Mo`）。
     在 `{llmWikiDir}\write-note\` 底下解析它，並在做任何其他事之前先讀它；它通常承載著散文只是點到為止的那些需求。
   - **target** — 只對 **deploy**：第四行，一個或多個名稱，或 `all`。
-  - **`run step N`** — 最後一行，若它是 `run step N`；它不是 requirement。
 
 - 如果是 **test**，或是在 macOS 與 Linux 上的 **reverse** 或 **doc**，而 `skillGroups.external` 不在或是空的，就停下，並請使用者在 `config.shared.yaml`（只給這台電腦用時，在 `config.local.yaml`）設定它；用 `npm install -g @playwright/cli@latest` 安裝程式，把那個套件的 `skills/playwright-cli/` 複製進那個根目錄的 `skills\`；再執行 `gen_config.py`；`npm root -g` 給出全域套件的目錄。
 
@@ -392,15 +382,16 @@ Step 1 只為 **vibe** 執行、Step 2 為 **reverse**、Step 3 為 **update**�
   - 它印出一個 JSON 物件，承載 `workspace`、`app`、`run`、`checkpointDir`、`runRecord`、`opened`（`created` 或 `reopened`）與 `runs`。
     如果 `workspace` 不是上面讀取其 `config.yaml` 的那個 workspace 根目錄，就停下，並說出它找到的是哪一個根目錄。
     這次執行接下來逐字使用那些路徑。
-  - **gate.py** 的規則 1 說這個 **app dir** 是 **adopted** 時，以 **lifecycle.py** 開始 **lifecycle record**：`--command adopted`、`--run {yymmdd}.{N}`，也就是 **resolve_session.py** 給的 Run Number、`--phase` 為 **gate.py** 那一行給出的 **phase**，並以一則 note 指名現場發現了什麼。
+  - **gate.py** 的規則 1 說這個 **app dir** 是 **adopted**，且 **command** 是 **vibe**、**reverse**、**update**、**doc** 或 **deploy** 時，以 **lifecycle.py** 開始 **lifecycle record**：`--command adopted`、`--run {yymmdd}.{N}`，也就是 **resolve_session.py** 給的 Run Number、`--phase` 為 **gate.py** 那一行給出的 **phase**，並以一則 note 指名現場發現了什麼。
     明白地說出這個 skill 並沒有寫出那裡的東西，所以關於 **fixed shape** 的任何事都不對它做假設。
+    對 **test** 與 **start**，什麼都不寫：說出這個 **app dir** 是 **adopted**，並說下一個會寫入的 **command** 會開始它的 **lifecycle record**。
   - **對一個還沒有 code hashes 的 app 執行 `update` 時**，在 **lifecycle record** 已經在、而任何東西改動之前，以 `--record` 執行 **code_hashes.py**：那開啟了這個 app 的第一個 **cycle**，而 **doc** 之後就是對著它找出改了什麼。
     - 例：`{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
     - 有 **code file** 沒有 commit 時，它不記 commit，它的 `commitNote` 說明原因：告訴使用者先 commit 程式碼。
 
 - 把這次的 canonical skill invocation 存起來：resolver 把它交給新的執行，而 resolver 重新開啟的執行由 Step 0 的存檔給出它。
 
-- 儲存 `step_0.yaml`，內含解析出來的 `{python}`、`llmWikiDir` 與 `skillGroups`、**app dir**（存成 `appDir`）、**app name**（存成 `app`，也就是 **resolve_session.py** 用來找出這個 app 那些執行的欄位）、**command**、**target** 與它解析成什麼、從 **lifecycle record** 讀到的 **phase** 與 `history`、這個 app dir 是否為 **adopted**、閘門判定、程式碼比對結果與文件是否落後於程式碼（`codeComparison`、`documentsLag`）、通訊埠與它是否被占用、逐字的 **requirements**、**test** 的 **review focus**、**referenced notes**、Node 與 Python 版本、Run Number 與這次執行是被建立還是被重新開啟、輸出路徑，以及 step 選擇器。
+- 儲存 `step_0.yaml`，內含解析出來的 `{python}`、`llmWikiDir` 與 `skillGroups`、**app dir**（存成 `appDir`）、**app name**（存成 `app`，也就是 **resolve_session.py** 用來找出這個 app 那些執行的欄位）、**command**、**target** 與它解析成什麼、從 **lifecycle record** 讀到的 **phase** 與 `history`、這個 app dir 是否為 **adopted**、閘門判定、程式碼比對結果與文件是否落後於程式碼（`codeComparison`、`documentsLag`）、通訊埠與它是否被占用、逐字的 **requirements**、**test** 的 **review focus**、**referenced notes**、Node 與 Python 版本、Run Number 與這次執行是被建立還是被重新開啟，以及輸出路徑。
   以 **save_step.py** 存它：`{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --step 0`，每個值用 `--set` 或 `--json`，resolver 重新開啟這次執行時加上 `--prompt` 與 `--model`。
   - **`step_0.yaml` 只承載這一次呼叫**，並會被下一次覆寫。
     逐次執行的歷史屬於 **lifecycle record** 與 **History.md**，這正是為什麼兩者都住在 **app dir** 裡而不是住在這裡。

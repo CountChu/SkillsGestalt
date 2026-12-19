@@ -4,7 +4,7 @@
 > [[data-types]]  `2026-11-26`  `8517344bb56a`
 > [[RSDC-App-tmp]]  `2026-12-01`  `55812fdf8fa3`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-26`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > 技術用字：body、browser、button、byte、child process、digit、dock、fixture、Forge、header note、host、hub、JSON、kernel、mermaid、model、mount、overview page、port、prefix、query parameter、queue、registration、registry、stdin、stdout、subsection、tab、technical word、timeout。

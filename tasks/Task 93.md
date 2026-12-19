@@ -20,7 +20,7 @@
 | --- | --- |
 | [[Task 40]] - 更新 asd-ste 的對照頁 | 驗證對照頁時發現 asd-ste 的兩個問題，記在它第 1、3、9 項的驗證裡。 |
 | [[Task 24]] - 把其餘 skill 改成 SKILL.md 與 README.md 的新格式 | 把其餘 skill 改成新格式時，也會改到這些 SKILL.md；兩個 task 不要同時做。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 建立定期以 check-skill 檢查每個 skill 的 chore；之後同類的問題由它找出來。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 建立定期以 check-skill 檢查每個 skill 的 chore；之後同類的問題由它找出來。 |
 
 ## 1. 背景
 
@@ -192,6 +192,17 @@ skill loader 只接受 1024 字元以內的 description，超過的 skill 可能
 
 - 改連結
   - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——四個 skill 的 description 都在 1024 字元以內，check-skill 的 1.1 都通過；imp-home 另補上 MD report 與 YAML checkpoint。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

@@ -24,7 +24,7 @@
 
 ## 1. 背景
 
-- [gen-rsdc-app](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) 與 [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 從程式碼寫 RSDC；gen-rsdc-app 已經在同一個 run 裡呼叫 chinese skill。
+- [gen-rsdc-app](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) 與 [gen-rsdc-skill](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 從程式碼寫 RSDC；gen-rsdc-app 已經在同一個 run 裡呼叫 chinese skill。
 - [imp-app](../skill-groups/common/skills/imp-app/SKILL.md) 的命令是 `vibe`、`reverse`、`update`，只能往前；`reverse` 從程式碼寫 RSDC，`update` 先改文件再改程式。
 
 其他關係：
@@ -152,8 +152,8 @@
 - ✅ Step 4 - imp-app 的 `update` 加一個可選的 step：大的架構調整先在這次 run 的 Working Dir 畫 dsl 草稿，不覆蓋 `docs/c4/workspace.dsl`，也不進比對（移到 [[Task 136]]）。
 - ✅ Step 5 - 三個 skill 裡第 3 章的節，照 [[Task 132.1]] 的新編號改；第 2 章的節號由 [[Task 132.6]] 改。
 - ✅ Step 6 - 拿掉 [[Task 132.1]] 留下的 DFD 說法，twin 跟著改；箭頭後面是建議的新說法，做的時候可以再調整：
-  - [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 第 81 行與 [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 第 84 行：「Name a group only when the Dataflow draws several inputs as one node」→「Name a group only when the read/write table shows several inputs as one row」。
-  - [gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 第 497 行：「Inputs the Dataflow draws as one node get a group name」→「Inputs the read/write table shows as one row get a group name」。
+  - [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 第 81 行與 [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 第 84 行：「Name a group only when the Dataflow draws several inputs as one node」→「Name a group only when the read/write table shows several inputs as one row」。
+  - [gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 第 497 行：「Inputs the Dataflow draws as one node get a group name」→「Inputs the read/write table shows as one row get a group name」。
   - gen-rsdc-skill 的 SKILL.md 第 636 行：「it would be a second copy of the RSDC's diagram」→「it would be a second copy of the RSDC's Dataflow」。
   - [gen-rsdc-app 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-app/SKILL.md) 第 84 行、gen-rsdc-skill 的 SKILL.md 第 63 與 88 行、[imp-app 的 SKILL.md](../skill-groups/common/skills/imp-app/SKILL.md) 第 143 行：拿掉「, with its diagram notation in DFD.md」，因為 RSDC 標準不再用 DFD.md（[[Task 132.7]]）。
   - skill 自己的 Dataflow 圖引用 DFD.md 是對的，不改；template 的 `[[DFD]]` 依賴與 Type 欄已由 [[Task 132.7]] 拿掉。
@@ -229,6 +229,17 @@
   - gen-rsdc-skill 的 reverse 完成：Step 5 執行 c4、Step 6 對名稱並把 software system 改名成 system name，skill 的 RSDC template 的 3.3 寫出檔案；在 compile-skill 的複本上驗證；CHANGES.md 加一則。
 - 結案
   - 完成：update 的兩項移到 [[Task 136]]，完整的比對交給 [[Task 132.5]]；狀態改成完成。
+
+#### 當天成果
+
+- 狀態：完成——拿掉 DFD 說法，三個 skill 的 reverse 先呼叫 `/c4 {app}`、對名稱、再嵌圖；imp-app 的 update 兩項移到 [[Task 136]]，完整的比對交給 [[Task 132.5]]。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；3 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

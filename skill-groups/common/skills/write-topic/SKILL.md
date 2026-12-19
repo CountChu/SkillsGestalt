@@ -37,7 +37,6 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — every run is a whole run.**
 - The topic filename is `<Title>.md` (verbatim title with spaces, e.g., `TSG.md`, `Agent Feature in Teams.md`).
   The full path is `{llmWikiDir}\write-topic\<Title>.md`.
 - **Step 0 runs gate.py before the run writes a file: `gate.md` gives its rules for `llmWikiDir` and the forbidden title characters.**
@@ -45,6 +44,8 @@ description: The skill creates or appends a topic Markdown file in wiki/write-to
 - The topic file is a wiki page, not an MD report of one run.
   It collects sections over many runs, so its header has no `Run record` and no `Prompt` field, and a run never removes its existing content.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill stops, show the paths of the topic file and of the run record.**
   Show only the two paths as clickable Markdown links, not as inline code or plain text.

@@ -64,8 +64,8 @@
 | --- | --- |
 | [RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md) 與 twin | 新增 System Context 一項，含 Naming 與 Placement；Dataflow 只用讀寫表，Required content 從 5 項減成 4 項；Dataflow 的 Naming 改說 container 與 component 的名稱來自程式碼；261116 一節加上 System Context 自成一項的原因 |
 | [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 twin | 新的 2.3 System Context，加一行名稱要和 2.1、2.2 一致的指示；檔頭第 16 行；標題改成 2.4 到 2.11；script 改 14 處節號 |
-| [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與 twin | 同上；script 改 16 處節號 |
-| [gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 與 twin | 第 503、631、636、643 行的範例節號 |
+| [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與 twin | 同上；script 改 16 處節號 |
+| [gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 與 twin | 第 503、631、636、643 行的範例節號 |
 | [renumber_rsdc.py](../skill-groups/common/scripts/renumber_rsdc.py) | 新增 |
 | [CHANGES.md](../skill-groups/common/CHANGES.md) | [[Task 132.1]] 那則併進來，加上 System Context、改號與 script 的用法 |
 
@@ -155,9 +155,9 @@
   System Context 也寫了 Naming（名稱和 Terminology、Artifact Types 一致）與 Placement 兩條。
 - ✅ Step 2 - 版本用做這個 task 那天的日期，取代 261116：Changes in This Version 只留一節，寫入 [[Task 132.1]] 與這個 task 的變更。
   做的那天是 2026-11-16，所以版本仍是 261116。
-- ✅ Step 3 - 兩個 template，[RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)，照表 1 改第 2 章；指向 2.3 以後各節的節號跟著改，App 15 處、Skill-System 17 處。
+- ✅ Step 3 - 兩個 template，[RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)，照表 1 改第 2 章；指向 2.3 以後各節的節號跟著改，App 15 處、Skill-System 17 處。
   其中第 16 行重寫，其餘 14 處與 16 處由 script 改。
-- ✅ Step 4 - [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 的範例照新節號改：
+- ✅ Step 4 - [gen-rsdc-skill](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 的範例照新節號改：
   - 第 631、636 行的 `§2.3 *Dataflow*` 改成 §2.4；第 631 行的 `§2.7 *Presentation Contract*` 改成 §2.8；第 631、643 行的 `§2.6 *Derivation Rules*` 與 `§2.6 *The Verdict*` 改成 §2.7。
   - 第 503 行的「2.7」指 CLI，但現在 template 的 CLI 已經是 2.8，改成 2.9；同一行的「3.1」照第 3 章的新編號改，由 [[Task 132.4]] 做。
 - ✅ Step 5 - 改號 script：照一份 RSDC 改號前後的節名，對應舊號與新號，不假設一律加一，因為舊 RSDC 重寫時可能多出或少掉 Optional 的節。
@@ -210,6 +210,17 @@
   - 完成：標準、兩個 template、gen-rsdc-skill 與四個 twin 照表 1 改好，新增 renumber_rsdc.py，在兩個 template 與兩組複本上驗過；CHANGES.md 併成一則。
 - 記下舊說法
   - 「找到的舊說法」記進 [[Task 132.4]]，連同另外 5 處。
+
+#### 當天成果
+
+- 狀態：完成——System Context 成為 2.3，Dataflow 起各節往後移一號；新的 renumber_rsdc.py 改節號，在兩個 template 與兩組複本上驗過。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；4 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

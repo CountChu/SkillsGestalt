@@ -19,7 +19,7 @@
 
 ## 1. 背景
 
-問題：[gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 的 `# Dataflow` 照 SKILL template 畫出 Workflow 實際的讀寫後，`scan_skill.py` 回報兩類問題，check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 第 6 節第 4、6 項都會把它們判為 issue。
+問題：[gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 的 `# Dataflow` 照 SKILL template 畫出 Workflow 實際的讀寫後，`scan_skill.py` 回報兩類問題，check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 第 6 節第 4、6 項都會把它們判為 issue。
 圖沒有畫錯：問題出在 workflow 本身的設計。
 
 **原因**：
@@ -138,7 +138,7 @@
   chinese 的 `SKILL.md` 與 tw 的 `# Dataflow`（圖例的最後一行）；選 2 的話還有它的 Step 1 與 Step 2。
   日後其他有檢查並修正循環、或會就地修改檔案的 skill 加上 Dataflow 時，也會遇到同樣的問題。
 
-**另一件相關的小事**：gen-rsdc-skill 的 Dataflow 圖例引用 [SkillCompiler-RSDC](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) §2.3 *Dataflow*（Step 1、9 畫成雙邊框，因為它們執行的 Source Scanner 屬於 SkillCompiler 這個 RSDC system）。
+**另一件相關的小事**：gen-rsdc-skill 的 Dataflow 圖例引用 [SkillCompiler-RSDC](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md) §2.3 *Dataflow*（Step 1、9 畫成雙邊框，因為它們執行的 Source Scanner 屬於 SkillCompiler 這個 RSDC system）。
 SkillCompiler-RSDC 還是舊格式；用現在的 RSDC template 重寫後，Dataflow 會是 2.2，這個引用就變成 stale 了，而目前沒有任何檢查會發現。
 
 留下的：
@@ -228,6 +228,17 @@ SkillCompiler-RSDC 還是舊格式；用現在的 RSDC template 重寫後，Data
 
 - 改格式
   - 拿掉 `3. 規劃` 的 3 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-10 採用選項 1 的變體：不新增圖上的標記，改用圖上本來就有的雙向箭頭來區分。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；2 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

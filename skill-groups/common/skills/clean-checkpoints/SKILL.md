@@ -5,7 +5,6 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Temp Dir** — a Working Dir in `temp\` at the root of the workspace.
@@ -46,10 +45,9 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
-  A `run step 0` starts a new run.
-  Each other `run step N` continues the last run of the skill.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `items.yaml`, in the Working Dir.**
 - **Each file in the Working Dir has one writer step only.**
@@ -57,7 +55,7 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a `run step 1` writes the full file again.
+  For example, when Step 1 runs again, it writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **Do not remove an item permanently, and do not remove an item that the user did not confirm.**
   Only **clean_checkpoints.py**, in Step 3, moves items, and it moves them to the recycle bin.
@@ -72,7 +70,7 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
   Use a link target that starts at the workspace.
   Use the forward slash as the separator in it.
   For example: `[{yymmdd}.{N}.yaml](database/skill-runs/clean-checkpoints/{yymmdd}.{N}.yaml)`.
-  Do this for each run, and also for a run of only one step, for example `run step 0`.
+  Do this for each run.
 
 # Prompt Examples
 
@@ -84,13 +82,6 @@ description: Finds the old items of checkpoints\ when checkpoints\ is larger tha
 ```
 
 ## Prompt 2
-
-```
-/clean-checkpoints
-run step 1
-```
-
-## Prompt 3
 
 ```
 checkpoints\ is too large. Find the old items and clean them.
@@ -124,7 +115,7 @@ checkpoints\ is too large. Find the old items and clean them.
   - `{skillGroups.common}\skills\clean-checkpoints\scripts\clean_checkpoints.py`
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
-  It has no input, other than a `run step N` selector.
+  It has no input.
 
 - Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill clean-checkpoints --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 

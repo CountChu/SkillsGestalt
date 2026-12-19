@@ -4,7 +4,7 @@
 > [[data-types]]  `2026-11-26`  `8517344bb56a`
 > [[RSDC-App-tmp]]  `2026-12-03`  `3f7421ea03c7`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-12-03`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-12-03`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > 技術用字：browser、filter、history、icon、child process、header note、hub、JSON、kernel、Markdown、mermaid、model、port、row、stdin、stdout、subsection、task、task summary、technical word、timeout、workspace。

@@ -55,7 +55,7 @@
 - **`skill-groups/archived/README.md`**：說明這裡的 skill 不在 `skillGroups` 裡，不能執行；要再用時搬回 skill group，再跑 check-skill。
 - **`skill-groups/external/README.md`**：eli5 搬走之後 `external` 沒有 skill，`skillGroups.external` 照舊保留；這個檔說明它的用途，也讓 git 留著這個目錄。
 - **發佈**：[publish_snapshot.py](../skill-groups/common/scripts/publish_snapshot.py) 的 `EXCLUDED` 與 `PRIVATE_PATH` 加上 `skill-groups/archived`；[publish-gestalt](../chores/publish-gestalt.md) 的三處跟著改。
-- **compile-skill 的例子**：[SKILL.md](../skill-groups/common/skills/compile-skill/SKILL.md) 與中文版的 report-skills 換成 chinese，report-logs 換成 reformat-md。
+- **compile-skill 的例子**：[SKILL.md](../skill-groups/archived/skills/compile-skill/SKILL.md) 與中文版的 report-skills 換成 chinese，report-logs 換成 reformat-md。
 - **eli5 的例子**：[glossary.md](../skill-groups/common/references/glossary.md) 與中文版、[config.example.yaml](../config.shared.yaml) 拿掉「例如 eli5」。
 - **CHANGES.md** 加一筆，讓 Forge 跟上。
 
@@ -104,6 +104,17 @@
   - 提出並完成：6 個 skill 搬到 `skill-groups/archived/skills/`，report-my-chats 移到垃圾桶。
 - 改表格的引用
   - [[Task 100]] 的表格重新編號，封存的決定從表 5 改為表 3，本檔的兩處引用跟著改。
+
+#### 當天成果
+
+- 狀態：完成——6 個 skill 搬到 `skill-groups/archived/skills/`，report-my-chats 的空殼移到垃圾桶，發佈時排除 `skill-groups/archived/`。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

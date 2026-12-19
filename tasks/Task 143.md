@@ -95,7 +95,7 @@
   - 手改英文，`check_ste.py` 比對 HEAD；DFD-tw.md 照 chinese skill 改，寫 chinese run 的紀錄。
 - ✅ Step 2 - 跟著 DFD.md 改其他檔：
   - [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 判準 6.2 拿掉「DFD.md 沒有」的說法，改成照 DFD.md；twin 跟著改。
-  - [gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 說明雙邊框的地方改成引用 DFD.md；twin 跟著改。
+  - [gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 說明雙邊框的地方改成引用 DFD.md；twin 跟著改。
   - compile-skill 的 README 圖例不改。
 - ✅ Step 3 - README-tmp 的圖例加一句雙邊框：[README-tmp.md](../skill-groups/common/templates/README-tmp.md) 的「How to read the diagram」加一句，範例圖不改；README-tmp-tw.md 照 chinese skill 改。
 - ✅ Step 4 - 檢查 README-tmp 的 Dataflow 一節，照日誌第一天的「當天成果」所記的範圍：
@@ -154,7 +154,7 @@
   - 時機：等 [[Task 32.10]] 取代原檔之後，對 STE 版查；32.10 已完成。
   - 產出：列出每個發現，寫明行號、依據與建議，由使用者逐項決定；決定要改的，在本 task 改原文、中文版與受影響的檔。
 - 雙邊框納入範圍：
-  - Task 65 建立時順帶發現：check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 判準 6.2 說每個節點的形狀照 DFD.md，卻列了 DFD.md 沒有的雙邊框，也就是跑 RSDC 系統程式的 step（`[["…"]]`）；這個畫法出自 [gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md)。
+  - Task 65 建立時順帶發現：check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 判準 6.2 說每個節點的形狀照 DFD.md，卻列了 DFD.md 沒有的雙邊框，也就是跑 RSDC 系統程式的 step（`[["…"]]`）；這個畫法出自 [gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md)。
   - 現況：判準 6.2 已明寫雙邊框是 DFD.md 沒有、由 gen-rsdc-skill 畫的形狀，所以 check-skill 接受它；但 DFD.md 與 README-tmp 的圖例仍沒有它。
   - 使用者決定納入範圍：檢查時判斷 DFD.md 或 README-tmp 的圖例要不要加上雙邊框。
 - commit `38f55d5`，只在本地。
@@ -208,3 +208,14 @@
 | 1 | 93、59、74 | 圖例把「Step 0 解析 prompt 時取得的輸入」舉為黑色箭頭的例子，但圖裡 Prompt 到 Step 0 的箭頭（`linkStyle` 的 1）是藍色 | DFD.md 的 Lines：寫進 record、或做成 record 一部分的資料是藍色 | 第 93 行改成：黑色的是 Step 0 的 step 檔交給只用這些輸入決定怎麼運作的 step 的箭頭，例如進到 Step 2 的那一條；Prompt 到 Step 0 是藍色，因為 Step 0 把它寫進 step 檔 | 使用者問了藍色與黑色的意義，聽過說明後決定：這些輸入應是藍色；第 93 行只留 config.yaml 當黑色的例子，並加一句：這些輸入的箭頭是藍色，因為 Step 0 把它們寫進 step 檔 |
 | 2 | 63、67、74 | 輸入到 Step 1、Step 1 的輸出到 Step 2 的箭頭（`linkStyle` 的 5 與 9）是藍色，圖例沒說為什麼 | DFD.md 的 Lines：只停在讀它的 step 的資料是黑色 | 圖例加一句：這兩條是藍色，因為 step 用它們做出自己的 record；只讀來檢查、不做成 record 的輸入是黑色 | 照建議，圖例加一項三句 |
 | 3 | 37 | 「被後續 step 再次寫入的 record」和 data-types.md 的缺陷名稱不同，也沒有排除輪流修改的 record | data-types.md 的 What Counts as a Defect：a record with more than one writer，例外是輪流修改、以雙頭箭頭畫出的 record | 改成「有不只一個 writer 的 record」 | 照建議 |
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；2 個連結的目標路徑改成那裡，字句沒有改。
+
+#### 當天成果
+
+- 狀態：完成——README 的 Dataflow 繼續用 DFD；DFD.md 加上雙邊框，README-tmp 的 Dataflow 照 DFD.md 與 data-types.md 修正

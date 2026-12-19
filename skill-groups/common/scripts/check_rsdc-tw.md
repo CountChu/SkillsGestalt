@@ -1,7 +1,7 @@
 # RSDC Check Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：bullet、byte-order mark、design pair、fence、flag、frontmatter、hash、index、mermaid、rule doc、rule script、suffix、twin。
@@ -56,7 +56,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 
 - **規則**：有 `--skill SKILL.md` 時，`SKILL.md` 的 inline code 裡每個程式檔名與每個 flag，都在 RSDC 的第 2 章。
   程式檔名以 `.py`、`.js` 或 `.mjs` 結尾，flag 以 `--` 開頭。
-- **原因**：gen-rsdc-skill skill 說第 2 章定義 skill 用到的每個名稱。
+- **原因**：引用 RSDC 的 skill 在第 2 章找到它用到的每個名稱。
   這樣讀 skill 的人在 RSDC 找得到每個名稱。
   RSDC 沒有給出某個名稱時，skill 可能用不同的字給它，而沒有文件讓兩邊一致。
 - **例外**：script 不檢查 `SKILL.md` 的 fence 裡的行。

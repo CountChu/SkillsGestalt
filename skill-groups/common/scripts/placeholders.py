@@ -3,8 +3,8 @@
 
 The repo writes a placeholder a template leaves to be filled as {UPPER_SNAKE}. The form before it,
 the name between three underscores on each side - ___UPPER_SNAKE___ - is retired: Markdown shows it
-in bold italics instead of as written. The skills that read placeholders - check-skill, chinese,
-asd-ste and gen-rsdc-skill - report it as an error and name this script.
+in bold italics instead of as written. The skills that read placeholders - check-skill, chinese
+and asd-ste - report it as an error and name this script.
 
   scan PATH...     list each ___X___ with its file and line; exit 1 when there is one, 0 when none
   convert PATH...  write each ___X___ as {X}; a file with a 繁體中文 twin beside it, X.md and

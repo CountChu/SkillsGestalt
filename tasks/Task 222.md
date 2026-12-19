@@ -1,7 +1,7 @@
 # Task 222 - 修正 imp-dodo-ctl 在 check-skill run 261205.1 與 261205.2 的 RSDC finding
 
 **Status**：
-- 尚未開始——兩次試跑的 finding 記在「1. 背景」，還沒有收集資料。
+- 取消——使用者決定用 imp-app 取代 imp-dodo-ctl，改由 [[Task 252]] 處理；imp-dodo-ctl 封存後，這些 finding 不必再修。
 
 **Goal**：
 - imp-dodo-ctl 的 **RSDC** 不再與其他 skill 的定義種類不同。
@@ -46,15 +46,16 @@ imp-dodo-ctl 把 RSDC 說成「設計文件的四個部分」，別的 skill 都
 
 ### 要收集的資料
 
-- ⬜ imp-dodo-ctl 的 **RSDC** 與 **skill config** 在 `SKILL.md`、README 與 twin 的每一處用法，以及刪掉或改寫會影響哪些行。
+- ⊘ imp-dodo-ctl 的 **RSDC** 與 **skill config** 在 `SKILL.md`、README 與 twin 的每一處用法，以及刪掉或改寫會影響哪些行：task 取消時只收集了一部分，見「收集的資料」。
 
 ### 收集的資料
 
-—
+- **RSDC** 只在 `SKILL.md` L41 的「Written to the **RSDC** standard」用到，指一份標準；其他 skill 以 **RSDC-Standard.md** 稱這份標準。
+- **skill config** 在 `SKILL.md` 定義了兩次：DEDICATED TERMINOLOGY L63 與 CONFIGURATION L82；imp-app 的 **skill config** 是一個檔。
 
 ### 要問使用者的問題
 
-- ⬜ **RSDC** 刪掉還是改寫；**skill config** 要不要一起處理；要不要再跑 check-skill。
+- ⊘ **RSDC** 刪掉還是改寫；**skill config** 要不要一起處理；要不要再跑 check-skill：使用者沒有回答，改說用 imp-app 取代 imp-dodo-ctl。
 
 ### 使用者的回答
 
@@ -62,7 +63,7 @@ imp-dodo-ctl 把 RSDC 說成「設計文件的四個部分」，別的 skill 都
 
 ## 4. 要做的
 
-- ⬜ Step 1 - 收集資料、問完問題之後再寫清楚。
+- ⊘ Step 1 - 收集資料、問完問題之後再寫清楚：task 取消。
 
 ## 5. 驗證
 
@@ -86,8 +87,23 @@ imp-dodo-ctl 把 RSDC 說成「設計文件的四個部分」，別的 skill 都
 
 ### 2026-12-05
 
-<!-- 這一天結束之後，把下面的 topic 整理成「#### 當天摘要」（每個 topic 一項，各一到五個子項）與「#### 當天成果」（先寫「- 狀態：<那一天結束時的 Status 項>」，再寫成果與表格），再拿掉這些 topic。 -->
+#### 當天摘要
 
-#### 開 task
+- 開 task
+  - [[Task 207]] 第 6 項的兩次試跑找到本 task 的 finding，使用者決定另開本 task。
 
-- [[Task 207]] 第 6 項的兩次試跑找到本 task 的 finding，使用者決定另開本 task。
+#### 當天成果
+
+- 狀態：尚未開始——兩次試跑的 finding 記在「1. 背景」，還沒有收集資料。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 開始做，然後取消
+  - 收集 **RSDC** 與 **skill config** 的用法，問了 4 題；使用者沒回答，改說應該用 imp-app 取代 imp-dodo-ctl。
+  - 再問兩輪 6 題，都選建議：開 [[Task 252]]，本 task 取消。
+
+#### 當天成果
+
+- 狀態：取消——使用者決定用 imp-app 取代 imp-dodo-ctl，改由 [[Task 252]] 處理；imp-dodo-ctl 封存後，這些 finding 不必再修。

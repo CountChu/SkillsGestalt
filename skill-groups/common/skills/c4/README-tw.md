@@ -1,12 +1,12 @@
 # c4
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -152,11 +152,11 @@ flowchart TB
 
 - Step 0 - Warmup
   沒有 structurizr 指令或沒有 app 時，在讀任何東西之前就停下執行；而且在任何 step 寫進 Working Dir 之前，Run Number 就先確定。
-  previous.dsl 在這裡保存，在 Step 2 重寫 workspace.dsl 之前，所以 `run step 4` 仍然拿執行開始時的版本來比對。
+  previous.dsl 在這裡保存，在 Step 2 重寫 workspace.dsl 之前，所以 Step 4 仍然拿執行開始時的版本來比對。
 - Step 1 - Read the source into a model
   每一項都附檔案的 model，讓使用者在任何 DSL 存在之前就看到原始碼給了什麼；併進 Step 2 的話，猜測與事實在 DSL 中會看起來一樣。
 - Step 2 - Write workspace.dsl
-  寫 DSL 是依 c4-modeling-rules.md 做的翻譯，與讀原始碼分開，所以 `run step 2` 能從同一個 model 再寫一次 DSL。
+  寫 DSL 是依 c4-modeling-rules.md 做的翻譯，與讀原始碼分開，所以 Step 2 能從同一個 model 再寫一次 DSL。
   它保留使用者在已有的 workspace.dsl 中定下的東西：名稱，使用者可能已經把它們改成 RSDC 的名稱，以及先前執行的部署。
 - Step 3 - Get the deployment
   部署是原始碼常常不給的那一部分；在 workspace.dsl 寫好之後才問，先前的執行保留了部署時，這個 step 就在那裡找到它，只有缺少時才問使用者。
@@ -166,7 +166,7 @@ flowchart TB
 - Step 5 - Export the views
   另一個 skill 把各個 view 原封不動地嵌進 RSDC，所以只在 DSL 有效、而且每個 element 都有它的 source 之後，才從 DSL 寫出它們。
 - Step 6 - Open the diagrams
-  啟動伺服器是會在執行結束後仍留著的副作用，所以它只在 DSL 有效之後才做，而 `run step 6` 能再開一次圖，不必再檢查一次。
+  啟動伺服器是會在執行結束後仍留著的副作用，所以它只在 DSL 有效之後才做。
 
 ## Files Each Step Uses
 

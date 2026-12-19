@@ -1,9 +1,11 @@
-"""Step 2 of explain-findings runs this script, and Step 4 runs it with --answers, as render_findings.md tells.
+"""Step 2 of explain-findings runs this script, Step 4 runs it with --answers, and Step 0 of the answers command
+runs it with --runs, as render_findings.md tells.
 
 It reads findings.yaml, reads each excerpt from its file as it is now or from its file at a git revision,
 and writes findings.html and highlights.yaml in the output directory.
 A finding with options is a question: the page shows its options, and review_server.js keeps the answers that the
 user picks in answers.json. With --answers, the script writes nothing: it prints the answer of each question.
+With --runs, it writes nothing: it prints the runs of explain-findings, newest first, as JSON.
 It exits 2, and writes nothing, when findings.yaml has a wrong shape, or when an excerpt names a file, a revision,
 a line range or a highlighted line that is not there.
 """
@@ -466,21 +468,59 @@ def print_answers(data: dict, out: Path) -> int:
     return 1 if missing else 0
 
 
+RUN_DIR = re.compile(r"^(\d{6})\.(\d+)$")
+
+
+def list_runs(root: Path) -> list:
+    """The runs of explain-findings in checkpoints/explain-findings, newest first, each with its questions."""
+    base = root / "checkpoints" / "explain-findings"
+    found = []
+    for d in base.iterdir() if base.is_dir() else []:
+        m = RUN_DIR.match(d.name)
+        if not d.is_dir() or not m:
+            continue
+        fy = d / "findings.yaml"
+        questions = None
+        if fy.is_file():
+            try:
+                data = yaml.safe_load(fy.read_text(encoding="utf-8"))
+                fs = data.get("findings") if isinstance(data, dict) else None
+                questions = sum(1 for f in fs if isinstance(f, dict) and f.get("options")) if isinstance(fs, list) else None
+            except yaml.YAMLError:
+                questions = None
+        found.append(((int(m.group(1)), int(m.group(2))), {
+            "run": d.name,
+            "checkpoint_dir": d.relative_to(root).as_posix(),
+            "findings": fy.is_file(),
+            "questions": questions,
+            "answers_json": (d / "answers.json").is_file(),
+            "step_4": (d / "step_4.yaml").is_file(),
+        }))
+    return [item for _, item in sorted(found, key=lambda x: x[0], reverse=True)]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Draw findings.yaml as findings.html (render_findings.md).")
-    ap.add_argument("--findings", required=True, help="the path of findings.yaml")
-    ap.add_argument("--out-dir", required=True, help="the directory of findings.html and highlights.yaml")
+    ap.add_argument("--findings", help="the path of findings.yaml; required without --runs")
+    ap.add_argument("--out-dir", help="the directory of findings.html and highlights.yaml; required without --runs")
     ap.add_argument("--root", help="the root of the workspace; the default is the nearest directory, from the current "
                                    "directory up, whose config.yaml has skillGroups")
     ap.add_argument("--answers", action="store_true",
                     help="write nothing, and print the answers of answers.json in --out-dir")
+    ap.add_argument("--runs", action="store_true",
+                    help="write nothing, and print the runs of explain-findings, newest first, as JSON")
     args = ap.parse_args(argv)
+    if not args.runs and not (args.findings and args.out_dir):
+        ap.error("--findings and --out-dir are required without --runs")
 
     root = workspace_root(args.root)
     if root is None:
         print("render_findings.py: no root of a workspace: " + (f"{args.root} holds no config.yaml with skillGroups"
               if args.root else "no config.yaml with skillGroups in the current directory or above it"))
         return 2
+    if args.runs:
+        print(json.dumps(list_runs(root), ensure_ascii=False, indent=1))
+        return 0
     fpath = Path(args.findings)
     fpath = fpath if fpath.is_absolute() else root / fpath
     if not fpath.is_file():

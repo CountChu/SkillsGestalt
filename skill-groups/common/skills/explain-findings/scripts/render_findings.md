@@ -1,20 +1,23 @@
 # render_findings.py
 
-Step 2 of explain-findings runs this script, Step 4 runs it with `--answers`, and Step 1 writes findings.yaml in the shape that this file gives.
+Step 2 of explain-findings runs this script, Step 4 runs it with `--answers`, Step 0 of the `answers` command runs it with `--runs`, and Step 1 writes findings.yaml in the shape that this file gives.
 The script reads findings.yaml, reads each excerpt from its file or from its git revision, and writes findings.html and highlights.yaml.
 A finding with `options` is a question: the page shows its options, and review_server.js writes the answers that the user picks into answers.json.
 With `--answers`, the script writes nothing, and prints the answer of each question from answers.json.
+With `--runs`, the script writes nothing, and prints the runs of explain-findings.
 
 ## Command
 
 ```
 {python} render_findings.py --findings <findings.yaml> --out-dir <Working Dir> [--root <workspace root>]
 {python} render_findings.py --findings <findings.yaml> --out-dir <Working Dir> [--root <workspace root>] --answers
+{python} render_findings.py --runs [--root <workspace root>]
 ```
 
 - `--findings`: the path of findings.yaml.
 - `--out-dir`: the directory where the script writes findings.html and highlights.yaml, and where review_server.js writes answers.json.
 - `--answers`: write nothing, and print the answers of answers.json in `--out-dir`.
+- `--runs`: write nothing, and print the runs of explain-findings; `--findings` and `--out-dir` are not used.
 - `--root`: the root of the workspace: a directory whose `config.yaml` has `skillGroups`.
   Without it, the script uses the nearest such directory, from the current directory up, as save_step.py does.
   A relative `--findings`, `--out-dir` and `file` of an excerpt are given from the root.
@@ -108,6 +111,8 @@ findings:
     Without them, a `lang` that starts with `zh` gives Chinese words, and each other `lang` English words.
 - **highlights.yaml**: a list with one item for each highlighted line: `finding`, `excerpt` (its number in the finding, from 1), `label`, `file`, `rev`, `line` and `text`.
 - The script prints the two paths, and each highlighted line with its place and its text.
+- With `--runs`, the script prints a JSON list, with one item for each directory `{yymmdd}.{N}` in `checkpoints/explain-findings` under the root, the newest first.
+  Each item has `run`, `checkpoint_dir` (from the root, with `/`), `findings` (findings.yaml is there), `questions` (the number of findings with options, or `null` when findings.yaml is not there or cannot be read), `answers_json` and `step_4` (the file is there).
 
 ## answers.json
 
@@ -120,7 +125,10 @@ findings:
 
 ## Exit Status
 
-- Without `--answers`:
+- With `--runs`:
+  - `0`: the script printed the list, which can be empty.
+  - `2`: no root of the workspace is found.
+- Without `--answers` and `--runs`:
   - `0`: the script wrote the two files.
   - `2`: no root of the workspace is found, findings.yaml is not there, is not YAML, or has a wrong shape, or an excerpt names a file, a revision, a range or a highlighted line that is not there.
     The script prints each error, and writes nothing.

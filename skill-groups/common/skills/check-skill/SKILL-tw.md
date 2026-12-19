@@ -4,7 +4,7 @@ description: >-
   檢查被指名之 skill 的 SKILL.md 與 README.md：比對 SKILL 與 README 兩份 template、在該 skill 目錄下的每一份文字檔上比對 workspace 的 `config.yaml` 慣例、檢查它的 description 是否與其 workflow 實際所做的相符、它的行文是否使用自己定義的 term、它的指令、script 與 step 能否在 Windows、macOS、Linux 與任何 agent 上執行，以及它的 README.md 中的 Dataflow 是否畫出各個 step 實際讀寫的東西。prompt 以編號選取這六項 check（`1` 指整項 check，`1.3` 指單一條判準），否則由 picker 詢問。它逐項 check 回報，每個問題編號為 `<check>.<n>`，附上修正或以字母標示的選項，同時呈現在對話中與一個由本機 review server 提供的 review page 上，使用者在頁面上挑選 entry。它把 facts file、報告資料與該頁保留在 Working Dir，另有 run record 與 Skills Dashboard。它只為使用者挑選的 entry 編輯 checked skill，並把每一處變更同步到該 skill 的繁體中文 twin，再把它標為需要重新檢查。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/check-skill/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 # TERMINOLOGY
@@ -28,7 +28,7 @@ description: >-
 - **facts.yaml** — 掃描寫在本次執行 **Working Dir** 中的 YAML：每個 checked skill 一份 YAML 文件，只記事實、絕不記 verdict。
   它是每一項 check 的輸入：Step 3 給每項 check 它所讀的 fact group 或 fact。
 - **lint.txt** — **lint_skill.py** 寫在本次執行 **Working Dir** 中的文字：每個 checked skill 的每條規則一行 `[PASS]`，或每個問題一行 `[FAIL]` 或 `[WARN]`，寫出檔案與行。
-  它是檢查 1、2 與 5 的輸入：**checking-criteria.md** 說哪些 criteria 從它取得 finding。
+  它是檢查 1、2、4 與 5 的輸入：**checking-criteria.md** 說哪些 criteria 從它取得 finding。
 - **fact group** — 某個 checked skill 之 facts-file 文件的一個頂層鍵：`template_shape`、`config_shape`、`dir_config_shape`、`leftovers`、`readme_shape`、`terminology`、`dataflow`。
 - **region** — 某項事實被找到的 `SKILL.md` 區域：`frontmatter`、`prompt_examples` 或 `body`。
   來自 **skill directory** 其他位置的事實沒有 region，而 `readme_shape` 與 `dataflow` 事實屬於該 skill 的 `README.md`。
@@ -52,7 +52,8 @@ description: >-
 - **review.html** — 以頁面呈現的報告，位於 **Working Dir**：每個 **checked skill** 一個分頁，每個 **entry** 一張卡片，下方是這些 entry 所引用的檔案，各自與它的繁體中文 twin 並排。
   點一下 **line reference**，就在那一行打開它的檔案。
 - **choice** — 使用者在一個 entry 的卡片上設定的值：**direct fix** 是 `apply`，**decision entry** 是某個 **option** 的字母，或 `skip`，或 `?`——使用者對這個 entry 的疑問。
-  沒有 choice 的 entry 是待定的。
+  沒有 choice 的 **direct fix** 預設為套用，它的卡片把 `apply` 標為預設。
+  沒有 choice 的 **decision entry** 是待定的。
 - **comment** — 使用者可以寫在一個 entry 的卡片上的文字，Step 6 套用那個 entry 之前會先讀它。
 - **review-status.json** — 每個有 **choice** 或 **comment** 的 entry 的 choice 與 **comment**，位於 **Working Dir**。
 - **make_review.py** — 檢查 **entries.json** 的 script：`build` 由它產生 **review.html**，`selections` 印出 **review-status.json** 的 choice。
@@ -89,10 +90,6 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **本 skill 沒有 `run step N` 選擇子——每一次執行都是完整的一趟。**
-  它所做的事沒有任何昂貴或不可逆到值得續跑，而選擇子本來要縮小的工作，已經由 prompt 上的 check 編號縮小了。
-  絕不替它發明一個 step 選擇子。
-  Step 6 也不是選擇子：只有當使用者以指名 entry 來回覆報告時，它才會執行。
 - **在使用者指名 entry 之前只做檢查。**
   Step 0-5 絕不修改 checked skill——不編輯、不改名、不重新排版、不自動修正，連空白字元的更動都不行。
   Step 6 只為使用者選定的那些 **entries**——在 **review.html** 上或以編號——修改它，其餘一概不動，而且只在他們選定之後才動手。
@@ -107,6 +104,8 @@ description: >-
   縮小到某些 criterion 的 check 絕不取代完整 check 的結果：那一格保留該結果，並把縮小的結果當成它的附註。
   絕不手動編輯 dashboard——不是由 script 寫出的列，就是下一次執行讀不懂的列。
 - **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **在 skill 結束前，顯示 skills.md 與 run record 的路徑**——只顯示路徑，絕不顯示其內容，並呈現為可點擊的 Markdown 連結，絕不用 inline code 或純文字。
   - 用 `{python} {skillGroups.common}/scripts/obsidian_link.py dashboard/skills.md --md` 印出的 Markdown 連結連到 dashboard，因為 workspace 的根目錄是一個 Obsidian vault，這個連結會在 Obsidian 中開啟它，並顯示 script 寫出的任何警告；如果 script 以 1 結束，停下來，告訴使用者照 `common` skill group 的 forge-setup.md 的 step 8，把 workspace 的根目錄做成 Obsidian vault。
@@ -252,8 +251,8 @@ report-pipeline
 
 - 該 script **只蒐集事實、絕不下判定**——它記錄每個檔案含有什麼，把每一項判斷留給各項 check：
   1. 在 `skillGroups` 根目錄下解析每個 skill 並讀取其 `SKILL.md`。
-  2. 記錄 **template-shape** 事實：YAML frontmatter 是否可解析且帶有 `name` / `description`、`name` 是否等於目錄名稱、`name` 與 `description` 的字元數（`name_chars`、`description_chars`）以及 `name` 是否只含小寫字母、數字與連字號（`name_charset_ok`）、SKILL-tmp.md 自身所定義的頂層標題（`required_headings`，從 `--template` 檔案讀取，因此 template 一改參考基準就跟著改）、該 skill 具備其中哪些、缺少哪些（`missing_headings`）、既有的那些是否維持 template 的相對順序、找到的 `## Step N` 標題、是否從 0 開始連續、Step 0 是否命名為 `Warmup`、每一處指向後方的 step 參照——緊接在粗體名稱或 code span 之後的 `Step N`，例如 `**compile SOP** Step 2`，是那份文件的 step，另列一份清單（`other_document_steps`）——以及 **Working Dir** 事實（`working_dir`）：`# CONFIGURATION` 中每一行 Working Dir、Temp Dir 或 Checkpoint Dir，連同其路徑所示的種類與縮排在它底下的行（`configuration_lines`、`kinds`、`continuation`），以及 body 在它之後的每一處 `Temp Dir` 或 `Checkpoint Dir` 名稱與每一個 `temp\` 或 `checkpoints\` 路徑（`names_after_configuration`、`paths_after_configuration`）、`# MUST FOLLOW` 或 `# CONFIGURATION` 在反引號裡給出的每個檔名，連同段落中寫出它的 step（`named_data_files`）、每個 step 寫出 save_step.py 的每一行，連同它是否給了 `--last` 或 `--stopped`（`step_saves`），以及文字中寫出 `Step N` 的每一支 skill 的 script，連同每一行這樣的文字與在段落中寫出這支 script、或寫出代表它的 glossary 粗體 term 的 step（`script_step_references`）。
-  3. 記錄該 `SKILL.md` 的 **config-shape** 事實：每一個字面上的 `wiki\` / `wiki/` 與 `report\` / `report/` 路徑、每一個 `{reportDir}` / `{llmWikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder 及 Step 0 是否解析它、每一個機器專屬的絕對路徑——磁碟代號、home 或 volume 目錄，例如 `/Users/<name>` 或 `/home/<name>`，或是爬進這種目錄的 `../` 路徑——、每一個 UNC 分享路徑、每一個直接寫死而非透過 `skillGroups` 的 `skill-groups\...` 路徑，以及另列一份清單（`literal_group_links`）的、每一個把 skill group 根目錄寫死的 Markdown 連結。
+  2. 記錄 **template-shape** 事實：YAML frontmatter 是否可解析且帶有 `name` / `description`、`name` 是否等於目錄名稱、`name` 與 `description` 的字元數（`name_chars`、`description_chars`）以及 `name` 是否只含小寫字母、數字與連字號（`name_charset_ok`）、SKILL-tmp.md 自身所定義的頂層標題（`required_headings`，從 `--template` 檔案讀取，因此 template 一改參考基準就跟著改）、該 skill 具備其中哪些、缺少哪些（`missing_headings`）、既有的那些是否維持 template 的相對順序、找到的 `## Step N` 標題、是否從 0 開始連續、Step 0 是否命名為 `Warmup`、每一處指向後方的 step 參照——緊接在粗體名稱或 code span 之後的 `Step N`，若檔案也在別處把該名稱寫在一個 `Step N` 與斜體標題之前，例如 `**compile SOP** Step 2 *Draft*`，就是那份文件的 step，另列一份清單（`other_document_steps`）——以及 **Working Dir** 事實（`working_dir`）：`# CONFIGURATION` 中每一行 Working Dir、Temp Dir 或 Checkpoint Dir，連同其路徑所示的種類與縮排在它底下的行（`configuration_lines`、`kinds`、`continuation`），以及 body 在它之後的每一處 `Temp Dir` 或 `Checkpoint Dir` 名稱與每一個 `temp\` 或 `checkpoints\` 路徑（`names_after_configuration`、`paths_after_configuration`）、`# MUST FOLLOW` 或 `# CONFIGURATION` 在反引號裡給出的每個檔名，連同段落中寫出它的 step（`named_data_files`）、每個 step 寫出 save_step.py 的每一行，連同它是否給了 `--last` 或 `--stopped`（`step_saves`），以及文字中寫出 `Step N` 的每一支 skill 的 script，連同每一行這樣的文字與在段落中寫出這支 script、或寫出代表它的 glossary 粗體 term 的 step（`script_step_references`）。
+  3. 記錄該 `SKILL.md` 的 **config-shape** 事實：每一個字面上的 `wiki\` / `wiki/` 與 `report\` / `report/` 路徑、每一個 `{reportDir}` / `{llmWikiDir}` / `{vaultName}` / `{skillGroups...}` placeholder 及 Step 0 是否解析它、每一個機器專屬的絕對路徑——磁碟代號、home 或 volume 目錄，例如 `/Users/<name>` 或 `/home/<name>`、以 `~/` 開頭的路徑，或是爬進這種目錄的 `../` 路徑——、每一個 UNC 分享路徑、每一個直接寫死而非透過 `skillGroups` 的 `skill-groups\...` 路徑，以及另列一份清單（`literal_group_links`）的、每一個把 skill group 根目錄寫死的 Markdown 連結，以及再另列一份清單（`twin_literal_group_links`）的、skill directory 下每個 `-tw.md` twin 的這種連結，附它所在的檔與它是不是 pairing line。
   4. 記錄 **dir-config-shape** 事實：對 **skill directory 下的每一份其他文字檔**——各個 script、各份 reference、繁體中文 twin、它自己的 `config.yaml`——蒐集同樣那組寫死路徑的事實，每一筆帶有所在檔案、該檔案的 `kind`（`script`、`reference`、`template`、`twin`、`skill config`、`doc`、`other`）、行號、該行是否為註解或 Python docstring（`commented`），以及該 skill 是否有自己的 `config.yaml`，在它的根目錄或它的 `assets\` 裡（`has_own_config`）。
      它也會列出被略過的檔案與原因——二進位檔、超過掃描大小上限者，或它不進入的目錄（`__pycache__`、`.git`、`.venv`、`node_modules`、`temp`）——讓沒人檢查過的檔案永遠不會被誤認為乾淨的檔案。
   5. 記錄 **leftovers**：任何 `{PLACEHOLDER}` token、任何已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）、任何在磁碟上解析不到的 `skill-groups` 或 `{skillGroups.…}` 連結（後者先以 workspace 的 `config.yaml` 給的值取代名稱）、SKILL.md 指名、卻既不是該 skill 的 script（在它的 `scripts\` 底下，或直接在它的 **skill directory** 裡）也不在 skill group 或另一個 skill 的 `scripts\` 裡、名稱也不以 `__` 開頭（例如 `__init__.py`）的任何 `*.py`、SKILL.md 從未指名、又不是 test script（`test_*.py`）的任何該 skill 的 script，以及該 skill 仍是 stub、內容說它還沒寫的任何 script。
@@ -270,10 +269,10 @@ report-pipeline
                             quotes this whole line from line_text.
      ```
   7. 記錄 **terminology** 事實：該 skill 是否有 glossary 區段（任何名稱含 `TERMINOLOGY` 的 `#` 標題）、它定義的每個 term、glossary 之外每一行使用該 term 之處（照原樣、用複數形、字首換成另一種大小寫，或在標題中寫成每個字大寫開頭都算）、每一行改以其大小寫或形態變體出現之處、每一行直接使用其定義開頭那個檔名之處、每一個定義在 `CONFIGURATION` 標題下而非 glossary 中的 term，連同 glossary、`CONFIGURATION` 與 frontmatter 之外每一行直接使用其定義開頭那個路徑或檔名之處（`terms_defined_in_configuration`）、`# TERMINOLOGY` 的每個 term 連同 SKILL-tmp.md 給它的定義，如果 template 有給（`shared_terms`），以及檔案用了、卻沒有任何一行 `- **Name** —` 定義它的每一個名稱——兩個以上大寫開頭的字組成的名稱，或 SKILL-tmp.md 給每個 skill 定義的 term——連同用到它的每一行（`undefined_names`）。
-     每一處使用都帶有第 6 項的 `backticked`、`fenced` 與 `line_text`；標籤加了反引號的 term，例如 `run step N`，只在 inline code 或 fenced 區塊中比對；其他 term 的字以另一種大小寫出現在 code 裡時，是 code identifier，絕不算變體；引號裡每個字大寫開頭的 term 也不算，那是另一份文件的標題。
+     每一處使用都帶有第 6 項的 `backticked`、`fenced` 與 `line_text`；標籤加了反引號的 term 只在 inline code 或 fenced 區塊中比對；其他 term 的字以另一種大小寫出現在 code 裡時，是 code identifier，絕不算變體；引號裡每個字大寫開頭的 term 也不算，那是另一份文件的標題。
      沒有 glossary 的 skill 會得到 `has_glossary: false`，而其 `CONFIGURATION` 中的定義仍會被記錄。
      它也記錄 glossary 或 `CONFIGURATION` 裡、`skillGroups` 根目錄下另一個 skill 也定義的每一個名稱（不分大小寫），連同那個 skill、它的行號、它的定義，以及兩者的字是否相同（`cross_skill_terms`）；SKILL-tmp.md 定義的名稱、`CONFIGURATION` 裡只給路徑或連結的行，以及是檔名的名稱都不收。
-  8. 記錄該 skill 之 `README.md` 的 **readme-shape** 事實：它是否有 `README.md`（`has_readme`），以及它與 `SKILL.md` 是否有繁體中文 twin；它的標題，以及 README-tmp.md 定義的 `#` 與 `##` 標題（`required_headings`，從 `--readme-template` 檔案讀出）中缺少哪些（`missing_headings`）、現有的是否保持 template 的順序；它的 header quote 宣告的每一項依賴，以及 `depends_on.py check` 給它的狀態——`UNCHANGED`、`CHANGED`、`NO_RECORD`、`NOTHING_CITED` 或 `MISSING`——以及 skill 其他每個 Markdown 檔的 header quote 的同樣資訊（`other_header_quotes`）；對照 Workflow，它的 `# Overview` 之表漏掉或名稱不符的每一個 step，以及表是否保持 step 的順序，連同 Overview 的清單指名而不在磁碟上的每個檔，以及清單漏掉的 `scripts/`、`references/` 與 `assets/` 的每個檔（`overview`）；它的 Step Purposes 漏掉、名稱不符或沒給 Purpose 的每一個 step，它的 Files Each Step Uses 之樹漏掉或名稱不符的每一個 step，連同樹上每個 step 自己執行的程式（`runs`），以及那一節回答「哪些 step 執行 script」那條規則的粗體句（`scripted_rule`）；其中的每一個 `{PLACEHOLDER}` token 與每一個已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）；以及 `SKILL.md` 中放著應屬於 `README.md` 之內容——`# Dataflow` 或 `# Steps at a Glance` 標題、`- **Purpose**:` 行、介紹 Purpose 的那一段、回答「哪些 step 執行 script」那條規則的粗體句——或連到它的每一行。
+  8. 記錄該 skill 之 `README.md` 的 **readme-shape** 事實：它是否有 `README.md`（`has_readme`），以及它與 `SKILL.md` 是否有繁體中文 twin；它的標題，以及 README-tmp.md 定義的 `#` 與 `##` 標題（`required_headings`，從 `--readme-template` 檔案讀出）中缺少哪些（`missing_headings`）、現有的是否保持 template 的順序；它的 header quote 宣告的每一項依賴，以及 `depends_on.py check` 給它的狀態——`UNCHANGED`、`CHANGED`、`NO_RECORD`、`NOTHING_CITED` 或 `MISSING`——以及 skill 其他每個 Markdown 檔的 header quote 的同樣資訊（`other_header_quotes`）；`SKILL.md` 連到、header quote 卻沒宣告的每一個 skill 外的檔，若有已宣告的檔提到它，附上那個檔（`unlisted_links`）；對照 Workflow，它的 `# Overview` 之表漏掉或名稱不符的每一個 step，以及表是否保持 step 的順序，連同 Overview 的清單指名而不在磁碟上的每個檔，以及清單漏掉的 `scripts/`、`references/` 與 `assets/` 的每個檔（`overview`）；它的 Step Purposes 漏掉、名稱不符或沒給 Purpose 的每一個 step，它的 Files Each Step Uses 之樹漏掉或名稱不符的每一個 step，連同樹上每個 step 自己執行的程式（`runs`），以及那一節回答「哪些 step 執行 script」那條規則的粗體句（`scripted_rule`）；其中的每一個 `{PLACEHOLDER}` token 與每一個已停用寫法的 placeholder（另列於 `old_placeholder_tokens`）；以及 `SKILL.md` 中放著應屬於 `README.md` 之內容——`# Dataflow` 或 `# Steps at a Glance` 標題、`- **Purpose**:` 行、介紹 Purpose 的那一段、回答「哪些 step 執行 script」那條規則的粗體句——或連到它的每一行。
   9. 記錄該 skill 之 `README.md` 中 `## Dataflow` 的 **dataflow** 事實，每一個行號都是那份檔案的行：它是否有 Dataflow（`has_dataflow`），以及其中有幾張 mermaid 圖；第一張圖中的每個節點及其所用的形狀、每一支箭頭及其是否為虛線、雙頭或藍色，以及圖後跟著幾行圖例；對照 Workflow，圖上漏掉或名稱不符的每一個 step；還有每一個被較後 step 覆寫的 record、每一個由好幾個 step 依序編輯的 record、每一份沒有任何東西提供的資料、每一支連接兩份資料的實線箭頭、每一次對較後 step 所寫之物的讀取，每一個在第一個寫入者之前的 step 讀到它原本樣子的 record，以及 Step 0 之後每一個在自己那一節用到本次執行的 Run Number（在 save_step.py 的存檔之外寫成 `{yymmdd}.{N}` 或 `--run`）、卻沒有任何實線箭頭從 Step 0 所寫的資料連到它的 step，連同 `SKILL.md` 中的那幾行（`run_number_reads_not_drawn`）。
   10. 記錄 **command** 的 fact：`SKILL.md` 或該 skill 的 Markdown reference 裡，每一個指令參數用單引號包住、裡面又有雙引號的地方，例如 `--json confirmed='["a", "b"]'`，附上它的檔案、行號，以及是否在 fence 內（`commands.quoted_arguments`）。
   11. 把 facts.yaml 寫在 `--run-number` 那次執行的 **Working Dir**——每個 skill 一份 YAML 文件——並將其絕對路徑與每個 skill 一列摘要印到 **stdout**。
@@ -302,14 +301,14 @@ report-pipeline
 
   | # | Check | Input |
   |---|-------|-------|
-  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15、1.18、1.20、1.21 與 1.24 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15、1.18、1.20 與 1.21 使用的、每個 step 執行的每一支 script，以及供準則 1.4 與 1.21 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
+  | 1 | Template alignment | 位於 `{skillGroups.common}\templates\SKILL-tmp.md` 與 `{skillGroups.common}\templates\README-tmp.md` 的兩份 template，外加 `template_shape`、`readme_shape`、`terminology` 與 `leftovers` fact group，以及供準則 1.8 使用的、照 template 寫檔的 skill 在 step 裡給的殘留 placeholder 規則，以及供準則 1.4、1.15、1.18、1.20、1.21、1.24 與 1.25 使用的、每個 **checked skill** 的**整份** `SKILL.md`，與供準則 1.15、1.18、1.20 與 1.21 使用的、每個 step 執行的每一支 script，以及供準則 1.4 與 1.21 使用的、step 或 `# MUST FOLLOW` 要 agent 遵循的每一份 reference |
   | 2 | Config conformance | workspace 的 [config.yaml](config.yaml)，外加 `config_shape` 與 `dir_config_shape` fact group、checked skill 自己的 `config.yaml`（如果有），以及判準 2.9 要讀的每個 **checked skill** 的**整份** `SKILL.md`，與它的 **skill directory** 裡 step 要 agent 遵循的每一份 reference |
   | 3 | Description accuracy | 每個 **checked skill** 的**整份** `SKILL.md`——它的 `description` 欄位、它的 `# MUST FOLLOW` 契約，以及每一個 step 區段——step 把 description 的某項主張交給它去做的每一個 reference 或 script，以及 `template_shape.frontmatter.description_chars` |
   | 4 | Terminology usage | `terminology` fact group、每個 **checked skill** 的**整份** `SKILL.md`——供準則 4.4、4.6 與 4.7 使用，因為重述的定義、glossary 重述的規則、同一個東西的另一個名稱、不含這個 term 的表格標頭或章節名稱，以及含小寫字的粗體名稱，都不在任何 fact 裡——以及 step 要 agent 遵循的每一份 reference，不論在它的 **skill directory** 裡或外、`# MUST FOLLOW` 的 Obey 行寫出名稱的每一個檔，與 step 交出工作的每個 skill 的 `SKILL.md`，供準則 4.4 使用。facts 顯示 `has_glossary: false` 的 skill 不在範圍內——它的 verdict 是 ➖ `no glossary — not applicable`，且不產生任何 finding，而不是替它捏造它從未主張過的 term；它缺少 glossary 是否為 issue，由準則 1.2 判斷 |
   | 5 | Cross-platform compatibility | 每個 **checked skill** 的**整份** `SKILL.md`、它的 **skill directory** 裡給 agent 一個指令去執行的每一份 reference，以及某個 step 執行的每一支 script：它 `scripts\` 底下的每一支、直接放在它的 **skill directory** 裡的每一支，以及 skill group 的 `scripts\` 裡、可由幾個 skill 共用的每一支——某個 step 要 agent 執行的指令、step 寫到的每個工具、每支 script 的子行程與平台專屬呼叫，以及它讀寫的路徑——還有供準則 5.6 與 5.7 使用的 workspace [AGENTS.md](AGENTS.md)，供準則 5.7 使用的 `template_shape.working_dir` 與每個 **checked skill** 的 `README.md` 的「When the Skill Is Changed」一節，以及供準則 5.9 使用的 `commands.quoted_arguments` |
   | 6 | Dataflow | `dataflow` fact group、[DFD.md]({skillGroups.common}/references/DFD.md)、[data-types.md]({skillGroups.common}/references/data-types.md)，以及每個 **checked skill** 的**整份** `SKILL.md` 與 `README.md`——每一個 step 區段，用來比對它讀寫的東西與 `README.md` 中 Dataflow 所畫的——以及供準則 6.5 使用、寫出某個 step 所用資料的每一支 script。facts 顯示 `has_dataflow: false` 的 skill 不在範圍內——它的 verdict 是 ➖ `no Dataflow — not applicable`；它缺少 `README.md` 或 Dataflow 是否為 issue，由準則 1.2 判斷 |
 
-- 檢查 1、2 與 5 也要讀 **lint.txt**：**checking-criteria.md** 說某條 criterion 由 `lint_skill.py` 判定時，從它的那一行取得 finding，並引述它指名的檔案的那一行。
+- 檢查 1、2、4 與 5 也要讀 **lint.txt**：**checking-criteria.md** 說某條 criterion 由 `lint_skill.py` 判定時，從它的那一行取得 finding，並引述它指名的檔案的那一行。
 
 - 依 **checking-criteria.md** 判定每個 **checked skill**——先讀它的 `Rules that apply to every check` 一節，再讀當前所套用之 check 的那一節，且只限於 Step 1 納入範圍的那幾條判準。
   判定前兩節都要讀過；絕不憑記憶中的判準辦事。
@@ -396,7 +395,7 @@ report-pipeline
 
   **Direct fixes**
 
-  **1.1 沒有 Prompt Example 示範 `run step N`** — issue，criterion 1.9
+  **1.1 沒有以 `/` 叫用的 Prompt Example** — issue，criterion 1.9
   - **Problem**：
     - [SKILL-tw.md:142](<absolute-path>:142)「<twin 的句子>」：<原因>。
   - **Fix**：
@@ -498,7 +497,8 @@ report-pipeline
 - **本 session 沒有跑那次執行的 Step 0–5 時**，從使用者的回答取它的 **Run Number**——**review.html** 的連結帶著它——沒有就問使用者；並照 Step 0 找出 `{python}` 與 `{skillGroups.common}`：`{python}` 在 `.venv` 裡，`{skillGroups.common}` 在 [config.yaml](config.yaml) 裡。
 
 - **收到 `apply` 時，讀 review-status.json 的 choice**：`{python} {skillGroups.common}/skills/check-skill/scripts/make_review.py selections --dir "checkpoints/check-skill/{yymmdd}.{N}"`。
-  - 它印出每個有 **choice** 或 **comment** 的 entry、下面那種形式的選取行（例如 `fix 1.1, 4.3(a)`）、標為 `?` 的 entry，以及有多少是待定的。
+  - 它印出每個有 **choice** 或 **comment** 的 entry，以及每個沒有 choice、以 `apply (default)` 印出的 **direct fix**。
+    接著印出下面那種形式的選取行（例如 `fix 1.1, 4.3(a)`），它也列出那些 direct fix，再印出標為 `?` 的 entry，以及有多少是待定的。
   - 使用者在對話中指名的編號優先於 **review-status.json**：說出兩者不同之處。
   - 說出將要套用哪些 entry，然後套用，不再詢問。
   - 標為 `?` 的每個 entry，在對話中回答，不套用它。

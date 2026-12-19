@@ -1,10 +1,10 @@
 ---
 name: check-rsdc
 description: >-
-  對照 RSDC-Standard.md 與它的 RSDC template，檢查一份 RSDC——一個 app 或一個 skill 系統的設計文件。共用的 RSDC Checker 做程式能做的檢查——template 的形狀、讀寫表、C4 model 與它的圖、帶編號的 forward reference、第 1 章中程式碼的名稱、goals table 與繁體中文 twin。接著由 agent 讀 RSDC，做程式做不到的檢查——每條規則的結果、第 1 章與第 2 章的範圍、不帶編號的 forward reference，以及守住每個 goal 的規則。header quote 沒有給出 template 時，由使用者選一個。skill 在對話中與一個由本機 review server 提供的 review page 上呈現報告，使用者在頁面上選要套用的 entry。它在 Working Dir 中寫它的 working data，以及一份 run record。只有為使用者選定的 entry，它才修改 RSDC 與它的 twin，然後再執行一次 RSDC Checker。chinese skill 可能在 keep-English list 中加入一個 term。
+  對照 RSDC-Standard.md 與它的 RSDC template，檢查一份 RSDC——一個 app 的設計文件。共用的 RSDC Checker 做程式能做的檢查——template 的形狀、讀寫表、C4 model 與它的圖、帶編號的 forward reference、第 1 章中程式碼的名稱、goals table 與繁體中文 twin。接著由 agent 讀 RSDC，做程式做不到的檢查——每條規則的結果、第 1 章與第 2 章的範圍、不帶編號的 forward reference，以及守住每個 goal 的規則。header quote 沒有給出 template 時，由使用者選一個。skill 在對話中與一個由本機 review server 提供的 review page 上呈現報告，使用者在頁面上選要套用的 entry。它在 Working Dir 中寫它的 working data，以及一份 run record。只有為使用者選定的 entry，它才修改 RSDC 與它的 twin，然後再執行一次 RSDC Checker。chinese skill 可能在 keep-English list 中加入一個 term。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/check-rsdc/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
@@ -23,7 +23,7 @@ description: >-
 
 - **Working Dir** — 一次執行的目錄，存放這次執行的所有 working data：它的資料檔與暫存檔。
 - **RSDC** — 分為 Requirements、Specification、Design 與 Coding 四章、遵守 **RSDC-Standard.md** 的設計文件。
-  它是一個 app 或一個 skill 系統的 `X-RSDC.md`。
+  它是一個 app 的 `X-RSDC.md`。
 - **checked RSDC** — 本次執行所檢視的 **RSDC**。
 - **twin** — **checked RSDC** 旁邊的 `X-RSDC-tw.md`：它的繁體中文版，逐行對應。
   **checked RSDC** 可能沒有 twin。
@@ -31,14 +31,13 @@ description: >-
   **規則由它 own。**
   本 skill 只套用規則。
   因此，新增或修改一條規則，改的是那份檔案，而不是某個 step。
-- **RSDC template** — 有人寫一份 RSDC 時所用的 template：**RSDC-App-tmp.md** 或 **RSDC-Skill-System-tmp.md**。
+- **RSDC template** — 有人寫一份 RSDC 時所用的 template：**RSDC-App-tmp.md**。
   形狀由它 own。
   形狀是：
   - 標題。
   - 章與節的標題，以及它們的順序。
   - 系統的 RSDC 不一定要有的節。
 - **RSDC-App-tmp.md** — `gen-rsdc-app` skill 的 template，用於 app 的 RSDC。
-- **RSDC-Skill-System-tmp.md** — `gen-rsdc-skill` skill 的 template，用於 skill 系統的 RSDC。
 - **check_rsdc.py** — 共用的 script：程式能對 RSDC 做的檢查。
 - **checker output** — **check_rsdc.py** 一次執行所顯示的文字，執行會把它存在 **Working Dir** 中。
 - **check** — 本 skill 的八項測試之一：
@@ -69,7 +68,8 @@ description: >-
 - **choice** — 使用者在一個 entry 的卡片上設定的選擇。
   direct fix 是 `apply`，decision entry 是某個 **option** 的字母，或 `skip`、`?`。
   `?` 是使用者對這個 entry 的疑問。
-  沒有 choice 的 entry 是待定的。
+  沒有 choice 的 direct fix 預設為 `apply`，它的卡片顯示這個預設。
+  沒有 choice 的 decision entry 是待定的。
 - **comment** — 使用者可以寫在一個 entry 的卡片上的文字。
   Step 5 套用那個 entry 之前會先讀它。
 - **review-status.json** — 每個有 choice 或 **comment** 的 entry 的 choice 與 **comment**，在 **Working Dir** 中。
@@ -83,7 +83,6 @@ description: >-
 - **check_rsdc.py** — `{skillGroups.common}\scripts\check_rsdc.py`。
 - **RSDC-Standard.md** — `{skillGroups.common}\references\RSDC-Standard.md`。
 - **RSDC-App-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`，以及它旁邊的 twin `RSDC-App-tmp-tw.md`。
-- **RSDC-Skill-System-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`，以及它旁邊的 twin `RSDC-Skill-System-tmp-tw.md`。
 - **tw-keep-english.md** — `{skillGroups.common}\references\tw-keep-english.md`，**check_rsdc.py** 檢查 **twin** 時會讀它。
 - **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`，Step 5 執行它來修改 **twin**。
 - **make_review.py** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`。
@@ -100,11 +99,6 @@ description: >-
 # MUST FOLLOW
 
 - 一次執行 workflow 的一個 step，並顯示每個 step 的編號。
-- **本 skill 沒有 `run step N` selector，每次執行都是完整的一次執行。**
-  **check_rsdc.py** 幾秒內就跑完，而 Step 3 的決定依賴整份文件。
-  因此，沒有必要從某個 step 重新開始一次執行。
-  不要替本 skill 加 step selector。
-  Step 5 也不是 step selector：只有在使用者選定報告中的 entry 時才會執行。
 - **在使用者選定 entry 之前只做檢查。**
   Step 0-4 不修改 **checked RSDC** 或它的 **twin**。
   **check_rsdc.py** 在 Step 1 記下它們的 hash，在 Step 4 比對，如 [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) 的規則 2 所說。
@@ -116,6 +110,8 @@ description: >-
   在 Step 5，它也寫 **checked RSDC** 與它的 **twin**。
   `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning。
 - **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   Step 2 與 Step 5 各自寫自己的 **checker output**。
@@ -124,11 +120,11 @@ description: >-
   Step 5 每執行一次 **check_rsdc.py** 就寫一份新檔，`checker-<n>-after.txt` 與 `checker-<n>-tw-after.txt`。
   因此，報告所給的輸出維持在報告讀到它時的樣子。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
-  例如，一次 `run step 1` 會把整份檔案重寫一次。
+  例如，Step 1 再跑一次時，會把整份檔案重寫一次。
   這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
 - **只依據 RSDC 與 RSDC-Standard.md 的文字做每一個決定。**
   不要讀 RSDC 所描述之系統的程式碼。
-  本 skill 是拿文件比對 **RSDC-Standard.md**，不是拿文件比對程式碼：拿它比對程式碼的是 `gen-rsdc-app` 與 `gen-rsdc-skill`。
+  本 skill 是拿文件比對 **RSDC-Standard.md**，不是拿文件比對程式碼：拿它比對程式碼的是 `gen-rsdc-app`。
 - **skill 停止前，顯示 run record 的路徑。**
   只顯示路徑，不顯示其內容。
   把它寫成點一下就能開啟的 Markdown 連結。
@@ -192,7 +188,6 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   - `{skillGroups.common}\scripts\check_rsdc.py`
   - `{skillGroups.common}\references\RSDC-Standard.md`
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`
-  - `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`
   - `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`
   - `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`
 
@@ -222,14 +217,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - 對每份 **checked RSDC**，讀它的 header quote：標題下方的 `>` 各行。
   - 如果有一行有連結 `[[RSDC-App-tmp]]`，它的 template 就是 **RSDC-App-tmp.md**。
-  - 如果有一行有連結 `[[RSDC-Skill-System-tmp]]`，它的 template 就是 **RSDC-Skill-System-tmp.md**。
-  - 如果沒有任何一行有其中一個連結，就請使用者為這份 RSDC 選一個 template。
-    可選的是 `app`（**RSDC-App-tmp.md**）與 `skill system`（**RSDC-Skill-System-tmp.md**）。
-    不要從 RSDC 的內容去選 template。
-    template 錯了，check 1 就會把 RSDC 本來就正確地沒有的節當成缺少。
+  - 如果有一行有連結 `[[RSDC-Skill-System-tmp]]`，這份 RSDC 寫的是一個 skill 系統。
+    告訴使用者本 skill 不檢查這種 RSDC，並且不檢查它。
+  - 如果沒有任何一行有其中一個連結，它的 template 就是 **RSDC-App-tmp.md**。
     記下 header quote 沒有給出 template，因為這是 check 1 的一項 finding。
 
-- 顯示一張表，欄位為 **#**、**RSDC**、**Template** 與 **From**（`header quote` 或 `user`）。
+- 顯示一張表，欄位為 **#**、**RSDC**、**Template** 與 **From**（`header quote` 或 `default`）。
 
 - 對每份 **checked RSDC**，用 **check_rsdc.py** 與 `--record-hash` 記下它與它的 **twin** 的 hash，存成 Working Dir 中的 `rsdc-hashes-<n>.json`。
   Step 4 會再比對一次：Step 5 之前的 step 不改這些檔。
@@ -447,7 +440,9 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - **找出選定的 entry。**
   - 以 **make_review.py** 顯示 **review-status.json** 的 choice：`{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py selections --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`。
-    它顯示每個有 choice 或 **comment** 的 entry、選取行（例如 `2.1, 4.3(a)`）、choice 為 `?` 的 entry，以及待定 entry 的數目。
+    它顯示每個有 choice 或 **comment** 的 entry，以及每個沒有 choice、以 `apply (default)` 顯示的 direct fix。
+    接著顯示選取行（例如 `2.1, 4.3(a)`）、choice 為 `?` 的 entry，以及待定 entry 的數目。
+    選取行也列出每個預設為 `apply` 的 direct fix。
   - 使用者在對話中給了編號時，用這些編號，而不是 **review-status.json**。
     顯示編號與 **review-status.json** 不同的每個 entry。
   - 顯示你要套用的 entry，然後套用它們。

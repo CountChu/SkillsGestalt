@@ -1,12 +1,12 @@
 # write-topic
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [task-rules.md](../../rules/task-rules.md)  `2026-12-10`  `420fd9d19c95`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [task-rules.md](../../rules/task-rules.md)  `2026-12-13`  `5b3e1ce1d776`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.

@@ -16,7 +16,6 @@ description: >-
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
@@ -172,6 +171,7 @@ The working data of a run, which no person and no skill reads after the run, exc
 - **`test`, `start` and `deploy` change no code file and no app document.**
   Either of the first two that finds a defect **names it and stops**; fixing it is an **update**, or a **vibe** while that is still open.
   Their only writes into the **app dir** are the entries of **test** and **deploy** in **History.md**, and the **lifecycle record** entry of **deploy**.
+  For an **adopted** **app dir**, a **deploy** also writes the `adopted` entry of Step 0, because **lifecycle.py** appends a **deploy** entry only to a **lifecycle record** that is there.
 - **`vibe`, `reverse`, `update` and `doc` do not leave a server of the app running.**
   Writing and verifying are asked for separately, so an iteration is not charged the cost of a review nobody wanted yet.
   Each of the four therefore ends by saying what it has **not** observed, and naming **test** or **start**.
@@ -186,7 +186,6 @@ The working data of a run, which no person and no skill reads after the run, exc
   A step that reads **History.md** picks the entries by the **command** of their heading: **vibe** reads the **vibe**, **update** and **doc** entries; **update** and **doc** read the **update** entries of this **cycle**, after the last **doc** entry; **reverse** gives the whole file to **gen-rsdc-app**.
   Text before the first entry, for example under `## Before History.md`, is an older record in its own form: read it as text, and never change it.
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run — every probe, every **throwaway copy** and every captured output goes into the Working Dir.
 - Obey [RSDC-Standard.md]({skillGroups.common}/references/RSDC-Standard.md) for what each chapter of a **design pair** holds and may not reach forward into; a disagreement about where something belongs is settled against it.
@@ -196,7 +195,7 @@ The working data of a run, which no person and no skill reads after the run, exc
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a repair to the parser or a `run step 1` writes the full file again.
+  For example, a repair to the parser that runs Step 1 again writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **The step file of a command that repeats grows by one entry per invocation.**
   **save_step.py** adds it with `--append`, as rule 9 of `save_step.md` tells; `step_0.yaml` and `step_2.yaml` hold the current invocation only.
@@ -216,8 +215,8 @@ The working data of a run, which no person and no skill reads after the run, exc
   The **server origin** is an `http://` URL and links as itself, and is shown only by the **commands** that started a server — **test**, **start**, and a **deploy** that could start the app on its **target**, which shows the **target origin** beside it; **vibe**, **reverse**, **update** and **doc** omit it, having left no app server running.
   The **app dir**, **History.md** and the run record keep a workspace-relative, forward-slash target (e.g. `[{yymmdd}.{N}.yaml](database/skill-runs/imp-app/{yymmdd}.{N}.yaml)`).
   When this run appended to **History.md**, say that it changed and that this skill did not commit it.
-  - Do this for each run, and also for a run of only one step.
-    If **History.md** is not there, for example after a `run step 0`, or a **start** before any other **command**, show only the paths of the **app dir** and of the run record.
+  - Do this for each run.
+    If **History.md** is not there, for example after a **start** before any other **command**, show only the paths of the **app dir** and of the run record.
     If the run stops before **resolve_session.py** writes the run record, show no path, and tell the user where it stopped.
   - When a subagent runs the skill, it writes these links in its report.
 
@@ -279,19 +278,10 @@ nuc-win
 ```
 /imp-app
 artifacts/InvCov
-start
-run step 0
-```
-
-## Prompt 8
-
-```
-/imp-app
-artifacts/InvCov
 doc
 ```
 
-## Prompt 9
+## Prompt 8
 
 ```
 /imp-app
@@ -308,6 +298,7 @@ Step 1 runs for **vibe** only, Step 2 for **reverse**, Step 3 for **update**, St
 
 **No command both changes the app and judges it.**
 **vibe**, **reverse**, **update** and **doc** end with files on disk and leave no app server running; **test** and **start** write nothing into the **app dir** but the entry of **test** in **History.md**, and **deploy** writes nothing there but its **History.md** entry and its **lifecycle record** entry.
+For an **adopted** **app dir**, the **lifecycle record** entry of **deploy** comes after the `adopted` entry that Step 0 writes.
 That split is what lets an iteration cost only what it changed, and it is also what stops a run from implying it checked something it never looked at.
 The price is that a **vibe** or an **update** can finish with the app never having been served afterwards — stated, not hidden, and the reason the user tries each **update** with **start** before **doc** writes it down.
 
@@ -361,7 +352,6 @@ The price is that a **vibe** or an **update** can finish with the app never havi
   - **referenced notes** — a requirement may name a wiki note (e.g. `note-260824-Mo`).
     Resolve it under `{llmWikiDir}\write-note\` and read it before doing anything else; it usually carries the requirements the prose only gestures at.
   - **target** — for **deploy** only: the fourth line, one or more names, or `all`.
-  - **`run step N`** — the last line, when it is `run step N`; it is not a requirement.
 
 - For a **test**, or a **reverse** or a **doc** on macOS or Linux, when `skillGroups.external` is not there or is empty, stop, and ask the user to set it in `config.shared.yaml`, or in `config.local.yaml` for this computer only, to install the program with `npm install -g @playwright/cli@latest`, to copy the skill, the `skills/playwright-cli/` of that package, into the `skills\` of that root, and then to run `gen_config.py`; `npm root -g` gives the directory of the global packages.
 
@@ -391,15 +381,16 @@ The price is that a **vibe** or an **update** can finish with the app never havi
   - It prints one JSON object carrying `workspace`, `app`, `run`, `checkpointDir`, `runRecord`, `opened` (`created` or `reopened`) and `runs`.
     If `workspace` is not the workspace root whose `config.yaml` was read above, stop and say which root it found.
     Use those paths verbatim for the rest of the run.
-  - When rule 1 of **gate.py** said that the **app dir** is **adopted**, start the **lifecycle record** with **lifecycle.py**: `--command adopted`, `--run {yymmdd}.{N}`, the Run Number that **resolve_session.py** gave, `--phase` the **phase** that the line of **gate.py** gives, and a note naming what was found.
+  - When rule 1 of **gate.py** said that the **app dir** is **adopted**, and the **command** is **vibe**, **reverse**, **update**, **doc** or **deploy**, start the **lifecycle record** with **lifecycle.py**: `--command adopted`, `--run {yymmdd}.{N}`, the Run Number that **resolve_session.py** gave, `--phase` the **phase** that the line of **gate.py** gives, and a note naming what was found.
     Say plainly that this skill did not write what is there, so nothing about the **fixed shape** is assumed of it.
+    For **test** and **start**, write nothing: say that the **app dir** is **adopted**, and that the next **command** that writes starts its **lifecycle record**.
   - **For an `update` of an app that has no code hashes**, run **code_hashes.py** with `--record`, after the **lifecycle record** is there and before anything changes: that opens the app's first **cycle**, and **doc** later finds what changed against it.
     - Example: `{python} {skillGroups.common}/skills/imp-app/scripts/code_hashes.py --app-dir artifacts/InvCov --record`
     - When a **code file** is not committed, it records no commit, and its `commitNote` says why: tell the user to commit the code.
 
 - Save the canonical skill invocation: the resolver gives it to a new run, and the save of Step 0 gives it to a run that the resolver reopened.
 
-- Save `step_0.yaml`, with the resolved `{python}`, `llmWikiDir` and `skillGroups`, the **app dir** (as `appDir`), the **app name** (as `app`, the field by which **resolve_session.py** finds the runs of this app), the **command**, the **target** and what it resolved to, the **phase** and `history` read from the **lifecycle record**, whether the app dir was **adopted**, the gate verdict, the code comparison and whether the documents lag the code (`codeComparison`, `documentsLag`), the port and whether it was in use, the **requirements** verbatim, the **review focus** of a **test**, the **referenced notes**, the Node and Python versions, the Run Number and whether the run was created or reopened, the output paths, and the step selector.
+- Save `step_0.yaml`, with the resolved `{python}`, `llmWikiDir` and `skillGroups`, the **app dir** (as `appDir`), the **app name** (as `app`, the field by which **resolve_session.py** finds the runs of this app), the **command**, the **target** and what it resolved to, the **phase** and `history` read from the **lifecycle record**, whether the app dir was **adopted**, the gate verdict, the code comparison and whether the documents lag the code (`codeComparison`, `documentsLag`), the port and whether it was in use, the **requirements** verbatim, the **review focus** of a **test**, the **referenced notes**, the Node and Python versions, the Run Number and whether the run was created or reopened, and the output paths.
   Save it with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill imp-app --run {yymmdd}.{N} --step 0`, with `--set` or `--json` for each value, and with `--prompt` and `--model` when the resolver reopened the run.
   - **`step_0.yaml` holds this invocation only** and is overwritten by the next one.
     The run-by-run history is the **lifecycle record**'s and **History.md**'s, which is why both live in the **app dir** and not here.

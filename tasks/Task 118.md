@@ -21,7 +21,7 @@
 | --- | --- |
 | [[Task 117]] - 修正 check-skill run 261113.3 找到的 3 個 checker 缺陷 | 在它的重新檢查（run 261113.4）找到這些缺陷，記在它的表 4；它照 Step 6 修的 check-skill、compile-skill 與 gen-skill 在 Skills Dashboard 上會標著 needs check，留給本 task 第 4 章第 3 項的檢查清掉。 |
 | [[Task 120]] - 修正 check-skill run 261114.1 找到的 4 個 checker 缺陷 | 表 4 的第 1、3、4、5 項記在那裡；它修好之後的檢查，清掉本 task 留下的 needs check。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
 
 ## 1. 背景
 
@@ -165,6 +165,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
 
 - 改用語
   - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——2 個 checker 缺陷修好了，compile-skill 4.1 照 Step 6 修好了，表 4 其餘 4 項另開 [[Task 120]]；使用者決定不再重新檢查就結案。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

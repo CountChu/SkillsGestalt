@@ -1,0 +1,61 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: DodoCtl"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page,<br />expands the task tree, runs a<br />task or one action, and types<br />input for a running task.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2["<div style='font-weight: bold'>Maintainer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who assembles the<br />app into the app directory of<br />a Forge workspace.</div>"]
+    style 2 fill:#08427b,stroke:#052e56,color:#ffffff
+    3("<div style='font-weight: bold'>Dodo file</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The dodo files of the user<br />that the configuration names,<br />with their task functions and<br />actions.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>doit</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The task runner of the Python<br />environment, which runs a<br />task with its dependencies<br />and judges each action.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    5("<div style='font-weight: bold'>Workspace venv</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The Python that the python<br />key of the configuration<br />names, or else python3 or<br />python on the path, with the<br />doit package; a configured<br />Python puts its directory<br />first on the path of each<br />child.</div>")
+    style 5 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Peer app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Other DodoCtl directories<br />whose run records the app<br />reads for the prerequisites.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    7("<div style='font-weight: bold'>ps</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The process list of the<br />operating system.</div>")
+    style 7 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    8("<div style='font-weight: bold'>Hub</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A program that requires<br />app.js and serves the app<br />under a path of its own.</div>")
+    style 8 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    9("<div style='font-weight: bold'>Forge workspace</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A workspace whose config.yaml<br />gives the dodoCtl block, and<br />which gets the assembled app<br />directory.</div>")
+    style 9 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      11("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser: the<br />task tree with its Run, Run<br />anyway and Log buttons, and<br />the input row.</div>")
+      style 11 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />page and the API, starts the<br />Python children and keeps the<br />run records.</div>")
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      16("<div style='font-weight: bold'>Python children</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3]</div><div style='font-size: 80%; margin-top:10px'>The Python processes that the<br />server starts: the parser of<br />a dodo file, and the runners<br />of a task or of one action.</div>")
+      style 16 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      20("<div style='font-weight: bold'>Build script</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3, PyYAML]</div><div style='font-size: 80%; margin-top:10px'>The script that assembles the<br />app into the app directory of<br />a Forge workspace.</div>")
+      style 20 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      22[("<div style='font-weight: bold'>App config</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The title, the port, the<br />Python, the dodo files with<br />their offered tasks and<br />prerequisites, and the peer<br />apps.</div>")]
+      style 22 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      23[("<div style='font-weight: bold'>Run database</div><div style='font-size: 70%; margin-top: 0px'>[Container: doit database files]</div><div style='font-size: 80%; margin-top:10px'>One doit database file for<br />each task and for each action<br />run alone.</div>")]
+      style 23 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      24[("<div style='font-weight: bold'>Run record</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The run record of each task:<br />when it last started, when it<br />last ended, how, and when it<br />last passed.</div>")]
+      style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Opens the page, expands the<br />tree, runs a task or an<br />action, and sends input</div><div style='font-size: 70%'></div>" .->11
+    2-. "<div>Runs the build script</div><div style='font-size: 70%'></div>" .->20
+    11-. "<div>Asks for the dodo files, the<br />title, the tasks, a run and<br />input</div><div style='font-size: 70%'>[HTTP, JSON and server-sent events]</div>" .->13
+    8-. "<div>Requires app.js and calls<br />createApp</div><div style='font-size: 70%'>[Node.js require]</div>" .->13
+    13-. "<div>Reads the port and the title</div><div style='font-size: 70%'>[File read]</div>" .->22
+    13-. "<div>Finds the configured Python<br />or python3 on the path, asks<br />its version and its doit, and<br />starts each child with it</div><div style='font-size: 70%'>[Process]</div>" .->5
+    13-. "<div>Starts the parser of one dodo<br />file and reads its task list</div><div style='font-size: 70%'>[Process, JSON on stdout]</div>" .->16
+    13-. "<div>Lists the processes under a<br />run each second</div><div style='font-size: 70%'>[Process]</div>" .->7
+    13-. "<div>Makes the directory and gives<br />each run its own database<br />file</div><div style='font-size: 70%'>[File system]</div>" .->23
+    13-. "<div>Reads the run records at the<br />start, and writes each start<br />and verdict of a whole task</div><div style='font-size: 70%'>[File read and write]</div>" .->24
+    13-. "<div>Reads the run records of each<br />peer app</div><div style='font-size: 70%'>[File read]</div>" .->6
+    16-. "<div>Imports the dodo file and<br />calls each task function</div><div style='font-size: 70%'>[Python import]</div>" .->3
+    16-. "<div>Runs the task with its<br />dependencies</div><div style='font-size: 70%'>[Python import]</div>" .->4
+    4-. "<div>Writes the database of the<br />run</div><div style='font-size: 70%'>[File write]</div>" .->23
+    20-. "<div>Reads the dodoCtl block and<br />writes the assembled app<br />directory</div><div style='font-size: 70%'>[File read and write]</div>" .->9
+
+  end

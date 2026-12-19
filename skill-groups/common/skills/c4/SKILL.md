@@ -5,7 +5,6 @@ description: Draws the C4 model of an app from its source code, never from its R
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
@@ -68,18 +67,19 @@ description: Draws the C4 model of an app from its source code, never from its R
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
 - **This skill runs on macOS and Linux only: gate.py stops it on Windows, as rule 1 of `gate.md` tells.**
 - **This skill produces no MD report.**
   Its products are **workspace.dsl**, the **view files**, and the diagrams that Structurizr local shows.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Each file in the Working Dir has one writer step only.**
   The step that makes a data file writes the full file, and only that step changes it.
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a `run step 1` writes the full **model.yaml** again.
+  For example, when Step 1 runs again, it writes the full **model.yaml** again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **Read only the source of the app.**
   Do not read an RSDC or its twin, also when the app has one: an RSDC embeds the **view files**, and a model read from the RSDC would only copy the RSDC back into it.
@@ -96,7 +96,7 @@ description: Draws the C4 model of an app from its source code, never from its R
   Show only the path, and do not show its contents.
   Write it as a Markdown link that opens with a click, with a link target that starts at the workspace and the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/c4/{yymmdd}.{N}.yaml)`.
   Do not write it as inline code or as plain text.
-  Do this for each run, and also for a run of only one step, for example `run step 0`.
+  Do this for each run.
 
 # Prompt Examples
 
@@ -112,18 +112,10 @@ description: Draws the C4 model of an app from its source code, never from its R
 
 ```
 /c4
-../InvestForge/InvFinSight
-run step 4
-```
-
-## Prompt 3
-
-```
-/c4
 ../InvestForge/.claude/skills/check-stop-price
 ```
 
-## Prompt 4
+## Prompt 3
 
 ```
 /c4
@@ -131,13 +123,13 @@ apps/AppDock
 apps/AppDock/docs/c4
 ```
 
-## Prompt 5
+## Prompt 4
 
 ```
 幫 InvFinSight 畫 C4 圖，用 Structurizr 看
 ```
 
-## Prompt 6
+## Prompt 5
 
 ```
 /c4
@@ -183,10 +175,9 @@ previous run: 261203.3
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
   - the path of the **app**: a directory.
-    Prompt 5 names an app and not a path: find the directory of that app, and ask the user to confirm the path.
-  - the path of the **C4 Dir**, when the line after the **app** is a directory and not a `run step N` selector, as in Prompt 4.
-  - the path of the **code diff**, on a line `diff: <path>`, and the Run Number of the **previous run**, on a line `previous run: {yymmdd}.{N}`, when the prompt has them, as in Prompt 6.
-  - a `run step N` selector, when the prompt has one.
+    Prompt 4 names an app and not a path: find the directory of that app, and ask the user to confirm the path.
+  - the path of the **C4 Dir**, when the prompt has a line after the **app**, as in Prompt 3.
+  - the path of the **code diff**, on a line `diff: <path>`, and the Run Number of the **previous run**, on a line `previous run: {yymmdd}.{N}`, when the prompt has them, as in Prompt 5.
 
 - If the **app** is not a directory, tell the user, and stop.
   If it holds a `SKILL.md`, it is a skill, and the **C4 Dir** is its `references\c4\`, when the prompt names no **C4 Dir**.
@@ -251,8 +242,6 @@ previous run: 261203.3
   3. The deployment is the one of **model.yaml**, or the one that "Updating a Workspace File" of **c4-modeling-rules.md** keeps; when there is none, Step 3 asks for it.
   4. The views are in the order, with the keys and the titles, that **c4-modeling-rules.md** gives.
   5. Above each group of elements and relationships, a `//` comment names the group.
-
-- After a `run step 2`, run Step 4 again: this step writes **workspace.dsl** without the fixes of Step 4.
 
 - Save `step_2.yaml`, with: `workspace_file` (its absolute path), `updated` (true when `step_0.yaml` gives **previous.dsl**), `kept_names` (each element whose name comes from **workspace.dsl** as this step found it and differs from the name of **model.yaml**, with the two names), and `views` (the key of each view).
   Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.

@@ -1,12 +1,12 @@
 # c4
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [chinese/SKILL.md](../../skills/chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -152,11 +152,11 @@ How to read the diagram:
 
 - Step 0 - Warmup
   A missing structurizr command or a missing app stops the run before any reading is done, and the Run Number is fixed before a step writes into the Working Dir.
-  previous.dsl is kept here, before Step 2 writes workspace.dsl again, so a `run step 4` still compares with the version of the run's start.
+  previous.dsl is kept here, before Step 2 writes workspace.dsl again, so Step 4 still compares with the version of the run's start.
 - Step 1 - Read the source into a model
   A model with a file on each item lets the user see what the source gives before any DSL exists; folded into Step 2, a guess and a fact would look the same in the DSL.
 - Step 2 - Write workspace.dsl
-  Writing the DSL is a translation by c4-modeling-rules.md, separate from reading the source, so a `run step 2` can write the DSL again from the same model.
+  Writing the DSL is a translation by c4-modeling-rules.md, separate from reading the source, so Step 2 can write the DSL again from the same model.
   It keeps what the user settled in workspace.dsl that is there: the names, which the user can have made the names of an RSDC, and a deployment of an earlier run.
 - Step 3 - Get the deployment
   The deployment is the one part that the source often does not give; asked after workspace.dsl is written, the step finds it there when an earlier run kept it, and asks the user only when it is missing.
@@ -166,7 +166,7 @@ How to read the diagram:
 - Step 5 - Export the views
   A different skill embeds the views in an RSDC as they are, so they are written from the DSL only after the DSL is valid and each element has its source.
 - Step 6 - Open the diagrams
-  Starting a server is a side effect that outlives the run, so it comes only after the DSL is valid, and a `run step 6` can open the diagrams again without checking again.
+  Starting a server is a side effect that outlives the run, so it comes only after the DSL is valid.
 
 ## Files Each Step Uses
 

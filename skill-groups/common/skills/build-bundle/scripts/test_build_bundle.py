@@ -2,9 +2,9 @@
 """Test build_bundle.py, the script of the build-bundle skill.
 
 The cases make a git repository and the directories of the bundle in a new temporary directory.
-They examine the path that the script finds (--dest, gestaltBundle of config.local.yaml, the
-default directories), that -{mm} goes before .bundle, that the bundle has all the refs and
-verifies, that no .tmp file stays, and that a failure keeps the bundle of the run before.
+They examine the path that the script finds (--dest, gestaltBundle of config.local.yaml, and a stop
+without both), the root from a subdirectory, the two stops for the root, that -{mm} goes before
+.bundle, that the bundle has all the refs and verifies, that no .tmp file stays, and that a failure keeps the bundle of the run before.
 
 Run it after a change to build_bundle.py:
 
@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory() as t:
     sh(root, 'git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'one')
     sh(root, 'git', 'tag', 'archive/x')
     sh(root, 'git', 'branch', 'main')
+    (root / 'config.yaml').write_text('skillGroups:\n  common: x\n', encoding='utf-8', newline='\n')
     out = t / 'out'
     out.mkdir()
 
@@ -67,25 +68,36 @@ with tempfile.TemporaryDirectory() as t:
          and 'config.local.yaml' in r.stdout)
     (root / 'config.local.yaml').unlink()
 
-    p, source = bb.find_bundle(root.resolve(), None, home_dirs=(str(t / 'none'), str(out)), month=3)
-    case('the first default directory that is there, and the month 3 as -03', p == out / 'Work-03.bundle' and str(out) in source)
+    p, source = bb.find_bundle(root.resolve(), str(out), month=3)
+    case('the month 3 as -03', p == out / 'Work-03.bundle')
 
-    try:
-        bb.find_bundle(root.resolve(), None, home_dirs=(str(t / 'none'),))
-        case('no default directory: exit 2', False)
-    except bb.Stop as e:
-        case('no default directory: exit 2', e.code == 2)
+    r = run(root)
+    case('no --dest and no gestaltBundle: exit 2, and the message names gestaltBundle',
+         r.returncode == 2 and 'gestaltBundle' in r.stderr)
+
+    sub = root / 'sub' / 'dir'
+    sub.mkdir(parents=True)
+    r = run(sub, '--dest', str(out / 'sub.bundle'))
+    case('from a subdirectory: the root is the directory whose config.yaml has skillGroups',
+         r.returncode == 0 and (out / f'sub{MM}.bundle').is_file())
 
     r = run(root, '--dest', str(t / 'missing'))
     case('a directory that is not there: exit 2', r.returncode == 2)
 
     r = run(root / '..', '--dest', str(out))
-    case('not the root of a git repository: exit 2', r.returncode == 2)
+    case('no config.yaml with skillGroups up from the current directory: exit 2', r.returncode == 2 and 'skillGroups' in r.stderr)
+
+    nogit = t / 'NoGit'
+    nogit.mkdir()
+    (nogit / 'config.yaml').write_text('skillGroups:\n  common: x\n', encoding='utf-8', newline='\n')
+    r = run(nogit, '--dest', str(out))
+    case('the root of the workspace is not the root of a git repository: exit 2', r.returncode == 2 and 'git repository' in r.stderr)
 
     before = b.read_bytes()
     empty = t / 'Empty'
     empty.mkdir()
     sh(empty, 'git', 'init', '-q')
+    (empty / 'config.yaml').write_text('skillGroups:\n  common: x\n', encoding='utf-8', newline='\n')
     r = run(empty, '--dest', str(out / 'Work.bundle'))
     case('git bundle create fails: exit 3, the bundle before stays, no .tmp',
          r.returncode == 3 and b.read_bytes() == before and not (out / f'Work{MM}.bundle.tmp').exists())

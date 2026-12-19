@@ -1,7 +1,7 @@
 # Change Tree Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-27`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-27`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: change tree, hook, rule doc, rule script, tree.
@@ -76,10 +76,11 @@ A WARN does not stop the commit, and a FAIL stops it.
 - **Cause**: Each skill tells in its `README.md` which files change together.
 - **Exceptions**: A `README.md` with no such heading has no change tree.
   The script does not examine that skill, and it does not give a WARN or a FAIL for it.
+  The script skips a skill group of `skillGroups` that has no path, such as an empty `external:`.
 - **Result**: None.
   The script gives the number of change trees that it read.
 - **Correct**: A `README.md` with the heading `# When the Skill Is Changed` and a fenced block below it.
-  The root `compile-skill/references/SKILL-Compile.md (the compile SOP)` gives `compile-skill/references/SKILL-Compile.md`.
+  The root `asd-ste/references/ReviewPage-RSDC.md (the design of the review page)` gives `asd-ste/references/ReviewPage-RSDC.md`.
 - **Incorrect**: A change tree that is not in a fenced block.
   The script does not find it.
 

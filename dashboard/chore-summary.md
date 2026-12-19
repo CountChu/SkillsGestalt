@@ -8,13 +8,14 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | Chore | Started | Title | 何時要做 | 上次執行 | Status |
 | --- | --- | --- | --- | --- | --- |
 | [[write-task-knowledge]] | 2026-12-19 | 把 task 的知識寫進 LLM wiki | 使用者要求把 task 的知識寫進 LLM wiki 時 | — | 🔁 |
-| [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | — | 🔁 |
+| [[recheck-skills]] | 2026-12-13 | 定期以 check-skill 檢查每個 skill | `stale_skills.py list` 列出 stale skill | 2026-12-15 | 🔁 |
+| [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | 2026-12-15 | 🔁 |
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-17 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-19 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-12 | 🔁 |
-| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-11-27 | 🔁 |
+| [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-12-13 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
 Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
@@ -22,6 +23,51 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 上次執行：下面「執行紀錄」一節裡這個 chore 最新的日期；— 表示還沒做過。
 
 ## 執行紀錄
+
+### recheck-skills
+
+#### 2026-12-15
+
+- 排程工作 `recheck-skills-idle` 在閒置時自動跑，未 commit：結果、指紋與 [[Task 249]] 都等使用者審過再一起 commit。
+  - 三個條件都通過：其他 session 都沒在跑，最後活動在 1 小時 48 分鐘之前；沒有 5 小時的項目，每週用量 20%；開始時 `dashboard/` 沒有未 commit 的改動。
+- `list` 列出 19 個 stale skill，這一批是 gen-skill、imp-app 與 asd-ste；imp-dodo-ctl 已不在 common。
+- 三個都只跑到 check-skill 的 Step 5，做了全部 6 個 check，沒有改 skill；Needs check 都清掉，各自記下指紋：
+  - gen-skill：run 261215.1，❌ 7 · 3。
+  - imp-app：run 261215.2，❌ 4 · 6。
+  - asd-ste：run 261215.3，❌ 4 · 2；description 有 1205 字元，超過 1024 的上限。
+- checker defect 都在各自的 `entries.json`，[[Task 249]] 的背景也列出它們。
+- step 7 建立 [[Task 249]]，列出三個 skill 的 26 個 finding，未 commit。
+- 再跑 `list`：還剩 16 個 stale skill。
+
+#### 2026-12-13
+
+- 第一次，由 [[Task 54]] 跑：`list` 列出 22 個 stale skill，第一批是 build-bundle、imp-dodo-ctl 與 asd-ste。
+  - 使用者說 imp-dodo-ctl 要封存，不查：它的 run 261213.92 停在 Step 3，沒有寫儀表板與指紋；改照優先序補上 reformat-md。
+- 三個都只跑到 check-skill 的 Step 5，沒有改 skill，各自記下指紋：
+  - build-bundle：run 261213.91，❌ 4 · 7；儀表板原本沒有它的列。
+  - asd-ste：run 261213.93，❌ 7 · 11；Needs check 清掉。
+  - reformat-md：run 261213.94，❌ 3 · 10；Needs check 清掉。
+- 三次 run 都記下 checker defect：criterion 1.17 與 gen-skill 的 `run-step-n.md` 互相衝突，`scan_skill.py` 也有幾個誤判，都在各自的 `entries.json`。
+- 再跑 `list`：還剩 20 個 stale skill；imp-dodo-ctl 還在 common，搬去封存之前仍會排在第一。
+- run 261213.91 的 Working Dir 被 [[Task 223]] 的暫用掃描清掉：它誤用了同一個 run 編號，事後刪掉資料夾，review.html 已不在。
+  - [[Task 54]] 結案後補建 [[Task 236]] 時，重跑 build-bundle：run 261213.99，❌ 4 · 6，取代 261213.91；儀表板的列與指紋都更新了。
+- 第二次，[[Task 254]] 驗證排程時以手動的排程工作 `recheck-skills-now` 啟動：同時跑了兩次，同一批是 check-md-deps、check-rsdc 與 explain-findings（跳過 imp-dodo-ctl）。
+  - 兩次都通過檢查：沒有 5 小時的項目，每週用量 8%；開始時 `dashboard/` 沒有未 commit 的改動。
+  - check-md-deps 查了兩次：run 261213.95 ❌ 5 · 13，run 261213.96 ❌ 2 · 11；使用者決定以儀表板上的 .96 為準。
+  - check-rsdc：run 261213.97，❌ 8 · 9；explain-findings：run 261213.98，❌ 3 · 4；兩個的 Needs check 都清掉，三個都記下指紋。
+  - checker defect 都在各自的 `entries.json`：`scan_skill.py` 的 `shared_terms` 只讀 `# TERMINOLOGY`、`named_data_files` 認不得 `<n>`、把 `render_findings.md` 記成 script，以及 criterion 1.17 與 `run-step-n.md` 的衝突。
+  - 沒有做建 task 的 step 7：跑的時候 chore 還沒有這一步。
+  - 再跑 `list`：還剩 19 個 stale skill。
+  - 之後使用者刪掉 `recheck-skills-now` 與它的兩個 session，結果由 [[Task 254]] 的 session commit。
+
+### build-forge
+
+#### 2026-12-15
+
+- 建立 GeminiChatForge，根目錄是 `~/GitHub2027/GeminiChatForge`，work branch 是 m1，llmWikiDir 是 `<root>/wiki`。
+  - remote 是 private 的 `https://github.com/CountChu/GeminiChatForge`，由 `gh repo create` 建立，還沒有發佈。
+  - `setup_forge.py --check` 每一項都 PASS；Task 1 的 commit 是 5b11163 與 346b5cd。
+- 之後要在這個 Forge 建 task，把 `~/GitHub2027/GeminiChatOrganizer` 搬進 `apps/GeminiChatOrganizer/`。
 
 ### install-gestalt
 
@@ -37,6 +83,21 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-19
+
+- 在 `m1` 做：使用者要求，拿進 `countdell` 發佈的 `3d13a25`（SkillsGestalt 2026-12-19），變動 20 個檔，有 [[Task 233]]、[[Task 234]]、[[Task 235]] 與 chore [[write-task-knowledge]]；`incoming` 的掃描是 `nothing found`。
+  第 1 步時工作區還有別的 session 的改動，等它們 commit 之後才做。
+  舊的 `m1` 存成 tag `archive/m1-261219-pull`；本機 `main` 從 `2a44789` 移到 `3d13a25`；`m1` 的 128 個 commit rebase 上去。
+- 撞號：`m1` 還沒發佈的 Task 233、234、235 也用了這三個號碼，經使用者同意改成 [[Task 252]]、[[Task 253]]、[[Task 254]]。
+  先以 `git filter-branch --index-filter` 把 `m1` 的 128 個 commit 裡的路徑改名，再 rebase；檔的內容與 commit 訊息不改。
+  之後的 commit 只改快照裡沒有的行：標題、摘要表、`CHANGES.md` 與其他檔的連結，三個 task 的日誌各記一筆。
+  [[Task 251]] 原本要用 254，但 check_tasks 的 rule 1 不許留下沒有檔的號碼，所以先用了 251，改號的目標順延成 252 到 254。
+- 衝突：`dashboard/chore-summary.md`、`dashboard/task-summary.md` 與 `skill-groups/common/CHANGES.md`，兩邊都留。
+  rebase 留下了舊狀態的重複列：表 3 的 9 列、表 2.4 的兩列 Task 226 與摘要表的兩列 recheck-skills，都刪掉，各留最新的一列。
+  合併時漏掉 `CHANGES.md` 的三行「Forge 要做的：」，已補回；publish-gestalt 2026-12-12 的兩筆，`m1` 發佈 `2a44789` 那筆在上面，因為它較晚。
+  rebase 途中，已不在 git 的 `workspace.json` 擋住了舊 commit 的 checkout：先搬到暫存處，rebase 完再放回。
+- `git diff main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 印出 unchanged，`check_tasks.py` 與 `check_chores.py` 都是 PASS。
 
 #### 2026-12-17
 
@@ -244,6 +305,11 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-12
 
+- 在 `m1` 做：先做 [[pull-gestalt]]，拿進 `countdell` 的 `9bbd4f7`，本機的 Task 230 改號成 [[Task 232]]。
+  以 `m1` 的 `1414b809` 做出快照 `2a44789`，接在 `9bbd4f7` 之後，推到 `main`；變動 38 個檔、19 個 commit，是 [[Task 232]]（explain-findings 的 review page 與 `review_server.js`）、[[Task 184]]（gen-skill、check-skill、reduce-md、imp-app、chinese 與 README template）與執行紀錄。
+  `check` 與 `publish` 的掃描都是 `nothing found`；訊息有一段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 從 `2a44789` 重新開始（`087403b7`），舊的歷史在 `archive/m1-261212`，指著 `1414b809`。
+  `gh` 確認：GitHub 的 `main` 是 `2a44789`，前一個是 `9bbd4f7`，共 43 個 commit，作者是 `CountChu`；tree 有 901 項，沒有截斷，沒有排除的路徑。
 - 在 `countdell` 做：先做 [[pull-gestalt]]，拿進 `m1` 的 `3d2f419`；之後 `incoming` 印出 `nothing to pull`。
   第一次 `check` 有 12 筆 `[FIND]`，都在 [[Task 230]] 與 [[Task 231]]：一個 Forge 的名稱；照第 2 步改成「一個 Forge」或「那個 Forge」，各 commit 一次（`cdf63e8`、`6f5f482`），再跑 `check` 是 `nothing found`。
   以 `countdell` 的 `6f5f482` 做出快照 `9bbd4f7`，接在 `3d2f419` 之後，推到 `main`；變動 9 個檔，是 [[Task 230]]（表格裡 `\|` 的 wikilink）、[[Task 231]]（rule 28 的子表）與執行紀錄；沒有給 `--co-author`。
@@ -487,6 +553,17 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 寫好程式之後試跑：`check` 對 master 的 `5c5094a` 是 `nothing found`；對清理之前的 `6cb068b` 找到 101 筆，以 `1` 結束。
 
 ### keep-english
+
+#### 2026-12-13
+
+- 清單 261212 版（[[Task 63]] 加上 task、sub task、chore、session、vault、wikilink 與 git 的 4 個詞）：82 對中英對照，4 份中文版有 7 行警告。
+  - 「工作階段」指 session：save_step 的 `save_step-tw.md` 2 行，封存的 imp-home `SKILL-tw.md` 1 行。
+  - 「雜務」指 chore：compile-skill 的 `SKILL-Compile-tw.md` 1 行。
+  - 「規則檔」指 rule doc：仍是 check-skill 的 `checking-criteria-tw.md` 3 行。
+- 和 2026-11-27 的 261127 版報告比：3 筆新出現（上面「工作階段」與「雜務」的 3 份），1 筆消失（gen-rsdc-skill `SKILL-tw.md` 的「組件」）。
+- 「英文也寫中文」0 行。
+- 只列出，沒有改中文版；要不要另開 task 改，由使用者決定。
+- 報告：`checkpoints/chores/keep-english/2026-12-13-261212.txt`。
 
 #### 2026-11-27
 

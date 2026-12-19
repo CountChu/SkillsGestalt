@@ -470,7 +470,7 @@ def recheck(roots: list[Path], dry_run: bool) -> tuple[list[str], bool]:
             lines.extend(f'    {n}' for n in notes)
     if not dry_run:
         lines.append(f'verdict: {"FAIL" if failed else "PASS"} - {recorded_count} of {len(stale)} recorded again'
-                     + ('; a file failed: correct it, then run step 3 on a draft, or check_ste.py --ste on an STE file'
+                     + ('; a file failed: correct it, then check a draft again as Step 3 does, or check_ste.py --ste on an STE file'
                         if failed else ''))
     return lines, failed
 

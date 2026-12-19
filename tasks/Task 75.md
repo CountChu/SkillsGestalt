@@ -26,7 +26,7 @@
 
 ## 1. 背景
 
-gen-rsdc-skill 的 [SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 只有第 260 行真的引用 SkillCompiler-RSDC（§2.3 *Dataflow*）。
+gen-rsdc-skill 的 [SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 只有第 260 行真的引用 SkillCompiler-RSDC（§2.3 *Dataflow*）。
 第 587 行與第 599 行的 §2.7 *Presentation Contract*、§2.6 *The Verdict* 與 §2.6 *Derivation Rules*，是在教 target skill 怎麼引用它自己的 RSDC，是範例。
 兩支程式都把它們當成對 SkillCompiler-RSDC 的引用：
 
@@ -173,6 +173,17 @@ gen-rsdc-skill 與中文版的 6 處範例放進 inline code，10 筆記錄重�
   - 開始做：使用者回答了兩輪共 8 個問題，後來又回答 1 個，決定與結果寫在「過程」的「做法與結果（2026-11-15）」。
 - 改程式並結案
   - 兩支程式略過 inline code 裡的 §，gen-rsdc-skill 與中文版的 6 處範例放進 inline code，10 筆記錄重記，CHANGES.md 記一筆；完成。
+
+#### 當天成果
+
+- 狀態：完成——2026-11-15 兩支程式都略過 inline code 裡的 §，gen-rsdc-skill 的 6 處範例放進 inline code；它的 `--skill` 檢查從 FAIL 變成 PASS，指紋只涵蓋 §2.3。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

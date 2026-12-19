@@ -68,7 +68,7 @@
 | --- | --- |
 | [RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md) | 261116 版：Dataflow 的 Required content 變成 System Context、讀寫表與它的四欄說明、Data Read/Write Rules、Order、Exception Paths；Naming 加上 C4 的名稱與表的名稱以檔案路徑對應；第 3 章加 Containers 與 Components，Core Component Responsibilities 要寫出 Component view，Execution Flow 改成 step 清單與 dynamic view 的表 |
 | [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) | 2.3 的 `### DFD` 換成 `### System Context` 與 `### Read/Write Table`；第 3 章是 3.1 Containers 到 3.6 Presentation Form |
-| [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) | 2.3 同上；第 3 章是 3.1 Containers 到 3.4 Execution Flow，它本來就沒有 Directory Structure 與 Presentation Form；dynamic view 的表以 2.8 的命令為列 |
+| [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) | 2.3 同上；第 3 章是 3.1 Containers 到 3.4 Execution Flow，它本來就沒有 Directory Structure 與 Presentation Form；dynamic view 的表以 2.8 的命令為列 |
 | [tw-keep-english.md](../skill-groups/common/references/tw-keep-english.md) | 261116 版：加 container 與 view |
 | 四個檔的 twin | 照 chinese 只譯改動的行 |
 | [CHANGES.md](../skill-groups/common/CHANGES.md) | 一筆 entry，寫明 check-rsdc 的空窗與 Forge 要做的 |
@@ -116,7 +116,7 @@
   template 的圖是 fenced 的 placeholder，chinese 把 fenced block 原樣複製，所以 twin 的圖和英文相同。
 - ✅ Step 5 - DFD.md 保留給 skill README 用；看它有沒有句子說 RSDC 用它，有的話改掉。
   DFD.md 沒有提到 RSDC、Dataflow 或 Execution Flow，不用改。
-- ✅ Step 6 - [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 照新的 RSDC-Standard.md 改。
+- ✅ Step 6 - [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 照新的 RSDC-Standard.md 改。
 - ✅ Step 7 - 每個改過的檔，twin 用 chinese skill 一起改；改 common 的檔要在 CHANGES.md 加 entry。
 
 ## 5. 驗證
@@ -160,6 +160,17 @@
   - 做完：RSDC-Standard.md 與 tw-keep-english.md 換成 261116 版，兩個 template 照著改，四份 twin 照 chinese 改，CHANGES.md 加 entry；keep-english 稽核 261116 版，0 筆新出現。
 - 照 tw-keep-english.md 改詞
   - 照 [tw-keep-english.md](../skill-groups/common/references/tw-keep-english.md)，「模板」改成 template（[[Task 132]]）。
+
+#### 當天成果
+
+- 狀態：完成——RSDC-Standard.md 換成 261116 版，兩個 RSDC template 照著改，tw-keep-english.md 換成 261116 版並做了 keep-english 稽核。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；2 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

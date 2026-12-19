@@ -37,10 +37,10 @@ def git(d, *a):
     return subprocess.run(['git', '-C', str(d), *G, *a], capture_output=True, check=True)
 
 
-def setup(checks=''):
+def setup(checks='', groups=''):
     d = Path(tempfile.mkdtemp()).resolve()
     subprocess.run(['git', 'init', '-q', '-b', 'main', str(d)], check=True)
-    (d / 'config.yaml').write_text('skillGroups:\n  common: skill-groups/common\n', encoding='utf-8')
+    (d / 'config.yaml').write_text('skillGroups:\n  common: skill-groups/common\n' + groups, encoding='utf-8')
     s = d / SKILL
     s.mkdir(parents=True)
     (s / 'SKILL.md').write_text(SKILL_MD, encoding='utf-8')
@@ -79,6 +79,13 @@ code, out = run(d, 'dem')
 case('rule 1 incorrect: a name that is not a skill',
      code == 1 and '[FAIL] rule 1: dem - no skill group of skillGroups has this skill: give the name of a skill, or the path of its directory' in out, out, d)
 
+d, s = setup(groups='  external:\n  dedi: .claude\n')
+(d / '.claude/skills').mkdir(parents=True)
+shutil.move(s, d / '.claude/skills/demo')
+code, out = run(d, 'demo')
+case('rule 1 correct: a skill group with no path, such as an empty external:, is skipped',
+     code == 0 and 'verdict: PASS' in out and '[PASS] rule 2: check_parity.py .claude/skills/demo/SKILL.md with SKILL-tw.md' in out, out, d)
+
 d, s = setup()
 code, out = run(d, str(s))
 case('rule 1 correct: the path of the directory of a skill', code == 0 and '[PASS] rule 2' in out, out, d)
@@ -115,6 +122,15 @@ d, s = setup()
 (s / 'README.md').write_text(readme().replace('> [[SKILL]]', '> [[SKILL]]  `yesterday`'), encoding='utf-8')
 code, out = run(d, 'demo', '--files', f'{SKILL}/README.md')
 case('rule 3 incorrect: a header quote with an error', code == 1 and '[FAIL] rule 3: skill-groups/common/skills/demo/README.md - depends_on.py check gives exit 2: correct the header quote' in out, out, d)
+
+d, s = setup()
+q = s / 'README.md'
+q.write_text(readme().replace('> [[SKILL]]', '> [SKILL.md]({skillGroups.common}/skills/demo/SKILL.md)'), encoding='utf-8')
+subprocess.run([PY, str(HERE / 'depends_on.py'), 'record', str(q), '--config', str(d / 'config.yaml')], cwd=d, check=True, capture_output=True)
+(s / 'README-tw.md').write_text(q.read_text(encoding='utf-8'), encoding='utf-8')
+code, out = run(d, 'demo', '--files', f'{SKILL}/README.md', f'{SKILL}/README-tw.md')
+case('rule 3 correct: a header quote that names a value of config.yaml, as in a skill of a Forge',
+     code == 0 and 'verdict: PASS' in out and '[PASS] rule 3: depends_on.py check skill-groups/common/skills/demo/README.md' in out, out, d)
 
 d, s = setup()
 (s / 'scripts').mkdir()

@@ -1,0 +1,8 @@
+skill: chinese
+run: '261213.9'
+prompts:
+- prompt: /chinese skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md
+  model: claude-opus-5-5
+  begin: '2026-12-13 00:45:13'
+result: completed
+end: '2026-12-13 00:45:21'

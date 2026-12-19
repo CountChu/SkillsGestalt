@@ -2,9 +2,9 @@
 
 > Version: 261121
 > [[RSDC-Standard]]  `2026-11-28`  `ff9f1b920853`
-> [[data-types]]  `2026-11-26`  `8517344bb56a`
+> [[data-types]]  `2026-12-13`  `3745c7e1c995`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-26`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：child process、header note、kernel、model、package、password、secret、stdin、stdout、subsection、technical word、timeout。
@@ -130,6 +130,7 @@ app 使用的每一種資料：它的定義、它的用途，以及它必須有�
 資料分三種：
 
 - **external input**，來自 app 外部的來源，在每一次呼叫之後仍然存在。
+  前一次執行寫下的 record，對只讀取它的那一次執行而言是 external input。
 - **record**，由 app 寫入，在寫入它的那次呼叫之後仍保留。
 - **one-run data**，只存在於一次執行之中，可以來自任何來源。
   對 app 來說，一次執行就是一次呼叫。
@@ -198,6 +199,8 @@ app 使用的每一種資料：它的定義、它的用途，以及它必須有�
 - **Written by** —— 寫入它的每個 stage 或 role。
   external input 沒有寫入者。
   手動修改 external input 的 role 寫在括號裡。
+  前一次執行的 record，在括號裡寫出前一次執行的寫入者。
+  也說明這次執行怎麼找到這份 record。
 - **Made from** —— 只用於 record：寫入者放進 record、或用來產生 record 內容的資料。
   寫入者會讀取這一欄列出的每一份資料。
   只控制寫入者的資料（例如 {AN_EXAMPLE_FROM_THIS_TABLE}）不列在這一欄。

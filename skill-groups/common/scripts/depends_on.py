@@ -20,7 +20,7 @@ that A cites count, then the record - the date it was confirmed, and B's fingerp
 in inline code of its own:
 
   > [[RSDC-Standard]]  `2026-10-10`  `a6b1c2712472`
-  > [[SkillCompiler-RSDC]]  `cited`  `2026-10-10`  `bd7932a83cd3`
+  > [[ReviewPage-RSDC]]  `cited`  `2026-10-10`  `bd7932a83cd3`
   > [股票停損價](<{llmWikiDir}/plan/股票停損價.md>)  `2026-10-07`  `7e1d491bf28e`
 
 An RSDC and a wiki note already declare what they depend on there - `> [[RSDC-Standard]]` - so one
@@ -47,8 +47,8 @@ with no date and fingerprint declares a dependency not recorded yet.
                 only shows how a citation is written, and cites nothing.
 
 A fingerprint is the first 12 hex digits of the SHA-256 of B's text decoded as UTF-8, with any
-byte-order mark removed and every line ending made LF - as compile-skill's source_fingerprint()
-computes its own, so a sync that rewrites line endings is not a change - and with B's own header
+byte-order mark removed and every line ending made LF, so a sync that rewrites line endings is not
+a change - and with B's own header
 quote left out, its Version line with it, so that confirming B's dependencies does not make
 everything that depends on B look changed. A B that is not UTF-8 text, such as a PDF, has no lines to normalise, no header quote
 and no sections to cite: its fingerprint is the first 12 hex digits of the SHA-256 of its bytes.

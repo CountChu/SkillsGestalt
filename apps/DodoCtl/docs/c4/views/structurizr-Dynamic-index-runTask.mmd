@@ -1,0 +1,38 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: DodoCtl"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      11("<div style='font-weight: bold'>Pages</div><div style='font-size: 70%; margin-top: 0px'>[Container: HTML in a browser]</div><div style='font-size: 80%; margin-top:10px'>The page in the browser: the<br />task tree with its Run, Run<br />anyway and Log buttons, and<br />the input row.</div>")
+      style 11 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      13("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />page and the API, starts the<br />Python children and keeps the<br />run records.</div>")
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      16("<div style='font-weight: bold'>Python children</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python 3]</div><div style='font-size: 80%; margin-top:10px'>The Python processes that the<br />server starts: the parser of<br />a dodo file, and the runners<br />of a task or of one action.</div>")
+      style 16 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      24[("<div style='font-weight: bold'>Run record</div><div style='font-size: 70%; margin-top: 0px'>[Container: JSON file]</div><div style='font-size: 80%; margin-top:10px'>The run record of each task:<br />when it last started, when it<br />last ended, how, and when it<br />last passed.</div>")]
+      style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page,<br />expands the task tree, runs a<br />task or one action, and types<br />input for a running task.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    4("<div style='font-weight: bold'>doit</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The task runner of the Python<br />environment, which runs a<br />task with its dependencies<br />and judges each action.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    6("<div style='font-weight: bold'>Peer app</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Other DodoCtl directories<br />whose run records the app<br />reads for the prerequisites.</div>")
+    style 6 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    7("<div style='font-weight: bold'>ps</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The process list of the<br />operating system.</div>")
+    style 7 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    1-. "<div>1. Chooses Run or Run anyway<br />of a task</div><div style='font-size: 70%'></div>" .->11
+    11-. "<div>2. POST ./api/run/{task},<br />with force=1 for Run anyway</div><div style='font-size: 70%'>[HTTP, JSON and server-sent events]</div>" .->13
+    13-. "<div>3. Reads the records of the<br />prerequisites, and answers<br />409 when one is not met</div><div style='font-size: 70%'>[File read and write]</div>" .->24
+    13-. "<div>4. Reads the records of the<br />peer apps</div><div style='font-size: 70%'>[File read]</div>" .->6
+    13-. "<div>5. Starts the task runner</div><div style='font-size: 70%'>[Process, JSON on stdout]</div>" .->16
+    16-. "<div>6. Runs the task with its<br />dependencies</div><div style='font-size: 70%'>[Python import]</div>" .->4
+    13-. "<div>7. Lists the processes under<br />the run each second</div><div style='font-size: 70%'>[Process]</div>" .->7
+    13-. "<div>8. Writes the start and the<br />verdict of each task the run<br />reached</div><div style='font-size: 70%'>[File read and write]</div>" .->24
+
+  end

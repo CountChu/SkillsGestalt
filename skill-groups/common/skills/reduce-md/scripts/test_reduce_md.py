@@ -338,6 +338,43 @@ def case_template(d):
     return ok, o0 + o1 + o2 + o3
 
 
+def run_dir(d, run, files, key='target', target='demo.md'):
+    wd = d / 'checkpoints/reduce-md' / run
+    wd.mkdir(parents=True, exist_ok=True)
+    (wd / 'step_0.yaml').write_text(f"{key}: {target}\nrun: '{run}'\n", encoding='utf-8')
+    for f in files:
+        (wd / f).write_text('{}\n', encoding='utf-8')
+
+
+def case_runs(d):
+    run_dir(d, '261129.1', ['step_1.yaml', 'step_2.yaml', 'step_3.yaml', 'review.html'])
+    run_dir(d, '261129.2', ['step_1.yaml', 'step_2.yaml', 'step_3.yaml', 'review.html', 'review-status.json', 'step_4.yaml'])
+    run_dir(d, '261129.10', ['step_1.yaml', 'step_2.yaml'])
+    run_dir(d, '261129.3', ['step_1.yaml', 'step_2.yaml', 'step_3.yaml', 'review.html'])
+    (d / 'checkpoints/reduce-md/261129.3/step_4.yaml').write_text('stopped: apply_cuts.py refused\n', encoding='utf-8')
+    run_dir(d, '261128.5', ['step_1.yaml'], key='target_file')
+    run_dir(d, '261130.1', ['step_1.yaml', 'step_2.yaml', 'step_3.yaml', 'review.html'], target='other.md')
+    (d / 'checkpoints/reduce-md/notes').mkdir()
+    code, out = run(d, 'make_review.py', 'runs', '--file', 'demo.md')
+    got = json.loads(out) if code == 0 else []
+    ok = (code == 0 and [(r['run'], r['state']) for r in got]
+          == [('261129.10', 'marked'), ('261129.3', 'page made'), ('261129.2', 'cut'), ('261129.1', 'page made'), ('261128.5', 'listed')]
+          and got[3]['review'] == 'checkpoints/reduce-md/261129.1/review.html' and got[3]['status'] is None
+          and got[2]['status'] == 'checkpoints/reduce-md/261129.2/review-status.json'
+          and got[1].get('stopped') == 'apply_cuts.py refused' and 'stopped' not in got[3]
+          and got[0]['review'] is None and all(r['target'] == 'demo.md' for r in got))
+    return ok, out
+
+
+def case_runs_none(d):
+    run_dir(d, '261129.1', ['step_1.yaml'], target='other.md')
+    c1, o1 = run(d, 'make_review.py', 'runs', '--file', 'demo.md')
+    c2, o2 = run(d, 'make_review.py', 'runs', '--file', str(d / 'other.md'))
+    got = json.loads(o2) if c2 == 0 else []
+    ok = c1 == 0 and json.loads(o1) == [] and c2 == 0 and [r['run'] for r in got] == ['261129.1']
+    return ok, o1 + o2
+
+
 CASES = [
     ('list_lines.py: only text and list lines, and the line below an item', case_list),
     ('make_review.py build: a cut-restated mark without a source fails', case_build_fail),
@@ -351,6 +388,8 @@ CASES = [
     ('make_review.py and apply_cuts.py: a source that goes with a ticked first line of an item stops the cut', case_chain_below),
     ('make_review.py and apply_cuts.py: the numbered items that stay in a list are numbered again', case_renumber),
     ('list_lines.py, make_review.py and apply_cuts.py: a line of a skill that its template gives cannot be ticked, and a different file is not compared', case_template),
+    ('make_review.py runs: the runs of a target file, newest first, each with its state, and a cut that stopped is not cut', case_runs),
+    ('make_review.py runs: no run of the file gives an empty list, and an absolute path finds the run', case_runs_none),
     ('review_server.js: it serves the page, saves the ticks, refuses a line that is not markable, and gives only a text file of the workspace', case_server),
 ]
 

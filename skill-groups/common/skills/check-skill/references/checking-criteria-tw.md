@@ -38,6 +38,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
 
 1. **Frontmatter** — 它是否能解析為 YAML、`name` 是否與目錄名稱相符、是否有非空的 `description`，以及兩者是否都在 skill loader 所載明的限制之內（[VS Code: Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)）——`name` 最多 64 個字元，且只能由小寫字母、數字與連字號組成；`description` 最多 1024 個字元？
    請讀 `name_chars`、`name_charset_ok` 與 `description_chars`。
+   frontmatter 是否能解析為 YAML，由 `lint_skill.py` rule 17 判定：**lint.txt** 裡 rule 17 的每一行 `[FAIL]` 都是 issue，因為這時 loader 找不到該 skill，或讀到不同的 description。
    **超過限制就是 issue，不論該 skill 其餘部分讀起來多好**：loader 會略過該 skill，既不報錯、也沒有任何診斷訊息，因此它永遠不會出現在可用的 skill 之中、根本無法被選取——而一份其餘部分都合乎格式的檔案，不會給其他任何判準留下可抓的東西。
    在這些限制之外，只檢查是否存在與結構——**絕不評斷 description 說了什麼**。
 2. **Required headings** — `required_headings` 所列的每個標題是否都存在於 `SKILL.md`、且依 template 的順序排列，`readme_shape.required_headings` 所列的每個標題是否都存在於 `README.md`、且依 README-tmp.md 的順序排列，並位於以該 skill 名稱為題的標題之下？
@@ -55,13 +56,13 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    同一個檔案用不同的名稱，例如 **DFD notation**，是 recommendation，它的修正是在 `# CONFIGURATION` 以及用到它的每個 step 裡改名。
    給多個檔案或一個目錄的行，例如 Working Dir 那一行，保留它自己的名稱。
    `# TERMINOLOGY` 或 `# DEDICATED TERMINOLOGY` 裡代表一個 script 或一個資料檔的 term，名稱也用檔名，例如 **gate.py** 或 **review.html**；用別的名稱也是 recommendation。
-   若檔名也會指同一個 skill 的另一個檔，例如 imp-app 的 `assets\config.yaml` 與 workspace 的 `config.yaml` 並存時的 **skill config**，名稱是一個 role 或 component 的名稱，例如 **mountable handler** 或 imp-dodo-ctl 的 **app config**，或同一個 skill 的 rule doc 或 script 的訊息也用這個名稱，例如 imp-app 的 **lifecycle record**，名稱就保留自己的寫法，不是 finding。
+   若檔名也會指同一個 skill 的另一個檔，例如 imp-app 的 `assets\config.yaml` 與 workspace 的 `config.yaml` 並存時的 **skill config**，名稱是一個 role 或 component 的名稱，例如 imp-app 的 **mountable handler**，或同一個 skill 的 rule doc 或 script 的訊息也用這個名稱，例如 imp-app 的 **lifecycle record**，名稱就保留自己的寫法，不是 finding。
    這樣的定義是 recommendation：skill 照樣能執行，但定義歸 glossary 所有，第二份定義會和第一份漸行漸遠。
-   `# CONFIGURATION` 的各行照 template 的順序：兩個以上的 step 用到的工具、Working Dir 那一行、最後的輸出；順序不對的行，例如輸出之中的 template，是 recommendation。
-   只有一個 step 用到的工具列在 `# CONFIGURATION`，是 recommendation：那個 step 以路徑指名它；Step 0 檢查檔在不在，不算用到。
+   `# CONFIGURATION` 的各行照 template 的順序：工具、Working Dir 那一行、最後的輸出；順序不對的行，例如輸出之中的 template，是 recommendation。
+   它給出 step 用到的每個工具，例如 script、reference 或另一個 skill，即使只有一個 step 用到它也一樣。
+   step 以路徑指名、`# CONFIGURATION` 卻沒有給出的工具，是 recommendation：修法是補上它的那一行，並在 step 裡用粗體的檔名；Step 0 檢查檔在不在時寫的路徑，不是 finding。
    working data 那一組中的 Working Dir 行，由判準 15 判斷。
-4. **MUST FOLLOW contract** — 它是否宣告了逐步執行規則、它的 `run step N` 規則——選擇子的行為，或明確聲明本 skill 沒有這個選擇子——以及它的輸出契約（MD report / step 檔，或明確聲明兩者皆不產出）？
-   遵守 `run step N` 的 skill，也在 Step 0 說明 `run step 0` 以外的 `run step N` 如何接續上一次執行：它接續哪一次執行、它不取得新的 Run Number，以及 Step N 的第一次存檔給出 `--prompt` 與 `--model`，如 [run-step-n.md](../../gen-skill/references/run-step-n.md) 所給。
+4. **MUST FOLLOW contract** — 它是否宣告了逐步執行規則，以及它的輸出契約（MD report / step 檔，或明確聲明兩者皆不產出）？
    少了這一點，Step N 的第一次存檔就沒有 `--prompt` 也沒有 `--model`，run record 也不會記下這個命令：這是 issue。
    它是否也以 SKILL-tmp.md 的形式，為規則適用於整次執行的每一份 reference 給出 Obey 行，例如 `Obey [run-data-rules.md](…) for the Run Number, …`？
    兩個以上的 step 遵循一份 reference，或它有一條規則在每個 step 都適用時，它的規則就適用於整次執行，例如 c4 的 c4-modeling-rules.md：c4 的 Step 1 到 4 遵循它，而它只讀 app 原始碼的規則在每個 step 都適用。
@@ -69,6 +70,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    只有一個 step 為了自己的工作而讀的 reference，例如 check-skill 的 Step 3 套用的判準，不需要 Obey 行。
    no-forward-reference 規則與 script 與判斷之分的規則不在這裡宣告：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 為每一個 skill 收錄它們，判準 7 在各個 step 本身判定前者，判準 12 判定後者的回答。
    每個 step 是否都以 save_step.py 存檔，而每條結束一次執行的路徑，最後一個 step 是否以 `--last` 存檔？
+   沒有任何 step 執行 save_step.py 的 `# Workflow`，由 `lint_skill.py` rule 15 判定：**lint.txt** 裡 rule 15 的每一行 `[FAIL]` 都是 issue。
    請讀 `template_shape.step_saves`：每個 step 的區段裡存檔的每一行（`saver_lines`），也就是以粗體寫出 **save_step.py** 或 **step saver** 的行、給出帶 `--new-run` 或 `--step` 的 save_step.py 命令的行，或是 ``- Save `step_N.yaml` with save_step.py`` 這一行；那一行或縮排在它底下的行是否給了 `--last` 或 `--stopped`，以及其中是否有一行給了 `--last`（`has_last`）。
    Workflow 說出路徑在哪裡結束：在它的最後一個 step、在 command 把一次執行導向它且結束這次執行的 step，例如 imp-app 每個 command 的 step，以及在最後一個 step 之後、再存一次已完成的執行的 step，例如 check-skill 的 Step 6。
    沒有存檔的 step，與沒有 `--last` 的路徑最後一個 step，都是 issue：[save_step.md](../../../scripts/save_step.md) 在存檔給出 `--last` 之前，都把執行記成 `stopped`，所以 run record 會說一次完整的執行停下了，或說一次執行停在它已經跑過的 step。
@@ -83,12 +85,14 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    **lint.txt** 把每一個都列成 `lint_skill.py` rule 9 的 `[WARN]`；照這條 criterion 判斷每一個。
    依照該參照的用途逐一判斷 `forward_references` 中的每一筆：為了控制流程而指名後方 step（`skip ahead when Step N found nothing`）是允許的，借用後方 step 的輸出則是 issue。
    `other_document_steps` 列出 scan 當成另一個 skill 或文件之 step 的每個後方 Step N，附上它的 `reason`：`named_before`、`quoted` 或 `no_such_step`。
+   粗體名稱或 code span 只有在檔案也把它寫在一個 Step N 與斜體標題之前時，才是 `named_before` 所指的文件。
+   在其他名稱之後，例如 "the **Run Number** Step 0 got"，這個 Step N 是這個 skill 的 step。
    `no_such_step` 的一筆，若那一行沒有寫出別的 skill 或文件，就是這個 skill 寫錯的 step 編號：這是 issue。
 8. **Leftover placeholders** — `SKILL.md` 中，或從 `readme_shape.placeholder_tokens` 讀到的 `README.md` 中，是否還留著任何 `{PLACEHOLDER}` token，或從 `leftovers` 與 `readme_shape` 的 `old_placeholder_tokens` 讀到任何已停用寫法的 placeholder？
    從 template 遺留下來的 token 一律是 issue；該 step 只是在*展示*而非使用的 token 則不是——請讀 `backticked` 與 `fenced`，它們說明它是否位於 inline code 區段或 fenced 區塊之內。
    已停用寫法的 placeholder 不論是否只是展示，一律是 issue：修正方式是 `{python} {skillGroups.common}/scripts/placeholders.py convert <file>`，它會在該檔與其 twin 中轉換。
    當 skill 照 template 寫檔時，也要讀它的 step 給的殘留 placeholder 規則：規則若也符合 template 要留下、或 step 刻意寫入的 token，例如 `{yymmdd}.{N}` 裡的 `{N}`，執行就會把那個 token 刪掉，所以是 issue。
-9. **Prompt Examples** — 是否至少有一個 `/` 叫用範例、在該 skill 遵守 `run step N` 的情況下是否有一個範例展示它，以及 workflow 是否真的會解析這些範例所示的內容？
+9. **Prompt Examples** — 是否至少有一個 `/` 叫用範例，以及 workflow 是否真的會解析這些範例所示的內容？
 10. **Step Purposes** — `README.md` 的 `## Step Purposes` 是否列出 `SKILL.md` 的每一個 `## Step N`，名稱與它的標題完全相同、順序也相同，每一項底下都縮排寫著它的 Purpose？
     請讀 `readme_shape.step_purposes`：`steps_missing`、`items_not_steps`、`items_without_purpose` 與 `order_ok`。
     漏掉或名稱不符的 step，或沒有 Purpose 的 step，都是 issue：Purpose 是 step 為何存在的唯一紀錄，而 [skill-writing.md](skill-groups/common/rules/skill-writing.md) 把它放在那裡，不放在別處。
@@ -96,7 +100,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
 11. **執行時用不到的內容不留在 `SKILL.md`** — `SKILL.md` 是否還留著 `# Dataflow` 或 `# Steps at a Glance` 一節、`- **Purpose**:` 行、介紹 Purpose 的那一段，或回答「哪些 step 執行 script」那條規則的粗體句，又是否連到 `README.md`？
     連到 `README.md` 的連結由 `lint_skill.py` rule 8 判定：**lint.txt** 裡 rule 8 提到連結的每一行 `[FAIL]` 都是 issue。
     請讀 `readme_shape.readme_content_in_skill_md`：`found` 與 `links_to_readme`。
-    種類是 `scripted rule` 的 `found` 項，是含有 script 這個字的粗體片段，例如 **No script for this step**；請確認它說的是哪些 step 執行 script 與原因，因為 [skill-writing.md](skill-groups/common/rules/skill-writing.md) 只在 Files Each Step Uses 給一次這個回答；告訴 step 做什麼的粗體句，例如給 step 寫出的 skill 的指示，就不是。
+    種類是 `scripted rule` 的 `found` 項，是說到 step 執行不執行 script 的粗體句，例如 **No script for this step**；請確認它說的是哪些 step 執行 script 與原因，因為 [skill-writing.md](skill-groups/common/rules/skill-writing.md) 只在 Files Each Step Uses 給一次這個回答；告訴 step 做什麼的粗體句，例如給 step 寫出的 skill 的指示，就不是。
     每一項都是 issue：每次執行都會載入整份 `SKILL.md`，而與 `README.md` 中那一份並存的第二份副本會與它偏離，一個連結則會把執行引進一份不含任何執行所需內容的檔案。
     修正方式是把內容移進 `README.md`，或在 `README.md` 已經有它時直接刪除。
 12. **Files Each Step Uses** — `README.md` 的 `## Files Each Step Uses` 是否以一句與它的樹一致的粗體句回答「哪些 step 執行 script」那條規則一次，並在它的樹中以每個 step 的標題指名每一個 step？
@@ -114,6 +118,8 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
     skill 其他每個 Markdown 檔的 header quote——reference、template、twin，以及 `SKILL.md` 本身——也以同樣方式判斷，從 `readme_shape.other_header_quotes` 讀取，並引用那個檔：記錄的檔已改過的 reference，和這樣的 `README.md` 一樣過時，例如 check-skill 的 `checking-criteria.md`，它的 [[README-tmp]] 是 `CHANGED`。
     只有 `README.md` 必須有 header quote；其他檔沒有 header quote 不是 finding。
     絕不以肉眼判斷指紋；狀態由 script 決定。
+    也請讀 `readme_shape.unlisted_links`：`SKILL.md` 連到、header quote 卻沒宣告的每一個 skill 外的檔。
+    有 `through` 的，經由提到它的那個已宣告的檔追蹤，如 DFD.md 追蹤 data-types.md，不是 finding；沒有的是 recommendation，因為它的變動不會反映在任何紀錄上：修法是在 header quote 與 Tracked Dependencies 宣告它。
 14. **README 的 twin** — 當 `SKILL.md` 有繁體中文 twin 時（`readme_shape.skill_has_twin`），`README.md` 是否也有一份（`readme_shape.has_twin`）？
     缺少 `README-tw.md` 是 issue：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 要求它，而且 `lint_skill.py` rule 8 在 **lint.txt** 對它給出 `[FAIL]`。
 15. **One Working Dir** — `# CONFIGURATION` 是否最多只給一個 Working Dir，而 skill 在 `# CONFIGURATION` 之後是否把它稱為 Working Dir？
@@ -135,7 +141,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
 16. **Leftover links and scripts** — `SKILL.md` 的每一個 `skill-groups` 或 `{skillGroups.…}` 連結是否都解析得到（後者以 `config.yaml` 給的值解析）、`SKILL.md` 指名的每一支 script 是否都存在，以及 `SKILL.md` 是否指名了該 skill 的每一支 script？
     請讀 `leftovers`：`broken_github_links`、`scripts_named_but_missing`、`scripts_on_disk_not_named` 與 `scripts_that_are_stubs`。
     解析不到任何檔案的連結是 issue：照著它走的執行什麼也找不到。
-    指名卻不存在的 script，在某個 step 從本 skill 執行它時是 issue；step 以另一個 skill 的檔案、某次執行所處理的 skill 的檔案，或執行所寫出的東西給出的名稱——例如 compile-skill 寫出的 `skill.py`——不是 finding。
+    指名卻不存在的 script，在某個 step 從本 skill 執行它時是 issue；step 以另一個 skill 的檔案、某次執行所處理的 skill 的檔案，或執行所寫出的東西給出的名稱——例如 imp-app 寫進 app 的 `server.js`——不是 finding。
     `scripts_named_but_missing` 不列 `__` 開頭的名稱，例如 imp-app 寫進 app 的 Python package 的 `__init__.py`，也不列另一個 skill 的 `scripts\` 裡的 script。
     `SKILL.md` 從未指名的該 skill 的 script 是 recommendation，除非某個 step 執行的 script 會 import 它：沒有任何 step 執行它，所以它是遺留下來的，或是某個 step 弄丟了它的指令。
     沒有任何 step 執行的 test script，`test_*.py`，不是 finding：如 README 所說，它由人在改動之後執行，`scripts_on_disk_not_named` 也不列它。
@@ -162,6 +168,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
     step 說 script 會做、script 卻不做，或只在 step 所說的部分情況下才做的檢查，是 issue：執行信任了一項不會發生的檢查，例如 chinese 的 Step 3 曾說缺了 `。` 的 `> 技術用字：` 行會失敗，`check_parity.py` 卻讓沒有 `。` 的行通過。
     script 給出、step 卻沒有寫出或寫得不同的檢查、輸出、exit status 或檔案，是 recommendation：執行照樣進行，但 agent 不知道該拿那個結果做什麼。
     step 以「例如」或破折號列出的例子，只寫出 script 給出的一部分時，若 step 對每一個結果都做同一件事，就不是 finding。
+    step 說 script 出現某個 `[WARN]` 或 exit status 時要做什麼時，請讀 script 中印出那個 `[WARN]` 或給出那個 exit status 的每一行，讓 step 涵蓋每一個原因。
     script 怎麼做它的工作——它的函式、它的 pattern、它檢查的順序——不是 finding。
 21. **Formats that a later check requires** — 寫出某個檔的 step，是否告訴 agent 後面 step 或同一個 step 的 script 對那個檔要求的每一種格式？
     請讀 step 為了檢查前面 step 或同一個 step 寫出的檔而執行的每一支 script，以及寫出那個檔的 step 的指示。
@@ -188,6 +195,19 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
     兩者都是 recommendation：run 仍照 step 所說的做，但只看標題的讀者看到的是不同的 Workflow。
     標題比 step 短，省略了小部分，例如顯示的那一行或 step 檔的儲存，不是 finding。
     Step 0 由判準 5 判斷，不由本判準判斷。
+25. **MUST FOLLOW and the steps** — 每一個 step 是否做了 `# MUST FOLLOW` 與 `# Workflow` 在 Step 0 之前的文字對一次 run、一個 command 或一個 step 所說的事？
+    請讀這兩節，再讀規則寫出名稱的每一個 step，以及規則寫出名稱的 command 的每一個 step；對每一個 command 或每一個 step 的規則，適用於所有 step。
+    規則說的是一次 run、一個 command 或一個 step 做什麼、不做什麼，或只做什麼：它寫什麼、改什麼、留下什麼在執行，以及在什麼時候。
+    在 Workflow 允許 run 走的路徑上，step 做了規則禁止的事，或沒做規則承諾的事，是 issue：agent 只能遵守兩者之一，所以 run 不是違反規則，就是略過 step 的工作。
+    例如 imp-app 的 Step 0 對每一個 command 都寫 adopted app dir 的 lifecycle record，而 `# MUST FOLLOW` 與 `# Workflow` 的開頭說，test 與 start 除了 test 在 History.md 的 entry 之外，不寫入 app dir。
+    Workflow 或 gate 不允許 run 走的路徑不是 finding：寫出讓 run 停下的那一行。
+    由另一條判準判斷的承諾不由本判準判斷：用 save_step.py 儲存與 run record（判準 1.4）、commit 之前的提問（判準 1.22），以及每一筆 record 只有一個 writer（判準 6.4）。
+    只說明原因的規則，或以自己的話重述 step 已說的事的規則，不是 finding。
+    glossary 中的規則由判準 4.4 判斷，不由本判準判斷。
+26. **Repeated lines** — `SKILL.md` 或 `README.md` 是否把一行有文字的行連續寫了兩次？
+    **lint.txt** 把每一對都列成 `lint_skill.py` rule 18 的 `[WARN]`；判斷每一對。
+    編輯留下的一對是 recommendation，因為 agent 可能把那一行的指示做兩次：修法是刪掉兩行之一，或改正其中一行。
+    skill 有原因才給的一對，例如兩列格子相同的表格列，不是 finding。
 
 ## 2. Config conformance
 
@@ -212,10 +232,12 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    寫死的 `skill-groups\` 路徑在 skill 在群組之間搬動時就會壞掉。
    請讀 `literal_group_links`：`SKILL.md` 中每一個把 skill group 根目錄寫死的 Markdown 連結，例如 `](skill-groups/common/rules/run-data-rules.md)`。
    這種連結在把該群組放在那個路徑的 workspace 解析得到，在不是這樣放的 workspace 就會斷，例如 `common` 在 SkillsGestalt 的 Forge：是 recommendation，修法是改成 `{skillGroups.<group>}/...`。
-5. **Absolute paths** — 是否有機器專屬的絕對路徑（例如 `C:\Users\...`、`/Users/<name>/...`）被寫死在 SKILL.md 中，而該處本應是 config 鍵或 workspace 相對路徑？
+   也請讀 `twin_literal_group_links`：skill directory 下每個 `-tw.md` twin 的這種連結也是 recommendation，因為人是在群組可能放在別處的 workspace 讀 twin。
+   pairing line（`pairing: true`）以檔名連回它的 source，例如 `[SKILL.md](SKILL.md)`，如 chinese/SKILL.md 所說；`SKILL-tw.md` 的其他連結照它的 source 的寫法，經由 `{skillGroups.<group>}`，其他 twin 的連結則寫成相對於該 twin 的路徑。
+5. **Absolute paths** — 是否有機器專屬的絕對路徑（例如 `C:\Users\...`、`/Users/<name>/...`、`~/...`）被寫死在 SKILL.md 中，而該處本應是 config 鍵或 workspace 相對路徑？
 6. **Group placement** — 該 skill 是否位於其內容所隱含的 `skillGroups` 根目錄之下：與專案無關的放 `common`、專案專屬的放 `dedi`、匯入的第三方放 `external`？
    `{skillGroups.common}` 在 workspace 之外時，像在 Forge 裡那樣，與專案無關的 skill 放在 workspace 自己的群組不是 finding：那時 `common` 是另一個 repository，而 gen-skill 也會提議 workspace 自己的群組。
-7. **Hardcoded paths outside `SKILL.md`** — skill 目錄下的任何 script、reference、twin 或其他檔案，是否寫死了字面 wiki 路徑、機器專屬的絕對路徑（`C:\Users\...`、`D:\...`、`/Users/<name>/...`、`/home/<name>/...`，或爬進這種目錄的 `../` 路徑）、UNC 分享（`\\host\share\...`）或字面的 `skill-groups\` 路徑？
+7. **Hardcoded paths outside `SKILL.md`** — skill 目錄下的任何 script、reference、twin 或其他檔案，是否寫死了字面 wiki 路徑、機器專屬的絕對路徑（`C:\Users\...`、`D:\...`、`/Users/<name>/...`、`/home/<name>/...`、`~/...`，或爬進這種目錄的 `../` 路徑）、UNC 分享（`\\host\share\...`）或字面的 `skill-groups\` 路徑？
    請讀 `dir_config_shape.hardcoded_paths`；每一筆事實都帶有 `file`、`kind` 與 `line`。
    該檔案真的**使用**的路徑——預設值、常數、fallback——是 issue：它從 `SKILL.md` 看不見，所以沒有別的判準能觸及它。
    只是被**展示**的路徑不是 finding，而這由 `commented`、`fenced` 與 `backticked` 定誰——模組 docstring、`--help` 字串或 fenced 區塊中的用法範例是文件，而佔位用的主機名（`\\host\share`）即使這些旗標都是 false 也依然是文件。
@@ -246,6 +268,8 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
   補上未聲明的輸出或動作會讓它變長，而超過限制的 description 會付出判準 1.1 所說的代價——比它所修正的那項遺漏更嚴重的缺陷。
   沒有空間時，修正要指名該刪去什麼來騰出空間。
   它現在的長度是 `template_shape.frontmatter.description_chars`；不要自己數字元。
+- **修正必須讓 frontmatter 仍是能解析的 YAML。**
+  在沒有引號的 `description` 裡放進 `: ` 的修正會弄壞 frontmatter，loader 就會略過這個 skill，如判準 1.1 所說：修法是為這個值加上引號，或換一種寫法。
 
 1. **Overstated** — description 是否主張了某項沒有任何 step 執行的輸入、動作或輸出？
    這是 issue：它會讓這個 skill 被選來做它做不到的工作。
@@ -265,7 +289,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
 - 只有當變體所指與該 term **意義相同**時才算缺陷。
   先確認所指對象——同樣的字詞可能指的是不同的東西，那時把它們改成大寫反而會顛倒意思。
 - 只有指的是 glossary 所定義的那個東西時，一次使用才算數。
-  `used` 列出含有該 term 字詞的每一行，而同樣的字詞可能指另一個東西，例如 "the `common` skill group" 指的是某一個 skill group，gen-skill 的 **Skill group** 卻是新 skill 寫在其根目錄下的那個 key。
+  `used` 列出含有該 term 字詞的每一行，但不含較長的 glossary term 或檔名之內的字詞，而同樣的字詞可能指另一個東西，例如 "the `common` skill group" 指的是某一個 skill group，gen-skill 的 **Skill group** 卻是新 skill 寫在其根目錄下的那個 key。
 
 1. **Literal instead of term** — 某一節是否在已為某物定義 term 之處，仍直接指名原始產物（例如已定義 **Step file** 卻寫 `step_{N}.yaml`）？
    step 指名一個這種檔不是 finding：SKILL-tmp.md 讓每個 step 以名稱存它自己的 `step_1.yaml` 或 `step_2.yaml`。
@@ -290,6 +314,7 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    step 遵循的 reference，是 step 寫出名稱的 reference、`# MUST FOLLOW` 的 Obey 行寫出名稱的檔，或 step 交出工作的另一個 skill。
    所以 step 重述那個 skill 做的事也是第二份，例如 gen-skill 的 Step 6 列出 chinese skill 的 parity check、commit 與 pairing line；修法是寫出那個 skill 的名稱，只寫本 skill 需要它給的結果。
    `# MUST FOLLOW` 中給出這種規則的一項也是，例如 c4 的 `# MUST FOLLOW` 寫只讀 app 的原始碼、絕不讀 RSDC，而 c4-modeling-rules.md 已經給了這條規則。
+   `# MUST FOLLOW` 中重述 save_step.md 的一行，例如 `stopped_at` 或 `result: completed`，由 `lint_skill.py` rule 14 判定：**lint.txt** 裡 rule 14 的每一行 `[FAIL]` 都是 issue。
    不論它與 reference 說的相同或不同，都是 issue：兩份會偏離，而一次執行只照其中一份做。
    step 只寫出 reference 的名稱，例如 "as **c4-modeling-rules.md** tells"，或寫出 reference 沒有給、它自己的工作，就不是 finding。
    修法是把這份副本換成一句讓 agent 遵循該 reference 的話，絕不是只把它刪掉。
@@ -303,17 +328,18 @@ skill 可以正當地省略它不需要的 template 區段——沒有別的 ski
    請讀整份 `SKILL.md` 的每一個表格標頭與每一個 heading：標頭若指出那個東西卻不含這個 term，就不在任何 fact 裡。
 7. **Undefined name** — `SKILL.md` 是否用了一個它沒有任何一行定義的名稱，不論是在 glossary、`# CONFIGURATION` 底下，還是任何其他地方？
    請讀 `undefined_names`：檔案用了卻沒有定義的每一個由兩個以上大寫開頭的字組成的名稱，以及 SKILL-tmp.md 的 `# TERMINOLOGY` 給每個 skill 的每一個 term（`template_term`），連同用到它的每一行。
+   一般的行或清單項的第一個字是指令的動詞，不是名稱的一部分："Confirm Node is there." 不產生名稱。
    接著讀整份 `SKILL.md`，找出每一個含小寫字的粗體名稱，例如 **Classification table**，並以同樣的方式判定：`undefined_names` 只收每個字都大寫開頭的名稱，所以沒有任何 fact 會顯示它。
    開啟一條規則的粗體短句，例如 **Run this step on every run**，不是名稱。
    引入粗體名稱並說明它內容的那一行就是它的定義，就像 SKILL-tmp.md 以 `**{STEP_2_TABLE} table** with columns` 引入表格，step 也這樣引入它解析的每個輸入。
    執行會處理的東西——step 讀取、寫入或傳遞的資料、一個目錄、一個 record——它的名稱被 step 用到時是 issue，只有定義或 `# MUST FOLLOW` 用到時是 recommendation：[skill-writing.md](skill-groups/common/rules/skill-writing.md) 要求每個 step 需要的名詞在 glossary 中有一個定義，而遇到未定義名稱的執行只能猜它是什麼。
-   執行不會處理的東西，它的名稱不是 finding：專有名稱，例如 Simplified Technical English，另一份文件的 heading，或 skill 說自己沒有的功能，例如 "This skill has no `run step N` selector"。
+   執行不會處理的東西，它的名稱不是 finding：專有名稱，例如 Simplified Technical English，或另一份文件的 heading。
 8. **Same name in two skills** — 本 skill 定義的名稱，是否與另一個也定義它的 skill 互相矛盾，或在那裡指不同種類的東西？
    請讀 `cross_skill_terms`：glossary 或 `# CONFIGURATION` 裡、`skillGroups` 根目錄下另一個 skill 也定義的每一個名稱（不分大小寫），連同它在那裡的定義與 `same_words`。
    掃描不收 SKILL-tmp.md 定義的名稱，那是 criterion 1.17 判定的，也不收 `# CONFIGURATION` 裡只給路徑或連結的行，以及任何一節裡名稱是檔名的名稱，例如 **DFD.md** 或 **gate.py**：給同一個檔案的兩個 skill 會給它同一個名稱，而各 skill 自己的 script 的檔名只指那支 script。
    字相同的一對不是 finding。
    每個 skill 對自己同一類東西用的名稱也不是，例如指各 skill 自己的 gate 的 **gate.py**，或指各 skill 的 entries file 怎麼寫出一行的 **line reference**：兩個定義只差在是誰的東西，讀一個 skill 的人不會把它當成另一個。
-   用別的字定義同一個東西、意思一致的兩個定義也不是，例如 c4 與 gen-rsdc-skill 的 **structurizr**。
+   用別的字定義同一個東西、意思一致的兩個定義也不是，例如 c4 與 gen-rsdc-app 的 **structurizr**。
    先比每個定義指的是哪一種東西，再比字句：部分對整體、檔案對目錄、一個對一組，都是不同種類，絕不是同一個東西換句話說，例如一個 skill 把 **RSDC** 定義成設計文件的四個部分，check-rsdc 卻定義成一份設計文件。
    `others` 有不只一個定義時，每一對各自判斷：一對一致只代表這一對沒問題，例如四個 skill 都定義了 **RSDC**。
    同一個東西的兩個定義互相矛盾，例如 gen-rsdc-app 的 **app name** 取自 prompt，imp-app 的取自 app dir，而兩邊都用它命名 design pair，以及一個名稱指不同種類的東西，例如 clean-checkpoints 與 reduce-md 的 **item**，是 recommendation：每個 skill 照樣能跑，但兩個 skill 對那個東西的說法不一致，或兩個 skill 都讀的人會把一個東西當成兩個。
@@ -338,6 +364,7 @@ skill 本身，以及它的 step、reference 與 Python script 所叫用的工�
 2. **Path separators in executable commands** — agent 必須執行的指令中是否帶有 `\` 分隔符？
    反斜線路徑在 Windows shell、批次檔與 config 值中是正確的，但在 bash/zsh 中會壞掉。
    行文中的路徑歸 `Config conformance` 判定——本判準只判定可執行指令中的路徑。
+   它也判定這種指令中、由 step 以 prompt 裡的路徑填入的 placeholder，例如 `<original-path>`：prompt 可能給出 `\` 路徑、卻沒有任何 step 要求以 `/` 寫它時，就是 finding。
 3. **Script subprocess use** — skill 所指名的 Python script 是否透過 `os.system`、`subprocess.run(..., shell=True)` 或平台專屬執行檔來開子行程，而其實用 `pathlib` 加上 `subprocess` 引數列表即可？
    `shell=True` 是 issue：它把 script 綁死在單一 shell 的引號規則與內建指令集上。
 4. **Platform-specific Python APIs** — script 是否呼叫 `os.startfile`、`win32com`、`ctypes.windll`、AppleScript 或類似 API，卻沒有依平台分支、也未聲明平台需求？
@@ -372,6 +399,8 @@ skill 本身，以及它的 step、reference 與 Python script 所叫用的工�
    修法是把值放進檔案，像 save_step.py 的 `key=@<file>` 那樣，或透過 script 讀檔的選項給它。
    `\"` 這種跳脫不是修法：在單引號裡，bash 與 zsh 會留下反斜線。
    值裡沒有雙引號的，例如 `'[]'`，不是 finding；當成不該做的例子引用的指令，以及聲明只在 bash 或 zsh 執行的 skill 的指令，也都不是。
+10. **Line ends of the text files that a script writes** — skill 的 Python script 寫文字檔時，是否給了 `newline='\n'`？
+    由 `lint_skill.py` rule 16 判定：**lint.txt** 裡 rule 16 的每一行 `[WARN]` 都是 recommendation，因為 script 在每個平台都能執行，但它在 Windows 寫出 CRLF、在 Mac 寫出 LF，而 [skill-writing.md](../../../rules/skill-writing.md) 要每個 script 寫 LF。
 
 ## 6. Dataflow
 
@@ -403,8 +432,9 @@ Dataflow 是該 skill 之 `README.md` 的 `## Dataflow`，finding 引用的每�
 3. **Agreement with the steps** — 圖上說每個 step 讀寫的東西，是否與該 step 自己那一節在執行時讀寫的相符？
    逐一拿每個 step 的那一節，去比對它的箭頭。
    也讀 `run_number_reads_not_drawn`：每一項都是用到本次執行的 Run Number、卻沒有實線箭頭從 Step 0 所寫的資料連過來的 step；確認是否有從 Step 0 讀到這個值的地方畫來的箭頭畫出這次讀取，沒有就是 issue。
+   這份清單只列 Run Number：請讀每個 step，找出它用到的 Step 0 給出的其他值，例如 `{skillGroups.common}`，以及它讀寫的每一個資料檔。
    Step 0 給出、之後某個 step 用到的值，是那個 step 的一次讀取，即使 step 只用它來找檔或放檔，例如 Run Number 或一個解析好的路徑：從存放這個值的旗形畫來的箭頭，或從 Step 0 讀到它的地方畫來的箭頭，例如 Workspace configuration，都畫出了這次讀取，兩者有一個就夠了。
-   檢查某個檔案在不在時，若沒有它 step 的做法就不同，例如停止、詢問或略過工作，這就是對那個檔案的一次讀取，例如 Step 0 在 Compiled Script 不在時停止 `run step 3`：從那個檔案畫到該 step 的箭頭畫出這次讀取；step 從檔案只得知它在不在時，箭頭是黑色。
+   檢查某個檔案在不在時，若沒有它 step 的做法就不同，例如停止、詢問或略過工作，這就是對那個檔案的一次讀取，例如 Step 0 在 source file 不在時停止這次執行：從那個檔案畫到該 step 的箭頭畫出這次讀取；step 從檔案只得知它在不在時，箭頭是黑色。
    Step 0 檢查 skill 執行所需的檔案在不在——它的 script，以及它讀的 reference、規則與 template——不算讀取：這些檔案每次執行都一樣，這個檢查只會找出不完整的 skill，README-tmp.md 也沒有為它畫箭頭。
    不論哪一邊有缺口都是 issue：圖上漏掉的讀取，是沒人畫出來源的資料；漏掉的寫入，是沒人看得見寫入者的 record。
    step 讀回自己寫的東西，以及 step 只在對話中顯示的東西，都不算缺口：兩者都沒有藏起資料從哪裡來，或誰寫了某個 record。

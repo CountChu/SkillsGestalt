@@ -249,7 +249,7 @@ Sub task：
 - [depends_on.py](../skill-groups/common/scripts/depends_on.py) 的 `cited` 用節名找節，重新編號後還是找得到原來那一節；只因標題行的號碼變了，報一次 CHANGED。
 - [check_rsdc.py](../skill-groups/common/scripts/check_rsdc.py) 的 `--skill` 檢查每個 § 引用的節號與節名是否相符，號碼已經不對的引用會 FAIL。
 - 只寫節號、沒寫節名的 § 引用，兩支工具都只能照號碼找節，重新編號後會悄悄指到別的節。
-  [gen-rsdc-skill](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md) 本來就規定引用要寫節號加節名。
+  [gen-rsdc-skill](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md) 本來就規定引用要寫節號加節名。
 - 每份 RSDC 的節號不一定一樣：template 裡標 Optional 的節，系統用不到就不寫，後面的節號往前補。
 
 **表 7：要改的 2.3 到 2.10 節的引用**
@@ -411,6 +411,17 @@ Sub task：
 
 - 改用語
   - 照 keep-English list，1 處譯成中文的 rule doc 改成英文，意思沒有改（[[Task 158.11]]）。
+
+#### 當天成果
+
+- 狀態：完成——11 個 sub task 都已完成：RSDC 用 System Context、讀寫表與 C4 view 取代 DFD，c4 只讀 app，check-rsdc 比對 RSDC 與 `c4/workspace.dsl`；skill README 的 Dataflow 怎麼寫移到 [[Task 143]]。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

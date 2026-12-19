@@ -1,7 +1,7 @@
 # imp-app Lifecycle Record Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：adopted、app dir、code hashes、entry、gate、history、lifecycle record、note、phase、rule doc、rule script、Run Number、target。
@@ -11,7 +11,8 @@
 只在你改一條規則或改 script 時，才讀本檔。
 改了規則或 script 之後，執行 `test_lifecycle.py`：它以本檔的例子檢查 script。
 
-除了 `test` 與 `start`，每個 command 在結尾執行這個 script；adopted 的 app dir 由 Step 0 執行它：
+除了 `test` 與 `start`，每個 command 在結尾執行這個 script。
+對 adopted 的 app dir，Step 0 也執行它，但 `test` 與 `start` 不執行：
 
 ```
 python lifecycle.py --app-dir artifacts/InvCov --command update --run 261129.2 --note "Added a Swap button."

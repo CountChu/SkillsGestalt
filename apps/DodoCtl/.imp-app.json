@@ -1,0 +1,42 @@
+{
+  "phase": "doc",
+  "history": [
+    {
+      "command": "adopted",
+      "at": "2026-12-13T00:39:56+0800",
+      "run": "261213.1",
+      "note": "Found server.js, app.js, public/, build/ and docs/ (the old DodoCtl-RSDC.md and Wireframe.md pairs of imp-dodo-ctl), moved here from the retired skill imp-dodo-ctl in commit 8c3a2e91; no lifecycle record."
+    },
+    {
+      "command": "reverse",
+      "at": "2026-12-13T01:08:45+0800",
+      "run": "261213.1",
+      "note": "Wrote the design pair DodoCtl-RSDC.md and -tw.md, and the wireframe pair Wireframe.md and -tw.md, from the code and the old pair of commit 8c3a2e91; 7 components; the C4 model in docs/c4; no code changed."
+    },
+    {
+      "command": "update",
+      "at": "2026-12-13T17:28:53+0800",
+      "run": "261213.1",
+      "note": "Replaced Express with node:http in app.js and server.js, and removed package.json, package-lock.json and node_modules/; added /healthz, start.cmd, README.txt and 27 node:test unit tests in tests/; renamed serverPort to port; the Python is the python of app.config.json, or python3 or python on PATH when it is null."
+    },
+    {
+      "command": "doc",
+      "at": "2026-12-13T17:41:33+0800",
+      "run": "261213.1",
+      "note": "Wrote update 2 into the documents: RSDC 2.1, 2.2, 2.6, 2.7, 2.8, 2.9, 2.10, 3.3, 3.4, 3.5, 4.1, 4.2, 4.5 (20 of 21 rows now proven by unit tests or a browser), 4.6 (4 defects closed, 1 added for Build app); Wireframe 4 and 6; the C4 model drawn again by c4 run 261213.2; check_rsdc PASS with --c4 and --tw, STE PASS, parity 0 failures."
+    }
+  ],
+  "codeHashes": {
+    "README.txt": "5a5f8605c603a7cc1bd3bf5ff71ad67d9a9f30632111a7615b673bbe56a64780",
+    "app.config.json": "05c8e09ffce1b7b01fab1592675991a35dac4f31fde4551cfff4802e7ecefbc7",
+    "app.js": "5b40f17c947a836bb13cd10f0ac5aff15216ee96e937acc4127a2989f1fe57b5",
+    "public/index.html": "2330da2b851549302a0942b38fa5932d18d3e2d4b43ea7d3bd189ed2afa04a0d",
+    "server.js": "60731c6a8bf81ae615d5fd8f0e8f46d1d0952301dfc4220c1b0fab30d8439c6e",
+    "start.cmd": "92a748e92bcbe752feb210a36c403668fbcf414ff0fff28551411ba7c36d2c6b",
+    "tests/app.test.js": "7c6daf80d94616c826f04a99d03329030905da37915f8a1df083d3b2702c3089",
+    "tests/fixtures/dodo.py": "8e9381dd92f620ae54b5549b69c1b69a3298846c780eda4182444d9dc9536924",
+    "tests/server.test.js": "b8ddf9863e95dad2ca4686f0edfedab515eebf22680339976bf956ae0af746d9"
+  },
+  "codeHashesAt": "2026-12-13T17:41:33+0800",
+  "codeHashesCommit": null
+}

@@ -2,7 +2,7 @@
 
 > Version: 261121
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 > [[data-types]]  `2026-11-26`  `8517344bb56a`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.

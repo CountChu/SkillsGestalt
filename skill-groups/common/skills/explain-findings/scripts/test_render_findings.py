@@ -217,6 +217,38 @@ def server_cases(repo: Path) -> list:
     return problems
 
 
+def runs_cases(repo: Path) -> list:
+    """--runs lists the runs newest first, with their questions and whether step_4.yaml is there."""
+    base = repo / "checkpoints" / "explain-findings"
+    q = {"title": "T", "findings": [{"n": "1", "options": [{"label": "a"}, {"label": "b"}]}, {"n": "2"}]}
+    for name, data, step4 in (("261209.2", q, True), ("261210.1", q, False), ("261210.10", None, False)):
+        d = base / name
+        d.mkdir(parents=True)
+        if data:
+            (d / "findings.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+        if step4:
+            (d / "step_4.yaml").write_text("n: 1\n", encoding="utf-8")
+    (base / "notes").mkdir()
+    out = subprocess.run([PY, str(HERE / "render_findings.py"), "--runs", "--root", str(repo)],
+                         capture_output=True, text=True, encoding="utf-8")
+    problems = [] if out.returncode == 0 else [f"exit {out.returncode}, expected 0: {out.stdout}{out.stderr}"]
+    try:
+        got = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        return problems + [f"not JSON: {out.stdout!r}"]
+    want = [("261210.10", None, False), ("261210.1", 1, False), ("261209.2", 1, True)]
+    seen = [(g["run"], g["questions"], g["step_4"]) for g in got]
+    if seen != want:
+        problems.append(f"runs {seen}, expected {want}")
+    if got and got[1]["checkpoint_dir"] != "checkpoints/explain-findings/261210.1":
+        problems.append(f"checkpoint_dir {got[1]['checkpoint_dir']!r}")
+    bare = subprocess.run([PY, str(HERE / "render_findings.py"), "--root", str(repo)],
+                          capture_output=True, text=True, encoding="utf-8")
+    if bare.returncode != 2:
+        problems.append(f"no --findings and no --runs: exit {bare.returncode}, expected 2")
+    return problems
+
+
 def main() -> int:
     repo = make_repo()
     failed = 0
@@ -255,6 +287,11 @@ def main() -> int:
             print(f"[{'FAIL' if problems else 'PASS'}] {name}")
             for p in problems:
                 print(f"       {p}")
+        problems = runs_cases(repo)
+        failed += bool(problems)
+        print(f"[{'FAIL' if problems else 'PASS'}] --runs lists the runs newest first, with their questions and step_4.yaml")
+        for p in problems:
+            print(f"       {p}")
         problems = server_cases(repo)
         failed += bool(problems)
         print(f"[{'FAIL' if problems else 'PASS'}] review_server.js keeps the answers, and --answers prints them")
@@ -262,7 +299,7 @@ def main() -> int:
             print(f"       {p}")
     finally:
         shutil.rmtree(repo, ignore_errors=True)
-    total = len(CASES) + len(OPTION_CASES) + 1
+    total = len(CASES) + len(OPTION_CASES) + 2
     print(f"{total - failed} passed, {failed} failed")
     return 1 if failed else 0
 

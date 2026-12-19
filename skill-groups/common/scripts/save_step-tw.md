@@ -74,9 +74,9 @@ script 從 skill 的 `SKILL.md` 的 CONFIGURATION 一節找出 Working Dir。
   - `model`：執行這個 command 的 AI 模型。
   - `begin`：這個 command 加上它的項目的時間，在它的第一個 step 開始時。
 - **只做一個 command 的執行，也有一份 `prompts` 清單，裡面有一個項目。**
-  接續之前已開始的一次執行的 `run step N` 是那次執行的另一個 command，把它的項目加進清單。
+  接續之前已開始的一次執行的後一個 command，例如 asd-ste 的 `replace` command，是那次執行的另一個 command，把它的項目加進清單。
   它重新寫出 `result: stopped` 與 `stopped_at`，並移除 `end`，直到它的最後一個 step 再寫出它們。
-  skill 的 `run step N` 取得新的 Run Number 時，它寫出一份新的 run record。
+  skill 的一個 command 取得新的 Run Number 時，它寫出一份新的 run record。
 - **script 以 `yyyy-MM-dd HH:mm:ss` 的格式寫出每個時間，從本機的系統時鐘讀取。**
 - **每次存檔都重新寫出 `stopped_at`。**
   如果這個 step 完成了，而且不是最後一個 step，`stopped_at` 是下一個 step。
@@ -131,11 +131,11 @@ WARN 不擋下寫入：script 照樣寫入、給出訊息，而 exit status 是 
 ## 4. A Prompt and a Model Go Together
 
 - **規則**：有 `--prompt` 的存檔也有 `--model`，有 `--model` 的存檔也有 `--prompt`。
-- **原因**：接續一次 run 的 `run step N`，第一次存檔時在 `prompts` 加一項，這一項有這兩個值。
+- **原因**：接續一次 run 的後一個 command，第一次存檔時在 `prompts` 加一項，這一項有這兩個值。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`--run 261128.3 --step 3 --prompt "/c4 app run step 3" --model "claude-opus-5-5"`。
-- **錯**：`--run 261128.3 --step 3 --prompt "/c4 app run step 3"`。
+- **對**：`--run 261128.3 --step 0 --prompt "/asd-ste replace doc.md" --model "claude-opus-5-5"`。
+- **錯**：`--run 261128.3 --step 0 --prompt "/asd-ste replace doc.md"`。
 - **訊息**：`[FAIL] rule 4: --prompt and --model go together: give both, or neither`。
 
 ## 5. A Skill Without a Working Dir Gives No Outputs
@@ -217,14 +217,14 @@ WARN 不擋下寫入：script 照樣寫入、給出訊息，而 exit status 是 
 
 - **規則**：存檔有 `--step 0` 而沒有 `--prompt` 時，它那次 run 的 run record 有 `result: stopped`，且 `stopped_at` 是 `step_0` 或 `step_1`。
 - **原因**：Step 0 以 `--new-run` 取得新的 Run Number，之後 run record 有 `stopped_at: step_0`。
-  run record 是別的狀態時，這次存檔就寫進了另一次 run，例如另一個工作階段的 run。
-  在這條規則之前，這樣的存檔把另一個工作階段已完成的 run 改成了 `stopped`。
+  run record 是別的狀態時，這次存檔就寫進了另一次 run，例如另一個 session 的 run。
+  在這條規則之前，這樣的存檔把另一個 session 已完成的 run 改成了 `stopped`。
 - **例外**：有 `--prompt` 與 `--model` 的存檔。
-  接續這次 run 的 command，例如 `run step N`，在 `prompts` 加上它的一項。
+  接續這次 run 的 command，例如 asd-ste 的 `replace` command，在 `prompts` 加上它的一項。
   因此，它的 Step 0 可以再次打開一次已完成的 run。
 - **結果**：FAIL。
 - **對**：`--new-run` 取得 Run Number `261128.3` 之後，`--run 261128.3 --step 0 --set source=a.md`。
-- **對**：`--run 261128.3 --step 0 --prompt "/demo x run step 3" --model "claude-opus-5-5"`，而這次 run 有 `result: completed`。
+- **對**：`--run 261128.3 --step 0 --prompt "/demo replace x" --model "claude-opus-5-5"`，而這次 run 有 `result: completed`。
 - **錯**：`--run 261128.3 --step 0 --set source=a.md`，而這次 run 有 `result: completed`，或它停在 `step_3`。
 - **訊息**：`[FAIL] rule 11: --run 261128.3 --step 0 - the run record has result completed: a save of Step 0 without --prompt goes only into a run that Step 0 started, with result stopped and stopped_at step_0 or step_1 - get a new Run Number with --new-run, or give --prompt and --model for a command that continues the run`。
 

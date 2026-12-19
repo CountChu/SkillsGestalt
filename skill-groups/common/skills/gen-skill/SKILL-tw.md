@@ -4,7 +4,7 @@ description: >-
   以 SKILL 與 README 兩份 template 建立一個新的 skill——從 prompt 解析 skill 名稱與描述，詢問 skill 產出哪些輸出、使用哪一個 Working Dir、是否要繁體中文 twin，把 SKILL template 複製進使用者確認的 skillGroups 根目錄，以它從 prompt 上方的對話推出的 workflow 取代每一個 placeholder，並為該 workflow 提到的每一個 script 或 reference 建立 stub。接著以 README template 寫出該 skill 的 README.md——它的 Dataflow、每個 step 的 Purpose、每個 step 用到的檔案、哪些檔案要一起改，以及它的 header quote 宣告的檔案，這些檔案的指紋由 depends_on.py 記錄。同名的 skill 只在使用者答應後才覆寫。使用者要了 twin 時，由 chinese skill 寫出 SKILL-tw.md 與 README-tw.md，它可能在 keep-English list 加入一個 term，並在使用者同意後 commit 這兩份 twin。最後，locate.py 確認 agent 找得到新 skill。每次執行都會寫出它的 run record。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/gen-skill/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 # TERMINOLOGY
@@ -53,13 +53,12 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **本 skill 沒有 `run step N` 選擇子——每一次執行都是完整的一趟。**
-  每個 step 都餵給下一個，而且沒有一個是昂貴的，因此沒有值得續跑的對象。
-  絕不替它發明一個 step 選擇子。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它的產物是 **new skill directory**：Step 2 複製、Step 3 填寫的那份 `SKILL.md`、Step 4 在 `scripts\` 或 `references\` 建立的任何 **stub**、Step 5 寫出的 `README.md`，以及使用者在 Step 1 要求時的 **TW twins**。
   除此之外，每一次執行都寫出自己的 **Run record**。
 - **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - Step 3 與 Step 5 怎麼寫新的 `SKILL.md` 與 `README.md`，遵守 [skill-writing.md]({skillGroups.common}/rules/skill-writing.md)。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示這個路徑，不要顯示它的內容。
@@ -127,7 +126,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{skillGroups.common}\references\DFD.md`——Step 5 畫 Dataflow 所依的畫法。
   - `{skillGroups.common}\references\data-types.md`——Step 5 給 Dataflow 各項資料的種類。
   - `{skillGroups.common}\rules\skill-writing.md`——Step 3 與 Step 5 寫作所依的規則。
-  - `{skillGroups.common}\skills\gen-skill\references\run-step-n.md`——新 skill 保留 `run step N` 選擇子時，Step 3 加入的部分。
   - **depends_on.py** 與 **locate.py**。
 
 - 解析 prompt，它通常符合 **Prompt Examples** 中的某一個例子：
@@ -179,10 +177,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   一次執行絕不同時使用兩者，因此它的 step 檔、資料檔與暫存檔全都放進這裡選定的那一個。
   只有在該 skill 不產出 step 檔、也不寫資料檔與暫存檔時才接受 `none`；否則再問一次。
 
-- 新 skill 產出 step 檔時，詢問停下的執行能否以 `run step N` 選擇子從它的某一個 step 接續，並接受 `yes` 或 `no`。
-  預設為 `no`——如此每一次執行都是完整的一趟，Step 0 不必找出一個指令所接續的那次執行。
-  沒有 step 檔時不要問：`run step N` 從 step 檔讀取先前 step 的輸出。
-
 - 詢問這個新 skill 是否也要 **TW twins**，並接受 `yes` 或 `no`。
   預設為 `no`——多一份 twin，日後每一次修改要動的範圍就加倍，因為任一份改了某節，另一份必須在同一次執行中一起改。
   這一題和輸出一起在這裡問，因為答案也決定 `README.md` 的內容：有 twin 的 skill 會把它們列在要一起改的檔案中，並宣告它所依賴的 `chinese` skill。
@@ -218,28 +212,24 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - 編輯 DEDICATED TERMINOLOGY：在 `{TERM_1}` 與 `{TERM_2}` 那兩行的位置，為新 skill 的 step 用到、它自己領域的每一個名詞寫出定義，例如 prompt 指名的輸入，一個一行；該 skill 沒有自己的 term 時，移除這一節。
 
 - 依 Step 1 的回答編輯 CONFIGURATION：
-  - 在 `{TOOL_1_FILE}` 那一行的位置，為兩個以上的 step 用到的每一個工具寫一行，例如 script、reference 或另一個 skill，寫成 `- **<file name>** — <path>`，並在那些 step 中使用這個粗體檔名；沒有工具被兩個以上的 step 用到時，移除那一行。
+  - 在 `{TOOL_1_FILE}` 那一行的位置，為 step 用到的每一個工具寫一行，例如 script、reference 或另一個 skill，寫成 `- **<file name>** — <path>`，並在 step 中使用這個粗體檔名；沒有 step 用到工具時，移除那一行。
     名稱是工具的檔名，例如 **DFD.md** 或 **save_step.py**；另一個 skill 的 `SKILL.md` 連同它的 skill 目錄命名，例如 **chinese/SKILL.md**。
     寫出一個以上的檔案或一個目錄的那一行，例如 Working Dir 那一行，保留它自己的名稱。
     glossary 裡代表一個 script 或一個資料檔的 term，名稱也用檔名，例如 **gate.py** 或 **review.html**。
     若檔名也會指新 skill 的另一個檔、名稱是一個 role 或 component 的名稱，或新 skill 的 rule doc 或 script 的訊息也用這個名稱，名稱就保留自己的寫法。
-    skill 讀取的其他每一個檔案，以及只有一個 step 執行的每一個 script，都在那個 step 中寫出它的路徑。
+    skill 讀取的其他每一個檔案，都在讀它的那個 step 中寫出它的路徑。
     Step 0 的檢查清單仍寫出每一個 script 的路徑，因為它檢查那個檔案在不在。
     skill 寫出的東西都不放在這裡，prompt 指名的輸入也不放：那個輸入由 glossary 定義，由 Step 0 解析。
   - 只保留 Step 1 回答的那一行 Working Dir，即 Temp Dir 那一行或 Checkpoint Dir 那一行，並移除另一行；選 `none` 時兩行都移除。
   - 沒有別的 skill 讀它的輸出就移除 Handoff file 那一行；Step 1 說沒有 MD report 時，移除 MD report 那一行。
 
 - 依 Step 1 的回答編輯 MUST FOLLOW：
-  - 保留說明該 skill 沒有 `run step N` 選擇子的那一項，除非 Step 1 對 `run step N` 回答了 yes。
   - Step 1 說沒有 MD report 時移除 report-md-rules 那一行，並讓顯示路徑那一行只顯示 run record。
   - 在資料檔那一行寫出一次執行的每一份資料檔；該 skill 不寫資料檔時移除那一行。
   - 沒有 Working Dir → 移除「每份檔案只有一個寫入者」那一項和緊接在後、說明其原因的那一項——沒有 Working Dir，它們就什麼也規範不到。
   - 每個 skill 都保留 save_step.py 那一行與顯示路徑那一行，因為每個 skill 都寫 run record；run-data-rules 那一行只在有 Working Dir 的 skill 保留。
     選 `none` 時，也從 save_step.py 那一行刪掉「writes the step files」：該 skill 不寫 step file。
     save_step.py 那一行之後，不要加 save_step.md 已經寫了的條文，例如 `result: stopped`、`stopped_at` 或系統時鐘：`lint_skill.py` rule 14 會讓它 FAIL。
-
-- Step 1 對 `run step N` 回答 yes 時，依 `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` 所說，把它的各部分加進 TERMINOLOGY、MUST FOLLOW、Prompt Examples 與 Step 0。
-  它們提供這個選擇子，並告訴 Step 0 一個指令如何接續上一次執行：少了它們，Step N 的第一次 save 沒有 `--prompt` 也沒有 `--model`，run record 也就不會記下這個指令。
 
 - 在 CONFIGURATION 之後，把這個目錄稱為 Working Dir，絕不稱為 Temp Dir 或 Checkpoint Dir；其中的檔案寫成 Working Dir 中的 `step_3.yaml`，而不寫完整路徑。
 

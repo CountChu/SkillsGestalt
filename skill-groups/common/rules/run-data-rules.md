@@ -1,7 +1,7 @@
 # Run Data Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-06`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: checkpoint, folder, handoff, handoff file, handoff files, model, scratchpad, temp dir, untracked file, wildcard, step saver.
@@ -40,7 +40,7 @@ A run writes two types of data:
 
 - **Each step writes its outputs in its step file in the Working Dir, with the step saver.**
   A subsequent step reads these outputs from the step file, and does not calculate them again.
-  Also, `run step N` reads them when it starts a run again from step N.
+  Also, a later command of the same run reads them, such as the `replace` command of asd-ste.
   The section "The Shape of the Run Data" of [save_step.md](../scripts/save_step.md) gives the name and the content of a step file.
 - **The data files of a run are also in its Working Dir.**
   Each skill gives the name of each data file in its MUST FOLLOW section.

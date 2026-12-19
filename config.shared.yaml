@@ -28,5 +28,5 @@ workBranch: "{workBranch}"   # the work branch of this clone, from config.local.
 #   remoteBranch: users/me/release
 #   excluded: []              # the paths that a snapshot leaves out
 #   privatePaths: ['^checkpoints/', '^temp/']   # regular expressions: a path that must not be in the tree
-#   scans: [email, token]     # some of email, privateIP, ado, home, token, keyword
+#   scans: [email, token]     # some of email, privateIP, ado, home, token, keyword, secrets
 #   emailAllowed: [example.org]   # more domains whose email addresses are not a finding

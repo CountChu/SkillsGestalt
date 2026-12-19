@@ -9,7 +9,6 @@ description: >-
 
 # TERMINOLOGY
 
-- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
 - **Working Dir** — 一次執行所用的目錄，存放這次執行所有的 working data：它的 step 檔、資料檔與暫存檔。
 - **Checkpoint Dir** — 位於 workspace 根目錄 `checkpoints\` 的 Working Dir。
@@ -72,18 +71,19 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
 - **本 skill 只在 macOS 與 Linux 上執行：照 `gate.md` 的規則 1，gate.py 在 Windows 上讓它停下。**
 - **本 skill 不產出 MD report。**
   它的產物是 **workspace.dsl**、**view files**，以及 Structurizr local 顯示的圖。
 - **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**
   產生資料檔的 step 會寫出整份檔案，而且只有那個 step 會改動它。
   後續做出決定的 step，把決定寫進它自己的 step 檔。
   即使後續 step 的決定取代了那份檔案中的資料，這條規則也同樣適用。
 - 如果不只一個 step 寫進同一份資料檔，第一個 step 再執行一次時，就會抹掉其他 step 的資料。
-  例如，一次 `run step 1` 會把整份 **model.yaml** 重寫一次。
+  例如，Step 1 再跑一次時，會把整份 **model.yaml** 重寫一次。
   這會抹掉所有後續 step 的結果，而且沒有任何訊息告訴你。
 - **只讀 app 的原始碼。**
   不要讀 RSDC 或它的 twin，即使 app 有 RSDC 也一樣：RSDC 會嵌入 **view files**，從 RSDC 讀出的 model 只會把 RSDC 抄回 model 裡。
@@ -100,7 +100,7 @@ description: >-
   只顯示路徑，不要顯示它的內容。
   把它寫成點一下就能開啟的 Markdown 連結，連結目標從 workspace 起算，以正斜線作為分隔符號：`[{yymmdd}.{N}.yaml](database/skill-runs/c4/{yymmdd}.{N}.yaml)`。
   不要寫成 inline code 或純文字。
-  每一次執行都要這樣做，只有一個 step 的執行也一樣，例如 `run step 0`。
+  每一次執行都要這樣做。
 
 # Prompt Examples
 
@@ -116,18 +116,10 @@ description: >-
 
 ```
 /c4
-../InvestForge/InvFinSight
-run step 4
-```
-
-## Prompt 3
-
-```
-/c4
 ../InvestForge/.claude/skills/check-stop-price
 ```
 
-## Prompt 4
+## Prompt 3
 
 ```
 /c4
@@ -135,13 +127,13 @@ apps/AppDock
 apps/AppDock/docs/c4
 ```
 
-## Prompt 5
+## Prompt 4
 
 ```
 幫 InvFinSight 畫 C4 圖，用 Structurizr 看
 ```
 
-## Prompt 6
+## Prompt 5
 
 ```
 /c4
@@ -187,10 +179,9 @@ previous run: 261203.3
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   解析它，並找出這些項目：
   - **app** 的路徑：一個目錄。
-    Prompt 5 指名的是一個 app 而不是路徑：找出那個 app 的目錄，並請使用者確認路徑。
-  - **C4 Dir** 的路徑，當 **app** 的下一行是一個目錄、而不是 `run step N` 選擇子時，如 Prompt 4。
-  - **code diff** 的路徑，在 `diff: <path>` 這一行，以及 **previous run** 的 Run Number，在 `previous run: {yymmdd}.{N}` 這一行，當 prompt 有它們時，如 Prompt 6。
-  - 一個 `run step N` 選擇子，當 prompt 有它時。
+    Prompt 4 指名的是一個 app 而不是路徑：找出那個 app 的目錄，並請使用者確認路徑。
+  - **C4 Dir** 的路徑，當 prompt 在 **app** 之後還有一行時，如 Prompt 3。
+  - **code diff** 的路徑，在 `diff: <path>` 這一行，以及 **previous run** 的 Run Number，在 `previous run: {yymmdd}.{N}` 這一行，當 prompt 有它們時，如 Prompt 5。
 
 - 如果 **app** 不是一個目錄，告訴使用者，並停止。
   如果它有 `SKILL.md`，它就是一個 skill，prompt 沒有指名 **C4 Dir** 時，**C4 Dir** 是它的 `references\c4\`。
@@ -255,8 +246,6 @@ previous run: 261203.3
   3. 部署是 **model.yaml** 的那一個，或 **c4-modeling-rules.md** 的「Updating a Workspace File」保留的那一個；沒有部署時，由 Step 3 詢問。
   4. 各個 view 的順序、key 與標題，照 **c4-modeling-rules.md** 所給。
   5. 每一組 element 與 relationship 的上方，以 `//` 註解寫出這一組的名稱。
-
-- 跑完 `run step 2` 之後，再跑一次 Step 4：本 step 寫出的 **workspace.dsl** 不含 Step 4 的修正。
 
 - 保存 `step_2.yaml`，內含：`workspace_file`（它的絕對路徑）、`updated`（`step_0.yaml` 給出 **previous.dsl** 時為 true）、`kept_names`（名稱取自本 step 找到的 **workspace.dsl**、而且和 **model.yaml** 的名稱不同的每一個 element，附兩個名稱），以及 `views`（每個 view 的 key）。
   以 **save_step.py** 更新 run record，它也以 `--set` 與 `--json` 寫出 `step_N.yaml`。

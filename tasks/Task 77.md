@@ -30,7 +30,7 @@
 
 ## 1. 背景
 
-- compile-skill 每次編譯，[SKILL.md](../skill-groups/common/skills/compile-skill/SKILL.md) 的 Step 2 都要讀 SkillCompiler-RSDC 的第 2 到 4 章。
+- compile-skill 每次編譯，[SKILL.md](../skill-groups/archived/skills/compile-skill/SKILL.md) 的 Step 2 都要讀 SkillCompiler-RSDC 的第 2 到 4 章。
   RSDC 約 70KB，其中 Presentation Contract、Verification Obligations 與 Defects 等和編譯無關，讀它們是浪費 token。
 - 使用者的看法：system 與 agent 互不認識，由 skill 調控。
   RSDC 寫 system，以及 compile 做什麼、給 skill 的介面；agent 一步一步怎麼做，寫在另一份給 skill 引用的文件。
@@ -42,9 +42,9 @@
 
 - 做法改了兩次：原本把 agent 的做法移出 RSDC、寫成 SkillCompiler-Compile.md，後來使用者改成 RSDC 不動，再改成 SOP 只寫 agent 的判斷；現在的做法見「已決定」。
 - RSDC 與 twin 恢復成 [[Task 18.2]] 的樣子，gen-rsdc-skill 因此重記的指紋也恢復。
-- [SKILL-Compile.md](../skill-groups/common/skills/compile-skill/references/SKILL-Compile.md)：199 行，Terms and Rules 之後是 Step 1 到 Step 4，每一步以 Input 開頭；不提任何程式，也不寫原由。
+- [SKILL-Compile.md](../skill-groups/archived/skills/compile-skill/references/SKILL-Compile.md)：199 行，Terms and Rules 之後是 Step 1 到 Step 4，每一步以 Input 開頭；不提任何程式，也不寫原由。
 - compile-skill 的 SKILL.md：Step 1 與 Step 3 執行程式、依 exit code 決定下一步，15 處引用 SOP 的 step；不再連到 RSDC，Purpose 移到 README。
-- compile-skill 的 [README.md](../skill-groups/common/skills/compile-skill/README.md) 用一般英文寫，不帶 STE 標記，檔頭記下 RSDC 被引用 14 節的指紋。
+- compile-skill 的 [README.md](../skill-groups/archived/skills/compile-skill/README.md) 用一般英文寫，不帶 STE 標記，檔頭記下 RSDC 被引用 14 節的指紋。
 - 三份 twin 照 chinese skill 更新；check-md-deps 的 SKILL.md 與 twin 的 record 範例改成 compile-skill 的 README.md。
 - 驗證都通過，只有 compile-skill 的 `check_rsdc.py --skill` 判 FAIL，因為它不再連到 RSDC；這是本 task 的設計，記在 [[Task 75]]。
 - 留下的問題：
@@ -94,11 +94,11 @@
 
 #### 進度
 
-- [SKILL-Compile.md](../skill-groups/common/skills/compile-skill/references/SKILL-Compile.md)：199 行，Terms and Rules 之後是 Step 1 到 Step 4，每一步以 Input 開頭；metadata 的 JSON 範例照抄 RSDC 2.4。
+- [SKILL-Compile.md](../skill-groups/archived/skills/compile-skill/references/SKILL-Compile.md)：199 行，Terms and Rules 之後是 Step 1 到 Step 4，每一步以 Input 開頭；metadata 的 JSON 範例照抄 RSDC 2.4。
   中文版照 [chinese](../skill-groups/common/skills/chinese/SKILL.md) skill 更新：第一版逐行翻譯，判定 FULL；改成四步時判定 INCREMENTAL，翻譯 34 行、逐字保留 165 行。
 - compile-skill 的 SKILL.md：DEDICATED TERMINOLOGY、MUST FOLLOW 與 Workflow 改寫，Step 1 與 Step 3 又執行程式、依 exit code 決定下一步，15 處引用 SOP 的 step；Workflow 開頭的 Purpose 說明與各 step 的 Purpose 移到 README。
   中文版照 chinese skill 更新，判定 INCREMENTAL；改到的句子把「腳本」「術語表」改成 script、glossary，檔頭的引用區拿掉。
-- compile-skill 的 [README.md](../skill-groups/common/skills/compile-skill/README.md)：Dataflow 有 30 個箭頭，藍色的是 10、11、13、14、19、24 與 25；SOP 連到 Step 2、3、4，Step 3 與 Step 4 修正時會整份重寫 Compiled Script。
+- compile-skill 的 [README.md](../skill-groups/archived/skills/compile-skill/README.md)：Dataflow 有 30 個箭頭，藍色的是 10、11、13、14、19、24 與 25；SOP 連到 Step 2、3、4，Step 3 與 Step 4 修正時會整份重寫 Compiled Script。
   檔頭記下 RSDC 被引用 14 節的指紋 `0ac8fa44bb74`；中文版照 chinese skill 逐行翻譯，改成四步時判定 INCREMENTAL。
 
 #### 順帶發現
@@ -180,6 +180,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-20 寫好 compile SOP（SKILL-Compile.md）與 compile-skill 的 README，各有中文版；SOP 只寫 agent 的判斷，程式都由 SKILL.md 執行，RSDC 不動；`--skill` 有一項已知 FAIL，見 [[Task 75]]。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；5 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

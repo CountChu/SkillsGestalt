@@ -23,7 +23,7 @@
 | [[Task 115]] - 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | 沙盒測試找到的 gen-skill 與 SKILL-tmp.md 的問題，從本 task 分出去；表 6 裡 gen-skill 自己的 item 仍由本 task 修。 |
 | [[Task 116]] - 修正 check-skill 重新檢查時找到的 10 個 checker 缺陷 | 第二次與最後一次重新檢查找到、還沒改的 10 個 checker 缺陷，從本 task 分出去，讓本 task 修完表 9 與表 11 就能結案；它的那次檢查也清掉本 task 留下的 needs check。 |
 | [[Task 74]] - 修正 compile-skill 兩支 script 的三個缺陷 | compile-skill 兩支 script 的另外三個缺陷，與這裡的 item 無關；`beaac7d` 也改了這兩支 script 讀相對路徑的方式，做 Task 74 時以那一版為準。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；表 3 的 checker 缺陷修好之後，那個 chore 的結果才不會有這些誤報。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；表 3 的 checker 缺陷修好之後，那個 chore 的結果才不會有這些誤報。 |
 | [[Task 73]] - 照 keep-English 稽核改中文版的譯法：261116 版 | keep-English 稽核。；這幾次 chinese run 看到的「腳本」「範本」warning 在 HEAD 就有，屬於它，不在這裡處理。 |
 
 ## 1. 背景
@@ -389,6 +389,17 @@ check-skill 不寫 MD report，兩次的報告只留在那次對話裡。
 - 改名
   - 改名：countdell 上的 SkillsGestalt 已把 Task 103 到 113 用於別的事，所以本 task 由 Task 104 改成 Task 114；Task 104 到 107 依序改成 114 到 117，彼此的連結跟著改，內容不變。
     在這之前的 commit 以 `task 104:` 開頭。
+
+#### 當天成果
+
+- 狀態：完成——表 11 的 9 個 item 照 Step 6 修好了，表 12 的 checker 缺陷都有了去處；使用者決定不再重新檢查就結案。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

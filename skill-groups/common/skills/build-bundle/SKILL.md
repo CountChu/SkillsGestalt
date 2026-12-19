@@ -1,6 +1,6 @@
 ---
 name: build-bundle
-description: Makes the git repository of the workspace into one git bundle with all its branches and tags, verifies it, and moves it to its directory - by default gestaltBundle of config.local.yaml, else Dropbox/2-Areas-I - so that a sync tool never sees a bundle that is half written. Every run writes its run record.
+description: Backs up the git history of the workspace. It makes the git repository of the workspace into one git bundle with all its branches and tags, verifies it, and moves it to its directory - by default gestaltBundle of config.local.yaml - so that a sync tool never sees a bundle that is half written. Each month keeps its own bundle, named <name>-{mm}.bundle. Every run writes its run record.
 ---
 
 # TERMINOLOGY
@@ -12,8 +12,6 @@ description: Makes the git repository of the workspace into one git bundle with 
 
 - **Bundle** — the one file that `git bundle create --all` writes from the repository of the workspace: each branch and each tag, with all their history.
 - **Destination** — the path of the **Bundle**, or its directory, that the prompt gives.
-  Without it, the script finds the path, as its docstring tells: `gestaltBundle` of `config.local.yaml`, else `<name of the workspace directory>.bundle` in Dropbox/2-Areas-I.
-  The script puts `-{mm}` before `.bundle` in each of these paths, where `{mm}` is the month of today, for example `SkillsGestalt-12.bundle`.
 
 # CONFIGURATION
 
@@ -23,9 +21,9 @@ description: Makes the git repository of the workspace into one git bundle with 
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — every run is a whole run.**
-  It has no step files, and a run of one step is shorter than a selector.
 - **save_step.py** gets the Run Number and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - **Make the Bundle only with the script of Step 1.**
   The script writes a `.tmp` file, verifies it, and only then moves it over the **Bundle**.
   Do not write the **Bundle** with a different command: a sync tool can copy a file that is half written.
@@ -37,6 +35,7 @@ description: Makes the git repository of the workspace into one git bundle with 
   Use the forward slash as the separator in it.
   For example: `[{yymmdd}.{N}.yaml](database/skill-runs/build-bundle/{yymmdd}.{N}.yaml)`.
   Do this for each run, and also for a run that stops early.
+  If the run stops before it writes the run record, show no path, and tell the user where it stopped.
 
 # Prompt Examples
 
@@ -98,13 +97,13 @@ Make a git bundle of this repository, and put it in Dropbox.
   - Example: `{python} {skillGroups.common}/skills/build-bundle/scripts/build_bundle.py --dest "~/Backups"`
 
 - The script:
-  1. Finds the path of the **Bundle**, with `-{mm}` before `.bundle`, and makes sure that its directory is there.
+  1. Finds the path of the **Bundle**, as its docstring tells, with `-{mm}` before `.bundle`, and makes sure that its directory is there.
   2. Writes `<Bundle>.tmp` with `git bundle create --all`, and verifies it with `git bundle verify`.
   3. Moves it over the **Bundle**.
   4. Prints the **Bundle**, where its path comes from, its size, the number of refs, and the branch and the commit of `HEAD`.
 
-- If the script stops with the exit code `2`, show its message, and stop: the path of the **Bundle** is not correct.
-  Tell the user to give a **Destination**, or to set `gestaltBundle` in `config.local.yaml`.
+- If the script stops with the exit code `2`, show its message, and stop: the path of the **Bundle** is not correct, the current directory is not in the workspace, or the root of the workspace is not the root of a git repository.
+  Tell the user what its message tells: to give a **Destination**, to set `gestaltBundle` in `config.local.yaml`, or to run the skill in the workspace.
 - If the script stops with the exit code `3`, show its message, and stop: git did not make the **Bundle**, and the **Bundle** of the run before stays.
 
 - Show the lines that the script printed.

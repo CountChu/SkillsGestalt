@@ -1,7 +1,7 @@
 # Own Commit Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-27`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-27`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: blob, branch, byte, bytes, hook, index, line ending, line endings, rule doc, rule script, snapshot, snapshots, staged, working tree.

@@ -1,0 +1,27 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: DodoCtl - Pages"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>User</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who opens the page,<br />expands the task tree, runs a<br />task or one action, and types<br />input for a running task.</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 11 ["Pages"]
+        style 11 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        12("<div style='font-weight: bold'>Index</div><div style='font-size: 70%; margin-top: 0px'>[Component: HTML, JavaScript]</div><div style='font-size: 80%; margin-top:10px'>Draws the task tree, starts a<br />run, follows its stream onto<br />every node it reaches, and<br />sends input.</div>")
+        style 12 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      13("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />page and the API, starts the<br />Python children and keeps the<br />run records.</div>")
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Opens the page, expands the<br />tree, runs a task or an<br />action, and sends input</div><div style='font-size: 70%'></div>" .->12
+    12-. "<div>Asks for the dodo files, the<br />title, the tasks, a run and<br />input</div><div style='font-size: 70%'>[HTTP, JSON and server-sent events]</div>" .->13
+
+  end

@@ -53,7 +53,7 @@ task 是做完就結束的工作，狀態是尚未開始、進行中、完成。
 
 #### 已決定
 
-- 名稱：chore，中文是例行雜務；從十個候選中選定。
+- <!-- keep-english: ok --> 名稱：chore，中文是例行雜務；從十個候選中選定。
   routine 和 Claude Code 排程執行的雲端 agent 同名，upkeep 與 housekeeping 不可數，sweep 只適合「掃一遍」的工作。
 - 位置：`chores/Chore N.md`，規則寫在 `chores/CLAUDE.md`，摘要表放在 `dashboard/chore-summary.md`；編號和 task 分開，從 1 起。
 - 狀態：使用中 🔁、暫停 ⏸️、停用 ⏹️；chore 不會完成，只會停用。

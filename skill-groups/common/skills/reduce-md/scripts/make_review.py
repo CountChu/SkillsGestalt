@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The review builder of the reduce-md skill: the review page of Step 3, and the ticks for Step 4.
+"""The review builder of the reduce-md skill: the review page of Step 3, the ticks for Step 4, and the runs.
 
 build       reads lines.json and each marks-<n>.json of the Working Dir, checks that each markable line of
             each part has one correct mark, and writes review.html. A mark is cut-restated, cut-enforced,
@@ -27,6 +27,12 @@ selections  reads review-status.json and shows the lines to delete - each ticked
             on a line that cannot be ticked is left out, and shown with its cause. It also shows each line
             whose rule the cut takes from the file, which apply_cuts.py refuses, and each numbered item
             that apply_cuts.py renumbers. It reads the ticks of an earlier run the same way.
+runs        prints, as JSON, the runs of a target file, newest first: each Checkpoint Dir under
+            checkpoints/reduce-md/ whose step_0.yaml names the file as target (or target_file, in an older
+            run), with its state - cut (step_4.yaml is there, and it did not stop), page made
+            (review.html), marked (step_2.yaml), listed (step_1.yaml) or started -, and the paths of
+            review.html and review-status.json, or null. A cut that stopped leaves the state of the run,
+            and adds the cause as stopped. No run of the file prints an empty list.
 
 The Working Dir is checkpoints/reduce-md/{run}/ under the workspace root: the directory --root names,
 or else the nearest directory, from the current directory up, whose config.yaml has skillGroups.
@@ -34,6 +40,7 @@ or else the nearest directory, from the current directory up, whose config.yaml 
 Usage:
   python make_review.py build --run <yymmdd.N> [--root <workspace root>]
   python make_review.py selections --run <yymmdd.N> [--root <workspace root>] [--json]
+  python make_review.py runs --file <target file> [--root <workspace root>]
 
 Exit status: 0 done; 1 a marks file breaks a rule, or no status file is there; 2 a file cannot be read.
 """
@@ -461,14 +468,63 @@ def selections(wd: Path, as_json: bool) -> int:
     return 0
 
 
+def run_key(run: str) -> tuple[int, int]:
+    """A Run Number, {yymmdd}.{N}, as a key that sorts the runs by their age; (-1, -1) for a different name."""
+    m = re.fullmatch(r'(\d{6})\.(\d+)', run)
+    return (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
+
+
+def runs(root: Path, target: str) -> list[dict]:
+    """The runs whose step_0.yaml names the target file, newest first, each with its state."""
+    import yaml
+    wanted = (Path(target) if Path(target).is_absolute() else root / target).resolve()
+    found = []
+    for step0 in (root / 'checkpoints' / 'reduce-md').glob('*/step_0.yaml'):
+        wd = step0.parent
+        if run_key(wd.name) < (0, 0):
+            continue
+        try:
+            data = yaml.safe_load(step0.read_text(encoding='utf-8')) or {}
+        except (OSError, yaml.YAMLError):
+            continue
+        given = (data.get('target') or data.get('target_file')) if isinstance(data, dict) else None
+        if not isinstance(given, str) or (root / given).resolve() != wanted:
+            continue
+        stopped = None
+        if (wd / 'step_4.yaml').is_file():
+            try:
+                step4 = yaml.safe_load((wd / 'step_4.yaml').read_text(encoding='utf-8')) or {}
+            except (OSError, yaml.YAMLError):
+                step4 = {}
+            stopped = step4.get('stopped') if isinstance(step4, dict) else None
+        cut = (wd / 'step_4.yaml').is_file() and not stopped
+        state = 'cut' if cut else next((s for f, s in (('review.html', 'page made'), ('step_2.yaml', 'marked'),
+                                                       ('step_1.yaml', 'listed')) if (wd / f).is_file()), 'started')
+        rel = lambda f: (wd / f).relative_to(root).as_posix() if (wd / f).is_file() else None   # noqa: E731
+        found.append({'run': wd.name, 'target': given, 'state': state,
+                      'checkpoint_dir': wd.relative_to(root).as_posix(),
+                      'review': rel('review.html'), 'status': rel('review-status.json'),
+                      **({'stopped': stopped} if stopped else {})})
+    return sorted(found, key=lambda r: run_key(r['run']), reverse=True)
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description='Build the review page of reduce-md, or show its ticks.')
-    ap.add_argument('action', choices=('build', 'selections'))
-    ap.add_argument('--run', required=True)
+    ap = argparse.ArgumentParser(description='Build the review page of reduce-md, show its ticks, or list the runs of a file.')
+    ap.add_argument('action', choices=('build', 'selections', 'runs'))
+    ap.add_argument('--run')
+    ap.add_argument('--file')
     ap.add_argument('--root')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
-    wd = workspace_root(a.root) / 'checkpoints' / 'reduce-md' / a.run
+    root = workspace_root(a.root)
+    if a.action == 'runs':
+        if not a.file:
+            ap.error('runs needs --file')
+        print(json.dumps(runs(root, a.file), ensure_ascii=False, indent=1))
+        return 0
+    if not a.run:
+        ap.error(f'{a.action} needs --run')
+    wd = root / 'checkpoints' / 'reduce-md' / a.run
     return build(wd, a.run) if a.action == 'build' else selections(wd, a.json)
 
 

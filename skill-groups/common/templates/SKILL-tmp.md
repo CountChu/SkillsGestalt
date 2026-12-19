@@ -4,7 +4,7 @@ description: {SKILL_DESCRIPTION}
 ---
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: configuration file, folder, forward slash, map, model, parser, run record, run number, save, selector, step file, temp dir, writer step.
@@ -39,9 +39,10 @@ description: {SKILL_DESCRIPTION}
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — each run does all the steps.**
 - Obey [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md) for the header and the shape of the MD report.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data file of a run is `{STEP_1_OUTPUT}`, in the Working Dir.**
 - **Each file in the Working Dir has one writer step only.**

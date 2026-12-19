@@ -34,10 +34,10 @@
 - [RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md) 是 STE 檔，header quote 有 `[[ASD-STE100_ISSUE9.pdf]]` 與 STE 的說明行。
 - 兩份 template 不是 STE，header quote 沒有 STE 的標記；2026-11-20 以 `check_ste.py --ste` 檢查都是 FAIL，見表 1。
   - [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md)，gen-rsdc-app 照它寫 app 的 RSDC。
-  - [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)，gen-rsdc-skill 照它寫 skill system 的 RSDC。
+  - [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)，gen-rsdc-skill 照它寫 skill system 的 RSDC。
   - 兩份都有逐行對照的中文版（`-tw.md`）。
 - SkillsGestalt 填好的 RSDC 有 4 份，都有中文版：
-  - [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md)
+  - [SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md)
   - [Home-RSDC.md](../skill-groups/archived/skills/imp-home/references/Home-RSDC.md)
   - [ReviewPage-RSDC.md](../skill-groups/common/skills/asd-ste/references/ReviewPage-RSDC.md)
   - `MermaidView-RSDC.md`
@@ -294,6 +294,17 @@ sub task：
 
 - 改連結
   - imp-home 的連結改指 `skill-groups/archived/skills/imp-home/`，字句沒有改（[[Task 177]]）。
+
+#### 當天成果
+
+- 狀態：完成——做法 A 的 6 個 sub task 都完成，兩份 template、3 份 RSDC 與 RSDC-Standard.md 都是 STE；MermaidView-RSDC 改成 STE 與 `STE_FAILS` 改成 `True` 在 [[Task 141]] 做。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；2 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

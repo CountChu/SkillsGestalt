@@ -21,7 +21,7 @@
 
 ### 決定之前要知道的
 
-問題：[RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 2.2 Dataflow（Task 2 之前是 2.3）除了 Flowchart（DFD）與它的圖例，還有 Stage Read/Write Table、Data Read/Write Rules、Order Imposed by the Data、Exception Paths 四個部分。
+問題：[RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 2.2 Dataflow（Task 2 之前是 2.3）除了 Flowchart（DFD）與它的圖例，還有 Stage Read/Write Table、Data Read/Write Rules、Order Imposed by the Data、Exception Paths 四個部分。
 DFD 已經畫出每個 stage 讀寫哪些資料，這四個部分還有存在的必要嗎？
 
 決定之前要知道的：
@@ -183,6 +183,17 @@ skill 引用的全是規則（例如「Holding Judge 整份重寫 Check Table，
 
 - 改格式
   - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-09 決定刪掉兩張表（Stage Read/Write Table，以及 Data Read/Write Rules 的表格），其餘三個部分保留；標準的修改併入 261010。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

@@ -164,7 +164,7 @@ function indexPage(opt) {
       updated = st.updated || '';
     } catch (e) { /* a page that cannot be read shows no counts */ }
     const link = `<td><a href="/${encodeURIComponent(name)}/">${escape(name)}</a></td><td><code>${escape(sourceOf(dir))}</code></td>`;
-    if (!c.total) return `<tr>${link}<td colspan="6" class="mut">沒有審核狀態：頁面是加上狀態之前建的，以 run step 6 重建</td></tr>`;
+    if (!c.total) return `<tr>${link}<td colspan="6" class="mut">沒有審核狀態：頁面是加上狀態之前建的，以 draft command 重建</td></tr>`;
     return `<tr>${link}<td>${c.total}</td>`
       + `<td class="ok">${c.v}</td><td class="q">${c.q}</td><td class="no">${c.x}</td><td>${c.open}</td><td class="mut">${escape(updated)}</td></tr>`;
   });

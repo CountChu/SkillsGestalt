@@ -7,7 +7,7 @@ in place, as UTF-8 without a byte-order mark. Thus no person and no agent copies
 
     python embed_views.py --doc FILE --views DIR [--workspace DIR]
 
---doc        the document, for example an RSDC that gen-rsdc-skill or gen-rsdc-app writes
+--doc        the document, for example an RSDC that gen-rsdc-app writes
 --views      the view files: the views directory that "structurizr export -format mermaid" writes
 --workspace  the workspace root that a relative path is read from
 

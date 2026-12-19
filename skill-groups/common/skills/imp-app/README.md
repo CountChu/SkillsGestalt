@@ -252,7 +252,7 @@ Step 2, Step 3 and Step 7 start it on the throwaway copy that make_copy.py made,
 ```
 Step 0 - Warmup
   reads   config.yaml: llmWikiDir, skillGroups
-  reads   the prompt: the app dir, the command, the target, the requirements, and run step N
+  reads   the prompt: the app dir, the command, the target, and the requirements
   checks  that node and python answer, and, for test, reverse and doc, that playwright-cli answers
   reads   wiki/write-note/: each referenced note
   runs    imp-app/scripts/gate.py: the lifecycle, the code against its hashes, the target of a deploy and the platform,
@@ -264,7 +264,7 @@ Step 0 - Warmup
   reads   imp-app/assets/config.yaml, for deploy: the target list
   runs    imp-app/scripts/resolve_session.py --app --command --prompt --model
           └─ reads the step_0.yaml of earlier runs, and has common/scripts/save_step.py write the run record of a new run
-  writes  {appDir}/.imp-app.json for an adopted app dir, with lifecycle.py --run
+  writes  {appDir}/.imp-app.json for an adopted app dir, but not for test or start, with lifecycle.py --run
   runs    imp-app/scripts/code_hashes.py --record, for an update with no code hashes
   writes  the step file: step_0.yaml
 

@@ -1,7 +1,7 @@
 # Run Data Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-06`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：checkpoint、folder、handoff、handoff file、handoff files、model、scratchpad、temp dir、untracked file、wildcard、step saver。
@@ -40,7 +40,7 @@
 
 - **每個 step 以 step saver 把它的輸出寫進 Working Dir 中自己的 step 檔。**
   之後的 step 從 step 檔讀取這些輸出，不再計算一次。
-  另外，`run step N` 從 step N 重新開始一次執行時，也讀取它們。
+  另外，同一次執行的後一個 command 也讀取它們，例如 asd-ste 的 `replace` command。
   step 檔的名稱與內容見 [save_step.md](../scripts/save_step.md) 的「The Shape of the Run Data」一節。
 - **一次執行的資料檔也放在它的 Working Dir 中。**
   每個 skill 都在自己的 MUST FOLLOW 一節中寫出每個資料檔的名稱。

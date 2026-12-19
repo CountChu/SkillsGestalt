@@ -1,7 +1,7 @@
 # Task Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: bold, bug, build, feature, hook, icon, indent, pull request, rendering, subtable, test case, topic, tree line, URI, URL, work item.
@@ -114,7 +114,7 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Keep the file of the task and its row in the table.
   Examine each task that has a link to it in its Depends on item.
   If you cannot do that task now, change its Depends on item.
-- **Use 等待中 when the work stops until a different person or a different thing does an action, and you can do no work on the task.**
+- **Use 等待中 when you can do no work on the task until a different person or thing does an action.**
   For example, the task waits for an answer from a person, for hardware, or for a version of a different software.
   If you can do work on the task, its status is 進行中, not 等待中.
   In the Status item, write `等待中——等 <who>：<what>`, for example `等待中——等 PM：新版韌體何時支援這個功能`.
@@ -207,7 +207,7 @@ Work that you must do again each time that a condition occurs is a chore, not a 
 
 - **In `4. 要做的`, write each item as `- ⬜ Step N - <work>`, with the steps in their sequence.**
   When you start a step and do not complete it, change ⬜ to 🔄.
-  When a step waits for a different person or a different thing, change the icon to ⏸, and write what it waits for after the step.
+  When a step waits, change the icon to ⏸, and write after the step what it waits for.
   When a step is complete, change the icon to ✅.
   When the user cancels a step, change the icon to ⊘, and write the reason after the step.
   Use these icons, not `[ ]` or `[x]`, as rule 22 of check_tasks.md tells.
@@ -249,7 +249,7 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   Write each step as `N. <動作>：<在哪裡>。`.
   Put the commands of a step in a code block below it, with the indent of its sub items.
   Below the code block, write the result as the sub item `結果：`, and a warning as the sub item `注意：`.
-  When you know the shell of a code block, give its language, for example `sh` or `powershell`.
+- **When you know the shell of a code block, give its language, for example `sh` or `powershell`.**
   Do not give a language for a command line that has no language, for example the CLI of a device.
 - **Do not put spaces at the end of a line in a code block.**
   Rule 14 of the hooks stops a commit that has them, also in a code block.
@@ -261,11 +261,12 @@ Work that you must do again each time that a condition occurs is a chore, not a 
 - **When you write a topic of `6. 知識` into `write-topic`, make the first item of its section show it.**
   For a new topic, the first item is `- ✅ 已寫進 [[<Title>]]`.
   For a topic that exists, change `- 併進 [[<Title>]]` to `- ✅ 已併進 [[<Title>]]`.
+  If you did not examine the task for this information, write only `—` in the chapter.
+- **In that first item, link to the topic with a wikilink or an Obsidian URI.**
   If the topic is in the vault of the task file, use a wikilink, for example `[[<Title>]]`.
   If the topic is in a different vault, use a Markdown link to an Obsidian URI, for example `[<Title>](obsidian://open?vault=<vault>&file=<path>)`.
   `<vault>` is the name of the vault directory, and `<path>` is the path of the topic file from that directory.
   Write each space in the URI as `%20`, and rules 10 and 29 of check_tasks.md examine these links.
-  If you did not examine the task for this information, write only `—` in the chapter.
 - **The vault of a file is the nearest directory above the file that contains a `.obsidian` directory.**
   For a topic of `write-topic`, the vault is the directory that `llmWikiDir` in `config.yaml` gives.
   In Obsidian and in `check_tasks.py`, a wikilink finds a file only in the vault of the task file.

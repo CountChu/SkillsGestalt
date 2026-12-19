@@ -1,0 +1,28 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: DodoCtl - Build script"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    2["<div style='font-weight: bold'>Maintainer</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>A person who assembles the<br />app into the app directory of<br />a Forge workspace.</div>"]
+    style 2 fill:#08427b,stroke:#052e56,color:#ffffff
+
+    9("<div style='font-weight: bold'>Forge workspace</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>A workspace whose config.yaml<br />gives the dodoCtl block, and<br />which gets the assembled app<br />directory.</div>")
+    style 9 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 20 ["Build script"]
+        style 20 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        21("<div style='font-weight: bold'>Build app</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Copies the components, keeps<br />node_modules and .doit-db,<br />and writes app.config.json<br />from the dodoCtl block.</div>")
+        style 21 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+    end
+
+    2-. "<div>Runs the build script</div><div style='font-size: 70%'></div>" .->21
+    21-. "<div>Reads the dodoCtl block and<br />writes the assembled app<br />directory</div><div style='font-size: 70%'>[File read and write]</div>" .->9
+
+  end

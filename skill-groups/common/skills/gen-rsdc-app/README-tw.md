@@ -1,17 +1,17 @@
 # gen-rsdc-app
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
-> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-04`  `62e8236b2ce2`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
-> [embed_views.py](../../scripts/embed_views.py)  `2026-12-01`  `3df754e0ca68`
-> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-11-27`  `95af3501355c`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
+> [c4/SKILL.md](../c4/SKILL.md)  `2026-12-13`  `a56caee59b03`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-13`  `585e08f3cf8b`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-13`  `5b2f33a44fd7`
+> [embed_views.py](../../scripts/embed_views.py)  `2026-12-13`  `3df754e0ca68`
+> [ste-rules.md](../asd-ste/references/ste-rules.md)  `2026-12-13`  `95af3501355c`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -290,7 +290,7 @@ gen-rsdc-app/SKILL.md
  ├─▶ common/skills/asd-ste/references/ste-rules.md: the rules by which Step 3 writes the English half
  ├─▶ common/scripts/check_rsdc.py: the template check of Step 0, with --standard and --template;
  │     the checks of Step 3 and its options --c4, --work-dir and --forbid;
- │     gen-rsdc-skill and check-rsdc run it too
+ │     check-rsdc and imp-app run it too
  ├─▶ common/scripts/depends_on.py: record, which Step 3 runs
  ├─▶ common/scripts/embed_views.py: the {VIEW:<key>} lines that Step 3 writes, and its exit status
  ├─▶ common/skills/c4/SKILL.md: the C4 model, the view files and Structurizr local that Step 1

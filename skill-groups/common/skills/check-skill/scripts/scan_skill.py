@@ -44,17 +44,22 @@ STEP_HEAD = re.compile(r"^##\s+Step\s+(\d+)\s*-?\s*(.*)$")
 PURPOSE = re.compile(r"^\s*-\s+\*\*Purpose\*\*")
 TOP_HEAD = re.compile(r"^#\s+(.+)$")
 STEP_REF = re.compile(r"\bSteps?\s+(\d+)\s*(?:-|to|and)\s*(\d+)|\bSteps?\s+(\d+)")
-# A Step N right after a bold name or a code span, and a space, is a step of that document: **compile SOP** Step N.
-OTHER_DOCUMENT_STEP = re.compile(r"(?:\*\*|`)\s+$")
+# A Step N right after a bold name or a code span, and a space, can be a step of that document: **compile SOP** Step N.
+# The name before it, when it is one.
+NAME_BEFORE_STEP = re.compile(r"(?:\*\*([^*]+)\*\*|`([^`]+)`)\s+$")
+# A name, a Step N and an italic title: the name is a document with steps, as **SKILL-Compile.md** Step N *Classify...*.
+DOCUMENT_STEP_TITLE = re.compile(r"(?:\*\*([^*]+)\*\*|`([^`]+)`)\s+Steps?\s+\d+\s+\*[^*\s][^*]*\*")
 WIKI_PATH = re.compile(r"(?<![\w/\\{-])wiki[\\/][\w.*-]*")
 REPORT_PATH = re.compile(r"(?<![\w/\\{-])report[\\/][\w.*-]+")
 # A machine-specific absolute path: a drive letter - the lookbehind keeps a URL scheme out, since
 # `http://host` would otherwise read as drive `p` - or a home or volume directory of macOS and Linux,
-# also when a relative path climbs into one, as `../../Users/<name>/...` does.
+# also when a relative path climbs into one, as `../../Users/<name>/...` does, or when it starts at the
+# home directory, as `~/Dropbox/...` does.
 ABS_PATH = re.compile(
     r"(?<![\w:])[A-Za-z]:[\\/][\w.$%\\/-]+"
     r"|(?<![\w.:/~-])/(?:Users|home|private|Volumes)/[\w.$%/-]+"
     r"|(?<![\w./])(?:\.\./)+(?:Users|home)/[\w.$%/-]+"
+    r"|(?<![\w.$%/\\~-])~[\\/][\w.$%-][\w.$%\\/-]*"
 )
 # A UNC share: two leading backslashes and single separators, or four and double ones where Python
 # source escapes each backslash. Two and two is no share but an escaped path that starts at a
@@ -72,7 +77,7 @@ OLD_PLACEHOLDER = re.compile(r"___[A-Z0-9_]+___")
 RUN_NUMBER = re.compile(r"\d{6}\.[1-9]\d*")
 # A use of the Run Number of this run in a step: its placeholder, or the --run of a command. A save of the step
 # with save_step.py also gives it, but the run record it updates is not drawn (README-tmp.md), so it is no use here;
-# the bare words "Run Number" can name the run of a different skill, as the c4Run of gen-rsdc-skill.
+# the bare words "Run Number" can name the run of a different skill, as the run of the c4 skill that a step starts.
 RUN_NUMBER_USE = re.compile(r"\{yymmdd\}\.\{N\}|--run\b")
 STEP_SAVE = re.compile(r"save_step|step saver", re.I)
 # A command: a code span or a fenced line that runs a script or gives an option.
@@ -135,6 +140,8 @@ NAME_DETERMINERS = {"In", "On", "At", "For", "From", "To", "With", "Without", "B
 # A number word that opens a sentence counts a thing and names none: "Two Chinese characters ..." names
 # no Two Chinese. Inside a sentence it can be part of a name, so only a sentence's first word is dropped.
 NUMBER_WORDS = {"Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"}
+# The plain start of a line or a list item: no bold, no colon before the name.
+LINE_START = re.compile(r"^\s*(?:[-*+]|\d+\.)?\s*$")
 SENTENCE_START = re.compile(r"(?:^\s*(?:[-*+]|\d+\.)?\s*(?:\*\*)?|[.!?:;]\s+(?:\*\*)?)$")
 # A file name that opens a definition; a placeholder in it, such as {N}, is part of the name: step_{N}.yaml.
 FILE_LITERAL = re.compile(r"^(?:[\w.-]|\{\w+\})+\.\w+$")
@@ -154,7 +161,9 @@ README_LINK = re.compile(r"\]\(<?(?:\./)?README(?:-tw)?\.md")
 SCRIPTED_RULE = re.compile(r"\*\*[^*]*\bscripts?\b[^*]*\*\*")
 # One bold span, and the word script in it: a bold sentence of SKILL.md that answers the scripted-versus-not rule.
 BOLD_SPAN = re.compile(r"\*\*(.+?)\*\*")
-SCRIPT_WORD = re.compile(r"\bscript(?:s|ed)?\b")
+# The words by which a sentence says whether steps run a script: "is scripted", "no script", "runs a script",
+# "run scripts"; "the script of Step 1" in a rule that tells a step what to do says none of this.
+SCRIPT_WORD = re.compile(r"\bscripted\b|\bno\s+scripts?\b|\bruns?\s+(?:a\s+|no\s+)?scripts?\b", re.I)
 README_SECTIONS = ("Dataflow", "Steps at a Glance")
 
 DATAFLOW = "Dataflow"
@@ -214,6 +223,8 @@ SKIP_DIRS = {"__pycache__", ".git", ".venv", "node_modules", "temp"}
 MAX_SCAN_BYTES = 512 * 1024
 DIR_KINDS = {"scripts": "script", "references": "reference", "templates": "template"}
 # A skill's own config: at the root of the skill, or in its assets/ beside the templates it fills.
+# The whole file name config.yaml: sync_config.yaml or my.config.yaml is a different file.
+CONFIG_YAML = re.compile(r"(?<![\w.-])config\.yaml(?![\w-])")
 OWN_CONFIGS = ("config.yaml", "config.yml", "assets/config.yaml", "assets/config.yml")
 
 
@@ -426,6 +437,21 @@ def title_case(term: str) -> str:
     return " ".join(w[:1].upper() + w[1:] for w in term.split(" "))
 
 
+def code_label(label: str) -> bool:
+    """Whether a glossary label is wholly in backticks, as **`config.yaml`**: a literal token that only inline code
+    uses. A label only partly in backticks, as **`#v1` copy**, is a plain term that holds a token."""
+    return re.fullmatch(r"`[^`]+`", label) is not None
+
+
+def label_rx(term: str, label=None):
+    """A use of a term, or of its plural: "step files" uses **Step file**. A label partly in backticks, as
+    **`#v1` copy**, is used with its backticks or without them."""
+    body = re.escape(term)
+    if label and "`" in label and not code_label(label):
+        body = "".join("`?" if c == "`" else re.escape(c) for c in label)
+    return re.compile(r"(?<![\w-])(" + body + r")(?:e?s)?(?![\w-])", re.I)
+
+
 def same_term(text: str, term: str) -> bool:
     """Whether text is the term itself, its first letter in either case.
 
@@ -510,7 +536,7 @@ def glossary_entries(lines, heading: str) -> dict:
         if d:
             terms = [label.replace("`", "") for label in d.labels]
             for term, label in zip(terms, d.labels):
-                entries[term] = {"line": i + 1, "text": ln[d.end:].strip(), "code": "`" in label}
+                entries[term] = {"line": i + 1, "text": ln[d.end:].strip(), "code": code_label(label)}
         elif terms and ln.startswith("  ") and ln.strip():
             for term in terms:
                 entries[term]["text"] += " " + ln.strip()
@@ -529,12 +555,13 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
     # A term defined under CONFIGURATION is a definition the glossary does not own.
     # A term that is a file name, as **save_step.py**, is its literal; any other opens its definition with its path.
     in_config = [
-        {"term": label.replace("`", ""), "line": i + 1, "section": secs[i],
+        {"term": label.replace("`", ""), "label": label, "line": i + 1, "section": secs[i],
          "literals": [] if FILE_NAME_TERM.fullmatch(label.replace("`", "")) else config_literal(ln[d.tail:])}
         for i, ln in enumerate(lines)
         if "CONFIGURATION" in secs[i].upper() and (d := term_def(ln))
         for label in d.labels
     ]
+    config_rxs = [label_rx(c["term"], c.pop("label")) for c in in_config]
     if not glossary:
         return {"has_glossary": False, "terms_defined_in_configuration": in_config}
 
@@ -548,8 +575,10 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
         for label in d.labels:
             terms.append({
                 "term": label.replace("`", ""),
-                # A label in backticks, such as **`run step N`**, is a literal token: only inline code uses it.
-                "code_term": "`" in label,
+                # A label in backticks, such as **`config.yaml`**, is a literal token: only inline code uses it.
+                "code_term": code_label(label),
+                # A label partly in backticks, as **`#v1` copy**, is used with its backticks or without them.
+                "label": label,
                 "defined_at": i + 1,
                 "defined_in": secs[i],
                 # A term that is a file name, as **depends_on.py**, is its literal: a use of the file name is the term.
@@ -564,18 +593,28 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
     def outside(i):
         return secs[i] in glossary or region[i] != "body"
 
+    term_rx = label_rx
+
+    rxs = {t["term"]: term_rx(t["term"], t.pop("label")) for t in terms}
     for t in terms:
         used, variants, literal_uses = [], [], []
-        # A plural is the term too: "step files" uses **Step file**.
-        rx = re.compile(r"(?<![\w-])(" + re.escape(t["term"]) + r")(?:e?s)?(?![\w-])", re.I)
+        rx = rxs[t["term"]]
+        # A longer term that holds this one, as **lifecycle record** holds **lifecycle**: a use of it is no use of this one.
+        longer = [rxs[o["term"]] for o in terms if o["term"] != t["term"] and rx.search(o["term"])]
         for i, ln in enumerate(lines):
             if secs[i] in glossary:
                 continue
+            # The places of a longer term, and of a file name, as draft.py for **draft**; a term that is a file name
+            # itself, as **save_step.py**, is used in a path too, as scripts/save_step.py.
+            covered = [(c.start(), c.end()) for o in longer for c in o.finditer(ln)] + (
+                [] if FILE_NAME_TERM.fullmatch(t["term"]) else [(f.start(), f.end()) for f in FILE_NAME_TERM.finditer(ln)])
             for m in (() if outside(i) else rx.finditer(ln)):
+                if any(a <= m.start() and m.end() <= b and (a, b) != (m.start(), m.end()) for a, b in covered):
+                    continue
                 rec = {"line": i + 1, "section": secs[i], "text": m.group(0), **tags(i, ln, m.start(), m.end())}
                 if t["code_term"] and not rec["backticked"] and not rec["fenced"]:
                     continue
-                same = same_term(m.group(1), t["term"]) or (
+                same = same_term(m.group(1).replace("`", ""), t["term"]) or (
                     HEADING_LINE.match(ln) is not None and m.group(1) == title_case(t["term"]))
                 # The title case of a term in quotation marks is a heading of another document, which
                 # gives each word a capital: it is no use of the term and no variant of it.
@@ -597,8 +636,7 @@ def terminology(lines, secs, in_fence, region, template_terms, heading_names):
 
     # A term that CONFIGURATION defines is unused too when no line of the body uses it outside the glossary and its
     # own definition.
-    for c in in_config:
-        rx = re.compile(r"(?<![\w-])" + re.escape(c["term"]) + r"(?:e?s)?(?![\w-])", re.I)
+    for c, rx in zip(in_config, config_rxs):
         c["used"] = any(not outside(i) and i + 1 != c["line"] and rx.search(ln)
                         for i, ln in enumerate(lines))
         # The raw path where the term is defined for it: outside the glossary, CONFIGURATION and the frontmatter.
@@ -642,7 +680,7 @@ def undefined_names(lines, secs, in_fence, region, template_terms, heading_names
     def defines(name):
         return any(re.fullmatch(re.escape(d) + r"(?:e?s)?", name, re.I) for d in defined)
 
-    # A code term, such as `run step N`, is only used in code; any other term only outside it.
+    # A code term, such as `config.yaml`, is only used in code; any other term only outside it.
     shared = [
         (term, e.get("code", False), re.compile(r"(?<![\w-])(" + re.escape(term) + r")(?:e?s)?(?![\w-])", re.I))
         for term, e in template_terms.items() if not defines(term)
@@ -670,6 +708,9 @@ def undefined_names(lines, secs, in_fence, region, template_terms, heading_names
             if in_code(m.start(), m.end()):
                 continue
             words = m.group(1).split()
+            # The first word of a plain line or list item is the verb of an instruction: Confirm Node and `doit`...
+            if LINE_START.match(ln[:m.start()]):
+                words.pop(0)
             while words and words[0] in NAME_DETERMINERS:
                 words.pop(0)
             if words and words[0] in NUMBER_WORDS and SENTENCE_START.search(ln[:m.start()]):
@@ -820,6 +861,9 @@ def named_data_files(lines, in_fence, tool_names=frozenset()) -> list:
         if in_fence[i] or top not in ("MUST FOLLOW", "CONFIGURATION"):
             continue
         for name in BACKTICKED.findall(ln):
+            # The text after a # in a longer name, as v1.md in SKILL#v1.md, is the heading that a link opens, no file.
+            if re.search(r"[\w-]#" + re.escape(name) + r"(?![\w.-])", ln):
+                continue
             if FILE_LITERAL.match(name) and (top, name) not in seen:
                 seen.add((top, name))
                 found.append((name, i, top, ln))
@@ -828,8 +872,9 @@ def named_data_files(lines, in_fence, tool_names=frozenset()) -> list:
     for name, i, top, ln in found:
         rx = "".join(r"[\w.-]+" if p.startswith("{") and p not in raw else re.escape(unbrace(p))
                      for p in re.split(r"(\{\w+\})", name) if p)
-        rx = re.compile(r"(?<![\w.-])" + rx + r"(?![\w-])")
-        wild = rx.pattern != r"(?<![\w.-])" + re.escape(unbrace(name)) + r"(?![\w-])"
+        # A # joins a longer file name too: SKILL#v1.md names no v1.md.
+        rx = re.compile(r"(?<![\w.#-])" + rx + r"(?![\w-])")
+        wild = rx.pattern != r"(?<![\w.#-])" + re.escape(unbrace(name)) + r"(?![\w-])"
         named_by = [{"step": n, "lines": [k for k, t in ls
                                           if any(not wild or m.group(0) not in listed for m in rx.finditer(t))]}
                     for n, ls in steps.items()]
@@ -992,8 +1037,8 @@ def dataflow(lines, in_fence, steps, path, skill_lines=()):
             return number(r) >= number(first) or first in readers.get(d, ())
         return d in as_found and r in as_found[d][1]
 
-    # A step after Step 0 that uses the Run Number of this run reads what Step 0 gives (criterion 6.3): a solid
-    # arrow from data that Step 0 writes into the step draws that read.
+    # A step after "Step 0" that uses the Run Number of this run reads what "Step 0" gives (criterion 6.3): a solid
+    # arrow from data that "Step 0" writes into the step draws that read.
     step_node = {v["label"]: n for n, v in nodes.items() if v["kind"] == "step"}
     step_0_outputs = sorted(d for d, ws in writers.items() if any(number(w) == 0 for w in ws))
     starts = [s["line"] for s in steps]
@@ -1079,6 +1124,64 @@ def readme_required_headings(template: Path) -> list:
             inside = not inside
         elif not inside and (m := README_HEAD.match(ln)) and not PLACEHOLDER.search(m.group(2)):
             out.append(f"{m.group(1)} {m.group(2)}")
+    return out
+
+
+def twin_literal_links(skill_dir: Path) -> list:
+    """Each link of a -tw.md twin under the skill directory that writes the root of a skill group literally.
+
+    A twin is read by a person, in a workspace where the group may be elsewhere, as in a Forge; `pairing` is true for
+    a link to the file the twin translates, which chinese/SKILL.md tells to write by its file name.
+    """
+    out = []
+    for twin in sorted(skill_dir.rglob("*-tw.md")):
+        source = twin.name[:-len("-tw.md")] + ".md"
+        for i, ln in enumerate(twin.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            for m in MD_LINK.finditer(ln):
+                if m.group(1).startswith("{"):
+                    continue
+                out.append({"file": twin.relative_to(skill_dir).as_posix(), "line": i, "target": m.group(1),
+                            "pairing": m.group(1).split("#")[0].replace("\\", "/").rsplit("/", 1)[-1] == source,
+                            "line_text": ln.strip()[:400]})
+    return out
+
+
+def unlisted_links(path: Path, lines: list, dep, dep_config, root: Path) -> list:
+    """Each file outside the skill that SKILL.md links to and the header quote of README.md does not declare.
+
+    `through` names a declared file whose text names the file, which tracks it indirectly, as DFD.md does data-types.md.
+    """
+    readme_path = path.parent / "README.md"
+    if not readme_path.is_file():
+        return []
+    try:
+        declared = []
+        for e in dep.entries(readme_path, dep.read_lines(readme_path)):
+            try:
+                t = dep.resolve(e, readme_path, dep_config, None)
+            except dep.Fault:
+                t = None
+            if t is not None:
+                declared.append(t.resolve())
+    except dep.Fault:
+        return []
+    skill_dir = path.parent.resolve()
+    out, seen = [], set()
+    for i, ln in enumerate(lines, 1):
+        for m in MD_LINK.finditer(ln):
+            target = m.group(1).split("#")[0].replace("\\", "/")
+            if target.startswith("{"):
+                try:
+                    target = dep.PLACEHOLDER_RE.sub(lambda k: dep.lookup(dep_config, k.group(1)), target)
+                except dep.Fault:
+                    continue
+            found = (Path(target) if Path(target).is_absolute() else root / target).resolve()
+            if not found.is_file() or found in declared or found in seen or skill_dir in found.parents:
+                continue
+            seen.add(found)
+            through = next((d.name for d in declared if d.is_file() and found.name in
+                            d.read_text(encoding="utf-8", errors="replace")), None)
+            out.append({"line": i, "target": m.group(1), "file": found.name, "through": through})
     return out
 
 
@@ -1234,8 +1337,10 @@ def readme_content_in_skill_md(lines, in_fence) -> dict:
     Purpose line, the paragraph that introduces the Purposes, a bold sentence that answers the
     scripted-versus-not rule - and every link it makes to README.md.
 
-    A bold span with the word script, outside the glossary and CONFIGURATION, is such a sentence, as
-    **No script for this step**; a condition, as **If the script exits `2`**, is not."""
+    A bold span, outside the glossary and CONFIGURATION, that says whether steps run a script is such a
+    sentence, as **No script for this step** or **No step of this skill is scripted**; a condition, as **If the
+    script exits `2`**, and a rule that only names a script, as **Make the Bundle only with the bundle
+    script**, are not."""
     found, links, top = [], [], ""
     for i, ln in enumerate(lines):
         if in_fence[i]:
@@ -1415,7 +1520,7 @@ def scan_dir(skill_dir: Path) -> dict:
             "file": rel.as_posix(),
             "kind": file_kind(rel),
             "lines": len(text.splitlines()),
-            "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if "config.yaml" in ln],
+            "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if CONFIG_YAML.search(ln)],
             "hardcoded_paths": found,
         })
     # A directory the scan does not enter is listed once, so an unread file is never taken for a clean one.
@@ -1486,11 +1591,19 @@ def quoted(ln: str, m) -> bool:
     return m.start() > 0 and ln[m.start() - 1] == '"' and ln[m.end():m.end() + 1] == '"'
 
 
-def other_document_reason(ln: str, m, cur: int, own_steps):
+def document_names(lines) -> set:
+    """Each bold name or code span that the file writes once before a Step N and an italic title: a document with steps."""
+    return {a or b for ln in lines for d in DOCUMENT_STEP_TITLE.finditer(ln) for a, b in [d.groups()]}
+
+
+def other_document_reason(ln: str, m, cur: int, own_steps, documents=frozenset()):
     """Why the later Step N of m, in Step cur, is a step of a different skill or document, or None when it is a step of
-    this skill: a bold name or a code span right before it (named_before), double quotes around it (quoted), or
-    no step of this skill with that number (no_such_step)."""
-    if OTHER_DOCUMENT_STEP.search(ln[:m.start()]):
+    this skill: the name of a document right before it (named_before), double quotes around it (quoted), or
+    no step of this skill with that number (no_such_step). A bold name or a code span before it names a document only
+    when the file writes that name once before a Step N and an italic title; any other name, as the **Run Number**
+    Step N got, is a thing of this skill, and the Step N is a step of this skill."""
+    n = NAME_BEFORE_STEP.search(ln[:m.start()])
+    if n and (n.group(1) or n.group(2)) in documents:
         return "named_before"
     if quoted(ln, m):
         return "quoted"
@@ -1586,6 +1699,7 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
 
     steps, forward_refs, other_document_steps, cur = [], [], [], None
     own_steps = {int(m.group(1)) for ln in lines if (m := STEP_HEAD.match(ln))}
+    documents = document_names(lines)
     for i, ln in enumerate(lines, 1):
         m = STEP_HEAD.match(ln)
         if m:
@@ -1599,7 +1713,7 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             if not any(n > cur for n in nums):
                 continue
             ref = {"line": i, "in_step": cur, "ref": r.group(0)}
-            if reason := other_document_reason(ln, r, cur, own_steps):
+            if reason := other_document_reason(ln, r, cur, own_steps, documents):
                 other_document_steps.append({**ref, "reason": reason, "line_text": ln.strip()})
             else:
                 forward_refs.append(ref)
@@ -1649,6 +1763,8 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
     # workspace that holds the group at that path.
     literal_links = [{"line": i, "target": m.group(1), "line_text": ln.strip()[:400]}
                      for i, ln in enumerate(lines, 1) for m in MD_LINK.finditer(ln) if not m.group(1).startswith("{")]
+    twin_links = twin_literal_links(path.parent)
+    readme_facts["unlisted_links"] = unlisted_links(path, lines, dep, dep_config, root)
 
     return {
         "skill": name,
@@ -1675,13 +1791,14 @@ def scan(path: Path, group: str, name: str, required: list, readme_required: lis
             "script_step_references": script_steps,
         },
         "config_shape": {
-            "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if "config.yaml" in ln],
+            "reads_config_yaml": [i for i, ln in enumerate(lines, 1) if CONFIG_YAML.search(ln)],
             "literal_wiki_paths": collect(WIKI_PATH),
             "literal_report_paths": collect(REPORT_PATH),
             "absolute_paths": collect(ABS_PATH),
             "unc_paths": collect(UNC_PATH),
             "literal_github_paths": collect(GITHUB_PATH),
             "literal_group_links": literal_links,
+            "twin_literal_group_links": twin_links,
             "placeholders": {
                 key: [i for i, ln in enumerate(lines, 1) if key in ln]
                 for key in ("{reportDir}", "{llmWikiDir}", "{wikiDir}", "{vaultName}", "{skillGroups")

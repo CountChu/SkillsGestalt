@@ -44,10 +44,10 @@ description: Checks the dependencies a Markdown file declares in its header quot
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — every run is a whole run.**
-  It keeps no step file for a step to read back, and a whole run costs one scan.
 - **This skill produces neither an MD report nor a step file.**
   Its product is the report in the conversation; besides its **run record**, the only files it changes are target files, in Step 3 alone — and a TW twin, only through the `chinese` skill, which Step 3 runs for a twin suggestion the user names.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - **Change no file but the run record before the user names the suggestions to apply.**
   The report is what a run is for; a fix made unasked hides the finding it fixes.
 - **Never suggest a record the run has not earned.**
@@ -62,14 +62,14 @@ description: Checks the dependencies a Markdown file declares in its header quot
 
 ```
 /check-md-deps
-skill-groups/common/skills/compile-skill/SKILL.md
+skill-groups/common/skills/gen-rsdc-app/SKILL.md
 ```
 
 ## Prompt 2
 
 ```
 /check-md-deps
-skill-groups/common/skills/gen-rsdc-skill/assets
+skill-groups/common/skills/imp-app/assets
 skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md
 ```
 
@@ -112,7 +112,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 ## Step 1 - Scan the Dependencies
 
 - Run **scan_md_deps.py** on the target paths of Step 0, with `--config` when Step 0 found a `config.yaml`.
-  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
+  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/gen-rsdc-app/SKILL.md" --config config.yaml`
 
 - The script:
   1. Finds each target file's **header quote**, reads each **dependency** on it, and lists every **format problem** — malformed, misplaced or a second declaration.
@@ -164,12 +164,12 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
   - an edit: change exactly the lines it names, and no other;
   - a record: run **depends_on.py**'s `record` on the target file and the link it names, with `--cited` for a `cited` dependency.
     When a twin sits beside the target file, `<name>-tw.md`, record it the same way: the `chinese` skill copies the header quote into the twin unchanged, so the two must keep the same record.
-    - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
-  - a twin: run the `chinese` skill on the target file — e.g. `/chinese skill-groups\common\skills\compile-skill\SKILL.md`.
+    - Example: `{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/asd-ste/README.md" --target "[[ReviewPage-RSDC]]" --cited`
+  - a twin: run the `chinese` skill on the target file — e.g. `/chinese skill-groups\common\skills\gen-rsdc-app\SKILL.md`.
     A twin updated and not committed shows as `FULL` in the scan that follows, its changes being uncommitted, until the pair is committed.
 
 - Run **scan_md_deps.py** again on the target files changed, as Step 1 does.
-  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md"`
+  - Example: `{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/gen-rsdc-app/SKILL.md"`
 
 - Report each named suggestion as done, with the verdicts the scan now gives, and say which suggestions remain unapplied.
 

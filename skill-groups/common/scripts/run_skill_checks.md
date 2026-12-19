@@ -1,7 +1,7 @@
 # Skill Check Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: change tree, checks block, comment, header quote, hook, forward reference, gate, rule doc, rule script, staged, test script, twin, working tree.
@@ -38,7 +38,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
   The skill is in a skill group of `skillGroups` in `config.yaml`.
   The directory of the skill has a `README.md`.
 - **Cause**: The script finds the checks of the skill in its `README.md`.
-- **Exceptions**: None.
+- **Exceptions**: The script skips a skill group of `skillGroups` that has no path, such as an empty `external:`.
 - **Result**: FAIL.
   The script continues with the next skill.
 - **Correct**: `python run_skill_checks.py imp-app`.
@@ -60,9 +60,10 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 
 ## 3. The Header Quote of the README Has No Change
 
-- **Rule**: `depends_on.py check` on the `README.md` of the skill gives the exit status 0.
+- **Rule**: `depends_on.py check --config config.yaml` on the `README.md` of the skill gives the exit status 0.
   Then the check gives UNCHANGED for each file of its header quote.
 - **Cause**: When a file of the header quote changes, the skill can be incorrect.
+  With `--config`, a header quote can name a value of `config.yaml`, as `{skillGroups.common}` in a skill of a Forge.
   You must read the change before you record the file again.
 - **Exceptions**: None.
 - **Result**: WARN when a file changed or has no record.

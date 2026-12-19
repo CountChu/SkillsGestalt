@@ -52,9 +52,9 @@ The glossary owns each definition — a step uses the term rather than restating
 - **verification obligation** — a row of the **design pair**'s Verification Obligations, in its Coding part: a claim, the rule it proves, the observation that proves it and who makes it — or *not verified*, with what has been read so far.
 - **finding** — a disagreement between the **requirements record** and what the code does: a rule that was asked for and never landed, or a behaviour nobody asked for.
 - **depends_on.py** — the shared script, not this skill's own: its `record` writes the date and the fingerprint of the linked file after a link of the header quote of a document, and its `check` compares that fingerprint with the file's content now.
-- **check_rsdc.py** — the shared script, which gen-rsdc-skill and check-rsdc also run: it checks an RSDC against the template its header quote names — for a **design pair**, **RSDC-App-tmp.md** — and prints `[PASS]`, `[FAIL]` or `[WARN]` for each check.
+- **check_rsdc.py** — the shared script, which check-rsdc and imp-app also run: it checks an RSDC against the template its header quote names — for a **design pair**, **RSDC-App-tmp.md** — and prints `[PASS]`, `[FAIL]` or `[WARN]` for each check.
   A warning marks what only a reader can settle.
-- **embed_views.py** — the shared script, which gen-rsdc-skill also runs: it replaces each line `{VIEW:<key>}` in a mermaid block of a document with the view file `views\structurizr-<key>.mmd`, unchanged, and writes nothing when a placeholder has no view file.
+- **embed_views.py** — the shared script: it replaces each line `{VIEW:<key>}` in a mermaid block of a document with the view file `views\structurizr-<key>.mmd`, unchanged, and writes nothing when a placeholder has no view file.
 - **chinese/SKILL.md** — the shared `chinese` skill, not this skill's own: it writes the 繁體中文 twin of the English half, proves it with its parity check, and offers to commit the pair.
 - **c4/SKILL.md** — the shared `c4` skill, not this skill's own: it writes the **C4 model** and the **view files** of an app, and leaves Structurizr local running on them.
 - **C4 Dir** — `{app dir}\docs\c4\`, where **c4/SKILL.md** writes the C4 model of **the app**.
@@ -88,9 +88,9 @@ Every path below is a constant of the skill; everything about the app being docu
 - Run the workflow one step at a time, and show the number of each step.
 - **This skill runs on macOS and Linux only, because the c4 skill that Step 1 runs does not run on Windows.**
   Step 0 stops on Windows, before it writes anything.
-- **This skill has no `run step N` selector — every run is a whole run.**
-  Step 3 writes the design from one reading of the source and from the names Step 2 settled; run alone, it would write it from neither.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **This skill produces no MD report.**
   Its output is the **design pair**.
@@ -360,7 +360,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - Close each `[FAIL]` through **chinese/SKILL.md**, never by hand in the twin: correct a fault that starts in the English half there; for a fault of the translation, delete the twin, and the next run of **chinese/SKILL.md** builds it whole.
     Then run **chinese/SKILL.md** again and this check again, and pass its question whether to commit the pair to the caller again.
   - Read each `[WARN]`, and name each one that this run did not cause.
-    Close each one that this run caused with `/chinese {output dir}/{app name}-RSDC.md run step 3`: its parity check names the lines, and **chinese/SKILL.md** corrects them in the twin, so the twin is not deleted for a warning.
+    Close each one that this run caused with a run of `/chinese {output dir}/{app name}-RSDC.md`: the parity check of its Step 3 names the lines, and **chinese/SKILL.md** corrects them in the twin, so the twin is not deleted for a warning.
 
 - **Hand back what was written**, for whoever ran this skill to record.
   Write the **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md` whole, with the Run Number of this run; read what **c4/SKILL.md** reported from `step_1.yaml`, the **context names** from `step_2.yaml`, and what Step 3 found from `step_3.yaml`.

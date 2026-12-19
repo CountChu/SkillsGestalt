@@ -1,11 +1,12 @@
 # build-bundle
 
-> [DFD.md](../../references/DFD.md)  `2026-12-03`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-03`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-03`  `ff8cab543ae1`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-03`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-13`  `400fd343f867`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -15,7 +16,7 @@ The paths in the diagrams are short: `build-bundle/` is `skill-groups/common/ski
 # Overview
 
 The build-bundle skill makes the git repository of the workspace into one git bundle, with each branch and each tag, and moves it to its directory.
-By default the bundle is `gestaltBundle` of `config.local.yaml`, else `<name of the workspace directory>.bundle` in Dropbox/2-Areas-I.
+By default the bundle is `gestaltBundle` of `config.local.yaml`; without that key and without a Destination, the run stops and tells the user to set it.
 Each of these paths gets `-{mm}` before `.bundle`, where `{mm}` is the month of the run, for example `SkillsGestalt-12.bundle`: each month keeps its own bundle, and a run overwrites only the bundle of its month of the year before.
 Use it to keep a copy of the history that GitHub does not have, for example the work branch and the `archive/*` tags; the chores publish-gestalt and pull-gestalt run it as their last step.
 
@@ -24,7 +25,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step | Does | Reads | Writes |
 |---|---|---|---|
 | Step 0 - Warmup | finds the Python and the Destination | the prompt, config.yaml | the run record |
-| Step 1 - Make the bundle | writes, verifies and moves the bundle | the Destination, config.local.yaml, the git repository | the bundle |
+| Step 1 - Make the bundle | writes, verifies and moves the bundle | the Destination, config.yaml, config.local.yaml, the git repository | the bundle, the run record |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -58,6 +59,7 @@ flowchart TB
     REPO --> S1
     S1 --> BUNDLE
     S1 --> USER
+    CONFIG --> S1
 
     linkStyle 6,7 stroke:#2563eb,stroke-width:2.5px
 ```
@@ -74,7 +76,8 @@ How to read the diagram:
   All the other arrows are black.
   The arrows from the git repository into Step 1 and from Step 1 into the bundle are blue, because the repository becomes the content of the bundle.
 - The skill has no step files: Step 0 gives the Destination to Step 1 in the same run, and the prompt can have none.
-  Without it, Step 1 reads `gestaltBundle` of `config.local.yaml`, and without that key it uses the default directory.
+  Without it, Step 1 reads `gestaltBundle` of `config.local.yaml`, and without that key it stops.
+- Step 1 also reads config.yaml: Step 0 found `skillGroups` there, and Step 1 finds the script with it.
 
 ## Step Purposes
 
@@ -98,6 +101,7 @@ Step 0 - Warmup
 Step 1 - Make the bundle
   reads   the Destination
   runs    build_bundle.py
+          ├─ reads config.yaml: finds the root of the workspace
           ├─ reads config.local.yaml: gestaltBundle
           ├─ reads the git repository of the workspace
           └─ writes <bundle>.tmp, and moves it over the bundle
@@ -156,6 +160,7 @@ build-bundle/README.md
   ─▶ common/rules/run-data-rules.md
   ─▶ common/templates/SKILL-tmp.md
   ─▶ common/templates/README-tmp.md
+  ─▶ common/scripts/save_step.md
 ```
 
 When `depends_on.py check` shows a file as CHANGED, make SKILL.md and this README.md agree with the change.

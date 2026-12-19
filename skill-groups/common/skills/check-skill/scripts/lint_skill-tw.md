@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-28`  `d1d54608901b`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：agent、body、comment、commit、docstring、gate、history、LLM、package、rule doc、rule script、scratchpad、test script、tree、twin、step saver。
+> 技術用字：agent、body、comment、commit、description、docstring、gate、history、LLM、mapping、package、parser、rule doc、rule script、scratchpad、test script、tree、twin、step saver。
 
 這些規則說明 `lint_skill.py` 怎麼檢查一個 skill 的檔。
 `lint_skill.py` 是這些規則的 rule script，本檔是它的 rule doc。
@@ -60,7 +60,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **例外**：
   - test script，也就是 `test_*.py` 或 `test_*.js`，可以用系統暫存目錄。
   - 一個函式可以在 workspace 之外做一個隔離的目錄，只要它在 `finally` block 裡刪掉那個目錄。
-    例如 compile-skill 的 `check_compiled.py` 在那裡執行一支 script，那支 script 找不到 workspace。
+    例如某個函式在那裡執行一支 script，因為那支 script 不可以找到 workspace。
   - script 不檢查 comment 或 docstring 裡的行。
 - **結果**：FAIL。
 - **對**：`tempfile.mkdtemp(prefix='check-', dir=root / 'temp')`。
@@ -231,3 +231,36 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 - **對**：`path.write_text(text, encoding='utf-8', newline='\n')`。
 - **錯**：`path.write_text(text, encoding='utf-8')`。
 - **訊息**：`[WARN] rule 16: skill-groups/common/skills/demo/scripts/run.py:20 - the script writes a text file with no newline=: give newline='\n', or Windows writes CRLF`。
+
+## 17. The Frontmatter of SKILL.md Is YAML
+
+- **規則**：`SKILL.md` 的 frontmatter 是 YAML mapping，例如 `name:` 與 `description:`。
+  含有 `: ` 或 ` #` 的值放在引號之間。
+  以引號開頭的值也以引號結尾。
+- **原因**：agent 以 YAML parser 讀 frontmatter 來找到 skill。
+  parser 讀不了 frontmatter 時，agent 找不到 skill，或拿到不同的 description。
+  例如，build-bundle 的 description 曾有 `workspace: It makes`，而沒有任何檢查找到它。
+- **例外**：沒有 frontmatter 的 `SKILL.md`。
+  缺少的 frontmatter 由 check-skill 判斷。
+- **結果**：FAIL，附上行號與 parser 的訊息。
+  frontmatter 結尾沒有 `---` 時，行號是 1。
+- **對**：`description: "It reads the workspace: It makes a bundle."`。
+- **錯**：`description: It reads the workspace: It makes a bundle.`。
+- **訊息**：`[FAIL] rule 17: skill-groups/common/skills/demo/SKILL.md:3 - the frontmatter is not YAML (mapping values are not allowed here): put a value that has ": " or " #" between quotation marks, and close each quotation mark`。
+
+## 18. Two Adjacent Lines Are Not the Same
+
+- **規則**：在 `SKILL.md` 與 `README.md` 裡，有文字的一行與它上面的一行不相同。
+- **原因**：相鄰的兩行相同，通常是編輯的錯誤。
+  agent 可能把這一行的指示做兩次。
+- **例外**：script 不檢查行尾的空白。
+  它不檢查這些行：
+  - code block 裡的行。
+  - 表格的分隔列，例如 `| --- | --- |`。
+  - 分隔線：`---`、`***` 或 `___`。
+  - 沒有文字的引用行，例如 `>`。
+  - 沒有文字的行。
+- **結果**：WARN，因為兩行可能因某個原因而相同。
+- **對**：`- Read the prompt.`，接著 `- Read the output of Step 0.`。
+- **錯**：`- Read the prompt.`，接著 `- Read the prompt.`。
+- **訊息**：`[WARN] rule 18: skill-groups/common/skills/demo/SKILL.md:16 and 17 - the two adjacent lines are the same: remove one of them, or correct one`。

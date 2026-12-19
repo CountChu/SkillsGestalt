@@ -258,6 +258,37 @@ case('rule 16 exception: a binary mode, a method of the script and a test script
      (s / 'scripts/test_run.py').write_text("from pathlib import Path\nPath('a').write_text('x')\n", encoding='utf-8')),
      0, '[PASS] rule 16: demo')
 
+F17 = 'put a value that has ": " or " #" between quotation marks, and close each quotation mark'
+case('rule 17 incorrect: an unquoted description with ": "',
+     lambda s: edit(s / 'SKILL.md', 'description: A skill of the lint test.', 'description: It reads the workspace: It makes a bundle.'),
+     1, f'[FAIL] rule 17: {S}/SKILL.md:3 - the frontmatter is not YAML (mapping values are not allowed here): {F17}')
+case('rule 17 incorrect: a quotation mark that is not closed',
+     lambda s: edit(s / 'SKILL.md', 'description: A skill of the lint test.', 'description: "A skill of the lint test.'),
+     1, f'[FAIL] rule 17: {S}/SKILL.md:3 - the frontmatter is not YAML (while scanning a quoted scalar: found unexpected end of stream): {F17}')
+case('rule 17 incorrect: a frontmatter that is not a mapping',
+     lambda s: edit(s / 'SKILL.md', 'name: demo\ndescription: A skill of the lint test.', 'A skill of the lint test.'),
+     1, f'[FAIL] rule 17: {S}/SKILL.md:2 - the frontmatter is not a YAML mapping: write it as keys, for example name: and description:')
+case('rule 17 incorrect: a frontmatter with no --- at its end',
+     lambda s: edit(s / 'SKILL.md', 'description: A skill of the lint test.\n---\n', 'description: A skill of the lint test.\n'),
+     1, f'[FAIL] rule 17: {S}/SKILL.md:1 - the frontmatter has no --- at its end: add a line --- after its last key')
+case('rule 17 correct: the value between quotation marks',
+     lambda s: edit(s / 'SKILL.md', 'description: A skill of the lint test.', 'description: "It reads the workspace: It makes a bundle."'),
+     0, '[PASS] rule 17: demo')
+case('rule 17 exception: no frontmatter', lambda s: edit(s / 'SKILL.md', '---\nname: demo\ndescription: A skill of the lint test.\n---\n\n', ''),
+     0, '[PASS] rule 17: demo')
+
+W18 = 'the two adjacent lines are the same: remove one of them, or correct one'
+case('rule 18 incorrect: two adjacent lines in SKILL.md',
+     lambda s: edit(s / 'SKILL.md', '- Read the prompt.\n', '- Read the prompt.\n- Read the prompt.\n'),
+     0, f'[WARN] rule 18: {S}/SKILL.md:16 and 17 - {W18}')
+case('rule 18 incorrect: two adjacent lines in README.md',
+     lambda s: edit(s / 'README.md', '# demo\n', '# demo\n\nIt makes a file.\nIt makes a file.\n'),
+     0, f'[WARN] rule 18: {S}/README.md:3 and 4 - {W18}')
+case('rule 18 exception: a code block, a table separator, a rule and a blank quotation line',
+     lambda s: edit(s / 'SKILL.md', '- Read the prompt.\n',
+                    '- Read the prompt.\n\n```\nx\nx\n```\n\n| a | b |\n| --- | --- |\n| --- | --- |\n\n---\n---\n\n> a\n>\n>\n> b\n\n'),
+     0, '[PASS] rule 18: demo')
+
 bad = 0
 for name, ok, out in results:
     print(f'{"[PASS]" if ok else "[FAIL]"} {name}')

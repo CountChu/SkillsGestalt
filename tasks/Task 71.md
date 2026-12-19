@@ -56,9 +56,9 @@ compile-skill 的 `Tasks.md` 是 2026-10-04 寫的，比這個 workspace 的第�
 
 - **只有一份**：整個 workspace 只有 compile-skill 的 `references/` 有 Tasks.md 與 `Tasks-tw.md`，各 45 行；`.github/external` 與 InvestForge 都沒有。
 - **只有一項**：「1. Build the Agentic Panel」，Status 是 not started。
-  它是從 [SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) 移出來的 Agentic Panel 設計，分成 What it must keep、Component、Location 與 Implementation choices 四節。
+  它是從 [SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md) 移出來的 Agentic Panel 設計，分成 What it must keep、Component、Location 與 Implementation choices 四節。
   What it must keep 引用 SkillCompiler-RSDC 的 §2.1 *Artifact Types and Flow*、§2.1 *Active Prompt Rule for Cognitive Steps*、§2.3 *Dataflow* 與 §2.4 *CLI*。
-- **連到它的檔案**：只有 compile-skill 的 [SKILL.md](../skill-groups/common/skills/compile-skill/SKILL.md) 第 53 行與 [SKILL-tw.md](../skill-groups/common/skills/compile-skill/SKILL-tw.md) 第 46 行，在 Agentic Panel 的定義裡寫「building it is an open task in Tasks.md」。
+- **連到它的檔案**：只有 compile-skill 的 [SKILL.md](../skill-groups/archived/skills/compile-skill/SKILL.md) 第 53 行與 [SKILL-tw.md](../skill-groups/archived/skills/compile-skill/SKILL-tw.md) 第 46 行，在 Agentic Panel 的定義裡寫「building it is an open task in Tasks.md」。
   task 檔裡只有 [[Task 9]] 第 27 行是連到 Tasks-tw.md 的 Markdown link；其他提到它的地方都是純文字或 inline code。
 - **中文版的 keep-English**：`check_parity.py --keep` 0 failure、1 個 warning：第 18、19、26 行的「腳本」，keep-English 清單把 script 留英文。
 - **提到它的 task**：[[Task 9]]、[[Task 10]]、[[Task 13]]、[[Task 18.2]]、[[Task 33]]、[[Task 58]]、[[Task 59]]。
@@ -164,6 +164,17 @@ compile-skill 的 `Tasks.md` 是 2026-10-04 寫的，比這個 workspace 的第�
 - 改連結
   - 連到的 `skills/CLAUDE.md` 已刪除，內容搬進 `AGENTS-tmp.md` 的 Skills 一節；連結改成 inline code，字句沒有改（[[Task 97.2]]）。
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-20 Build the Agentic Panel 移成 [[Task 72]]，compile-skill 的 Tasks.md 與中文版已刪除，skill 的目錄下不再有 Tasks.md。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；3 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

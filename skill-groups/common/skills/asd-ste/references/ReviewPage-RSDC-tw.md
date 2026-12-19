@@ -1,10 +1,10 @@
 # ReviewPage - RSDC
 
 > [[RSDC-Standard]]  `2026-11-28`  `ff9f1b920853`
-> [[data-types]]  `2026-11-28`  `8517344bb56a`
-> [[RSDC-App-tmp]]  `2026-11-28`  `7659efa1392b`
+> [[data-types]]  `2026-12-13`  `3745c7e1c995`
+> [[RSDC-App-tmp]]  `2026-12-13`  `fc8ad4cb70ad`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-27`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-27`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：absolute、asd-ste、body、box、browser、browser pane、build、button、byte-order mark、darker、decode、description、desktop app、digit、divider、draft、editor、English、escape、hexadecimal、hint、HTML fragment、index、invariant、letter、loopback address、lowercase、newline、package、parent、parser、password、pixel、pointer、port、probe、Python、redirect、relative、Review Builder、review server、Review Server、save、schema、scroll、secret、static server、strict mode、tab bar、toggle button、tooltip、virtual environment、window。
@@ -125,6 +125,7 @@ app 使用的每一種資料：它的定義、它的用途，以及它必須有�
 資料分三種：
 
 - **external input**，來自 app 外部的來源，在每一次呼叫之後仍然存在。
+  前一次執行寫下的 record，對只讀取它的那一次執行而言是 external input。
 - **record**，由 app 寫入，在寫入它的那次呼叫之後仍保留。
 - **one-run data**，只存在於一次執行之中，可以來自任何來源。
   對 app 來說，一次執行就是一次呼叫。
@@ -237,6 +238,8 @@ graph LR
 - **Written by** —— 寫入它的每個 stage 或 role。
   external input 沒有寫入者。
   手動修改 external input 的 role 寫在括號裡。
+  前一次執行的 record，在括號裡寫出前一次執行的寫入者。
+  也說明這次執行怎麼找到這份 record。
 - **Made from** —— 只用於 record：寫入者放進 record、或用來產生 record 內容的資料。
   寫入者會讀取這一欄列出的每一份資料。
   只控制寫入者的資料（例如 run checkpoint 的 verdict，或一次儲存拿來核對 key 的 review page）不列在這一欄。

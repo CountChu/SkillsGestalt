@@ -36,7 +36,7 @@
     兩個方向都 FAIL。
 - 讀寫表的 stage 以 Core Component Responsibilities 對到 component；資料以名稱對到 element，所以 gen-rsdc-app 與 gen-rsdc-skill 對名稱時也包含 view `Containers` 裡的 store。
 - 只做一個 stage 一部分的程式寫成 `the first part of {STAGE}`：從表到 model 的方向不要求它，從 model 到表的方向仍算它做這個 stage。
-  [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 3.3 多了這一行指示。
+  [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 的 3.3 多了這一行指示。
 - 新的檢查在 SkillCompiler 找到兩個真的差異，已修正：model 補上 Contract Checker 讀 Skill Source 與讀 workspace configuration 的兩條 relationship，讀寫表的 Workspace configuration 加上 Compile 與 Verify，並在 2.5 寫明 compile 階段只用它找 workspace 的根目錄。
 
 ## 3. 規劃
@@ -151,6 +151,17 @@
 
 - 改格式
   - 1 張表格補上 `**表 N：<name>**` 名稱行，表格的內容沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——check_rsdc.py 的 `--c4` 比對嵌入的圖與現在的 export，也雙向比對讀寫表與 `workspace.dsl` 的 relationship；三份新格式的 RSDC 都是 0 個 FAIL。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

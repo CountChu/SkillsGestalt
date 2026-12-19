@@ -1,13 +1,13 @@
 # chinese
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-12-13`  `c4d09ef534bf`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-13`  `585e08f3cf8b`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
@@ -147,7 +147,7 @@ flowchart TB
 ```
 Step 0 - Warmup
   reads   config.yaml: skillGroups
-  reads   the prompt: the source file, or a skill name, and run step N
+  reads   the prompt: the source file, or a skill name
   checks  that these exist:
           chinese/scripts/scan_md.py
           chinese/scripts/check_parity.py

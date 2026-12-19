@@ -21,6 +21,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import scan_skill as ss  # noqa: E402
@@ -43,6 +45,8 @@ ON_YES = re.compile(r'^\s*-\s+On a yes\b', re.I)
 SAVE_WRITE = re.compile(r'^\s*-\s+(?:Save|Write)s?\b')
 OBEY_RUN_DATA = re.compile(r'run-data-rules\.md|save_step\.md')
 STEP_SAVER = re.compile(r'save_step\.py|\bstep saver\b', re.I)
+TABLE_SEPARATOR = re.compile(r'^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-*:?\s*$')
+NOT_TEXT = re.compile(r'^\s*(?:-{3,}|\*{3,}|_{3,}|>[\s>]*)$')
 RESTATED = re.compile(r'`result: stopped`|`stopped_at`|`result: completed`|`prompts`|`time\.(?:begin|end|taken)`|\bsystem clock\b|系統時鐘', re.I)
 
 
@@ -146,6 +150,40 @@ def text_writes(source):
             continue
         out.append(n.lineno)
     return sorted(out)
+
+
+def frontmatter_problem(lines):
+    """(line, problem) of a frontmatter that is not a YAML mapping, by 1-based line, or None. A SKILL.md with no
+    frontmatter gives None: check-skill judges a frontmatter that is missing."""
+    if not lines or lines[0].strip() != '---':
+        return None
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == '---'), None)
+    if end is None:
+        return 1, 'the frontmatter has no --- at its end: add a line --- after its last key'
+    try:
+        doc = yaml.safe_load('\n'.join(lines[1:end]))
+    except yaml.YAMLError as e:
+        mark = getattr(e, 'context_mark', None) or getattr(e, 'problem_mark', None)
+        line = min(mark.line + 2, end + 1) if mark else 1
+        said = ': '.join(x for x in (getattr(e, 'context', None), getattr(e, 'problem', None)) if x) or str(e).split('\n')[0]
+        return line, (f'the frontmatter is not YAML ({said}): put a value that has ": " or " #" between quotation marks, '
+                      'and close each quotation mark')
+    if not isinstance(doc, dict):
+        return 2, 'the frontmatter is not a YAML mapping: write it as keys, for example name: and description:'
+    return None
+
+
+def repeated_lines(lines):
+    """The 1-based numbers of each line that is the same as the line above it. Blank lines, lines in a code block,
+    the separator row of a table, a rule (---, ***, ___) and a quotation line with no text are not examined."""
+    in_fence = ss.fenced(lines)
+    out = []
+    for i in range(1, len(lines)):
+        a, b = lines[i - 1].rstrip(), lines[i].rstrip()
+        if a != b or not b.strip() or in_fence[i] or in_fence[i - 1] or TABLE_SEPARATOR.match(b) or NOT_TEXT.match(b):
+            continue
+        out.append(i + 1)
+    return out
 
 
 def lint(run, skill_md, root):
@@ -304,6 +342,18 @@ def lint(run, skill_md, root):
              for p in files if p.suffix == '.py' and not p.name.startswith('test_')
              for i in text_writes('\n'.join(texts[p]))]
     run.rule(16, name, found, kind='WARN')
+
+    # rule 17: the frontmatter of SKILL.md is a YAML mapping
+    problem = frontmatter_problem(lines)
+    run.rule(17, name, [f'{where}:{problem[0]} - {problem[1]}'] if problem else [])
+
+    # rule 18: no two adjacent lines of SKILL.md or README.md are the same
+    found = []
+    for p in (skill_md, d / 'README.md'):
+        if p.is_file():
+            found += [f'{rel(p, root)}:{n - 1} and {n} - the two adjacent lines are the same: remove one of them, or correct one'
+                      for n in repeated_lines(p.read_text(encoding='utf-8').split('\n'))]
+    run.rule(18, name, found, kind='WARN')
 
 
 def main(argv=None):

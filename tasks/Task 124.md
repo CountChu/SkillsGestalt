@@ -22,7 +22,7 @@
 | [[Task 115]] - 修正沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題 | 修沙盒測試找到的 gen-skill 與 SKILL-tmp.md 問題；表 1 第 1 項的 gen-skill 少跑 `gen_config.py` 由它修，重新檢查交給它的 gen-skill 1.1 與 5.1 記在它的表 4。 |
 | [[Task 128]] - 修正 check-skill run 261115.4 與沙盒測試找到的 7 個 checker 缺陷 | 表 4 第 2 項記在那裡；它修好之後的檢查，清掉本 task 留下的 needs check。 |
 | [[Task 127]] - 給 check-skill 一個審核頁，在頁面上選要套用的 item | 給 check-skill 加審核頁；它等本 task 結案之後才改 check-skill。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這些缺陷修好之後，那個 chore 的結果更可靠。 |
 
 ## 1. 背景
 
@@ -199,6 +199,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以每一項�
   - 重新檢查（run 261115.4）：表 1 的 3 個缺陷都判得出來了；item 記在表 3，新的 checker 缺陷記在表 4；使用者決定 Step 6 要修的 item，表 4 第 1 項在本 task 補 4.4，第 2 項另開新 task；也補上 picker 的 check 5；commit 準則、SKILL.md、README、三份 twin 與 CHANGES.md；見第 3 章。
 - 結案
   - 結案：照 Step 6 修好表 3 的 19 個 item，gen-skill 的 1.1 與 5.1 交給 [[Task 115]]；表 4 第 2 項另開 [[Task 128]]；Skills Dashboard 上三個 skill 標著 needs check；見第 3 章。
+
+#### 當天成果
+
+- 狀態：完成——3 個 checker 缺陷修好了；重新檢查的 21 個 item 有 19 個照 Step 6 修好，2 個交給 [[Task 115]]；表 4 第 2 項另開 [[Task 128]]，使用者決定不再重新檢查就結案。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

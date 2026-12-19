@@ -35,10 +35,11 @@ description: 依 skill 內建的系統規範條文，搭配一份「架構文件
 # MUST FOLLOW
 
 - 一次執行一個步驟，並顯示每個步驟的編號。
-- **此 skill 沒有 `run step N` selector，每次執行都是完整的一次。**
 - **此 skill 不寫 MD report，也不寫 step file。**
   它改的是架構文件、待查文件與 HTML 依賴圖，並寫出每次執行的 run record。
 - 一次執行的 Run Number、run record 與暫存檔，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - **在 skill 停止之前，顯示 run record 的路徑。**
   只顯示路徑，不要顯示內容；寫成點一下就能開啟的 Markdown 連結，不要寫成 inline code 或純文字。
   連結目標從 workspace 起算，以正斜線作為分隔符號，例如：`[{yymmdd}.{N}.yaml](database/skill-runs/check-wiki-doc/{yymmdd}.{N}.yaml)`。

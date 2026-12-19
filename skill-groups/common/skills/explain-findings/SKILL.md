@@ -1,11 +1,10 @@
 ---
 name: explain-findings
-description: Turns a list of findings into an HTML page that a person can read - the list can be a task file, a file of a run such as a facts.yaml or a report, or a list in the prompt. For each finding it writes a plain explanation, where it is and the fix, and picks the source lines it is about; render_findings.py reads those lines from the files or from a git revision, and draws them formatted, with line numbers and the lines of the problem highlighted. The run then reads each highlighted line again, and corrects a line that is not the one the finding is about. A finding can also be a question with options, the recommended option first: then review_server.js serves the page on port 8793 and keeps the answers that the user picks, and the run reads them back. It writes findings.yaml, findings.html and highlights.yaml in its Checkpoint Dir, review_server.js writes answers.json there, and the run writes its run record.
+description: "Turns a list of findings into an HTML page that a person can read - the list can be a task file, a file of a run such as a facts.yaml or a report, or a list in the prompt. For each finding it writes a plain explanation, where it is and the fix, and picks the source lines it is about; render_findings.py reads those lines from the files or from a git revision, and draws them formatted, with line numbers and the lines of the problem highlighted. The run then reads each highlighted line again, and corrects a line that is not the one the finding is about. A finding can also be a question with options, the recommended option first: then review_server.js serves the page on port 8793 and keeps the answers that the user picks, and the run reads them back. The `page` command writes the page, and the `answers` command, after the user answers, reads the answers. It writes findings.yaml, findings.html and highlights.yaml in its Checkpoint Dir, review_server.js writes answers.json there, and the run writes its run record."
 ---
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
@@ -14,6 +13,9 @@ description: Turns a list of findings into an HTML page that a person can read -
 
 # DEDICATED TERMINOLOGY
 
+- **command** — the word on the second line of the prompt: `page` or `answers`.
+- **`page` command** — the command that runs Steps 0 to 3 in a new run: it writes the findings, draws **findings.html** and checks its highlighted lines.
+- **`answers` command** — the command that runs Step 0 and Step 4, after the user answers the **questions**, in the run of a `page` command: it reads the **answers**.
 - **finding** — one item that the run explains: a problem, a gap in a rule or a small defect that a check, a task or the user found.
   A finding with **options** is a **question**.
 - **question** — a finding that asks the user to make a decision, such as a decision that the rules of the workspace tell the agent to ask about before a change.
@@ -45,10 +47,16 @@ description: Turns a list of findings into an HTML page that a person can read -
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
-  A `run step 0` starts a new run.
-  Each other `run step N` continues the last run of the skill.
+- **Run only the steps of the command, in one go**: the `page` command runs Steps 0 to 3, and the `answers` command runs Step 0 and Step 4.
+  The `answers` command runs in the run of a `page` command: the newest run that has **questions** and no `step_4.yaml`, or the run whose Run Number is on the third line of the prompt.
+  Find that run with **render_findings.py**: `{python} {skillGroups.common}/skills/explain-findings/scripts/render_findings.py --runs` lists the runs, newest first, with the number of **questions** of each and whether it has `step_4.yaml`.
+  The `answers` command reads the **findings.yaml** and the **answers.json** of that run, and it does not write `step_0.yaml` again.
+  Its save of `step_4.yaml` gives `--prompt` and `--model`, and so adds its prompt to the run record of that run.
+- **When the user says in the chat that the choices are made, or gives the choices, run the `answers` command.**
+  The user does not have to type its prompt: its canonical skill invocation in the run record is the prompt of the `answers` command, as in Prompt 5.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **The data files of a run are findings.yaml, findings.html, highlights.yaml and answers.json, in the Working Dir.**
 - **Each file in the Working Dir has one writer only.**
@@ -56,7 +64,7 @@ description: Turns a list of findings into an HTML page that a person can read -
   A subsequent step that makes a decision writes it into its own step file.
   This rule applies also when the decision of the subsequent step replaces the data in that file.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a repair to the parser or a `run step 1` writes the full file again.
+  For example, a repair to the parser or a new run of Step 1 writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **The run never picks an answer for the user.**
   The page shows the **recommended option** of each question as picked, but only the answers that the user saves or gives in the chat are answers.
@@ -67,7 +75,7 @@ description: Turns a list of findings into an HTML page that a person can read -
     Use the forward slash as the separator in them.
     For example: `[findings.html](checkpoints/explain-findings/{yymmdd}.{N}/findings.html)` and `[{yymmdd}.{N}.yaml](database/skill-runs/explain-findings/{yymmdd}.{N}.yaml)`.
   - Do this for each run, and also for a run of only one step.
-    If **findings.html** is not there, for example after a `run step 0`, show only the path of the run record.
+    If **findings.html** is not there, for example when Step 2 stops, show only the path of the run record.
     If the run stops before it writes the run record, show no path, and tell the user where it stopped.
 
 # Prompt Examples
@@ -77,34 +85,35 @@ description: Turns a list of findings into an HTML page that a person can read -
 
 ```
 /explain-findings
+page
 tasks/Task 216.md
 ```
 
 ## Prompt 2
 
 ```
-/explain-findings
-tasks/Task 216.md
-run step 0
+把 Task 216 的 6 件事整理成 html，附上出問題的原文
 ```
 
 ## Prompt 3
 
 ```
-把 Task 216 的 6 件事整理成 html，附上出問題的原文
+給我 review page
 ```
 
 ## Prompt 4
 
 ```
-給我 review page
+/explain-findings
+answers
 ```
 
 ## Prompt 5
 
 ```
 /explain-findings
-run step 4
+answers
+261212.2
 ```
 
 
@@ -132,10 +141,20 @@ run step 4
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
-  - The **source**: line 2 of Prompt 1 and Prompt 2; in Prompt 3, the file or the list that the sentence names, such as the findings of Task 216.
+  - **command** (required): `page` or `answers`, on the second line.
+    A prompt in words that asks for a page of findings or for a review page, as Prompt 2 and Prompt 3, is a `page` command: write its canonical skill invocation as Prompt 1, with the **source** in words when it is no file.
+    A sentence in the chat that says that the choices are made, or gives them, is an `answers` command, as **When the user says in the chat** in MUST FOLLOW tells.
+  - The **source** (the `page` command only): line 3 of Prompt 1; in Prompt 2, the file or the list that the sentence names, such as the findings of Task 216.
     When the sentence names a task, the source is its file in `tasks\`.
-  - In Prompt 4, the **source** is the questions that the conversation above the prompt asked or was about to ask; the run makes each of them a **question**.
-  - The `run step N` selector: line 3 of Prompt 2, or line 2 of Prompt 5.
+  - In Prompt 3, the **source** is the questions that the conversation above the prompt asked or was about to ask; the run makes each of them a **question**.
+  - **Run Number** (optional, the `answers` command only): `{yymmdd}.{N}`, on the third line, as in Prompt 5.
+  - When the prompt has no command, stop before anything is written, and say that the second line must be `page` or `answers`.
+
+- For the `answers` command, find the run of the `page` command, as **Run only the steps of the command** in MUST FOLLOW tells, and do not get a new Run Number.
+  - Take the newest run in the list that has **questions** and no `step_4.yaml`, or the run whose Run Number the prompt gives.
+  - Stop, write nothing, and say that the `page` command must run first, when no run agrees, when the prompt gives a Run Number that is not in the list, or when that run has no **questions**.
+  - Display the Run Number, and go on with Step 4.
+    The bullets below are for the `page` command only.
 
 - If the prompt names no **source**, tell the user to supply it.
 
@@ -185,7 +204,7 @@ run step 4
 - Run the script `{skillGroups.common}\skills\explain-findings\scripts\render_findings.py` with the `--findings` and `--out-dir` arguments.
   - Example: `{python} {skillGroups.common}/skills/explain-findings/scripts/render_findings.py --findings "checkpoints/explain-findings/{yymmdd}.{N}/findings.yaml" --out-dir "checkpoints/explain-findings/{yymmdd}.{N}"`
   - If it exits `2`, show what it printed: **findings.yaml** is not there, is not YAML or has a wrong shape, an excerpt names a file, a revision, a line range or a highlighted line that is not there, or no directory from the current directory up is the root of the workspace.
-    Then update the run record with **save_step.py**, with `--stopped "<why>"`, and stop: a `run step 1` corrects **findings.yaml**.
+    Then update the run record with **save_step.py**, with `--stopped "<why>"`, and stop: a new `page` command corrects **findings.yaml**.
 
 - The script saves **findings.html** and **highlights.yaml** in the Working Dir.
 
@@ -220,10 +239,11 @@ run step 4
 
 - When no finding is a **question**, update the run record with **save_step.py**, with `--last`, because the run has no answer to read, and stop.
 
-- Otherwise, update the run record with **save_step.py**.
+- Otherwise, update the run record with **save_step.py**, with `--last`, because it is the last step of the `page` command.
   Then tell the user to pick an option for each question on the page, and then to say that the choices are made, or to give the choices in the chat.
   The page saves nothing until the user changes a question or presses its save button, so tell the user to press it when the recommended options are the answers.
-  Wait for the user: when the user comes back later, `run step 4` continues the run.
+  Then show the prompt of the `answers` command, with the Run Number, in a fenced block, as in Prompt 5, and say that the words "the choices are made" in the chat do the same.
+  Stop, and wait for the user: the `answers` command continues the run.
 
 
 ## Step 4 - Read the answers
@@ -232,7 +252,8 @@ run step 4
   Otherwise, read **answers.json** with **render_findings.py**: `{python} {skillGroups.common}/skills/explain-findings/scripts/render_findings.py --findings "checkpoints/explain-findings/{yymmdd}.{N}/findings.yaml" --out-dir "checkpoints/explain-findings/{yymmdd}.{N}" --answers`.
   - Exit `0`: each **question** has an answer, and the script prints one line for each: the `n`, the letter and the label of the option, and the comment.
   - Exit `1`: some questions have no answer, and the script prints them; ask the user about only those questions, in the chat.
-  - Exit `2`: **answers.json** is not there or cannot be read; tell the user to save the page or to give the choices in the chat, and wait.
+  - Exit `2`: **answers.json** is not there or cannot be read; tell the user to save the page or to give the choices in the chat.
+    Then stop, and write nothing: a new `answers` command reads the run again.
 
 - When the user changed a question in a comment, such as an option that the page did not give, use the comment, and say so.
 
@@ -240,5 +261,6 @@ run step 4
   Then go back to the work that asked the questions: it uses the answers.
 
 - Save `step_4.yaml`, with each answer: the `n` of the question, the letter of the option, its label and the comment.
+  This save gives `--prompt` with the canonical skill invocation of the `answers` command, and `--model`.
 
-- Update the run record with **save_step.py**, with `--last`, because it is the last step.
+- Update the run record with **save_step.py**, with `--last`, because it is the last step of the `answers` command.

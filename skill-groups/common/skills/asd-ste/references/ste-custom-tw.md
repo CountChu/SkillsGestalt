@@ -8,8 +8,8 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 每份 STE file 都在它的 header quote 中宣告本檔：`> [[ste-custom]]`，照 [ste-rules.md](ste-rules.md) 的 House Rule 5，再由 `depends_on.py record` 記錄它的指紋。
 本檔一改，`depends_on.py check` 就會回報每一份 STE file 為 CHANGED，但不必每改一次就重新檢查一次。
 當天最後一次修改之後，從 workspace 根目錄執行一次 [draft.py](../scripts/draft.py) `recheck`，每個 workspace 資料夾各給一個 `--root`，並把它重記的結果單獨 commit。
-它以 `run step 3` 的方式重新檢查草稿、以 `check_ste.py --ste` 重新檢查草稿取代過的檔案，在通過的每一份中重記本檔，沒通過的則連同它的 `[FAIL]` 一一列出，交給你修正。
-正在處理的那份草稿是例外：立刻對它執行 run step 3；本檔在它上次檢查之後改過時，Step 6 與 Step 7 會自己先重跑。
+它以 `draft` command 的 Step 3 的方式重新檢查草稿、以 `check_ste.py --ste` 重新檢查草稿取代過的檔案，在通過的每一份中重記本檔，沒通過的則連同它的 `[FAIL]` 一一列出，交給你修正。
+正在處理的那份草稿是例外：立刻以 Step 3 的指令檢查它；本檔在它上次檢查之後改過時，Step 6 與 Step 7 會自己先重跑。
 
 ## Words
 
@@ -76,6 +76,7 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | call | n, v | calls, called, calling | 讓程式、route 或函式做它的工作、並交回它的結果，例如 caller 呼叫一個 route；當名詞時，指程式這樣做一次 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 對這個動詞給的是 TELL，但六份 RSDC 檔都用到它，當成 caller 的動詞。 |
 | chapter | n | chapters | 文件的主要部分之一，從一個第 2 層標題開始，例如 RSDC 的四章 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | character | n | characters | 文字中的一個符號，例如 `a`、`7` 或一個空格 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有三份用到它，STE 草稿也用到它。 |
+| check | n, v | checks, checked, checking | 確認一件東西是否正確的檢查，例如 script 的一項檢查；當動詞時，指做這樣的檢查 | 2026-12-13，使用者在 Task 208 核准：Issue 9 對這個動詞給的是 MAKE SURE 與 EXAMINE，但本專案的檢查與 script 的名稱都有這個詞，例如 check_ste.py。 |
 | column | n | columns | 表格的直向部分之一，在每一列都有一個儲存格 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | command | n | commands | 人或程式為了啟動程式而輸入的文字，或程式收到的一個指令 | 2026-11-26，使用者在審核 RSDC-Skill-System-tmp.md 時（Task 161.3）核准：Issue 9 沒有收錄這個詞，而 skill system 的 RSDC template 用到它。 |
 | command line | n | command lines | 在 shell 中啟動一個程式的那一行文字，以及它交給那個程式的值 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有五份用到它。 |
@@ -85,12 +86,14 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | constraint | n | constraints | 一個值或一個欄位對另一個值或欄位所加的規則 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有三份用到它。 |
 | content | n | contents | 檔案、章節或頁面所存放的文字與資料 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | contract | n | contracts | 程式交給其他程式、而且必須維持不變的名稱或形狀，例如 route 或 code label | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
+| copy | n, v | copies, copied, copying | 和另一個檔或文字相同的檔或文字；當動詞時，指做出這樣的檔或文字 | 2026-12-13，使用者在 Task 208 核准：Issue 9 對這個動詞給的是 WRITE 與 RECORD，但它們沒有說出新檔和舊檔相同。 |
 | dash | n | dashes | 一行中兩個部分之間的字元 — 或 - | 2026-11-26，使用者在審核 RSDC-Skill-System-tmp.md 時（Task 161.3）核准：Issue 9 沒有收錄這個詞，而 skill system 的 RSDC template 用到它。 |
 | default | n | defaults | 沒有人、也沒有檔案給出別的值或做法時，程式所用的值或做法 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | defect | n | defects | 文件或程式中不正確的部分，例如檢查找到的 defect | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | design | n | — | system 的各部分如何構成、如何一起運作，例如 RSDC 第 3 章所寫的 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 只把這個詞列為它不核准的動詞，而六份 RSDC 檔都用到這個名詞。 |
 | diagram | n | diagrams | 畫出 system 各部分以及它們如何相連的圖，例如 DFD | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | directory | n | directories | 檔案系統中存放檔案與其他目錄的位置 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
+| display | n, v | displays, displayed, displaying | 程式給人看的文字或結果；當動詞時，指顯示這樣的文字或結果 | 2026-12-13，使用者在 Task 208 核准：Issue 9 對這個動詞給的是 SHOW，但各 skill 用這個詞指一個 step 在 chat 裡顯示的東西。 |
 | document | n | documents | 人或 agent 會讀的文字檔，例如 RSDC 或 SKILL.md | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | download | v | downloads, downloaded, downloading | 透過網路從 server 取得檔案，例如頁面下載字型 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有一份用到它，STE 草稿也用到它。 |
 | dynamic view | n | dynamic views | 畫出 system 各部分彼此傳送資料的先後順序的 C4 圖 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有五份用到它。 |
@@ -153,6 +156,7 @@ asd-ste skill 使用這些詞，就像使用 [ste-dictionary.json](ste-dictionar
 | table | n | tables | 文件中由列與欄組成的一組資料 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔都用到它。 |
 | technology | n | technologies | 人用來建立系統的一組工具或方法 | 2026-11-26，使用者在審核 RSDC-Skill-System-tmp.md 時（Task 161.3）核准：Issue 9 沒有收錄這個詞，而 skill system 的 RSDC template 用到它。 |
 | term | n | terms | 在一份文件或一個專案中只有一個意思的詞或片語，例如 keep-English list 上的 term | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有五份用到它。 |
+| test | n, v | tests, tested, testing | 確認一件東西是否正確運作的程序，例如 test script 的一個案例；當動詞時，指做這樣的程序 | 2026-12-13，使用者在 Task 208 核准：Issue 9 沒有給動詞，只有 TEST (n)，而 "do a test of" 讓每一句指令變長。 |
 | text | n | texts | 文件、頁面或值的字與字元 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有四份用到它。 |
 | token | n | tokens | AI agent 讀寫的文字單位，agent 的一次 run 會計算它 | 2026-11-26，使用者在審核 RSDC-Skill-System-tmp.md 時（Task 161.3）核准：Issue 9 沒有收錄這個詞，而 skill system 的 RSDC template 用到它。 |
 | twin | n | twins | 與一份英文 Markdown 檔逐行對應、行數相同的繁體中文檔，例如 `-tw.md` 檔 | 2026-11-26，使用者與 absolute path 一起核准：Issue 9 沒有收錄這個詞，而六份 RSDC 檔中有四份用到它。 |

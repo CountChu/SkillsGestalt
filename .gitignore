@@ -38,5 +38,6 @@ temp/
 # The private names that skill-groups/common/scripts/publish_snapshot.py scans for: never published
 /publish-keywords.local.txt
 
-# The index that Structurizr local writes beside each C4 model it serves
+# The files that Structurizr local writes beside each C4 model it serves: its index and the manual layout
 .structurizr/
+**/c4/workspace.json

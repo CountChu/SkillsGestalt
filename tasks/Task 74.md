@@ -26,9 +26,9 @@
 
 ## 1. 背景
 
-[SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) 的 4.5 Defects 列出程式做了第 2 章說不該做的事的地方。
+[SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md) 的 4.5 Defects 列出程式做了第 2 章說不該做的事的地方。
 這三處都是讀程式碼時看到的，還沒在執行中觀察到。
-本 task 改 [scan_source.py](../skill-groups/common/skills/compile-skill/scripts/scan_source.py) 與 [check_compiled.py](../skill-groups/common/skills/compile-skill/scripts/check_compiled.py)，改好之後把缺陷從 4.5 拿掉。
+本 task 改 [scan_source.py](../skill-groups/archived/skills/compile-skill/scripts/scan_source.py) 與 [check_compiled.py](../skill-groups/archived/skills/compile-skill/scripts/check_compiled.py)，改好之後把缺陷從 4.5 拿掉。
 
 ## 2. 結論
 
@@ -165,7 +165,7 @@ compile-skill README 記的 `[[SkillCompiler-RSDC]]` 只涵蓋 compile SOP 依�
 
 ## 4. 要做的
 
-- ✅ Step 1 - 先讀 compile-skill 的 [README.md](../skill-groups/common/skills/compile-skill/README.md) 與 [skill-writing.md](../skill-groups/common/rules/skill-writing.md)，照 README 的「When the Skill Is Changed」改，並做它列出的檢查。
+- ✅ Step 1 - 先讀 compile-skill 的 [README.md](../skill-groups/archived/skills/compile-skill/README.md) 與 [skill-writing.md](../skill-groups/common/rules/skill-writing.md)，照 README 的「When the Skill Is Changed」改，並做它列出的檢查。
 - ✅ Step 2 - 每個缺陷先做出能重現它的執行，再改程式。
 - ✅ Step 3 - 改好一個，就把它從 4.5 Defects 拿掉；4.4 那一列的 Proven by 跟著改，中文版照 [chinese](../skill-groups/common/skills/chinese/SKILL.md) skill 更新。
 
@@ -242,6 +242,17 @@ compile-skill README 記的 `[[SkillCompiler-RSDC]]` 只涵蓋 compile SOP 依�
 - 修第 3 個缺陷並結案
   - 做第 3 個缺陷：使用者回答了兩輪共 8 個問題；重現並修好，也修好讀 script 時會當掉的兩種情況；SkillCompiler-RSDC 與中文版的 4.5 換成一行「None known.」。
     三個缺陷都修好，本 task 改成完成。
+
+#### 當天成果
+
+- 狀態：完成——三個缺陷都修好了，第 1 個在 2026-11-15，第 2、3 個在 2026-11-16；SkillCompiler-RSDC 的 4.5 Defects 現在只寫「None known.」。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；4 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

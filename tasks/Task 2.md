@@ -26,7 +26,7 @@
 另外，Dataflow 的 **Placement** 規則要求 Dataflow 排在每一個引用 stage 名稱的節之前。
 兩份 template 原本都沒有完全做到：
 
-- **[RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)** 有 `## 2.2 Data Structures`，是從 StopPriceChecker-RSDC 的章節順序繼承來的。
+- **[RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)** 有 `## 2.2 Data Structures`，是從 StopPriceChecker-RSDC 的章節順序繼承來的。
   名稱少了 "Naming"；而且它排在 `## 2.3 Dataflow` 之前，Part 欄卻要寫 stage 名稱，違反 Placement 規則。
 - **[RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md)** 從第一版（2026-09-24）起就沒有這一節。
   app 的資料契約分散在 2.1 Artifact Types、2.3 HTTP API 的 Takes／Answers 欄與 2.5 Config Schemas；代碼標籤與精度只是 2.1 裡的一段，命名規範與解析規則沒有位置。
@@ -168,6 +168,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-09 實作，連同下面「相關」的第 2 點（Optional 的 Config Schemas）；第 1、3、4 點仍未決定。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

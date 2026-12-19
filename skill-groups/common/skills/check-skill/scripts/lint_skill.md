@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-11-28`  `d1d54608901b`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: agent, body, comment, commit, docstring, gate, history, LLM, package, rule doc, rule script, scratchpad, test script, tree, twin, step saver.
+> Technical words: agent, body, comment, commit, description, docstring, gate, history, LLM, mapping, package, parser, rule doc, rule script, scratchpad, test script, tree, twin, step saver.
 
 These rules tell how `lint_skill.py` examines the files of a skill.
 `lint_skill.py` is the rule script of these rules, and this file is its rule doc.
@@ -60,7 +60,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Exceptions**:
   - A test script, `test_*.py` or `test_*.js`, can use the system temporary directory.
   - A function can make an isolated directory outside the workspace, if it removes the directory in its `finally` block.
-    For example, `check_compiled.py` of compile-skill runs a script there, and the script cannot find the workspace.
+    For example, a function runs a script there when the script must not find the workspace.
   - The script does not examine a line in a comment or in a docstring.
 - **Result**: FAIL.
 - **Correct**: `tempfile.mkdtemp(prefix='check-', dir=root / 'temp')`.
@@ -231,3 +231,36 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 - **Correct**: `path.write_text(text, encoding='utf-8', newline='\n')`.
 - **Incorrect**: `path.write_text(text, encoding='utf-8')`.
 - **The message**: `[WARN] rule 16: skill-groups/common/skills/demo/scripts/run.py:20 - the script writes a text file with no newline=: give newline='\n', or Windows writes CRLF`.
+
+## 17. The Frontmatter of SKILL.md Is YAML
+
+- **Rule**: The frontmatter of `SKILL.md` is a YAML mapping, for example `name:` and `description:`.
+  A value that has `: ` or ` #` is between quotation marks.
+  Each value that starts with a quotation mark also ends with one.
+- **Cause**: An agent reads the frontmatter with a YAML parser to find the skill.
+  When the parser cannot read the frontmatter, the agent does not find the skill, or it gets a different description.
+  For example, the description of build-bundle had `workspace: It makes`, and no check found it.
+- **Exceptions**: A `SKILL.md` with no frontmatter.
+  check-skill judges a frontmatter that is missing.
+- **Result**: FAIL, with the line and the message of the parser.
+  When the frontmatter has no `---` at its end, the line is 1.
+- **Correct**: `description: "It reads the workspace: It makes a bundle."`.
+- **Incorrect**: `description: It reads the workspace: It makes a bundle.`.
+- **The message**: `[FAIL] rule 17: skill-groups/common/skills/demo/SKILL.md:3 - the frontmatter is not YAML (mapping values are not allowed here): put a value that has ": " or " #" between quotation marks, and close each quotation mark`.
+
+## 18. Two Adjacent Lines Are Not the Same
+
+- **Rule**: In `SKILL.md` and in `README.md`, a line that has text is not the same as the line above it.
+- **Cause**: Two adjacent lines that are the same are usually an error of an edit.
+  An agent can do the instruction of the line two times.
+- **Exceptions**: The script does not examine the spaces at the end of a line.
+  It does not examine these lines:
+  - A line in a code block.
+  - The separator row of a table, for example `| --- | --- |`.
+  - A rule: `---`, `***` or `___`.
+  - A quotation line with no text, for example `>`.
+  - A line with no text.
+- **Result**: WARN, because two lines can be the same for a cause.
+- **Correct**: `- Read the prompt.`, and then `- Read the output of Step 0.`.
+- **Incorrect**: `- Read the prompt.`, and then `- Read the prompt.`.
+- **The message**: `[WARN] rule 18: skill-groups/common/skills/demo/SKILL.md:16 and 17 - the two adjacent lines are the same: remove one of them, or correct one`.

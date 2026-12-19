@@ -1,11 +1,10 @@
 ---
 name: reformat-md
-description: "Write a reformatted copy of a user-specified Markdown file, and of its 繁體中文 twin with it, into the Working Dir, to the MD style rules in md-style.md - one sentence per line among them - never changing the files themselves, then verify that no text was lost or added and that the twin still lines up with its English file sentence for sentence"
+description: "Write a reformatted copy of a user-specified Markdown file, and of its 繁體中文 twin with it, into the Working Dir, to the MD style rules in md-style.md - one sentence per line among them - never changing the files themselves, then verify that no text was lost or added and that the twin still lines up with its English file sentence for sentence. A paste from Word, Google Docs or a NotebookLM, Gemini or chat export also gets its headings, bullets, escapes, citation markers and math cleaned up"
 ---
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its step files, its data files and its temporary files.
 - **Checkpoint Dir** — a Working Dir in `checkpoints\` at the root of the workspace.
@@ -15,7 +14,6 @@ description: "Write a reformatted copy of a user-specified Markdown file, and of
 # DEDICATED TERMINOLOGY
 
 - **`#v1` copy** — the reformatted copy of one half of the pair, `<name>#v1.md` for the English file and `<name>-tw#v1.md` for the twin, in the Working Dir.
-  The original stays as it was; the run reformats only the copies.
 
 # CONFIGURATION
 
@@ -31,20 +29,21 @@ description: "Write a reformatted copy of a user-specified Markdown file, and of
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
 - Never modify the user-specified MD file or its twin — `<name>-tw.md` beside it, or the English file when the given one is the twin.
   The run writes only its `#v1` copies, its step files and its run record.
   Do NOT modify any other files.
 - **save_step.py** gets the Run Number, writes the step files and updates the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Before the skill stops, show the paths of the `#v1` copies and of the run record.**
   Show only the paths, as Markdown links whose target starts at the workspace and uses the forward slash — not as inline code or plain text.
   Write the `#` of a `#v1` copy as `%23` in the link target, or the link opens `<name>` at a heading `v1.md`: `[SKILL#v1.md](checkpoints/reformat-md/{yymmdd}.{N}/SKILL%23v1.md)` and `[{yymmdd}.{N}.yaml](database/skill-runs/reformat-md/{yymmdd}.{N}.yaml)`.
-  Do this for each run, and also for a run of only one step, for example `run step 0`.
+  Do this for each run.
 - **Reformat the two halves of a pair together, in the English file's mode: `reformat_md.py --twin` does it.**
 - Preserve the user's additions verbatim (new sub-sections, new numbered steps, new table rows).
   Reformat them; never drop or merge.
-- **Never edit a `#v1` file to make the verification pass: `check_reformat.py` reports the text that the script lost, as a defect of the script.**
+- **Never edit a `#v1` copy to make the verification pass: `check_reformat.py` reports the text that the script lost, as a defect of the script.**
 
 # Prompt Examples
 
@@ -66,14 +65,6 @@ skill-groups\common\skills\asd-ste\references\ReviewPage-RSDC-tw.md
 
 ```
 Reformat the MD
-skill-groups\common\skills\asd-ste\references\ReviewPage-RSDC-tw.md
-run step 0
-```
-
-## Prompt 4
-
-```
-Reformat the MD
 skill-groups\common\skills\check-skill\SKILL.md
 ```
 
@@ -85,6 +76,7 @@ skill-groups\common\skills\check-skill\SKILL.md
 - Find `{python}`, the Python of the `.venv` at the root of the workspace.
   It is `.venv/bin/python` on macOS and Linux, and `.venv\Scripts\python.exe` on Windows.
   Run each script of the steps that follow with `{python}`.
+  Run each script from the root of the workspace: each path that the steps give, and the path in the prompt, starts there.
   If the workspace has no `.venv`, stop.
   Tell the user to make it, as step 3 of forge-setup.md in the `common` skill group tells.
 
@@ -97,6 +89,7 @@ skill-groups\common\skills\check-skill\SKILL.md
 
 - The user provides the **MD file path** in their prompt.
   Parse it from the prompt text.
+  Write the path with `/` in each command that follows: a `\` in a path breaks in bash and zsh.
 
 - Confirm the MD file exists.
   Bail out immediately if it doesn't — there is nothing for the workflow to operate on.
@@ -117,13 +110,14 @@ skill-groups\common\skills\check-skill\SKILL.md
 - Audit [reformat_md.py](./scripts/reformat_md.py) against the rules just anchored.
   Confirm each rule in [md-style.md]({skillGroups.common}/rules/md-style.md) has a corresponding transform in the script — every rule but those under its "Rules checked elsewhere".
   Those rules change words, which this skill never does, and each one names what checks it instead.
+  The rule that a 繁體中文 twin keeps the sentences of its English file one for one has no transform either: the translation keeps it, and `check_reformat.py` checks it.
   If a rule has no matching transform — or the script enforces a rule not in **md-style.md** — stop and surface the gap before running Step 1.
   Do not edit the script in this skill; flag it for a separate change.
 
 - Get the Run Number and write the run record with **save_step.py**: `{python} {skillGroups.common}/scripts/save_step.py --skill reformat-md --new-run --prompt "<canonical skill invocation>" --model "<model>"`.
 
 - Save `step_0.yaml`, with: the English file's path, the twin's path (or none), and the mode decided above.
-  Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with **save_step.py**, which also writes the step file from `--set` and `--json`.
 
 
 ## Step 1 - Reformat MD
@@ -135,7 +129,7 @@ skill-groups\common\skills\check-skill\SKILL.md
   A pair gets one for each half: `SKILL.md` → `{Working Dir}\SKILL#v1.md`, `SKILL-tw.md` → `{Working Dir}\SKILL-tw#v1.md`.
 
 - Copy each original MD file to its `#v1` path first, then run the script on the copies.
-  A `run step 1` writes the `#v1` copies again, and loses each number that Step 2 put back by hand: run Step 2 again after it.
+  When Step 1 runs again, it writes the `#v1` copies again, and loses each number that Step 2 put back by hand: run Step 2 again after it.
   Create the Working Dir when it is not there.
 
 - Read the user-specified MD file end-to-end first, so you can describe what changed after the script runs.
@@ -148,7 +142,7 @@ skill-groups\common\skills\check-skill\SKILL.md
     Quote each path: a name can hold a space, and in a shell a `#` at the start of a word starts a comment.
     The script edits both in place, the twin in the mode the English file takes, and keeps each file's line endings.
   - Leave out `--twin` for a file with no twin, and `--mode` only for a paste whose mode the detection should decide.
-    Never pass `--mode raw` for a `#v1` file: raw mode would shift every heading down once more.
+    Never pass `--mode raw` for a `#v1` copy: raw mode would shift every heading down once more.
   - The script outputs one block of metrics per file to stdout:
     ```
     reformatted <path>
@@ -165,7 +159,7 @@ skill-groups\common\skills\check-skill\SKILL.md
   - Exit codes: `0` success, `1` file missing, `2` bad arguments.
 
 - The script applies the ten transforms documented in [md-style.md]({skillGroups.common}/rules/md-style.md) ("Transforms applied by reformat_md.py").
-  Skim them so you know what to expect in the diff, especially transform 2's idempotent-only mode for already-clean inputs and its modes, transform 7's math conversion, transforms 8 and 9 — inline-coding and citation stripping, both raw mode only — and transform 10's sentence lines.
+  Read them, with the mode in which each one runs, so you know what to expect in the diff.
 
 - Use the script's output metrics to build the summary table, one column per file:
 
@@ -185,7 +179,7 @@ skill-groups\common\skills\check-skill\SKILL.md
   This skill writes no report file.
 
 - Save `step_1.yaml`, with: the path of each `#v1` copy, the mode the script reported, and the metrics of each file.
-  Update the run record with **save_step.py**, which also writes `step_N.yaml` from `--set` and `--json`.
+  Update the run record with **save_step.py**, which also writes the step file from `--set` and `--json`.
 
 
 ## Step 2 - Verify & Report
@@ -197,18 +191,18 @@ skill-groups\common\skills\check-skill\SKILL.md
   {python} {skillGroups.common}/skills/reformat-md/scripts/check_reformat.py --mode <mode> <original-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>#v1.md" --twin <original-tw-path> "checkpoints/reformat-md/{yymmdd}.{N}/<name>-tw#v1.md"
   ```
   - In clean mode every character but whitespace must read as it did; in raw mode it sets aside what the raw transforms may change.
-    It lists every change with its line on each side, then compares the headings and the bold markers, and for a pair, the two `#v1` files block by block: after transform 10 a block holds one line per sentence, so a block whose line counts differ is a paragraph whose sentences the translation did not keep one for one.
+    It lists every change with its line on each side, then compares the headings and the bold markers, and for a pair, the two `#v1` copies block by block: after transform 10 a block holds one line per sentence, so a block whose line counts differ is a paragraph whose sentences the translation did not keep one for one.
   - Exit codes: `0` nothing to fix, `1` a finding, `2` a file it cannot read.
 
 - Act on each finding:
   - **Characters other than whitespace changed** (`[FAIL]`, clean mode): a defect of `reformat_md.py` — clean mode changes only line breaks and the spaces around them.
-    Report the lines listed and stop; never patch the `#v1` file to hide it.
+    Report the lines listed and stop; never patch the `#v1` copy to hide it.
   - **Text lost or added** (`[FAIL]`, raw mode): a defect of `reformat_md.py`.
-    Report the lines listed and stop; never patch the `#v1` file to hide it.
+    Report the lines listed and stop; never patch the `#v1` copy to hide it.
   - **A `**` that cannot open or close** (`[FAIL]`): a defect of `reformat_md.py` — a line break left an opening `**` at the end of a line, or a closing one at the start of one, and the bold no longer renders.
     Report the lines listed and stop.
   - **Citation markers removed** (`[WARN]`, raw mode only): read each listed line of the original.
-    A real number that only looks like a citation (`本益比是 15。`) is restored by hand in the `#v1` file.
+    A real number that only looks like a citation (`本益比是 15。`) is restored by hand in the `#v1` copy.
   - **Escapes or math changed** (`[WARN]`, raw mode): read each.
     Transforms 5 and 7 drop escapes and rewrite chat-export math on purpose, a delimiter's `(` and `)` among them; anything else is reported.
   - **Punctuation changed** (`[WARN]`, raw mode): read each, and report any change the transforms do not explain.
@@ -218,7 +212,7 @@ skill-groups\common\skills\check-skill\SKILL.md
     The twin keeps its English file's sentences one for one, so the user settles each block in the translation; never merge or split sentences by hand to force the counts.
 
 - Eyeball the diff for anything the script couldn't infer (a brand-new sub-section type, a Syntax block that uses an unfamiliar marker word, a custom code-ish identifier that isn't in the inline-code list).
-  Hand-touch only those.
+  Report each one as a gap of `reformat_md.py`, for a separate change, as Step 0 does; do not edit the `#v1` copy for it.
 
 - Search each `#v1` copy for the five patterns that follow as well, with a search that reads extended regular expressions and gives the line number of each match.
   The first four should return zero matches.

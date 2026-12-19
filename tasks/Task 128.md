@@ -23,7 +23,7 @@
 | [[Task 135]] - 修正第二次沙盒測試看到的 gen-skill 與 template 問題 | 它的第 4 項和準則 6.2 有關，要和本 task 一起看。 |
 | [[Task 138]] - 修正 check-skill run 261118.1 找到的 2 個 checker 缺陷 | 接手重新檢查新找到的 2 個 checker 缺陷。 |
 | [[Task 127]] - 給 check-skill 一個審核頁，在頁面上選要套用的 item | 給 check-skill 加審核頁，也會改 check-skill 的 SKILL.md 與 README；兩個 task 不要同時改這些檔案。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這個缺陷修好之後，那個 chore 的結果更可靠。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 定期以 check-skill 檢查每個 skill 的 chore；這個缺陷修好之後，那個 chore 的結果更可靠。 |
 
 ## 1. 背景
 
@@ -214,6 +214,17 @@ check-skill 不寫 MD report，那次的報告只在對話裡，所以重點都�
   - 照表 3 改好 7 個缺陷，見表 4；README 的檢查都通過；見第 3 章。
 - 結案
   - 結案：重新檢查（run 261118.1）沒再看到 7 個缺陷；Step 6 照表 5 修了 compile-skill 與 gen-skill；新的 2 個缺陷另開 [[Task 138]]；見第 2 章。
+
+#### 當天成果
+
+- 狀態：完成——7 個 checker 缺陷都修好了，重新檢查（run 261118.1）沒再看到它們；Step 6 改了 compile-skill 與 gen-skill，新找到的 2 個 checker 缺陷交給 [[Task 138]]。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
 
 #### 當天成果
 

@@ -2,9 +2,9 @@
 
 > Version: 261121
 > [[RSDC-Standard]]  `2026-11-28`  `ff9f1b920853`
-> [[data-types]]  `2026-11-26`  `8517344bb56a`
+> [[data-types]]  `2026-12-13`  `3745c7e1c995`
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-26`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: child process, header note, kernel, model, package, password, secret, stdin, stdout, subsection, technical word, timeout.
@@ -130,6 +130,7 @@ Each type of data that the app uses: its definition, its purpose, and the conten
 The data is of three types:
 
 - **external inputs**, which come from a source external to the app, and stay after each call.
+  A record that a previous run wrote is an external input for a run that only reads it.
 - **records**, which the app writes and keeps after the call that wrote them.
 - **one-run data**, which stays only for one run, and which can come from all sources.
   For the app, a run is one call.
@@ -198,6 +199,8 @@ No diagram gives this information again.
 - **Written by** — each stage or role that writes it.
   An external input has no writer.
   A role that changes an external input manually is in brackets.
+  For a record of a previous run, give in brackets the writer of the previous run.
+  Also tell how the run finds the record.
 - **Made from** — for a record only: the data that the writer puts into the record, or uses to make its content.
   The writer reads each piece of data that this column names.
   Data that only controls the writer (for example, {AN_EXAMPLE_FROM_THIS_TABLE}) is not in this column.

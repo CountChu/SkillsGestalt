@@ -4,12 +4,11 @@ description: >-
   把一份英文 Markdown 檔翻譯成繁體中文，寫在原檔旁邊作為它的 twin，檔名是在 .md 前面加上 -tw。標題、glossary term、inline code、fenced block、連結目標、placeholder，以及 keep-English list 上的 term，都保留英文。沒有 frontmatter 的檔案以 line for line 翻譯；SKILL.md 則逐個標題比對，它的 twin 會多出一行 pairing line。twin 已經在 git 裡時，只重新翻譯 git diff 顯示來源檔自 twin 上一次 commit 以來改動的部分。它拒絕本來就是繁體中文、或本身就是 -tw.md twin 的來源檔，絕不編輯來源檔，除了 twin 與它的 run record 之外只會寫入它新增到 keep-English list 的 term。每次執行都以 parity check 作結，並詢問是否把 twin 連同它的來源檔一起 commit。英文檔旁邊有 -tw.md twin 時，只要英文檔一改動，就在同一次執行中對它執行這個 skill。觸發語：「translate this skill」、「translate this md」、「build the chinese version of」、「update the twin」、「SKILL-tw」、「-tw.md」。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/chinese/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 # TERMINOLOGY
 
-- **`run step N`** — 放在 prompt 結尾、用來識別某一個 step 的選擇子。
 - **Run Number** — 一次執行的編號 `{yymmdd}.{N}`。
 - **Run record** — 記下一次執行的 prompt、AI model、時間與結果的檔案。
 
@@ -63,14 +62,13 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **遵守 `run step N` 選擇子**：執行 Step N，然後停止。
-  本 skill 不寫 step 檔，所以每個 step 都從 prompt 與磁碟上的檔案重新推導自己的輸入——它做得到，因為 source file、TW twin 與它們的 git history 是任何 step 唯一需要的狀態。
-  `run step N` 的執行仍然先取得它的 Run Number 並寫出它的 run record，做法與 Step 0 相同；這時 Step N 就是它的最後一個 step。
 - **本 skill 不產出 MD report，也不產出 step 檔。**
   TW twin 是它的輸出；它會寫入的其他檔案只有它的 run record 與 **tw-keep-english.md**，而這份清單只用來新增本次執行決定的 term。
   它唯一的另一項寫入，是 Step 4 所做的 commit，而且只在使用者答應時才做。
   `lint_skill.py` 的 rule 13 在 README.md 沒有列出 step 寫的檔時給出 warning，rule 12 在 commit 的 step 前面沒有關卡時讓它 FAIL。
 - **save_step.py** 取得 Run Number 並寫出 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - **只在使用者答應時 commit，而且只 commit 本次執行的檔案。**
   Step 4 在目前所在的分支上，commit TW twin、它的 source file 與 **tw-keep-english.md** 中有改動的那幾份——絕不包含其他已暫存或已修改的檔案，也絕不推送、不建立新分支、不改寫既有的 commit。
   沒有先問就做的 commit，會把使用者對來源檔尚未完成的修改，連同 twin 一起寫進歷史紀錄。
@@ -141,7 +139,6 @@ skill-groups\common\skills\check-skill\SKILL.md
 ```
 /chinese
 check-skill
-run step 3
 ```
 
 ## Prompt 3
@@ -187,9 +184,8 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - prompt 符合 **Prompt Examples** 中的某一個例子。
   解析它，並找出這些項目：
-  - **source file**（必要）：一個 `.md` 檔的路徑——相對於 workspace 或絕對路徑皆可，如 Prompt 1 與 Prompt 4——或一個單獨的 skill 名稱，代表那個 skill 的 `SKILL.md`，在每一個 `skillGroups` 根目錄下尋找 `<root>\skills\<name>\SKILL.md` 來解析。
+  - **source file**（必要）：一個 `.md` 檔的路徑——相對於 workspace 或絕對路徑皆可，如 Prompt 1 與 Prompt 4——或一個單獨的 skill 名稱，如 Prompt 2，代表那個 skill 的 `SKILL.md`，在每一個 `skillGroups` 根目錄下尋找 `<root>\skills\<name>\SKILL.md` 來解析。
     一個名稱若在不只一個根目錄下都找得到，就是有歧義：列出所有符合的項目並詢問是哪一個，絕不直接挑第一個。
-  - **`run step N`**（選用）：放在結尾的 step 選擇子。
 
 - 如果缺少必要的輸入，請使用者提供。
   本 skill 絕不提供檔案清單讓人挑選——prompt 沒有指名任何檔案時，請使用者輸入路徑或 skill 名稱，並等待回答。
@@ -380,7 +376,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - 在 Step 2 就地更新了 TW twin 的那次執行中，再以同樣的 `--en` 與 `--tw`，加上 `--verify`，執行 script `diff_md.py`。
   它檢查 **change set** 之外的每一行或每一節，是否仍逐字是 baseline twin 的內容，有一處不是就以 `1` 結束：`[FAIL]` 指出 Step 2 應該保留的一行或一節，而 `git show <baseline>:<twin path>` 會印出 baseline twin，可以從中還原。
-  在 `run step 3` 下沒有執行 Step 2，所以不做這項檢查。
   - 範例：`{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --verify`
 
 - 若任一支 script 以非零值結束，逐一回報每個不相符之處及其所在的行，修正 **TW twin**，並重新執行這個 step 直到通過。
@@ -399,13 +394,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   遇到下列情況時跳過這個 step，並說明原因：
   - Step 2 什麼都沒寫——Step 1 的 verdict 是 `UNCHANGED`；
   - source file 不在 git repository 裡，或 git 忽略它——`git check-ignore <file>` 會印出它的路徑；
-  - TW twin 沒有通過 parity check——在完整的執行中看 Step 3 的結果；在 `run step 4` 下，先執行 Step 3 的 `check_parity.py` 指令。
+  - TW twin 沒有通過 parity check——看 Step 3 的結果。
 
 - 為涉及的每一個 repository，列出它的 commit 會包含什麼，此外什麼都不包含：
   - TW twin；
   - source file，在 git 顯示它有改動時——twin 現在翻譯的正是那些修改；
   - **tw-keep-english.md**，在本次執行有在其中新增 term 時。
-    在 `run step 4` 下無從得知這一點，所以 git 顯示它有改動時，就問一下。
     它位於 `{skillGroups.common}` 的 repository，不一定是 twin 所在的 repository：這時每一個 repository 各自 commit。
 
 - 詢問使用者是否要 commit，並為每一個 repository 列出它的檔案、它的分支、commit 的主旨，以及那裡已經暫存、但這次 commit 不會包含的其他東西。

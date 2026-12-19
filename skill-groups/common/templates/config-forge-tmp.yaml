@@ -35,7 +35,7 @@ keepEnglishChore: keep-english              # the chore that audits the 繁體�
 #   remoteBranch: main              # the branch of the remote that gets the snapshots
 #   excluded: []                    # the paths that a snapshot leaves out
 #   privatePaths: ['^checkpoints/', '^temp/', '^config\.yaml$', 'config\.local\.yaml$', '^AGENTS\.md$', '^CLAUDE\.md$']   # a path that must not be in a snapshot
-#   scans: [email, privateIP, home, token, keyword]   # some of email, privateIP, ado, home, token, keyword
+#   scans: [email, privateIP, home, token, keyword]   # some of email, privateIP, ado, home, token, keyword, secrets
 #   keywords: publish-keywords.local.txt              # the names that must not be published, one on each line; not in git
 #   emailAllowed: []                # more domains whose email addresses are not a finding
 #   singleBranch: false             # install-forge clones only remoteBranch: true for a remote with very many branches

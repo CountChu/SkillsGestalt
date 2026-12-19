@@ -1,20 +1,19 @@
 # check-rsdc
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
-> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-11-28`  `ff9f1b920853`
-> [data-types.md](../../references/data-types.md)  `2026-11-26`  `8517344bb56a`
-> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-02`  `5b2f33a44fd7`
-> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-12-01`  `3f7421ea03c7`
-> [RSDC-Skill-System-tmp.md](../gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)  `2026-12-01`  `d17b7545c9f2`
-> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-11-27`  `bd041b34dda9`
-> [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
+> [RSDC-Standard.md](../../references/RSDC-Standard.md)  `2026-12-13`  `ff9f1b920853`
+> [data-types.md](../../references/data-types.md)  `2026-12-13`  `3745c7e1c995`
+> [check_rsdc.py](../../scripts/check_rsdc.py)  `2026-12-13`  `5b2f33a44fd7`
+> [RSDC-App-tmp.md](../gen-rsdc-app/assets/RSDC-App-tmp.md)  `2026-12-13`  `fc8ad4cb70ad`
+> [tw-keep-english.md](../../references/tw-keep-english.md)  `2026-12-13`  `c4d09ef534bf`
+> [[ASD-STE100_ISSUE9.pdf]]  `2026-12-13`  `d1f4ea9e7cd6`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：black、blue、box、card、checked RSDC、checker、chinese、choice、comment、cylinder、external input、findings、flag、forward reference、git history、hexagon、line reference、model、notation、one-run data、option、parallelogram、RSDC、run settings、two-headed arrow。
@@ -66,7 +65,7 @@ flowchart TB
     PROMPT>"Prompt"]
     ANSWERS>"Answers"]
     CONFIG[/"config.yaml"/]
-    TMPL[/"RSDC templates"/]
+    TMPL[/"RSDC template"/]
     MODEL[/"C4 model"/]
     KEEP[("tw-keep-english.md")]
     STD[/"RSDC-Standard.md"/]
@@ -92,7 +91,6 @@ flowchart TB
     S0 --> SETTINGS
     SETTINGS --> S1(["Step 1 - Resolve the RSDC Template"])
     RSDC --> S1
-    ANSWERS --> S1
     S1 --> TPLSEL
     SETTINGS --> S2(["Step 2 - Run check_rsdc.py"])
     TPLSEL --> S2
@@ -147,8 +145,7 @@ flowchart TB
 - prompt 是使用者為了開始一次執行而寫的文字。
   Step 0 要使用者給出 RSDC 的完整路徑時，那個路徑也是 prompt 的一部分。
 - Answers 是使用者在執行中給出的決定，skill 沒有這些決定就無法繼續。
-  Answers 有五種：
-  - 在 Step 1，header quote 中沒有 template 的 RSDC 選 `app` 或 `skill system`。
+  Answers 有四種：
   - 在 Step 4 的報告之後，`apply`，或使用者選的 entry，例如 `2.1, 4.3(a)`。
   - 在 Step 5，使用者選了 decision entry 卻沒選 option 時所選的 option。
   - 在 Step 5，entry 的 comment 給了不同的變更時，使用者對它的決定。
@@ -156,7 +153,7 @@ flowchart TB
 - 平行四邊形是 external input，沒有任何 step 寫它。
   external input 有：
   - `config.yaml`。
-  - 兩份 RSDC template `RSDC-App-tmp.md` 與 `RSDC-Skill-System-tmp.md`，以及它們的 twin。
+  - RSDC template `RSDC-App-tmp.md`，以及它的 twin。
   - RSDC-Standard.md。
   - C4 model：RSDC 旁的 `c4/workspace.dsl`。
 - 旗形是只屬於一次執行的資料：
@@ -208,7 +205,7 @@ flowchart TB
     因此，Step 5 與它們每一個之間的雙頭箭頭都是藍色。
 - 只控制 step 如何運作的資料用黑色箭頭：
   - `config.yaml`。
-  - Answers，它們只選一個 template，或選 Step 5 套用的 entry 與 option。
+  - Answers，它們只選 Step 5 套用的 entry 與 option。
   - 執行設定，以及 Steps 2、4 與 5 讀的每份 RSDC 的 template。
   - RSDC-Standard.md，以及 Step 2 讀的 tw-keep-english.md。
   - Step 5 拿新的輸出與它比對時的 checker output。
@@ -229,7 +226,7 @@ flowchart TB
 - Step 1 - Resolve the RSDC Template
   在 check 執行之前找出每份 RSDC 的 template。
   template 錯了，check 1 就會把 RSDC 本來就正確地沒有的節當成缺少。
-  此外，RSDC 的 header quote 沒有給出 template 時，只有使用者說得出這份 RSDC 依循哪個 template。
+  此外，skill 系統的 RSDC 在這裡停下，因為它的 template 已封存。
 - Step 2 - Run check_rsdc.py
   把程式能做的檢查放在另一個 step，與 agent 的判斷分開。
   因此，Step 3 的每項 check 都讀同一份 checker output。
@@ -271,7 +268,6 @@ Step 0 - Warmup
           common/scripts/check_rsdc.py
           common/references/RSDC-Standard.md
           common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md
-          common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md
           check-rsdc/scripts/make_review.py
           check-rsdc/scripts/review_server.js
   checks  that each <rsdc> exists, and if its twin is beside it
@@ -280,7 +276,7 @@ Step 0 - Warmup
 
 Step 1 - Resolve the RSDC Template
   reads   the header quote of each <rsdc>
-  asks    the user app or skill system, when the header quote names no template
+  stops   at an RSDC whose header quote names RSDC-Skill-System-tmp, a template that is archived
   runs    common/scripts/check_rsdc.py --rsdc --tw --record-hash, once for each <rsdc>
           └─ writes the SHA-256 of X-RSDC.md and X-RSDC-tw.md into checkpoints/check-rsdc/{yymmdd}.{N}/rsdc-hashes-<n>.json
 
@@ -351,8 +347,7 @@ check-rsdc/SKILL.md
  │     a new rule of RSDC-Standard.md can be a new check, or a new line in the table of Step 3
  ├─▶ common/references/data-types.md: the types of data and the two defects
  │     that check_rsdc.py finds in the read/write table for check 1
- ├─▶ common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md
- │   and common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md:
+ ├─▶ common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md:
  │     the header-quote links that Step 1 reads; the shape that check 1 compares,
  │     read from the template at run time, so a section added there needs no change here
  ├─▶ common/rules/skill-writing.md: how the steps are written
@@ -375,7 +370,7 @@ check-rsdc/README.md
        a step or a piece of data added or removed redraws the DFD and renumbers its blue arrows
 
 the skills that share check_rsdc.py
- └─ common/skills/gen-rsdc-app and common/skills/gen-rsdc-skill: they run the same check_rsdc.py,
+ └─ common/skills/gen-rsdc-app and common/skills/imp-app: they run the same check_rsdc.py,
     so a change to its arguments or its output changes their steps too
 
 the templates and the tools
@@ -408,7 +403,6 @@ check-rsdc/README.md (and README-tw.md, which copies its header quote)
   ─▶ common/references/data-types.md
   ─▶ common/scripts/check_rsdc.py
   ─▶ common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md
-  ─▶ common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md
   ─▶ common/references/tw-keep-english.md
 ```
 

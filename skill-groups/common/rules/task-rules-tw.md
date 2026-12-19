@@ -1,7 +1,7 @@
 # Task Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：bold、bug、build、feature、hook、icon、indent、pull request、rendering、subtable、test case、topic、tree line、URI、URL、work item。
@@ -114,7 +114,7 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
   保留這個 task 的檔案，以及它在表中的那一列。
   檢查 Depends on 項連到它的每個 task。
   那個 task 現在不能做時，改它的 Depends on 項。
-- **工作停下來，要等別人或別的東西先有動作，而這個 task 你沒有能做的事時，用「等待中」。**
+- **要等別人或別的東西先有動作，這個 task 你才有能做的事時，用「等待中」。**
   例如 task 在等一個人的回答、等硬體，或等別的軟體的某個版本。
   這個 task 你還有能做的事時，它的狀態是進行中，不是等待中。
   在 Status 項寫 `等待中——等 <who>：<what>`，例如 `等待中——等 PM：新版韌體何時支援這個功能`。
@@ -207,7 +207,7 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
 
 - **在 `4. 要做的` 裡，每一項寫成 `- ⬜ Step N - <work>`，step 依序排列。**
   開始一個 step 但還沒完成時，把 ⬜ 改成 🔄。
-  一個 step 在等別人或別的東西時，把圖示改成 ⏸，並在 step 後面寫出它在等什麼。
+  一個 step 在等時，把圖示改成 ⏸，並在 step 後面寫出它在等什麼。
   一個 step 完成時，把圖示改成 ✅。
   使用者取消一個 step 時，把圖示改成 ⊘，並在 step 後面寫出原因。
   用這些圖示，不要用 `[ ]` 或 `[x]`，如 check_tasks.md 的規則 22 所說。
@@ -249,7 +249,7 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
   每個 step 寫成 `N. <動作>：<在哪裡>。`。
   一個 step 的指令放在它下面的 code block 裡，縮排和它的 sub item 一樣。
   在 code block 下面，結果寫成 sub item `結果：`，警告寫成 sub item `注意：`。
-  知道一個 code block 是哪個 shell 時，標它的語言，例如 `sh` 或 `powershell`。
+- **知道一個 code block 是哪個 shell 時，標它的語言，例如 `sh` 或 `powershell`。**
   沒有語言的命令列，例如一個裝置的 CLI，不標語言。
 - **code block 的行尾不要有空格。**
   hook 的規則 14 會擋下有行尾空格的 commit，在 code block 裡也一樣。
@@ -261,11 +261,12 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
 - **把 `6. 知識` 的一個 topic 寫進 `write-topic` 之後，讓它的 section 的第一項標出來。**
   新 topic 的第一項是 `- ✅ 已寫進 [[<Title>]]`。
   現有的 topic，把 `- 併進 [[<Title>]]` 改成 `- ✅ 已併進 [[<Title>]]`。
+  還沒檢視過這個 task 的這類內容時，這一章只寫 `—`。
+- **在那第一項裡，用 wikilink 或 Obsidian URI 連到 topic。**
   topic 在 task 檔所在的 vault 時，用 wikilink，例如 `[[<Title>]]`。
   topic 在別的 vault 時，用連到 Obsidian URI 的 Markdown 連結，例如 `[<Title>](obsidian://open?vault=<vault>&file=<path>)`。
   `<vault>` 是 vault 目錄的名稱，`<path>` 是 topic 檔從那個目錄算起的路徑。
   URI 裡的每個空格都寫成 `%20`，check_tasks.md 的規則 10 與 29 檢查這些連結。
-  還沒檢視過這個 task 的這類內容時，這一章只寫 `—`。
 - **一個檔案的 vault，是從它往上最近一個含有 `.obsidian` 目錄的目錄。**
   `write-topic` 的 topic，vault 就是 `config.yaml` 的 `llmWikiDir` 指定的目錄。
   在 Obsidian 與 `check_tasks.py` 中，wikilink 都只在 task 檔所在的 vault 裡找檔案。

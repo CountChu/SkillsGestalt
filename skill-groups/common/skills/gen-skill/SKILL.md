@@ -49,13 +49,12 @@ description: Creates a new skill from the SKILL and README templates - it parses
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — every run is a whole run.**
-  Every step feeds the next and none of them is expensive, so there is nothing worth resuming into.
-  Never invent a step selector for it.
 - **This skill produces neither an MD report nor step files.**
   Its output is the **new skill directory**: the `SKILL.md` Step 2 copies and Step 3 fills in, any **stub** Step 4 creates in `scripts\` or `references\`, the `README.md` Step 5 writes, and the **TW twins** when the user asked for them in Step 1.
   Beside it, every run writes its own **Run record**.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [skill-writing.md]({skillGroups.common}/rules/skill-writing.md) for how Step 3 and Step 5 write the new `SKILL.md` and `README.md`.
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
@@ -123,7 +122,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   - `{skillGroups.common}\references\DFD.md` — the notation Step 5 draws the Dataflow in.
   - `{skillGroups.common}\references\data-types.md` — the types of data that Step 5 gives the items of the Dataflow.
   - `{skillGroups.common}\rules\skill-writing.md` — the rules Steps 3 and 5 write by.
-  - `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` — the parts Step 3 adds when the new skill keeps a `run step N` selector.
   - **depends_on.py** and **locate.py**.
 
 - Parse the prompt, which usually agrees with one of the examples in **Prompt Examples**:
@@ -175,10 +173,6 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
   A run never uses both, so its step files, its data files and its temporary files all go into the one chosen here.
   Accept `none` only when the skill produces no step files and writes no data file and no temporary file; otherwise ask again.
 
-- When the new skill produces step files, ask whether a run that stopped can continue from one of its steps with a `run step N` selector, and accept `yes` or `no`.
-  Default to `no` — every run is then a whole run, and no Step 0 has to find the run that a command continues.
-  Without step files, do not ask: a `run step N` reads the outputs of the earlier steps from the step files.
-
 - Ask whether the new skill also gets **TW twins**, and accept `yes` or `no`.
   Default to `no` — a twin doubles what every later edit has to touch, since a section changed on one side must be changed on the other in the same run.
   It is asked here, with the outputs, because the answer shapes the `README.md` as well: a skill with twins lists them among what changes together, and declares the `chinese` skill it depends on.
@@ -214,28 +208,24 @@ https://dev.azure.com/contoso/Firmware/_build/results?buildId=1234500&view=resul
 - Edit DEDICATED TERMINOLOGY: in place of the `{TERM_1}` and `{TERM_2}` lines, define each noun of the new skill's own domain that its steps use, such as an input that the prompt names, one line for each; remove the section when the skill has no term of its own.
 
 - Edit CONFIGURATION according to the Step 1 answers:
-  - In place of the `{TOOL_1_FILE}` line, write one line for each tool that two or more steps use, such as a script, a reference or another skill, as `- **<file name>** — <path>`, and use the bold file name in those steps; remove the line when no tool is used by two or more steps.
+  - In place of the `{TOOL_1_FILE}` line, write one line for each tool that a step uses, such as a script, a reference or another skill, as `- **<file name>** — <path>`, and use the bold file name in the steps; remove the line when no step uses a tool.
     The name is the file name of the tool, such as **DFD.md** or **save_step.py**, and the `SKILL.md` of another skill is named with its skill directory, such as **chinese/SKILL.md**.
     A line that gives more than one file or a directory, such as the Working Dir line, keeps a name of its own.
     A term of the glossary that stands for one script or one data file is named by the file name too, such as **gate.py** or **review.html**.
     A name keeps a form of its own when the file name would name a different file of the new skill too, when it is the name of a role or a component, or when a rule doc or a message of a script of the new skill uses the name too.
-    Name each other file that the skill reads, and each script that only one step runs, in that step, with its path.
+    Name each other file that the skill reads in the step that reads it, with its path.
     The check list of Step 0 still gives the path of each script, because it checks that the file is there.
     Nothing the skill writes goes there, and neither does an input that the prompt names: the glossary defines that input, and Step 0 parses it.
   - Keep only the Working Dir line of the Step 1 answer, the Temp Dir line or the Checkpoint Dir line, and remove the other; with `none`, remove both.
   - Remove the Handoff file line if no other skill reads its output, and the MD report line when Step 1 said no MD report.
 
 - Edit MUST FOLLOW according to the Step 1 answers:
-  - Keep the item that says that the skill has no `run step N` selector, unless Step 1 said yes to `run step N`.
   - Remove the report-md-rules line when Step 1 said no MD report, and show only the run record in the display-the-paths line.
   - Name each data file of a run in the data-file line, or remove the line when the skill writes no data file.
   - No Working Dir → remove the one-writer-per-file item with the item after it, which gives its reason — without a Working Dir they govern nothing.
   - Keep the save_step.py line and the display-the-paths line in every skill, because every skill writes a run record; keep the run-data-rules line only in a skill that has a Working Dir.
     With `none`, also remove "writes the step files" from the save_step.py line: the skill writes no step file.
     Add no clause after the save_step.py line that save_step.md already gives, such as `result: stopped`, `stopped_at` or the system clock: `lint_skill.py` rule 14 fails it.
-
-- When Step 1 said yes to `run step N`, add the parts of `{skillGroups.common}\skills\gen-skill\references\run-step-n.md` to TERMINOLOGY, MUST FOLLOW, the Prompt Examples and Step 0, as it tells.
-  They give the selector, and tell Step 0 how a command continues the last run: without them, the first save of Step N has no `--prompt` and no `--model`, and the run record does not record the command.
 
 - After CONFIGURATION, call the directory the Working Dir, never the Temp Dir or the Checkpoint Dir, and name a file in it as `step_3.yaml` in the Working Dir rather than by its full path.
 

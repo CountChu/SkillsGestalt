@@ -1,0 +1,12 @@
+{
+  "title": "DodoCtl",
+  "port": 3290,
+  "python": null,
+  "doDoFiles": [
+    {
+      "path": "tests/fixtures/dodo.py",
+      "tasks": ["task_hello", "task_after"],
+      "requires": { "task_after": [{ "file": "tests/fixtures/dodo.py", "task": "task_hello" }] }
+    }
+  ]
+}

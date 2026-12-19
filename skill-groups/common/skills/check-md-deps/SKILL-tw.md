@@ -4,7 +4,7 @@ description: >-
   檢查一份 Markdown 檔在它的 header quote 中宣告的 dependency——檔案開頭的 > 行，每一行連到一份它所依賴的文件，接著是上一次確認時的日期與 fingerprint——以及它旁邊的 TW twin（<name>-tw.md）是否跟上了它，並回報哪些已經 stale、哪些格式有誤，每一項都附上編號的 suggestion，採用 check-wiki-doc 的 report format。在使用者指名要套用哪些 suggestion 之前，它不改動任何檔案。可用在 SKILL.md、RSDC、template 或 wiki 筆記上，或用在放著它們的目錄上；被問到某份文件的 dependency 是否仍是最新時，也用它。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/check-md-deps/SKILL.md) 的繁體中文版。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 # TERMINOLOGY
@@ -48,10 +48,10 @@ description: >-
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **本 skill 沒有 `run step N` 選擇子——每一次執行都是完整的執行。**
-  它不保留 step 檔讓 step 讀回，而一次完整的執行只花一次掃描。
 - **本 skill 既不產出 MD report，也不產出 step 檔。**
   它的產出是對話中的報告；除了它的 **run record**，它唯一會改動的檔案是 target file，而且只在 Step 3——TW twin 則只透過 `chinese` skill 改動，Step 3 在使用者指名 twin 的 suggestion 時執行它。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - **在使用者指名要套用的 suggestion 之前，除了 run record，不改動任何檔案。**
   報告才是一次執行的目的；沒被要求就做的修正，會把它所修正的發現藏起來。
 - **絕不建議本次執行還沒資格提出的 record。**
@@ -66,14 +66,14 @@ description: >-
 
 ```
 /check-md-deps
-skill-groups/common/skills/compile-skill/SKILL.md
+skill-groups/common/skills/gen-rsdc-app/SKILL.md
 ```
 
 ## Prompt 2
 
 ```
 /check-md-deps
-skill-groups/common/skills/gen-rsdc-skill/assets
+skill-groups/common/skills/imp-app/assets
 skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md
 ```
 
@@ -116,7 +116,7 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
 ## Step 1 - Scan the Dependencies
 
 - 對 Step 0 的 target file 路徑執行 **scan_md_deps.py**；Step 0 找到 `config.yaml` 時，加上 `--config`。
-  - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md" --config config.yaml`
+  - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/gen-rsdc-app/SKILL.md" --config config.yaml`
 
 - script：
   1. 找出每一份 target file 的 **header quote**，讀取其中的每一個 **dependency**，並列出每一個 **format problem**——格式錯誤、位置錯誤，或第二次宣告。
@@ -168,12 +168,12 @@ RSDC-App-tmp.md 的依賴還是最新的嗎？
   - 修改：只改它指名的那幾行，其他都不動；
   - record：對 target file 與它指名的連結執行 **depends_on.py** 的 `record`，`cited` 的 dependency 加上 `--cited`。
     target file 旁邊有 twin（`<name>-tw.md`）時，也以同樣方式 record 它：`chinese` skill 會把 header quote 原封不動複製到 twin，所以兩者必須保持同一份 record。
-    - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/compile-skill/README.md" --target "[[SkillCompiler-RSDC]]" --cited`
-  - twin：對 target file 執行 `chinese` skill——例如 `/chinese skill-groups\common\skills\compile-skill\SKILL.md`。
+    - 範例：`{python} {skillGroups.common}/scripts/depends_on.py record "skill-groups/common/skills/asd-ste/README.md" --target "[[ReviewPage-RSDC]]" --cited`
+  - twin：對 target file 執行 `chinese` skill——例如 `/chinese skill-groups\common\skills\gen-rsdc-app\SKILL.md`。
     更新了卻沒有 commit 的 twin，在接下來的掃描中會顯示為 `FULL`——它的修改尚未 commit——直到兩份一起 commit 為止。
 
 - 對改動過的 target file 再執行一次 **scan_md_deps.py**，做法與 Step 1 相同。
-  - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/compile-skill/SKILL.md"`
+  - 範例：`{python} {skillGroups.common}/skills/check-md-deps/scripts/scan_md_deps.py "skill-groups/common/skills/gen-rsdc-app/SKILL.md"`
 
 - 回報每一項被指名的 suggestion 已完成，附上掃描現在給出的 verdict，並說明哪些 suggestion 還沒套用。
 

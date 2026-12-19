@@ -1,16 +1,16 @@
 # reduce-md
 
-> [DFD.md](../../references/DFD.md)  `2026-11-29`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `0a599cb8b96c`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
-> [save_step.md](../../scripts/save_step.md)  `2026-12-02`  `bc3966b27551`
-> [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-11-29`  `b80ff1642015`
-> [check_md_style.py](../../scripts/check_md_style.py)  `2026-11-29`  `207a6f537f30`
-> [commit_own.py](../../scripts/commit_own.py)  `2026-11-29`  `db33daf357ea`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-13`  `400fd343f867`
+> [run_skill_checks.py](../../scripts/run_skill_checks.py)  `2026-12-13`  `b80ff1642015`
+> [check_md_style.py](../../scripts/check_md_style.py)  `2026-12-13`  `7147f2dea04d`
+> [commit_own.py](../../scripts/commit_own.py)  `2026-12-13`  `cacb9136fe19`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -21,15 +21,17 @@ The paths in the diagrams are short: `reduce-md/` is `skill-groups/common/skills
 # Overview
 
 The skill makes a Markdown file shorter.
-It marks each text line and list line of the file as deletable or not, with the place that already gives the line and a confidence, and opens a page, review.html, on which the user ticks the lines to delete.
-Then it deletes the ticked lines, has the chinese skill change the twin, and runs the checks.
+It has two commands, on line 3 of the prompt.
+The `mark` command marks each text line and list line of the file as deletable or not, with the place that already gives the line and a confidence, and opens a page, review.html, on which the user ticks the lines to delete.
+Then the `cut` command deletes the ticked lines, has the chinese skill change the twin, and runs the checks.
+Step 0 runs for each command, the `mark` command runs Steps 1 to 3, and the `cut` command runs Step 4 in the same run and Working Dir.
 Use it on a SKILL.md, a rule file or a README that repeats what a different place, a script or a hook already gives.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | finds the target file, its twin and its skill, and gets the Run Number | config.yaml, the prompt | the step file: step_0.yaml |
+| Step 0 - Warmup | finds the target file and the command; for `mark`, finds its twin and its skill and gets the Run Number; for `cut`, finds the run of the `mark` | config.yaml, the prompt, for `cut` the step_0.yaml, step_4.yaml and review.html of each run | for `mark`, the step file: step_0.yaml |
 | Step 1 - List the Lines | lists the markable lines, their items and parts, the files that the target names, and the template lines | step_0.yaml, the target file, its template | lines.json, the step file: step_1.yaml |
 | Step 2 - Mark the Lines | has one subagent for each part mark each line, with its source and confidence | step_0.yaml, lines.json, the target file, the named files | marks-<n>.json, the step file: step_2.yaml |
 | Step 3 - Make the Review Page | builds review.html, and has review_server.js give it to the user | step_0.yaml, lines.json, marks-<n>.json | review.html, the step file: step_3.yaml |
@@ -38,7 +40,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
 - `scripts/list_lines.py` — lists the markable lines, the items, the parts and the named files, and numbers a list again after a cut
-- `scripts/make_review.py` — builds review.html, and shows the ticks
+- `scripts/make_review.py` — builds review.html, shows the ticks, and shows the runs of a target file with their state
 - `scripts/review_server.js` — gives each review.html and the files of its panel on port 8793, and writes the ticks
 - `scripts/apply_cuts.py` — deletes the ticked lines from the target file
 - `scripts/test_reduce_md.py` — the test of the four scripts
@@ -75,6 +77,7 @@ flowchart TB
     USER --> PROMPT
     PROMPT --> S0(["Step 0 - Warmup"])
     CONFIG --> S0
+    CK0 --> S0
     S0 --> CK0
     CK0 --> S1(["Step 1 - List the Lines"])
     TARGET --> S1
@@ -102,8 +105,10 @@ flowchart TB
     CK0 --> S4
     USER -.-> S4
     TMPL --> S1
+    CK4 --> S0
+    PAGE --> S0
 
-    linkStyle 0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,29 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,30 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -121,18 +126,22 @@ How to read the diagram:
   The server is a program that runs, not data, and no step writes that file.
 - The step file of Step 0 gives the subsequent steps the target file, its twin, its skill and the Run Number.
   The arrow into Step 1 is blue, because Step 1 writes the path of the target file into `lines.json`.
+- The `cut` command runs Step 0 again, which reads the step file of Step 0 of each run to find the run of the `mark`; the arrow from that step file back into Step 0 shows this.
+  It also reads the step file of Step 4 and review.html of each run, to tell whether the `mark` made its page and whether a `cut` completed in it; an earlier command left them, so the arrows go back from records of later steps into Step 0.
+  The diagram shows the two commands as one flow, because the `cut` continues the run of its `mark`.
 
 ## Step Purposes
 
 - Step 0 - Warmup
-  It finds the target file once, so that each subsequent step and a `run step N` read the same file from the step file.
+  It finds the target file once, so that each subsequent step, and the `cut` command that continues the run, read the same file from the step file.
 - Step 1 - List the Lines
   A program finds the lines, the items and the parts the same way each time, so the subagents of Step 2 mark the same lines and no line is left out between two parts.
 - Step 2 - Mark the Lines
-  A mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
+  A line mark is a judgement that needs the whole file and the files it names, and the parts let several subagents do it at the same time.
   The notes are in Traditional Chinese, because the user reads them on review.html.
 - Step 3 - Make the Review Page
   The user decides what goes, and a page with ticks shows the marks of hundreds of lines in a way that the chat cannot.
+  The `mark` command ends here, so that the user ticks at their own pace and then starts the `cut` command.
   The subagents mark the parts apart, so a program finds what no single part shows: a line whose sources in the file the cut also takes, and a fix-conflict or keep line that a tick on its item would delete.
 - Step 4 - Cut the Lines and Commit
   It changes the file only after the user has ticked, and it deletes by lines.json, so a file that changed after Step 1 is not cut at the wrong lines.
@@ -140,7 +149,7 @@ How to read the diagram:
 
 ## Files Each Step Uses
 
-**Steps 1, 3 and 4 run a script, and Steps 0 and 2 do not**, because to find the markable lines, to build the page, to keep the ticks and to delete lines are the same each time, while to decide whether a different place already gives a rule is a judgement.
+**Steps 1, 3 and 4, and Step 0 of `cut`, run a script, and Step 2 does not**, because to find the runs of a file, to find the markable lines, to build the page, to keep the ticks and to delete lines are the same each time, while to decide whether a different place already gives a rule is a judgement.
 
 ```
 Step 0 - Warmup
@@ -151,7 +160,9 @@ Step 0 - Warmup
           reduce-md/scripts/review_server.js
           reduce-md/scripts/apply_cuts.py
   checks  that <target> is there, is a .md file, and is not a -tw.md file
-  writes  the step file: step_0.yaml
+  writes  the step file: step_0.yaml, for `mark`
+  runs    reduce-md/scripts/make_review.py runs, for `cut`
+          └─ reads the step_0.yaml of each run in checkpoints/reduce-md/, its step_4.yaml, and whether its review.html is there
 
 Step 1 - List the Lines
   reads   the step file: step_0.yaml
@@ -178,7 +189,7 @@ Step 3 - Make the Review Page
   writes  the step file: step_3.yaml
 
 Step 4 - Cut the Lines and Commit
-  reads   the step file: step_0.yaml
+  reads   the step file: step_0.yaml, of the run that Step 0 found
   runs    reduce-md/scripts/make_review.py selections
           └─ reads work/lines.json, work/marks-<n>.json and work/review-status.json
   runs    reduce-md/scripts/apply_cuts.py
@@ -208,7 +219,7 @@ reduce-md/SKILL.md
  │     a step added, removed or renamed changes all three
  ├─⇄ reduce-md/scripts/list_lines.py, make_review.py, review_server.js and apply_cuts.py
  │     what each step says that each script does, its arguments, its files and its exit status
- │     and the meaning of each mark and confidence, which make_review.py writes on review.html
+ │     and the meaning of each line mark and confidence, which make_review.py writes on review.html
  │     └─⇄ reduce-md/scripts/test_reduce_md.py: the cases that examine the scripts
  ├─▶ common/skills/chinese/SKILL.md: how Step 4 has the twin changed
  ├─▶ common/scripts/save_step.md: save_step.py, which each step runs

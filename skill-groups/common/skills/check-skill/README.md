@@ -1,14 +1,14 @@
 # check-skill
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [data-types.md](../../references/data-types.md)  `2026-11-26`  `8517344bb56a`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [data-types.md](../../references/data-types.md)  `2026-12-13`  `3745c7e1c995`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-13`  `585e08f3cf8b`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -242,10 +242,10 @@ Step 2 - Scan the Checked Skills
 Step 3 - Apply the Selected Checks
   reads   check-skill/references/checking-criteria.md
   reads   facts.yaml
-  reads   lint.txt, for checks 1, 2 and 5
+  reads   lint.txt, for checks 1, 2, 4 and 5
   reads   for check 1: common/templates/SKILL-tmp.md and README-tmp.md, and the leftover-placeholder rule of <skill>/SKILL.md
   reads   for check 2: config.yaml, and <skill>/config.yaml when there is one
-  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18, 1.20, 1.21, 1.24 and 2.9: <skill>/SKILL.md whole
+  reads   for checks 3, 4 and 5, and criteria 1.4, 1.15, 1.18, 1.20, 1.21, 1.24, 1.25 and 2.9: <skill>/SKILL.md whole
   reads   for criteria 1.4, 1.21, 2.9 and 4.4: each reference in <skill>/ that a step has the agent follow
   reads   for criteria 1.4, 1.21 and 4.4: each reference outside <skill>/ that a step has the agent follow,
           and each file that an Obey line of MUST FOLLOW names
@@ -319,7 +319,7 @@ check-skill/SKILL.md
  │     and a text of entries.json is a list where its lines start with "- ", two more spaces for a point under another
  ├─▶ common/templates/SKILL-tmp.md and README-tmp.md: the headings check 1 compares against, and the shared terms of criterion 1.17,
  │     read from the templates at run time, so a heading or a shared term added there needs no change here
- ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14, 1.18, 4.7 and 5.6 hold a skill to
+ ├─▶ common/rules/skill-writing.md: what criteria 1.4, 1.7, 1.10 to 1.14, 1.18, 4.7, 5.6 and 5.10 hold a skill to
  ├─▶ common/references/DFD.md: the shapes and the lines check 6 holds a Dataflow to
  ├─▶ common/references/data-types.md: the types of data and the defects check 6 holds a Dataflow to
  ├─▶ common/scripts/depends_on.py: the header quote format, and the statuses criterion 1.13 reads

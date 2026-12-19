@@ -26,7 +26,9 @@ page.
 
 Each card has a choice, which the user sets with a click: apply (a direct fix), one option letter (a
 decision entry), skip, or ? - the user does not follow the entry, and the agent explains it in the chat;
-no choice is pending. A card also has a one-line comment. Served by the review server, review_server.js,
+a direct fix with no choice
+is applied by default, and the page marks it (預設); a decision entry with no choice is pending.
+A card also has a one-line comment. Served by the review server, review_server.js,
 the page reads the latest choices of its run, and saves each change to review-status.json in the
 Checkpoint Dir; the server is the one writer of that file. Opened as a file, the page says that a
 change is not saved. An entry is known by a key made of its RSDC number, its entry number and a hash of
@@ -37,9 +39,10 @@ Usage:
   python make_review.py selections --dir <Checkpoint Dir> [--workspace <root>]
 
 build writes review.html from entries.json, and starts the page with the choices of review-status.json
-when it exists. selections prints, for each checked RSDC, each entry that has a choice or a comment, and
+when it exists. selections prints, for each checked RSDC, each entry that has a choice or a comment, and each
+direct fix with no choice as apply (default), and
 then the selection line, for example `2.1, 4.3(a)`, or `#1 2.1, #2 4.1(a)` for more than one RSDC; it
-also prints each entry that has `?`, and the number of pending entries.
+also prints each entry that has `?`, and the number of direct fixes applied by default and of pending entries.
 
 A relative --dir is read from the workspace root: the directory --workspace names, or else the nearest
 directory, from the current directory up, whose config.yaml has skillGroups. Standard library only.
@@ -331,8 +334,9 @@ def card(n: int, entry: dict, files: dict, names: dict) -> str:
     choices = choices_of(entry)
     decision = is_decision(entry)
     kind = '需要你決定' if decision else '直接修正'
+    default = '' if decision else 'apply'
     sev = entry['severity']
-    parts = [f'<div class="card" data-key="{key}" data-choices="{" ".join(choices)}" data-id="{entry["id"]}" data-n="{n}">',
+    parts = [f'<div class="card" data-key="{key}" data-choices="{" ".join(choices)}" data-def="{default}" data-id="{entry["id"]}" data-n="{n}">',
              f'<div class="ch"><b class="id">{entry["id"]}</b> {inline(entry["title"], n, names)} <span class="kind{" dec" if decision else ""}">{kind}</span>'
              f' <span class="sev {sev}">{sev}</span></div>']
     if decision:
@@ -404,6 +408,7 @@ blockquote{margin:2px 0 4px;padding:2px 10px;border-left:3px solid var(--line);f
 .choice{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-entries:center}
 .cb{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:5px;padding:2px 10px;cursor:pointer;font:inherit;font-size:13px}
 .cb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cb.def::after{content:'（預設）'}
 .comment{flex:1;min-width:160px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:5px;padding:2px 8px;font:inherit;font-size:13px}
 .end{margin-top:18px} .end h3{font-size:15px;margin:0}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)} .cap{font-size:12px;color:var(--mut);padding:3px 10px;border-bottom:1px solid var(--line)}
@@ -449,20 +454,22 @@ SCRIPT = r'''
   function paint(){
     cards.forEach(c => {
       const s = state[c.dataset.key] || {};
-      c.querySelectorAll('.cb').forEach(b => b.classList.toggle('on', b.dataset.c === s.c));
+      const eff = s.c || c.dataset.def || '';
+      c.querySelectorAll('.cb').forEach(b => { b.classList.toggle('on', b.dataset.c === eff); b.classList.toggle('def', !s.c && b.dataset.c === eff); });
       const comment = c.querySelector('.comment');
       if (document.activeElement !== comment) comment.value = s.comment || '';
-      c.dataset.state = !s.c ? '' : (s.c === 'apply' || s.c === 'skip' || s.c === '?') ? s.c : 'opt';
+      c.dataset.state = !eff ? '' : (eff === 'apply' || eff === 'skip' || eff === '?') ? eff : 'opt';
     });
     const multi = document.querySelectorAll('.tabs button').length > 1;
-    const sel = [], counts = {done: 0, q: 0, open: 0};
+    const sel = [], counts = {done: 0, def: 0, q: 0, open: 0};
     cards.forEach(c => {
       const s = state[c.dataset.key] || {};
-      if (!s.c) counts.open++; else if (s.c === '?') counts.q++; else counts.done++;
-      if (s.c && s.c !== 'skip' && s.c !== '?') sel.push((multi ? `#${c.dataset.n} ` : '') + c.dataset.id + (s.c === 'apply' ? '' : `(${s.c})`));
+      const eff = s.c || c.dataset.def || '';
+      if (!s.c && eff) counts.def++; else if (!s.c) counts.open++; else if (s.c === '?') counts.q++; else counts.done++;
+      if (eff && eff !== 'skip' && eff !== '?') sel.push((multi ? `#${c.dataset.n} ` : '') + c.dataset.id + (eff === 'apply' ? '' : `(${eff})`));
     });
     document.getElementById('sel').textContent = sel.join(', ') || '（還沒有要套用的項目）';
-    document.getElementById('cnt').textContent = `已決定 ${counts.done}・待解釋 ${counts.q}・待定 ${counts.open}`;
+    document.getElementById('cnt').textContent = `已決定 ${counts.done}・預設套用 ${counts.def}・待解釋 ${counts.q}・待定 ${counts.open}`;
   }
   let timer = null;
   function push(){
@@ -591,7 +598,7 @@ def selections(directory: Path) -> int:
     except (OSError, ValueError):
         saved, updated = {}, ''
     print(f'status file  {directory / STATUS}' + (f' (updated {updated})' if updated else ' (not there)'))
-    picks, explain, pending = [], [], 0
+    picks, explain, pending, defaulted = [], [], 0, 0
     for r in data['rsdcs']:
         n = r['n']
         print(f'#{n} {r["rsdc"]}')
@@ -600,16 +607,21 @@ def selections(directory: Path) -> int:
                 s = saved.get(entry_key(n, entry)) or {}
                 choice, comment = s.get('c', ''), s.get('comment', '')
                 label = (f'#{n} ' if multi else '') + entry['id']
-                if not choice:
+                if not choice and not is_decision(entry):
+                    defaulted += 1
+                    picks.append(label)
+                elif not choice:
                     pending += 1
                 elif choice == '?':
                     explain.append(label)
                 elif choice != 'skip':
                     picks.append(label + ('' if choice == 'apply' else f'({choice})'))
-                if choice or comment:
-                    print(f'  {entry["id"]:<6} {choice or "pending":<6} {comment}')
+                if choice or comment or not is_decision(entry):
+                    shown = choice or ('pending' if is_decision(entry) else 'apply (default)')
+                    print(f'  {entry["id"]:<6} {shown:<6} {comment}')
     print(f'selection    {", ".join(picks) or "none"}')
     print(f'to explain   {", ".join(explain) or "none"}')
+    print(f'by default   {defaulted}')
     print(f'pending      {pending}')
     return 0
 

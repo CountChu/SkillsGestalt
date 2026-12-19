@@ -41,8 +41,8 @@ sentence is descriptive, with a limit of 25 (rule 6.3).
 Either mode can also keep what it found, for the skill's Checkpoint Dir: --report writes the
 printed report to a file as well, and --findings writes every finding to a JSON file in full - every
 list the report shortens, such as the unapproved words with all their lines, is whole there. A relative
---report or --findings is read from the workspace root, never from the current directory: the root of
-the workspace the skill runs in, which the workspace_root of common/scripts/save_step.py finds - the directory --workspace
+path - of --src, --ste, --dict, --custom, --spelling, --report or --findings - is read from the
+workspace root, never from the current directory: the root of the workspace the skill runs in, which the workspace_root of common/scripts/save_step.py finds - the directory --workspace
 names, or else the nearest directory, from the current directory up, whose config.yaml has
 skillGroups. A check run from a directory below the root thus writes into the Checkpoint Dir, and
 makes no checkpoints/ where it runs. An absolute path needs no root.
@@ -76,10 +76,10 @@ Usage:
   python check_ste.py --ste <file.md> --dict <ste-dictionary.json> [--custom <ste-custom.md>] [--spelling <us-spelling.json>] [--report <txt>] [--findings <json>] [--workspace <root>]
 
 Exit status: 0 the inventory is printed, or the STE file passes; 1 the STE file fails a check;
-2 a file is missing or unreadable, no workspace root is found for a relative --report or --findings,
+2 a file is missing or unreadable, no workspace root is found for a relative path,
 or, in an inventory, the source is not English; 3 in an inventory, the source has to change first
 (SOURCE-FIRST).
-Standard library only, but a relative --report or --findings needs PyYAML to find the workspace root,
+Standard library only, but a relative path needs PyYAML to find the workspace root,
 as save_step.py does.
 """
 from __future__ import annotations
@@ -114,6 +114,8 @@ OLD_PLACEHOLDER_RE = re.compile(r'___[A-Z0-9_]+___')
 # The script that converts each placeholder in the retired form to {UPPER_SNAKE}.
 PLACEHOLDERS_PY = Path(__file__).resolve().parents[3] / 'scripts' / 'placeholders.py'
 MATH_RE = re.compile(r'\$[^$\n]+\$')
+# A file name or an identifier outside code: a word with an underscore, or a name and an extension, as check_rsdc.py.
+FILE_NAME_RE = re.compile(r"(?<![\w.])[A-Za-z0-9][\w-]*(?:_[\w-]*(?:\.[A-Za-z0-9]+)*|(?:\.[A-Za-z0-9]+)+)(?![\w])")
 LABEL_RE = re.compile(r'^\*\*[^*]+\*\*\s*(?::|\s[-%s%s]\s)\s*' % (chr(0x2014), chr(0x2013)))
 RSDC_SECTIONS = ('Terminology', 'Artifact Types')
 SECTION_RE = re.compile(r'^##\s+2\.[12]\s+(Terminology|Artifact Types)\s*$')
@@ -496,7 +498,9 @@ class Vocabulary:
         self.known_nouns = self.technical | self.terms
 
     def is_instruction(self, sentence: str) -> bool:
-        words = re.findall(r"[A-Za-z][A-Za-z'\-]*", quotes_and_parens(mask(LABEL_RE.sub('', sentence.strip()))))
+        # A file name, as check_rsdc.py, is one noun: the part before its underscore or dot is no verb.
+        text = FILE_NAME_RE.sub(' FILE ', quotes_and_parens(mask(LABEL_RE.sub('', sentence.strip()))))
+        words = re.findall(r"[A-Za-z][A-Za-z'\-]*", text)
         if not words:
             return False
         first = words[0].lower()
@@ -1175,7 +1179,7 @@ class Tee:
 
 
 def from_workspace(path: Path | None, workspace: str | None) -> Path | None:
-    """An output path as given when it is absolute; a relative one under the workspace root, which
+    """A path as given when it is absolute; a relative one under the workspace root, which
     the workspace_root of common/scripts/save_step.py finds - looked up only here, because it reads config.yaml with PyYAML."""
     if path is None or path.is_absolute():
         return path
@@ -1202,8 +1206,8 @@ def main() -> None:
                                                   'each with its American spelling (rule 1.14)')
     ap.add_argument('--report', type=Path, help='also write the printed report to this file')
     ap.add_argument('--findings', type=Path, help='write every finding, in full, to this JSON file')
-    ap.add_argument('--workspace', help='the root of the workspace the skill runs in, which a relative --report or '
-                                        '--findings is read from (default: the nearest directory, from the current '
+    ap.add_argument('--workspace', help='the root of the workspace the skill runs in, which each relative path is '
+                                        'read from (default: the nearest directory, from the current '
                                         'directory up, whose config.yaml has skillGroups)')
     a = ap.parse_args()
     if a.src is None and a.ste is None:
@@ -1212,6 +1216,10 @@ def main() -> None:
     status = 2
     data: dict = {}
     try:
+        for name in ('src', 'ste', 'dict', 'custom', 'spelling'):  # an input keeps its own name in the report
+            given = getattr(a, name)  # when the current directory is the workspace root
+            found = from_workspace(given, a.workspace)
+            setattr(a, name, given if found is not None and found.resolve() == given.resolve() else found)
         a.report = from_workspace(a.report, a.workspace)
         a.findings = from_workspace(a.findings, a.workspace)
         if a.report:

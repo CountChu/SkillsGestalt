@@ -49,9 +49,6 @@ description: >-
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector - every run is a whole run.**
-  Every step feeds the next, and with nothing persisted between runs there is no earlier output to resume from.
-  Never invent a step selector for it.
 - **This skill produces no MD report and no step file; the only file it writes is its run record.**
   Everything else it produces is displayed in the conversation.
   It never writes into the vault and never edits a note.
@@ -63,6 +60,8 @@ description: >-
 - **The Evidence Table is the last thing the run displays, except the link to the run record.**
   Nothing else follows it.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - **Before the skill stops, show the path of the run record.**
   Show the path only, never its contents, as a clickable Markdown link - never as inline code or plain text.
   Its link target starts at the workspace and uses the forward slash: `[{yymmdd}.{N}.yaml](database/skill-runs/ask-note/{yymmdd}.{N}.yaml)`.

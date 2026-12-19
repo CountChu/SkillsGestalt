@@ -2,7 +2,7 @@
 """Make a release of this workspace for its public repository: a snapshot of the work branch, scanned before it leaves.
 
 It serves the chores publish-gestalt and pull-gestalt of SkillsGestalt. Its values are SkillsGestalt's
-(NAME, CHORE, BRANCH, REMOTE, REMOTE_BRANCH, EXCLUDED, PRIVATE_PATH, SCANS, KEYWORDS), unless the
+(NAME, CHORE, BRANCH, REMOTE, REMOTE_BRANCH, EXCLUDED, PRIVATE_PATH, SCANS, KEYWORDS, SECRETS_ALLOW), unless the
 config.yaml at the root has a section "publish:", which a Forge writes to publish itself the same way:
 
   publish:
@@ -13,8 +13,9 @@ config.yaml at the root has a section "publish:", which a Forge writes to publis
     remoteBranch: users/me/release # the branch of the remote that gets the releases
     excluded: []                   # the paths that a snapshot leaves out
     privatePaths: ['^checkpoints/', '\\.pdf$']   # regular expressions: a path that must not be in the tree
-    scans: [email, token]          # some of email, privateIP, ado, home, token, keyword
+    scans: [email, token]          # some of email, privateIP, ado, home, token, keyword, secrets
     keywords: publish-keywords.local.txt        # the keyword file, for the scan keyword
+    secretsAllow: secrets-allow.shared.json     # the hashes of the secrets findings that are not secrets
     emailAllowed: [example.org]    # more domains whose email addresses are not a finding
     singleBranch: false            # install-forge: clone only remoteBranch, for a remote with very many branches
     bundle: ../MyForge.bundle      # publish-forge and pull-forge: back up the repository to this file; none without it
@@ -74,6 +75,12 @@ The scan looks at the text of every file of the tree for each kind of SCANS, by 
   - keyword: each word of the keyword file, which is not in git: the names of the organization, projects and
     products that must not be published are themselves private, so they are kept only on this machine.
     Without the file the scan does not run.
+  - secrets: a password or a key that detect-secrets finds, with the plugin NotePasswordDetector of
+    secret_plugins.py for a password that a note writes as text, such as "密碼：<value>" or "cmdkey /pass:<value>".
+    A finding gives only the kind, never the value. The file SECRETS_ALLOW keeps the SHA-1 of each value that a
+    person read and found not to be a secret, such as an example in a task; no file keeps a password.
+    `check --allow-secrets` adds the values of the secrets findings that it prints to SECRETS_ALLOW: give it only
+    after a person read each of them. The scan needs the package detect-secrets of requirements.txt.
 
 It also checks that no private path is in the tree (PRIVATE_PATH): for SkillsGestalt checkpoints/, the
 paths of EXCLUDED, the root config.yaml, a *.mermaid.html preview, a PDF.
@@ -94,12 +101,13 @@ identity; `incoming` does the same for the author and the committer of each new 
 only the field, never its value.
 
 Exit status: 0 no finding; 1 a finding; 2 the command is malformed, git fails, the keyword file is
-missing, or the tree changed between `check` and `publish`.
+missing, detect-secrets is not installed for the scan secrets, or the tree changed between `check` and `publish`.
 """
 from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import re
 import subprocess
@@ -114,14 +122,15 @@ for _stream in (sys.stdout, sys.stderr):  # a Windows console or pipe can be cp1
 # The values of SkillsGestalt. The "publish:" section of the config.yaml at the root changes them (configure()).
 NAME = 'SkillsGestalt'   # the first word of the subject of a snapshot
 CHORE = 'publish-gestalt'   # the chore that the commit that starts WORK again names
-EXCLUDED = ['external', 'skill-groups/external', 'skill-groups/archived']
+EXCLUDED = ['external', 'skill-groups/external', 'skill-groups/archived', 'secrets-allow.shared.json']
 PRIVATE_PATH = re.compile(r'^(checkpoints/|handoff/|external/|skill-groups/external/|skill-groups/archived/|config\.yaml$)|\.mermaid\.html$|\.pdf$', re.I)
 BRANCH = 'main'
 REMOTE, REMOTE_BRANCH = 'origin', 'main'
 KEYWORDS = 'publish-keywords.local.txt'
 SINGLE_BRANCH = 'false'   # install-forge clones only REMOTE_BRANCH when it is 'true'
 BUNDLE = None   # the file that publish-forge and pull-forge back up the repository to; no backup when None
-SCANS = ['email', 'privateIP', 'ado', 'home', 'token', 'keyword']   # all the kinds of scan; "scans:" chooses some
+SCANS = ['email', 'privateIP', 'ado', 'home', 'token', 'keyword', 'secrets']   # all the kinds of scan; "scans:" chooses some
+SECRETS_ALLOW = 'secrets-allow.shared.json'   # the SHA-1 of each secrets finding that is not a secret
 IDENTITY = ('CountChu', 'visualge@gmail.com')   # the author and committer of every snapshot
 CONFIG = 'config.yaml'
 ACTIVE, ACTIVE_FROM = IDENTITY, 'publish_snapshot.py'   # IDENTITY, or the identity of config.yaml
@@ -131,7 +140,8 @@ RESTART = re.compile(r'^chore (?:publish-gestalt|publish-github): \S+ starts aga
 # Each key of "publish:", and the global that it sets. A list key takes [a, b] or one "- item" on each line below it.
 PUBLISH_KEYS = {'name': 'NAME', 'chore': 'CHORE', 'branch': 'BRANCH', 'remote': 'REMOTE', 'remoteBranch': 'REMOTE_BRANCH',
                 'excluded': 'EXCLUDED', 'privatePaths': 'PRIVATE_PATH', 'scans': 'SCANS', 'keywords': 'KEYWORDS',
-                'emailAllowed': 'EMAIL_ALLOWED', 'singleBranch': 'SINGLE_BRANCH', 'bundle': 'BUNDLE'}
+                'emailAllowed': 'EMAIL_ALLOWED', 'singleBranch': 'SINGLE_BRANCH', 'bundle': 'BUNDLE',
+                'secretsAllow': 'SECRETS_ALLOW'}
 LIST_KEYS = {'excluded', 'privatePaths', 'scans', 'emailAllowed'}
 
 # The last label of the domain is letters, so a package version such as mermaid@11.4.1 is not taken for one.
@@ -308,14 +318,68 @@ def own_emails() -> tuple[str, ...]:
     return (ACTIVE[1],) if CONFIGURED else (IDENTITY[1], ACTIVE[1])
 
 
+# The plugins of the scan secrets: the ones for a keyword, a private key and the keys of some services, and the
+# password of a note. The two high-entropy plugins are left out: in a tree of notes they find only hashes and
+# minified code, and the scan token finds a key or a token by its form.
+SECRET_PLUGINS = ('KeywordDetector', 'PrivateKeyDetector', 'AWSKeyDetector', 'GitHubTokenDetector', 'BasicAuthDetector',
+                  'JwtTokenDetector', 'SlackDetector', 'StripeDetector')
+SECRETS_FOUND: list[tuple[str, int, str, str]] = []   # path, line, kind and SHA-1 of each secrets finding of the last scan
+
+
+def allowed_secrets() -> set[str]:
+    """The SHA-1 of each value that SECRETS_ALLOW lets through: a JSON list; none when the file is not there."""
+    path = Path(SECRETS_ALLOW)
+    if not path.is_file():
+        return set()
+    try:
+        return set(json.loads(path.read_text(encoding='utf-8')))
+    except (ValueError, TypeError) as e:
+        print(f'{path}: not a JSON list of SHA-1 hashes: {e}', file=sys.stderr)
+        sys.exit(2)
+
+
+def allow_secrets(found: list[tuple[str, int, str, str]]) -> int:
+    """Add the SHA-1 of each finding to SECRETS_ALLOW; give the number of new hashes."""
+    old = allowed_secrets()
+    new = sorted(old | {h for _, _, _, h in found})
+    Path(SECRETS_ALLOW).write_text(json.dumps(new, indent=1) + '\n', encoding='utf-8', newline='\n')
+    return len(new) - len(old)
+
+
+def secret_hits(files: list[tuple[str, str]]) -> list[tuple[str, int, str, str]]:
+    """Each secret that detect-secrets finds in the files: path, line, kind and the SHA-1 of the value."""
+    try:
+        from detect_secrets.core.scan import _process_line_based_plugins
+        from detect_secrets.settings import transient_settings
+    except ImportError:
+        print('the scan secrets needs detect-secrets: run {python} -m pip install -r '
+              '{skillGroups.common}/requirements.txt, or take secrets out of publish.scans', file=sys.stderr)
+        sys.exit(2)
+    plugins = [{'name': n} for n in SECRET_PLUGINS]
+    plugins.append({'name': 'NotePasswordDetector',
+                    'path': (Path(__file__).resolve().parent / 'secret_plugins.py').as_uri()})
+    out = []
+    with transient_settings({'plugins_used': plugins}):
+        for path, text in files:
+            lines = list(enumerate(text.split('\n'), 1))
+            out += [(path, s.line_number, s.type, s.secret_hash) for s in _process_line_based_plugins(lines, path)]
+    return sorted(set(out))
+
+
 def scan(tree: str, keywords: list[str]) -> list[str]:
-    """Each finding, as 'path:line: kind: text'."""
+    """Each finding, as 'path:line: kind: text'. The secrets findings are also in SECRETS_FOUND."""
     findings = []
     paths = [l for l in git('ls-tree', '-r', '--name-only', '-z', tree).split('\0') if l]
     findings += [f'{p}: a private path in the tree' for p in paths if PRIVATE_PATH.search(p)]
     kw = re.compile('|'.join(re.escape(k) for k in keywords), re.I) if keywords and 'keyword' in SCANS else None
     on = set(SCANS)
-    for path, text in blobs(tree):
+    files = blobs(tree)
+    SECRETS_FOUND.clear()
+    if 'secrets' in on:
+        allowed = allowed_secrets()
+        SECRETS_FOUND.extend(h for h in secret_hits(files) if h[3] not in allowed)
+        findings += [f'{p}:{n}: secret: {kind}' for p, n, kind, _ in SECRETS_FOUND]
+    for path, text in files:
         for n, line in enumerate(text.split('\n'), 1):
             hits = []
             if 'email' in on:
@@ -564,6 +628,9 @@ def main() -> None:
     c = sub.add_parser('check', help='build and scan the tree of the release; write nothing')
     c.add_argument('--work', help='the work branch (default: the branch that is checked out)')
     c.add_argument('--source', help='the commit to release (default: the tip of the work branch)')
+    c.add_argument('--allow-secrets', action='store_true',
+                   help=f'add the values of the secrets findings to the allow list (default: {SECRETS_ALLOW}); '
+                        'give it only after a person read each finding')
     p = sub.add_parser('publish', help='make the snapshot commit on the release branch and push it')
     p.add_argument('--work', required=True, help='the work branch that check printed')
     p.add_argument('--source', required=True, help='the commit that check printed')
@@ -622,7 +689,12 @@ def main() -> None:
     source = git('rev-parse', '--verify', f'{a.source or work}^{{commit}}').strip()
     tree = build_tree(source)
     if a.cmd == 'check':
-        sys.exit(0 if report(work, source, tree, keywords, a.orphan) else 1)
+        ok = report(work, source, tree, keywords, a.orphan)
+        if a.allow_secrets and SECRETS_FOUND:
+            n = allow_secrets(SECRETS_FOUND)
+            print(f'allowed: {n} value(s) of {len(SECRETS_FOUND)} secrets finding(s) added to {SECRETS_ALLOW}; '
+                  f'commit it, and run check again')
+        sys.exit(0 if ok else 1)
 
     if tree != a.tree:
         print(f'the tree of {source[:12]} is {tree}, not {a.tree}: run check again', file=sys.stderr)

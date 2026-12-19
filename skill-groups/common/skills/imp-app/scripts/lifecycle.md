@@ -1,7 +1,7 @@
 # imp-app Lifecycle Record Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: adopted, app dir, code hashes, entry, gate, history, lifecycle record, note, phase, rule doc, rule script, Run Number, target.
@@ -11,7 +11,8 @@ These rules tell how `lifecycle.py` of the `imp-app` skill examines one entry be
 Read this file only when you change a rule or the script.
 After you change a rule or the script, run `test_lifecycle.py`: it examines the script against the examples of this file.
 
-Each command but `test` and `start` runs the script at its end, and Step 0 runs it for an adopted app dir:
+Each command but `test` and `start` runs the script at its end.
+For an adopted app dir, Step 0 also runs it, but not for `test` and `start`:
 
 ```
 python lifecycle.py --app-dir artifacts/InvCov --command update --run 261129.2 --note "Added a Swap button."

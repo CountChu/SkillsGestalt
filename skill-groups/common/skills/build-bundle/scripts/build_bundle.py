@@ -7,12 +7,14 @@ The script finds the path of the bundle in this sequence:
   1. --dest: a path that ends in .bundle is the bundle; a different path is a directory,
      and the bundle is <directory>/<name of the workspace directory>.bundle.
   2. gestaltBundle in config.local.yaml at the root of the workspace; ~ is the home directory.
-  3. <name of the workspace directory>.bundle in the first default directory that is there:
-     ~/Library/CloudStorage/Dropbox/2-Areas-I, then ~/Dropbox/2-Areas-I.
+Without both, the script stops: give --dest, or set gestaltBundle.
 Then the script puts -{mm}, the month of today, before .bundle in each of these paths,
 for example SkillsGestalt.bundle becomes SkillsGestalt-12.bundle in December.
 Thus each month has its own bundle, and a run overwrites only the bundle of its month of the year before.
 The directory of the bundle must be there: the script does not make it.
+
+Without --root, the root of the workspace is the first directory, from the current directory up,
+whose config.yaml has skillGroups. The root must also be the root of a git repository.
 
 The script writes <bundle>.tmp first, verifies it with git bundle verify, and only then moves it
 over the bundle. Thus a sync tool, for example Dropbox, never sees a bundle that is half written,
@@ -24,12 +26,12 @@ Exit codes: 0 done; 2 a usage, root or directory problem; 3 git bundle create or
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
-DEFAULT_DIRS = ('~/Library/CloudStorage/Dropbox/2-Areas-I', '~/Dropbox/2-Areas-I')
 KEY = 'gestaltBundle'
 
 
@@ -57,7 +59,15 @@ def with_month(p: Path, month: int) -> Path:
     return p.with_name(f'{p.stem}-{month:02d}.bundle')
 
 
-def find_bundle(root: Path, dest: str | None, home_dirs=DEFAULT_DIRS, month: int | None = None) -> tuple[Path, str]:
+def find_root(start: Path) -> Path:
+    for d in (start, *start.parents):
+        c = d / 'config.yaml'
+        if c.is_file() and re.search(r'^skillGroups\s*:', c.read_text(encoding='utf-8'), re.M):
+            return d
+    raise Stop(2, f'no config.yaml with skillGroups in {start} or above it: run the script in the workspace, or give --root')
+
+
+def find_bundle(root: Path, dest: str | None, month: int | None = None) -> tuple[Path, str]:
     month = month or date.today().month
     name = f'{root.name}.bundle'
     if dest:
@@ -68,11 +78,7 @@ def find_bundle(root: Path, dest: str | None, home_dirs=DEFAULT_DIRS, month: int
     elif (value := local_bundle(root)):
         p, source = Path(value).expanduser(), f'{KEY} of config.local.yaml'
     else:
-        for d in home_dirs:
-            if Path(d).expanduser().is_dir():
-                return with_month(Path(d).expanduser() / name, month), f'the default directory {d}'
-        raise Stop(2, 'no default directory is there: ' + ', '.join(home_dirs)
-                   + f': give --dest, or set {KEY} in config.local.yaml')
+        raise Stop(2, f'the prompt gives no destination, and config.local.yaml has no {KEY}: give --dest, or set {KEY} in config.local.yaml')
     if not p.parent.is_dir():
         raise Stop(2, f'the directory {p.parent} is not there ({source}): make it, or give a different path')
     return with_month(p, month), source
@@ -101,13 +107,13 @@ def build(root: Path, bundle: Path) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--dest', help='the bundle (.bundle) or its directory')
-    ap.add_argument('--root', type=Path, default=Path('.'), help='the root of the workspace')
+    ap.add_argument('--root', type=Path, help='the root of the workspace; without it, the first directory up whose config.yaml has skillGroups')
     a = ap.parse_args(argv)
     try:
-        root = a.root.resolve()
+        root = a.root.resolve() if a.root else find_root(Path.cwd().resolve())
         top = git(root, 'rev-parse', '--show-toplevel')
         if top.returncode != 0 or Path(top.stdout.strip()).resolve() != root:
-            raise Stop(2, f'{root} is not the root of a git repository: run the script from the root of the workspace')
+            raise Stop(2, f'{root} is not the root of a git repository: the root of the workspace must be the root of its git repository')
         bundle, source = find_bundle(root, a.dest)
         r = build(root, bundle)
     except Stop as e:

@@ -74,9 +74,9 @@ A skill without a Working Dir writes no step file, and a save only updates its r
   - `model`: the AI model that operated the command.
   - `begin`: the time when the command adds its item, at the start of its first step.
 - **A run that does only one command also has a list of `prompts`, with one item.**
-  A `run step N` that continues a run that started before is a different command of that run, and adds its item to the list.
+  A later command that continues a run that started before, such as the `replace` command of asd-ste, is a different command of that run, and adds its item to the list.
   It writes `result: stopped` and `stopped_at` again, and removes `end`, until its last step writes them again.
-  When the `run step N` of a skill gets a new Run Number, it writes a new run record.
+  When a command of a skill gets a new Run Number, it writes a new run record.
 - **The script writes each time in the format `yyyy-MM-dd HH:mm:ss`, from the local system clock.**
 - **Each save writes `stopped_at` again.**
   If the step completes and it is not the last step, `stopped_at` is the next step.
@@ -131,11 +131,11 @@ A WARN does not stop the write: the script writes, it gives the message, and the
 ## 4. A Prompt and a Model Go Together
 
 - **Rule**: A save that has `--prompt` also has `--model`, and a save that has `--model` also has `--prompt`.
-- **Cause**: The first save of a `run step N` that continues a run adds one item to `prompts`, and the item has the two values.
+- **Cause**: The first save of a later command that continues a run adds one item to `prompts`, and the item has the two values.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `--run 261128.3 --step 3 --prompt "/c4 app run step 3" --model "claude-opus-5-5"`.
-- **Incorrect**: `--run 261128.3 --step 3 --prompt "/c4 app run step 3"`.
+- **Correct**: `--run 261128.3 --step 0 --prompt "/asd-ste replace doc.md" --model "claude-opus-5-5"`.
+- **Incorrect**: `--run 261128.3 --step 0 --prompt "/asd-ste replace doc.md"`.
 - **The message**: `[FAIL] rule 4: --prompt and --model go together: give both, or neither`.
 
 ## 5. A Skill Without a Working Dir Gives No Outputs
@@ -220,11 +220,11 @@ A WARN does not stop the write: the script writes, it gives the message, and the
   When the run record has a different state, the save goes into a different run, for example a run of a different session.
   Before this rule, such a save changed a completed run of a different session to `stopped`.
 - **Exceptions**: A save with `--prompt` and `--model`.
-  A command that continues the run, as `run step N`, adds its item to `prompts`.
+  A command that continues the run, such as the `replace` command of asd-ste, adds its item to `prompts`.
   Thus, its Step 0 can open a completed run again.
 - **Result**: FAIL.
 - **Correct**: `--run 261128.3 --step 0 --set source=a.md`, after `--new-run` got the Run Number `261128.3`.
-- **Correct**: `--run 261128.3 --step 0 --prompt "/demo x run step 3" --model "claude-opus-5-5"`, and the run has `result: completed`.
+- **Correct**: `--run 261128.3 --step 0 --prompt "/demo replace x" --model "claude-opus-5-5"`, and the run has `result: completed`.
 - **Incorrect**: `--run 261128.3 --step 0 --set source=a.md`, and the run has `result: completed`, or it stopped at `step_3`.
 - **The message**: `[FAIL] rule 11: --run 261128.3 --step 0 - the run record has result completed: a save of Step 0 without --prompt goes only into a run that Step 0 started, with result stopped and stopped_at step_0 or step_1 - get a new Run Number with --new-run, or give --prompt and --model for a command that continues the run`.
 

@@ -70,7 +70,7 @@
 #### SkillCompiler-RSDC 3.1 的兩句
 
 [[Task 77]] 把 compile-skill 的編譯做法寫成 compile SOP（SKILL-Compile.md）：SOP 只寫 agent 的判斷，不執行、也不提任何程式；Source Scanner、Contract Checker 與 Compiled Script 都由 SKILL.md 執行，再把結果交給 SOP 的 step。
-[SkillCompiler-RSDC.md](../skill-groups/common/skills/compile-skill/references/SkillCompiler-RSDC.md) 沒有跟著改，其中兩句仍寫成 Compiler 執行程式：
+[SkillCompiler-RSDC.md](../skill-groups/archived/skills/compile-skill/references/SkillCompiler-RSDC.md) 沒有跟著改，其中兩句仍寫成 Compiler 執行程式：
 
 - 第 593 行，3.1 的 How they interact：Compiler 從命令列執行 Source Scanner 與 Contract Checker、讀它們印出的內容，並以 caller 的方式執行 Compiled Script。
 - 第 604 行，3.2 Compiler 的開頭：Compiler 先做 Compile，再做 Verify。
@@ -180,6 +180,17 @@ gen-skill 寫 skill 時會讀整份 skill-writing.md，所以不用改；它 Ste
 
 - 改格式
   - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-11-15 skill-writing.md 多了「skill 執行的程式不使用 LLM」，check-skill 加準則 1.18 檢查它；SkillCompiler-RSDC 3.1 那兩句不改。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

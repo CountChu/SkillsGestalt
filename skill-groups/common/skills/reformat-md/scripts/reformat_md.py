@@ -877,7 +877,8 @@ def process(path: Path, raw: Optional[bool]) -> bool:
     new_lines = new.splitlines()
     headers = sum(1 for l in new_lines if re.match(r"^##", l))
     bullets = sum(1 for l in new_lines if re.match(r"^\s*-\s", l))
-    fences = sum(1 for l in new_lines if l.startswith("```")) // 2
+    fences_orig = sum(1 for l in src.splitlines() if l.startswith("```")) // 2
+    fences_new = sum(1 for l in new_lines if l.startswith("```")) // 2
     inline_orig = sum(len(re.findall(r"`[^`]+`", l)) for l in src.splitlines())
     inline_new = sum(len(re.findall(r"`[^`]+`", l)) for l in new_lines)
 
@@ -885,7 +886,7 @@ def process(path: Path, raw: Optional[bool]) -> bool:
     print(f"mode: {'raw' if raw else 'clean'}")
     print(f"headers_normalized: {headers}")
     print(f"bullets_converted: {bullets}")
-    print(f"code_fences_added: {fences}")
+    print(f"code_fences_added: {fences_new - fences_orig}")
     print(f"inline_code_added: {inline_new - inline_orig}")
     # Count what transform 7 actually built. Scanning the output instead would
     # count pre-existing `$$` blocks and bare-dollar currency as conversions.

@@ -20,7 +20,7 @@
 | Task | Reason |
 | --- | --- |
 | [[Task 137]] - check-skill 與 check-rsdc 的報告在有 twin 時以中文為主 | 找到這次的撞名，決定把 check-rsdc 的 standard 改為 **RSDC Standard**、line reference 不改名；它把 check_ste.py 不分詞性留給之後的 task，就是這個 task。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 建立 Chore 3，定期對每個 skill 跑 check-skill；這個 task 完成後，定期的 run 就會包含撞名檢查。兩者互不阻擋。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 建立 Chore 3，定期對每個 skill 跑 check-skill；這個 task 完成後，定期的 run 就會包含撞名檢查。兩者互不阻擋。 |
 | [[Task 165]] - wikiDir 拆成 reportDir 與 llmWikiDir，每個 workspace 都是 vault | 它改 check-skill 與 SKILL-tmp 的共用 term；兩邊改同一個 SKILL pair 時錯開。 |
 | [[Task 208]] - check_ste.py 不分詞性：只核可為形容詞的字當名詞用也 PASS | 原本是本 task 的 Step 4，使用者決定另開。 |
 | [[Task 211]] - update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | 本 task 的驗證 run 讓這個缺陷出現。 |
@@ -186,3 +186,14 @@ check-skill（用來檢查別的 skill 寫得對不對的 skill；skill 是給 A
 
 - 狀態：完成——check-skill 的 criterion 4.8 報出跨 skill 的撞名：`scan_skill.py` 列出同名的名稱，checking-criteria 只報互相矛盾或同名不同物；對 20 個 skill 只跑 4.8，找到 4 組、8 個 recommendation。
 - commit 是 c9caa8e6、124e997f、f6094679、c63ecab0 與本次結案，都只在本地的 m1。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
+
+#### 當天成果
+
+- 狀態：完成——check-skill 的 criterion 4.8 報出跨 skill 的撞名：`scan_skill.py` 列出同名的名稱，checking-criteria 只報互相矛盾或同名不同物；對 20 個 skill 只跑 4.8，找到 4 組、8 個 recommendation。

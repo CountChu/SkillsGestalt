@@ -23,7 +23,7 @@
 
 ## 1. 背景
 
-- [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 483 行、[RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 485 行，`check_ste.py --ste` 都是 FAIL（[[Task 161]] 的表 2 與表 6）。
+- [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 483 行、[RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 485 行，`check_ste.py --ste` 都是 FAIL（[[Task 161]] 的表 2 與表 6）。
 - 共用句子一改，`check_rsdc.py` 會對現有 RSDC 的中文版報 WARN，直到 161.5 改完。
 - 記錄兩份 template 的檔約 36 份（[[Task 161]] 的「收集的資料」）。
 - [[Task 161.2]] 已讓兩份 template 與中文版記錄 RSDC Standard 261121 的版本與指紋，`check_rsdc.py --standard` 是 PASS；但 template 本身還不是 STE，也還沒有 STE 的 header quote。
@@ -156,3 +156,14 @@
 - 狀態：完成——兩份 RSDC template 與中文版都由 STE 版取代；ste-custom.md 多 99 個專案核准字，4 份 RSDC 的重記留給 Task 161.5
 - 兩份 template 的 `check_ste.py --ste`、`check_parity.py` 與 `check_rsdc.py --standard` 都通過；收進 ste-custom.md 的字見表 1。
 - commit：`901708ef`、`013b3286`、`d5d435b7`、`bde62f74`、`54b3bfc8`、`92a6ca58`、`0197394f` 與本日最後的結案 commit；這些 commit 都只在本機的 repository。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
+
+#### 當天成果
+
+- 狀態：完成——兩份 RSDC template 與中文版都由 STE 版取代；ste-custom.md 多 99 個專案核准字，4 份 RSDC 的重記留給 Task 161.5

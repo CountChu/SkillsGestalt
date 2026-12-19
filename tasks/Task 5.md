@@ -84,7 +84,7 @@
 
 要改的地方（2026-10-09 搜尋的結果）：
 
-- **[RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)**：第 93 行的 `### Flowchart` 小節標題；tw 檔同一行，標題兩邊要逐字相同。
+- **[RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md)**：第 93 行的 `### Flowchart` 小節標題；tw 檔同一行，標題兩邊要逐字相同。
 - **[RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md)**：第 67 行的粗體小標 `**Flowchart.**`；tw 檔是 `**Flowchart。**`。
 - **標準**：[RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md) 第 40 行 Dataflow 的 Required content 第 1 項就叫 **Flowchart**（"a DFD of the stages"），tw 同一行。
   template 只改不動標準，兩邊的名稱就不一致；建議標準一起改，並發一個新版本、在 "Changes in This Version" 記下。
@@ -180,6 +180,17 @@
 
 - 改連結
   - 連結的目標路徑從 `../.github/` 改成 `../skill-groups/`，字句沒有改（[[Task 97.7]]）。
+
+#### 當天成果
+
+- 狀態：完成——2026-10-09 照評估實作：Dataflow 的第一部分改稱 DFD（標準併入 261010），RSDC Checker 改成依圖、而不是依名稱找。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

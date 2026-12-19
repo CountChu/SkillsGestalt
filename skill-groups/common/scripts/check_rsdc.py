@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The RSDC Checker: what a program can check in an RSDC written for a skill's system, or for an app.
 
-It is shared, in {skillGroups.common}/scripts: gen-rsdc-skill runs it four times, gen-rsdc-app and
-imp-app run it on the design pair of an app, and check-rsdc on an RSDC already written. Every check has a number, rules 1 to 43, and check_rsdc.md beside this file gives each
+It is shared, in {skillGroups.common}/scripts: gen-rsdc-app and imp-app run it on the design pair of an
+app, and check-rsdc on an RSDC already written. Every check has a number, rules 1 to 43, and check_rsdc.md beside this file gives each
 rule with its cause, its exceptions and its examples; test_check_rsdc.py runs those examples. The
 arguments choose what one run checks:
 
@@ -27,7 +27,7 @@ The shape is read from the template the RSDC's header quote names - > [[RSDC-Ski
 > [[RSDC-App-tmp]] for an app's - found in the RSDC's vault or else in {skillGroups.common}, and the
 shared sentences' wording from the twin beside it. --template names another template, and
 --tw-template another twin; an RSDC whose header quote names none, and --standard, read the template
-of gen-rsdc-skill, {skillGroups.common}/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md. The template owns the shape - the title, the heading level of a
+of gen-rsdc-app, {skillGroups.common}/skills/gen-rsdc-app/assets/RSDC-App-tmp.md. The template owns the shape - the title, the heading level of a
 chapter, a section and a subsection, which chapters and sections there are, in what order, and which a
 system may leave out - and this script holds no second copy of it. The fixed tables and sentences it matches,
 and the sections it finds by their titles, must appear in the template, or it stops
@@ -61,7 +61,7 @@ from pathlib import Path
 # {skillGroups.common}: the parent of this script's scripts/, where the shared depends_on.py is
 # kept, and under which every RSDC template is kept.
 COMMON = Path(__file__).resolve().parents[1]
-TEMPLATE = COMMON / 'skills' / 'gen-rsdc-skill' / 'assets' / 'RSDC-Skill-System-tmp.md'
+TEMPLATE = COMMON / 'skills' / 'gen-rsdc-app' / 'assets' / 'RSDC-App-tmp.md'
 OPTIONAL_MARK = '> **Optional.**'
 # A placeholder of the template, {UPPER_SNAKE}.
 # The capitals keep it apart from a variable such as {skillGroups.common}, which a document keeps.

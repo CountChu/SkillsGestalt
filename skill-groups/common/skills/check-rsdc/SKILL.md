@@ -1,6 +1,6 @@
 ---
 name: check-rsdc
-description: Examines an RSDC - the design document of an app or of a system of skills - against RSDC-Standard.md and its RSDC template. The shared RSDC Checker does the checks that a program can do - the shape of the template, the read/write table, the C4 model and its diagrams, the forward references that have a number, the names of the code in chapter 1, the goals table and the 繁體中文 twin. Then the agent reads the RSDC to do the checks that a program cannot do - the result of each rule, the scope of chapters 1 and 2, the forward references without a number, and the rule that keeps each goal. When the header quote gives no template, the user selects one. The skill shows its report in the chat and on a review page that a local review server gives, where the user selects the entries to apply. It writes its working data in its Working Dir, and a run record. It changes an RSDC and its twin only for the selected entries, and then runs the RSDC Checker again. The chinese skill can add a term to the keep-English list.
+description: Examines an RSDC - the design document of an app - against RSDC-Standard.md and its RSDC template. The shared RSDC Checker does the checks that a program can do - the shape of the template, the read/write table, the C4 model and its diagrams, the forward references that have a number, the names of the code in chapter 1, the goals table and the 繁體中文 twin. Then the agent reads the RSDC to do the checks that a program cannot do - the result of each rule, the scope of chapters 1 and 2, the forward references without a number, and the rule that keeps each goal. When the header quote gives no template, the user selects one. The skill shows its report in the chat and on a review page that a local review server gives, where the user selects the entries to apply. It writes its working data in its Working Dir, and a run record. It changes an RSDC and its twin only for the selected entries, and then runs the RSDC Checker again. The chinese skill can add a term to the keep-English list.
 ---
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-14`  `d1f4ea9e7cd6`
@@ -19,7 +19,7 @@ description: Examines an RSDC - the design document of an app or of a system of 
 
 - **Working Dir** — the directory for one run, which holds all the working data of the run: its data files and its temporary files.
 - **RSDC** — a design document in four chapters, Requirements, Specification, Design and Coding, which obeys **RSDC-Standard.md**.
-  It is the `X-RSDC.md` of an app or of a system of skills.
+  It is the `X-RSDC.md` of an app.
 - **checked RSDC** — an **RSDC** that this run examines.
 - **twin** — the `X-RSDC-tw.md` adjacent to a **checked RSDC**: its 繁體中文 version, line by line.
   It is possible that a **checked RSDC** has no twin.
@@ -27,14 +27,13 @@ description: Examines an RSDC - the design document of an app or of a system of 
   **It owns the rules.**
   This skill only applies them.
   Thus, a new rule or a changed rule is a change to that file, and not to a step.
-- **RSDC template** — the template that a person used to write an RSDC: **RSDC-App-tmp.md**, or **RSDC-Skill-System-tmp.md**.
+- **RSDC template** — the template that a person used to write an RSDC: **RSDC-App-tmp.md**.
   It owns the shape.
   The shape is:
   - the title.
   - the headings of the chapters and of the sections, and their sequence.
   - the sections that are not necessary in the RSDC of a system.
 - **RSDC-App-tmp.md** — the template of the `gen-rsdc-app` skill, for the RSDC of an app.
-- **RSDC-Skill-System-tmp.md** — the template of the `gen-rsdc-skill` skill, for the RSDC of a system of skills.
 - **check_rsdc.py** — the shared script: the checks of an RSDC that a program can do.
 - **checker output** — the text that one run of **check_rsdc.py** shows, which the run keeps in the **Working Dir**.
 - **check** — one of the eight tests of this skill:
@@ -65,7 +64,8 @@ description: Examines an RSDC - the design document of an app or of a system of 
 - **choice** — the selection that the user sets on the card of an entry.
   It is `apply` for a direct fix, the letter of an **option** for a decision entry, `skip`, or `?`.
   `?` is a question of the user about the entry.
-  An entry without a choice is pending.
+  A direct fix without a choice gets `apply` by default, and its card shows this default.
+  A decision entry without a choice is pending.
 - **comment** — the text that the user can write on the card of an entry.
   Step 5 reads it before it applies the entry.
 - **review-status.json** — the choice and the **comment** of each entry that has one, in the **Working Dir**.
@@ -79,7 +79,6 @@ description: Examines an RSDC - the design document of an app or of a system of 
 - **check_rsdc.py** — `{skillGroups.common}\scripts\check_rsdc.py`.
 - **RSDC-Standard.md** — `{skillGroups.common}\references\RSDC-Standard.md`.
 - **RSDC-App-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`, and its twin `RSDC-App-tmp-tw.md` adjacent to it.
-- **RSDC-Skill-System-tmp.md** — `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`, and its twin `RSDC-Skill-System-tmp-tw.md` adjacent to it.
 - **tw-keep-english.md** — `{skillGroups.common}\references\tw-keep-english.md`, which **check_rsdc.py** reads for a **twin**.
 - **chinese/SKILL.md** — `{skillGroups.common}\skills\chinese\SKILL.md`, which Step 5 runs to change a **twin**.
 - **make_review.py** — `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`.
@@ -96,11 +95,6 @@ description: Examines an RSDC - the design document of an app or of a system of 
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector, and each run is a full run.**
-  **check_rsdc.py** runs in seconds, and the decisions of Step 3 depend on the full document.
-  Thus, it is not necessary to start a run again from a step.
-  Do not add a step selector to this skill.
-  Step 5 is also not a step selector: it runs only when the user selects entries of the report.
 - **Only do the checks until the user selects entries.**
   Steps 0-4 do not change a **checked RSDC** or its **twin**.
   **check_rsdc.py** records their hashes in Step 1 and compares them in Step 4, as rule 2 of [check_rsdc.md]({skillGroups.common}/scripts/check_rsdc.md) tells.
@@ -112,6 +106,8 @@ description: Examines an RSDC - the design document of an app or of a system of 
   In Step 5, it also writes the **checked RSDC** and its **twin**.
   `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - Obey [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md) for the Working Dir of a run.
 - **Each file in the Working Dir has one writer step only.**
   Step 2 and Step 5 each write their own **checker output**.
@@ -120,11 +116,11 @@ description: Examines an RSDC - the design document of an app or of a system of 
   Step 5 writes a new file for each run of **check_rsdc.py** that it does, `checker-<n>-after.txt` and `checker-<n>-tw-after.txt`.
   Thus, the output that the report gives stays as the report read it.
 - If more than one step writes into a data file, the first step erases the data of the other steps when it runs again.
-  For example, a `run step 1` writes the full file again.
+  For example, when Step 1 runs again, it writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **Make each decision only from the text of the RSDC and of RSDC-Standard.md.**
   Do not read the code of the system that the RSDC is about.
-  This skill compares the document with **RSDC-Standard.md**, and not the document with the code: `gen-rsdc-app` and `gen-rsdc-skill` compare it with the code.
+  This skill compares the document with **RSDC-Standard.md**, and not the document with the code: `gen-rsdc-app` compares it with the code.
 - **Before the skill stops, show the path of the run record.**
   Show only the path, and do not show its contents.
   Write it as a Markdown link that opens with a click.
@@ -188,7 +184,6 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
   - `{skillGroups.common}\scripts\check_rsdc.py`
   - `{skillGroups.common}\references\RSDC-Standard.md`
   - `{skillGroups.common}\skills\gen-rsdc-app\assets\RSDC-App-tmp.md`
-  - `{skillGroups.common}\skills\gen-rsdc-skill\assets\RSDC-Skill-System-tmp.md`
   - `{skillGroups.common}\skills\check-rsdc\scripts\make_review.py`
   - `{skillGroups.common}\skills\check-rsdc\scripts\review_server.js`
 
@@ -218,14 +213,12 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - For each **checked RSDC**, read its header quote: the `>` lines below its title.
   - If a line has the link `[[RSDC-App-tmp]]`, its template is **RSDC-App-tmp.md**.
-  - If a line has the link `[[RSDC-Skill-System-tmp]]`, its template is **RSDC-Skill-System-tmp.md**.
-  - If no line has one of these links, tell the user to select one template for that RSDC.
-    The alternatives are `app` (**RSDC-App-tmp.md**) and `skill system` (**RSDC-Skill-System-tmp.md**).
-    Do not select a template from the content of the RSDC.
-    If the template is incorrect, check 1 shows sections as missing, but the RSDC correctly does not have them.
+  - If a line has the link `[[RSDC-Skill-System-tmp]]`, the RSDC is about a system of skills.
+    Tell the user that this skill does not examine such an RSDC, and do not examine it.
+  - If no line has one of these links, its template is **RSDC-App-tmp.md**.
     Record that the header quote gives no template, because it is a finding of check 1.
 
-- Show a table with the columns **#**, **RSDC**, **Template** and **From** (`header quote` or `user`).
+- Show a table with the columns **#**, **RSDC**, **Template** and **From** (`header quote` or `default`).
 
 - For each **checked RSDC**, record the hash of it and of its **twin** with **check_rsdc.py** and `--record-hash`, as `rsdc-hashes-<n>.json` in the Working Dir.
   Step 4 compares them again: the steps before Step 5 do not change these files.
@@ -443,7 +436,9 @@ Check that InvFinSight-RSDC.md obeys the RSDC standard, and find each forward re
 
 - **Find the selected entries.**
   - Show the choices of **review-status.json** with **make_review.py**: `{python} {skillGroups.common}/skills/check-rsdc/scripts/make_review.py selections --dir "checkpoints/check-rsdc/{yymmdd}.{N}"`.
-    It shows each entry that has a choice or a **comment**, the selection line (for example `2.1, 4.3(a)`), the entries with `?`, and the number of pending entries.
+    It shows each entry that has a choice or a **comment**, and each direct fix without a choice as `apply (default)`.
+    Then it shows the selection line (for example `2.1, 4.3(a)`), the entries with `?`, and the number of pending entries.
+    The selection line also names each direct fix that gets `apply` by default.
   - When the user gave numbers in the chat, use these numbers, and not **review-status.json**.
     Show each entry where the numbers and **review-status.json** are different.
   - Show the entries that you will apply, then apply them.

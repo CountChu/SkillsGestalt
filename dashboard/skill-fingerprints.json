@@ -1,0 +1,49 @@
+{
+  "common": {
+    "asd-ste": {
+      "skill": "40b63ad389aec2d66c1f6840d028d108b4437d2adbaa7e59024c9050e5932a75",
+      "shared": "32b135bfb2906c8b3abf1d92dc9bca117e2546619c1e8c038933550d75755495",
+      "recorded": "2026-12-15"
+    },
+    "build-bundle": {
+      "skill": "e4190c422c2ee1cf591665a490ea134dd0b776d956b1dcb698bd93940cc06879",
+      "shared": "fe30e519d2c2076707945e0755bb63395778379a18366c89be0cfd0478ff87f8",
+      "recorded": "2026-12-13"
+    },
+    "check-md-deps": {
+      "skill": "828d0d5a893314b24e98addf231bddedb01986cbff2cbbc98fe43bb7b4a3d169",
+      "shared": "fe30e519d2c2076707945e0755bb63395778379a18366c89be0cfd0478ff87f8",
+      "recorded": "2026-12-13"
+    },
+    "check-rsdc": {
+      "skill": "11b0437599e13943ef95ee09e3efea6f0ffbef87f2e3c046748fd91bd9cacf0d",
+      "shared": "fe30e519d2c2076707945e0755bb63395778379a18366c89be0cfd0478ff87f8",
+      "recorded": "2026-12-13"
+    },
+    "explain-findings": {
+      "skill": "87ad783d814d5eac6f8004c726e8fd29d9a8116f7451b51e6d098734ab9666ff",
+      "shared": "fe30e519d2c2076707945e0755bb63395778379a18366c89be0cfd0478ff87f8",
+      "recorded": "2026-12-13"
+    },
+    "gen-skill": {
+      "skill": "e946f5d87c9f604cf0a89d0121e914068526bf763fd0c2a235afdc23e11ffdc7",
+      "shared": "32b135bfb2906c8b3abf1d92dc9bca117e2546619c1e8c038933550d75755495",
+      "recorded": "2026-12-15"
+    },
+    "imp-app": {
+      "skill": "b6797e92ce3cf829958dfc013fa3ea8f8b7e9df77b60c060e57943a83d228473",
+      "shared": "32b135bfb2906c8b3abf1d92dc9bca117e2546619c1e8c038933550d75755495",
+      "recorded": "2026-12-15"
+    },
+    "reduce-md": {
+      "skill": "64c188efd9f978e41be0c59f36fa5c1642f08fdbe44ba5b4d1ccf5917177fd62",
+      "shared": "591b55b9bdc823be0dc1fa6f0f47f03e2733aec1c2dc9d9d7b36dae716acede6",
+      "recorded": "2026-12-15"
+    },
+    "reformat-md": {
+      "skill": "82d6c36ab3853667523f75250ea16c14d3cd13b2d276a1d6bc6a3919f71de7d2",
+      "shared": "d042bb7ca4cc63388a3c4ab44381329e381b136dc1312105a09ada1f5e4ca33d",
+      "recorded": "2026-12-13"
+    }
+  }
+}

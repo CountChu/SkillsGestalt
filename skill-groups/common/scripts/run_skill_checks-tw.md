@@ -1,7 +1,7 @@
 # Skill Check Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：change tree、checks block、comment、header quote、hook、forward reference、gate、rule doc、rule script、staged、test script、twin、working tree。
@@ -38,7 +38,7 @@ WARN 不改 exit status，FAIL 讓它成為 1。
   那個 skill 在 `config.yaml` 的 `skillGroups` 的一個 skill group 裡。
   skill 的目錄有 `README.md`。
 - **原因**：script 從 skill 的 `README.md` 找出它的檢查。
-- **例外**：無。
+- **例外**：script 略過 `skillGroups` 裡沒有路徑的 skill group，例如空的 `external:`。
 - **結果**：FAIL。
   script 接著做下一個 skill。
 - **對**：`python run_skill_checks.py imp-app`。
@@ -60,9 +60,10 @@ WARN 不改 exit status，FAIL 讓它成為 1。
 
 ## 3. The Header Quote of the README Has No Change
 
-- **規則**：對 skill 的 `README.md` 執行 `depends_on.py check`，給出 exit status 0。
+- **規則**：對 skill 的 `README.md` 執行 `depends_on.py check --config config.yaml`，給出 exit status 0。
   這時這項檢查對 header quote 的每個檔都給出 UNCHANGED。
 - **原因**：header quote 的一個檔改了，skill 就可能不對。
+  有了 `--config`，header quote 可以寫出 `config.yaml` 的值，例如 Forge 的 skill 裡的 `{skillGroups.common}`。
   你要先讀過改動，再重新 record 那個檔。
 - **例外**：無。
 - **結果**：一個檔改了或沒有 record 時，WARN。

@@ -61,7 +61,7 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
 
 #### 雙邊框（納入範圍）
 
-- 2026-10-18 順帶發現：check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 判準 6.2 說每個節點的形狀照 DFD.md，卻列了 DFD.md 沒有的雙邊框，也就是跑 RSDC 系統程式的 step（`[["…"]]`）；這個畫法出自 [gen-rsdc-skill 的 SKILL.md](../skill-groups/common/skills/gen-rsdc-skill/SKILL.md)。
+- 2026-10-18 順帶發現：check-skill 的 [checking-criteria.md](../skill-groups/common/skills/check-skill/references/checking-criteria.md) 判準 6.2 說每個節點的形狀照 DFD.md，卻列了 DFD.md 沒有的雙邊框，也就是跑 RSDC 系統程式的 step（`[["…"]]`）；這個畫法出自 [gen-rsdc-skill 的 SKILL.md](../skill-groups/archived/skills/gen-rsdc-skill/SKILL.md)。
 - 現況：判準 6.2 已明寫雙邊框是 DFD.md 沒有、由 gen-rsdc-skill 畫的形狀，所以 check-skill 接受它；但 DFD.md 與 README-tmp 的圖例仍沒有它。
 - 使用者決定納入範圍：檢查時判斷 DFD.md 或 README-tmp 的圖例要不要加上雙邊框。
 
@@ -140,6 +140,17 @@ template 的 Dataflow 若和 [DFD.md](../skill-groups/common/references/DFD.md) 
 
 - 改格式
   - 拿掉 `3. 規劃` 的 1 個 date stamp，日期已在日誌的 day section 裡，意思沒有改（[[Task 158.4]]）。
+
+#### 當天成果
+
+- 狀態：取消——改由 [[Task 143]] 處理：兩者改的是 README-tmp 的同一節，本 task 的決定與檢查都併入它。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

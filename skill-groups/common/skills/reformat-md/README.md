@@ -1,11 +1,11 @@
 # reformat-md
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -24,9 +24,9 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | finds the MD file and its twin | config.yaml, the prompt, md-style.md | step_0.yaml |
+| Step 0 - Warmup | finds the MD file and its twin | config.yaml, the prompt, the MD file, md-style.md, reformat_md.py | step_0.yaml |
 | Step 1 - Reformat MD | writes a copy of the MD file and of its twin in the style | step_0.yaml, the MD file, its twin | the #v1 copies, step_1.yaml |
-| Step 2 - Verify & Report | checks that no text was lost or added, and that the twin agrees with its English file | step_0.yaml, step_1.yaml, the #v1 copies | step_2.yaml |
+| Step 2 - Verify & Report | checks that no text was lost or added, and that the twin agrees with its English file | step_0.yaml, step_1.yaml, the MD file, its twin, the #v1 copies | the #v1 copies, step_2.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -75,7 +75,7 @@ flowchart TB
     S2 --> CK2
     S2 --> USER
 
-    linkStyle 0,1,3,6,7,8,9,10,14,15,16 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,6,7,8,9,10,14,15,16 stroke:#2563eb,stroke-width:2.5px
 ```
 
 How to read the diagram:
@@ -91,7 +91,7 @@ How to read the diagram:
   Step 0 reads the given file to make sure that it exists and to find its twin, and reads md-style.md and `reformat_md.py` to audit the script against the rules.
 - A blue arrow moves data that goes into a record, or that becomes the content of a record.
   All the other arrows are black.
-  Examples are `config.yaml`, the rules, the script that Step 0 audits, and the paths and the mode that Step 2 reads from the step files.
+  Examples are `config.yaml`, the rules, the script that Step 0 audits, the given file that Step 0 only checks, and the paths and the mode that Step 2 reads from the step files.
 - The step file of Step 0 gives the subsequent steps the paths of the pair and the mode, and the step file of Step 1 gives Step 2 the paths of the `#v1` copies and the mode that the script reported.
 
 ## Step Purposes

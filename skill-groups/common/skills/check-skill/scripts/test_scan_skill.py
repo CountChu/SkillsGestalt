@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Test the facts of scan_skill.py that Tasks 207, 214, 216 and 217 changed: the scripts it names and finds, the saves of
+"""Test the facts of scan_skill.py that Tasks 140, 207, 214, 216 and 217 changed: the scripts it names and finds, the saves of
 each step, the data files that MUST FOLLOW and CONFIGURATION name, the steps that run a script through a glossary term or
 a file name, the names of CONFIGURATION that a different skill defines too, where the body names the raw path of
 a CONFIGURATION term, the steps that use the Run Number with no arrow from what Step 0 writes, the arguments in
-single quotes with a double quote inside, the terms that only the frontmatter or the prompt examples name, and the
-later steps of a different skill or document.
+single quotes with a double quote inside, the terms that only the frontmatter or the prompt examples name, the
+later steps of a different skill or document, the links of a twin that write the root of a skill group literally,
+and the files outside the skill that SKILL.md links to and the header quote does not declare.
 
 Each case makes a small workspace in a new temporary directory: a config.yaml, a skill demo with a SKILL.md, a
 README.md and scripts, and a skill other with a script of its own. The case changes one file, runs scan_skill.py
@@ -494,9 +495,149 @@ case('p: a later step in quotation marks is a step of a different document, quot
 case('p: a step number that this skill does not have is no_such_step',
      step_line('Export the views as Step 5 of **c4/SKILL.md** tells.'),
      lambda doc: forward(doc) == [] and other_steps(doc) == [('Step 5', 'no_such_step')], lambda doc: (forward(doc), other_steps(doc)))
-case('p: a step after a bold name is named_before',
-     step_line('Do **SKILL-Compile.md** Step 2 first.'),
+case('p: a step after a document name and an italic title is named_before',
+     step_line('Do **SKILL-Compile.md** Step 2 *Write the Script* first.'),
      lambda doc: forward(doc) == [] and other_steps(doc) == [('Step 2', 'named_before')], lambda doc: (forward(doc), other_steps(doc)))
+case('p: the name of that document is a document on a line with no title too (Task 223)',
+     lambda s: (step_line('Then **SKILL-Compile.md** Step 2 gives the list.')(s),
+                step_line('Do **SKILL-Compile.md** Step 2 *Write the Script* first.')(s)),
+     lambda doc: forward(doc) == [] and other_steps(doc) == [('Step 2', 'named_before')] * 2,
+     lambda doc: (forward(doc), other_steps(doc)))
+case('p: a later step after a bold name of this skill is a forward reference (Task 223)',
+     step_line('Read the **Run Number** Step 2 writes.'),
+     lambda doc: forward(doc) == [(0, 'Step 2')] and other_steps(doc) == [], lambda doc: (forward(doc), other_steps(doc)))
+
+
+# s: the verb of an instruction is no part of a name (Task 223, criterion 4.7)
+def undefined(doc):
+    return [u['name'] for u in doc['terminology']['undefined_names']]
+
+
+case('s: a verb at the plain start of a list item is no part of a name',
+     step_line('Confirm Node and `doit` are available.'),
+     lambda doc: 'Confirm Node' not in undefined(doc), undefined)
+case('s: a bold name at the start of a list item stays a name',
+     step_line('**Citation Check** holds both verdicts.'),
+     lambda doc: 'Citation Check' in undefined(doc), undefined)
+
+# t: a use inside a longer term or a file name is no use of the shorter term (Task 223, criteria 4.1 to 4.5)
+case('t: a use inside a longer glossary term is no use of the shorter one',
+     lambda s: (glossary_term('- **lifecycle** — the order of the commands.\n- **lifecycle record** — the file of the order.\n')(s),
+                step_line('Append to the lifecycle record.')(s)),
+     lambda doc: uses_of('lifecycle')(doc) == (0, 0) and uses_of('lifecycle record')(doc) == (1, 0),
+     lambda doc: (uses_of('lifecycle')(doc), uses_of('lifecycle record')(doc)))
+case('t: a use inside a file name is no use of the term',
+     lambda s: (glossary_term('- **draft** — the text that Step 1 writes.\n')(s),
+                step_line('Run `draft.py`, and read the draft.')(s)),
+     lambda doc: uses_of('draft')(doc) == (1, 0), uses_of('draft'))
+
+# q: the links of a twin that write the root of a skill group literally (Task 140, criterion 2.4)
+def twin_links(doc):
+    return [(l['file'], l['target'], l['pairing']) for l in doc['config_shape']['twin_literal_group_links']]
+
+
+def twin(name, text):
+    return lambda s: (s / name).parent.mkdir(parents=True, exist_ok=True) or (s / name).write_text(text, encoding='utf-8')
+
+
+case('q: a pairing line of SKILL-tw.md that writes skill-groups literally is listed as a pairing',
+     twin('SKILL-tw.md', '本文件為 [SKILL.md](skill-groups/common/skills/demo/SKILL.md) 的繁體中文版。\n'),
+     lambda doc: twin_links(doc) == [('SKILL-tw.md', 'skill-groups/common/skills/demo/SKILL.md', True)], twin_links)
+case('q: another literal link of a twin in references is listed, not as a pairing',
+     twin('references/notes-tw.md', '見 [md-style.md](skill-groups/common/rules/md-style.md)。\n'),
+     lambda doc: twin_links(doc) == [('references/notes-tw.md', 'skill-groups/common/rules/md-style.md', False)], twin_links)
+case('q: a pairing line by file name and a link through skillGroups are not listed',
+     twin('SKILL-tw.md', '本文件為 [SKILL.md](SKILL.md) 的繁體中文版，見 [md-style.md]({skillGroups.common}/rules/md-style.md)。\n'),
+     lambda doc: twin_links(doc) == [], twin_links)
+
+
+# r: the files outside the skill that SKILL.md links to and the header quote does not declare (Task 140, criterion 1.13)
+def unlisted(doc):
+    return [(l['file'], l['through']) for l in doc['readme_shape']['unlisted_links']]
+
+
+def rules(**files):
+    def make(s):
+        r = s.parents[1] / 'rules'
+        r.mkdir(parents=True, exist_ok=True)
+        for n, t in files.items():
+            (r / f'{n}.md').write_text(t, encoding='utf-8')
+    return make
+
+
+def links_and_quote(quote):
+    return lambda s: (append(s / 'SKILL.md', '- Follow [alpha.md]({skillGroups.common}/rules/alpha.md) and '
+                             '[beta.md]({skillGroups.common}/rules/beta.md).\n'),
+                      edit(s / 'README.md', '# demo\n', '# demo\n\n' + quote + '\n'))
+
+
+case('r: a linked file that the header quote declares is not listed, one that it does not is',
+     lambda s: (rules(alpha='# alpha\n', beta='# beta\n')(s), links_and_quote('> [alpha.md](../../rules/alpha.md)')(s)),
+     lambda doc: unlisted(doc) == [('beta.md', None)], unlisted)
+case('r: a file that a declared file names is listed with it as through',
+     lambda s: (rules(alpha='# alpha\n\nSee beta.md.\n', beta='# beta\n')(s),
+                links_and_quote('> [alpha.md](../../rules/alpha.md)')(s)),
+     lambda doc: unlisted(doc) == [('beta.md', 'alpha.md')], unlisted)
+
+
+# u: the checker defects of the recheck-skills runs 261213.94, 261213.99 and 261213.103 (Task 236)
+def scripted_rules(doc):
+    return [f['line_text'] for f in doc['readme_shape']['readme_content_in_skill_md']['found'] if f['kind'] == 'scripted rule']
+
+
+def must_follow(text):
+    return lambda s: edit(s / 'SKILL.md', '# MUST FOLLOW\n\n', '# MUST FOLLOW\n\n' + text + '\n')
+
+
+case('u: a bold rule that tells a step to use its script is no scripted rule',
+     must_follow('- **Make the Bundle only with the script of Step 1.**'),
+     lambda doc: scripted_rules(doc) == [], scripted_rules)
+case('u: a bold sentence that says which steps run a script is a scripted rule',
+     step_line('**No script for this step.**'),
+     lambda doc: scripted_rules(doc) == ['- **No script for this step.**'], scripted_rules)
+case('u: a bold sentence that says a step is scripted is a scripted rule',
+     step_line('**None of Steps 1 and 2 is scripted.**'),
+     lambda doc: scripted_rules(doc) == ['- **None of Steps 1 and 2 is scripted.**'], scripted_rules)
+case('u: a label only partly in backticks is no code term, and its uses outside code count',
+     lambda s: (glossary_term('- **`#v1` copy** — the reformatted copy of the file.\n')(s),
+                step_line('Write the `#v1` copy, and then read the #v1 copy.')(s)),
+     lambda doc: '#v1 copy' not in unused(doc) and uses_of('#v1 copy')(doc) == (2, 0), uses_of('#v1 copy'))
+case('u: a CONFIGURATION label partly in backticks is used by its uses with the backticks',
+     lambda s: (config_term('- **`#v1` copies** — `checkpoints\\\\demo\\\\x#v1.md`.\n')(s),
+                step_line('Read the `#v1` copies.')(s)),
+     lambda doc: '#v1 copies' not in unused(doc), unused)
+case('u: a label wholly in backticks stays a code term',
+     lambda s: (glossary_term('- **`run all`** — the selector of every step.\n')(s),
+                step_line('Say run all, or `run all`.')(s)),
+     lambda doc: uses_of('run all')(doc) == (1, 0), uses_of('run all'))
+case('u: the text after a # in a longer file name is no data file',
+     must_follow('- The link opens `<name>` at a heading `v1.md`: `[SKILL#v1.md](x/SKILL%23v1.md)`.'),
+     lambda doc: data_file('v1.md')(doc) is None, data_file('v1.md'))
+case('u: a step that names SKILL#v1.md does not name v1.md',
+     lambda s: (must_follow('- The run writes `v1.md`.')(s), step_line('Copy SKILL.md to `SKILL#v1.md`.')(s)),
+     lambda doc: data_file('v1.md')(doc)['named_by_steps'] == [], data_file('v1.md'))
+
+
+def reads_config(name):
+    return lambda doc: next(f['reads_config_yaml'] for f in doc['dir_config_shape']['files_scanned'] if f['file'] == name)
+
+
+case('u: a longer file name, as sync_config.yaml, is no read of config.yaml',
+     lambda s: (s / 'scripts/tool.py').write_text('A = ("sync_config.yaml",)\nB = "config.yaml"\nC = "assets/config.yaml"\n',
+                                                   encoding='utf-8'),
+     lambda doc: reads_config('scripts/tool.py')(doc) == [2, 3], reads_config('scripts/tool.py'))
+
+
+def home_paths(doc):
+    return [(h['file'], h['text']) for h in doc['dir_config_shape']['hardcoded_paths'] if h['fact'] == 'absolute_path']
+
+
+case('u: a path that starts at ~/ is an absolute path of the script and of SKILL.md',
+     lambda s: ((s / 'scripts/tool.py').write_text("DIRS = ('~/Dropbox/2-Areas-I', 'a~/b')\n", encoding='utf-8'),
+                step_line('Write it to `~/Backups/x`.')(s)),
+     lambda doc: home_paths(doc) == [('scripts/tool.py', '~/Dropbox/2-Areas-I')]
+     and [a['text'] for a in doc['config_shape']['absolute_paths']] == ['~/Backups/x'],
+     lambda doc: (home_paths(doc), doc['config_shape']['absolute_paths']))
 
 bad = 0
 for name, ok, out in results:

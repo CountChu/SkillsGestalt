@@ -13,6 +13,11 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   Forge 要做的：
   - 要做這個 chore 的 Forge：確認 `config.local.yaml` 的 `llmWikiDir` 是存在的資料夾，跑 `gen_task_knowledge.py`，在 `dashboard/chore-summary.md` 加一列，Chore 寫純文字 `write-task-knowledge`，標題與「何時要做」照 chore 檔。
   - 原本有這個 chore 的 Forge：刪掉自己的 `chores/write-task-knowledge.md` 與 `scripts/gen_task_knowledge.py`，那一列改成純文字；執行紀錄留著。
+- **C4 Dir 的 `workspace.json` 不放進 git**（Task 251）：
+  Structurizr local 在 C4 Dir 寫的 `workspace.json` 只多了使用者在畫面上拖過的版面，c4 skill 不讀它，RSDC 嵌入的是 `views/*.mmd`。
+  SkillsGestalt 的 `.gitignore` 在 `.structurizr/` 之後加上 `**/c4/workspace.json`，已經在 git 裡的以 `git rm --cached` 移出，檔留在磁碟上；這改掉了 2026-11-15 c4 條目「`workspace.json` 可以 commit」的說法。
+  Forge 可以做的：
+  - 在根目錄的 `.gitignore` 加上 `**/c4/workspace.json`，再以 `git rm --cached` 移出已追蹤的；要保留手動版面的 Forge 可以不做。
 
 ### 2026-12-17
 
@@ -23,7 +28,149 @@ Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的
   - 跑 check_tasks.py：規則 31 列出要搬的 task，把它們的「不算知識」搬成 `####` section，以自己的 task 編號 commit。
   - 完成與取消的 task 不檢查；要一致，也可以一起搬。
 
+### 2026-12-15
+
+- **skill 不再支援 `run step N`；拆成兩個 command 的 skill，第一個 command 跑完就是 completed**（Task 243）：
+  c4、chinese、clean-checkpoints、imp-app 與 reformat-md 拿掉 `run step N`，每次執行都做完所有的 step；[SKILL-tmp.md](templates/SKILL-tmp.md) 與每個 skill 拿掉「This skill has no `run step N` selector」那一句，[gen-skill](skills/gen-skill/SKILL.md) 不再問，`run-step-n.md` 刪掉。
+  [check-skill](skills/check-skill/SKILL.md) 的 criterion 1.4 不再要 `run step N` 規則或「沒有它」的聲明，1.9 不再要示範它的 Prompt Example。
+  asd-ste 的 `draft` 與 explain-findings 的 `page` 最後一步以 `--last` 存檔，和 reduce-md 的 `mark` 一樣，run record 是 `result: completed`；第二個 command 以 `--prompt` 再打開那次執行。
+  Forge 要做的：
+  - 呼叫這些 skill 的 prompt、筆記或 chore，拿掉結尾的 `run step N`；要重做某一步，就整次重跑。
+  - 自己寫的 skill，拿掉 `run step N` 的支援與「沒有 `run step N`」那一句；check-skill 不再因為少了那一句而報 1.4。
+
+- **compile-skill 與 gen-rsdc-skill 封存；check-rsdc 只檢查 app 的 RSDC**（Task 247）：
+  skill 取消 `run step N` 之後，compile-skill 寫出的 Compiled Script 就沒有用處，gen-rsdc-skill 寫的 skill 系統 RSDC 只有 SkillCompiler-RSDC 一份；兩個 skill 搬到 `skill-groups/archived`，不再發佈。
+  [check_rsdc.py](scripts/check_rsdc.py) 的預設 template 改成 gen-rsdc-app 的 `RSDC-App-tmp.md`；[check-rsdc](skills/check-rsdc/SKILL.md) 的 Step 0 不再要 `RSDC-Skill-System-tmp.md`，Step 1 遇到 header quote 寫 `[[RSDC-Skill-System-tmp]]` 的 RSDC 就說不檢查它，沒寫 template 的 RSDC 用 `RSDC-App-tmp.md`，不再問使用者。
+  Forge 要做的：
+  - 呼叫 compile-skill 或 gen-rsdc-skill 的 prompt、筆記或 chore，拿掉或改用 gen-rsdc-app。
+  - 自己寫的 skill 系統 RSDC，check-rsdc 不再檢查；要檢查的話，改寫成 `RSDC-App-tmp.md` 的 app RSDC。
+
+### 2026-12-14
+
+- **reduce-md 改成 `mark` 與 `cut` 兩個 command，不再支援 `run step N`**（Task 241）：
+  prompt 的第三行要寫 command：`mark` 跑 Step 0 到 Step 3，列行、標記、做 review page，最後印出下一步的 `cut` prompt；`cut` 在使用者勾選之後跑 Step 0 與 Step 4，刪行、改 twin、跑檢查，使用者答應才 commit。
+  `cut` 接最新一次做好 review page、還沒 cut 過的同一份檔的執行，或第四行寫的 `{yymmdd}.{N}`；它的 prompt 記進同一個 run record。
+  以前的 `done` 與 `run step 3` 都拿掉了，只有 `cut` 會刪行；[make_review.py](skills/reduce-md/scripts/make_review.py) 加 `runs --file`，以 JSON 列出一份檔的各次執行與狀態。
+  term **mark** 改名 **line mark**、**item** 改名 **list item**，**candidate source** 拿掉；[SKILL.md](skills/reduce-md/SKILL.md)、README.md 與兩份中文版都已跟著改。
+  Forge 要做的：
+  - 呼叫 reduce-md 的 prompt、筆記或 chore 若寫了 `done`、`run step N`，或第三行沒有 command，改成 `mark` 或 `cut`。
+
+- **explain-findings 改成 `page` 與 `answers` 兩個 command，不再支援 `run step N`**（Task 242）：
+  prompt 的第二行要寫 command，source 從第三行起：`page` 跑 Step 0 到 Step 3，寫 findings、做頁面、檢查標示的行；有 question 時，最後印出下一步的 `answers` prompt。
+  `answers` 在使用者回答之後跑 Step 0 與 Step 4，讀回答；它接最新一次有 question、還沒有 `step_4.yaml` 的執行，或第三行寫的 `{yymmdd}.{N}`，prompt 記進同一個 run record。
+  使用者在對話裡說選好了，或直接給答案，agent 就跑 `answers`，不必再打 prompt；以文字要求 review page 的 prompt 算 `page`。
+  [render_findings.py](skills/explain-findings/scripts/render_findings.py) 加 `--runs`，以 JSON 列出各次執行；[SKILL.md](skills/explain-findings/SKILL.md) 與 README.md 都已跟著改。
+  Forge 要做的：
+  - 呼叫 explain-findings 的 prompt、筆記或 chore 若寫了 `run step N`，或第二行沒有 command，改成 `page` 或 `answers`。
+
+- **asd-ste 改成 `draft` 與 `replace` 兩個 command，不再支援 `run step N`**（Task 240）：
+  prompt 的第三行要寫 command：`draft` 跑 Step 0 到 Step 6，寫草稿、檢查、問 commit 與 TW twin、做 review page，最後印出下一步的 `replace` prompt；`replace` 在看過 review page 之後跑 Step 0 與 Step 7，取代原檔。
+  `replace` 依原檔找最新的那次執行，或第四行寫的 `{yymmdd}.{N}`；它的 prompt 記進同一個 run record。
+  第三行沒有 command 的 prompt 會在寫入任何東西之前停下；以文字要求寫 STE 草稿的 prompt 算 `draft`。
+  [SKILL.md](skills/asd-ste/SKILL.md)、README.md 與兩份中文版都已跟著改。
+  Forge 要做的：
+  - 呼叫 asd-ste 的 prompt、筆記或 chore 若寫了 `run step N`，或第三行沒有 command，改成 `draft` 或 `replace`。
+
+### 2026-12-13
+
+- **DodoCtl 改由 imp-app 維護，搬到 `apps/DodoCtl`；imp-dodo-ctl 封存**（Task 252）：
+  DodoCtl 的原始碼、設計文件與 wireframe 從 imp-dodo-ctl 搬到 SkillsGestalt 的 [apps/DodoCtl](../../apps/DodoCtl)，以後的修改用 imp-app 的 `update` 與 `doc`；imp-dodo-ctl 搬到 `skill-groups/archived`，不再發佈。
+  DodoCtl 不再用 Express：只用 Node 與 Python 的標準函式庫，不必 `npm install`；多了 `/healthz`、`start.cmd`、`README.txt` 與 unit tests。
+  `app.config.json` 的 `serverPort` 改名 `port`，並多了 `python`；組裝用的 `build_app.py` 搬到 `apps/DodoCtl/build/`，它照收舊的 `serverPort`，沒給 `python` 時填 workspace `.venv` 的 Python，所以 `dodoCtl` 區塊不必改。
+  Forge 要做的：
+  - 組裝改用 `{python} {gestaltRoot}/apps/DodoCtl/build/build_app.py --workspace .`，取代 imp-dodo-ctl 的 `build_app.py`；`config.shared.yaml` 裡提到 imp-dodo-ctl 的註解改成 `apps/DodoCtl`。
+  - 組裝會刪掉 app 目錄的 `package.json` 與 `package-lock.json`；`node_modules/` 不再用到，手動刪掉。
+  - 想改用新名稱時，把 `dodoCtl.config.serverPort` 改成 `port`；兩個都寫會被擋下。
+  - 組裝後重啟 AppDock：app 只在啟動時讀一次設定。
+
+- **lint_skill.py 加 rule 17：SKILL.md 的 frontmatter 要能以 YAML 解析（FAIL）；rule 18：相鄰的兩行相同（WARN）**（Task 236）：
+  [lint_skill.md](skills/check-skill/scripts/lint_skill.md) 的 rule 17 報出沒加引號而含 `": "` 或 `" #"` 的值、沒關閉的引號、沒有結尾 `---` 的 frontmatter，以及不是 mapping 的 frontmatter，附行號與 parser 的訊息；commit 的 hook 會擋下改到這種 skill 的 commit。
+  rule 18 查 SKILL.md 與 README.md，不查 code block、表格分隔列、`---`／`***`／`___`、只有 `>` 的行與空白行。
+  common 的 explain-findings 因此把 description 加上引號。
+  Forge 要做的：
+  - 對自己的 skill 跑 `lint_skill.py --all`，把 rule 17 報出的 description 加上引號。
+
+- **check-skill 判準 1.3 反過來：step 用到的每個工具都列在 CONFIGURATION**（Task 236）：
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.3 不再把只有一個 step 用的工具判為 recommendation；改成 step 以路徑指名、`# CONFIGURATION` 卻沒給的工具是 recommendation。
+  這取代下面 Task 184 那一筆。
+  [gen-skill](skills/gen-skill/SKILL.md) 為 step 用到的每個工具在 `# CONFIGURATION` 寫一行。
+  另外：1.17 不報 run-step-n.md 要放在 `# TERMINOLOGY` 的 `run step N`；1.20 要讀 script 每一處印出 step 所處理的 `[WARN]` 或 exit status 的地方；check 3 的修法要讓 frontmatter 仍能解析；5.2 也判定由 prompt 的 `\` 路徑填入的 placeholder；6.3 判定 step 用到的每個 Step 0 值與資料檔，不只 Run Number。
+  Forge 要做的：
+  - 下一次對自己的 skill 跑 `/check-skill` 時，step 以路徑指名的工具可能成為新的 recommendation，舊 1.3 的那一條則不再出現；照判準決定。
+
+- **check-skill 與 check-rsdc 的 review page：沒有選擇的「直接修正」預設為套用**（Task 238）：
+  兩個 `make_review.py` 的頁面把沒有選擇的直接修正的「套用」標為「（預設）」，計數多一項「預設套用」；`selections` 把它印成 `apply (default)`，並列進選取行。
+  「需要你決定」的 entry 沒有選擇時仍是待定；review-status.json 不寫預設值。
+  兩個 SKILL.md 的 **choice** 與套用的 step 跟著說明，中文版也改了。
+  Forge 要做的：
+  - 已建好、還沒套用的 review page，以 `make_review.py build` 重建才會顯示預設；不想修的直接修正要點「略過」，否則 Step 6 會套用它。
+
+- **每個 skill 在 run record 寫出之後停下時，先以 save_step.py 加 `--stopped` 與原因存檔**（Task 237）：
+  [SKILL-tmp.md](templates/SKILL-tmp.md) 與中文版的 `# MUST FOLLOW` 加了這條通則；沒有 step file 的 skill，save_step.py 只更新 run record。
+  common 裡寫 run record 的 21 個 skill 都加了；asd-ste 與 gen-rsdc-skill 原有的停止規則併進通則。
+  Forge 要做的：
+  - Forge 自己的 skill 若寫 run record，在 `# MUST FOLLOW` 的 save_step.py 那一項之後加上同樣的兩行；下一次 `/check-skill` 的範本對齊也會指出缺少它。
+
+- **build-bundle 不再有 Dropbox 的預設資料夾，script 也自己往上找 workspace 的根**（Task 236）：
+  [build_bundle.py](skills/build-bundle/scripts/build_bundle.py) 拿掉寫死的 `~/Library/CloudStorage/Dropbox/2-Areas-I` 與 `~/Dropbox/2-Areas-I`；沒有 `--dest`，`config.local.yaml` 也沒有 `gestaltBundle` 時，以 `2` 結束，要使用者設定。
+  沒給 `--root` 時，script 從目前目錄往上，找第一個 `config.yaml` 有 `skillGroups` 的目錄當根，所以從子目錄執行也可以。
+  [SKILL.md](skills/build-bundle/SKILL.md) 的 description、glossary、Step 1 的 exit `2` 與 README 跟著改；`test_build_bundle.py` 有 10 個 case。
+  Forge 要做的：
+  - 在 Forge 的 `config.local.yaml` 設 `gestaltBundle`，否則 publish 與 pull 的最後一步 build-bundle 會停下。
+
+- **STE 核可 check、display、copy、test 當動詞，`check_ste.py` 不再把檔名當成開頭的動詞**（Task 208）：
+  [ste-custom.md](skills/asd-ste/references/ste-custom.md) 與中文版加了 4 列，把這 4 個字核可為 n 與 v，連同 -s、-ed、-ing 的字形。
+  [check_ste.py](skills/asd-ste/scripts/check_ste.py) 的 `is_instruction` 把含底線的字與帶副檔名的檔名當成一個名詞，例如 `check_rsdc.py writes …` 是描述，不是指令；新的 `test_check_ste.py` 驗證它。
+  以這 4 個字開頭的句子現在算指令，句長上限是 20 字，不再是 25 字。
+  Forge 要做的：
+  - `depends_on.py check` 會把每個 STE 檔報成 CHANGED：照 ste-custom.md 開頭的說明，當天最後跑一次 `draft.py recheck`，修好它列出的 `[FAIL]`，再 commit 它記下的。
+
+- **兩份 RSDC template 跟上 `data-types.md`：前一次執行的紀錄**（Task 253）：
+  [RSDC-App-tmp.md](skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 [RSDC-Skill-System-tmp.md](skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 和中文版的 2.2 各加兩句：只讀取前一次執行寫下的紀錄時，它是 external input；讀寫表的 **Written by** 在括號裡寫出前一次執行的寫入者，並說明這次執行怎麼找到它。
+  四份檔重記了 `[[data-types]]` 的指紋；之前 `check_rsdc.py --template` 的 rule 5 FAIL，gen-rsdc-app 與 gen-rsdc-skill 會在 Step 0 停下。
+  Forge 要做的：拉這一版就好；Forge 自己的 RSDC 若記著舊的 `[[data-types]]` 或 template 指紋，下次 doc 或 check-rsdc 時照新的兩句讀過再重記。
+
+- **check-skill 的 `scan_skill.py` 修正三種事實：別份文件的 step、句首的動詞、較長 term 裡的字**（Task 223）：
+  [scan_skill.py](skills/check-skill/scripts/scan_skill.py) 只有在檔案把一個粗體名稱或 code span 寫在 Step N 與斜體標題之前時，才把該名稱後的 Step N 當成別份文件的 step；其他名稱後的往後提改列為 `forward_references`。
+  一般的行或清單項的第一個字當成指令的動詞，不再組成 `undefined_names` 的名稱，例如 Confirm Node。
+  較長的 glossary term 或檔名之內的字，不再算短 term 的 `used`，例如 lifecycle record 與 `lifecycle.py` 裡的 lifecycle。
+  [SKILL.md](skills/check-skill/SKILL.md) 的 Step 2 與 [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.7、§4 跟著改。
+  Forge 要做的：
+  - 下一次 `/check-skill` 時，留意新出現的 1.7 forward reference 與 4.5 unused term：一個 term 的用處若都在較長的 term 或檔名裡，現在會列為 unused。
+
+- **publish 多了 scan `secrets`：用 detect-secrets 找明文密碼，允許清單只存 hash**（Task 226）：
+  [publish_snapshot.py](scripts/publish_snapshot.py) 的 `SCANS` 多了 `secrets`；它用 detect-secrets 與 [secret_plugins.py](scripts/secret_plugins.py) 的 `NotePasswordDetector`，找 note 裡寫在 password 或「密碼」等字後面的值，以及 `/pass:` 選項的值。
+  finding 只寫檔、行號與種類，不寫值；`check --allow-secrets` 把看過、確定不是密碼的命中的 SHA-1 寫進根目錄的 `secrets-allow.shared.json`，`publish:` 的 `secretsAllow:` 可以改這個路徑。
+  [requirements.txt](requirements.txt) 多了 detect-secrets 1.5.0 與它依賴的套件。
+  Forge 要做的：
+  - 以 `{python} -m pip install -r {skillGroups.common}/requirements.txt` 裝 detect-secrets。
+  - 想擋明文密碼時，在 `publish:` 的 `scans:` 加上 `secrets`，跑 `check`；看過每個 finding，確定不是密碼的，以 `check --allow-secrets` 加進允許清單並 commit 它。
+  - 沒有 `scans:` 的 Forge 用預設，預設現在包含 `secrets`：沒裝 detect-secrets 時 `check` 會停下並說明怎麼裝。
+
+- **keep-English list 換成 261212 版：加了 task、sub task、chore、session、vault、wikilink 與 git 的 4 個詞**（Task 63）：
+  [tw-keep-english.md](references/tw-keep-english.md) 與中文版加了 10 列：task、sub task、chore、session、vault、wikilink、git stage、git index、git blob 與 git HEAD；git 的 4 個詞在 Term 欄加上 git，和 RSDC 的 stage 分開。
+  Flagged 是：chore 的「雜務」、session 的「工作階段」與「會話」、vault 的「保險庫」與「筆記庫」、wikilink 的「維基連結」；其他的寫 —。
+  Forge 要做的：
+  - 做 keep-English 稽核的 chore：twin 裡這些譯法改回英文。
+  - `check_tasks.py` 的 rule 17 也掃 task 檔：task 檔寫了這些 Flagged 的譯法就 FAIL；把詞改回英文，或照 rule 17 的例外把譯法放進「」。
+
 ### 2026-12-12
+
+- **check-skill 加判準 1.25 MUST FOLLOW and the steps：step 要做到 `# MUST FOLLOW` 與 `# Workflow` 開頭對 run、command 或 step 說的事**（Task 156）：
+  [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 §1 加了 1.25：在 Workflow 允許的路徑上，step 做了規則禁止的事，或沒做規則承諾的事，是 issue；Workflow 或 gate 擋下的路徑不算；1.4、1.22、6.4 已管的承諾與 glossary 裡的規則不由它判斷。
+  Forge 要做的：
+  - 下一次對自己的 skill 跑 `/check-skill` 時，可能多出 1.25 的 issue；照判準決定改規則還是改 step。
+
+- **check-skill 判準 1.13 也判 SKILL.md 連到、README 沒宣告的檔**（Task 140）：
+  `scan_skill.py` 的 `readme_shape` 多了 `unlisted_links`；[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.13 把沒有經由已宣告的檔追蹤的判成 recommendation。
+  Forge 要做的：
+  - 下一次跑 `/check-skill` 時，可能多出這一條 recommendation；照判準在 README 的 header quote 與 Tracked Dependencies 宣告那個檔，或下次改到那個 skill 時再補。
+
+- **check-skill 判準 2.4 也判 twin 的字面連結；pairing line 以檔名連回**（Task 140）：
+  `scan_skill.py` 多了 `twin_literal_group_links`，列出 skill directory 下每個 `-tw.md` twin 中把 `skill-groups/...` 寫死的連結；[checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 2.4 把它們判成 recommendation。
+  [SKILL-tmp-tw.md](templates/SKILL-tmp-tw.md) 與 common 的 SKILL-tw.md 的 pairing line 都改成 `[SKILL.md](SKILL.md)`。
+  Forge 要做的：
+  - 自己的 skill 若有 twin 的 pairing line 寫成 `](skill-groups/...)`，改成以檔名連回；下一次跑 `/check-skill` 時，其他這種連結會以 recommendation 報出來。
 
 - **check-skill 判準 1.3：只有一個 step 用的工具列在 CONFIGURATION 是 recommendation**（Task 184）：
   [checking-criteria.md](skills/check-skill/references/checking-criteria.md) 的 1.3 加一句：那個 step 以路徑指名它；Step 0 檢查檔在不在，不算用到。

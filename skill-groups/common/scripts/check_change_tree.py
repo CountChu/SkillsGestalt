@@ -130,7 +130,7 @@ class Resolver:
     def __init__(self, root: Path, config: dict, source: Source):
         self.root, self.source = root, source
         groups = config.get('skillGroups') or {}
-        self.groups = [(name, (root / p).resolve()) for name, p in groups.items()]
+        self.groups = [(name, (root / p).resolve()) for name, p in groups.items() if p]   # not a group with no path
         common = dict(self.groups).get('common')
         if common is None:
             raise Fault('config.yaml has no skillGroups.common')

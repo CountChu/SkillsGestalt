@@ -1,21 +1,21 @@
 # asd-ste
 
-> [DFD.md](../../references/DFD.md)  `2026-11-26`  `9ecd108c28ef`
-> [us-spelling.json](../../references/us-spelling.json)  `2026-10-13`  `8871984ff0d8`
-> [md-style.md](../../rules/md-style.md)  `2026-11-29`  `09d3f11aa502`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-11-29`  `3896781eec79`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-11-29`  `d13d8c3e4c77`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
-> [depends_on.py](../../scripts/depends_on.py)  `2026-12-02`  `585e08f3cf8b`
-> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-04`  `1a962aeaf232`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [us-spelling.json](../../references/us-spelling.json)  `2026-12-13`  `8871984ff0d8`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [depends_on.py](../../scripts/depends_on.py)  `2026-12-13`  `585e08f3cf8b`
+> [chinese/SKILL.md](../chinese/SKILL.md)  `2026-12-13`  `6751ee8c06bf`
 
 修改本 skill 之前，先讀這份 README.md。
 做完「When the Skill Is Changed」列出的每一項修改，再做那裡列出的檢查。
 
 圖中的路徑都用簡寫：`asd-ste/` 指 `skill-groups/common/skills/asd-ste/`，`common/` 指 `skill-groups/common/`，`external/` 位於 workspace 根目錄。
 `<name>.md` 是一次執行所改寫的檔案，draft 是它的改寫，位於 draft.py 在它旁邊給出的路徑。
-`checkpoints/asd-ste/{yymmdd}.{N}/` 同樣位於 workspace 根目錄，是一次執行的 Working Dir，也就是它的 Checkpoint Dir，以它的 Run Number 命名：裡面有 step file `step_0.yaml` 到 `step_7.yaml`、Step 1、Step 3 與 Step 6 寫出的檔案，以及 draft.py 的 `recheck/`。
+`checkpoints/asd-ste/{yymmdd}.{N}/` 同樣位於 workspace 根目錄，是一次執行的 Working Dir，也就是它的 Checkpoint Dir，以它的 Run Number 命名：裡面有 step file `step_0.yaml` 到 `step_7.yaml`、Step 1、Step 3 與 Step 6 寫出的檔案、Step 2、Step 3 與 Step 4 交給 save_step.py 的值的檔案，以及 draft.py 的 `recheck/`。
 這次執行的 run record `database/skill-runs/asd-ste/{yymmdd}.{N}.yaml` 不畫進圖裡：每個 step 都更新它。
 
 # Overview
@@ -23,12 +23,13 @@
 asd-ste skill 把一份英文 Markdown 檔，以 ASD-STE100 Simplified Technical English（STE）重寫成放在它旁邊的草稿。
 reference、規則或 template 必須是 STE 時，使用它。
 使用者在審核頁上審核草稿，使用者核准之後，草稿取代原檔。
+這個 skill 有兩個 command：`draft` command 在一次新的執行中執行 Step 0 到 Step 6；`replace` command 在審核之後，於 `draft` command 的那次執行中執行 Step 0 與 Step 7。
 
 [SKILL.md](SKILL.md) 的 Workflow 裡的每個 step，以它的標題為名。
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | 找出原檔並開始這次執行 | config.yaml、原檔 | step_0.yaml、run record |
+| Step 0 - Warmup | 找出原檔並開始這次執行；`replace` command 則找出 `draft` command 的那次執行 | config.yaml、原檔；`replace` command 另讀那次執行的 step_0.yaml 與 step_6.yaml | step_0.yaml、run record |
 | Step 1 - Inventory the Source | 列出原檔的保留片段與 STE 的發現 | 原檔 | step_1-inventory.txt、step_1-findings.json |
 | Step 2 - Rewrite in STE | 以 STE 寫出草稿 | ste-rules.md、原檔、清冊 | 草稿 |
 | Step 3 - STE Check | 比對草稿與原檔，並記錄兩個 STE 連結 | 原檔、草稿 | step_3-check.txt、step_3-findings.json、草稿的 header quote |
@@ -179,8 +180,12 @@ flowchart TB
     INVT --> S2
     CUSTOM --> S6
     CONFIG --> S3
+    F1 --> S2
+    STATUS --> S7
+    CK0 --> S0
+    CK6 --> S0
 
-    linkStyle 0,2,3,6,8,9,10,11,12,15,17,18,19,22,23,24,25,26,27,31,32,33,34,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,58,59,60,61,65,67,68,69,70,72,79 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 0,1,2,3,6,8,9,10,11,12,15,17,18,19,22,23,24,25,26,27,31,32,33,34,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,58,59,60,61,65,67,68,69,70,72,79 stroke:#2563eb,stroke-width:2.5px
 ```
 
 圖的讀法：
@@ -201,7 +206,9 @@ flowchart TB
   只決定某個 step 怎麼做的資料，例如 `config.yaml`、`step_0.yaml` 裡的路徑、清冊、`step_3.yaml` 裡的 verdict、`step_6.yaml` 指名的 review page、Step 7 從 git history 讀取的修改、ste-rules.md，或 Step 3 只拿來比對的 source file，即使那個 step 會寫 record，也維持黑色。
 - 每個 step 寫自己的 step file，所以圖中每一份各畫成一個 record，各自只有一個寫入者。
   每一次執行都有自己的 Working Dir，所以一次執行的 step file 絕不會和先前執行的混在一起。
-  在 `run step N` 底下，Step N 從 source file 最新的那一次執行——由 draft.py 的 `runs` 找到——讀取 `step_0.yaml` 與它之前各 step 的 step file：也就是從 step file 指向 Step 1 到 Step 7 的箭頭。
+  `draft` command 在一次新的執行中執行 Step 0 到 Step 6，`replace` command 則在一次 `draft` command 的執行中執行 Step 0 與 Step 7。
+  它的 Step 0 以 draft.py 的 `runs` 找到那次執行，讀取其 `step_0.yaml` 中的路徑，並確認其 `step_6.yaml` 存在：也就是從 `step_0.yaml` 與 `step_6.yaml` 指向 Step 0 的箭頭。
+  接著 Step 7 讀取那次執行的 step file。
 - 有些 record 是輪流編輯的。
   Step 2 整份寫出 draft，Step 3 修正它，並讀取它所修正的內容；重跑 Step 2 會覆寫 Step 3 的修正，所以 Step 2 在覆寫已存在的檔案之前會先詢問。
   Step 1 與 Step 3 各自透過 `check_ste.py` 寫出一個 findings file，再把它讀回來，把它的檔名與 verdict 存進自己的 step file。
@@ -225,6 +232,8 @@ flowchart TB
   產出改寫——這是本 workflow 中唯一屬於意義判斷、而不是文字比對的部分，也是本 skill 存在的理由。
 - Step 3 - STE Check
   證明改寫保住了 source file 的骨架，並遵守程式能量測的每一條規則——少了一行 fence 內容、一個 placeholder 或一個連結的改寫，讀起來依然通順，只有與 source file 比對才抓得到。
+  `check_ste.py` 不知道一個字在句中的詞性。
+  只核可為名詞的字當動詞用也會通過，要靠 Step 6 的讀者找出來。
 - Step 4 - Offer to Commit
   讓 draft 有一個自己的 commit——`chinese` skill 只會以 git 保存的來源檔為準來就地更新 twin，而沒有詢問就做的 commit，會把使用者尚未完成的編輯一起帶進去。
 - Step 5 - Offer the TW Twin
@@ -240,7 +249,7 @@ flowchart TB
 Step 6 自己寫 review notes，因為審核者該對照什麼，是對改寫的一種解讀；版面與每一個 line reference 的檢查，則交給它的 script。
 Step 7 自己閱讀每一個 dependent，因為修改之後它是否仍然成立，是一種閱讀判斷；取代與搜尋則交給 draft.py。
 每個 step 也都執行 `common/scripts/save_step.py`，寫出自己的 step file，並更新 run record：把一長串清單抄進 YAML，是程式做起來不會漏掉任何一筆的工作。
-在 `run step N` 底下，draft.py 的 `runs` 讀取每一次執行的 `step_0.yaml`，以找到 source file 最新的那一次執行。
+`replace` command 時，draft.py 的 `runs` 讀取每一次執行的 `step_0.yaml`，以找到 source file 的那次執行。
 
 ```
 Step 0 - Warmup
@@ -257,6 +266,11 @@ Step 0 - Warmup
           asd-ste/references/ste-custom.md
           common/references/us-spelling.json
           common/scripts/depends_on.py
+  for the replace command, in place of the lines below:
+  runs    draft.py runs
+          └─ reads the step_0.yaml of each run: the runs of <name>.md, newest first
+  reads   the step files of that run: step_0.yaml, and whether step_6.yaml is there
+  for the draft command:
   runs    draft.py paths
           ├─ reads the header quote of <name>.md
           └─ prints the paths of <name>-tw.md, the draft and the draft's TW twin
@@ -268,7 +282,7 @@ Step 0 - Warmup
           └─ writes the step file: step_0.yaml
 
 Step 1 - Inventory the Source
-  reads   the step file: step_0.yaml (under run step 1)
+  reads   the step file: step_0.yaml
   runs    check_ste.py
           ├─ reads ste-dictionary.json
           ├─ reads ste-custom.md
@@ -281,7 +295,7 @@ Step 1 - Inventory the Source
           └─ writes the step file: step_1.yaml
 
 Step 2 - Rewrite in STE
-  reads   the step files: step_0.yaml, and step_1.yaml with step_1-inventory.txt (under run step 2)
+  reads   the step files: step_0.yaml, and step_1.yaml with step_1-inventory.txt and step_1-findings.json
   reads   ste-rules.md (whole)
   reads   <name>.md
   writes  the draft
@@ -291,7 +305,7 @@ Step 2 - Rewrite in STE
           └─ writes the step file: step_2.yaml
 
 Step 3 - STE Check
-  reads   the step file: step_0.yaml (under run step 3)
+  reads   the step file: step_0.yaml
   runs    check_ste.py
           ├─ reads ste-dictionary.json, ste-custom.md, us-spelling.json, <name>.md, the draft
           ├─ writes step_3-check.txt
@@ -308,7 +322,7 @@ Step 3 - STE Check
           └─ writes the step file: step_3.yaml
 
 Step 4 - Offer to Commit
-  reads   the step files: step_0.yaml and step_3.yaml (under run step 4)
+  reads   the step files: step_0.yaml and step_3.yaml
   writes  git (on the user's yes)
   writes  step_4-commit.json (when there is a commit)
   runs    save_step.py
@@ -316,7 +330,7 @@ Step 4 - Offer to Commit
           └─ writes the step file: step_4.yaml
 
 Step 5 - Offer the TW Twin
-  reads   the step files: step_0.yaml and step_3.yaml (under run step 5)
+  reads   the step files: step_0.yaml and step_3.yaml
   runs    the chinese skill (on the user's yes)
           ├─ reads common/references/tw-keep-english.md
           ├─ runs scan_md.py, diff_md.py, check_parity.py
@@ -325,7 +339,7 @@ Step 5 - Offer the TW Twin
           └─ writes the step file: step_5.yaml
 
 Step 6 - Build the Review Page
-  reads   the step files: step_0.yaml (under run step 6), step_2.yaml when it is there, and step_3.yaml
+  reads   the step files: step_0.yaml, step_2.yaml when it is there, and step_3.yaml
   reads   <name>.md, <name>-tw.md, the draft, the draft's TW twin
   writes  step_6-notes.html
   runs    draft.py runs (when this run has no step_6-status.json)
@@ -339,12 +353,14 @@ Step 6 - Build the Review Page
   runs    review_server.js --probe, and starts review_server.js in the background when none answers
           ├─ serves every step_6-review.html under checkpoints/asd-ste/, with the source file of its step_0.yaml
           └─ writes step_6-status.json, at each review status the user sets
-  runs    save_step.py
-          └─ writes the step file: step_6.yaml
+  runs    save_step.py --last
+          ├─ writes the step file: step_6.yaml
+          └─ writes result: completed in the run record
 
 Step 7 - Replace the Source
-  reads   the step files: step_0.yaml, step_3.yaml and step_6.yaml (under run step 7)
+  reads   the step files of the run of the draft command: step_0.yaml, step_3.yaml and step_6.yaml
   reads   config.yaml (optional): the skillGroups roots
+  reads   step_6-status.json: the items marked [?]
   runs    draft.py replace (on the user's approval)
           ├─ reads the draft and the draft's TW twin
           ├─ writes <name>.md and <name>-tw.md
@@ -361,9 +377,9 @@ Step 7 - Replace the Source
           └─ reads <name>.md, <name>-tw.md, common/references/tw-keep-english.md
   runs    depends_on.py check
           └─ reads each dependent recorded again, and <name>.md
-  runs    save_step.py --last
+  runs    save_step.py --last, with --prompt and --model at its first save
           ├─ writes the step file: step_7.yaml
-          └─ writes result: completed in the run record
+          └─ writes the prompt of the replace command, and result: completed, in the run record
 ```
 
 沒有任何一次執行會讀 SKILL-tw.md、README.md、本檔、ste-custom-tw.md 或 `convert_spec.py`。
@@ -441,7 +457,7 @@ asd-ste/references/ste-custom.md (the project-approved words and the project rul
  └─ declared by each draft, and each STE file a draft replaced, whether or not it uses one of the words:
        a word or a rule added, changed or removed shows each of them CHANGED in depends_on.py check;
        after the last change of the day, draft.py recheck checks each one again and records it,
-       in a commit of its own; the draft being worked on gets run step 3 at once
+       in a commit of its own; the draft being worked on gets draft.py recheck at once
 
 asd-ste/references/ReviewPage-RSDC.md (the design of the review page and review_server.js)
  ├─⇄ asd-ste/references/ReviewPage-RSDC-tw.md: line for line, through the chinese skill
@@ -456,11 +472,12 @@ asd-ste/references/ReviewPage-RSDC.md (the design of the review page and review_
 asd-ste/scripts/check_ste.py
  ├─▶ the structure of asd-ste/references/ste-dictionary.json (spec, approved, forms, unapproved)
  ├─▶ the Words table of asd-ste/references/ste-custom.md (Word, Part of speech, Forms, Meaning, Why)
- └─▶ the structure of common/references/us-spelling.json (words, not_british)
+ ├─▶ the structure of common/references/us-spelling.json (words, not_british)
+ └─⇄ asd-ste/scripts/test_check_ste.py: the cases that examine which sentences are instructions
 
 common/references/us-spelling.json (shared)
  ├─▶ common/rules/md-style.md: the rule "Write English in American spelling", which the list serves
- └─ a word added: an STE file may now hold it; check each draft again with run step 3,
+ └─ a word added: an STE file may now hold it; check each draft again with draft.py recheck,
        and each STE file a draft replaced with check_ste.py --ste
 
 asd-ste/scripts/convert_spec.py (maintenance only; needs pypdf and cryptography)
@@ -478,16 +495,16 @@ the templates and the tools
     the Dataflow, Step Purposes, Files Each Step Uses and header quote of this file among them
 
 outputs already written (after a rule, the dictionary, or the project-approved words or rules change)
- ├─ each draft: run /asd-ste again, or check it with run step 3
+ ├─ each draft: run the draft command again, or check it with draft.py recheck
  ├─ each draft's TW twin: when its draft changes, update it through the chinese skill
  ├─ each STE file a draft replaced, such as DFD.md: check it with check_ste.py --ste, and correct it by hand;
  │    its TW twin follows through the chinese skill
  ├─ checkpoints/asd-ste/*/step_6-review.html: a page built before make_review.py, or one of the four files
- │    it shows, changed: build it again with run step 6
+ │    it shows, changed: build it again with the draft command
  ├─ checkpoints/asd-ste/*/step_6-status.json: an item whose text changes is pending again;
  │    a change to how make_review.py makes an item's key makes every item pending
  ├─ checkpoints/asd-ste/*/step_*.yaml: a change to the keys a step saves leaves the step files of older runs
- │    in the old shape; a new run starts a new Working Dir, and run step N on an older run reads the old shape
+ │    in the old shape; a new run starts a new Working Dir, and the replace command on an older run reads the old shape
  ├─ database/skill-runs/asd-ste/*.yaml: the run records stay; a change to their fields leaves older ones as they are
  └─ checkpoints/asd-ste/{parent}-{name}/: the Checkpoint Dirs from before run-data-rules.md, one for each source file;
     no step reads them, and the user removes them when they want
@@ -496,6 +513,7 @@ outputs already written (after a rule, the dictionary, or the project-approved w
 改動之後，做適用於它的檢查：
 
 - `run_skill_checks.py asd-ste`：它沒有 `[FAIL]` 行，而且你讀過每一個 `[WARN]`。
+- `test_check_ste.py`：每個案例都給 `[PASS]`。
 - 以 `git show` 把 commit `1710643` 時的 DFD.md 與它的 draft——Step 7 取代之前的 DFD.md，與使用者核准的 draft——寫到 repository 以外的目錄，加上 `--custom` 與 `--spelling` 執行 `check_ste.py`：單獨對 DFD.md 做清冊，再對兩者做檢查，兩者都要通過。
 - 以同樣方式寫出 commit `ed0076e` 時的 DFD.md 與它的 draft，加上 `--spelling` 執行 `check_ste.py`：檢查在圖裡的 `Catalogue` 失敗，並說明要先改 source file；那份 DFD.md 的清冊以 `3` 結束，verdict 為 `SOURCE-FIRST`，不問標題裡的 *Kinds*。
 - `draft.py`：對 `skill-groups/common/references/DFD.md` 執行 `paths`，`ste` 為 true；對 commit `1710643` 時的 DFD.md、DFD-tw.md 與它們的 draft 的副本執行 `replace`，它把每一份 draft 寫到它的副本上，header note 只剩兩行，並刪除 draft，再執行一次則以 `1` 結束；以本 workspace 與 InvestForge 為根目錄，對 `skill-groups/common/references/DFD.md` 執行 `dependents`，列出 header quote 記錄它的文件。

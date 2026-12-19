@@ -1,7 +1,7 @@
 # RSDC Check Rules
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-11-28`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-28`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
 > Technical words: bullet, byte-order mark, design pair, fence, flag, frontmatter, hash, index, mermaid, rule doc, rule script, suffix, twin.
@@ -56,7 +56,7 @@ A WARN does not change the exit status, and a FAIL makes it 1.
 
 - **Rule**: With `--skill SKILL.md`, each program file name and each flag in inline code of `SKILL.md` is in chapter 2 of the RSDC.
   A program file name ends with `.py`, `.js` or `.mjs`, and a flag starts with `--`.
-- **Cause**: The gen-rsdc-skill skill tells that chapter 2 defines each name that the skill uses.
+- **Cause**: A skill that cites an RSDC finds each name that it uses in chapter 2.
   Then a reader of the skill finds each name in the RSDC.
   When the RSDC does not give a name, the skill can give it in different words, and no document keeps the two the same.
 - **Exceptions**: The script does not examine a line in a fence of `SKILL.md`.

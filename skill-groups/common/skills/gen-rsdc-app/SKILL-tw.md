@@ -11,7 +11,7 @@ description: >-
   handoff file 裡交回 components、findings、缺陷與 verification obligations。
 ---
 
-本文件為 [SKILL.md](skill-groups/common/skills/gen-rsdc-app/SKILL.md) 的繁體中文版；真正會執行的是 SKILL.md，任一份改了某節，另一份必須在同一次執行中、以相同編號一起改。
+本文件為 [SKILL.md](SKILL.md) 的繁體中文版；真正會執行的是 SKILL.md，任一份改了某節，另一份必須在同一次執行中、以相同編號一起改。
 
 # TERMINOLOGY
 
@@ -51,9 +51,9 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
 - **verification obligation** — **design pair** 的 Coding 部分中，Verification Obligations 的一列：一個主張、它證明的規則、證明它的觀察與由誰來做——或標 *not verified*，並寫明目前讀過了什麼。
 - **finding** — **requirements record** 與程式碼實際做的事之間的一項不一致：一條被要求過、卻從來沒有落地的規則，或一個沒有人要求過的行為。
 - **depends_on.py** — 共用的 script，不是這個 skill 自己的工具：它的 `record` 在一份文件檔頭引用區的一個連結後面，寫下所連檔案的日期與指紋，它的 `check` 把那個指紋與該檔案現在的內容比對。
-- **check_rsdc.py** — 共用的 script，gen-rsdc-skill 與 check-rsdc 也執行它：它拿一份 RSDC 對照其檔頭引用區所指名的 template——對 **design pair** 而言就是 **RSDC-App-tmp.md**——每一項檢查印出 `[PASS]`、`[FAIL]` 或 `[WARN]`。
+- **check_rsdc.py** — 共用的 script，check-rsdc 與 imp-app 也執行它：它拿一份 RSDC 對照其檔頭引用區所指名的 template——對 **design pair** 而言就是 **RSDC-App-tmp.md**——每一項檢查印出 `[PASS]`、`[FAIL]` 或 `[WARN]`。
   警告標出的是只有讀者才能判定的事。
-- **embed_views.py** — 共用的 script，gen-rsdc-skill 也執行它：它把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 原樣換成 view 檔 `views\structurizr-<key>.mmd`，某個 placeholder 沒有 view 檔時就什麼都不寫。
+- **embed_views.py** — 共用的 script：它把文件中 mermaid block 裡的每一行 `{VIEW:<key>}` 原樣換成 view 檔 `views\structurizr-<key>.mmd`，某個 placeholder 沒有 view 檔時就什麼都不寫。
 - **chinese/SKILL.md** — 共用的 `chinese` skill，不是這個 skill 自己的：它寫出英文半邊的繁體中文 twin，以它的 parity check 證明這份 twin，並提議 commit 這一對。
 - **c4/SKILL.md** — 共用的 `c4` skill，不是這個 skill 自己的：它寫出一個 app 的 **C4 model** 與 **view files**，並讓 Structurizr local 在上面一直跑著。
 - **C4 Dir** — `{app dir}\docs\c4\`，**c4/SKILL.md** 把 **the app** 的 C4 model 寫在這裡。
@@ -87,9 +87,9 @@ glossary 擁有每一個定義——step 使用這個詞，而不重述它的意
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
 - **本 skill 只在 macOS 與 Linux 執行，因為 Step 1 執行的 c4 skill 不在 Windows 執行。**
   Step 0 在 Windows 上停止，不寫任何東西。
-- **這個 skill 沒有 `run step N` 選擇器——每一次執行都是完整執行。**
-  Step 3 從對原始碼的一次閱讀、以及 Step 2 定下的名稱寫出設計；單獨執行它，就是兩者都沒有就寫出設計。
 - **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **這個 skill 不產生 MD report。**
   它的產出是 **design pair**。
@@ -359,7 +359,7 @@ Write the design pair of the app in artifacts/InvCov into its docs folder, from 
   - 透過 **chinese/SKILL.md** 補上每一個 `[FAIL]`，絕不在 twin 裡手動改：起於英文半邊的錯，就在英文半邊改；翻譯的錯，就刪掉 twin，下一次執行 **chinese/SKILL.md** 會整份建出它。
     然後再執行一次 **chinese/SKILL.md** 與這項檢查，並把它問的要不要 commit 這一對的問題再交給 caller。
   - 讀每一個 `[WARN]`，並指名不是這次執行造成的每一個。
-    這次執行造成的每一個，用 `/chinese {output dir}/{app name}-RSDC.md run step 3` 補上：它的 parity check 指出那些行，由 **chinese/SKILL.md** 在 twin 裡修正，所以不會為了一個 warning 刪掉 twin。
+    這次執行造成的每一個，用一次 `/chinese {output dir}/{app name}-RSDC.md` 的執行補上：它 Step 3 的 parity check 指出那些行，由 **chinese/SKILL.md** 在 twin 裡修正，所以不會為了一個 warning 刪掉 twin。
 
 - **交回寫了什麼**，讓執行這個 skill 的一方記錄。
   以這次執行的 Run Number 整份寫出 **handoff file** `handoff\gen-rsdc-app\{yymmdd}.{N}.md`；**c4/SKILL.md** 回報的東西從 `step_1.yaml` 讀，**context names** 從 `step_2.yaml` 讀，Step 3 發現的東西從 `step_3.yaml` 讀。

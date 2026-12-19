@@ -1,11 +1,11 @@
 # Terms Kept in English in 繁體中文 Twins
 
-> Version: 261127
+> Version: 261212
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-18`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：alias、automated、baseline、bug、build、checkpoint、class、clean mode、cognitive、context、data structure、delimiter、diff、docstring、dynamic、element、epoch、external input、feature、fenced block、flag、folded block scalar、handoff、hard break、here-string、hexagon、hook、idempotent-only mode、inline-code span、interactive、interpolation、introspection、line break、match、math、model、no-op、non-breaking space、null、one-run data、pairing line、pipe、pipeline、plain scalar、pull request、raw mode、regular expression、rendering、rule doc、rule script、scalar、schema、section partial、span、stale、statement、string literal、test case、traceback、wireframe、word character、work item。
+> 技術用字：alias、automated、baseline、blob、bug、build、checkpoint、class、clean mode、cognitive、context、data structure、delimiter、diff、docstring、dynamic、element、epoch、external input、feature、fenced block、flag、folded block scalar、handoff、hard break、here-string、hexagon、hook、idempotent-only mode、index、inline-code span、interactive、interpolation、introspection、line break、match、math、model、no-op、non-breaking space、null、one-run data、pairing line、pipe、pipeline、plain scalar、pull request、raw mode、regular expression、rendering、rule doc、rule script、scalar、schema、section partial、span、stale、statement、string literal、test case、traceback、wireframe、word character、work item。
 
 每一份 `-tw` twin，都在它的正文中把下列清單的 term 保留為英文。
 twin 的例子有 skill 的 `SKILL-tw.md`、設計文件的 `-RSDC-tw.md`，以及 wireframe 的 `-tw.md`。
@@ -77,6 +77,7 @@ twin 的正文使用英文的 term。
 | caller | 呼叫者, 呼叫端, 呼叫方 | 呼叫者, 呼叫端 | 它是在 system 外部啟動 system、並提供其 request 的 role 的名稱，而且 twin 已用了三種譯法。呼叫方太常出現，不列入 Flagged，例如呼叫方式裡就有它。 |
 | canonical skill invocation | 標準形式的 skill 呼叫, 標準的 skill 呼叫, 標準化的 skill 叫用方式, 標準化的 skill 呼叫形式, 標準化的 skill 呼叫式, 正規化的 skill 呼叫形式 | 標準形式的 skill 呼叫, 標準的 skill 呼叫, 標準化的 skill 叫用方式, 標準化的 skill 呼叫形式, 標準化的 skill 呼叫式, 正規化的 skill 呼叫形式 | 它是 Step 0 所保存的 `/<skill-name>` 指令及其解析後引數的名稱，而且 twin 已用了六種譯法。 |
 | checkpoint | 檢查點 | 檢查點 | 它是一種 record 的名稱。 |
+| chore | 雜務, 例行工作 | 雜務 | 它是 system 中一種類型的名稱：每個 chore 是 `chores/` 裡的一個檔，由 `check_chores.py` 檢查。句子也用例行工作來說明 chore，所以它太常出現，不列入 Flagged。 |
 | clean mode | 乾淨模式, 清理模式 | 乾淨模式, 清理模式 | 它是 `reformat-md` 的一種模式的名稱，由 `--mode clean` 選用。 |
 | cognitive | 認知型, 認知性 | 認知型, 認知性 | 它是一種 step 類型的名稱，而且 twin 已用了兩種譯法。 |
 | commit | 提交, 送交 | 提交 | 它是 `git` 的一種 record 的名稱，而且 twin 已用了不只一種譯法。 |
@@ -97,6 +98,10 @@ twin 的正文使用英文的 term。
 | Forge | 工坊, 鍛造坊 | 工坊, 鍛造坊 | 它是 glossary 裡一種 agency 的名稱，沒有標準的中文譯法。 |
 | frontmatter | 前置資料, 頁首資訊, 前言 | 前置資料, 頁首資訊 | twin 已用了兩種譯法，而且它是檢查會解析的檔案部分的名稱。 |
 | Gestalt | 完形, 格式塔 | 格式塔 | 它是 glossary 裡一種 agency 的名稱。twin 可能用兩種譯法；在說明這個德文字的意思的句子裡，完形是正確的。 |
+| git blob | 資料物件, 二進位大型物件 | — | 它是 `git` 的一種物件的名稱，而且沒有固定的中文譯法。 |
+| git HEAD | 頭指標 | — | 它是 `git` 給目前工作所在的 commit 的名稱，指令把它寫成 `HEAD`。 |
+| git index | 索引, 暫存區 | — | 它是 repository 中 `git add` 寫入的那一部分的名稱。索引太常出現，不列入 Flagged。 |
+| git stage | 暫存 | — | 它是 `git` 把一個改動加進 git index 的操作的名稱。它不是 RSDC 的 stage。暫存太常出現，不列入 Flagged，例如暫存檔裡就有它。 |
 | glossary | 詞彙表, 術語表, 字彙表 | 詞彙表, 術語表, 字彙表 | twin 已用了四種譯法：詞彙表、術語表、字彙表，以及英文的 glossary。 |
 | guard | 防護, 守衛, 檢查 | 守衛 | 它是 RSDC 中一種規則的名稱：route 強制執行的一份允許值清單或一個上限。 |
 | handler | 處理器, 處理常式, 處理函式 | 處理器, 處理常式, 處理函式 | 它是程式針對某一種輸入或事件所用的程式碼的名稱，而且 twin 已用了三種譯法。 |
@@ -139,21 +144,26 @@ twin 的正文使用英文的 term。
 | schema | 綱要, 結構描述 | 綱要, 結構描述 | 它是檔案或 record 必須符合的結構的名稱，而且 twin 已用了不只一種譯法。 |
 | script | 腳本, 指令碼 | 腳本, 指令碼 | twin 已用了兩種譯法：腳本，以及英文的 script。 |
 | section partial | 章節片段, 局部檔 | 章節片段, 局部檔 | 它是存放一次執行輸出中某一節的檔案的名稱，而且沒有固定的中文譯法。執行把它寫在它的 checkpoint 旁邊。 |
+| session | 工作階段, 會話, 對話 | 工作階段, 會話 | 它是和 agent 一段工作期間的名稱，而且 twin 已用了三種譯法：工作階段、對話，以及英文的 session。對話太常出現，不列入 Flagged。 |
 | shell | 殼層, 命令列 | 殼層 | 它是啟動人或 agent 所寫指令的程式的名稱，而且 twin 已用了不只一種譯法。命令列指的是 command line，它太常出現，不列入 Flagged。 |
 | skill | 技能 | 技能 | 它是 system 中一種類型的名稱。 |
 | stage | 階段 | — | 它是 RSDC 的 Dataflow 中一個 process 的名稱。階段太常出現，不列入 Flagged，因為工作階段是 session，準備階段是一段時期。 |
 | stale | 過期 | 過期 | 它是一種狀態的名稱。 |
 | step | 步驟 | 步驟 | twin 已用了兩種譯法：步驟，以及英文的 step。 |
+| sub task | 子任務 | — | 它是 system 中一種類型的名稱：編號分兩段的 task，例如 62.1，是 `tasks/` 裡的一個檔。子任務裡有任務，而任務太常出現，不列入 Flagged。 |
 | system | 系統 | — | 它是 DFD 或設計文件所呈現之對象的名稱。它的 role 在它外部，它的 process 與 record 在它內部。系統太常出現，不列入 Flagged，因為作業系統指的是 operating system。 |
+| task | 任務 | — | 它是 system 中一種類型的名稱：每個 task 是 `tasks/` 裡的一個檔，由 `check_tasks.py` 檢查。任務太常出現，不列入 Flagged。 |
 | template | 範本, 模板 | 範本, 模板 | twin 已用了兩種譯法：範本，以及英文的 template。 |
 | term | 術語, 技術詞 | 術語, 技術詞 | twin 已用了兩種譯法：術語，以及英文的 term。 |
 | test case | 測試案例, 測試用例 | 測試案例, 測試用例 | 它是 Azure DevOps 中一種 work item 的名稱，而且 twin 可能用兩種譯法。 |
 | token | 詞元, 權杖, 標記 | 詞元 | twin 已用了三種譯法，用在它是 LLM 所計算的單位時，也用在它是解析後字串的一部分時。 |
 | traceback | 回溯, 追蹤訊息 | — | 它是程式因錯誤而停止時所給的輸出的名稱，而且沒有固定的中文譯法。 |
 | twin | 孿生檔, 雙胞胎 | 孿生檔, 雙胞胎 | twin 已用了三種譯法：孿生檔、雙胞胎，以及英文的 twin。 |
+| vault | 保險庫, 筆記庫 | 保險庫, 筆記庫 | 它是 Obsidian 放筆記的目錄的名稱，由 `check_tasks.py` 的 `--vault` 給出。 |
 | verdict | 判定結果, 裁決 | — | 它是一種 outcome 的名稱。 |
 | view | 視圖, 檢視 | 視圖 | 它是 C4 模型中一張圖的名稱，例如 Component view 或 dynamic view。檢視太常出現，不列入 Flagged，因為它也是「檢查」這個詞。 |
 | wiki | 維基 | — | 它是 skill 寫入筆記的位置的名稱，由 `llmWikiDir` 設定。維基太常出現，不列入 Flagged，例如維基百科裡就有它。 |
+| wikilink | 維基連結 | 維基連結 | 它是 Obsidian 的一種連結的名稱，而且沒有固定的中文譯法。 |
 | wireframe | 線框圖, 線框稿 | 線框圖, 線框稿 | 它是 system 中一種文件類型的名稱，而且沒有固定的中文譯法。 |
 | word character | 文字字元, 單字字元 | 文字字元, 單字字元 | 它是正規表示式中一類字元的名稱，而且 twin 已用了兩種譯法。 |
 | work item | 工作項目 | 工作項目 | 它是 Azure DevOps 中一種項目的名稱。 |

@@ -35,7 +35,6 @@ description: >-
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **This skill has no `run step N` selector — every run is a whole run.**
 - **This skill produces neither an MD report nor step files.**
   It changes the **Daily note**, and writes the run record of each run.
 - This skill only **reads** the Obsidian recently-added-files `data.json` and **edits the target daily note**.
@@ -48,6 +47,8 @@ description: >-
   If the prompt has a `tags:` line, tell the user in Step 0 that the skill does not support tags and does not write them, and then continue the run.
   Do not read or change the `Tags:` lines and the `- **Tags**:` field that a daily note already has.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - **Before the skill stops, show the paths of the daily note and of the run record.**
   Show the path of the daily note only if the run wrote it.
   Write the path of the run record as a Markdown link that starts at the workspace, with the forward slash as the separator: `[{yymmdd}.{N}.yaml](database/skill-runs/write-note-new-files/{yymmdd}.{N}.yaml)`.

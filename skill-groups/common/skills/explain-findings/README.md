@@ -1,12 +1,12 @@
 # explain-findings
 
-> [DFD.md](../../references/DFD.md)  `2026-12-10`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-10`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-10`  `d74f1255724a`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-10`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-10`  `a1a036cce1b8`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-10`  `b4b31ec19352`
-> [save_step.md](../../scripts/save_step.md)  `2026-12-10`  `400fd343f867`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-13`  `400fd343f867`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -19,12 +19,13 @@ explain-findings turns a list of findings into an HTML page that a person can re
 Use it when a check, a task or the user found problems, and a person must understand each one with the lines it is about, for example before the person decides how to fix them.
 The run writes the plain explanations and chooses the lines; render_findings.py reads the lines from the files or from git, so a line that moved is found and not copied from memory.
 Use it also when the user asks for a review page in place of questions in the chat: each question is a finding with options, review_server.js keeps the answers that the user picks, and Step 4 reads them back.
+The skill has two commands: the `page` command runs Steps 0 to 3 in a new run, and the `answers` command, after the user answers, runs Step 0 and Step 4 in the run of the `page` command.
 
 Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its heading.
 
 | Step | Does | Reads | Writes |
 |---|---|---|---|
-| Step 0 - Warmup | parses the source from the prompt, and starts the run | config.yaml | the step file: step_0.yaml |
+| Step 0 - Warmup | parses the command and the source from the prompt, and starts the run, or, for the `answers` command, finds the run of the `page` command | config.yaml; for the `answers` command, the list of runs that render_findings.py `--runs` prints | the step file: step_0.yaml; nothing for the `answers` command |
 | Step 1 - Write the findings | writes a plain explanation of each finding, a longer one for each question, and chooses its excerpts | the source, the files it names | findings.yaml, the step file: step_1.yaml |
 | Step 2 - Draw the page | runs render_findings.py, which reads each excerpt and draws the page | findings.yaml, the files and the git revisions of the excerpts | findings.html, highlights.yaml, the step file: step_2.yaml |
 | Step 3 - Check the highlighted lines | reads each highlighted line again, and corrects a line that is not the one that the finding is about; with questions, tells the user to answer them | highlights.yaml, findings.yaml | the step file: step_3.yaml |
@@ -32,7 +33,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
-- `scripts/render_findings.py` — reads findings.yaml and each excerpt, and writes findings.html and highlights.yaml; with `--answers`, prints the answers of answers.json.
+- `scripts/render_findings.py` — reads findings.yaml and each excerpt, and writes findings.html and highlights.yaml; with `--answers`, prints the answers of answers.json; with `--runs`, prints the runs of the skill.
 - `scripts/render_findings.md` — the shape of findings.yaml and of answers.json, the formats of the excerpts and the exit status of the script.
 - `scripts/review_server.js` — serves each findings.html and the files that its excerpts link to, and writes answers.json.
 - `scripts/test_render_findings.py` — the cases that examine render_findings.py and review_server.js; no step runs it.
@@ -99,6 +100,8 @@ flowchart TB
     S4 --> CK4
     S4 --> USER
     CK0 --> S4
+    FY --> S0
+    CK4 --> S0
 
     linkStyle 0,1,3,4,5,6,7,8,9,10,11,12,13,14,16,24,25,26,27,28,30 stroke:#2563eb,stroke-width:2.5px
 ```
@@ -123,11 +126,14 @@ How to read the diagram:
   review_server.js, not a step, writes answers.json: the user picks the answers on the page, and the server keeps them.
   Step 4 reads answers.json, or the choices that the user gives in the chat, for example when the page could not save.
 - The arrow from findings.yaml into Step 4 is black: Step 4 reads the questions only to show the answers in their order.
+- The `page` command runs Steps 0 to 3 in a new run, and the `answers` command runs Step 0 and Step 4 in the run of a `page` command.
+  Its Step 0 finds that run with render_findings.py `--runs`, which reads the findings.yaml of each run and finds if its step_4.yaml is there: the black arrows from findings.yaml and step_4.yaml into Step 0.
+  It takes the newest run that has questions and no step_4.yaml, and writes no step file.
 
 ## Step Purposes
 
 - Step 0 - Warmup
-  The source and the Run Number are fixed before any work, so a `run step N` continues from the same list.
+  The command, the source and the Run Number are fixed before any work, so the `answers` command reads the answers of the same list.
 - Step 1 - Write the findings
   The explanations and the choice of the lines need judgement, and they are kept apart from the drawing, so a correction to one line does not need the page to be written by hand again.
 - Step 2 - Draw the page
@@ -148,6 +154,10 @@ Step 0 - Warmup
           explain-findings/scripts/render_findings.py
           explain-findings/scripts/render_findings.md
           explain-findings/scripts/review_server.js
+  for the answers command, in place of the line below:
+  runs    render_findings.py --runs
+          └─ reads the findings.yaml of each run, and finds if its step_4.yaml is there
+  for the page command:
   writes  the step file: step_0.yaml
 
 Step 1 - Write the findings
@@ -172,14 +182,14 @@ Step 2 - Draw the page
 Step 3 - Check the highlighted lines
   reads   the step file: step_0.yaml
   reads   highlights.yaml and findings.yaml
-  writes  the step file: step_3.yaml
+  writes  the step file: step_3.yaml, and result: completed in the run record
 
 Step 4 - Read the answers
   reads   the choices that the user gave in the chat, or
   runs    render_findings.py --answers
           ├─ reads findings.yaml
           └─ reads answers.json
-  writes  the step file: step_4.yaml
+  writes  the step file: step_4.yaml, and the prompt of the answers command in the run record
 ```
 
 No run reads this README.md.

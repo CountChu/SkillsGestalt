@@ -52,7 +52,7 @@
 | [RSDC-Standard.md](../skill-groups/common/references/RSDC-Standard.md) 與 twin | 檔頭記錄 `[[data-types]]`；Artifact Types 用一句引用 data-types.md；Dataflow 引用 data-types.md，不再提 DFD.md；Type 欄改成「as data-types.md tells」；讀寫表的 Defects 只寫表怎麼呈現兩種缺陷；第 3 章 Execution Flow 拿掉「Do not make a DFD.」；261116 一節加一段 |
 | [DFD.md](../skill-groups/common/references/DFD.md) 與 twin | 開頭、Types of Data 與 What Counts as a Defect 改成引用 data-types.md，只留 DFD 怎麼畫；檔頭記錄 `[[data-types]]`；Technical words 拿掉 edit 與 file |
 | [RSDC-App-tmp.md](../skill-groups/common/skills/gen-rsdc-app/assets/RSDC-App-tmp.md) 與 twin | `> [[DFD]]` 換成 `> [[data-types]]`；第 16 行不再提 DFD.md；Type 欄改成「as 2.2 defines them」；Execution Flow 拿掉「nothing here is drawn as a DFD」 |
-| [RSDC-Skill-System-tmp.md](../skill-groups/common/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與 twin | 同上 |
+| [RSDC-Skill-System-tmp.md](../skill-groups/archived/skills/gen-rsdc-skill/assets/RSDC-Skill-System-tmp.md) 與 twin | 同上 |
 | [CHANGES.md](../skill-groups/common/CHANGES.md) | 那一則加上這次的修改與 Forge 要做的 |
 
 還沒解決的問題：
@@ -231,6 +231,17 @@
   - [[Task 132.3]] 照現行的 DFD.md 重畫 c4 `README.md` 的 Dataflow，並重記 c4 的 `README.md` 與 `README-tw.md` 記錄的 DFD.md；要重記的 README 剩 11 份。
 - 結案
   - 完成：11 份 README 記錄的 DFD.md 重記了，[[Task 135]] 還沒 commit，所以用 blob staging 只 commit 那一行；四個 skill 跟著改的事拆成新開的 [[Task 132.9]]，compile-skill README 第 208 行記進 [[Task 132.5]]。
+
+#### 當天成果
+
+- 狀態：完成——三種資料與缺陷搬到新的 data-types.md，標準與 DFD.md 都引用它、彼此互不引用；記錄 DFD.md 的 13 份 README 都重記了，四個 skill 跟著改的事拆成 [[Task 132.9]]。
+
+### 2026-12-14
+
+#### 當天摘要
+
+- 改連結
+  - [[Task 247]] 把 compile-skill 與 gen-rsdc-skill 搬到 `skill-groups/archived/skills/`；1 個連結的目標路徑改成那裡，字句沒有改。
 
 #### 當天成果
 

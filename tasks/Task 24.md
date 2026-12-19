@@ -24,7 +24,7 @@
 
 | Task | Reason |
 | --- | --- |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 它依賴本 task：其餘 skill 改成新格式之後，才建立 Chore 3。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 它依賴本 task：其餘 skill 改成新格式之後，才建立 Chore 3。 |
 | [[Task 66]] - README 的共用句子換成 STE template 的寫法 | 同一件事的另一半：它改已有的 asd-ste、check-skill、gen-skill 三份 README，本 task 為其餘 skill 寫新的 README；兩者改的檔不重疊。 |
 | [[Task 136.1]] - imp-app 加 doc 指令，update 改成只改程式 | imp-app 還沒有 README.md，它的 check-skill run 261118.16 的 1.5 交給本 task 補。 |
 | [[Task 143]] - 決定 skill README 的 Dataflow 怎麼寫，並檢查 README-tmp | 它改了 README-tmp.md 的 Dataflow，並改了本 task 已寫的 12 份 README 的一句、重新記錄；剩下的 skill 照新的 README-tmp.md 寫。 |
@@ -580,3 +580,14 @@
 - 表 2 的 46 個 entry：14 個封存、2 個交給 [[Task 149]]、1 個不改、29 個在 10 個 skill 改好。
 - 四項驗證通過；只有封存的 5 份 README 的 header quote 是 MISSING，使用者決定不改。
 - commit `fbd0a43` 到 `d0723bb`，只在本地。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
+
+#### 當天成果
+
+- 狀態：完成——18 個 skill 都改成新格式（其中 5 個已封存），表 2 的 46 個 entry 都已處理，四項驗證通過

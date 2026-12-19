@@ -37,7 +37,7 @@ def readme(tree, fenced=True):
     return f'# c4\n\n# When the Skill Is Changed\n\n{body}\n'
 
 
-def run(tree, files, message=None, fenced=True, extra=None):
+def run(tree, files, message=None, fenced=True, extra=None, config=CONFIG):
     d = Path(tempfile.mkdtemp())
     for p in FILES:
         (d / p).parent.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ def run(tree, files, message=None, fenced=True, extra=None):
     for p, t in (extra or {}).items():
         (d / p).parent.mkdir(parents=True, exist_ok=True)
         (d / p).write_text(t, encoding='utf-8')
-    (d / 'config.yaml').write_text(CONFIG, encoding='utf-8')
+    (d / 'config.yaml').write_text(config, encoding='utf-8')
     args = [PY, str(SCRIPT), '--root', str(d), '--files', *['skill-groups/common/skills/' + f for f in files]]
     if message is not None:
         (d / 'MSG').write_text(message, encoding='utf-8')
@@ -87,6 +87,8 @@ cases = [
     (4, 'incorrect: a root with a note, and only one side changed', 'c4/SKILL.md (the instructions)\n└─⇄ c4/SKILL-tw.md', ['c4/SKILL.md'],
      None, [WARN1], 0, {}),
     (4, 'incorrect: no fenced block', PAIR, ['c4/SKILL.md'], None, ['verdict: PASS - 0 change tree(s)'], 0, {'fenced': False}),
+    (4, 'exception: a skill group with no path, such as an empty external:', PAIR, ['c4/SKILL.md', 'c4/SKILL-tw.md'], None,
+     ['verdict: PASS - 1 change tree(s), 0 failure(s), 0 warning(s)'], 0, {'config': CONFIG + '  external:\n'}),
     (5, 'correct', PAIR, ['c4/SKILL.md'],
      'task 1: x\n\nNo change: c4/SKILL-tw.md - the change in SKILL.md is the correction of one letter in an English word\n',
      ['verdict: PASS - 1 change tree(s), 0 failure(s), 0 warning(s)'], 0, {}),

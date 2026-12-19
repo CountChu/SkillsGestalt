@@ -1,0 +1,39 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: DodoCtl - Python children"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    3("<div style='font-weight: bold'>Dodo file</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The dodo files of the user<br />that the configuration names,<br />with their task functions and<br />actions.</div>")
+    style 3 fill:#999999,stroke:#6b6b6b,color:#ffffff
+    4("<div style='font-weight: bold'>doit</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>The task runner of the Python<br />environment, which runs a<br />task with its dependencies<br />and judges each action.</div>")
+    style 4 fill:#999999,stroke:#6b6b6b,color:#ffffff
+
+    subgraph 10 ["DodoCtl"]
+      style 10 fill:#ffffff,stroke:#0b4884,color:#0b4884
+
+      subgraph 16 ["Python children"]
+        style 16 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        17("<div style='font-weight: bold'>Dodo parser</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Imports one dodo file, calls<br />each task function and prints<br />the tasks with their actions<br />and nested doit calls as<br />JSON.</div>")
+        style 17 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+        18("<div style='font-weight: bold'>Task runner</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Runs one whole task through<br />doit, and reports the start<br />and the verdict of each task<br />and action on fd 3.</div>")
+        style 18 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+        19("<div style='font-weight: bold'>Action runner</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python]</div><div style='font-size: 80%; margin-top:10px'>Runs one action of a task<br />through doit, as a task of<br />that one action under the<br />same name.</div>")
+        style 19 fill:#85bbf0,stroke:#5d82a8,color:#ffffff
+      end
+
+      13("<div style='font-weight: bold'>Node server</div><div style='font-size: 70%; margin-top: 0px'>[Container: Node.js]</div><div style='font-size: 80%; margin-top:10px'>The process that serves the<br />page and the API, starts the<br />Python children and keeps the<br />run records.</div>")
+      style 13 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    13-. "<div>Starts the parser of one dodo<br />file and reads its task list</div><div style='font-size: 70%'>[Process, JSON on stdout]</div>" .->17
+    13-. "<div>Starts a whole task, reads<br />its output and progress, and<br />writes input to it</div><div style='font-size: 70%'>[Process, stdin, stdout, stderr and fd 3]</div>" .->18
+    13-. "<div>Starts one action, reads its<br />output, and writes input to<br />it</div><div style='font-size: 70%'>[Process, stdin, stdout and stderr]</div>" .->19
+    17-. "<div>Imports the dodo file and<br />calls each task function</div><div style='font-size: 70%'>[Python import]</div>" .->3
+    18-. "<div>Loads the dodo module</div><div style='font-size: 70%'>[Python import]</div>" .->3
+    18-. "<div>Runs the task with its<br />dependencies</div><div style='font-size: 70%'>[Python import]</div>" .->4
+    19-. "<div>Loads the dodo module</div><div style='font-size: 70%'>[Python import]</div>" .->3
+    19-. "<div>Runs one action as a task of<br />its own</div><div style='font-size: 70%'>[Python import]</div>" .->4
+
+  end

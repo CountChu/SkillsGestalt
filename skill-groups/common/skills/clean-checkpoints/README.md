@@ -1,13 +1,13 @@
 # clean-checkpoints
 
-> [DFD.md](../../references/DFD.md)  `2026-12-02`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-02`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-02`  `ff8cab543ae1`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-02`  `52daef7b135d`
-> [chore-rules.md](../../rules/chore-rules.md)  `2026-12-02`  `6ef485b4449f`
-> [task-rules.md](../../rules/task-rules.md)  `2026-12-10`  `420fd9d19c95`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-04`  `cdadc8fef65a`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-04`  `b4b31ec19352`
+> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
+> [chore-rules.md](../../rules/chore-rules.md)  `2026-12-13`  `6ef485b4449f`
+> [task-rules.md](../../rules/task-rules.md)  `2026-12-13`  `5b3e1ce1d776`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -102,7 +102,7 @@ How to read the diagram:
 - Step 0 - Warmup
   It finds the settings and the Run Number before clean_checkpoints.py runs, thus a stop for a missing `config.yaml` occurs before any measurement.
 - Step 1 - List the items
-  Its measurement can take minutes on a large `checkpoints\`; as a step of its own, `run step 2` can show the list again without a new measurement.
+  Its measurement can take minutes on a large `checkpoints\`; as a step of its own, it ends before Step 2 asks, so the user sees the list before any decision.
 - Step 2 - Ask the user
   It is the only step that makes a decision, thus no item moves without a confirmation that the step file records.
 - Step 3 - Move to the recycle bin

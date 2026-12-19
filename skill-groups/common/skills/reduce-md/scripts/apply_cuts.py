@@ -87,13 +87,13 @@ def main(argv=None) -> int:
     rows = {r['n']: r for r in data['lines']}
     if len(text) != data['line_count']:
         print(f"apply_cuts.py: {data['file']} has {len(text)} lines, and Step 1 listed {data['line_count']}: "
-              'the file changed after Step 1, so run Step 1 again')
+              'the file changed after Step 1, so run the mark command again')
         return 1
     bad = [n for n in lines if n not in rows or text[n - 1] != rows[n]['text']]
     if bad:
         for n in bad:
             print(f'[FAIL] L{n}: not the line that Step 1 listed')
-        print('apply_cuts.py: nothing deleted: the file changed after Step 1, so run Step 1 again')
+        print('apply_cuts.py: nothing deleted: the file changed after Step 1, so run the mark command again')
         return 1
     for n in lines:
         print(f'cut L{n}: {text[n - 1].strip()[:100]}')

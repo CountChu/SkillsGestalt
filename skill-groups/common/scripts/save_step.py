@@ -18,7 +18,7 @@ with no Working Dir writes no step file: a save only updates its run record.
   --run      the Run Number of the run whose step is saved: writes step_{N}.yaml in the Working Dir,
              replacing the one an earlier save of the same step wrote, and updates the run record:
              stopped_at again, or result: completed and end.
-  --prompt   with --run: the first step of a command that continues the run, as run step N: the run
+  --prompt   with --run: the first step of a command that continues the run, as asd-ste replace: the run
              record gets one more item in prompts, with --model and begin from the clock.
   --summary  a findings file: the step file gets its path, as findings_file, and its verdict, failed
              and exit_status - never the findings themselves, which stay in that file.
@@ -296,7 +296,7 @@ def save(root: Path, skill: str, run: str, step: int, outputs: dict, stopped: st
                                     '--append adds an item only to a list', 9)
                 data[key] = [*data.get(key, []), *items]
         written.write_text(dump(data) if data else '{}\n', encoding='utf-8', newline='\n')
-    if prompt is not None:   # a command that continues the run, as run step N
+    if prompt is not None:   # a command that continues the run, as asd-ste replace
         record['prompts'] = [*(record.get('prompts') or []), {'prompt': prompt, 'model': model, 'begin': now()}]
     for key in ('result', 'stopped_at', 'stopped_reason', 'end'):
         record.pop(key, None)

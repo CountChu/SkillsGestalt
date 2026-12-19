@@ -3,11 +3,11 @@ name: {SKILL_NAME}
 description: {SKILL_DESCRIPTION}
 ---
 
-本文件為 [SKILL-tmp.md](skill-groups/common/templates/SKILL-tmp.md) 的繁體中文版。
+本文件為 [SKILL-tmp.md](SKILL-tmp.md) 的繁體中文版。
 任一份改了某節，另一份必須在同一次執行中一起改。
 
 > [[ASD-STE100_ISSUE9.pdf]]  `2026-10-19`  `d1f4ea9e7cd6`
-> [[ste-custom]]  `2026-11-26`  `d1d54608901b`
+> [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
 > 技術用字：configuration file、folder、forward slash、map、model、parser、run record、run number、save、selector、step file、temp dir、writer step。
@@ -42,9 +42,10 @@ description: {SKILL_DESCRIPTION}
 # MUST FOLLOW
 
 - 逐一執行 workflow 的每個 step，並顯示每個 step 的編號。
-- **本 skill 沒有 `run step N` 選擇子——每一次執行都做完所有的 step。**
 - MD report 的表頭與形狀，遵守 [report-md-rules.md]({skillGroups.common}/rules/report-md-rules.md)。
 - **save_step.py** 取得 Run Number、寫出 step file 並更新 run record，如 [save_step.md]({skillGroups.common}/scripts/save_step.md) 所說。
+- **Step 0 寫出 run record 之後，若某個 step 讓這次執行停下，那個 step 先執行 save_step.py，加上 `--stopped` 與原因。**
+  沒有 step file 的 skill，save_step.py 只更新 run record。
 - 一次執行的 Working Dir，遵守 [run-data-rules.md]({skillGroups.common}/rules/run-data-rules.md)。
 - **一次執行的資料檔是 Working Dir 中的 `{STEP_1_OUTPUT}`。**
 - **Working Dir 中的每一份檔案都只有一個寫入它的 step。**

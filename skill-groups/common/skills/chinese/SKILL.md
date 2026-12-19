@@ -5,7 +5,6 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 
 # TERMINOLOGY
 
-- **`run step N`** — a selector at the end of a prompt, which identifies one step.
 - **Run Number** — the number of one run, `{yymmdd}.{N}`.
 - **Run record** — the file that records the prompt, the AI model, the time and the result of one run.
 
@@ -59,14 +58,13 @@ description: Translates one English Markdown file into Traditional Chinese, writ
 # MUST FOLLOW
 
 - Run the workflow one step at a time, and show the number of each step.
-- **Honor a `run step N` selector**: run Step N, and then stop.
-  This skill writes no step file, so each step re-derives its inputs from the prompt and from the files on disk — which it can, because the source file, the TW twin and their git history are the only state any step needs.
-  A `run step N` run still gets its Run Number and writes its run record first, as Step 0 does; Step N is then its last step.
 - **This skill produces no MD report and no step file.**
   The TW twin is its output; the only other files it writes to are its run record and **tw-keep-english.md**, and the list only to add a term the run decided.
   Its one other write is the commit Step 4 makes, and only on the user's yes.
   `lint_skill.py` rule 13 warns when the README.md does not give a file that a step writes, and rule 12 fails a commit step with no gate before it.
 - **save_step.py** gets the Run Number and writes the run record, as [save_step.md]({skillGroups.common}/scripts/save_step.md) tells.
+- **If a step stops the run after Step 0 writes the run record, that step first runs save_step.py, with `--stopped` and the cause.**
+  For a skill without step files, save_step.py changes only the run record.
 - **Commit only on the user's yes, and only this run's files.**
   Step 4 commits the TW twin, its source file and **tw-keep-english.md**, where they changed, on the branch already checked out — never another file that is staged or modified, and never with a push, a new branch or an amend.
   A commit made without asking puts the user's unfinished edits to the source into history along with the twin.
@@ -137,7 +135,6 @@ skill-groups\common\skills\check-skill\SKILL.md
 ```
 /chinese
 check-skill
-run step 3
 ```
 
 ## Prompt 3
@@ -183,9 +180,8 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - The prompt agrees with one of the examples in **Prompt Examples**.
   Parse it, and find these items:
-  - **source file** (required): either a path to a `.md` file — workspace-relative or absolute, as in Prompt 1 and Prompt 4 — or a bare skill name, which stands for that skill's `SKILL.md`, resolved by looking for `<root>\skills\<name>\SKILL.md` under every `skillGroups` root.
+  - **source file** (required): either a path to a `.md` file — workspace-relative or absolute, as in Prompt 1 and Prompt 4 — or a bare skill name, as in Prompt 2, which stands for that skill's `SKILL.md`, resolved by looking for `<root>\skills\<name>\SKILL.md` under every `skillGroups` root.
     A name that matches under more than one root is ambiguous: list the matches and ask which one, never pick the first.
-  - **`run step N`** (optional): a trailing step selector.
 
 - If a necessary input is missing, tell the user to supply it.
   This skill never offers a list of files to choose from — when the prompt names none, ask the user to type the path or the skill name and wait for the answer.
@@ -376,7 +372,6 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
 
 - In a run whose Step 2 updated the TW twin in place, also run the script `diff_md.py` with the same `--en` and `--tw`, and `--verify`.
   It checks that every line or section outside the **change set** is still byte for byte what the baseline twin holds, and exits `1` when one is not: a `[FAIL]` names a line or section Step 2 should have kept, and `git show <baseline>:<twin path>` prints the baseline twin to restore it from.
-  Under `run step 3` no Step 2 ran, so this check is not made.
   - Example: `{python} {skillGroups.common}/skills/chinese/scripts/diff_md.py --en "skill-groups/common/skills/check-skill/SKILL.md" --tw "skill-groups/common/skills/check-skill/SKILL-tw.md" --verify`
 
 - If either script exits non-zero, report each mismatch with its line, correct the **TW twin**, and re-run this step until it passes.
@@ -395,13 +390,12 @@ skill-groups\common\skills\gen-rsdc-app\assets\RSDC-App-tmp.md
   Skip the step, saying why, when:
   - Step 2 wrote nothing — Step 1's verdict was `UNCHANGED`;
   - the source file is not in a git repository, or git ignores it — `git check-ignore <file>` prints its path;
-  - the TW twin fails the parity check — Step 3's result in a whole run; under `run step 4`, run Step 3's `check_parity.py` command first.
+  - the TW twin fails the parity check — Step 3's result.
 
 - Gather, for each repository involved, what its commit would hold, and nothing else:
   - the TW twin;
   - the source file, when git shows it changed — the twin now translates those edits;
   - **tw-keep-english.md**, when this run added a term to it.
-    Under `run step 4`, which cannot know that, ask about it when git shows it changed.
     It lies in the repository of `{skillGroups.common}`, which may not be the twin's: then each repository gets a commit of its own.
 
 - Ask the user whether to commit, showing for each repository its files, its branch, the commit subject, and anything else already staged there, which the commit leaves out.

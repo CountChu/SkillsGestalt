@@ -22,7 +22,7 @@
 | --- | --- |
 | [[Task 166]] - 每個 Forge 都有 install-forge、publish-forge、pull-forge 三個 chore | 它把 install-forge 的 template 放進 SkillsGestalt，install-forge 寫 `config.local.yaml`；本 task 改 `config-forge-tmp.yaml` 與 forge-setup.md 時，install-forge 寫的值要跟著改。 |
 | [[Task 162]] - imp-app 拿掉 MD report，歷史合併進 History.md | 它先完成的話，本 task 就不必改 imp-app 的 MD report。 |
-| [[Task 54]] - 建立 Chore 3：定期以 check-skill 檢查每個 skill | 它的 Chore 3 用 Skills Dashboard；本 task 搬 Dashboard 之後，它的背景與執行紀錄照新位置寫。 |
+| [[Task 54]] - 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | 它的 Chore 3 用 Skills Dashboard；本 task 搬 Dashboard 之後，它的背景與執行紀錄照新位置寫。 |
 | [[Task 55]] - 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | 本 task 讓 `report/` 進 git；它的巡檢範圍要決定算不算 report。 |
 | [[Task 56]] - 建立 md 巡檢的 chore：md-style 與重複的規則 | 它把 SKILL-tmp 與 report-md-rules.md 之間的重述列為巡檢時跳過；本 task 改這兩份檔。 |
 
@@ -227,3 +227,14 @@
 
 - 狀態：完成——MD report 寫進 `reportDir`（預設 `report/`，進 git），Skills Dashboard 在 `dashboard/skills.md`，連結由 `obsidian_link.py` 算、只寫相對路徑；`wikiDir` 改名為 `llmWikiDir`；SkillsGestalt 的舊 report 與 Dashboard 已搬，Forge 照 CHANGES.md 做
 - 這一天只有 [[Task 187]] 改了換行，本 task 的檔沒有其他改動。
+
+### 2026-12-13
+
+#### 當天摘要
+
+- 改 Related 的標題
+  - [[Task 54]] 的標題把 Chore 3 改成 chore recheck-skills，Related 表跟著改；意思沒有改。
+
+#### 當天成果
+
+- 狀態：完成——MD report 寫進 `reportDir`（預設 `report/`，進 git），Skills Dashboard 在 `dashboard/skills.md`，連結由 `obsidian_link.py` 算、只寫相對路徑；`wikiDir` 改名為 `llmWikiDir`；SkillsGestalt 的舊 report 與 Dashboard 已搬，Forge 照 CHANGES.md 做
