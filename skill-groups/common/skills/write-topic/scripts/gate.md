@@ -30,7 +30,7 @@ A FAIL makes the exit status 2, and the run stops.
   Without the vault, the skill has no directory for the topic file.
 - **Exceptions**: None.
 - **Result**: FAIL.
-- **Correct**: `llmWikiDir: D:/Notes/LlmWiki`, and the directory is there.
+- **Correct**: `llmWikiDir: D:/Notes/CountLlmWiki`, and the directory is there.
 - **Incorrect**: `config.yaml` has no `llmWikiDir`.
 - **The message**: `[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: set llmWikiDir in config.local.yaml to that vault, and run gen_config.py`.
 

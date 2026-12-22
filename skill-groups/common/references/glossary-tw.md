@@ -34,7 +34,7 @@
   VS Code 的 workspace，也就是 `.code-workspace` 檔，是另一個東西。
 - **wiki**——許多 agency 的 skill 在這裡寫筆記的 Obsidian vault。
   `config.yaml` 的 `llmWikiDir` 設定給出它的路徑。
-  這些 agency 共用一個 wiki，例如 LlmWiki，其中每一節都寫出寫它的 agency。
+  這些 agency 共用一個 wiki，例如 CountLlmWiki，其中每一節都寫出寫它的 agency。
 - **knowledge-base root**——裝著所有 agency 的 wiki 的目錄。
   一個 wikilink 可以連到這個根目錄裡任何一個 wiki 的筆記。
   因此，要找 wikilink 的目標，檢查必須掃過整個根目錄。

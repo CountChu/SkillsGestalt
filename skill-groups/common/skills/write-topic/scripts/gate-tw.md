@@ -30,7 +30,7 @@ FAIL 讓 exit status 成為 2，run 停下。
   沒有這個 vault，本 skill 就沒有放 topic file 的目錄。
 - **例外**：無。
 - **結果**：FAIL。
-- **對**：`llmWikiDir: D:/Notes/LlmWiki`，而且這個目錄存在。
+- **對**：`llmWikiDir: D:/Notes/CountLlmWiki`，而且這個目錄存在。
 - **錯**：`config.yaml` 沒有 `llmWikiDir`。
 - **訊息**：`[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: set llmWikiDir in config.local.yaml to that vault, and run gen_config.py`。
 

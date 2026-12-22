@@ -34,7 +34,7 @@ WARN 不改 exit status。
   `[PASS]` 行也給出 notes directory，也就是 daily note 的目錄。
   它是 `config.yaml` 的 `noteDir`，從 workspace 的根目錄算起。
   `config.yaml` 沒有 `noteDir` 時，它是 `{llmWikiDir}/write-note`。
-- **對**：`llmWikiDir: D:/Notes/LlmWiki`，而且這個目錄存在。
+- **對**：`llmWikiDir: D:/Notes/CountLlmWiki`，而且這個目錄存在。
 - **錯**：`config.yaml` 沒有 `llmWikiDir`。
 - **訊息**：`[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: set llmWikiDir in config.local.yaml to that vault, and run gen_config.py`。
 

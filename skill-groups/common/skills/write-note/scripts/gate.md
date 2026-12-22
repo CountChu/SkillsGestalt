@@ -34,7 +34,7 @@ A WARN does not change the exit status.
   The `[PASS]` line also gives the notes directory, the directory of the daily notes.
   It is the `noteDir` of `config.yaml`, from the root of the workspace.
   When `config.yaml` has no `noteDir`, it is `{llmWikiDir}/write-note`.
-- **Correct**: `llmWikiDir: D:/Notes/LlmWiki`, and the directory is there.
+- **Correct**: `llmWikiDir: D:/Notes/CountLlmWiki`, and the directory is there.
 - **Incorrect**: `config.yaml` has no `llmWikiDir`.
 - **The message**: `[FAIL] rule 1: config.yaml has no llmWikiDir - the skill writes into the shared LLM wiki: set llmWikiDir in config.local.yaml to that vault, and run gen_config.py`.
 

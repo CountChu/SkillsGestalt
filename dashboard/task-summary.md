@@ -26,6 +26,7 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
+| [[Task 259]] | 處理 recheck-skills 2026-12-20 那一批 build-bundle、check-skill 與 explain-findings 的 finding | ⬜ | — |
 | [[Task 249]] | 處理 recheck-skills 2026-12-15 那一批 gen-skill、imp-app 與 asd-ste 的 finding | ⬜ | — |
 | [[Task 57]] | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
 | [[Task 56]] | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
@@ -46,12 +47,20 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 256]] | 建立 write-knowledge skill：讀 task 挑出知識，並顯示知識是不是 stale | ✅ | — |
 | [[Task 255]] | task-knowledge 的表 1 列出所有 task，並加 Status 欄 | ✅ | — |
 
+**表 2.5：LLM wiki 與 Forge 的設定**
+
+| Task | Title | Status | Depends on |
+| --- | --- | --- | --- |
+| [[Task 260]] | LlmWiki 改名為 CountLlmWiki，GeminiChatForge 與 InvestTrade 也指向它 | ✅ | — |
+
 ## 3. 所有 Task
 
 **表 3：所有 task**
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 260]] | 2026-12-22 | LlmWiki 改名為 CountLlmWiki，GeminiChatForge 與 InvestTrade 也指向它 | ✅ | — |
+| [[Task 259]] | 2026-12-20 | 處理 recheck-skills 2026-12-20 那一批 build-bundle、check-skill 與 explain-findings 的 finding | ⬜ | — |
 | [[Task 258]] | 2026-12-22 | publish_snapshot 的 secrets scan 在 Windows 上讀不到 plugin 而當掉 | ✅ | — |
 | [[Task 257]] | 2026-12-22 | write-knowledge 每次都用 explain-findings 做 review page 讓使用者選候選 | ✅ | — |
 | [[Task 256]] | 2026-12-22 | 建立 write-knowledge skill：讀 task 挑出知識，並顯示知識是不是 stale | ✅ | — |

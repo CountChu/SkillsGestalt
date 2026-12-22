@@ -34,7 +34,7 @@ Each term has the same sense in each document of each agency.
   A VS Code workspace, which is a `.code-workspace` file, is a different item.
 - **wiki** — the Obsidian vault where the skills of many agencies write notes.
   The `llmWikiDir` setting of `config.yaml` gives its path.
-  The agencies use one wiki together, for example LlmWiki, and each section in it tells the agency that wrote it.
+  The agencies use one wiki together, for example CountLlmWiki, and each section in it tells the agency that wrote it.
 - **knowledge-base root** — the directory that contains the wikis of all the agencies.
   A wikilink can go to a note in each wiki in this root.
   Thus, to find the target of a wikilink, a check must examine all of the root.

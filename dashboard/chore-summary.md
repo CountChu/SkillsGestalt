@@ -8,12 +8,12 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 | Chore | Started | Title | 何時要做 | 上次執行 | Status |
 | --- | --- | --- | --- | --- | --- |
 | [[knowledge-to-wiki]] | 2026-12-19 | 把 task 的知識寫進 LLM wiki | 使用者要求把 task 的知識寫進 LLM wiki 時 | — | 🔁 |
-| [[recheck-skills]] | 2026-12-13 | 定期以 check-skill 檢查每個 skill | `stale_skills.py list` 列出 stale skill | 2026-12-15 | 🔁 |
+| [[recheck-skills]] | 2026-12-13 | 定期以 check-skill 檢查每個 skill | `stale_skills.py list` 列出 stale skill | 2026-12-20 | 🔁 |
 | [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | 2026-12-15 | 🔁 |
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-20 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-22 | 🔁 |
 | [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-19 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-12-13 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
@@ -25,6 +25,19 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 ## 執行紀錄
 
 ### recheck-skills
+
+#### 2026-12-20
+
+- 排程工作 `recheck-skills-idle` 在閒置時自動跑，未 commit：結果、指紋與 [[Task 259]] 都等使用者審過再一起 commit。
+  - 三個條件都通過：其他 session 都沒在跑，最後活動在 2 小時之前；沒有 5 小時的項目，每週用量 5%；開始時 `dashboard/` 沒有未 commit 的改動。
+- `list` 列出 16 個 stale skill，這一批是 build-bundle、check-skill 與 explain-findings；imp-dodo-ctl 已不在 common。
+- 三個都只跑到 check-skill 的 Step 5，做了全部 6 個 check，沒有改 skill；Needs check 都清掉，各自記下指紋：
+  - build-bundle：run 261220.1，⚠️ 0 · 2。
+  - check-skill：run 261220.2，⚠️ 0 · 10。
+  - explain-findings：run 261220.3，❌ 1 · 7。
+- checker defect 都在各自的 `entries.json`，[[Task 259]] 的背景也列出它們。
+- step 7 建立 [[Task 259]]，列出三個 skill 的 20 個 finding，未 commit。
+- 再跑 `list`：還剩 13 個 stale skill。
 
 #### 2026-12-15
 
@@ -83,6 +96,15 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-22
+
+- 在 `m1` 做：使用者要求，拿進 `countdell` 發佈的 `a981512`（SkillsGestalt 2026-12-22），變動 28 個檔：新 skill write-knowledge、`knowledge_stamp.py`、chore write-task-knowledge 改名為 [[knowledge-to-wiki]]，以及 [[Task 255]] 到 [[Task 258]]。
+  `incoming` 的掃描是 `nothing found`。
+  舊的 `m1` 存成 tag `archive/m1-261222-pull`（`5dd88fd`）；本機 `main` 從 `b78d924` 移到 `a981512`；`m1` 的 22 個 commit rebase 上去。
+- 本機還沒 commit 的 Task 255 與 256 和快照撞號，使用者決定改號：Task 255 改成 [[Task 259]]，Task 256 改成 [[Task 260]]；pull 之前先 `git stash -u` 收起來，之後放回、改號，各自 commit。
+- 衝突：rebase 時 `dashboard/chore-summary.md` 有 1 次，摘要表的 pull-gestalt 列取較新的日期 2026-12-20，執行紀錄兩邊都留；放回時摘要表的 knowledge-to-wiki 列取快照的名字，recheck-skills 列取較新的日期 2026-12-20；task 摘要表的子表 2.8 改成 2.5。
+- `git diff --name-status main m1` 有 `external/` 與 `skill-groups/external/`；`gen_config.py` 沒有改動；check_tasks 與 check_chores 都是 PASS。
 
 #### 2026-12-20
 
@@ -312,6 +334,12 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 
 #### 2026-12-19
 
+- 在 `m1` 做：先做 [[pull-gestalt]]，拿進 `countdell` 的 `3d13a25`，本機的 Task 233、234、235 改號成 [[Task 252]]、[[Task 253]]、[[Task 254]]。
+  第一次 `check` 有 1 筆 `[FIND]`：`apps/DodoCtl/docs/History.md` 記下的 python 路徑有家目錄與一個 Forge 的名稱；照第 2 步改成 `<the Forge>/.venv/bin/python3`，commit 一次（`3d02410d`），再 `check` 是 `nothing found`。
+  以 `m1` 的 `3d02410d` 做出快照 `b78d924`，接在 `3d13a25` 之後，推到 `main`；變動 325 個檔、129 個 commit，摘要寫了取消 run step N、DodoCtl 交給 imp-app、recheck-skills 與它的排程、check-skill 的準則與缺陷，與改號。
+  `publish` 的掃描是 `nothing found`；訊息有一段英文摘要，沒有 `Co-Authored-By`。
+  `m1` 從 `b78d924` 重新開始（`1985208b`），舊的歷史在 `archive/m1-261219`。
+  `gh` 確認：GitHub 的 `main` 是 `b78d924`，前一個是 `3d13a25`，共 45 個 commit，作者是 `CountChu`；tree 有 940 項，沒有截斷，沒有排除的路徑。
 - 在 `countdell` 做：`incoming` 印出 `nothing to pull`，`main` 已在 `2a44789`。
   第一次 `check` 有 43 筆 `[FIND]`，大多在 [[Task 235]]：一個 Forge 與它的 vault 的名稱；照第 2 步改成一般說法（`ffc2f70`），再跑 `check` 是 `nothing found`。
   以 `countdell` 的 `ffc2f70` 做出快照 `3d13a25`，接在 `2a44789` 之後，推到 `main`；變動 20 個檔、11 個 commit，是 [[Task 233]]（「不算知識」的 `####` section）、[[Task 234]]（write-topic 的 `source: Task N`）、[[Task 235]]（chore write-task-knowledge）與執行紀錄；沒有給 `--co-author`。
