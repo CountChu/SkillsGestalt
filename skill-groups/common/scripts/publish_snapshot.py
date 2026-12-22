@@ -357,7 +357,8 @@ def secret_hits(files: list[tuple[str, str]]) -> list[tuple[str, int, str, str]]
         sys.exit(2)
     plugins = [{'name': n} for n in SECRET_PLUGINS]
     plugins.append({'name': 'NotePasswordDetector',
-                    'path': (Path(__file__).resolve().parent / 'secret_plugins.py').as_uri()})
+                    # not as_uri(): detect-secrets removes only 'file://', and '/C:/...' is no path on Windows
+                    'path': f"file://{Path(__file__).resolve().parent / 'secret_plugins.py'}"})
     out = []
     with transient_settings({'plugins_used': plugins}):
         for path, text in files:

@@ -42,7 +42,7 @@
 
 ## 2. 結論
 
-- 每個 Forge 都能做 chore [[write-task-knowledge]]：Forge 的名稱與 wiki 的位置由執行它的 workspace 決定。
+- 每個 Forge 都能做 chore [[knowledge-to-wiki|write-task-knowledge]]：Forge 的名稱與 wiki 的位置由執行它的 workspace 決定。
 - 知識清單由 `python {skillGroups.common}/scripts/gen_task_knowledge.py` 產生，在 workspace 的根目錄執行。
 - SkillsGestalt 的清單有 75 個 task；沒有 `####` 的舊 section 寫成「N 項」，寫進 wiki 前要先分成 `####` section。
 - 那個 Forge 的執行紀錄留在它自己的摘要表。

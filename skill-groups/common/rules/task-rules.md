@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > This file is in ASD-STE100 Simplified Technical English (STE), Issue 9.
-> Technical words: bold, bug, build, feature, hook, icon, indent, pull request, rendering, subtable, test case, topic, tree line, URI, URL, work item.
+> Technical words: bold, bug, build, feature, hook, icon, indent, knowledge, pull request, rendering, stale, subtable, test case, topic, tree line, URI, URL, work item.
 
 These rules tell how to write the tasks of a workspace, and how to keep their summary table.
 A task is work that continues after one session, and that becomes complete.
@@ -262,6 +262,15 @@ Work that you must do again each time that a condition occurs is a chore, not a 
   For a new topic, the first item is `- ✅ 已寫進 [[<Title>]]`.
   For a topic that exists, change `- 併進 [[<Title>]]` to `- ✅ 已併進 [[<Title>]]`.
   If you did not examine the task for this information, write only `—` in the chapter.
+- **After you examine the full task for knowledge, run `knowledge_stamp.py stamp` with the path of its file.**
+  Also do this when you find no knowledge.
+  The script writes the first line of the chapter, for example ``- 更新：2026-12-22 00:20，內容 `d1f4ea9e7cd6` ``.
+  Do not write or change this line manually.
+  A chapter without this line shows that nobody examined the full task.
+- **When the text of the chapters 1 to 5 changes after that time, the knowledge is stale.**
+  The line contains the fingerprint of these chapters, and `gen_task_knowledge.py` compares it with their text.
+  A change of only the status icons, the spaces or the log does not make the knowledge stale.
+  Examine a stale task again.
 - **In that first item, link to the topic with a wikilink or an Obsidian URI.**
   If the topic is in the vault of the task file, use a wikilink, for example `[[<Title>]]`.
   If the topic is in a different vault, use a Markdown link to an Obsidian URI, for example `[<Title>](obsidian://open?vault=<vault>&file=<path>)`.

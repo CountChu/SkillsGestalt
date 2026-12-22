@@ -67,7 +67,9 @@ description: "Turns a list of findings into an HTML page that a person can read 
   For example, a repair to the parser or a new run of Step 1 writes the full file again.
   This erases the results of all the subsequent steps, and no message tells you.
 - **The run never picks an answer for the user.**
-  The page shows the **recommended option** of each question as picked, but only the answers that the user saves or gives in the chat are answers.
+  The page shows the **recommended option** of each question as picked, but these are answers only after the user says that the choices are made.
+  When the user says so and saved nothing, the **recommended options** are the answers, because the page saves each change immediately: no save shows that the user changed nothing.
+  Step 4 tells when this rule does not apply.
 - **Before the skill stops, show the paths of findings.html and of the run record.**
   Show only the two paths, and do not show their contents.
   Write the two paths as Markdown links that open with a click.
@@ -241,7 +243,7 @@ answers
 
 - Otherwise, update the run record with **save_step.py**, with `--last`, because it is the last step of the `page` command.
   Then tell the user to pick an option for each question on the page, and then to say that the choices are made, or to give the choices in the chat.
-  The page saves nothing until the user changes a question or presses its save button, so tell the user to press it when the recommended options are the answers.
+  The page saves nothing until the user changes a question or presses its save button, so tell the user that no save is necessary when the recommended options are the answers.
   Then show the prompt of the `answers` command, with the Run Number, in a fenced block, as in Prompt 5, and say that the words "the choices are made" in the chat do the same.
   Stop, and wait for the user: the `answers` command continues the run.
 
@@ -252,8 +254,14 @@ answers
   Otherwise, read **answers.json** with **render_findings.py**: `{python} {skillGroups.common}/skills/explain-findings/scripts/render_findings.py --findings "checkpoints/explain-findings/{yymmdd}.{N}/findings.yaml" --out-dir "checkpoints/explain-findings/{yymmdd}.{N}" --answers`.
   - Exit `0`: each **question** has an answer, and the script prints one line for each: the `n`, the letter and the label of the option, and the comment.
   - Exit `1`: some questions have no answer, and the script prints them; ask the user about only those questions, in the chat.
-  - Exit `2`: **answers.json** is not there or cannot be read; tell the user to save the page or to give the choices in the chat.
-    Then stop, and write nothing: a new `answers` command reads the run again.
+  - Exit `2`: **answers.json** is not there or cannot be read.
+    - When the file is not there, run **review_server.js** with `--probe`, as Step 2 tells.
+      If it exits `0` for this workspace, the page could save, and the user changed nothing: take the **recommended option** of each **question** as its answer, with no comment.
+      Do not ask the user to confirm.
+      Tell the user that the page had no saved choice, that you used the recommended options, and that the user can still give a different choice in the chat.
+    - When the file is there but cannot be read, or the probe does not exit `0`, a choice of the user can be lost.
+      Tell the user the cause, and ask for the choices in the chat, or for a new save of the page.
+      Then stop, and write nothing: a new `answers` command reads the run again.
 
 - When the user changed a question in a comment, such as an option that the page did not give, use the comment, and say so.
 
@@ -261,6 +269,7 @@ answers
   Then go back to the work that asked the questions: it uses the answers.
 
 - Save `step_4.yaml`, with each answer: the `n` of the question, the letter of the option, its label and the comment.
+  Also give `answers_from`: `answers.json`, `chat`, or `recommended`, when the user saved nothing.
   This save gives `--prompt` with the canonical skill invocation of the `answers` command, and `--model`.
 
 - Update the run record with **save_step.py**, with `--last`, because it is the last step of the `answers` command.

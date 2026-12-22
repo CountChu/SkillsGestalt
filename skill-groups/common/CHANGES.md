@@ -5,10 +5,56 @@ SkillsGestalt 的 `common` skill group 裡，會影響 Forge 的改動。
 每一筆寫明改了什麼、commit，以及 Forge 要做什麼；新的日期在前。
 Forge 以 chore [follow-gestalt](../../chores/follow-gestalt.md) 處理這裡的條目：它的執行紀錄記下處理到哪一筆，比那一筆新的就該做了。
 
+### 2026-12-22
+
+- **explain-findings：說「選好了」但頁面沒有存，就用建議的選項**（Task 257）：
+  以前 [explain-findings](skills/explain-findings/SKILL.md) 的 Step 4 會停下，要使用者存檔；頁面上每個改動都會立刻存，所以沒有 `answers.json` 表示使用者沒有改過。
+  現在它用每題建議的選項，並在回覆裡說明；write-knowledge 的 commit 那一題也一樣。
+  server 沒有回應，或 `answers.json` 不能讀時，仍然先問使用者。
+  Forge 要做的：
+  - 不用改檔；有自己的 skill 用 explain-findings 問問題時，確認它的建議選項可以直接做。
+- **`dashboard/task-knowledge.md` 的「知識更新」只顯示日期**（Task 256）：
+  以前是日期加時分；時分仍在 task「6. 知識」的第一行，✅ 與 ⚠️ 的判斷不變。
+  規則是 [gen_task_knowledge.md](scripts/gen_task_knowledge.md) 的規則 6。
+  Forge 要做的：
+  - 有 `dashboard/task-knowledge.md` 的 Forge：在 workspace 的根目錄重跑 `gen_task_knowledge.py`，再 commit 這個檔。
+- **write-knowledge 每次都用 explain-findings 做 review page 讓使用者選**（Task 257）：
+  [write-knowledge](skills/write-knowledge/SKILL.md) 的 Step 3 不再在對話裡列表；頁面有每個候選、看過而沒有列的內容，最後一題是要不要 commit。
+  使用者存下選擇並說「選好了」之後，同一次執行接著寫；沒有候選時不做頁面。
+  Forge 可以做的：
+  - 要能在頁面存下選擇，電腦要有 Node.js；沒有時，在對話裡回答。
+- **task 的「6. 知識」第一行記下檢查的時間與第 1–5 章的 fingerprint**（Task 256）：
+  新的 [knowledge_stamp.py](scripts/knowledge_stamp.py)：`stamp` 在讀完整個 task 之後寫下這一行，`state` 印出 `current`、`stale` 或 `never`，`due` 列出該檢查的 task。
+  [task-rules.md](rules/task-rules.md) 與中文版的「`6. 知識`」一節說明何時寫、何時是 stale；[check_tasks.md](scripts/check_tasks.md) 的規則 31 接受這一行。
+  Forge 要做的：
+  - 不用改舊的 task：沒有這一行只表示沒有人檢查過，check_tasks.py 不會 FAIL。
+- **`dashboard/task-knowledge.md` 的表 1 多一欄「知識更新」**（Task 256）：
+  ✅ 加時間表示最新，⚠️ 加時間表示 stale，`—` 表示從沒檢查過；規則是 [gen_task_knowledge.md](scripts/gen_task_knowledge.md) 的規則 6。
+  Forge 要做的：
+  - 有 `dashboard/task-knowledge.md` 的 Forge：在 workspace 的根目錄重跑 `gen_task_knowledge.py`，再 commit 這個檔。
+- **新的 skill write-knowledge，從 task 挑出知識**（Task 256）：
+  [write-knowledge](skills/write-knowledge/SKILL.md) 讀整個 task，和 wiki 與 rule doc 比對，在對話裡列出候選；只把使用者選的寫進「知識」那一章，再記下時間與 fingerprint。
+  沒給 task 號碼時，它列出 stale 的，以及已完成而沒檢查過的 task。
+  Forge 可以做的：
+  - 用 `/write-knowledge Task N` 檢查 task；不必一次補完舊的 task。
+- **chore write-task-knowledge 改名為 knowledge-to-wiki**（Task 256）：
+  做的事不變：把 task 裡已寫好的知識寫進 LLM wiki；檔案是 [knowledge-to-wiki.md](../../chores/knowledge-to-wiki.md)，`locate.py` 找不到舊名。
+  Forge 要做的：
+  - 有這個 chore 的 Forge：把 `dashboard/chore-summary.md` 表裡那一列與執行紀錄的 `### write-task-knowledge` 標題改成 `knowledge-to-wiki`；舊的紀錄內文、commit 與 task 保留舊名。
+
+### 2026-12-21
+
+- **`dashboard/task-knowledge.md` 的表 1 列出所有 task，並多一欄 Status**（Task 255）：
+  [gen_task_knowledge.py](scripts/gen_task_knowledge.py) 以前只列有知識的 task；現在每個 task 都有一列，沒有知識的三欄都是 `—`，Status 來自 task 摘要的表 3。
+  比 40 寬（約 20 個中文字）的標題在 Title 欄以 `<br>` 換行，先在標點之後，再在空格處；知識的三欄不換行。
+  它印出的訊息改成 `<總數> tasks, <有知識的數> with knowledge`。
+  Forge 要做的：
+  - 有 `dashboard/task-knowledge.md` 的 Forge：在 workspace 的根目錄重跑 `gen_task_knowledge.py`，再 commit 這個檔。
+
 ### 2026-12-19
 
 - **chore write-task-knowledge 從一個 Forge 搬來，每個 Forge 都能把 task 的知識寫進 LLM wiki**（Task 235）：
-  新的 chore [write-task-knowledge](../../chores/write-task-knowledge.md)：使用者要求時，用 write-topic 把 task 的「6. 知識」寫進 `{llmWikiDir}/write-topic/`，並在 task 寫回 ✅。
+  新的 chore [write-task-knowledge](../../chores/knowledge-to-wiki.md)：使用者要求時，用 write-topic 把 task 的「6. 知識」寫進 `{llmWikiDir}/write-topic/`，並在 task 寫回 ✅。
   新的 [gen_task_knowledge.py](scripts/gen_task_knowledge.py) 在 workspace 的根目錄執行，把每個 task 的知識寫成 `dashboard/task-knowledge.md`；規則在 [gen_task_knowledge.md](scripts/gen_task_knowledge.md)。
   Forge 要做的：
   - 要做這個 chore 的 Forge：確認 `config.local.yaml` 的 `llmWikiDir` 是存在的資料夾，跑 `gen_task_knowledge.py`，在 `dashboard/chore-summary.md` 加一列，Chore 寫純文字 `write-task-knowledge`，標題與「何時要做」照 chore 檔。

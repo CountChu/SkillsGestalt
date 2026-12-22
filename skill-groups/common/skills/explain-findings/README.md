@@ -1,12 +1,12 @@
 # explain-findings
 
-> [DFD.md](../../references/DFD.md)  `2026-12-13`  `9ecd108c28ef`
-> [md-style.md](../../rules/md-style.md)  `2026-12-13`  `686e306bbbe6`
-> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-13`  `d74f1255724a`
-> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-13`  `52daef7b135d`
-> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-13`  `5d634f8d8ce5`
-> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-13`  `1165b61c83fa`
-> [save_step.md](../../scripts/save_step.md)  `2026-12-13`  `400fd343f867`
+> [DFD.md](../../references/DFD.md)  `2026-12-22`  `9ecd108c28ef`
+> [md-style.md](../../rules/md-style.md)  `2026-12-22`  `686e306bbbe6`
+> [skill-writing.md](../../rules/skill-writing.md)  `2026-12-22`  `d74f1255724a`
+> [run-data-rules.md](../../rules/run-data-rules.md)  `2026-12-22`  `c288389ddc67`
+> [SKILL-tmp.md](../../templates/SKILL-tmp.md)  `2026-12-22`  `b4bd3fb4b92c`
+> [README-tmp.md](../../templates/README-tmp.md)  `2026-12-22`  `1165b61c83fa`
+> [save_step.md](../../scripts/save_step.md)  `2026-12-22`  `0a0f9a78d561`
 
 Read this README.md before you change the skill.
 Make each change that "When the Skill Is Changed" names, and then do the checks that it gives.
@@ -29,7 +29,7 @@ Each step of the Workflow in [SKILL.md](SKILL.md), with the same name as its hea
 | Step 1 - Write the findings | writes a plain explanation of each finding, a longer one for each question, and chooses its excerpts | the source, the files it names | findings.yaml, the step file: step_1.yaml |
 | Step 2 - Draw the page | runs render_findings.py, which reads each excerpt and draws the page | findings.yaml, the files and the git revisions of the excerpts | findings.html, highlights.yaml, the step file: step_2.yaml |
 | Step 3 - Check the highlighted lines | reads each highlighted line again, and corrects a line that is not the one that the finding is about; with questions, tells the user to answer them | highlights.yaml, findings.yaml | the step file: step_3.yaml |
-| Step 4 - Read the answers | reads the answers that the user saved or gave in the chat, and shows them in the chat | answers.json or the choices in the chat, findings.yaml | the step file: step_4.yaml |
+| Step 4 - Read the answers | reads the answers that the user saved or gave in the chat, or takes the recommended options when the user saved nothing, and shows them in the chat | answers.json or the choices in the chat, findings.yaml | the step file: step_4.yaml |
 
 The files in the directory of the skill that a step uses, other than SKILL.md:
 
@@ -125,6 +125,8 @@ How to read the diagram:
 - The arrows of review_server.js and of Step 4 are there only when a finding is a question.
   review_server.js, not a step, writes answers.json: the user picks the answers on the page, and the server keeps them.
   Step 4 reads answers.json, or the choices that the user gives in the chat, for example when the page could not save.
+  When the user says that the choices are made and answers.json is not there, Step 4 takes the recommended options, because the page saves each change immediately.
+  It does this only when review_server.js answers: without the server, the page cannot save, and a choice can be lost.
 - The arrow from findings.yaml into Step 4 is black: Step 4 reads the questions only to show the answers in their order.
 - The `page` command runs Steps 0 to 3 in a new run, and the `answers` command runs Step 0 and Step 4 in the run of a `page` command.
   Its Step 0 finds that run with render_findings.py `--runs`, which reads the findings.yaml of each run and finds if its step_4.yaml is there: the black arrows from findings.yaml and step_4.yaml into Step 0.
@@ -189,6 +191,7 @@ Step 4 - Read the answers
   runs    render_findings.py --answers
           ├─ reads findings.yaml
           └─ reads answers.json
+  runs    review_server.js --probe, when answers.json is not there
   writes  the step file: step_4.yaml, and the prompt of the answers command in the run record
 ```
 

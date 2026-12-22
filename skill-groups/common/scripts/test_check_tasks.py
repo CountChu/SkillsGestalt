@@ -298,6 +298,10 @@ cases = [
     (31, 'incorrect: a title item', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n### 適合寫成新 topic\n\n- 題名：Git Hooks。'),
      '[FAIL] rule 31:', 'Task 2: line 47 - an item of 適合寫成新 topic before its first "#### <Title>" section: '
      'put each topic or matter in a section of its own, as task-rules.md tells'),
+    (31, 'correct: the stamp on the first line', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- 更新：2026-12-22 00:20，內容 `d1f4ea9e7cd6`\n\n—'), None, None),
+    (31, 'incorrect: a stamp with no fingerprint', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- 更新：2026-12-22 00:20'),
+     '[FAIL] rule 31:', 'Task 2: line 45 - an item before the three "###" sections: '
+     'put each topic or matter in a section of its own, as task-rules.md tells'),
     (31, 'incorrect: an item before the three sections', edit(B, T2, '## 6. 知識\n\n—', '## 6. 知識\n\n- hook 是 git 的程式。'),
      '[FAIL] rule 31:', 'Task 2: line 45 - an item before the three "###" sections: '
      'put each topic or matter in a section of its own, as task-rules.md tells'),

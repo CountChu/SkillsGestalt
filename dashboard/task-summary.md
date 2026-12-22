@@ -21,22 +21,6 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | --- | --- | --- | --- |
 | [[Task 248]] | reduce-md 與 explain-findings 的 review server 都用 port 8793 | ⬜ | — |
 | [[Task 244]] | 處理 check-skill 自我檢查 run 261213.104 的 recommendation 與幾個 checker defect | ⬜ | — |
-| [[Task 250]] | 修正 run_skill_checks.py 檢查 Forge 的 skill 時的 2 個 checker 缺陷 | ✅ | — |
-| [[Task 243]] | 取消 run step N：11 個 skill、SKILL-tmp.md、gen-skill 與 check-skill 的判準 | ✅ | [[Task 240]] ✅、[[Task 241]] ✅、[[Task 242]] ✅ |
-| [[Task 242]] | explain-findings 改成兩個指令：產生 review page，之後再讀回答 | ✅ | — |
-| [[Task 241]] | reduce-md 改成兩個指令：產生 review page，看過之後再刪行 | ✅ | — |
-| [[Task 240]] | asd-ste 改成兩個指令：產生草稿與 review page，看過之後再取代原檔 | ✅ | — |
-| [[Task 239]] | 評估支援 run step N 的長 skill 能否切成小 skill，目標是取消 run step N | ✅ | — |
-| [[Task 238]] | review page：「直接修正」的 entry 預設為套用 | ✅ | — |
-| [[Task 237]] | SKILL template 加通則：run record 寫出之後停下的 step，先以 save_step.py 加 --stopped 存檔 | ✅ | — |
-| [[Task 223]] | 修正 Task 207 試跑找到的 3 個 checker 缺陷 | ✅ | — |
-| [[Task 216]] | 修正 check-skill run 261203.4 到 261203.6 找到的 3 個 checker 誤判與 2 個 criterion 空白 | ✅ | — |
-| [[Task 214]] | 修正 check-skill 的 checker 缺陷、save_step.py 的 run 檢查，與 imp-app、c4 實跑找到的問題 | ✅ | — |
-| [[Task 211]] | update_dashboard.py：只跑部分 criterion 的 run 不蓋掉整格 check 的舊結果 | ✅ | — |
-| [[Task 184]] | 修正 Task 181 的試跑與 check-skill 找到的既有問題 | ✅ | — |
-| [[Task 156]] | check-skill 比對 MUST FOLLOW 與 Workflow 開頭跟 step 的動作 | ✅ | — |
-| [[Task 140]] | 修正 check-skill run 261118.4 找到的 3 個 checker 缺陷 | ✅ | [[Task 132.9]] ✅、[[Task 217]] ✅ |
-| [[Task 139]] | check-skill 找出跨 skill 的 term 撞名 | ✅ | — |
 
 **表 2.2：相依記錄與定期巡檢的 chore**
 
@@ -46,85 +30,21 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 | [[Task 57]] | 擴充 Chore 1：列出已是核准詞的技術用字，並在拼法清單改了之後重查 | ⬜ | — |
 | [[Task 56]] | 建立 md 巡檢的 chore：md-style 與重複的規則 | ⬜ | — |
 | [[Task 55]] | 建立依賴巡檢的 chore：定期找出檔頭紀錄 stale 的文件 | ⬜ | — |
-| [[Task 254]] | 建立排程工作：使用者閒置、額度夠時自動跑 recheck-skills | ✅ | — |
-| [[Task 144]] | 用 check-md-deps 重記 common 裡 stale 的相依記錄 | ⊘ | — |
-| [[Task 62]] | 讓每個 workspace 有自己的 task 與 chore | ✅ | — |
-| └─ [[Task 62.7]] | asd-ste 的 Step 7 只重記本 workspace 的依賴方 | ✅ | [[Task 62.5]] ✅ |
-| [[Task 54]] | 建立 chore recheck-skills：定期以 check-skill 檢查每個 skill | ✅ | [[Task 165.2]] ✅ |
 
 **表 2.3：imp-app 與 RSDC**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
 | [[Task 245]] | 6 份 RSDC 與標準文件跟上 data-types.md 並重記指紋 | ⬜ | — |
-| [[Task 253]] | 兩份 RSDC template 跟上 data-types.md 的「前一次執行的紀錄」例外 | ✅ | — |
-| [[Task 252]] | 用 imp-app 取代 imp-dodo-ctl：DodoCtl 交給 imp-app，舊 skill 封存 | ✅ | — |
-| [[Task 251]] | git 不追蹤 Structurizr local 寫的 workspace.json | ✅ | — |
-| [[Task 225]] | imp-dodo-ctl：前置過時就擋下，沿 requires 往上查 | ✅ | — |
-| [[Task 219]] | imp-dodo-ctl：前置 task 與執行紀錄，前置沒完成就擋下 Run | ✅ | [[Task 218]] ✅ |
-| [[Task 218]] | imp-dodo-ctl：通用的 dodo 控制頁 skill（從 InvestForge 的 imp-inv-ctl 搬來） | ✅ | — |
-| [[Task 215]] | AppDock 首頁有兩種模式：dock 表格與展開所有 dock 的 app | ✅ | — |
-| [[Task 213]] | 修正 imp-app 在 check-skill run 261203.1 與 Task 162.1 實跑的 finding | ✅ | — |
-| [[Task 209]] | 修 reduce-md 三個缺陷並放回它誤刪的規則 | ✅ | — |
-| [[Task 206]] | 修正 gen-rsdc-app 在 check-skill run 261202.1 的 finding | ✅ | — |
-| [[Task 202]] | 修正 clean-checkpoints 在 check-skill run 261201.3 的既有 finding | ✅ | [[Task 175]] ✅ |
-| [[Task 201]] | 修正 gen-rsdc-skill 在 check-skill run 261201.2 的既有 finding | ✅ | [[Task 175]] ✅ |
-| [[Task 200]] | 修正 gen-rsdc-app 在 check-skill run 261201.1 的既有 finding | ✅ | [[Task 175]] ✅ |
-| [[Task 199]] | 修正共用 script 與檢查程式在 Task 175 試跑找到的問題 | ✅ | — |
-| [[Task 197]] | 放回 reduce-md 誤刪的 imp-app Step 1 內容 | ✅ | — |
-| [[Task 186]] | reduce 兩份 skill template，再清掉 18 份 SKILL.md 的同句 | ✅ | — |
-| [[Task 175]] | 釐清 Task 161.4 兩次試跑記下的 15 個不清楚之處 | ✅ | — |
-| [[Task 162]] | imp-app 拿掉 MD report，歷史合併進 History.md | ✅ | — |
-| └─ [[Task 162.1]] | imp-app 拿掉 MD report 之後，實跑 vibe 到 doc 並跑 check-skill | ✅ | [[Task 162]] ✅ |
 
 **表 2.4：task 與發佈的 script**
 
 | Task | Title | Status | Depends on |
 | --- | --- | --- | --- |
-| [[Task 235]] | 把 chore write-task-knowledge 從一個 Forge 搬來，給每個 Forge 用 | ✅ | — |
-| [[Task 234]] | write-topic 接受 source: Task N，Source 寫成「Task N @ Forge 名稱」 | ✅ | — |
-| [[Task 233]] | task 的「不算知識」也每件事一個 `####` section | ✅ | — |
-| [[Task 231]] | check_tasks 的 rule 28 允許子表「表 N.M」 | ✅ | — |
-| [[Task 230]] | check_tasks 的 rule 10 把表格裡別名連結的反斜線當成檔名 | ✅ | — |
-| [[Task 226]] | publish 的掃描加 secrets：用現成工具擋住明文密碼，不存密碼本身 | ✅ | — |
-| [[Task 212]] | 建立 build-bundle skill：把 workspace 做成 git bundle，publish 與 pull 的 chore 改用它 | ✅ | — |
-| [[Task 210]] | SkillsGestalt 搬出 Dropbox：bundle 備份改用 config.local.yaml 的 gestaltBundle | ✅ | — |
-| [[Task 205]] | 修正建 InvestTrade 時找到的兩個 Forge setup 缺陷：commit_own.py 不能做第一個 commit，Task-1-tmp.md 缺白話說明 | ✅ | — |
-| [[Task 204]] | 禁止同名的 skill 與 chore，並修正 spike-rules.md 的 spikesDir | ✅ | — |
-| [[Task 196]] | 在 Windows 驗證 script 寫出 LF | ✅ | [[Task 187]] ✅ |
-| [[Task 190]] | task 的第五種狀態：⏸ 等待中，用在只等別人的 task | ✅ | — |
-| [[Task 189]] | hooks 規則 1：tasksDir 在 repository 外的 Forge 也能用 task N: commit | ✅ | — |
-| [[Task 187]] | 統一 workspace 的換行：存檔與 script 寫檔都用 LF | ✅ | — |
-| [[Task 181]] | 用 script 找 skill 與 chore 的位置 | ✅ | — |
-| [[Task 179]] | spike 拿掉四個欄位與 check_spikes.py | ✅ | — |
-| [[Task 178]] | 新增 spike：先試作、立刻看 feedback，每天記 yymmdd.N | ✅ | — |
-| [[Task 92]] | 同一天再發佈時，保留較早的歷史 | ✅ | — |
-
-**表 2.5：keep-English 與中文版**
-
-| Task | Title | Status | Depends on |
-| --- | --- | --- | --- |
-| [[Task 208]] | check_ste.py 不分詞性：只核可為形容詞的字當名詞用也 PASS | ✅ | — |
-
-**表 2.6：新工具**
-
-| Task | Title | Status | Depends on |
-| --- | --- | --- | --- |
-| [[Task 247]] | 封存 compile-skill 與 gen-rsdc-skill，取消 Task 72 | ✅ | — |
-| [[Task 246]] | task-band 支援 spike：footer 的 Spike 行顯示在 band 上 | ✅ | — |
-| [[Task 232]] | explain-findings 加上選項：把要問使用者的問題做成可回答的 review page | ✅ | — |
-| [[Task 220]] | 建立 explain-findings skill：把找到的問題白話解釋，附上有格式的原文，產生 HTML | ✅ | — |
-| [[Task 177]] | AppDock：把 imp-home 的 seed 做成所有 Forge 共用的 home app | ✅ | — |
-| [[Task 72]] | 建 Agentic Panel | ⊘ | — |
-
-**表 2.7：縮短 AGENTS**
-
-| Task | Title | Status | Depends on |
-| --- | --- | --- | --- |
-| [[Task 203]] | 縮短 AGENTS：照 Spike 261201.1 刪行與合併 | ✅ | — |
-| [[Task 198]] | 把「問問題」的規則從 memory 移到 AGENTS | ✅ | — |
-| [[Task 183]] | AGENTS 的兩處不清楚：發佈的 commit 與新的 skill | ✅ | — |
-| [[Task 180]] | 縮短 AGENTS：刪掉別處已說的行 | ✅ | — |
+| [[Task 258]] | publish_snapshot 的 secrets scan 在 Windows 上讀不到 plugin 而當掉 | ✅ | — |
+| [[Task 257]] | write-knowledge 每次都用 explain-findings 做 review page 讓使用者選候選 | ✅ | — |
+| [[Task 256]] | 建立 write-knowledge skill：讀 task 挑出知識，並顯示知識是不是 stale | ✅ | — |
+| [[Task 255]] | task-knowledge 的表 1 列出所有 task，並加 Status 欄 | ✅ | — |
 
 ## 3. 所有 Task
 
@@ -132,6 +52,10 @@ task 檔的格式與摘要表的維護方式，見 [task-rules.md](../skill-grou
 
 | Task | Raised | Title | Status | Depends on |
 | --- | --- | --- | --- | --- |
+| [[Task 258]] | 2026-12-22 | publish_snapshot 的 secrets scan 在 Windows 上讀不到 plugin 而當掉 | ✅ | — |
+| [[Task 257]] | 2026-12-22 | write-knowledge 每次都用 explain-findings 做 review page 讓使用者選候選 | ✅ | — |
+| [[Task 256]] | 2026-12-22 | 建立 write-knowledge skill：讀 task 挑出知識，並顯示知識是不是 stale | ✅ | — |
+| [[Task 255]] | 2026-12-21 | task-knowledge 的表 1 列出所有 task，並加 Status 欄 | ✅ | — |
 | [[Task 254]] | 2026-12-13 | 建立排程工作：使用者閒置、額度夠時自動跑 recheck-skills | ✅ | — |
 | [[Task 253]] | 2026-12-13 | 兩份 RSDC template 跟上 data-types.md 的「前一次執行的紀錄」例外 | ✅ | — |
 | [[Task 252]] | 2026-12-13 | 用 imp-app 取代 imp-dodo-ctl：DodoCtl 交給 imp-app，舊 skill 封存 | ✅ | — |

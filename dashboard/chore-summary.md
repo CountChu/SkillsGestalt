@@ -7,14 +7,14 @@ chore 檔的格式與摘要表的維護方式，見 [chore-rules.md](../skill-gr
 
 | Chore | Started | Title | 何時要做 | 上次執行 | Status |
 | --- | --- | --- | --- | --- | --- |
-| [[write-task-knowledge]] | 2026-12-19 | 把 task 的知識寫進 LLM wiki | 使用者要求把 task 的知識寫進 LLM wiki 時 | — | 🔁 |
+| [[knowledge-to-wiki]] | 2026-12-19 | 把 task 的知識寫進 LLM wiki | 使用者要求把 task 的知識寫進 LLM wiki 時 | — | 🔁 |
 | [[recheck-skills]] | 2026-12-13 | 定期以 check-skill 檢查每個 skill | `stale_skills.py list` 列出 stale skill | 2026-12-15 | 🔁 |
 | [[build-forge]] | 2026-11-25 | 建立一個新的 Forge | 使用者要建立一個新的 Forge 時 | 2026-12-15 | 🔁 |
 | [[install-gestalt]] | 2026-11-13 | 在新電腦上裝 SkillsGestalt | 要在一台新電腦上裝 SkillsGestalt，也要在上面改、發佈時 | 2026-11-13 | 🔁 |
 | [[checkpoints-cleanup]] | 2026-11-12 | 清理 checkpoints\ 的舊項目 | checkpoints\ 超過 config.yaml 的 cleanCheckpoints.maxSizeGB（沒寫時 10 GB） | — | 🔁 |
 | [[follow-gestalt]] | 2026-10-31 | 跟上 Gestalt 的改動 | `{skillGroups.common}/CHANGES.md` 有比上次處理的那一筆新的條目 | — | 🔁 |
-| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-19 | 🔁 |
-| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-12 | 🔁 |
+| [[pull-gestalt]] | 2026-10-31 | 把 GitHub 上的新快照拿進工作分支 | 發佈之前、git fetch 看到新快照時，或使用者要求時 | 2026-12-20 | 🔁 |
+| [[publish-gestalt]] | 2026-10-30 | 發佈到 GitHub | 使用者要求發佈到 GitHub 時 | 2026-12-19 | 🔁 |
 | [[keep-english]] | 2026-10-18 | keep-English 稽核 | tw-keep-english.md 換了版本，和上次稽核的版本不同 | 2026-12-13 | 🔁 |
 | [[rerecord-ste-custom]] | 2026-10-18 | 集中重記 ste-custom.md | 當天改過 ste-custom.md，而且當天的修改都做完了 | 2026-11-26 | 🔁 |
 
@@ -83,6 +83,13 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
   `git status` 只列出 `external/`，和 [[Task 104]] 試做的那份相同；不列出 `config.yaml`、`.venv/` 與 `publish-keywords.local.txt`。
 
 ### pull-gestalt
+
+#### 2026-12-20
+
+- 在 `countdell` 做：使用者要求，拿進 `m1` 發佈的 `b78d924`（SkillsGestalt 2026-12-19），變動 325 個檔，主要是取消 `run step N`（[[Task 239]] 到 [[Task 243]]）、DodoCtl 搬到 `apps/DodoCtl`（[[Task 252]]）、封存 compile-skill 與 gen-rsdc-skill（[[Task 247]]）與 chore [[recheck-skills]]（[[Task 254]]）；`incoming` 的掃描是 `nothing found`。
+  舊的 `countdell` 存成 tag `archive/countdell-261220-pull`；本機 `main` 從 `3d13a25` 移到 `b78d924`；`countdell` 的 2 個 commit rebase 上去，用 `--autostash` 留住 Obsidian 改的設定。
+- 衝突：`dashboard/chore-summary.md` 摘要表的 3 列「上次執行」，各取較新的日期：pull-gestalt 與 publish-gestalt 是 2026-12-19，keep-english 是 2026-12-13；執行紀錄兩邊都留。
+- `gen_config.py --check`、check_tasks 與 check_chores 都是 PASS。
 
 #### 2026-12-19
 
@@ -302,6 +309,14 @@ Status：🔁 使用中　⏸️ 暫停　⏹️ 停用。
 - 新快照把 task 改成七章：只在 `m1` 上的 [[Task 89]] 插入 `6. 知識`；CLAUDE.md 重新產生。
 
 ### publish-gestalt
+
+#### 2026-12-19
+
+- 在 `countdell` 做：`incoming` 印出 `nothing to pull`，`main` 已在 `2a44789`。
+  第一次 `check` 有 43 筆 `[FIND]`，大多在 [[Task 235]]：一個 Forge 與它的 vault 的名稱；照第 2 步改成一般說法（`ffc2f70`），再跑 `check` 是 `nothing found`。
+  以 `countdell` 的 `ffc2f70` 做出快照 `3d13a25`，接在 `2a44789` 之後，推到 `main`；變動 20 個檔、11 個 commit，是 [[Task 233]]（「不算知識」的 `####` section）、[[Task 234]]（write-topic 的 `source: Task N`）、[[Task 235]]（chore write-task-knowledge）與執行紀錄；沒有給 `--co-author`。
+  `countdell` 從 `3d13a25` 重新開始（`12a9985`），舊的歷史在 `archive/countdell-261219`。
+  這台沒有 `gh`，用 git 確認：`git ls-remote` 的 `main` 是 `3d13a25`，只比 `2a44789` 多 1 個 commit，作者是 `CountChu`，訊息沒有 `Co-Authored-By`；`main` 的 tree 沒有排除的路徑。
 
 #### 2026-12-12
 

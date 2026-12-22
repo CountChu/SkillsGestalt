@@ -93,6 +93,7 @@ ICONS = {'尚未開始': '⬜', '進行中': '🔄', '等待中': '⏸', '完成
 OPEN = ('尚未開始', '進行中', '等待中')   # the statuses of a task that is not complete
 WAIT_RE = re.compile(r'^等 ?[^：\s][^：]*：\s*\S')   # 等待中——等 <who>：<what> (rule 26)
 PLAIN = '白話說明'   # the last section of 1. 背景 in a task that is not complete (rule 30)
+KNOWLEDGE_STAMP_RE = re.compile(r'^- 更新：\d{4}-\d{2}-\d{2} \d{2}:\d{2}，內容 `[0-9a-f]{12}`$')   # the line that knowledge_stamp.py writes (rule 31)
 TOPIC_SECTIONS = ('適合寫成新 topic', '適合併進現有 topic', '不算知識')   # the sections of 6. 知識 with a "####" for each topic or matter (rule 31)
 LEGEND = 'Status：⬜ 尚未開始'
 LEGEND_ITEMS = [f'{icon} {word}' for word, icon in ICONS.items()]   # each one is in the legend (rule 9)
@@ -1026,7 +1027,7 @@ def main() -> None:
     rep.check(30, not plain, f'each task that is 尚未開始, 進行中 or 等待中 ends 1. 背景 with "### {PLAIN}", whose last line starts with 一句話：', plain)
 
     # 31. in an open task, each item of 適合寫成新 topic, 適合併進現有 topic and 不算知識 is in a "#### <Title>" section,
-    #     and no item is before the three "###" sections
+    #     and no item is before the three "###" sections, except the stamp of knowledge_stamp.py on the first line
     loose = []
     for n in planned:
         if head_match(files[n], 'Status', STATUS_VAL_RE) not in OPEN:
@@ -1037,8 +1038,11 @@ def main() -> None:
             continue
         end = next((i for i in range(start + 1, len(body)) if body[i].startswith('## ')), len(body))
         section, seen = '', False
+        first = next((i for i in range(start + 1, end) if body[i].strip()), end)
         for i in range(start + 1, end):
             l = body[i]
+            if i == first and KNOWLEDGE_STAMP_RE.match(l.rstrip()):
+                continue
             if l.startswith('### '):
                 section, seen = l[4:].strip(), False
             elif l.startswith('#### '):

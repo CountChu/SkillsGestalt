@@ -41,6 +41,8 @@ work branch 不推，要設 `branch.<work branch>.pushRemote no_push`，在它�
    掃描找的是：email、私有 IP、Azure DevOps 的組織、使用者的家目錄、token 與私鑰、關鍵字檔裡的名稱，以及不該在 tree 裡的路徑。
 2. 有 `[FIND]` 就以 `1` 結束：在 work branch 上改掉那些內容並 commit，再回到第 1 步。
    是誤報的話，改 [publish_snapshot.py](../skill-groups/common/scripts/publish_snapshot.py) 的允許清單（`EMAIL_ALLOWED`、`ADO_ALLOWED`；只和一個 workspace 有關的 email 網域，寫在它的 `publish.emailAllowed`），不要為了通過掃描而改內容。
+   `secret` 的誤報不改 script：逐行看過、確定都不是密碼之後，執行 `check --allow-secrets`，它把這些值的 SHA-1 寫進根目錄的 `secrets-allow.shared.json`，再 commit 這個檔。
+   這個檔不進快照，所以每台電腦第一次發佈時都要做一次（[[Task 258]]）。
 3. 依 `check` 列出的 commit 寫這次改動的摘要，摘要用英文，一段或幾段，段落之間空一行。
    把摘要寫進 repo 外的一個 UTF-8 檔，例如 scratchpad；只有一行時也可以用 `--summary "<摘要>"`。
    多行的摘要不要用 `--summary`：Windows 上 python 的 `.bat` shim 會在換行處切斷參數。

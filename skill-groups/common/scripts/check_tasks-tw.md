@@ -440,7 +440,7 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
 ## 31. Each Topic of 6. 知識 Is in a Section of Its Own
 
 - **規則**：狀態是尚未開始、進行中或等待中的 task，`適合寫成新 topic`、`適合併進現有 topic` 與 `不算知識` 的每個項目都在一個 `#### <Title>` section 裡。
-  `6. 知識` 在它的三個 `###` section 之前沒有項目。
+  `6. 知識` 在它的三個 `###` section 之前沒有項目，但它的第一行可以是 `knowledge_stamp.py` 寫的那一行。
   只有 `—` 的一行不算項目。
 - **原因**：從 2026-12-10 起，task-rules.md 規定每個 topic 一個 `####` section，從 2026-12-17 起，`不算知識` 的每件事也一個，讀者看標題就找得到每一個。
   以前一個 topic 是一個項目 `- 題名：<Title>`，底下有很多長的 sub item。
@@ -448,5 +448,6 @@ WARN 不改變結果；FAIL 讓結果變成 FAIL，exit code 是 `1`。
   script 每個 section 只寫一則訊息，在第一個不在 `####` section 裡的項目。
 - **結果**：FAIL。
 - **對**：`### 適合寫成新 topic`，接著 `#### HPM 與 FRU`，再接項目 `- 定義：`。
+- **對**：``- 更新：2026-12-22 00:20，內容 `d1f4ea9e7cd6` ``，寫在 `6. 知識` 的第一行。
 - **錯**：`### 適合寫成新 topic`，接著項目 `- 題名：HPM 與 FRU。`。
 - **訊息**：`[FAIL] rule 31: …`，下面是 `Task 2: line 40 - an item of 適合寫成新 topic before its first "#### <Title>" section: put each topic or matter in a section of its own, as task-rules.md tells`。

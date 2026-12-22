@@ -4,7 +4,7 @@
 > [[ste-custom]]  `2026-12-13`  `59671913bc43`
 
 > 本檔案以 ASD-STE100 Simplified Technical English（STE）第 9 版寫成。
-> 技術用字：bold、bug、build、feature、hook、icon、indent、pull request、rendering、subtable、test case、topic、tree line、URI、URL、work item。
+> 技術用字：bold、bug、build、feature、hook、icon、indent、knowledge、pull request、rendering、stale、subtable、test case、topic、tree line、URI、URL、work item。
 
 這些規則說明怎麼寫一個 workspace 的 task，以及怎麼維護它們的摘要表。
 task 是一次 session 結束之後仍要繼續、而且會完成的工作。
@@ -262,6 +262,15 @@ task 是一次 session 結束之後仍要繼續、而且會完成的工作。
   新 topic 的第一項是 `- ✅ 已寫進 [[<Title>]]`。
   現有的 topic，把 `- 併進 [[<Title>]]` 改成 `- ✅ 已併進 [[<Title>]]`。
   還沒檢視過這個 task 的這類內容時，這一章只寫 `—`。
+- **為了找知識檢視過整個 task 之後，以它的檔案路徑執行 `knowledge_stamp.py stamp`。**
+  沒有找到知識時也要做。
+  script 寫這一章的第一行，例如 ``- 更新：2026-12-22 00:20，內容 `d1f4ea9e7cd6` ``。
+  不要手工寫或改這一行。
+  一章沒有這一行，表示沒有人檢視過整個 task。
+- **在那個時間之後，第 1 到 5 章的文字改了，知識就是 stale。**
+  這一行有這幾章的 fingerprint，`gen_task_knowledge.py` 拿它和這幾章現在的文字比。
+  只改狀態圖示、空格或日誌，不會讓知識變成 stale。
+  stale 的 task 要再檢視一次。
 - **在那第一項裡，用 wikilink 或 Obsidian URI 連到 topic。**
   topic 在 task 檔所在的 vault 時，用 wikilink，例如 `[[<Title>]]`。
   topic 在別的 vault 時，用連到 Obsidian URI 的 Markdown 連結，例如 `[<Title>](obsidian://open?vault=<vault>&file=<path>)`。
